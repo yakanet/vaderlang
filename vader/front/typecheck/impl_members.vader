@@ -28,6 +28,7 @@ check_impl_members :: fn(
         return
     }
     trait_decl :: typed.trait_decls[trait_type.symbol.id] else return
+    check_required_traits(id, trait_type, for_ty, typed, diags)
     for member in id.members {
         trait_method :: lookup_trait_method(trait_decl, member.name)
         if trait_method != null {
@@ -54,6 +55,25 @@ check_impl_members :: fn(
                 )
             }
         }
+    }
+}
+
+// T3006 for each trait `trait_type` requires, at any depth, that `for_ty` does not
+// implement.
+check_required_traits :: fn(
+    id: AST.ImplDecl,
+    trait_type: TraitType,
+    for_ty: Type,
+    typed: TypedProgram,
+    diags: Diagnostic[*],
+) -> void {
+    for required in with_required_traits([trait_type], typed.resolved) {
+        if equals_type(required, trait_type) {
+            continue
+        }
+        reason :: unmet_bound_reason(for_ty, required, typed) else continue
+        detail :: "`${AST.impl_trait_name(id)}` requires `${display_type(required)}`, and ${reason}"
+        diags.push(typecheck_error(.TraitNotSatisfied, AST.impl_trait_name_span(id), detail))
     }
 }
 

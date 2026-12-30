@@ -1,0 +1,31 @@
+// An impl of a trait that requires others is refused on a type lacking one of them, at
+// any depth, and so is an argument of a bound naming a composition alone.
+module "snippet"
+
+Bump :: trait {
+    bump :: fn(self) -> i32
+}
+
+Both :: trait = Bump & Display
+
+More :: trait: Both {
+    more :: fn(self) -> i32 = self.bump()
+}
+
+Plain :: struct { n: i32 }
+
+Half :: struct { n: i32 }
+
+Half implements Bump {
+    bump :: fn(self) -> i32 = self.n
+}
+
+Plain implements More {}
+Half implements More {}
+
+show :: fn<T: Both>(x: T) -> string = "${x} ${x.bump()}"
+
+main :: fn() -> i32 {
+    show(Half { 1 })
+    return 0
+}

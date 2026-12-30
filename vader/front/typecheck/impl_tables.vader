@@ -369,15 +369,16 @@ export struct_implements_trait :: fn(t: Type, trait_key: string, typed: TypedPro
     return blocking_bound(t, trait_key, typed) == null
 }
 
-/// True iff `target` implements the trait `wanted` names, at its written arguments;
-/// `false` when `wanted` is no trait. `@satisfies` asks it from the comptime
+/// True iff `target` implements the trait `wanted` names, at its written arguments, and
+/// those it requires; `false` when `wanted` is no trait. `@satisfies` asks it from the comptime
 /// evaluator and from the lowering fold, so an `@assert` and a run agree.
 ///
 /// @param target  the type asked about.
 /// @param wanted  the intrinsic's second argument.
 /// @param typed   the module asking ; its tables carry every impl it sees.
 export satisfies_trait :: fn(target: Type, wanted: Type, typed: TypedProgram) -> bool =
-    wanted is TraitType && implements_trait_instance(target, wanted, typed)
+    wanted is TraitType && with_required_traits([wanted], typed.resolved)
+        .all_match((t) -> implements_trait_instance(target, t, typed))
 
 /// True iff `t` implements `wanted` at `wanted`'s own arguments, not merely some
 /// instance of it : `Cell<i64>` implements `Source<i64>`, which is no
@@ -448,7 +449,8 @@ unmet_impl_bound_note :: fn(t: Type, trait_key: string, typed: TypedProgram) -> 
 /// it. The trait goes among those of one `@auto`, since a value often lacks two, each
 /// reported apart. Empty for a trait `@auto` does not write, and for a type of
 /// another module. For the type of a field a loop over `@fields` walks, whatever the
-/// trait, the bound that gives it (`field_bound_note`).
+/// trait, the bound that gives it (`field_bound_note`). For a union, the variant at fault
+/// (`failing_variant_note`).
 ///
 /// @param t          the type that failed the check.
 /// @param trait_key  the trait it was checked against.
@@ -457,6 +459,9 @@ missing_trait_note :: fn(t: Type, trait_key: string, typed: TypedProgram) -> str
     if t is TypeParamType {
         return field_bound_note(t, name, typed)
     }
+    if t is UnionType {
+        return failing_variant_note(t, trait_key, typed)
+    }
     if name !in AUTO_TRAITS || t !is StructType | EnumType {
         return ""
     }
@@ -464,6 +469,22 @@ missing_trait_note :: fn(t: Type, trait_key: string, typed: TypedProgram) -> str
         return ""
     }
     return " ; write `${name}` in an `@auto(...)` above `${t.symbol.name}`"
+}
+
+// ", because its variant `null` does not", for the first variant of `t` that keeps it from
+// meeting a bound of `trait_key`.
+failing_variant_note :: fn(t: UnionType, trait_key: string, typed: TypedProgram) -> string {
+    for v in t.variants {
+        if !satisfies_bound(v, trait_key, typed) {
+            note :: missing_trait_note(v, trait_key, typed)
+            return ", because its variant `${display_type(v)}` does not${note}"
+        }
+    }
+    untagged :: if trait_key == EQUALS_TRAIT_KEY { untagged_beside_variant(t) } else { null }
+    if untagged == null {
+        return ""
+    }
+    return ", because its variant `${display_type(untagged)}` can be told only from `null`"
 }
 
 // " ; its impl requires `T: Bump`, and `Plain` does not implement it".
@@ -597,7 +618,8 @@ satisfies_bound :: fn(arg: Type, trait_key: string, typed: TypedProgram) -> bool
     is TypeParamType -> param_trait_args(arg, trait_key, typed) != null
     is UnionType     -> (all_satisfy_bound(arg.variants, trait_key, typed)
         && (trait_key != EQUALS_TRAIT_KEY || untagged_beside_variant(arg) == null))
-    is TraitType     -> trait_key_of(arg.symbol) == trait_key || struct_implements_trait(arg, trait_key, typed)
+    is TraitType     -> (trait_gives(arg, trait_key, typed)
+        || struct_implements_trait(arg, trait_key, typed))
     is DistinctType  -> (struct_implements_trait(arg, trait_key, typed)
         || satisfies_bound(arg.backing, trait_key, typed))
     is ArrayType     -> trait_key != DISPLAY_TRAIT_KEY && struct_implements_trait(arg, trait_key, typed)
@@ -608,6 +630,12 @@ satisfies_bound :: fn(arg: Type, trait_key: string, typed: TypedProgram) -> bool
         struct_implements_trait(arg, trait_key, typed)
     }
 }
+
+// Whether every implementor of `t` implements the trait `trait_key`: `t` itself, or one
+// it requires.
+trait_gives :: fn(t: TraitType, trait_key: string, typed: TypedProgram) -> bool =
+    trait_key_of(t.symbol) == trait_key || with_required_traits([t], typed.resolved)
+        .any_match((required) -> trait_key_of(required.symbol) == trait_key)
 
 // A variant of `u` with no tag of its own (`is_untagged`) that sits beside another
 // non-null one : an `Equals` comparison, which tests which variant each side

@@ -354,13 +354,12 @@ surface_array_into_trait :: fn(ctx: FnLowerCtx, value: Type, slot: Type) -> void
     if value !is ArrayType && value !is UnionType {
         return
     }
-    for wanted in union_variants(slot) else [slot] {
-        if wanted is TraitType {
-            trait_decl :: ctx.typed.trait_decls[wanted.symbol.id] else continue
-            trait_key :: trait_key_of(wanted.symbol)
-            for m in trait_decl.members {
-                surface_array_variants(ctx, value, trait_key, m.name)
-            }
+    wanted :: (union_variants(slot) else [slot]).filter_is<TraitType>().collect()
+    for t in with_required_traits(wanted, ctx.typed.resolved) {
+        trait_decl :: ctx.typed.trait_decls[t.symbol.id] else continue
+        trait_key :: trait_key_of(t.symbol)
+        for m in trait_decl.members {
+            surface_array_variants(ctx, value, trait_key, m.name)
         }
     }
 }

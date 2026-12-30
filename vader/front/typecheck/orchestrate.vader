@@ -122,6 +122,7 @@ check_project_modules :: fn(
     impl_tables :: clone_impl_tables(base.impl_tables)
     alias_types :: base.alias_types.clone()
     alias_params :: base.alias_params.clone()
+    compositions :: base.compositions.clone()
     // Pre-resolve every module first so we can register all type
     // aliases project-wide before any fn signature is lowered.
     per_module :: Map<string, TypedProgram> {}
@@ -138,6 +139,7 @@ check_project_modules :: fn(
         )
         rm.alias_types = alias_types
         rm.alias_params = alias_params
+        rm.compositions = compositions
         rm.chosen_target = project.chosen_target
         rm.late_bodies = late_bodies[id] else rm.late_bodies
         typed :: new_typed_program(rm)
@@ -348,6 +350,7 @@ stage_tables :: fn(
     .impl_tables = typed.impl_tables,
     .alias_types = typed.resolved.alias_types,
     .alias_params = typed.resolved.alias_params,
+    .compositions = typed.resolved.compositions,
     .import_targets = wire_targets,
     .struct_decls = typed.struct_decls,
     .struct_fields = typed.struct_fields,
@@ -369,6 +372,7 @@ share_stage_tables :: fn(typed: TypedProgram, base: StageBase, imports_to: Map<i
     typed.impl_tables = base.impl_tables
     typed.resolved.alias_types = base.alias_types
     typed.resolved.alias_params = base.alias_params
+    typed.resolved.compositions = base.compositions
     typed.import_targets = base.import_targets
     typed.resolved.imports_to = imports_to
     typed.struct_decls = base.struct_decls

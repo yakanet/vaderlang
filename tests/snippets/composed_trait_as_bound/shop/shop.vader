@@ -1,0 +1,19 @@
+// Traits a composition of another module names.
+
+module "snippet/shop"
+
+export Priced :: trait {
+    price :: fn(self) -> i32
+}
+
+i32[] implements Priced {
+    price :: fn(self) -> i32 = self[0]
+}
+
+export Named :: trait {
+    name :: fn(self) -> string
+}
+
+export Item :: trait = Priced & Named
+
+export tag_of :: fn<T: Item>(x: T) -> string = "${x.name()} at ${x.price()}"

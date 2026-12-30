@@ -1,0 +1,4 @@
+[23:18] error[T3006] trait not satisfied: `More` requires `Bump`, and `Plain` does not implement it
+[23:18] error[T3006] trait not satisfied: `More` requires `Display`, and `Plain` does not implement it ; write `Display` in an `@auto(...)` above `Plain`
+[24:17] error[T3006] trait not satisfied: `More` requires `Display`, and `Half` does not implement it ; write `Display` in an `@auto(...)` above `Half`
+[29:5] error[T3006] trait not satisfied: type parameter `T` of `show` requires `Display`, and `Half` does not implement it ; write `Display` in an `@auto(...)` above `Half`

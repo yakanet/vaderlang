@@ -166,18 +166,20 @@ method_target :: fn(
 }
 
 // The trait a receiver of type `receiver` dispatches `field` through at run time :
-// a trait value's own, unless the member is a free fn by UFCS ; a union's or an
-// erased bound's, as recorded.
+// the one recorded, which a trait value's own may require ; a trait value's own when
+// none is, unless the member is a free fn by UFCS.
 virtual_trait :: fn(
     ctx: FnLowerCtx,
     callee: Callee | null,
     field: FieldExpr,
     receiver: Type,
 ) -> string | null {
-    if receiver is TraitType && ctx.typed.ufcs_receiver_types[field.id] == null {
+    recorded :: dispatch_trait(callee, receiver)
+    if recorded == null && receiver is TraitType
+        && ctx.typed.ufcs_receiver_types[field.id] == null {
         return trait_key_of(receiver.symbol)
     }
-    return dispatch_trait(callee, receiver)
+    return recorded
 }
 
 // The operands of `call` for `target` : its receiver, then its arguments, each

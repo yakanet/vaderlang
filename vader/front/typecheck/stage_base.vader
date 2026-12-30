@@ -28,6 +28,7 @@ export StageBase :: struct {
     impl_tables:             ImplTables = ImplTables {}
     alias_types:             Map<i32, Type> = Map<i32, Type> {}
     alias_params:            Map<i32, TypeParamType[*]> = Map<i32, TypeParamType[*]> {}
+    compositions:            Map<i32, TraitComposition> = Map<i32, TraitComposition> {}
     import_targets:          ImportTargetTable = ImportTargetTable {}
     struct_decls:            Map<i32, AST.StructDecl> = Map<i32, AST.StructDecl> {}
     struct_fields:           Map<i32, Map<string, StructFieldInfo>> =
@@ -102,6 +103,7 @@ export contribution_of :: fn(after: StageBase, before: StageBase) -> StageBase =
     .impl_tables = impl_tables_added(after.impl_tables, before.impl_tables),
     .alias_types = added(after.alias_types, before.alias_types),
     .alias_params = added(after.alias_params, before.alias_params),
+    .compositions = added(after.compositions, before.compositions),
     .import_targets = import_targets_added(after.import_targets, before.import_targets),
     .struct_decls = added(after.struct_decls, before.struct_decls),
     .struct_fields = added(after.struct_fields, before.struct_fields),
@@ -126,6 +128,7 @@ export add_contribution :: fn(base: StageBase, c: StageBase) -> void {
     add_impl_tables(base.impl_tables, c.impl_tables)
     merge(base.alias_types, c.alias_types)
     merge(base.alias_params, c.alias_params)
+    merge(base.compositions, c.compositions)
     merge(base.import_targets.symbol_targets, c.import_targets.symbol_targets)
     merge(base.import_targets.namespace_targets, c.import_targets.namespace_targets)
     merge(base.struct_decls, c.struct_decls)

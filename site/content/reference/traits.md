@@ -219,7 +219,15 @@ Hashable :: trait<T> : Hash & Equals {
 }
 ```
 
-The composition is an `&`-chain in type position, with the precedence of a type intersection. A bound `T: Foo` requires every composed trait.
+The composition is an `&`-chain in type position, with the precedence of a type intersection. A bound `T: Foo` requires every composed trait, at any depth, and gives `T` the members of them all:
+
+```vader
+total :: fn<T: Hashable>(x: T) -> u64 = x.hash() + x.fingerprint()
+```
+
+- With `=`, a type that implements every composed trait meets the bound: the composition needs no impl of its own. A slot of the composition type (`n: Numeric`) still asks for one.
+- With `:`, the type implements the trait itself, and an impl on a type that lacks one of the composed traits is an error.
+- A value typed by the trait (`h: Hashable`) has the members the trait declares, not those of the traits it composes.
 
 A single trait and no method of its own make an alias, which stands for the trait it names, arguments included:
 

@@ -25,6 +25,16 @@ import "vader/support/target"
 
 import "toolchain/diagnostics"
 
+/// What a trait composed of others requires of its implementors.
+export TraitComposition :: struct {
+    /// The trait's own type parameters, which `traits` name.
+    params: TypeParamType[*]
+    traits: TraitType[*]
+    /// Whether the trait is its composition alone (`Numeric :: trait = Add & Sub`) :
+    /// a type that implements them all needs no impl of it.
+    alone: bool
+}
+
 /// One resolver output entry per source module.
 ///
 /// `symbols` is sorted by name so the dump is stable regardless of decl
@@ -85,6 +95,9 @@ export ResolvedModule :: struct {
     /// so `type_from_expr` can substitute them when the alias is instantiated
     /// (`Maybe(i32)` -> `i32 | null`).
     alias_params: Map<i32, TypeParamType[*]> = Map<i32, TypeParamType[*]> {}
+    /// The traits each composed trait requires, by its symbol id, shared as the
+    /// aliases are.
+    compositions: Map<i32, TraitComposition> = Map<i32, TraitComposition> {}
     /// The branch a type chosen by the target takes: the target whose `@target`
     /// bodies the load kept (`vader/front/typecheck/target_choice.vader`). Null
     /// folds for the host.
@@ -222,6 +235,7 @@ export resolve_module_files :: fn(
         .imports_to                = Map<i32, Symbol> {},
         .alias_types               = Map<i32, Type> {},
         .alias_params              = Map<i32, TypeParamType[*]> {},
+        .compositions              = Map<i32, TraitComposition> {},
         .type_param_bounds         = resolved.type_param_bounds,
         .trait_self_params         = resolved.trait_self_params,
         .impl_self_aliases         = resolved.impl_self_aliases,

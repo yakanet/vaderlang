@@ -1,0 +1,190 @@
+# Lower
+
+## snippet
+  snippet.Pen :: struct { cost: i32 }  // snippet$Pen
+  snippet.Pen.price :: fn(self: Pen) -> i32 {  // snippet$Pen$snippet_shop$Priced$price
+      self.cost
+  }
+  snippet.Pen.name :: fn(self: Pen) -> string {  // snippet$Pen$snippet_shop$Named$name
+      "pen"
+  }
+  snippet.Pen.equals :: fn(self: Pen, other: Pen) -> bool {  // snippet$Pen$std_core$Equals$equals
+      self.cost == other.cost
+  }
+  snippet.Pen.label :: fn(self: Pen) -> string {  // snippet$Pen$Stocked$label
+      {
+          __p_0: string = snippet.Pen.name(self)
+          __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(23) +% std_core$Intrinsic$byte_len(__p_0))
+          __off_2: i64 = 0
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, "<")
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, __p_0)
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, " ")
+          __off_2 = std.core.write_int(__buf_1, __off_2, snippet.Pen.price(self))
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, ">")
+          std.core.finish_buffer(__buf_1, __off_2)
+      } :string
+  }
+  snippet.Pen.into :: fn(self: Pen) -> i64 {  // snippet$Pen$std_core$Into$into
+      i64(self.cost)
+  }
+  snippet.Pen.unit :: fn(self: Pen) -> string {  // snippet$Pen$Measured$unit
+      "cm"
+  }
+  snippet.Pen.size :: fn(self: Pen) -> i32 {  // snippet$Pen$Boxed$size
+      1
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      pen: Pen = Pen { .cost = 3 }
+      std.console.println<string>(snippet.shop.tag_of<Pen>(pen))
+      std.console.println<string>(snippet.compare<Pen>(pen, Pen { .cost = 4 }))
+      std.console.println<string>(snippet.measure<Pen>(pen))
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.Crate<AnyObject>.price(Crate<AnyObject> { .held = pen }))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>(snippet.Pen.label(pen))
+      boxes: Boxed[] = [pen, [10, 20] :i32[2]] :Boxed[]
+      {
+          __for_arr_2: Boxed[] = boxes
+          __for_len_3: i64 = @array.len(__for_arr_2)
+          __for_i_4: i64 = 0
+          for __for_i_4 < __for_len_3 {
+              b: Boxed = __for_arr_2[__for_i_4]
+              std.console.println<string>({
+                  __buf_5: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+                  __off_6: i64 = 0
+                  __off_6 = std.core.write_int(__buf_5, __off_6, snippet.unit_price<Boxed>(b))
+                  std.core.finish_buffer(__buf_5, __off_6)
+              } :string)
+          } @step {
+              __for_i_4 = __for_i_4 +% i64(1)
+          }
+      }
+      std.console.println<string>({
+          __buf_7: Buffer = std_core$Intrinsic$new_byte_buffer(i64(11))
+          __off_8: i64 = 0
+          __off_8 = std.core.write_bool(__buf_7, __off_8, true)
+          __off_8 = std.core.write_string_at(__buf_7, __off_8, " ")
+          __off_8 = std.core.write_bool(__buf_7, __off_8, false)
+          std.core.finish_buffer(__buf_7, __off_8)
+      } :string)
+      return 0
+  }
+  snippet.Crate<Pen> :: struct { held: AnyObject }  // snippet$Crate__snippet_Pen
+  snippet.Crate<AnyObject>.price :: fn(self: Crate<AnyObject>) -> i32 {  // snippet$Crate$snippet_shop$Priced$price__AnyObject
+      @vcall(snippet.shop.Priced.price, self.held) * 12
+  }
+  snippet.Shelf<Pen> :: struct { first: AnyObject }  // snippet$Shelf__snippet_Pen
+  snippet.i32[].size :: fn(self: i32[]) -> i32 {  // snippet$$array$Boxed$size__i32
+      i32(@array.len(self))
+  }
+  snippet.unit_price<Boxed> :: fn(x: Boxed) -> i32 {  // snippet$unit_price__snippet_Boxed
+      @vcall(snippet.shop.Priced.price, x) / @vcall(snippet.Boxed.size, x)
+  }
+  snippet.compare<Pen> :: fn(a: Pen, b: Pen) -> string {  // snippet$compare__snippet_Pen
+      {
+          __p_0: string = snippet.Pen.label(a)
+          __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27) +% std_core$Intrinsic$byte_len(__p_0))
+          __off_2: i64 = 0
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, __p_0)
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, " ")
+          __off_2 = std.core.write_bool(__buf_1, __off_2, snippet.Pen.equals(a, b))
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, " ")
+          __off_2 = std.core.write_int(__buf_1, __off_2, snippet.Pen.price(b))
+          std.core.finish_buffer(__buf_1, __off_2)
+      } :string
+  }
+  snippet.measure<Pen> :: fn(x: Pen) -> string {  // snippet$measure__snippet_Pen
+      size: i64 = snippet.Pen.into(x)
+      return {
+          __p_0: string = snippet.Pen.unit(x)
+          __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(46) +% std_core$Intrinsic$byte_len(__p_0))
+          __off_2: i64 = 0
+          __off_2 = std.core.write_int(__buf_1, __off_2, size)
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, " ")
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, __p_0)
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, " for ")
+          __off_2 = std.core.write_int(__buf_1, __off_2, snippet.Pen.price(x))
+          std.core.finish_buffer(__buf_1, __off_2)
+      } :string
+  }
+  snippet.Crate<AnyObject> :: struct { held: AnyObject }  // snippet$Crate__AnyObject
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  snippet$Pen$std_core$Equals$equals$guard :: fn(self: Pen, other: Any) -> bool {
+      (other is Pen) && snippet.Pen.equals(self, Pen(other))
+  }
+  vtable snippet.Boxed.size for Pen  snippet.Pen.size  // snippet$Pen$Boxed$size
+  vtable snippet.Boxed.size for i32[]  snippet.i32[].size  // snippet$$array$Boxed$size__i32
+  vtable snippet.Measured.unit for Pen  snippet.Pen.unit  // snippet$Pen$Measured$unit
+  vtable snippet.Stocked.label for Pen  snippet.Pen.label  // snippet$Pen$Stocked$label
+  vtable snippet.shop.Named.name for Pen  snippet.Pen.name  // snippet$Pen$snippet_shop$Named$name
+  vtable snippet.shop.Priced.price for Crate<AnyObject>  snippet.Crate<AnyObject>.price  // snippet$Crate$snippet_shop$Priced$price__AnyObject
+  vtable snippet.shop.Priced.price for Pen  snippet.Pen.price  // snippet$Pen$snippet_shop$Priced$price
+  vtable std.core.Equals.equals for Pen  snippet$Pen$std_core$Equals$equals$guard
+  vtable std.core.Into.into for Pen  snippet.Pen.into  // snippet$Pen$std_core$Into$into
+
+## snippet/shop
+  snippet.shop.i32[].price :: fn(self: i32[]) -> i32 {  // snippet_shop$$array$Priced$price__i32
+      self[0]
+  }
+  snippet.shop.tag_of<Pen> :: fn(x: Pen) -> string {  // snippet_shop$tag_of__snippet_Pen
+      {
+          __p_0: string = snippet.Pen.name(x)
+          __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(24) +% std_core$Intrinsic$byte_len(__p_0))
+          __off_2: i64 = 0
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, __p_0)
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, " at ")
+          __off_2 = std.core.write_int(__buf_1, __off_2, snippet.Pen.price(x))
+          std.core.finish_buffer(__buf_1, __off_2)
+      } :string
+  }
+  vtable snippet.shop.Priced.price for i32[]  snippet.shop.i32[].price  // snippet_shop$$array$Priced$price__i32
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec

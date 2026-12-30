@@ -158,14 +158,52 @@ bound_names_int :: fn(bound: AST.Expr, resolved: ResolvedModule) -> bool {
     return names_int_base(bound, resolved)
 }
 
-/// The traits `bound` names, with their arguments (`Contains<i32>`), left to right.
+/// The traits `bound` asks for, with their arguments (`Contains<i32>`), left to right,
+/// each followed by those it requires (`with_required_traits`).
 ///
 /// @param bound     the bound, as written.
 /// @param resolved  the module that writes it.
 export bound_traits :: fn(bound: AST.Expr, resolved: ResolvedModule) -> TraitType[*] {
     traits: TraitType[*]: []
     collect_bound_trait_types(bound, resolved, traits, diag_sink())
-    return traits
+    return with_required_traits(traits, resolved)
+}
+
+/// `traits`, each followed by those it requires, at any depth and once each. One that
+/// is its composition alone (`Numeric :: trait = Add & Sub`) gives way to them.
+///
+/// @param traits    trait instances.
+/// @param resolved  holds the project's compositions.
+export with_required_traits :: fn(traits: TraitType[], resolved: ResolvedModule) -> TraitType[*] {
+    out: TraitType[*]: []
+    for t in traits {
+        add_required_traits(t, resolved, out, 0)
+    }
+    return out
+}
+
+add_required_traits :: fn(
+    t: TraitType, resolved: ResolvedModule, out: TraitType[*], depth: i32,
+) -> void {
+    named :: through_trait_aliases(t, resolved)
+    if named !is TraitType || depth > AST.MAX_TRAIT_ALIAS_DEPTH
+        || out.any_match((have) -> equals_type(have, named)) {
+        return
+    }
+    composition :: resolved.compositions[named.symbol.id] else {
+        out.push(named)
+        return
+    }
+    if !composition.alone {
+        out.push(named)
+    }
+    bindings :: alias_bindings(composition.params, named.args)
+    for required in composition.traits {
+        instance :: substitute_map(required, bindings)
+        if instance is TraitType {
+            add_required_traits(instance, resolved, out, depth + 1)
+        }
+    }
 }
 
 // Report what is wrong with the traits the bounds of the module `resolved` name. The
@@ -208,33 +246,35 @@ check_alias_instance :: fn(n: AST.Node, typed: TypedProgram, diags: Diagnostic[*
     return .Descend
 }
 
+// Push the traits `bound` names into `out` ; false when a name in it does not resolve
+// yet.
 collect_bound_trait_types :: fn(
     bound: AST.Expr, resolved: ResolvedModule, out: TraitType[*], diags: Diagnostic[*],
-) -> void {
+) -> bool {
     if bound is AST.BinaryExpr && bound.op == .BitAnd {
-        collect_bound_trait_types(bound.left, resolved, out, diags)
-        collect_bound_trait_types(bound.right, resolved, out, diags)
-        return
+        left :: collect_bound_trait_types(bound.left, resolved, out, diags)
+        return collect_bound_trait_types(bound.right, resolved, out, diags) && left
     }
     // `Int` is a bound of its own, no trait (`bound_names_int`).
     if names_int_base(bound, resolved) {
-        return
+        return true
     }
     bound_type :: type_from_expr(bound, resolved, diags)
     if bound_type is TraitType {
         out.push(bound_type)
-        return
+        return !type_contains_unresolved(bound_type)
     }
     if bound_type is TypeMetaType {
         diags.push(typecheck_error(.TypeMismatch, bound.span,
             "a type parameter is always a type: write `<T>`, with no `type` in its bound"))
-        return
+        return true
     }
     // A union written in the bound is the resolver's to report (R2042).
     if bound_type !is UnresolvedType && bound !is AST.BinaryExpr {
         diags.push(typecheck_error(.TypeMismatch, bound.span,
             "a bound names traits, joined by `&`, got `${display_type(bound_type)}`"))
     }
+    return bound_type !is UnresolvedType
 }
 
 record_struct_trait_args :: fn(

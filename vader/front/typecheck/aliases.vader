@@ -58,10 +58,24 @@ register_alias_decl :: fn(decl: AST.Decl, typed: TypedProgram) -> bool {
         return decl.ty != null || register_alias_const(decl, typed)
     }
     if decl is AST.TraitDecl {
-        target :: AST.trait_alias_target(decl) else return true
+        target :: AST.trait_alias_target(decl) else return register_composition(typed, decl)
         return register_alias(typed, decl.name_span, target, decl.type_params)
     }
     return true
+}
+
+// Register the traits `decl` composes, if any ; false when one does not settle yet.
+register_composition :: fn(typed: TypedProgram, decl: AST.TraitDecl) -> bool {
+    required :: decl.requires else return true
+    sym :: symbol_declared_at(typed.resolved, decl.name_span) else return true
+    traits: TraitType[*]: []
+    settled :: collect_bound_trait_types(required, typed.resolved, traits, diag_sink())
+    typed.resolved.compositions[sym.id] = TraitComposition {
+        .params = quantifier_of(decl.type_params, typed.resolved),
+        .traits,
+        .alone = decl.members.is_empty(),
+    }
+    return settled
 }
 
 // Register the alias declared at `name_span` as the type `aliased` writes, over

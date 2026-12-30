@@ -1,0 +1,87 @@
+// A bound naming a composed trait gives the members of every trait it requires, at
+// any depth and with their arguments. A composition alone (`Item`) needs no impl of
+// its own ; one with a member (`Stocked`) does. A value typed by the trait meets the
+// bound too, whatever it holds.
+//
+// Expected: one line per shape below.
+
+module "snippet"
+
+import "snippet/shop"
+import "std/console"
+
+Stocked :: trait: Item & Equals {
+    label :: fn(self) -> string = "<${self.name()} ${self.price()}>"
+}
+
+Measured :: trait<T>: Into<T> & Priced {
+    unit :: fn(self) -> string
+}
+
+Pen :: struct { cost: i32 }
+
+Pen implements Priced {
+    price :: fn(self) -> i32 = self.cost
+}
+
+Pen implements Named {
+    name :: fn(self) -> string = "pen"
+}
+
+Pen implements Equals {
+    equals :: fn(self, other: Self) -> bool = self.cost == other.cost
+}
+
+Pen implements Stocked {}
+
+Pen implements Into<i64> {
+    into :: fn(self) -> i64 = i64(self.cost)
+}
+
+Pen implements Measured<i64> {
+    unit :: fn(self) -> string = "cm"
+}
+
+Crate :: struct<T> { held: T }
+
+Crate<T> implements<T: Item> Priced {
+    price :: fn(self) -> i32 = self.held.price() * 12
+}
+
+Shelf :: struct<T: Stocked> { first: T }
+
+Boxed :: trait: Priced {
+    size :: fn(self) -> i32
+}
+
+Pen implements Boxed {
+    size :: fn(self) -> i32 = 1
+}
+
+i32[] implements Boxed {
+    size :: fn(self) -> i32 = i32(self.len())
+}
+
+unit_price :: fn<T: Boxed>(x: T) -> i32 = x.price() / x.size()
+
+compare :: fn<T: Stocked>(a: T, b: T) -> string = "${a.label()} ${a == b} ${b.price()}"
+
+measure :: fn<T: Measured<i64>>(x: T) -> string {
+    size: i64: x.into()
+    return "${size} ${x.unit()} for ${x.price()}"
+}
+
+main :: fn() -> i32 {
+    pen :: Pen { 3 }
+    println(tag_of(pen))
+    println(compare(pen, Pen { 4 }))
+    println(measure(pen))
+    println("${Crate<Pen> { pen }.price()}")
+    println(Shelf<Pen> { pen }.first.label())
+    boxes: Boxed[]: [pen, [10, 20]]
+    for b in boxes {
+        println("${unit_price(b)}")
+    }
+    println("${@satisfies(Pen, Item)} ${@satisfies(i32, Item)}")
+    return 0
+}
