@@ -18,6 +18,17 @@ import "snippet/util"
 
 label :: fn(x: i32) -> string = "caller ${x}"
 
+tripled :: fn(p: Price) -> i32 = -1
+kind :: fn(p: Price) -> string = "caller"
+
+Labelled :: trait {
+    label_of :: fn(self) -> string
+}
+
+Price implements Labelled {
+    label_of :: fn(self) -> string = "caller"
+}
+
 main :: fn() -> i32 {
     println(named())
     println(label(1))
@@ -30,5 +41,8 @@ main :: fn() -> i32 {
     println("namespace, omitted: ${L.salute("Bob")}")
     println("namespace, positional: ${L.salute("Eve", "Hello")}")
     println("namespace, named: ${L.salute(name = "Al", prefix = "Yo")}")
+    println("methods: ${public_method()} ${private_method()} ${overloaded_method()}")
+    println("${shadowed_method()} ${own_before_imported()} ${internal_field()}")
+    println("the caller's own: ${Price {}.tripled()} ${Price {}.kind()} ${Price {}.label_of()}")
     return 0
 }

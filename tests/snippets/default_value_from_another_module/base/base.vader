@@ -1,3 +1,4 @@
 module "snippet/base"
 
 export greeting :: fn() -> string = "hello"
+export shared :: fn(n: i32) -> string = "base ${n}"

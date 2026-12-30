@@ -93,21 +93,15 @@ export overload_suffix :: fn(module: ResolvedModule, name: string, name_span: Sp
 /// @return       that file's name -> overloads table, or null.
 imported_overloads_table_in :: fn(
     typed: TypedProgram, file: string,
-) -> Map<string, FnCandidate[*]> | null = typed.imported_fn_overloads[file]
+) -> Map<string, FnCandidate[*]> | null = declaring_program(typed, file).imported_fn_overloads[file]
 
-/// Lend `into` the imported overloads of `file`, a file of `from`: a default value
-/// `from` declares is checked in `into`, and resolves its `x.f()` as its own file
-/// does. The key is the file path, which none of `into`'s own files share. The
-/// table is shared, not copied: `from` fills it afresh IN PLACE on every populate
-/// (`file_overload_table`), so it holds whichever of the two modules is populated
-/// first.
+/// The module whose functions and imports `x.f()` reads in `file`: `typed`, or the
+/// module `file` belongs to when a default value of it is checked in `typed`.
 ///
-/// @param from  the module that declares the default.
-/// @param into  the module that checks it.
-/// @param file  the declaring file.
-share_file_overloads :: fn(from: TypedProgram, into: TypedProgram, file: string) -> void {
-    into.imported_fn_overloads[file] = file_overload_table(from, file)
-}
+/// @param typed  the module being checked.
+/// @param file   the file the access is written in.
+declaring_program :: fn(typed: TypedProgram, file: string) -> TypedProgram =
+    typed.lent_files[file] else typed
 
 /// Lend the scope of `file` to `alias`, a file name no source has: a body a stage
 /// gives once the comptime has run is parsed under one, and resolves its calls and
@@ -158,6 +152,9 @@ export FnCandidate :: struct {
     symbol: Symbol
     /// Null when the providing module produced no `FnDecl` for the symbol.
     decl: AST.FnDecl | null = null
+    /// Whether the module of the call declares it, rather than one its file imports:
+    /// it then wins a tie.
+    own: bool = false
 }
 
 /// The `std/runtime/scheduler` functions through which a value built on first use
@@ -608,9 +605,13 @@ export TypedProgram :: struct {
     /// Keyed per file because imports are file-scoped (reference §*Modules*) while a
     /// `TypedProgram` covers a whole module: two files of one module may import
     /// different modules, or the same one under different modifier lists, and
-    /// neither may lend its names to the other. A file of another module may be
-    /// a key too, its table shared with that module (`share_file_overloads`).
+    /// neither may lend its names to the other.
     imported_fn_overloads: Map<string, Map<string, FnCandidate[*]>>
+
+    /// The module of each file whose default values are checked here: a default an
+    /// imported function declares resolves its `x.f()` as its own file does
+    /// (`declaring_program`).
+    lent_files: Map<string, TypedProgram> = Map<string, TypedProgram> {}
 
     /// The traits each file sees, keyed like `imported_fn_overloads`: a trait
     /// member is a candidate only where its trait is (`trait_scope.vader`).

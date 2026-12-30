@@ -10,6 +10,15 @@
           std.core.finish_buffer(__buf_0, __off_1)
       } :string
   }
+  snippet.tripled :: fn(p: Price) -> i32 {  // snippet$tripled
+      -1
+  }
+  snippet.kind :: fn(p: Price) -> string {  // snippet$kind
+      "caller"
+  }
+  snippet.Price.label_of :: fn(self: Price) -> string {  // snippet$snippet_util$Price$Labelled$label_of
+      "caller"
+  }
   snippet.main :: fn() -> i32 {  // snippet$main
       std.console.println<string>(snippet.util.named(snippet.util.label(7)))
       std.console.println<string>(snippet.label(1))
@@ -37,6 +46,46 @@
       std.console.println<string>(concat_2("namespace, omitted: ", snippet.labels.salute("Bob", "Hi")))
       std.console.println<string>(concat_2("namespace, positional: ", snippet.labels.salute("Eve", "Hello")))
       std.console.println<string>(concat_2("namespace, named: ", snippet.labels.salute("Al", "Yo")))
+      std.console.println<string>({
+          __p_6: i32 = snippet.util.public_method(snippet.util.doubled(Price { .cents = 7, .margin = 5 }))
+          __p_7: i32 = snippet.util.private_method(snippet.util.tripled(Price { .cents = 7, .margin = 5 }))
+          __p_8: string = snippet.util.overloaded_method(snippet.util.kind(Price { .cents = 7, .margin = 5 }))
+          __buf_9: Buffer = std_core$Intrinsic$new_byte_buffer(i64(51) +% std_core$Intrinsic$byte_len(__p_8))
+          __off_10: i64 = 0
+          __off_10 = std.core.write_string_at(__buf_9, __off_10, "methods: ")
+          __off_10 = std.core.write_int(__buf_9, __off_10, __p_6)
+          __off_10 = std.core.write_string_at(__buf_9, __off_10, " ")
+          __off_10 = std.core.write_int(__buf_9, __off_10, __p_7)
+          __off_10 = std.core.write_string_at(__buf_9, __off_10, " ")
+          __off_10 = std.core.write_string_at(__buf_9, __off_10, __p_8)
+          std.core.finish_buffer(__buf_9, __off_10)
+      } :string)
+      std.console.println<string>({
+          __p_11: string = snippet.util.shadowed_method(snippet.util.label_of(Price { .cents = 7, .margin = 5 }))
+          __p_12: string = snippet.util.own_before_imported(snippet.util.shared(1))
+          __buf_13: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22) +% (std_core$Intrinsic$byte_len(__p_11) +% std_core$Intrinsic$byte_len(__p_12)))
+          __off_14: i64 = 0
+          __off_14 = std.core.write_string_at(__buf_13, __off_14, __p_11)
+          __off_14 = std.core.write_string_at(__buf_13, __off_14, " ")
+          __off_14 = std.core.write_string_at(__buf_13, __off_14, __p_12)
+          __off_14 = std.core.write_string_at(__buf_13, __off_14, " ")
+          __off_14 = std.core.write_int(__buf_13, __off_14, snippet.util.internal_field(6))
+          std.core.finish_buffer(__buf_13, __off_14)
+      } :string)
+      std.console.println<string>({
+          __p_15: i32 = snippet.tripled(Price { .cents = 7, .margin = 5 })
+          __p_16: string = snippet.kind(Price { .cents = 7, .margin = 5 })
+          __p_17: string = snippet.Price.label_of(Price { .cents = 7, .margin = 5 })
+          __buf_18: Buffer = std_core$Intrinsic$new_byte_buffer(i64(40) +% (std_core$Intrinsic$byte_len(__p_16) +% std_core$Intrinsic$byte_len(__p_17)))
+          __off_19: i64 = 0
+          __off_19 = std.core.write_string_at(__buf_18, __off_19, "the caller's own: ")
+          __off_19 = std.core.write_int(__buf_18, __off_19, __p_15)
+          __off_19 = std.core.write_string_at(__buf_18, __off_19, " ")
+          __off_19 = std.core.write_string_at(__buf_18, __off_19, __p_16)
+          __off_19 = std.core.write_string_at(__buf_18, __off_19, " ")
+          __off_19 = std.core.write_string_at(__buf_18, __off_19, __p_17)
+          std.core.finish_buffer(__buf_18, __off_19)
+      } :string)
       return 0
   }
   __lambda_snippet_0 :: fn(n: i32) -> i32 {
@@ -99,6 +148,7 @@
       std_core$Intrinsic$buffer_write_string(buf, c1, p2)
       std_core$Intrinsic$buffer_intern_string(buf, c2)
   }
+  vtable snippet.Labelled.label_of for Price  snippet.Price.label_of  // snippet$snippet_util$Price$Labelled$label_of
 
 ## snippet/base
   snippet.base.greeting :: fn() -> string {  // snippet_base$greeting
@@ -161,6 +211,46 @@
       }
       return sb
   }
+  snippet.util.public_method :: fn(v: i32) -> i32 {  // snippet_util$public_method
+      v
+  }
+  snippet.util.doubled :: fn(p: Price) -> i32 {  // snippet_util$doubled
+      p.cents * 2
+  }
+  snippet.util.private_method :: fn(v: i32) -> i32 {  // snippet_util$private_method
+      v
+  }
+  snippet.util.tripled :: fn(p: Price) -> i32 {  // snippet_util$tripled
+      p.cents * 3
+  }
+  snippet.util.overloaded_method :: fn(v: string) -> string {  // snippet_util$overloaded_method
+      v
+  }
+  snippet.util.kind :: fn(p: Price) -> string {  // snippet_util$kind
+      "price"
+  }
+  snippet.util.shadowed_method :: fn(v: string) -> string {  // snippet_util$shadowed_method
+      v
+  }
+  snippet.util.label_of :: fn(p: Price) -> string {  // snippet_util$label_of
+      "util"
+  }
+  snippet.util.own_before_imported :: fn(v: string) -> string {  // snippet_util$own_before_imported
+      v
+  }
+  snippet.util.shared :: fn(n: i32) -> string {  // snippet_util$shared
+      {
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(25))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "util ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, n)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string
+  }
+  snippet.util.internal_field :: fn(v: i32) -> i32 {  // snippet_util$internal_field
+      v
+  }
+  snippet.util.Price :: struct { cents: i32, margin: i32 }  // snippet_util$Price
 
 ## lowered in dependencies
   std/console

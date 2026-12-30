@@ -414,7 +414,8 @@ member_completion :: fn(
     for [name, field] in fields {
         // Any other field leaves its name to a function: `x.message` reads the
         // field, `x.message()` calls the method.
-        if recv_type is StructType && field_takes_call(field, recv_type, cached.result.typed) {
+        if recv_type is StructType
+            && field_takes_call(field, recv_type, cached.result.typed, file_path) {
             seen[name] = true
         }
         // The field's resolved type is the completion detail (`body: BlockExpr`).

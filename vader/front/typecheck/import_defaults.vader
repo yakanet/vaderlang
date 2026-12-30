@@ -45,9 +45,8 @@ publish_default_resolutions :: fn(
             has_default = true
         }
     }
-    // A default's `x.f()` resolves among the free fns its own file imports.
     if has_default {
-        share_file_overloads(from, into, fd.span.start.file)
+        into.lent_files[fd.span.start.file] = from
     }
 }
 

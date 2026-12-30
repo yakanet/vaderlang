@@ -45,7 +45,7 @@ visible_path :: fn(ctx: TaskCtx, body: TaskBody, root: i64, path: PartPath) -> P
 hides :: fn(body: TaskBody, t: Type, name: string) -> bool {
     st :: struct_backing(t) else return false
     field :: struct_field_info(body.typed, st.symbol.id, name) else return false
-    return field_hidden_here(field, body.typed)
+    return field_hidden_here(field, body.typed, body.decl.span.start.file)
 }
 
 // The type of root `root`: a parameter's or a local's ; null for a singleton, or

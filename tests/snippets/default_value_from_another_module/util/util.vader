@@ -41,3 +41,27 @@ export turns :: fn(make: fn() -> (fn() -> i32)[*] = () -> {
     }
     return sb
 }
+
+export Price :: struct {
+    cents: i32 = 7
+    @internal
+    margin: i32 = 5
+}
+
+// The defaults call functions of this module as methods: an exported one, a
+// private one, one of two overloads, and one an import exports too. The module of
+// the calls declares its own of the same names, one through a trait.
+export doubled :: fn(p: Price) -> i32 = p.cents * 2
+tripled :: fn(p: Price) -> i32 = p.cents * 3
+kind :: fn(p: Price) -> string = "price"
+kind :: fn(n: i32) -> string = "number"
+export public_method :: fn(v: i32 = Price {}.doubled()) -> i32 = v
+export private_method :: fn(v: i32 = Price {}.tripled()) -> i32 = v
+export overloaded_method :: fn(v: string = Price {}.kind()) -> string = v
+label_of :: fn(p: Price) -> string = "util"
+export shadowed_method :: fn(v: string = Price {}.label_of()) -> string = v
+shared :: fn(n: i32) -> string = "util ${n}"
+export own_before_imported :: fn(v: string = 1.shared()) -> string = v
+
+// A default reads a field `@internal` to this module.
+export internal_field :: fn(v: i32 = Price { .margin = 6 }.margin) -> i32 = v

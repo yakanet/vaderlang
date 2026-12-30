@@ -22,7 +22,7 @@ AST :: import "toolchain/ast"
 with_near_member :: fn(
     d: Diagnostic, e: AST.FieldExpr, receiver: Type, typed: TypedProgram,
 ) -> Diagnostic {
-    names :: visible_fields(receiver, typed)
+    names :: visible_fields(receiver, typed, e.span.start.file)
     file :: e.span.start.file
     for name in callable_names(file, typed) {
         // Only the near ones are tried on the receiver, which costs far more.
@@ -65,17 +65,18 @@ with_near_trait_member :: fn(
     return d.with_near_name(e.field, e.field_span, names)
 }
 
-/// The fields a value of type `t` has that this module may read: those of the struct
-/// it is or stands on, or of the variant data of an enum ; none for any other type.
+/// The fields a value of type `t` has that `file` may read: those of the struct it is
+/// or stands on, or of the variant data of an enum ; none for any other type.
 ///
 /// @param t      the type.
 /// @param typed  the module's typed program.
-visible_fields :: fn(t: Type, typed: TypedProgram) -> string[*] {
+/// @param file   the file of the access.
+visible_fields :: fn(t: Type, typed: TypedProgram, file: string) -> string[*] {
     data :: if t is EnumType { t.data } else { struct_backing(t) }
     st :: data else return []
     fields :: typed.struct_fields[st.symbol.id] else return []
     return fields.values()
-        .filter((f) -> !field_hidden_here(f, typed))
+        .filter((f) -> !field_hidden_here(f, typed, file))
         .map((f) -> f.decl.name)
         .collect()
 }
@@ -83,7 +84,7 @@ visible_fields :: fn(t: Type, typed: TypedProgram) -> string[*] {
 // The names of the functions a call of `file` reaches: those of its module, and
 // those the file imports.
 callable_names :: fn(file: string, typed: TypedProgram) -> string[*] {
-    names :: typed.resolved.fn_overloads.keys().collect()
+    names :: declaring_program(typed, file).resolved.fn_overloads.keys().collect()
     imported :: imported_overloads_table_in(typed, file) else return names
     for name in imported.keys() {
         names.push(name)

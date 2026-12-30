@@ -10,5 +10,8 @@ tagged
 namespace, omitted: Hi, Bob
 namespace, positional: Hello, Eve
 namespace, named: Yo, Al
+methods: 14 21 price
+util util 1 6
+the caller's own: -1 caller caller
 # exit
 0

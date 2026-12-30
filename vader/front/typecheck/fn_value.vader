@@ -102,7 +102,7 @@ settle_among :: fn(
             "expected ${display_type(slot)}, got one of ${listed_types(types_of(candidates))}"))
         return TY_UNRESOLVED
     }
-    picked :: best_for_slot(fitting, wanted, typed) else {
+    picked :: best_for_slot(fitting, wanted) else {
         diags.push(unpicked_overload(expr, fitting, "several fit ${display_type(slot)}"))
         return TY_UNRESOLVED
     }
@@ -129,11 +129,11 @@ fits_slot :: fn(candidate: FnType, slot: FnType) -> bool =
 
 // The one function `fitting` leaves, narrowed by each preference that leaves some ; null
 // when several remain.
-best_for_slot :: fn(fitting: FnCandidate[], slot: FnType, typed: TypedProgram) -> FnCandidate | null {
+best_for_slot :: fn(fitting: FnCandidate[], slot: FnType) -> FnCandidate | null {
     preferences: (fn(FnCandidate) -> bool)[]: [
         (c) -> type_list_equals(c.ty.params, slot.params),
         (c) -> c.ty.type_params.len() == 0,
-        (c) -> c.symbol.module == typed.resolved.path,
+        (c) -> c.own,
     ]
     left := fitting
     for preferred in preferences {

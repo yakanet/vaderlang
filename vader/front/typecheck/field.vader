@@ -973,7 +973,7 @@ names_symbol_of_kind :: fn(target: AST.Expr, kind: SymbolKind, typed: TypedProgr
 // a failed dispatch is "no overload fit the receiver", not "unknown method".
 // Drives the tailored union-receiver hint.
 ufcs_name_has_candidates :: fn(name: string, file: string, typed: TypedProgram) -> bool {
-    if typed.resolved.fn_overloads[name] != null {
+    if declaring_program(typed, file).resolved.fn_overloads[name] != null {
         return true
     }
     imported :: imported_overloads_table_in(typed, file) else return false
@@ -1077,10 +1077,11 @@ report_arrays_for_tuples :: fn(
 takes_struct_field :: fn(target_ty: Type, e: AST.FieldExpr, typed: TypedProgram) -> bool {
     st :: struct_backing(target_ty) else return false
     field :: struct_field_info(typed, st.symbol.id, e.field) else return false
-    if field_hidden_here(field, typed) {
+    file :: e.span.start.file
+    if field_hidden_here(field, typed, file) {
         return false
     }
-    if !is_callee(typed, e) || field_takes_call(field, st, typed) {
+    if !is_callee(typed, e) || field_takes_call(field, st, typed, file) {
         return true
     }
     return narrow_field_if_active(e, substitute_struct_args(field.ty, st, typed), typed) is FnType
@@ -1093,9 +1094,15 @@ takes_struct_field :: fn(target_ty: Type, e: AST.FieldExpr, typed: TypedProgram)
 ///
 /// @param field  a field of `st`.
 /// @param st     the struct type of the receiver, whose arguments type the field.
-/// @param typed  the module the call is written in.
-export field_takes_call :: fn(field: StructFieldInfo, st: StructType, typed: TypedProgram) -> bool =
-    !field_hidden_here(field, typed) && substitute_struct_args(field.ty, st, typed) is FnType
+/// @param typed  the module checking the call.
+/// @param file   the file of the call.
+export field_takes_call :: fn(
+    field: StructFieldInfo,
+    st: StructType,
+    typed: TypedProgram,
+    file: string,
+) -> bool =
+    !field_hidden_here(field, typed, file) && substitute_struct_args(field.ty, st, typed) is FnType
 
 // What `e` reads from the common field of its name of the union `target_ty`, when it
 // comes before a method : every variant holds it at the same place for this module
@@ -1106,7 +1113,7 @@ taken_union_field :: fn(target_ty: Type, e: AST.FieldExpr, typed: TypedProgram) 
         return null
     }
     declared :: union_common_field_type(target_ty, e.field, typed) else return null
-    if !every_variant_shows(target_ty, e.field, typed) {
+    if !every_variant_shows(target_ty, e, typed) {
         return null
     }
     read :: narrow_field_if_active(e, declared, typed)
@@ -1116,27 +1123,29 @@ taken_union_field :: fn(target_ty: Type, e: AST.FieldExpr, typed: TypedProgram) 
     return read
 }
 
-// Whether every variant of `u`, a union of structs holding a field `name`, lets this
-// module read it.
-every_variant_shows :: fn(u: UnionType, name: string, typed: TypedProgram) -> bool {
+// Whether every variant of `u`, a union of structs holding the field `e` names, lets
+// the file of `e` read it.
+every_variant_shows :: fn(u: UnionType, e: AST.FieldExpr, typed: TypedProgram) -> bool {
     for v in u.variants {
         if v !is StructType {
             return false
         }
-        field :: struct_field_info(typed, v.symbol.id, name) else return false
-        if field_hidden_here(field, typed) {
+        field :: struct_field_info(typed, v.symbol.id, e.field) else return false
+        if field_hidden_here(field, typed, e.span.start.file) {
             return false
         }
     }
     return true
 }
 
-/// Whether `field` is `@internal` to another module than the one `typed` checks.
+/// Whether `field` is `@internal` to another module than the one of `file`.
 ///
 /// @param field  the field reached.
-/// @param typed  the module that reaches it.
-export field_hidden_here :: fn(field: StructFieldInfo, typed: TypedProgram) -> bool =
-    field.decl.visibility == .Private && field.owner.symbol.module != typed.resolved.path
+/// @param typed  the module being checked.
+/// @param file   the file that reaches it.
+export field_hidden_here :: fn(field: StructFieldInfo, typed: TypedProgram, file: string) -> bool =
+    field.decl.visibility == .Private
+        && field.owner.symbol.module != declaring_program(typed, file).resolved.path
 
 // Terminal struct-field lookup + the catch-all diagnostics for any
 // other unsupported shape. Returns a real Type (not Type | null)
@@ -1299,9 +1308,7 @@ export declared_struct_field_type :: fn(
 /// constructible, and pattern-bindable only from its declaring module. Fields
 /// are public by default, so this fires only for the rare opt-in field.
 ///
-/// Same-module access is always allowed: the test mirrors the established
-/// cross-module comparison `sym.module != typed.resolved.path`
-/// (`vader/front/typecheck/expr_ident.vader`). Shared by the read sites (a struct's
+/// Same-module access is always allowed. Shared by the read sites (a struct's
 /// field, a union's common one, an enum's variant data), the construction site
 /// (`struct_lit.vader`), and the pattern site (`match_expr.vader`).
 ///
@@ -1316,7 +1323,7 @@ check_internal_field :: fn(
     typed: TypedProgram,
     diags: Diagnostic[*],
 ) -> bool {
-    if !field_hidden_here(field, typed) {
+    if !field_hidden_here(field, typed, span.start.file) {
         return false
     }
     diags.push(
@@ -1828,7 +1835,7 @@ ranked_ufcs_candidate :: fn(
             rival = null
         } else if rank == best_rank && best != null
             && (arity > 0 || arguments == null && best.winner.ty.params.len() == ft.params.len())
-            && is_rival(best.winner, candidate, typed) {
+            && is_rival(best.winner, candidate) {
             rival = candidate
         }
     }

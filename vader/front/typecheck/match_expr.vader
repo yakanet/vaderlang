@@ -890,7 +890,7 @@ bind_struct_pattern :: fn(
             missing :: typecheck_error(
                 .MemberDoesNotExist, field.name_span,
                 "`${field.name}` on ${display_type(scrut)}")
-            names :: visible_fields(scrut, typed)
+            names :: visible_fields(scrut, typed, field.name_span.start.file)
             diags.push(missing.with_near_name(field.name, field.name_span, names))
             continue
         }

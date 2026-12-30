@@ -123,7 +123,7 @@ overload_without_arguments :: fn(candidates: FnCandidate[], typed: TypedProgram)
         return null
     }
     best :: callable[0]
-    return OverloadPick { .best, .rival = callable.find((other) -> is_rival(best, other, typed)) }
+    return OverloadPick { .best, .rival = callable.find((other) -> is_rival(best, other)) }
 }
 
 // Those of `candidates` a call without arguments fits at the level `arity`.
@@ -226,7 +226,7 @@ ranked_overload :: fn(
             best_rank = rank
             rival = null
         } else if rank == best_rank && best != null && arity > 0
-            && is_rival(best, candidate, typed) {
+            && is_rival(best, candidate) {
             rival = candidate
         }
     }
@@ -491,15 +491,15 @@ is_level_rival :: fn(best: FnCandidate, other: FnCandidate) -> bool =
 
 // An overload ranked level with `best` that the call cannot tell from it : one of
 // the same module (`is_level_rival`), or of another imported module.
-is_rival :: fn(best: FnCandidate, other: FnCandidate, typed: TypedProgram) -> bool =
-    is_level_rival(best, other) || is_import_rival(best, other, typed)
+is_rival :: fn(best: FnCandidate, other: FnCandidate) -> bool =
+    is_level_rival(best, other) || is_import_rival(best, other)
 
 // Two overloads two imported modules declare : the call cannot tell them apart. A
 // declaration of the calling module comes first among candidates and wins the tie,
 // and the prelude is never a rival.
-is_import_rival :: fn(best: FnCandidate, other: FnCandidate, typed: TypedProgram) -> bool =
+is_import_rival :: fn(best: FnCandidate, other: FnCandidate) -> bool =
     best.symbol.module != other.symbol.module
-        && best.symbol.module != typed.resolved.path
+        && !best.own
         && best.symbol.module_name != CORE_MODULE
         && other.symbol.module_name != CORE_MODULE
 
@@ -651,16 +651,18 @@ collect_overload_candidates :: fn(
     name: string, file: string, typed: TypedProgram,
 ) -> FnCandidate[*] {
     out: FnCandidate[*]: []
-    bucket :: typed.resolved.fn_overloads[name]
+    declaring :: declaring_program(typed, file)
+    bucket :: declaring.resolved.fn_overloads[name]
     if bucket !is null {
         for sym in bucket {
-            settle_return(sym, typed)
-            ft :: typed.decl_types[sym.id] else continue
+            settle_return(sym, declaring)
+            ft :: declaring.decl_types[sym.id] else continue
             if ft is FnType {
                 out.push(FnCandidate {
                     .ty = ft,
                     .symbol = sym,
-                    .decl = typed.fn_decls[sym.id],
+                    .decl = declaring.fn_decls[sym.id],
+                    .own = true,
                 })
             }
         }

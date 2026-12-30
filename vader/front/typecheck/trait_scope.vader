@@ -64,12 +64,13 @@ export trait_scope_of :: fn(imports: FileImports, resolved: ResolvedModule) -> T
 /// @param file       the file of the call.
 /// @param trait_sym  the trait's declaration.
 export sees_trait :: fn(typed: TypedProgram, file: string, trait_sym: Symbol) -> bool {
-    if trait_sym.module == typed.resolved.path || trait_sym.module_name == CORE_MODULE {
+    declaring :: declaring_program(typed, file)
+    if trait_sym.module == declaring.resolved.path || trait_sym.module_name == CORE_MODULE {
         return true
     }
     // A body checked away from its module's files (a synthesised one) keeps every
     // trait: only a file with imports of its own narrows them.
-    scope :: typed.trait_scopes[file] else return true
+    scope :: declaring.trait_scopes[file] else return true
     return imports_trait(scope, trait_sym)
 }
 
