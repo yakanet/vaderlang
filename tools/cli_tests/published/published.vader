@@ -7,6 +7,7 @@
 module "tools/cli_tests/published"
 
 import "std/abort"
+import "std/fs"
 import "std/path"
 import "std/process"
 import "std/target"
@@ -139,6 +140,23 @@ test_one_program_holds_two_libraries :: fn() -> void {
         """]])
     program :: linked(dir, ["${dir}/both.c", "${dir}/libleft.a", "${dir}/libright.a"], "both")
     assert_eq(ran_of(run_command([program])).stdout, "left b 2, right c 1")
+}
+
+// The archiver is the one the C compiler names, whatever its own name and its folder's say:
+// no `ar` stands beside this one.
+@test
+test_a_library_is_archived_by_the_tool_its_compiler_names :: fn() -> void {
+    if current_os() == .Windows || !has_cc() {
+        return
+    }
+    dir :: scratch_dir("published_named_compiler")
+    compiler :: "${dir}/some-clang/some-triple-gcc"
+    must_succeed(run_command(["mkdir", "-p", "${dir}/some-clang"]))
+    write_file(compiler, "#!/bin/sh\nexec ${host_cc()} \"\$@\"\n") else panic("no compiler written")
+    must_succeed(run_command(["chmod", "+x", compiler]))
+    library_of(dir, "${FIXTURES}/shapes.vader", "shapes", ["--cc=${compiler}"])
+    ran :: ran_of(run_command([linked(dir, ["${FIXTURES}/host.c", "${dir}/libshapes.a"], "host")]))
+    assert("every call answered" in ran.stdout, ran.stdout)
 }
 
 @test

@@ -94,7 +94,7 @@ build_library :: fn(b: CfgBytecode, file: Path, stem: Path, request: BuildReques
     }
     // `ar` adds to the archive it finds.
     _ :: remove(paths.archive)
-    archiver :: tool_beside(request.cc, "ar")
+    archiver :: tool_of(request.cc, "ar")
     archived :: run_tool([archiver, "rcs", string(paths.archive), ...object_files])
     if archived != null {
         eprintln("vader build: ${archived}")
@@ -176,21 +176,19 @@ join_objects :: fn(
     if problem != null {
         return problem
     }
-    return run_tool([tool_beside(request.cc, "objcopy"), ...keep, open, joined])
+    return run_tool([tool_of(request.cc, "objcopy"), ...keep, open, joined])
 }
 
-// The name of `tool` in the toolchain of the C compiler `cc`:
-// `x86_64-w64-mingw32-gcc` comes with `x86_64-w64-mingw32-ar`.
-tool_beside :: fn(cc: string, tool: string) -> string {
-    path :: cc.to_path()
-    file :: path.filename()
-    for compiler in ["-gcc", "-clang", "-cc"] {
-        parts :: file.split(compiler)
-        if parts.len() > 1 {
-            return string(path.parent() / "${parts[0]}-${tool}")
-        }
+// The program `tool` (`ar`, `objcopy`) of the toolchain of the C compiler `cc`, which says
+// where it is: `x86_64-w64-mingw32-gcc` answers the `ar` that reads the objects it makes.
+// The name alone, looked up in the `PATH`, when it does not know.
+tool_of :: fn(cc: string, tool: string) -> string {
+    asked :: spawn([cc, "-print-prog-name=${tool}"]) else return tool
+    named :: asked.stdout.trim()
+    if asked.exit != 0 || named.is_empty() {
+        return tool
     }
-    return tool
+    return named
 }
 
 // Run the command `argv`; what went wrong, null when nothing did.
@@ -212,12 +210,4 @@ test_library_paths_take_the_name_or_the_archive :: fn() -> void {
     assert_eq(string(plain.archive), "dist/libapp.a")
     assert_eq(string(plain.header), "dist/app.h")
     assert_eq(library_paths("dist/libapp.a".to_path()).name, "app")
-}
-
-@test
-test_tool_beside_follows_the_prefix_of_a_cross_compiler :: fn() -> void {
-    assert_eq(tool_beside("cc", "ar"), "ar")
-    assert_eq(tool_beside("x86_64-w64-mingw32-gcc", "objcopy"), "x86_64-w64-mingw32-objcopy")
-    versioned :: "/opt/bin/aarch64-linux-gnu-gcc-13"
-    assert_eq(tool_beside(versioned, "ar"), "/opt/bin/aarch64-linux-gnu-ar")
 }
