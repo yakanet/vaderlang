@@ -1,0 +1,29 @@
+// A method call on a value of a trait runs the impl of the type it holds : `compare`
+// would read `b`, which may hold another type, as its own, and `twins` would build an
+// array of that type where the caller reads one of trait values. T3098 on both.
+// `equals` checks its other operand's type, and `next` returns the value's own `Self` :
+// both are called.
+module "snippet"
+
+Twin :: trait {
+    twins :: fn(self) -> Self[]
+    next :: fn(self) -> Self
+}
+
+i32 implements Twin {
+    twins :: fn(self) -> i32[] = [self, self]
+    next :: fn(self) -> i32 = self + 1
+}
+
+order :: fn(a: Comparable, b: Comparable) -> i32 = a.compare(b)
+
+count :: fn(t: Twin) -> i64 = t.twins().len()
+
+same :: fn(a: Equals, b: Equals) -> bool = a.equals(b)
+
+following :: fn(t: Twin) -> Twin = t.next()
+
+main :: fn() -> i32 {
+    alike :: same(1, "a") || following(1) is i32
+    return if alike { order(1, "b") } else { i32(count(2)) }
+}

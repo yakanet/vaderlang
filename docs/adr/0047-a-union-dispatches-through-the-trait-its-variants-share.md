@@ -82,8 +82,7 @@ had before** (T3008):
 
 **A value of a trait follows the same rules on the operators**, which it reaches
 for the first time: `a < b` on two `Comparable` values is T3098. Its method form
-(`c.compare(d)`) keeps the typing it had. It is tested as accepted, and it has the
-same hazard.
+(`c.compare(d)`) kept the typing it had, with the same hazard, until 0284 refused it.
 
 **An array variant gets its impl member built.** An array impl's members are
 materialised only for the elements a direct call names (0045). The lowering
@@ -131,6 +130,6 @@ Still open:
   materialised its element: `has(["a"], "y")` with `c: Contains<string>`. So does a
   union with an array variant widened to a trait parameter. The member would have
   to be built where the vtable is, from every array type boxed anywhere.
-- **The method form on a trait value keeps its hazards**: a member taking another
-  `Self` (`c.compare(d)`), a `Self` nested in a primitive implementor's result, a
-  generic member, a `Self` result keeping the value's rights.
+- **The method form on a trait value** kept its hazards (a member taking another
+  `Self`, a `Self` nested in a primitive implementor's result, a generic member) until
+  0284 and the refusal of generic members.

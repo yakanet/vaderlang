@@ -30,7 +30,6 @@ static const char vader_atom_blob[] =
 	"generic   : " "\0"
 	"ant" "\0"
 	"bee" "\0"
-	"erased    : " "\0"
 	"comptime  : " "\0"
 	"true" "\0"
 	"false" "\0"
@@ -48,35 +47,22 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	VADER_STATIC_ATOM(&vader_atom_blob[67], 1u), VADER_STATIC_ATOM(&vader_atom_blob[69], 12u),
 	VADER_STATIC_ATOM(&vader_atom_blob[82], 1u), VADER_STATIC_ATOM(&vader_atom_blob[84], 12u),
 	VADER_STATIC_ATOM(&vader_atom_blob[97], 3u), VADER_STATIC_ATOM(&vader_atom_blob[101], 3u),
-	VADER_STATIC_ATOM(&vader_atom_blob[105], 12u), VADER_STATIC_ATOM(&vader_atom_blob[118], 12u),
-	VADER_STATIC_ATOM(&vader_atom_blob[131], 4u), VADER_STATIC_ATOM(&vader_atom_blob[136], 5u),
-	VADER_STATIC_ATOM(&vader_atom_blob[142], 1u), VADER_STATIC_ATOM(&vader_atom_blob[144], 27u),
-	VADER_STATIC_ATOM(&vader_atom_blob[172], 3u),
+	VADER_STATIC_ATOM(&vader_atom_blob[105], 12u), VADER_STATIC_ATOM(&vader_atom_blob[118], 4u),
+	VADER_STATIC_ATOM(&vader_atom_blob[123], 5u), VADER_STATIC_ATOM(&vader_atom_blob[129], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[131], 27u), VADER_STATIC_ATOM(&vader_atom_blob[159], 3u),
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 25u
+#define VADER_COMPTIME_ATOM_COUNT 24u
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static vader_string_t concat_4(vader_string_t l0, vader_string_t l1, vader_string_t l2, vader_string_t l3);
 static bool snippet$less__string(vader_string_t l0, vader_string_t l1);
 static int32_t snippet$main(void);
-static int32_t snippet$order(vader_box_t l0, vader_box_t l1);
 static void std_console$println__string(vader_string_t l0);
 static void std_console$write(uint8_t l0, vader_string_t l1);
 static int32_t std_console$write_bytes(uint8_t l0, void* l1);
 static bool std_console$write_text(uint8_t l0, vader_string_t l1);
-static int32_t std_core$char$Comparable$compare(uint32_t l0, uint32_t l1);
 static vader_string_t std_core$finish_buffer(void* l0, int64_t l1);
-static int32_t std_core$i16$Comparable$compare(int16_t l0, int16_t l1);
-static int32_t std_core$i32$Comparable$compare(int32_t l0, int32_t l1);
-static int32_t std_core$i64$Comparable$compare(int64_t l0, int64_t l1);
-static int32_t std_core$i8$Comparable$compare(int8_t l0, int8_t l1);
-static int32_t std_core$string$Comparable$compare(vader_string_t l0, vader_string_t l1);
-static int32_t std_core$three_way(bool l0, bool l1);
-static int32_t std_core$u16$Comparable$compare(uint16_t l0, uint16_t l1);
-static int32_t std_core$u32$Comparable$compare(uint32_t l0, uint32_t l1);
-static int32_t std_core$u64$Comparable$compare(uint64_t l0, uint64_t l1);
-static int32_t std_core$u8$Comparable$compare(uint8_t l0, uint8_t l1);
 static int64_t std_core$write_bool(void* l0, int64_t l1, bool l2);
 static int64_t std_core$write_int(void* l0, int64_t l1, int64_t l2);
 static int64_t std_core$write_string_at(void* l0, int64_t l1, vader_string_t l2);
@@ -87,29 +73,23 @@ typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
-const vader_type_info_t vader_type_info_table[16] = {
-	[2] = { .slot_size = 16 },
+const vader_type_info_t vader_type_info_table[10] = {
+	[2] = { .slot_size = 4 },
 	[3] = { .slot_size = 4 },
-	[4] = { .slot_size = 4 },
-	[5] = { .slot_size = 1 },
-	[6] = {
+	[4] = { .slot_size = 1 },
+	[5] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t),
 		.slot_size = 8,
 	},
-	[7] = { .slot_size = 8 },
-	[8] = { .slot_size = 1 },
-	[9] = { .slot_size = 2 },
-	[10] = { .slot_size = 1 },
-	[11] = { .slot_size = 2 },
-	[12] = { .slot_size = 4 },
-	[13] = { .slot_size = 8 },
-	[14] = { .slot_size = 4 },
-	[15] = {
+	[6] = { .slot_size = 8 },
+	[7] = { .slot_size = 1 },
+	[8] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 10u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 7u,
 	},
+	[9] = { .slot_size = 8 },
 };
-const size_t vader_type_info_count = 16;
+const size_t vader_type_info_count = 10;
 
 /* Headers named by a `CLibrary`: they own the prototypes below. */
 #include <unistd.h>
@@ -124,7 +104,7 @@ _Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(typ
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes(a0, 15u);
+	return (void*) vader_string_bytes(a0, 8u);
 }
 
 static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
@@ -155,25 +135,11 @@ static void vader_host_system_runtime$vader_end_on_broken_pipe(void) {
 
 #pragma GCC diagnostic pop
 
-/* vtable forwards */
-static int32_t std_core$Comparable$compare$$dispatch(vader_box_t recv, vader_box_t a0);
-
-static int32_t snippet$order(vader_box_t l0, vader_box_t l1) {
-	int32_t t0;
-	static const vader_gc_shape_t gc_shape = { .nrefs = 2u };
-	void* gc_roots[2] = { &l0, &l1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
-	t0 = std_core$Comparable$compare$$dispatch(l0, l1);
-	{ int32_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
-}
-
 static int32_t snippet$main(void) {
 	void* l0 = NULL;
 	int64_t l1, l3;
 	bool l2;
 	vader_string_t t0 = 0;
-	int32_t t1;
 	static const vader_gc_shape_t gc_shape = { .nraw = 1u, .natoms = 1u };
 	void* gc_roots[2] = { &l0, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
@@ -249,21 +215,9 @@ static int32_t snippet$main(void) {
 	l1 = std_core$write_bool(l0, l1, l2);
 	t0 = std_core$finish_buffer(l0, l1);
 	std_console$println__string(t0);
-	l0 = (void*) vader_buffer_new((size_t) INT64_C(53));
-	l1 = INT64_C(0);
-	l1 = std_core$write_string_at(l0, l1, 19u);
-	t1 = snippet$order(vader_box_string(4u, 17u), vader_box_string(4u, 18u));
-	l3 = ((int64_t) (int32_t) t1);
-	l1 = std_core$write_int(l0, l1, l3);
-	l1 = std_core$write_string_at(l0, l1, 4u);
-	t1 = snippet$order(vader_box_string(4u, 18u), vader_box_string(4u, 18u));
-	l3 = ((int64_t) (int32_t) t1);
-	l1 = std_core$write_int(l0, l1, l3);
-	t0 = std_core$finish_buffer(l0, l1);
-	std_console$println__string(t0);
 	l0 = (void*) vader_buffer_new((size_t) INT64_C(17));
 	l1 = INT64_C(0);
-	l1 = std_core$write_string_at(l0, l1, 20u);
+	l1 = std_core$write_string_at(l0, l1, 19u);
 	l1 = std_core$write_bool(l0, l1, true);
 	t0 = std_core$finish_buffer(l0, l1);
 	std_console$println__string(t0);
@@ -386,110 +340,11 @@ static int64_t std_core$write_int(void* l0, int64_t l1, int64_t l2) {
 static int64_t std_core$write_bool(void* l0, int64_t l1, bool l2) {
 	int64_t t0;
 	if (!(l2)) {
-		t0 = std_core$write_string_at(l0, l1, 22u);
+		t0 = std_core$write_string_at(l0, l1, 21u);
 		return t0;
 	}
-	t0 = std_core$write_string_at(l0, l1, 21u);
+	t0 = std_core$write_string_at(l0, l1, 20u);
 	return t0;
-}
-
-static int32_t std_core$i8$Comparable$compare(int8_t l0, int8_t l1) {
-	bool l2, l3;
-	int32_t t0;
-	l2 = (l0 < l1);
-	l3 = (l0 > l1);
-	t0 = std_core$three_way(l2, l3);
-	return t0;
-}
-
-static int32_t std_core$i16$Comparable$compare(int16_t l0, int16_t l1) {
-	bool l2, l3;
-	int32_t t0;
-	l2 = (l0 < l1);
-	l3 = (l0 > l1);
-	t0 = std_core$three_way(l2, l3);
-	return t0;
-}
-
-static int32_t std_core$i32$Comparable$compare(int32_t l0, int32_t l1) {
-	bool l2, l3;
-	int32_t t0;
-	l2 = (l0 < l1);
-	l3 = (l0 > l1);
-	t0 = std_core$three_way(l2, l3);
-	return t0;
-}
-
-static int32_t std_core$i64$Comparable$compare(int64_t l0, int64_t l1) {
-	bool l2, l3;
-	int32_t t0;
-	l2 = (l0 < l1);
-	l3 = (l0 > l1);
-	t0 = std_core$three_way(l2, l3);
-	return t0;
-}
-
-static int32_t std_core$u8$Comparable$compare(uint8_t l0, uint8_t l1) {
-	bool l2, l3;
-	int32_t t0;
-	l2 = (l0 < l1);
-	l3 = (l0 > l1);
-	t0 = std_core$three_way(l2, l3);
-	return t0;
-}
-
-static int32_t std_core$u16$Comparable$compare(uint16_t l0, uint16_t l1) {
-	bool l2, l3;
-	int32_t t0;
-	l2 = (l0 < l1);
-	l3 = (l0 > l1);
-	t0 = std_core$three_way(l2, l3);
-	return t0;
-}
-
-static int32_t std_core$u32$Comparable$compare(uint32_t l0, uint32_t l1) {
-	bool l2, l3;
-	int32_t t0;
-	l2 = (l0 < l1);
-	l3 = (l0 > l1);
-	t0 = std_core$three_way(l2, l3);
-	return t0;
-}
-
-static int32_t std_core$u64$Comparable$compare(uint64_t l0, uint64_t l1) {
-	bool l2, l3;
-	int32_t t0;
-	l2 = (l0 < l1);
-	l3 = (l0 > l1);
-	t0 = std_core$three_way(l2, l3);
-	return t0;
-}
-
-static int32_t std_core$char$Comparable$compare(uint32_t l0, uint32_t l1) {
-	bool l2, l3;
-	int32_t t0;
-	l2 = (l0 < l1);
-	l3 = (l0 > l1);
-	t0 = std_core$three_way(l2, l3);
-	return t0;
-}
-
-static int32_t std_core$string$Comparable$compare(vader_string_t l0, vader_string_t l1) {
-	return vader_string_compare(l0, l1);
-}
-
-static int32_t std_core$three_way(bool l0, bool l1) {
-	int32_t l2;
-	if (l0) {
-		l2 = INT32_C(-1);
-		return l2;
-	}
-	if (l1) {
-		l2 = INT32_C(1);
-	} else {
-		l2 = INT32_C(0);
-	}
-	return l2;
 }
 
 static void std_console$write(uint8_t l0, vader_string_t l1) {
@@ -563,7 +418,7 @@ static void std_console$println__string(vader_string_t l0) {
 	void* gc_roots[2] = { &l0, &l1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	l1 = concat_2(l0, 23u);
+	l1 = concat_2(l0, 22u);
 	std_console$write((uint8_t) 0, l1);
 	{ vader_gc_top = gc_frame.prev; return; }
 }
@@ -577,7 +432,7 @@ static void std_testing$assert_lt__string(vader_string_t l0, vader_string_t l1) 
 	if (!((vader_string_compare(l0, l1) >= INT32_C(0)))) {
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
-	t0 = concat_4(24u, l0, 25u, l1);
+	t0 = concat_4(23u, l0, 24u, l1);
 	vader_host_std_core$Runtime$panic(t0);
 	vader_unreachable("a no-return call returned");
 	vader_gc_top = gc_frame.prev;
@@ -595,24 +450,6 @@ static int64_t system_posix$write(int32_t l0, void* l1) {
 	l2 = (uint64_t) (int64_t) t1;
 	t0 = vader_host_system_posix$write$extern_import(l0, l1, l2);
 	{ int64_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
-}
-
-/* vtable dispatchers */
-static int32_t std_core$Comparable$compare$$dispatch(vader_box_t recv, vader_box_t a0) {
-	switch (recv.tag) {
-		case 8u: return std_core$i8$Comparable$compare(((int8_t) recv.payload.i), ((int8_t) a0.payload.i));
-		case 9u: return std_core$i16$Comparable$compare(((int16_t) recv.payload.i), ((int16_t) a0.payload.i));
-		case 3u: return std_core$i32$Comparable$compare(((int32_t) recv.payload.i), ((int32_t) a0.payload.i));
-		case 7u: return std_core$i64$Comparable$compare(((int64_t) recv.payload.i), ((int64_t) a0.payload.i));
-		case 10u: return std_core$u8$Comparable$compare(((uint8_t) recv.payload.i), ((uint8_t) a0.payload.i));
-		case 11u: return std_core$u16$Comparable$compare(((uint16_t) recv.payload.i), ((uint16_t) a0.payload.i));
-		case 12u: return std_core$u32$Comparable$compare(((uint32_t) recv.payload.i), ((uint32_t) a0.payload.i));
-		case 13u: return std_core$u64$Comparable$compare(((uint64_t) recv.payload.i), ((uint64_t) a0.payload.i));
-		case 14u: return std_core$char$Comparable$compare(((uint32_t) recv.payload.i), ((uint32_t) a0.payload.i));
-		case 4u: return std_core$string$Comparable$compare(recv.payload.s, a0.payload.s);
-		default: vader_unreachable("vtable miss in std_core$Comparable.compare");
-	}
-	vader_unreachable("vtable miss in std_core$Comparable.compare");
 }
 
 int main(int argc, char** argv) {

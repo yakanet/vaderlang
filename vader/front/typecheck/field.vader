@@ -764,7 +764,9 @@ try_dispatched_method :: fn(
         return null
     }
     if target_ty is TraitType {
-        member :: trait_type_member(target_ty, target_ty, e.field, typed) else return null
+        declared :: trait_type_member(target_ty, target_ty, e.field, typed) else return null
+        // Only a generic member falls back : its call is refused once inferred.
+        member :: trait_value_member(target_ty, e.field, e.field_span, typed, diags) else declared
         note_callee(typed, e, TraitMember { .trait_key = member.trait_key, .member = e.field })
         return settle_dispatched_member(member, e, typed, diags)
     }

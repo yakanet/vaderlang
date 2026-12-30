@@ -251,6 +251,18 @@ report :: fn(e: Error) -> string {
 
 A value that would run the impl of another type is an error as a trait value: a distinct type over an object, for a trait it implements itself, and an array of enums or of distinct types. With `Code :: i32` and an impl on every array, a `Code[]` carries the run-time type of an `i32[]` (§*Unions*). Call the member on the value itself.
 
+These members are an error on a trait value, whose type is only known at run time:
+
+- a member taking another `Self`: `a.compare(b)` or `a < b` on two `Comparable`, which may hold an `i32` and a `string`. `Equals` is the exception: its parameter checks the other operand's type, and two values of different types are not equal;
+- a member returning `Self` inside another type (`Self[]`);
+- a member with type parameters of its own.
+
+A type parameter gives both operands one type:
+
+```vader
+smallest :: fn<T: Comparable>(a: T, b: T) -> T = if b < a { b } else { a }
+```
+
 ## Single-method trait sugar (SAM)
 
 When a trait has exactly one required method (one without a body, §*Default methods* aside), an impl may leave out the `name :: fn(...) -> RetType` line and write the body directly, with the trait's signature and parameter names (`self`, `other`, ...) in scope.

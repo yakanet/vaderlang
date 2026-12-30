@@ -54,10 +54,10 @@ union_trait_member :: fn(
     return TypeMember { ...found.member, .refused = true }
 }
 
-/// The member `name` an operator on a value of the trait `recv` dispatches by its tag,
-/// `Self` standing for the trait ; null when the trait declares none, or a generic
-/// one. A member the dispatch cannot serve is reported, and returned marked
-/// `refused`. The method form `c.m()` keeps typing through `trait_type_member`.
+/// The member `name` an operator or a method call on a value of the trait `recv`
+/// dispatches by its tag, `Self` standing for the trait ; null when the trait declares
+/// none, or a generic one. A member the dispatch cannot serve is reported, and returned
+/// marked `refused`.
 ///
 /// @param recv  the receiver's trait.
 /// @param name  the member's name.

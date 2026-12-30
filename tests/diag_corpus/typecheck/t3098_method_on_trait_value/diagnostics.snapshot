@@ -1,0 +1,2 @@
+[18:54] error[T3098] a member taking `Self`, or returning it inside another type, cannot be dispatched by its receiver's tag: `compare` takes another `Self`, which may be another implementor
+[20:33] error[T3098] a member taking `Self`, or returning it inside another type, cannot be dispatched by its receiver's tag: `twins` returns `Self` inside another type, built for one implementor

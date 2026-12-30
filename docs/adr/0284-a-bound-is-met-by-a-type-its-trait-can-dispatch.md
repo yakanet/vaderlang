@@ -41,4 +41,6 @@ A trait value took it, and ran the impl made for `i32`.
 
 - An array of a union is sorted with a comparison of its own (`sort`), or by a key read from
   each value (`sort_by`).
-- The method form on a trait value, `c.compare(d)`, still reaches the impl of `c` alone.
+- The method form on a trait value, `c.compare(d)`, is refused as `c < d` is: it ran the
+  impl of `c` on whatever `d` held. A member returning `Self[]` is refused there too: a
+  native program found no impl for the elements.
