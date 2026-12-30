@@ -37,11 +37,11 @@ main :: fn() -> i32 {
 Hello, World!
 ```
 
-Run it on the VM, or compile it to a native binary:
+Run it on the VM, or compile it to a native binary and run that:
 
 ```sh
 vader run hello.vader
-vader build --out=hello hello.vader && ./hello
+vader build --run hello.vader
 ```
 
 Every file starts with its `module` line, and a program starts at `main`, whose result is the exit status.

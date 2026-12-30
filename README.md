@@ -86,8 +86,8 @@ main :: fn() -> i32 {
 ```
 
 ```sh
-vader run examples/hello/hello.vader              # run via the bytecode VM
-vader build --out=hello examples/hello/hello.vader && ./hello   # or compile to native
+vader run examples/hello/hello.vader            # run via the bytecode VM
+vader build --run examples/hello/hello.vader    # or compile to native, then run
 ```
 
 Starting your own instead of running an example: `vader new my-app` writes what a project needs (by default a `vader.json`, `my_app/main.vader` and a `.gitignore`) and `vader doctor` reports whether the toolchain around it is sound.
