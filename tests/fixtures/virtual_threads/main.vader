@@ -642,20 +642,28 @@ cancel_main :: fn() -> void {
     println("not reached")
 }
 
-// A thread that launches another, each parked until cancelled.
-spawn_launcher :: fn() -> i64 = spawn(fn() {
-    defer println("defer of the launcher")
-    spawn(fn() {
-        defer println("defer of the launched")
+// A thread that launched another, each parked until cancelled. Both have started:
+// one cancelled before it does runs no defer.
+started_launcher :: fn() -> i64 {
+    started :: AtomicBool {}
+    launcher :: spawn(fn() {
+        defer println("defer of the launcher")
+        spawn(fn() {
+            defer println("defer of the launched")
+            started.store(true)
+            park_forever()
+        })
         park_forever()
     })
-    park_forever()
-})
+    for !started.load() {
+        yield_now()
+    }
+    return launcher
+}
 
 // Cancelling a thread cancels the one it launched, whose defers run first.
 cancel_cascades :: fn() -> void {
-    launcher :: spawn_launcher()
-    yield_now()
+    launcher :: started_launcher()
     cancel_thread(launcher)
     join_all()
     println("joined")
@@ -735,9 +743,7 @@ exit_after_cancel :: fn() -> void {
 // Main cancels a thread and returns once both threads have started: the one it
 // launched is cancelled with it, and neither is named.
 exit_after_cascade :: fn() -> void {
-    launcher :: spawn_launcher()
-    yield_now()
-    yield_now()
+    launcher :: started_launcher()
     cancel_thread(launcher)
     println("main returns")
 }
