@@ -1,0 +1,34 @@
+// Overloads that share their first parameter are told apart by the number of arguments,
+// the same through a method call as through a direct one.
+module "snippet"
+
+import "std/console"
+
+repeated :: fn(s: string, times: i32) -> string = "${s} x${times}"
+repeated :: fn(s: string) -> string = "${s} twice"
+
+pad :: fn(s: string, left: i32 = 1) -> string = "${s}, ${left}"
+pad :: fn(s: string, left: i32, right: i32) -> string = "${s}, ${left} and ${right}"
+
+mark :: fn(s: string, left: i32 = 0, right: i32 = 0) -> string = "${s} at ${left} and ${right}"
+mark :: fn(s: string, sign: string) -> string = "${s} ${sign}"
+
+kind :: fn(s: string, prefix: string) -> string = "${prefix} text"
+kind :: fn<T>(value: T) -> string = "a value"
+
+main :: fn() -> i32 {
+    println("${repeated("a")}, ${"a".repeated()}")
+    println("${repeated("a", 3)}, ${"a".repeated(3)}")
+    // The call in the receiver has a number of arguments of its own.
+    println("${"a".pad(2, 3).repeated()}")
+    println("${"a".pad(2).pad()}")
+    // As a value, the function type tells how many.
+    of_times: fn(i32) -> string: "a".repeated
+    of_none: fn() -> string: "a".repeated
+    println("${of_times(4)}, ${of_none()}")
+    // A function without the parameter named does not take the call.
+    println("${mark("a", right = 2)}, ${"a".mark(right = 2)}, ${"a".mark("!")}")
+    // The one on `string` is more specific, but requires an argument more.
+    println("${kind("a")}, ${"a".kind()}, ${"a".kind("a")}")
+    return 0
+}

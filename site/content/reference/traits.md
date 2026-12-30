@@ -154,7 +154,7 @@ s.into()                      // Into<Serial>: Serial { .n = 7 }
 A type may implement one trait at several arguments. Each use site picks the impl:
 
 - an operator, by its right operand;
-- a method call, by its first argument, or, without one, by the type its result must have;
+- a method call, by its first argument, or, without one, by the only member that requires none, else by the type its result must have;
 - `x in c`, by the element; `c[k]` and `c[k] = v`, by the key;
 - `[a, b] :: r`, by the arity of the tuple an `Into<[...]>` builds;
 - a static member, by its argument (`Vec2.make(1.5)`);
@@ -165,7 +165,7 @@ A type may implement one trait at several arguments. Each use site picks the imp
 These are errors:
 
 - two impls that fit a use site equally;
-- a member without an argument whose result the site leaves untyped;
+- a call without an argument that several members accept, whose result the site leaves untyped;
 - the member taken as a value without a function type to pick it (`f :: m.into`; `f: fn() -> Serial: m.into` is fine);
 - a use that does not name the trait's arguments: a `for` over a type implementing `Iterator` twice, or converting into two `Iterator`s without being one itself;
 - a trait value whose arguments single out none of its type's impls (`Into<T>`, `T` a type parameter).

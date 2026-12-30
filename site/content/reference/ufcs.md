@@ -147,11 +147,11 @@ These are errors:
 - two functions of one module with the same name and parameter types: a redefinition, reported at the declaration even when nothing calls them. A module spans every file of its folder, so two single-file programs in one folder, each with its own `main`, are a redefinition too;
 - a call that reaches two candidates with the same first parameter type and the same number of parameters; declaring both is not an error.
 
-Among the candidates whose first parameter accepts the first argument, the most specific candidate wins. These ranks decide, in order:
+Among the candidates whose first parameter accepts the first argument, those that can take the call come first: enough parameters, a default value for each one left out, and every name the call writes. The receiver counts as an argument, so `f(x)` and `x.f()` reach the same function. The most specific of them wins. These ranks decide, in order:
 
 1. A parameter naming a concrete member of the argument's union beats a bare `T`: for an `i32 | Boom` argument, `T | Boom` beats `T | null`. A concrete overload beats a type-parameter receiver (`fn<T>(self: T)`) where it applies.
 2. For an integer argument, its own type, then the narrowest integer type that holds it: `abs(s)` on an `i16` takes the `i32` overload over the `i64` one.
-3. On a direct call, the candidate whose number of parameters matches. Through UFCS this rank does not apply, and candidates with different numbers of parameters are never ambiguous with each other.
+3. The candidate with as many parameters as there are arguments, over one whose default values fill the others.
 4. For a free literal, the candidate whose parameter is the literal's default type (§*Default integer*): `abs(-5)` reaches the `i32` overload whatever the declaration order.
 
 If two candidates of one module are still tied after these ranks, the call is an error: with `label :: fn<T>(x: T | null) -> string` and `label :: fn<T>(x: T | Error) -> string` in one module, `x.label()` on `x: i32 | Error | null` fits both equally. Narrow `x` first.

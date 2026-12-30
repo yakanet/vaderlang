@@ -226,11 +226,17 @@ BUILTIN_CALLEE   :: Builtin {}
 ERRONEOUS_CALLEE :: ErroneousCallee {}
 UNSETTLED_CALLEE :: UnsettledCallee {}
 
+// Whether `e` is the callee of the call being typed, not a use as a value.
+is_callee :: fn(typed: TypedProgram, e: AST.FieldExpr) -> bool {
+    call :: typed.callee_call else return false
+    return call.callee.id == e.id
+}
+
 // Note what the member access `e` invokes : as the callee being typed, or as the
 // method value it takes outside a call (`g :: p.label`). A field holds its value
 // and invokes nothing.
 note_callee :: fn(typed: TypedProgram, e: AST.FieldExpr, callee: Callee) -> void {
-    if typed.callee_field_id == e.id {
+    if is_callee(typed, e) {
         typed.callees[e.id] = callee
         return
     }

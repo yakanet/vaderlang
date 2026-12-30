@@ -19,6 +19,13 @@
   snippet$size_1 :: fn() -> i32 {
       1
   }
+  snippet.Sink :: struct {}  // snippet$Sink
+  snippet$Sink$Feed$feed :: fn(self: Sink, x: string) -> i32 {
+      0
+  }
+  snippet$Sink$Feed$feed$1 :: fn(self: Sink, x: i32) -> i32 {
+      x
+  }
   snippet.main :: fn() -> i32 {  // snippet$main
       std_core$Runtime$collect()
       std.console.println<string>(std.core.i32[].to_string({
@@ -41,6 +48,14 @@
           __off_2 = std.core.write_string_at(__buf_1, __off_2, " ")
           __off_2 = std.core.write_int(__buf_1, __off_2, snippet$size(5))
           std.core.finish_buffer(__buf_1, __off_2)
+      } :string)
+      std.console.println<string>({
+          __buf_3: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
+          __off_4: i64 = 0
+          __off_4 = std.core.write_int(__buf_3, __off_4, snippet$Sink$Feed$feed$1(Sink {}, 5))
+          __off_4 = std.core.write_string_at(__buf_3, __off_4, " ")
+          __off_4 = std.core.write_int(__buf_3, __off_4, snippet$Sink$Feed$feed(Sink {}, "a"))
+          std.core.finish_buffer(__buf_3, __off_4)
       } :string)
       return 0
   }
@@ -66,6 +81,8 @@
       std_core$Intrinsic$buffer_write_string(buf, c3, p4)
       std_core$Intrinsic$buffer_intern_string(buf, c4)
   }
+  vtable snippet.Feed.feed (and snippet$Feed__i32) for Sink  snippet$Sink$Feed$feed$1
+  vtable snippet.Feed.feed (and snippet$Feed__string) for Sink  snippet$Sink$Feed$feed
 
 ## lowered in dependencies
   wasi:filesystem/types@0.3.0

@@ -149,7 +149,7 @@ try_impl_method_ufcs :: fn(
                 return settle_impl_member(m, e, target_ty, typed, diags)
             }
         }
-        if typed.callee_field_id != e.id {
+        if !is_callee(typed, e) {
             return settle_member_in_slot(candidates, e, target_ty, expected, typed, diags)
         }
         typed.overloaded_members[e.id] = candidates
@@ -468,7 +468,7 @@ try_static_member :: fn(
         )
         return TY_UNRESOLVED
     }
-    if typed.callee_field_id != e.id {
+    if !is_callee(typed, e) {
         diags.push(
             typecheck_error(
                 .StaticMemberNotCalled,
@@ -650,7 +650,9 @@ try_free_fn_ufcs_dispatch :: fn(
     typed: TypedProgram,
     diags: Diagnostic[*],
 ) -> Type | null {
-    free_ufcs :: try_free_fn_ufcs_with_first(e.field, target_ty, e.span.start.file, typed) else return null
+    arguments :: arguments_after_receiver(e, expected, typed)
+    free_ufcs :: try_free_fn_ufcs_with_first(e.field, target_ty, e.span.start.file, arguments, typed)
+        else return null
     if free_ufcs.rival != null {
         diags.push(ambiguity_error(e.field, [target_ty], free_ufcs.winner, free_ufcs.rival, e.field_span))
     }
@@ -689,7 +691,7 @@ try_free_fn_ufcs_dispatch :: fn(
     }
     decl :: free_ufcs.winner.decl
     ft :: free_ufcs.winner.ty
-    if typed.callee_field_id != e.id && decl != null && ft.type_params.len() > 0 {
+    if !is_callee(typed, e) && decl != null && ft.type_params.len() > 0 {
         receiver :: converted else target_ty
         return method_value_instance(e, decl, ft, receiver, expected, typed, diags)
     }
@@ -1078,7 +1080,7 @@ takes_struct_field :: fn(target_ty: Type, e: AST.FieldExpr, typed: TypedProgram)
     if field_hidden_here(field, typed) {
         return false
     }
-    if typed.callee_field_id != e.id || field_takes_call(field, st, typed) {
+    if !is_callee(typed, e) || field_takes_call(field, st, typed) {
         return true
     }
     return narrow_field_if_active(e, substitute_struct_args(field.ty, st, typed), typed) is FnType
@@ -1108,7 +1110,7 @@ taken_union_field :: fn(target_ty: Type, e: AST.FieldExpr, typed: TypedProgram) 
         return null
     }
     read :: narrow_field_if_active(e, declared, typed)
-    if typed.callee_field_id == e.id && read !is FnType {
+    if is_callee(typed, e) && read !is FnType {
         return null
     }
     return read
@@ -1236,7 +1238,7 @@ takes_member :: fn(t: Type, e: AST.FieldExpr, typed: TypedProgram) -> bool {
             return true
         }
     }
-    return try_free_fn_ufcs_with_first(e.field, t, e.span.start.file, typed) != null
+    return try_free_fn_ufcs_with_first(e.field, t, e.span.start.file, null, typed) != null
 }
 
 // A member no overload took on a generator's result.
@@ -1756,19 +1758,33 @@ UfcsResult :: struct {
     converted: Type | null = null
 }
 
+// What follows the receiver of `e` : the arguments of the call it is the callee of, or for
+// a method value the parameters of the function type it fills. Null when nothing says it.
+arguments_after_receiver :: fn(
+    e: AST.FieldExpr, expected: Type | null, typed: TypedProgram,
+) -> Arguments | null {
+    call :: typed.callee_call
+    if call != null && is_callee(typed, e) {
+        return arguments_of(call.args, 0)
+    }
+    slot :: slot_fn_type(settled_slot(expected, typed)) else return null
+    return Arguments { .count = slot.params.len() }
+}
+
 try_free_fn_ufcs_with_first :: fn(
     name: string,
     target_ty: Type,
     file: string,
+    arguments: Arguments | null,
     typed: TypedProgram,
 ) -> UfcsResult | null {
     candidates :: collect_overload_candidates(name, file, typed)
     // `Into` is considered only when no candidate takes the receiver as it is.
-    as_is :: ranked_ufcs_candidate(candidates, target_ty, false, typed)
+    as_is :: ranked_ufcs_candidate(candidates, target_ty, arguments, false, typed)
     if as_is != null {
         return as_is
     }
-    return ranked_ufcs_candidate(candidates, target_ty, true, typed)
+    return ranked_ufcs_candidate(candidates, target_ty, arguments, true, typed)
 }
 
 // Gather every overload whose first param accepts the receiver (curry succeeds),
@@ -1778,9 +1794,13 @@ try_free_fn_ufcs_with_first :: fn(
 // The imported half is the call site's FILE's, not the module's : two files of one
 // module import different things (reference §*Modules*). With `converting`, each
 // candidate sees what the receiver becomes through its `Into` toward the param.
+//
+// `arguments` is what follows the receiver: `x.f(a)` ranks its candidates as `f(x, a)`
+// does. Null when nothing says it, where overloads of different arity are no rivals.
 ranked_ufcs_candidate :: fn(
     candidates: FnCandidate[],
     target_ty: Type,
+    arguments: Arguments | null,
     converting: bool,
     typed: TypedProgram,
 ) -> UfcsResult | null {
@@ -1795,10 +1815,8 @@ ranked_ufcs_candidate :: fn(
         slot :: erase_type_params(ft.params[0])
         receiver :: argument_in_slot(target_ty, slot, converting, typed) else continue
         curried :: try_curry_receiver(ft, receiver, typed) else continue
-        // The call's argument count is not known at the field: no arity rank, and
-        // overloads of different arity are not reported as rivals.
-        rank :: overload_rank(receiver, ft.params[0], false, typed)
-        same_arity :: best != null && best.winner.ty.params.len() == ft.params.len()
+        arity :: arity_fit(candidate.decl, ft.params.len() - 1, arguments)
+        rank :: overload_rank(receiver, ft.params[0], arity, typed)
         if rank > best_rank {
             converted: Type | null: if converting { receiver } else { null }
             best = UfcsResult {
@@ -1808,7 +1826,8 @@ ranked_ufcs_candidate :: fn(
             }
             best_rank = rank
             rival = null
-        } else if rank == best_rank && same_arity && best != null
+        } else if rank == best_rank && best != null
+            && (arity > 0 || arguments == null && best.winner.ty.params.len() == ft.params.len())
             && is_rival(best.winner, candidate, typed) {
             rival = candidate
         }

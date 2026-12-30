@@ -1,0 +1,2 @@
+[10:15] error[T3032] ambiguous overload resolution: `fn(string, i32) -> string` and `fn(string, string, i32) -> string` both accept string for `pad` : narrow it with `if`/`match` first
+[11:19] error[T3032] ambiguous overload resolution: `fn(string, i32) -> string` and `fn(string, string, i32) -> string` both accept string for `pad` : narrow it with `if`/`match` first

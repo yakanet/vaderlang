@@ -115,9 +115,9 @@ best_overload :: fn(
 // The first of `candidates` that requires no argument, with its rival when another is as
 // good. One with no parameter at all wins over one whose parameters have defaults.
 overload_without_arguments :: fn(candidates: FnCandidate[], typed: TypedProgram) -> OverloadPick | null {
-    callable := candidates.filter((c) -> c.ty.params.len() == 0).collect()
+    callable := candidates.at_arity(EXACT_ARITY)
     if callable.len() == 0 {
-        callable = candidates.filter(requires_no_argument).collect()
+        callable = candidates.at_arity(DEFAULTED_ARITY)
     }
     if callable.len() == 0 {
         return null
@@ -126,11 +126,71 @@ overload_without_arguments :: fn(candidates: FnCandidate[], typed: TypedProgram)
     return OverloadPick { .best, .rival = callable.find((other) -> is_rival(best, other, typed)) }
 }
 
-// Whether every parameter of `candidate` has a default.
-requires_no_argument :: fn(candidate: FnCandidate) -> bool {
-    decl :: candidate.decl else return candidate.ty.params.len() == 0
-    return decl.params.all_match((p) -> p.default_value != null)
+// Those of `candidates` a call without arguments fits at the level `arity`.
+at_arity :: fn(candidates: FnCandidate[], arity: i32) -> FnCandidate[*] =
+    candidates.filter((c) -> arity_fit(c.decl, c.ty.params.len(), Arguments {}) == arity).collect()
+
+/// What a use site gives a function past the receiver.
+Arguments :: struct {
+    count: i64 = 0
+    /// The names written, those of the last arguments.
+    names: string[] = []
 }
+
+/// The arguments of a call.
+///
+/// @param args     those written, or put in the order of the parameters.
+/// @param skipped  how many come first that stand for the receiver.
+arguments_of :: fn(args: AST.CallArg[], skipped: i64) -> Arguments {
+    names: string[*]: []
+    for a in args {
+        name :: a.name else continue
+        names.push(name)
+    }
+    return Arguments { .count = args.len() - skipped, .names }
+}
+
+/// How well a function takes `arguments`, highest best : with as many parameters, then
+/// with defaults for the others ; 0 when it cannot, or when nothing says what they are.
+///
+/// @param decl       its declaration, which may take a receiver before the parameters.
+/// @param count      how many parameters the arguments fill, the last ones of `decl`.
+/// @param arguments  what the use site gives, null when nothing says it.
+arity_fit :: fn(decl: AST.FnDecl | null, count: i64, arguments: Arguments | null) -> i32 {
+    if arguments == null {
+        return 0
+    }
+    is_exact :: arguments.count == count
+    if is_exact && arguments.names.len() == 0 {
+        return EXACT_ARITY
+    }
+    if decl == null {
+        return 0
+    }
+    positional :: arguments.count - arguments.names.len()
+    named: i64 = 0
+    if arguments.count > count {
+        return 0
+    }
+    for i in positional..<count {
+        param :: decl.params[decl.params.len() - count + i]
+        if param.name in arguments.names {
+            named += 1
+        } else if param.default_value == null {
+            return 0
+        }
+    }
+    if named < arguments.names.len() {
+        return 0
+    }
+    if is_exact {
+        return EXACT_ARITY
+    }
+    return DEFAULTED_ARITY
+}
+
+EXACT_ARITY:     i32: 2
+DEFAULTED_ARITY: i32: 1
 
 // Among the `candidates` whose first param accepts a type of `arg0`, the one with the
 // highest `overload_rank`. Ties keep the first declared, unless `is_rival` says the
@@ -146,25 +206,27 @@ ranked_overload :: fn(
     best: FnCandidate | null = null
     rival: FnCandidate | null = null
     best_rank: i32 = -1
+    arguments :: arguments_of(c.args, 0)
     for candidate in candidates {
         ft :: candidate.ty
         if ft.params.len() == 0 {
             continue
         }
         slot :: erase_type_params(ft.params[0])
-        exact_arity :: ft.params.len() == c.args.len()
+        arity :: arity_fit(candidate.decl, ft.params.len(), arguments)
         rank: i32 = -1
         for ty in arg0 {
             arg :: argument_in_slot(ty, slot, converting, typed) else continue
             if accepts_argument(arg, slot, typed) {
-                rank = max(rank, overload_rank(arg, ft.params[0], exact_arity, typed))
+                rank = max(rank, overload_rank(arg, ft.params[0], arity, typed))
             }
         }
         if rank > best_rank {
             best = candidate
             best_rank = rank
             rival = null
-        } else if rank == best_rank && best != null && is_rival(best, candidate, typed) {
+        } else if rank == best_rank && best != null && arity > 0
+            && is_rival(best, candidate, typed) {
             rival = candidate
         }
     }
@@ -227,7 +289,7 @@ pick_member_overload :: fn(
     // Through the trait (`Add.add(v, 2.0)`), the first argument is the receiver.
     skipped: i64: if found != null && found.receiver { 1 } else { 0 }
     // An ambiguity is reported : nothing more to say about this call.
-    index :: pick_member_index(c, skipped, field, sigs, expected, typed, diags)
+    index :: pick_member_index(c, skipped, field, candidates, sigs, expected, typed, diags)
         else return TY_UNRESOLVED
     chosen :: candidates[index]
     typed.callees[field.id] = member_callee(chosen.decl, receiver)
@@ -264,13 +326,14 @@ candidate_signature :: fn(
 }
 
 // The index of the member `c` picks among `sigs` (each without its receiver), by its
-// first argument past the `skipped` receiver ; the first when none fits, so the
-// call's own checks report the mismatch against it ; null once an ambiguity is
-// reported.
+// first argument past the `skipped` receiver, or without one among those that require
+// none ; the first when none fits, so the call's own checks report the mismatch against
+// it ; null once an ambiguity is reported.
 pick_member_index :: fn(
     c: AST.CallExpr,
     skipped: i64,
     field: AST.FieldExpr,
+    members: ImplMethod[],
     sigs: Type[],
     expected: Type | null,
     typed: TypedProgram,
@@ -278,36 +341,50 @@ pick_member_index :: fn(
 ) -> i64 | null {
     if c.args.len() > skipped {
         arg0 :: types_ahead(c.args[skipped].value, typed)
-        pick :: pick_by_first_arg(sigs, arg0, c.args.len() - skipped, typed)
+        pick :: pick_by_first_arg(members, sigs, arg0, arguments_of(c.args, skipped), typed)
         if pick.rival != null {
             diags.push(member_ambiguity_error(field, sigs, "accept ${display_each(arg0)}"))
             return null
         }
         return pick.best else 0
     }
+    callable := (0..<sigs.len()).filter((i) -> takes_no_argument(members[i].decl, sigs[i])).collect()
+    if callable.len() == 0 {
+        callable = (0..<sigs.len()).collect()
+    }
+    if callable.len() == 1 {
+        return callable[0]
+    }
     fits: i64[*]: []
     if expected != null {
-        for i in 0..<sigs.len() {
+        for i in callable {
             sig :: sigs[i]
             if sig is FnType && is_assignable(sig.return_type, expected) {
                 fits.push(i)
             }
         }
     }
+    if expected != null && fits.len() == 0 {
+        return callable[0]
+    }
     if fits.len() == 1 {
         return fits[0]
-    }
-    if expected != null && fits.len() == 0 {
-        return 0
     }
     hint :: if expected == null {
         "fit ; give the call's result a type"
     } else {
         "return a `${display_type(expected)}`"
     }
-    diags.push(member_ambiguity_error(field, sigs, hint))
+    offered: Type[*]: []
+    for i in callable {
+        offered.push(sigs[i])
+    }
+    diags.push(member_ambiguity_error(field, offered, hint))
     return null
 }
+
+takes_no_argument :: fn(decl: AST.FnDecl | null, sig: Type) -> bool =
+    sig is FnType && arity_fit(decl, sig.params.len(), Arguments {}) > 0
 
 /// Which of several members a first argument picks (`overload_rank`).
 ArgPick :: struct {
@@ -317,13 +394,17 @@ ArgPick :: struct {
     rival: i64 | null = null
 }
 
-/// The member whose first parameter takes a type of `arg` best, among `sigs`: each a member's
-/// signature without its receiver, already specialised for the use site.
+/// The member whose first parameter takes a type of `arg` best, among `members`.
 ///
-/// @param sigs   the members' signatures ; one that is no `FnType` is skipped.
-/// @param arg    the types the use site's first argument may take (`types_ahead`).
-/// @param arity  the use site's argument count, which an exact arity ranks above.
-pick_by_first_arg :: fn(sigs: Type[], arg: Type[], arity: i64, typed: TypedProgram) -> ArgPick {
+/// @param members    the members offered.
+/// @param sigs       each one's signature without its receiver, specialised for the use
+///                   site ; one that is no `FnType` is skipped.
+/// @param arg        the types the first argument may take (`types_ahead`).
+/// @param arguments  what the use site gives past the receiver.
+/// @param typed      the module of the use site.
+pick_by_first_arg :: fn(
+    members: ImplMethod[], sigs: Type[], arg: Type[], arguments: Arguments, typed: TypedProgram,
+) -> ArgPick {
     pick := ArgPick {}
     best_rank: i32 = -1
     for i in 0..<sigs.len() {
@@ -332,37 +413,45 @@ pick_by_first_arg :: fn(sigs: Type[], arg: Type[], arity: i64, typed: TypedProgr
             continue
         }
         slot :: erase_type_params(sig.params[0])
+        arity :: arity_fit(members[i].decl, sig.params.len(), arguments)
         rank: i32 = -1
         for ty in arg {
             if accepts_argument(ty, slot, typed) {
-                rank = max(rank, overload_rank(ty, sig.params[0], sig.params.len() == arity, typed))
+                rank = max(rank, overload_rank(ty, sig.params[0], arity, typed))
             }
         }
         if rank > best_rank {
             pick = ArgPick { .best = i }
             best_rank = rank
-        } else if rank == best_rank && pick.best != null {
+        } else if rank == best_rank && pick.best != null && arity > 0 {
             pick = ArgPick { .best = pick.best, .rival = i }
         }
     }
     return pick
 }
 
-// How well a candidate whose first param accepts `arg0` fits, highest wins:
+// How well a candidate whose first param accepts `arg0` fits, highest wins: one that
+// takes the arguments the use site gives (`arity`, from `arity_fit`), then
 // receiver specificity (a concrete union member beats a bare `T` wildcard, see
 // `overload_specificity`), then how tightly an integer param holds an integer
 // argument (`integer_closeness`), then an exact arity (`size(a = 1, b = 2)` against
 // `size(a = 1)`), then, for a free literal, the param that is its default type:
 // the rule a literal follows into a union (`union_literal_member`), so `abs(-5)`
 // reaches the `i32` overload whatever the declaration order.
-overload_rank :: fn(arg0: Type, param0: Type, exact_arity: bool, typed: TypedProgram) -> i32 {
-    arity: i32: if exact_arity { 2 } else { 0 }
+overload_rank :: fn(arg0: Type, param0: Type, arity: i32, typed: TypedProgram) -> i32 {
     is_default :: is_free_numeric(arg0) && equals_type(default_if_free(arg0), param0)
     literal_default: i32: if is_default { 1 } else { 0 }
     fit :: overload_specificity(arg0, param0, typed) * (OWN_TYPE_CLOSENESS + 1)
         + integer_closeness(arg0, param0)
-    return fit * 4 + arity + literal_default
+    rank :: fit * 6 + arity * 2 + literal_default
+    if arity == 0 {
+        return rank
+    }
+    return TAKES_ARGUMENTS + rank
 }
+
+// Above what the rest of a rank adds up to.
+TAKES_ARGUMENTS: i32: 1 << 24
 
 // The closeness of an integer argument to a parameter of its own type, above any
 // wider one : a 64-bit slot holding a narrower argument is 1.
@@ -900,11 +989,11 @@ infer_call :: fn(
     diags: Diagnostic[*],
 ) -> Type {
     // The calls nested in the callee's target and in the arguments each set
-    // `callee_field_id` in turn : each puts back the one it found, so the member
+    // `callee_call` in turn : each puts back the one it found, so the member
     // this call settles after typing its arguments is still known as its callee.
-    enclosing :: typed.callee_field_id
+    enclosing :: typed.callee_call
     ty :: type_call(c, expected, typed, diags)
-    typed.callee_field_id = enclosing
+    typed.callee_call = enclosing
     return ty
 }
 
@@ -925,7 +1014,7 @@ type_call :: fn(
     diags: Diagnostic[*],
 ) -> Type {
     if c.callee is AST.FieldExpr {
-        typed.callee_field_id = c.callee.id
+        typed.callee_call = c
     }
     initial_callee_ty :: named_through_trait(c, typed, diags)
         else check_keeping_quantifier(c.callee, typed, diags)

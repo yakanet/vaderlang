@@ -1,5 +1,6 @@
 // A call without arguments runs the overload that requires none, declared here or
 // imported : `collect` is exported by `std/iter`, over an iterator, and by `std/runtime`.
+// So does a call to a member that several impls offer.
 module "snippet"
 
 import "std/console"
@@ -13,10 +14,25 @@ greet :: fn(times: i32 = 2) -> string = "${times} times"
 size :: fn(n: i32 = 7) -> i32 = n
 size :: fn() -> i32 = 1
 
+Feed :: trait<T> {
+    feed :: fn(self, x: T) -> i32
+}
+
+Sink :: struct {}
+
+Sink implements Feed<string> {
+    feed :: fn(self, x: string) -> i32 = 0
+}
+
+Sink implements Feed<i32> {
+    feed :: fn(self, x: i32 = 5) -> i32 = x
+}
+
 main :: fn() -> i32 {
     collect()
     println("${(0..<3).collect()}")
     println("${greet()}, ${greet("you")}, ${greet(3)}")
     println("${size()} ${size(5)}")
+    println("${Sink {}.feed()} ${Sink {}.feed("a")}")
     return 0
 }

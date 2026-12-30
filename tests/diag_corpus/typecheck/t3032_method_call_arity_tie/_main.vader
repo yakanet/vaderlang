@@ -1,0 +1,13 @@
+// Two overloads take the call through defaults, neither with as many parameters as it has
+// arguments : a method call is ambiguous as a direct one is.
+module "main"
+
+pad :: fn(s: string, left: i32 = 1) -> string = s
+
+pad :: fn(s: string, mark: string = "", right: i32 = 0) -> string = s
+
+main :: fn() -> i32 {
+    direct :: pad("x")
+    method :: "x".pad()
+    return i32(direct.byte_len() - method.byte_len())
+}
