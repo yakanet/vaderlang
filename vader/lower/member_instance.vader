@@ -100,7 +100,7 @@ materialize_member_instance :: fn(
     project_ctx: LowerProjectCtx,
     project: LoweredProject,
 ) -> void {
-    synth_start :: project_ctx.synth_decls.len()
+    synth_start :: project_ctx.synthetic_decls.len()
     owner :: inst.owner
     subst :: substitution_of(inst.bindings)
     types :: make_entry_types(owner, subst)

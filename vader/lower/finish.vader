@@ -24,7 +24,7 @@ push_to_module :: fn(project: LoweredProject, module_id: string, decl: LoweredDe
     }
 }
 
-// Drain the lambda/defer lifted fns appended to `project_ctx.synth_decls`
+// Drain the lambda/defer lifted fns appended to `project_ctx.synthetic_decls`
 // in the window `[start, end)` into `module_id`, right after the fn that
 // spawned them. This is the post-module analogue of `lower_module`'s
 // per-module synth drain (`synth_start..synth_end`) : the materialisation
@@ -32,7 +32,7 @@ push_to_module :: fn(project: LoweredProject, module_id: string, decl: LoweredDe
 // members) lower fn bodies AFTER the per-module walk, so any lambda lifted
 // inside such a body would otherwise be orphaned, never reserved into the
 // fn table, surfacing as an unresolved make-closure callee at emit (the
-// `__lambda_*` was in `synth_decls` but no module ever drained it).
+// `__lambda_*` was in `synthetic_decls` but no module ever drained it).
 // Callers pass an explicit `end` so a separated build/push site (generic
 // instances) drains only the window the survivor produced, skipping the
 // windows of erasure-deduped siblings.
@@ -41,7 +41,7 @@ drain_synth_window :: fn(
     project_ctx: LowerProjectCtx, start: i64, end: i64,
 ) -> void {
     for i in start..<end {
-        push_to_module(project, module_id, project_ctx.synth_decls[i])
+        push_to_module(project, module_id, project_ctx.synthetic_decls[i])
     }
 }
 
@@ -64,7 +64,7 @@ drain_entry_decls :: fn(project_ctx: LowerProjectCtx, project: LoweredProject) -
 // drains right after, when no other body lowered in between. The generic
 // fn-instance push loop needs the explicit-`end` form instead, because its
 // build and push are separated by a sort + erasure-dedup (later instances
-// advance `synth_decls.len()` before the survivor is pushed).
+// advance `synthetic_decls.len()` before the survivor is pushed).
 drain_synth_since :: fn(
     project: LoweredProject, module_id: string, project_ctx: LowerProjectCtx, start: i64,
-) = drain_synth_window(project, module_id, project_ctx, start, project_ctx.synth_decls.len())
+) = drain_synth_window(project, module_id, project_ctx, start, project_ctx.synthetic_decls.len())

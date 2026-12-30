@@ -81,7 +81,7 @@ lower_singleton :: fn(
         .is_main = false,
     }
     init_decl :: lowered_fn_of(fn_decl, typed, project_ctx, init_entry, subst, [], return_type)
-    project_ctx.synth_decls.push(init_decl)
+    project_ctx.synthetic_decls.push(init_decl)
     instance_type :: init_decl.return_type
     span :: fn_decl.span
     slots :: slots_of(ctx.project, fn_decl, ctx.typed.resolved.path, instance_type, span)
@@ -133,7 +133,7 @@ keep_fn :: fn(
         kept,
         set_global(state, state_value(span, READY)),
     ]
-    ctx.project.synth_decls.push(gate_build_fn(entry, keep.name, keep, stmts, span))
+    ctx.project.synthetic_decls.push(gate_build_fn(entry, keep.name, keep, stmts, span))
     return keep
 }
 

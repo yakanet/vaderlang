@@ -192,11 +192,11 @@ begin_lowering_of :: fn(
                 if imported_typed_opt is TypedProgram {
                     for d in module_decls(imported_loaded).filter_is<FnDecl>() {
                         if d.body is null && d.type_params.len() == 0 {
-                            synth_start :: project_ctx.synth_decls.len()
+                            synth_start :: project_ctx.synthetic_decls.len()
                             lowered :: lower_fn_decl(d, imported_typed_opt, project_ctx, diags)
                             // An `@extern` taking an enum with variant data
                             // leaves its import here.
-                            synth :: project_ctx.synth_decls
+                            synth :: project_ctx.synthetic_decls
                             imported_decls.push_all(synth[synth_start..<synth.len()])
                             if lowered != null {
                                 imported_decls.push(lowered)
@@ -317,7 +317,7 @@ export finish_lowering :: fn(lowering: Lowering, diags: Diagnostic[*]) -> Lowere
     close_over_field_shapes(typed, project_ctx, project)
     // Place the project-global synthesised decls (`concat_N`, field-default
     // thunks) into the entry module: ONCE, unconditionally. They can't ride the
-    // per-window `synth_decls` drain (a deduped generic instance's window is
+    // per-window `synthetic_decls` drain (a deduped generic instance's window is
     // skipped, which would strand one first synthesised inside it). Runs after
     // the fixpoint so every synthesised decl is collected.
     drain_entry_decls(project_ctx, project)
@@ -390,7 +390,7 @@ emit_report :: fn(report: string) -> void {
 
 // Per-module driver. Walks the decl list, dispatches by kind, and
 // builds the resulting `LoweredModule`. Lambda-lifted synth decls
-// accumulated on `project_ctx.synth_decls` during the walk get drained
+// accumulated on `project_ctx.synthetic_decls` during the walk get drained
 // into this module's `decls` list: they were spawned while lowering
 // this module's bodies, so they ship alongside the regular decls.
 lower_module :: fn(
@@ -401,17 +401,17 @@ lower_module :: fn(
     // First pass : every regular decl in source order. Impl members
     // surface as a multi-decl list right after their ImplDecl so the
     // dump's per-struct grouping follows source order.
-    synth_start :: project_ctx.synth_decls.len()
+    synth_start :: project_ctx.synthetic_decls.len()
     for decl in decls {
         results :: lower_decl_list(decl, typed, project_ctx, diags)
         for r in results { out_decls.push(r) }
     }
     // Second pass : drain the lambda-lift synth decls accumulated while
     // walking this module's bodies (lambdas / defers route through
-    // `synth_decls`).
-    synth_end :: project_ctx.synth_decls.len()
+    // `synthetic_decls`).
+    synth_end :: project_ctx.synthetic_decls.len()
     for i in synth_start..<synth_end {
-        out_decls.push(project_ctx.synth_decls[i])
+        out_decls.push(project_ctx.synthetic_decls[i])
     }
     return LoweredModule {
         .module_id,

@@ -18,7 +18,7 @@ import "vader/core/types"
 import "vader/core/symbol"
 
 /// Build phase of generic-fn-instance materialisation. Drains
-/// `fn_instance_queue` and `generic_impl_recv_queue` into
+/// `fn_instance_queue` and `generic_receiver_queue` into
 /// `project_ctx.generic_collected`, and lowers each queued impl member instance
 /// (`member_instance_queue`) straight into its module, lowering each instance
 /// body against a fresh `Substitution` binding the fn's typeParams to the call
@@ -50,7 +50,7 @@ drain_generic_fn_instances :: fn(
         // members (`Map<Any, bool>.Contains.contains__Any__bool`), deduped
         // via `materialized_impl_keys`.
         for {
-            recv :: project_ctx.generic_impl_recv_queue.pop() else break
+            recv :: project_ctx.generic_receiver_queue.pop() else break
             materialize_impl_members_for(recv, typed, project_ctx, project)
         }
         for {
@@ -63,7 +63,7 @@ drain_generic_fn_instances :: fn(
 // Whether one of the three queues of instances still holds work.
 pending_instances :: fn(project_ctx: LowerProjectCtx) -> bool =
     !project_ctx.fn_instance_queue.is_empty()
-        || !project_ctx.generic_impl_recv_queue.is_empty()
+        || !project_ctx.generic_receiver_queue.is_empty()
         || !project_ctx.member_instance_queue.is_empty()
 
 /// Flush phase of generic-fn-instance materialisation. Sorts every instance
@@ -121,7 +121,7 @@ PendingFnInstance :: struct {
     /// call sites target the per-key mangle.
     dispatches:   bool
     decl:         LoweredFnDecl
-    /// `project_ctx.synth_decls` window `[synth_start, synth_end)` of the
+    /// `project_ctx.synthetic_decls` window `[synth_start, synth_end)` of the
     /// lambda/defer lifted fns spawned while lowering this instance's body.
     /// Drained into `module_id` at push time (skipped for deduped siblings)
     /// so a closure inside a monomorphised body isn't orphaned.
@@ -153,11 +153,11 @@ lower_generator_body :: fn(
 build_fn_instance_decl :: fn(
     inst: GenericFnInstance, typed: TypedProject, project_ctx: LowerProjectCtx, diags: Diagnostic[],
 ) -> PendingFnInstance | null {
-    // Bracket the synth_decls this instance's body lowering spawns (lambdas /
+    // Bracket the synthetic_decls this instance's body lowering spawns (lambdas /
     // defers) so the push loop can drain exactly this window, see
     // `drain_synth_window`. The early-return (null) paths below don't lower a
     // body, so they append nothing.
-    synth_start :: project_ctx.synth_decls.len()
+    synth_start :: project_ctx.synthetic_decls.len()
     owner_module_id :: inst.owner_module
     owner_typed :: typed.modules[owner_module_id] else return null
     fn_decl :: owner_typed.fn_decls[inst.fn_symbol.id] else return null
@@ -224,7 +224,7 @@ build_fn_instance_decl :: fn(
         .dispatches   = force_concrete,
         .decl,
         .synth_start,
-        .synth_end    = project_ctx.synth_decls.len(),
+        .synth_end    = project_ctx.synthetic_decls.len(),
     }
 }
 
@@ -327,7 +327,7 @@ materialize_nongeneric_imported_fns :: fn(
         if fn_decl.body == null {
             continue
         }
-        synth_start :: project_ctx.synth_decls.len()
+        synth_start :: project_ctx.synthetic_decls.len()
         lowered :: lower_fn_decl(fn_decl, module_typed, project_ctx, diags)
         if lowered != null {
             push_to_module(project, fn_sym.module, lowered)
@@ -361,7 +361,7 @@ materialize_nongeneric_imported_consts :: fn(
         }
         module_typed :: typed.modules[const_sym.module] else continue
         const_decl :: module_typed.const_decls[const_sym.id] else continue
-        synth_start :: project_ctx.synth_decls.len()
+        synth_start :: project_ctx.synthetic_decls.len()
         lowered :: lower_const_decl(const_decl, module_typed, project_ctx, diags)
         if lowered != null {
             push_to_module(project, const_sym.module, lowered)

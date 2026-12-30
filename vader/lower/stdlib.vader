@@ -30,12 +30,12 @@ surface_referenced_members :: fn(
         is_entry :: module_id == loaded.entry
         module_loaded :: loaded.modules[module_id] else continue
         decls_list :: module_decls(module_loaded)
-        // Bracket the synth_decls the impl members surfaced below spawn :
+        // Bracket the synthetic_decls the impl members surfaced below spawn :
         // `surface_stdlib_impl_members` / `surface_array_impl_members` call
         // `lower_fn_body`, which lifts any lambda/defer in the body into
-        // `synth_decls`: the same post-module orphan class as the materialise
+        // `synthetic_decls`: the same post-module orphan class as the materialise
         // sites. Drained into this module after the batch merge.
-        synth_start :: project_ctx.synth_decls.len()
+        synth_start :: project_ctx.synthetic_decls.len()
         extra: LoweredDecl[*]: []
         if !project_ctx.referenced_intrinsics.is_empty() {
             for d in decls_list.filter_is<TraitDecl>() {

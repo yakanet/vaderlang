@@ -12,7 +12,7 @@
 //      (no `LoweredMatch` node -> an `i32` if-chain), returning `T | Stop`;
 //   3. the rewritten `g` body: `return g$State { <params>, .state = 0 }`.
 //
-// The state struct + next fn are pushed to `project.synth_decls`, drained by
+// The state struct + next fn are pushed to `project.synthetic_decls`, drained by
 // `lower_module`, and auto-wired into the `Iterator::next` vtable by
 // `collect_vtable_entries`. The block-split engine (`GenBuild`, the state-split,
 // spill + routing) lives in `coroutine.vader`; this file keeps the entry that
@@ -94,14 +94,14 @@ push_generator_decls :: fn(
         .fields = state_fields,
         .origin = synth_mono_entry(fn_ctx, state_sym),
     }
-    fn_ctx.project.synth_decls.push(state_decl)
-    fn_ctx.project.synth_decls.push(next_decl)
+    fn_ctx.project.synthetic_decls.push(state_decl)
+    fn_ctx.project.synthetic_decls.push(next_decl)
 }
 
 // ---- entry ----------------------------------------------------------------
 
 /// Lower a `generator` fn to the state-machine form. Synthesizes `g$State`
-/// and `<module>$<State>$Iterator$next` into `project.synth_decls`, and returns
+/// and `<module>$<State>$Iterator$next` into `project.synthetic_decls`, and returns
 /// the rewritten `g` body (`return g$State { <args>, .state = entry }`).
 ///
 /// Handles straight-line yields, single + nested loops, if / match / break /

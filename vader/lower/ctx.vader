@@ -30,45 +30,15 @@ Capture :: struct {
     type:   Type
 }
 
-/// Free-variable analysis output. `cell_symbols` lists every captured
-/// symbol an assignment rebinds: the ones heap-promoted to a `Cell<T>` ; a
-/// capture nothing rebinds is copied into the env instead. `lambda_captures` keys
-/// the per-lambda capture list (field order in the generated env struct
-/// mirrors this order). `defer_captures` plays the same role for
-/// `defer body` thunks: the body lifts to a synthetic fn carrying its
-/// captured outer symbols through a `__defer_env_N` struct. Both
-/// populated by `ensure_closure_analysis`, one module at a time.
-///
-/// `lambda_captures` / `defer_captures` key by `capture_key(module, node.id)`:
-/// a MODULE-QUALIFIED node id, NOT the bare `node.id`. AST node ids are
-/// only unique *within a module* (the loader mints a fresh factory per
-/// module, `parse_module_files`), and this analysis is project-global (one
-/// map across every module), so a bare-id key collides across modules : a
-/// recursive self-capturing closure in module A then leaks its `[self]`
-/// capture into a same-id closure in module B, whose env packs an
-/// out-of-scope symbol -> "unresolved ident" -> mis-compile. `cell_symbols`
-/// keys by symbol id, which IS project-global-unique (one shared factory),
-/// so it needs no qualification.
+/// What the closures of a program capture, filled one module at a time by
+/// `ensure_closure_analysis`. A lambda and a `defer` are keyed by their node id, and their
+/// captures come in the order of the fields of their environment.
 ClosureAnalysis :: struct {
-    cell_symbols: Set<i32>
-    lambda_captures:  Map<string, Capture[*]>
-    defer_captures:   Map<string, Capture[*]>
-}
-
-/// Module-qualified key for the closure-analysis capture maps. Combines the
-/// module's stable path with the node id so two modules' identically-numbered
-/// AST nodes don't collide in the project-global maps.
-capture_key :: fn(module_path: string, node_id: i64) -> string = "${module_path}#${node_id}"
-
-/// Construct an empty `ClosureAnalysis`. Lets the phase-2 orchestrator
-/// build a `LowerProjectCtx` before the analyser has populated it.
-/// @return  a fresh analysis with no captures recorded.
-new_closure_analysis :: fn() -> ClosureAnalysis {
-    return ClosureAnalysis {
-        .cell_symbols = Set<i32> {},
-        .lambda_captures  = Map<string, Capture[*]> {},
-        .defer_captures   = Map<string, Capture[*]> {},
-    }
+    /// The captured symbols an assignment rebinds, which live in a `Cell<T>` ; any other
+    /// capture is copied into the environment.
+    cell_symbols:    Set<i32> = Set<i32> {}
+    lambda_captures: Map<i64, Capture[*]> = Map<i64, Capture[*]> {}
+    defer_captures:  Map<i64, Capture[*]> = Map<i64, Capture[*]> {}
 }
 
 // ---- Project context ------------------------------------------------------
@@ -82,310 +52,151 @@ ArrayMemberUse :: struct {
     member_id:   i64
 }
 
-/// Inputs every lowering pass reads. Built once, by `begin_lowering`: passes
-/// never mutate the upstream `evaluated` view, only the mutable side-tables
-/// (`synth_decls`, `next_synthetic_id`, `diags`).
+/// What the lowering of a program reads and what it has gathered so far. Built once, by
+/// `begin_lowering`.
 LowerProjectCtx :: struct {
-    evaluated:           EvaluatedProject
-    /// The upstream loaded project: kept on the ctx so passes that
-    /// need the source-level decls (e.g. `@fields(T)` reach-through
-    /// to a foreign StructDecl) don't have to thread `loaded` through
-    /// every signature. Set by `begin_lowering`.
-    loaded:              LoadedProject
-    /// Every module's typed program, keyed by module path. Threaded onto the
-    /// ctx so a generic-call lowering site (`emit_generic_fn_call`) can read the
-    /// callee's `fn_needs_concrete_instances` to pick the instance-mangle FLAVOR (Mono /
-    /// Mixed / Erased) consistently with the materialiser (`mono_fn.vader`). Same
-    /// `TypedProject` the materialiser already consumes: exposed earlier here.
-    typed:               TypedProject
-    impls:               ImplRegistry
-    /// `ComponentScheduler`, whose impl of `Scheduler` the program runs its threads
-    /// on, when it becomes a WASM component that loads the scheduler ; null for any
-    /// other, whose backend serves the members itself.
-    component_scheduler: StructType | null = null
-    /// Every free fn's symbol, in the module that declares it, keyed by its
-    /// declaration's node id : the typecheck's record names a fn by its declaration,
-    /// a call names it by its symbol (`populate_fn_symbols`).
-    fn_symbols:          Map<i64, Symbol> = Map<i64, Symbol> {}
-    /// The global slots of each `@singleton`, by its declaration's node id: its
-    /// accessor and the calls that read its instance in place share them
-    /// (`singleton.vader`).
-    singleton_slots:     Map<i64, SingletonSlots> = Map<i64, SingletonSlots> {}
-
-    /// `$VADER_OPT_REPORT` is on: read once at construction so each fall site
-    /// costs a bool test rather than an environment lookup (`record_miss`).
-    opt_report:          bool = false
-    /// Where an optimisation pass handed over to its general path. Only filled
-    /// when `opt_report` is on ; never a diagnostic, never gates a build.
-    opt_misses:          OptMiss[*] = []
-    /// The callee verifier's state, null unless `$VADER_VERIFY_CALLEES` is set. See
-    /// `verify_callees.vader`.
-    callee_verifier:     CalleeVerifier | null = null
-
-    /// The bindings each inlined callee declares, keyed by its id (its symbol's,
-    /// or an impl member's from `impl_member_ids`), gathered once per callee
-    /// (`declared_bindings`).
-    instance_bindings:   Map<i32, Symbol[*]> = Map<i32, Symbol[*]> {}
-    /// The callees whose body is being inlined right now: generators and
-    /// iterator consumers alike. Inlining one of them again, from inside its own
-    /// body, would never end.
-    inlining_callees:    Set<i32> = Set<i32> {}
-    /// The id each inlined impl member's instances are keyed on, by its
-    /// declaration's id: a member has no resolver symbol to lend its own.
-    impl_member_ids:     Map<i64, i32> = Map<i64, i32> {}
-    /// Instance clone id -> the resolver's id for the same binding: the key of
-    /// every resolver table indexed by symbol id (`origin_symbol_id`).
-    clone_origins:       Map<i32, i32> = Map<i32, i32> {}
-    /// How each callee known to consume an iterator argument does it, keyed by
-    /// its declaration's span (`inline_consumer.vader`).
-    consumers:           Map<u64, ConsumerShape> = Map<u64, ConsumerShape> {}
-    /// The callees known to consume none, keyed the same way.
-    non_consumers:       Set<u64> = Set<u64> {}
-
-    /// `name -> Symbol` from `std/core` (cached once at construction
-    /// so trait / struct lookups don't re-walk the module map).
-    core_symbols:        Map<string, Symbol>
-
-    /// Global `symbol_id -> ComptimeValue` index over every loaded
-    /// module's `evaluated.modules[*].comptime_decls`. Populated once
-    /// at the start of `begin_lowering` so per-ident const-baked lookups
-    /// in `expr.vader::lower_ident` run in O(1) instead of
-    /// walking every module's map per call.
-    comptime_value_by_symbol_id: Map<i32, ComptimeValue>
-
-    /// Per-module `defined_span_key -> Symbol` cache, lazily populated
-    /// by `lookup_local_symbol`. The naive shape walked
-    /// `resolved.idents.values()` then `resolved.symbols` per call
-    /// (O(idents + symbols) per let / param) ; the index turns each
-    /// lookup into a constant-time probe.
-    local_symbol_indices: Map<string, Map<u64, Symbol>>
-
-    /// Free-variable analysis output, populated by `closure_analysis`.
-    /// A closure-free project leaves it empty (no captures).
-    closures:            ClosureAnalysis
-    /// The modules whose bodies `ensure_closure_analysis` has walked into
-    /// `closures`, by `ResolvedModule.path`.
-    closure_modules:     Set<string> = Set<string> {}
-
-    /// Synthetic decls produced during lowering: chiefly the lifted
-    /// top-level fns and their env structs spawned by lambda lifting.
-    /// Drained into the module being lowered at the time they were spawned:
-    /// `lower.vader::lower_module` brackets each module's walk with a window and
-    /// `finish.vader::drain_synth_window` pushes the window's decls into
-    /// that module, so the emit picks them up alongside user decls.
-    synth_decls:         LoweredDecl[*]
-    /// The global slots the lowering mints (`singleton.vader`), carried to
-    /// `LoweredProject.globals`.
-    globals:             GlobalSlot[*] = []
-
-    /// Synthetic `concat_N` fns, keyed by arity. The string `+`-concat and
-    /// all-string `${}` lowering route an N-leaf chain to one shared
-    /// `concat_N(p0..p<n-1>: string) -> string` (a single sized byte buffer,
-    /// one intern), synthesised on first use of each arity by
-    /// `get_or_create_concat`. Caching keeps it ONE shared fn per arity (no
-    /// inline bloat at the call sites).
-    concat_fn_syms:      Map<i32, Symbol>
-    /// Project-global synthesised decls: the `concat_N` fns, the field-default
-    /// thunks and what their bodies lifted: in synthesis order. A project-GLOBAL
-    /// cached decl can't ride the per-window `synth_decls` sink (whose
-    /// erasure-dedupe drop semantics assume per-site lambdas: one first synthesised
-    /// inside a deduped generic instance would be stranded). They are collected here
-    /// and drained ONCE, unconditionally, into the entry module after the lowering
-    /// fixpoint (`drain_entry_decls`).
-    entry_decls:         LoweredDecl[*]
-    /// Field-default thunks, by name (`field_default.vader`).
-    default_thunks:      Map<string, DefaultThunk> = Map<string, DefaultThunk> {}
-    /// The imports of `Runtime.c_string_at` and of each `Runtime.c_elements_at`
-    /// the wrappers of `@extern`s share, by the `canonical_key` of what they copy,
-    /// once one needs it (`extern_wrapper.vader`): entry decls, for the reason above.
-    c_readers:           Map<string, Symbol> = Map<string, Symbol> {}
-    /// The Vader function that calls each `@extern` taken as a value, by the
-    /// `@extern`'s symbol id, once a reference needs it (`extern_value.vader`):
-    /// entry decls, for the reason above.
-    extern_values:       Map<i32, Symbol> = Map<i32, Symbol> {}
-    /// The defaults being lowered in place right now, by their field's span hash :
-    /// a literal reaching one of them again calls its thunk.
-    expanding_defaults:  Set<u64> = Set<u64> {}
-    /// Enum symbol id -> the synthetic read-only const holding that enum's
-    /// variant data, one slot per rank. Minted at the first read
-    /// (`enum_table_const`) so every read shares one symbol.
-    enum_data_consts:    Map<i32, Symbol>
-    /// Enum symbol id -> the const holding that enum's written values, one slot
-    /// per rank: for an enum with variant data whose values are not
-    /// consecutive. Minted like `enum_data_consts`.
-    enum_value_consts:   Map<i32, Symbol>
-    /// Tables due, in first-read order. `materialize_enum_tables` pops each
-    /// inside the lowering fixpoint.
-    enum_table_queue:    Queue<EnumTable> = Queue<EnumTable> {}
-
-    /// Monotonically-decreasing counter for synthetic symbol IDs.
-    /// Starts at `-1` so it cannot collide with resolver-minted IDs
-    /// (which are `>= 1`).
-    next_synthetic_id:   i32
-
-    /// Per-MODULE counter for lifted-symbol NAMES (`__lambda_*`, `__defer_*`).
-    /// Distinct from `next_synthetic_id`, which stays project-global because
-    /// the ids it mints must be unique across the whole program.
-    ///
-    /// A name keyed on a project-wide rank shifts whenever anything before it
-    /// changes, so a function reached by one target alone renumbers every
-    /// lambda behind it and modules whose code is identical emit different C.
-    /// Keyed per module, a module that does not change keeps its names.
-    lambda_seq:          Map<string, i32>
-
-    /// Monotonically-increasing counter for synthetic `MonoEntry` IDs,
-    /// separated from the symbol-id pool so minting an entry doesn't
-    /// bump `__lambda_N` / `__lambda_env_N` naming.
-    next_mono_entry_id:  i32
-
-    /// Generic-fn instances observed during call lowering, by their `key` ;
-    /// values carry the (fn_decl, args, mangled_name) tuple. Materialised at
-    /// the end of the lowering as one `LoweredFnDecl` per instance.
-    fn_instances:        Map<string, GenericFnInstance>
-    /// The instances of `fn_instances`, in registration order, for
-    /// `drain_generic_fn_instances` to build.
-    fn_instance_queue:   Queue<GenericFnInstance> = Queue<GenericFnInstance> {}
-    /// Claimed instance mangles, for `uniq` overload disambiguation. Two
-    /// same-name/same-arity overloads (`collect(arr: T[])` vs
-    /// `collect(it: Iterator<T>)`) share a base mangle ; the second to
-    /// register gets a `_1` suffix so the `dump_bytecode -> parse_virt`
-    /// round-trip keeps distinct fn names.
-    seen_mangled:        Set<string>
-
-    /// NON-generic free fns observed at call sites (UFCS or direct) in any
-    /// non-entry module. Such modules are lowered lazily, so unless harvested
-    /// here their bodies never reach the bytecode emitter's `reserve_function`
-    /// and every call to them is dropped (with-body fns) or left unresolved.
-    /// `materialize_nongeneric_imported_fns`
-    /// emits one `LoweredFnDecl` per harvested symbol (body lowered, or
-    /// `null` for `@extern` -> import table). Keyed by `fn_symbol.id` for
-    /// dedup ; queued in discovery order for a deterministic dump.
-    nongeneric_imported_fns:   Set<i32>
-    nongeneric_imported_queue: Queue<Symbol> = Queue<Symbol> {}
-
-    /// Module-level `const` decls observed at reference sites in any non-entry
-    /// module (`register_nongeneric_imported_const`). Like fns, such a const's
-    /// owning module is lowered lazily, so its decl never reaches
-    /// `project.modules` and `inline_consts` can't route
-    /// its read sites: `build_ident` then emits `unreachable`, truncating
-    /// the caller. `materialize_nongeneric_imported_consts` lowers one
-    /// `LoweredConstDecl` per harvested symbol so `inline_consts` handles it
-    /// like any user const.
-    /// Keyed by `const_symbol.id` for dedup ; queued in discovery order for a
-    /// deterministic dump.
-    nongeneric_imported_consts:      Set<i32>
-    nongeneric_imported_const_queue: Queue<Symbol> = Queue<Symbol> {}
-    /// The `@comptime` constants the VM has not run yet, by symbol id
-    /// (`mark_awaiting_values`). One the program reads is not lowered: it goes to
-    /// `awaited_consts`, and `finish_lowering` lowers it once it has its value.
-    awaiting_value:                  Set<i32> = Set<i32> {}
-    awaited_consts:                  Symbol[*] = []
-
-    /// Erasure-dedupe of impl-member emissions: keyed by
-    /// `"<impl-decl-span>::<member-name>"`. The first instance of a
-    /// generic struct that lands on a given impl-member emits the
-    /// (erased) body ; later instances see the key and skip emission.
-    /// All call sites end up routing through trait virtual dispatch,
-    /// which picks the single surviving body regardless of the original
-    /// instance's concrete args. Also holds `"impl_member::<mangle>"`, the
-    /// claim on a non-generic impl member (`claim_impl_member`).
-    materialized_impl_keys: Set<string>
-
-    /// Mangles of every monomorphized struct decl `materialize_struct_instance`
-    /// has pushed. Two jobs. It makes that function idempotent: the receiver
-    /// closure below asks for shapes the instance worklist may already have
-    /// emitted, and a second push would duplicate the decl. And it is what
-    /// `ensure_receiver_struct` tests, so an impl member never reaches emission
-    /// without a decl for the struct its `self` is typed with: that pairing is
-    /// the whole `ref`-orphan bug class (a fn whose receiver has no struct decl
-    /// interns as a bare `ref`, and its first field access panics in
-    /// `emit/bytecode/emit`).
-    materialized_struct_mangles: Set<string>
-
-    /// Each module's typed program by its display path (`ImplEntry.module`),
-    /// built on the first `typed_by_display_path`.
+    // ---- the program, read only
+    evaluated: EvaluatedProject
+    loaded: LoadedProject
+    typed: TypedProject
+    /// Each module's typed program by its display path (`ImplEntry.module`), built on the
+    /// first `typed_by_display_path`.
     typed_by_display: Map<string, TypedProgram> = Map<string, TypedProgram> {}
-
-    /// Mangles of impl-member calls actually resolved during lowering
-    /// (recorded by `find_impl_member_for`). The post-lowering
-    /// intrinsic-surfacing pass consults this so it surfaces ONLY the
-    /// stdlib impl members a concrete call references: surfacing ALL of
-    /// them would intern unused signature types and shift the type table
-    /// for unrelated snippets.
-    referenced_impl_mangles: Set<string>
-
-    /// Members of the toolchain traits a call reached, by name,
-    /// each with the type the call gave it : the surfacing pass lowers these, and
-    /// only these, to bodyless declarations (`surface_intrinsic_members`).
-    referenced_intrinsics: Map<string, ReachedIntrinsic> = Map<string, ReachedIntrinsic> {}
-
-    /// What each function that only forwards its parameters to a primitive
-    /// operation runs, by the function's node id (`find_forwarders`).
+    impls: ImplRegistry = ImplRegistry {}
+    /// The symbols of `std/core`, by name.
+    core_symbols: Map<string, Symbol> = Map<string, Symbol> {}
+    /// Every free function's symbol, by the node id of its declaration.
+    fn_symbols: Map<i64, Symbol> = Map<i64, Symbol> {}
+    /// The value of every `@comptime` constant, by symbol id.
+    comptime_value_by_symbol_id: Map<i32, ComptimeValue> = Map<i32, ComptimeValue> {}
+    /// Per module, the symbol declared at each span (`lookup_local_symbol`).
+    local_symbol_indices: Map<string, Map<u64, Symbol>> = Map<string, Map<u64, Symbol>> {}
+    closures: ClosureAnalysis = ClosureAnalysis {}
+    /// The modules `closures` covers, by `ResolvedModule.path`.
+    closure_modules: Set<string> = Set<string> {}
+    /// What each function that only forwards its parameters to a primitive operation runs, by
+    /// its node id (`find_forwarders`).
     forwarders: Map<i64, Forwarding> = Map<i64, Forwarding> {}
+    /// The impl of `Scheduler` a WASM component runs its threads on ; null when the backend
+    /// serves the members itself.
+    component_scheduler: StructType | null = null
     /// The program runs under a debugger: a closure stays the value its source writes.
     keep_frames: bool = false
 
-    /// Trait names reached by an ERASED virtual dispatch (op-overload on a
-    /// `T`/`Any` operand, a bounded-trait method call on an erased receiver,
-    /// a generic-`T` `Display` coercion). Unlike a direct call, an erased
-    /// dispatch can't name the concrete primitive receiver (the boxed tag
-    /// picks the impl at runtime) so EVERY primitive implementor of the
-    /// trait must enter the vtable. `surface_stdlib_impl_members` consults
-    /// this to surface all primitive impl members of a virtually-dispatched
-    /// trait (the mono model materialises every non-generic impl member
-    /// upfront then DCEs to the dispatched keys). Empty for snippets
-    /// with no erased primitive dispatch -> no surfacing, no snapshot drift.
-    virtually_dispatched_traits: Set<string>
+    // ---- declarations the lowering adds
+    /// The declarations lifted out of the bodies lowered so far (lambdas, `defer`s, their
+    /// environments). Whoever lowers a body moves what it added into the body's module
+    /// (`drain_synth_window`), or drops it with the body.
+    synthetic_decls: LoweredDecl[*] = []
+    /// The declarations the whole program shares, moved to the entry module once, at the end
+    /// (`drain_entry_decls`). One made while lowering a body that may be dropped goes here.
+    entry_decls: LoweredDecl[*] = []
+    /// The global slots, carried to `LoweredProject.globals`.
+    globals: GlobalSlot[*] = []
+    /// The slots of each `@singleton`, by its declaration's node id (`singleton.vader`).
+    singleton_slots: Map<i64, SingletonSlots> = Map<i64, SingletonSlots> {}
+    /// The `concat_N` functions, by arity (`concat.vader`).
+    concat_symbols: Map<i32, Symbol> = Map<i32, Symbol> {}
+    /// The thunks of field defaults, by name (`field_default.vader`).
+    default_thunks: Map<string, DefaultThunk> = Map<string, DefaultThunk> {}
+    /// The defaults being lowered in place, by their field's span hash: a literal reaching one
+    /// of them again calls its thunk.
+    expanding_defaults: Set<u64> = Set<u64> {}
+    /// The imports the wrappers of `@extern`s copy C values with, by the `canonical_key` of
+    /// what they copy (`extern_wrapper.vader`).
+    c_readers: Map<string, Symbol> = Map<string, Symbol> {}
+    /// The function that calls each `@extern` taken as a value, by the `@extern`'s symbol id
+    /// (`extern_value.vader`).
+    extern_values: Map<i32, Symbol> = Map<i32, Symbol> {}
+    /// The constant that holds each enum's variant data, one slot per rank, by symbol id.
+    enum_data_consts: Map<i32, Symbol> = Map<i32, Symbol> {}
+    /// The same for the values an enum with variant data writes, when they do not follow each
+    /// other.
+    enum_value_consts: Map<i32, Symbol> = Map<i32, Symbol> {}
+    /// The enum tables left to build (`materialize_enum_tables`).
+    enum_table_queue: Queue<EnumTable> = Queue<EnumTable> {}
+    /// The next synthetic symbol id, going down: the resolver's are positive.
+    next_synthetic_id: i32 = -1
+    /// The next synthetic `MonoEntry` id.
+    next_mono_entry_id: i32 = 1_000_000
+    /// How many names each module has taken for its lifted functions. Counted per module, so
+    /// that one that does not change keeps its names.
+    lifted_counts: Map<string, i32> = Map<string, i32> {}
 
-    /// Symbol ids of struct types a value of which can be INHABITED at runtime :
-    /// constructed by a `lower_struct_lit`, OR produced by a callee's return type
-    /// (`call.vader::mark_produced_structs`, which also covers host-
-    /// fabricated structs like `std_io$IOError` that no bytecode literal builds).
-    /// `surface_stdlib_impl_members` gates a NON-generic stdlib struct's vtable
-    /// surfacing on this : an implementor of a virtually-dispatched trait
-    /// (`StringChars implements Iterator<char>`, or host-produced `IOError
-    /// implements Error`) gets its impl members in the vtable ONLY when a value
-    /// of it can exist, NOT for every snippet that merely dispatches the trait:
-    /// otherwise an inhabitable-nowhere struct would bloat the table.
-    constructed_struct_symbols: Set<i32>
-
-    /// Array impl-member call sites (`x in arr` -> `T[] implements Contains`,
-    /// `[T]`-to-`Iterator` coercion -> `T[] implements Into`) : maps the call-site
-    /// mangle (`std_core$$array$Contains$contains__i32`, `std_core$$array$Into$into__i32`)
-    /// to the array's element type and the member the call chose.
-    /// `surface_array_impl_members` reads this to materialise one CONCRETE
-    /// member body per element type, with `T -> element` substituted (so e.g.
-    /// `contains`'s `==` devirtualises to the element primop). An array impl has
-    /// no struct instance to drive the regular generic-impl materialiser, so it
-    /// keys off this table instead.
-    array_member_uses: Map<string, ArrayMemberUse>
-
-    /// Generic struct instances a literal builds or a call reaches an impl member
-    /// of (`queue_generic_impl_receiver`), args keyed by `instance_types`. Drained
-    /// inside the `drain_generic_fn_instances` fixpoint so the impl
-    /// bodies' transitive free-fn harvests join the same fixpoint. Struct
-    /// analogue of `array_member_uses`.
-    generic_impl_recv_queue: Queue<StructType> = Queue<StructType> {}
-    /// Receiver keys already queued, so each instance is queued once per
-    /// erased shape (bounds the queue + avoids redundant per-receiver module
-    /// scans).
-    seen_generic_impl_recv: Set<string>
-
-    /// Resumable state for the generic-fn-instance materialiser, split into a
-    /// build phase (`drain_generic_fn_instances`) and a one-shot flush
-    /// (`flush_generic_fn_instances`). `generic_collected` accumulates every
-    /// built instance across the rounds of the generic<->stdlib joint
-    /// fixpoint (`drain_lowering_queues`) ; the flush sorts + erasure-dedups + pushes it ONCE after
-    /// the fixpoint converges, so emission order is a single deterministic sort.
+    // ---- what calls reach, lowered until nothing is left (`drain_lowering_queues`)
+    /// The instances of generic functions, by `GenericFnInstance.key`.
+    fn_instances: Map<string, GenericFnInstance> = Map<string, GenericFnInstance> {}
+    fn_instance_queue: Queue<GenericFnInstance> = Queue<GenericFnInstance> {}
+    /// The instances built, which `flush_generic_fn_instances` sorts and emits once.
     @internal
-    generic_collected:   PendingFnInstance[*]
-
-    /// The impl members with type parameters of their own, at the types a call
-    /// gives them, queued by the call and materialised in the same fixpoint as
-    /// the generic fn instances.
+    generic_collected: PendingFnInstance[*] = []
+    /// The mangles taken: a second overload of one mangle gets a suffix.
+    seen_mangled: Set<string> = Set<string> {}
+    /// The functions without type parameters reached in a module other than the entry's, by
+    /// symbol id: such a module is lowered on demand.
+    nongeneric_imported_fns: Set<i32> = Set<i32> {}
+    nongeneric_imported_queue: Queue<Symbol> = Queue<Symbol> {}
+    /// The same for the constants.
+    nongeneric_imported_consts: Set<i32> = Set<i32> {}
+    nongeneric_imported_const_queue: Queue<Symbol> = Queue<Symbol> {}
+    /// The `@comptime` constants the VM has not run yet, by symbol id
+    /// (`mark_awaiting_values`). One the program reads goes to `awaited_consts`, which
+    /// `finish_lowering` lowers once they have their values.
+    awaiting_value: Set<i32> = Set<i32> {}
+    awaited_consts: Symbol[*] = []
+    /// The instances of impl members with type parameters of their own.
     member_instance_queue: Queue<MemberInstance> = Queue<MemberInstance> {}
+    /// The instances of generic structs whose impl members are reached
+    /// (`queue_generic_impl_receiver`).
+    generic_receiver_queue: Queue<StructType> = Queue<StructType> {}
+    /// The instances queued so far, one per erased shape.
+    seen_generic_receivers: Set<string> = Set<string> {}
+    /// The mangles of the struct instances declared so far.
+    materialized_struct_mangles: Set<string> = Set<string> {}
+    /// The impl members emitted so far. Instances that erase to one body share its key.
+    materialized_impl_keys: Set<string> = Set<string> {}
 
-    diags:               Diagnostic[*]
+    // ---- the impl members to emit
+    /// The mangles of the impl members a call names (`find_impl_member_for`).
+    referenced_impl_mangles: Set<string> = Set<string> {}
+    /// The members of the toolchain's traits a call reached, by name, each with the type the
+    /// call gave it (`surface_intrinsic_members`).
+    referenced_intrinsics: Map<string, ReachedIntrinsic> = Map<string, ReachedIntrinsic> {}
+    /// The traits a call dispatches on a value whose type is erased, which may be of any
+    /// implementor (`surface_stdlib_impl_members`).
+    virtually_dispatched_traits: Set<string> = Set<string> {}
+    /// The structs a value of which may exist, by symbol id: built by a literal or returned by
+    /// a call. Another one's impl members stay out of the vtables.
+    constructed_struct_symbols: Set<i32> = Set<i32> {}
+    /// The members of array impls a call reached, by the mangle at the call
+    /// (`surface_array_impl_members`).
+    array_member_uses: Map<string, ArrayMemberUse> = Map<string, ArrayMemberUse> {}
+
+    // ---- inlining
+    /// The bindings each inlined callee declares, by its id (`declared_bindings`).
+    instance_bindings: Map<i32, Symbol[*]> = Map<i32, Symbol[*]> {}
+    /// The callees whose body is being inlined: one inlined again from its own body would
+    /// never end.
+    inlining_callees: Set<i32> = Set<i32> {}
+    /// The id each inlined impl member goes by, by its declaration's node id: a member has no
+    /// symbol of the resolver.
+    impl_member_ids: Map<i64, i32> = Map<i64, i32> {}
+    /// The resolver's id of each binding cloned for an instance (`origin_symbol_id`).
+    clone_origins: Map<i32, i32> = Map<i32, i32> {}
+    /// How each callee that consumes an iterator argument does it, by its declaration's span
+    /// (`inline_consumer.vader`).
+    consumers: Map<u64, ConsumerShape> = Map<u64, ConsumerShape> {}
+    /// The callees known to consume none.
+    non_consumers: Set<u64> = Set<u64> {}
+
+    // ---- reports
+    diags: Diagnostic[*] = []
+    /// `$VADER_OPT_REPORT` is on.
+    opt_report: bool = false
+    /// Where an optimisation handed over to the general path, when `opt_report` is on.
+    opt_misses: OptMiss[*] = []
+    /// Null unless `$VADER_VERIFY_CALLEES` is set (`verify_callees.vader`).
+    callee_verifier: CalleeVerifier | null = null
 }
 
 /// An impl member with type parameters of its own (`conv :: fn<U>(self, x: U)`),
@@ -417,45 +228,19 @@ GenericFnInstance :: struct {
     key:          string
 }
 
-/// Build a `LowerProjectCtx` bound to the given `evaluated` view, with
-/// fresh empty mono / impl / closure-analysis tables and generic-instance
-/// queues that the lowering passes populate as they run.
-/// @param evaluated  the comptime engine's output for this project.
-/// @return           a fresh project context with empty side-tables.
-new_lower_project_ctx :: fn(evaluated: EvaluatedProject, loaded: LoadedProject, typed: TypedProject) -> LowerProjectCtx {
-    return LowerProjectCtx {
-        .opt_report                  = opt_report_enabled(),
-        .callee_verifier             = new_callee_verifier(),
-        .evaluated,
-        .loaded,
-        .typed,
-        .impls                       = ImplRegistry {},
-        .core_symbols                = Map<string, Symbol> {},
-        .comptime_value_by_symbol_id = Map<i32, ComptimeValue> {},
-        .local_symbol_indices        = Map<string, Map<u64, Symbol>> {},
-        .closures                    = new_closure_analysis(),
-        .lambda_seq                  = Map<string, i32> {},
-        .next_mono_entry_id          = 1_000_000,
-        .fn_instances                = Map<string, GenericFnInstance> {},
-        .seen_mangled                = Set<string> {},
-        .nongeneric_imported_fns     = Set<i32> {},
-        .nongeneric_imported_consts  = Set<i32> {},
-        .materialized_impl_keys      = Set<string> {},
-        .materialized_struct_mangles = Set<string> {},
-        .referenced_impl_mangles     = Set<string> {},
-        .virtually_dispatched_traits = Set<string> {},
-        .constructed_struct_symbols  = Set<i32> {},
-        .array_member_uses           = Map<string, ArrayMemberUse> {},
-        .seen_generic_impl_recv      = Set<string> {},
-        .generic_collected           = [],
-        .synth_decls                 = [],
-        .concat_fn_syms              = Map<i32, Symbol> {},
-        .entry_decls                 = [],
-        .enum_data_consts            = Map<i32, Symbol> {},
-        .enum_value_consts           = Map<i32, Symbol> {},
-        .next_synthetic_id           = -1,
-        .diags                       = [],
-    }
+/// The context of a lowering that has not begun.
+///
+/// @param evaluated  the program, its `@comptime` values computed.
+/// @param loaded     the same program as loaded, for the declarations as written.
+/// @param typed      the same program as type-checked.
+new_lower_project_ctx :: fn(
+    evaluated: EvaluatedProject, loaded: LoadedProject, typed: TypedProject,
+) -> LowerProjectCtx = LowerProjectCtx {
+    .evaluated,
+    .loaded,
+    .typed,
+    .opt_report      = opt_report_enabled(),
+    .callee_verifier = new_callee_verifier(),
 }
 
 // ---- Block context --------------------------------------------------------
@@ -676,14 +461,3 @@ EnumTable :: struct {
 
 /// Which of an enum's tables : its variant data, or its written values.
 EnumTableKind :: enum { Data, Values }
-
-// ---- tests ----------------------------------------------------------------
-
-import "std/testing"
-
-@test test_new_closure_analysis_is_empty :: fn() -> void {
-    analysis :: new_closure_analysis()
-    assert_eq(analysis.cell_symbols.len(), 0)
-    assert_eq(analysis.lambda_captures.len(), 0)
-}
-

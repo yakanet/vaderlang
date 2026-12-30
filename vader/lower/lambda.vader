@@ -14,7 +14,7 @@
 // fn's static closure.
 //
 // Captures come from `ctx.project.closures.lambda_captures`, keyed by
-// `capture_key(module path, lambda.id)` and filled for the module by
+// the lambda's node id and filled for the module by
 // `ensure_closure_analysis` when its fn ctx is built. The lifted
 // fn's body is lowered with a `lifted_context` so captured idents
 // route through `env.cap_N` rather than resolving to outer locals.
@@ -34,7 +34,7 @@ import "vader/lower/ir"
 /// `LoweredIdent` of it. A capturing one also gets an env struct (one
 /// `cap_<N>` field per capture from `closure_analysis`) taken as the lifted
 /// fn's first param, and lowers to a `LoweredMakeClosure` carrying the env
-/// literal. The synthesised decls go onto `ctx.project.synth_decls`.
+/// literal. The synthesised decls go onto `ctx.project.synthetic_decls`.
 /// @param ctx     the surrounding fn-body context.
 /// @param lambda  the source lambda.
 /// @return        the make-closure expression, or the lifted fn's ident.
@@ -46,7 +46,7 @@ lower_lambda :: fn(ctx: FnLowerCtx, lambda: AST.LambdaExpr) -> LoweredExpr {
     lifted_ctx :: lifted_fn_ctx(ctx, lifted_entry, return_type)
     own_params :: lambda_params(lifted_ctx, lambda)
     if captures.len() == 0 {
-        ctx.project.synth_decls.push(lift_fn(lifted_ctx, lifted_symbol, lambda, own_params))
+        ctx.project.synthetic_decls.push(lift_fn(lifted_ctx, lifted_symbol, lambda, own_params))
         return LoweredIdent { .span = lambda.span, .type = ctx.types.expr_type(lambda), .symbol = lifted_symbol }
     }
     env_symbol :: fresh_lifted_symbol(ctx, is_env = true)
@@ -64,8 +64,8 @@ lower_lambda :: fn(ctx: FnLowerCtx, lambda: AST.LambdaExpr) -> LoweredExpr {
     lifted_params: LoweredParam[*]: [LoweredParam { .name = env_param_symbol.name, .symbol = env_param_symbol, .type = env_type }]
     lifted_params.push_all(own_params)
     lifted_decl :: lift_fn(lifted_ctx, lifted_symbol, lambda, lifted_params)
-    ctx.project.synth_decls.push(env_decl)
-    ctx.project.synth_decls.push(lifted_decl)
+    ctx.project.synthetic_decls.push(env_decl)
+    ctx.project.synthetic_decls.push(lifted_decl)
     return LoweredMakeClosure { .span = lambda.span, .type = ctx.types.expr_type(lambda), .fn_symbol = lifted_symbol, .env = LoweredStructLit { .span = lambda.span, .type = env_type, .fields = env_lit_fields(ctx, lambda.span, captures, slots) } }
 }
 
@@ -105,7 +105,7 @@ destructured_params :: fn(ctx: FnLowerCtx, params: AST.FnParam[]) -> LoweredStmt
 // to an empty list when the analysis didn't observe the lambda (e.g.
 // a recovery path past an earlier diagnostic).
 lookup_captures :: fn(ctx: FnLowerCtx, lambda: AST.LambdaExpr) -> Capture[*] {
-    found :: ctx.project.closures.lambda_captures[capture_key(ctx.typed.resolved.path, lambda.id)]
+    found :: ctx.project.closures.lambda_captures[lambda.id]
         else return []
     return runtime_captures(ctx, found)
 }
@@ -205,7 +205,7 @@ fresh_lifted_symbol_of :: fn(ctx: FnLowerCtx, is_env: bool, lifted: LiftedKind) 
     // The NAME is keyed per module, the ID stays project-global: the id must be
     // unique program-wide, the name only has to be stable. `next_synthetic_id`
     // is a project-wide rank, so a function reached by one target alone
-    // renumbered every lambda behind it, see `LowerProjectCtx.lambda_seq`.
+    // renumbered every lambda behind it, see `LowerProjectCtx.lifted_counts`.
     // `display_path` is the DECLARED module name, not the folder: `path` carries
     // the filesystem identity and is absolute whenever the entry was named
     // absolutely, which would put the build directory in the emitted C.
@@ -215,8 +215,8 @@ fresh_lifted_symbol_of :: fn(ctx: FnLowerCtx, is_env: bool, lifted: LiftedKind) 
     // identical names.
     module :: ctx.typed.resolved.display_path
     key :: mangle_module_id(module)
-    seq :: ctx.project.lambda_seq[key] else 0
-    ctx.project.lambda_seq[key] = seq + 1
+    seq :: ctx.project.lifted_counts[key] else 0
+    ctx.project.lifted_counts[key] = seq + 1
     return Symbol { .id, .kind, .name = lifted_mangle(lifted, is_env, module, seq), .module = ctx.typed.resolved.path, .module_name = ctx.typed.resolved.display_path, .visibility = .Private, .defined_at = null }
 }
 

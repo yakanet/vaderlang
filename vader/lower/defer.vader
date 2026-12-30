@@ -10,9 +10,7 @@
 //
 // Captures come from `closures.defer_captures`, filled for the module by
 // `ensure_closure_analysis` before any of its bodies lowers, and keyed by
-// `capture_key(module path, DeferStmt.id)`: the module path prefix is what
-// keeps two modules' node ids from colliding in this project-global map. The
-// lifted fn's body is lowered with a `lifted_context` so captured idents route
+// `DeferStmt.id`. The lifted fn's body is lowered with a `lifted_context` so captured idents route
 // through `env.cap_N`.
 
 module "vader/lower"
@@ -24,7 +22,7 @@ import "vader/core/types"
 import "vader/lower/ir"
 
 /// Lower a `DeferStmt` to a `LoweredDeferPush`. Synthesises the lifted
-/// fn + the env struct, pushes both onto `ctx.project.synth_decls`,
+/// fn + the env struct, pushes both onto `ctx.project.synthetic_decls`,
 /// then returns the push node carrying the closure.
 ///
 /// @param ctx         the surrounding fn-body context.
@@ -68,8 +66,8 @@ lower_defer :: fn(ctx: FnLowerCtx, defer_stmt: AST.DeferStmt) -> LoweredStmt {
         .origin      = lifted_entry,
     }
 
-    ctx.project.synth_decls.push(env_decl)
-    ctx.project.synth_decls.push(lifted_decl)
+    ctx.project.synthetic_decls.push(env_decl)
+    ctx.project.synthetic_decls.push(lifted_decl)
 
     env_lit :: LoweredStructLit {
         .span = defer_stmt.span, .type = env_type,
@@ -87,7 +85,7 @@ lower_defer :: fn(ctx: FnLowerCtx, defer_stmt: AST.DeferStmt) -> LoweredStmt {
 // matching entry and fall back to an empty list when the analysis
 // didn't observe this defer (recovery path past an earlier diagnostic).
 lookup_defer_captures :: fn(ctx: FnLowerCtx, defer_stmt: AST.DeferStmt) -> Capture[*] {
-    found :: ctx.project.closures.defer_captures[capture_key(ctx.typed.resolved.path, defer_stmt.id)]
+    found :: ctx.project.closures.defer_captures[defer_stmt.id]
     if found is Capture[*] { return runtime_captures(ctx, found) }
     empty: Capture[*]: []
     return empty

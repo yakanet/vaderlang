@@ -5,8 +5,8 @@
 // is a single right-sized byte buffer written part-by-part and interned once:
 // no `StringBuilder` struct, no `parts` array, no per-`+` intermediate intern.
 // The fn is synthesised on first use of its arity, cached on
-// `LowerProjectCtx.concat_fn_syms`, and collected into `LowerProjectCtx.entry_decls`:
-// a project-global, drain-once sink (NOT the per-site `synth_decls`, whose
+// `LowerProjectCtx.concat_symbols`, and collected into `LowerProjectCtx.entry_decls`:
+// a project-global, drain-once sink (NOT the per-site `synthetic_decls`, whose
 // erasure-dedupe drop semantics would strand a `concat_N` first synthesised
 // inside a deduped generic instance). `drain_entry_decls` empties it into the
 // entry module after the lowering fixpoint converges. One generated shape covers
@@ -40,10 +40,10 @@ import "vader/lower/ir"
 ///             can't be resolved (impossible: it is force-loaded ; the caller
 ///             then diverges via `unreachable_buffer`).
 get_or_create_concat :: fn(ctx: FnLowerCtx, n: i32) -> Symbol | null {
-    cached :: ctx.project.concat_fn_syms[n]
+    cached :: ctx.project.concat_symbols[n]
     if cached is Symbol { return cached }
     sym :: synthesize_concat_fn(ctx, n) else return null
-    ctx.project.concat_fn_syms[n] = sym
+    ctx.project.concat_symbols[n] = sym
     return sym
 }
 

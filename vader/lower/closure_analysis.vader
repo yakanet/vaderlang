@@ -341,7 +341,7 @@ process_lambda :: fn(lambda: AST.LambdaExpr, w: BodyWalk) -> AST.Walk {
         add_local_to_scope(pattern, scope, w.ctx.symbol_index)
     }
     captures :: collect_captures(lambda.body, scope, w)
-    w.ctx.analysis.lambda_captures[capture_key(w.ctx.typed.resolved.path, lambda.id)] = captures
+    w.ctx.analysis.lambda_captures[lambda.id] = captures
     return .Skip
 }
 
@@ -352,7 +352,7 @@ process_lambda :: fn(lambda: AST.LambdaExpr, w: BodyWalk) -> AST.Walk {
 // defer-push time.
 walk_defer :: fn(d: AST.DeferStmt, w: BodyWalk) -> AST.Walk {
     captures :: collect_captures(deferred_node(d.body), Set<i32> {}, w)
-    w.ctx.analysis.defer_captures[capture_key(w.ctx.typed.resolved.path, d.id)] = captures
+    w.ctx.analysis.defer_captures[d.id] = captures
     return .Skip
 }
 

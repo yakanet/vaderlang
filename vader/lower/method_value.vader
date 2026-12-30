@@ -48,14 +48,14 @@ try_lower_method_value :: fn(ctx: FnLowerCtx, e: FieldExpr, type: FnType) -> Low
         .field = RECEIVER_FIELD,
     }
     call :: method_call(ctx, e, callee, held, args, type.return_type)
-    ctx.project.synth_decls.push(
+    ctx.project.synthetic_decls.push(
         LoweredStructDecl {
             .mangled = env.name,
             .fields = [LoweredStructField { .name = RECEIVER_FIELD, .type = receiver.type }],
             .origin = synth_mono_entry(ctx, env),
         },
     )
-    ctx.project.synth_decls.push(
+    ctx.project.synthetic_decls.push(
         LoweredFnDecl {
             .mangled = lifted.name,
             .params,

@@ -107,13 +107,13 @@ cf_append_of :: fn(ctx: FnLowerCtx, st: LoweredStmt) -> CfAppend | null {
 }
 
 // True when `call` is the synthesised `concat_N` for its own arity. Keyed on the
-// symbol id in `concat_fn_syms`, not on the mangle: the name is ours to change.
+// symbol id in `concat_symbols`, not on the mangle: the name is ours to change.
 cf_is_concat_call :: fn(ctx: FnLowerCtx, call: LoweredCall) -> bool {
     callee :: call.callee
     if !(callee is LoweredIdent) {
         return false
     }
-    sym :: ctx.project.concat_fn_syms[i32(call.args.len())] else return false
+    sym :: ctx.project.concat_symbols[i32(call.args.len())] else return false
     return sym.id == callee.symbol.id
 }
 

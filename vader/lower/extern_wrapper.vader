@@ -105,7 +105,7 @@ cross_parameter :: fn(
 /// Lower `@extern` `entry`, which `needs_extern_wrapper`, to the Vader function
 /// that prepares each argument and calls the import. The function keeps the
 /// declaration's name, symbol and parameters; the import goes to
-/// `project_ctx.synth_decls`, which the module driver drains beside it.
+/// `project_ctx.synthetic_decls`, which the module driver drains beside it.
 ///
 /// @param project_ctx  the project being lowered.
 /// @param entry        the declaration's entry, as `stub_entry` builds it.
@@ -224,7 +224,7 @@ lower_extern_wrapper :: fn(
         .mangled = import_symbol.name,
         .symbol = import_symbol,
     }
-    project_ctx.synth_decls.push(
+    project_ctx.synthetic_decls.push(
         LoweredFnDecl {
             .mangled = import_symbol.name,
             .params = import_params,
