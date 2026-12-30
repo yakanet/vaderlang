@@ -36,7 +36,7 @@ evaluate_seq_lit :: fn(expr: AST.SeqLitExpr, context: ComptimeContext) -> EvalRe
     if tuple_backing(inferred) != null {
         fields :: Map<string, ComptimeValue> {}
         for i in 0..<elements.len() {
-            fields["_${i}"] = elements[i]
+            fields[tuple_field_name(i)] = elements[i]
         }
         return ok(StructValue { .type = inferred, .fields })
     }

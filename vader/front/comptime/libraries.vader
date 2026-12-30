@@ -261,7 +261,7 @@ add_link_entry :: fn(library: CLibrary, entry: ComptimeValue, folder: string) ->
         return false
     }
     type :: entry.type
-    if type !is StructType || type.symbol.module_name != "std/core" {
+    if type !is StructType || type.symbol.module_name != CORE_MODULE {
         return false
     }
     if type.symbol.name == "CArchive" {
@@ -330,8 +330,8 @@ struct_value :: fn(type_name: string, field: string, value: string) -> StructVal
         .id = 9201,
         .kind = .Struct,
         .name = type_name,
-        .module = "std/core",
-        .module_name = "std/core",
+        .module = CORE_MODULE,
+        .module_name = CORE_MODULE,
         .visibility = .Public,
         .defined_at = null,
     }

@@ -244,6 +244,10 @@ export mk_fn_drop_self :: fn(src: FnType) -> FnType = FnType {
 /// A tuple type, one element type per position.
 export mk_tuple :: fn(elements: Type[]) -> Type = TupleType { .elements }
 
+/// The name of the field that holds element `index` of a tuple, in the struct a
+/// tuple is laid out as.
+export tuple_field_name :: fn(index: i64) -> string = "_${index}"
+
 /// A function type, quantified over `type_params` when it is generic.
 export mk_fn :: fn(
     params: Type[], return_type: Type, type_params: TypeParamType[*] = [],

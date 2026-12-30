@@ -164,7 +164,7 @@ rewrite_return_block :: fn(
             .span = t.span,
             .dst,
             .target = returned,
-            .field = "_${i}",
+            .field = tuple_field_name(i),
             .type = elements[i],
         })
         values.push(dst)

@@ -369,7 +369,8 @@ build_leaf_access :: fn(
 // The field a leaf reads : the `Into<[...]>` impl's `field_names[index]` when
 // present, else the positional tuple field `_<index>`.
 leaf_field_name :: fn(field_names: string[] | null, index: i64) -> string {
-    if field_names == null { return "_${index}" }
-    if index >= field_names.len() { return "_${index}" }
+    if field_names == null || index >= field_names.len() {
+        return tuple_field_name(index)
+    }
     return field_names[index]
 }

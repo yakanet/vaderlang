@@ -366,7 +366,7 @@ baked_struct :: fn(ctx: FnLowerCtx, v: StructValue, span: Span) -> LoweredExpr {
 baked_tuple :: fn(ctx: FnLowerCtx, v: StructValue, tuple: TupleType, span: Span) -> LoweredExpr {
     fields: LoweredStructLitField[*]: []
     for i in 0..<tuple.elements.len() {
-        name :: "_${i}"
+        name :: tuple_field_name(i)
         value :: v.fields[name] else continue
         fields.push(LoweredStructLitField {
             .name,
@@ -444,7 +444,7 @@ holds_one_type :: fn(ctx: FnLowerCtx, t: Type, name: string) -> bool {
     tuple :: tuple_backing(t)
     if tuple != null {
         for i in 0..<tuple.elements.len() {
-            if name == "_${i}" {
+            if name == tuple_field_name(i) {
                 return laid_out_unions(tuple.elements[i]) !is UnionType
             }
         }

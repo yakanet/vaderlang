@@ -884,7 +884,7 @@ reader_service :: fn(copy: Type) -> Bc.RuntimeService {
 tuple_of :: fn(values: LoweredExpr[], type: Type, span: Span) -> LoweredExpr {
     fields: LoweredStructLitField[*]: []
     for i in 0..<values.len() {
-        fields.push(LoweredStructLitField { .name = "_${i}", .value = values[i] })
+        fields.push(LoweredStructLitField { .name = tuple_field_name(i), .value = values[i] })
     }
     return LoweredStructLit { .span, .type, .fields }
 }

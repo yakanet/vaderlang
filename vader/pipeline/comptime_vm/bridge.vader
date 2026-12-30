@@ -154,7 +154,7 @@ struct_to_comptime :: fn(
 field_at :: fn(instance: Type, layout: BcStruct, i: i64, typed: TypedProgram) -> [string, Type] {
     tuple :: tuple_backing(instance)
     if tuple != null {
-        return ["_${i}", tuple.elements[i]]
+        return [tuple_field_name(i), tuple.elements[i]]
     }
     name :: layout.fields[i].name
     return [name, declared_struct_field_type(instance, name, typed) else TY_UNRESOLVED]

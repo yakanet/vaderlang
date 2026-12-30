@@ -179,8 +179,8 @@ field_conjunction :: fn(
     fields: LoweredExpr[*]: []
     for i in 0..<ty.elements.len() {
         elem_ty :: ty.elements[i]
-        l :: field_of(left, elem_ty, "_${i}", span)
-        r :: field_of(right, elem_ty, "_${i}", span)
+        l :: field_of(left, elem_ty, tuple_field_name(i), span)
+        r :: field_of(right, elem_ty, tuple_field_name(i), span)
         fields.push(value_eq(ctx, l, elem_ty, r, elem_ty, span))
     }
     return and_all(span, fields)
