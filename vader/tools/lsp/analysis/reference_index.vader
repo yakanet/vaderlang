@@ -53,20 +53,25 @@ export RefSite :: struct {
     /// A site that runs the target without naming it: listed by find-references,
     /// never under the cursor nor renamed.
     implicit: bool = false
-    /// The half of a `.x` struct literal field the site stands for: its one span
-    /// names both the field and the value it reads, so the span holds two sites,
-    /// one of each half, where any other span holds one.
+    /// The half of a field written alone the site stands for, `.x` in a struct
+    /// literal or `x` in a struct pattern: its one span names both the field and
+    /// the value it reads or the name it binds, so the span holds two sites, one of
+    /// each half, where any other span holds one.
     shorthand: ShorthandHalf = .Neither
+    /// What joins the two halves once written out: ` = ` in a literal, `: ` in a
+    /// pattern, empty for a site of neither half.
+    joint: string = ""
 }
 
-/// What a site at a `.x` struct literal field names. A rename writes the other
-/// half out: `.x = new` for the value, `.new = x` for the field.
+/// What a site at a field written alone names. A rename writes the other half out:
+/// `.x = new` for the value of a literal, `.new = x` for its field, `x: new` for the
+/// name a pattern binds, `new: x` for its field.
 export ShorthandHalf :: enum {
-    /// A site of no `.x` field.
+    /// A site of no field written alone.
     Neither,
     /// The field `x`: never under the cursor, the value takes it.
     Field,
-    /// The name `x` the field reads.
+    /// The name `x` the field reads or binds.
     Value,
 }
 
@@ -93,7 +98,7 @@ export ReferenceIndex :: struct {
 
 /// The named reference site whose span contains the 1-based cursor in `file`,
 /// or null. An implicit site (`a + b` running `add`) names nothing to stand on,
-/// and on a `.x` struct literal field the cursor stands on the value.
+/// and on a field written alone the cursor stands on the value.
 ///
 /// @param index  the project's references.
 /// @param file   the document the cursor is in, as the loader spells it.
@@ -266,10 +271,12 @@ export build_reference_index :: fn(project: LoadedProject, result: CheckResult) 
                 if is_local_kind(sym.kind) {
                     index.confined.add(key)
                 }
+                joint :: index.shorthands[hash]
                 add_named(index, RefSite {
                     .span      = sp,
                     .key,
-                    .shorthand = shorthand_value_at(index, hash),
+                    .shorthand = if joint == null { .Neither } else { .Value },
+                    .joint     = joint else "",
                 })
             }
             // The resolver keys a parameter's symbol by the parameter's whole
@@ -322,9 +329,9 @@ is_comptime_helper :: fn(typed: TypedProgram, sym: Symbol) -> bool {
 IndexBuilder :: struct {
     sites:    RefSite[*] = []
     named:    Set<u64> = Set<u64> {}
-    /// The spans of the `.x` struct literal fields, whose field site leaves the
-    /// span free for the value's.
-    shorthands: Set<u64> = Set<u64> {}
+    /// What joins the halves of each field written alone, by its span : the site of
+    /// the field leaves the span free for the value's.
+    shorthands: Map<u64, string> = Map<u64, string> {}
     fixed:    Set<i64> = Set<i64> {}
     confined: Set<i64> = Set<i64> {}
     exports:  Map<i64, string> = Map<i64, string> {}
@@ -551,49 +558,42 @@ add_field_access :: fn(index: IndexBuilder, typed: TypedProgram, e: AST.FieldExp
 add_literal_fields :: fn(index: IndexBuilder, typed: TypedProgram, e: AST.StructLitExpr) -> void {
     literal :: typed.expr_types[e.id] else return
     for item in e.items.filter_is<AST.StructLitField>() {
-        add_field_site(index, typed, literal, item.name, item.name_span, field_half(item))
+        add_field_site(index, typed, literal, item.name, item.name_span, joint_when(item.shorthand, " = "))
     }
 }
 
-// The half the field site of a literal's entry `item` stands for.
-field_half :: fn(item: AST.StructLitField) -> ShorthandHalf =
-    if item.shorthand { .Field } else { .Neither }
+// `joint` for a field written alone, else empty.
+joint_when :: fn(shorthand: bool, joint: string) -> string = if shorthand { joint } else { "" }
 
-// The half a value read at the span hashed `hash` stands for: `Value` at a `.x` field.
-shorthand_value_at :: fn(index: IndexBuilder, hash: u64) -> ShorthandHalf =
-    if hash in index.shorthands { .Value } else { .Neither }
-
-// `{ .f = 1 }` names the field `f` of the struct the pattern reads. A shorthand
-// `{ f }` declares the binding `f` at that name, which keeps it.
+// `{ f: 1 }` names the field `f` of the struct the pattern reads, and so does
+// `{ f }`, whose span the name `f` it binds takes too.
 add_pattern_fields :: fn(index: IndexBuilder, typed: TypedProgram, tp: TypedPattern) -> void {
     read :: typed.expr_types[tp.typed_by.id] else return
     for item in tp.pattern.fields {
-        bound :: item.value
-        if bound is AST.PatternBinding && bound.span.hash() == item.name_span.hash() {
-            continue
-        }
-        add_field_site(index, typed, read, item.name, item.name_span)
+        joint :: joint_when(AST.is_written_alone(item), ": ")
+        add_field_site(index, typed, read, item.name, item.name_span, joint)
     }
 }
 
 // The sites at `span` of the field `name` of the struct `t` is, or of each struct
 // of the union `t` is : one per field, those of a union sharing the span. A span
-// that already names another target keeps it. The field half of a `.x` entry
-// leaves the span free for the value's site.
+// that already names another target keeps it. A field written alone, whose `joint`
+// is not empty, leaves the span free for the site of its value.
 add_field_site :: fn(
     index: IndexBuilder,
     typed: TypedProgram,
     t: Type,
     name: string,
     span: Span,
-    half: ShorthandHalf = .Neither,
+    joint: string = "",
 ) -> void {
     fields :: fields_named(typed, t, name)
     if fields.is_empty() {
         return
     }
-    if half == .Field {
-        index.shorthands.add(span.hash())
+    alone :: joint != ""
+    if alone {
+        index.shorthands[span.hash()] = joint
     } else if !index.named.add(span.hash()) {
         return
     }
@@ -601,7 +601,8 @@ add_field_site :: fn(
         index.sites.push(RefSite {
             .span,
             .key,
-            .shorthand = half,
+            .shorthand = if alone { .Field } else { .Neither },
+            .joint,
         })
     }
 }

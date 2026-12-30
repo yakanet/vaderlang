@@ -135,6 +135,7 @@ match q {                                  // q: Point | Other | null
 }
 ```
 
+- `is Point { x: px }` binds the field `x` under the name `px`.
 - Each name must be a field of the struct, and a literal takes the type of its field: either mismatch is an error, and so are braces after a type that is not a struct.
 - The field tests run after the type test, on the narrowed value.
 

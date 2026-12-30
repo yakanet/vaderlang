@@ -1801,6 +1801,13 @@ export StructPatternField :: struct {
     value:     PatternFieldValue
 }
 
+/// Whether the field `f` of a struct pattern is written alone, `{ x }` : it binds the
+/// field under its own name, at the one span both share.
+export is_written_alone :: fn(f: StructPatternField) -> bool {
+    bound :: f.value
+    return bound is PatternBinding && bound.span.start.offset == f.name_span.start.offset
+}
+
 /// A struct-pattern field bound to a name.
 export PatternBinding :: struct { name: string, span: Span, id: i64 = UNASSIGNED_NODE_ID }
 /// A struct-pattern field matched against a literal.

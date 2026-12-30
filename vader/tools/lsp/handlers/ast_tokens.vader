@@ -461,6 +461,10 @@ paint_pattern :: fn(p: Painter, pattern: AST.Pattern) -> void {
         is AST.StructPattern      -> {
             for f in pattern.fields {
                 push_span(p.out, f.name_span, .Variable)
+                bound :: f.value
+                if bound is AST.PatternBinding && !AST.is_written_alone(f) {
+                    push_span(p.out, bound.span, .Variable)
+                }
             }
         }
         is AST.EnumVariantPattern -> { push_span(p.out, pattern.span, .EnumMember) }

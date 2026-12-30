@@ -1318,12 +1318,12 @@ bind_pattern :: fn(self: ResolveState, p: AST.Pattern) -> void {
         }
         is AST.StructPattern -> {
             for f in p.fields {
-                match lit :: f.value {
+                match value :: f.value {
                     is AST.PatternBinding -> {
-                        sym :: self.bind_local(.Binding, f.name, f.name_span)
-                        self.idents[f.name_span.hash()] = sym
+                        sym :: self.bind_local(.Binding, value.name, value.span)
+                        self.idents[value.span.hash()] = sym
                     }
-                    is AST.PatternLiteral -> { self.walk_expr(lit.value) }
+                    is AST.PatternLiteral -> { self.walk_expr(value.value) }
                 }
             }
         }

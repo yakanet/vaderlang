@@ -331,7 +331,7 @@ bind_pattern :: fn(ctx: WalkCtx, p: AST.Pattern, scrutinee: i64 | null) -> void 
         is AST.StructPattern -> {
             for f in p.fields {
                 if f.value is AST.PatternBinding {
-                    ctx.bind_symbol(f.name_span, ctx.step_slot(scrutinee, f.name))
+                    ctx.bind_symbol(f.value.span, ctx.step_slot(scrutinee, f.name))
                 }
             }
         }

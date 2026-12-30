@@ -508,6 +508,43 @@ test_rename_writes_out_a_field_written_alone :: fn() -> void {
     assert_eq(array_at(results[2], []).len(), 3)
 }
 
+PATTERN_SHORTHAND_SOURCE :: r"""
+    module "lsptest"
+
+    Point :: struct { x: i32, y: i32 }
+
+    main :: fn() -> i32 {
+        p: Point | null: Point { .x = 1, .y = 2 }
+        return match p {
+            is Point { x, y: low } -> x + low
+            _                      -> 0
+        }
+    }
+    """
+
+// `{ x }` in a pattern names both the field `x` and the name it binds: renaming
+// either writes the other half out, or the pattern would test another field.
+@test
+test_rename_writes_out_a_pattern_field_written_alone :: fn() -> void {
+    src :: PATTERN_SHORTHAND_SOURCE
+    results :: drive(
+        "rename_pattern_shorthand",
+        src,
+        [
+            ask_at("textDocument/rename", position_of(src, "x + low")),
+            ask_at("textDocument/rename", position_of(src, "x: i32")),
+            ask_at("textDocument/rename", position_of(src, "low }")),
+        ],
+    )
+    bound_renamed :: with_edits(src, sole_file_edits(results[0]))
+    assert("is Point { x: renamed, y: low } -> renamed + low" in bound_renamed, bound_renamed)
+    field_renamed :: with_edits(src, sole_file_edits(results[1]))
+    assert("struct { renamed: i32, y: i32 }" in field_renamed, field_renamed)
+    assert("is Point { renamed: x, y: low } -> x + low" in field_renamed, field_renamed)
+    written_renamed :: with_edits(src, sole_file_edits(results[2]))
+    assert("is Point { x, y: renamed } -> x + renamed" in written_renamed, written_renamed)
+}
+
 TRAIT_CALL_SOURCE :: r"""
     module "lsptest"
 

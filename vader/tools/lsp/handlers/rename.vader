@@ -146,12 +146,12 @@ workspace_edit_json :: fn(
     return workspace_edit_of(state, by_path)
 }
 
-// The text that replaces the site `e` : the new name, or, at a `.x` struct literal
-// field, the field and its value written out, the half renamed.
+// The text that replaces the site `e` : the new name, or, at a field written alone,
+// the field and its value written out, the half renamed.
 renamed_text :: fn(e: RefSite, old_name: string, new_name: string) -> string = match e.shorthand {
     .Neither -> new_name
-    .Field   -> "${new_name} = ${old_name}"
-    .Value   -> "${old_name} = ${new_name}"
+    .Field   -> "${new_name}${e.joint}${old_name}"
+    .Value   -> "${old_name}${e.joint}${new_name}"
 }
 
 // ---- source access -------------------------------------------------------

@@ -88,7 +88,7 @@ copy_node_resolutions :: fn(n: AST.Node, from: TypedProgram, into: TypedProgram)
         is AST.StructPattern -> {
             for f in n.fields {
                 if f.value is AST.PatternBinding {
-                    copy_span(f.name_span, from, into)
+                    copy_span(f.value.span, from, into)
                 }
             }
         }
