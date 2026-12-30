@@ -1,0 +1,39 @@
+// tests/fixtures/format/blank_lines_in_bodies: a blank line between two statements,
+// two fields or two arms is kept, several make one, and none stays at either end
+// of a body.
+
+module "blank_lines_in_bodies"
+
+Point :: struct {
+    x: i32
+
+    // the height
+    y: i32
+}
+
+f :: fn(n: i32) -> i32 {
+    a :: 1
+    b :: 2 // a note
+
+    // the sum
+    c :: a + b
+
+    if n > 0 {
+        g(c)
+
+        g(n)
+    }
+
+    each(fn(x) {
+        g(x)
+
+        g(x + 1)
+    })
+
+    match n {
+        0 -> 1
+
+        // the others
+        _ -> 2
+    }
+}

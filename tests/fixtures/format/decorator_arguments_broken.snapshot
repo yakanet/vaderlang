@@ -62,6 +62,7 @@ User :: struct {
     )
     // the key of the row
     id: i32
+
     /// The name shown.
     @Key("user_name", note = "long enough for the whole decorator to pass a hundred columns")
     name: string
