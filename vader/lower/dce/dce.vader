@@ -199,7 +199,9 @@ export prune_unreachable_fns :: fn(lp: LoweredProject, roots: i64[] = []) -> Low
                 }
             }
         }
-        if worklist.len() == before { break }
+        if worklist.len() == before {
+            break
+        }
     }
 
     // Filter each module's fn decls ; keep structs + consts verbatim.
@@ -207,7 +209,9 @@ export prune_unreachable_fns :: fn(lp: LoweredProject, roots: i64[] = []) -> Low
     for [module_id, m] in lp.modules {
         kept: LoweredDecl[*]: []
         for d in m.decls {
-            if fn_survives(d, reachable_sym, reachable_mangle) { kept.push(d) }
+            if fn_survives(d, reachable_sym, reachable_mangle) {
+                kept.push(d)
+            }
         }
         out_modules[module_id] = LoweredModule {
             .module_id = m.module_id,
