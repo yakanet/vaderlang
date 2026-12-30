@@ -1,6 +1,6 @@
 [21:14] error[T3001] type mismatch: expected i32, got i32 | null
 [30:14] error[T3001] type mismatch: expected i32, got i32 | null
 [39:14] error[T3001] type mismatch: expected i32, got i32 | null | string
-[46:17] error[T3009] member does not exist on this type: `.missing` on non-struct type i32 | null
+[46:17] error[T3009] member does not exist on this type: `missing` on i32 | null
 [53:14] error[T3017] operator not defined for these operand types: `*` is not defined for `i32 | null | string` and `i32`
 [60:29] error[T3001] type mismatch: expected i32, got i32 | null

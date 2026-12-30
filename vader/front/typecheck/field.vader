@@ -1173,7 +1173,7 @@ resolve_struct_field :: fn(
             refused :: typecheck_error(
                 .MemberDoesNotExist,
                 e.field_span,
-                "no `${e.field}` overload accepts a receiver of type `${display_type(target_ty)}`, so narrow the union with `if`, `match` or `else` first",
+                "no `${e.field}` overload accepts a receiver of type `${display_type(target_ty)}`, so ${NARROW_FIRST}",
             )
             fits :: (t: Type) -> takes_member(t, e, typed)
             diags.push(refused.explained_by_a_call(e.target.span, fits, typed))
@@ -1201,7 +1201,7 @@ resolve_struct_field :: fn(
         missing :: typecheck_error(
             .MemberDoesNotExist,
             e.field_span,
-            "`.${e.field}` on non-struct type ${display_type(target_ty)}",
+            "`${e.field}` on ${display_type(target_ty)}${variants_without(target_ty, e, typed)}",
         )
         near :: missing.with_near_member(e, target_ty, typed)
         diags.push(near.explained_by_a_call(e.target.span, (t) -> takes_member(t, e, typed), typed))
@@ -1237,8 +1237,24 @@ resolve_struct_field :: fn(
     return narrow_field_if_active(e, substituted, typed)
 }
 
-// Whether `e` would find its member on a receiver of type `t`: a field of a struct, or a
-// function that takes it.
+// What a union receiver that does not take a member asks for.
+NARROW_FIRST :: "narrow the union with `if`, `match` or `else` first"
+
+// What T3009 adds on a union some variants of which have the member `e` names: those
+// that do not, which a test takes away. Empty for any other type.
+variants_without :: fn(t: Type, e: AST.FieldExpr, typed: TypedProgram) -> string {
+    if t !is UnionType {
+        return ""
+    }
+    missing :: t.variants.filter((v) -> !takes_member(v, e, typed)).collect()
+    if missing.is_empty() || missing.len() == t.variants.len() {
+        return ""
+    }
+    return ", missing from ${listed_types(missing)} ; ${NARROW_FIRST}"
+}
+
+// Whether `e` would find its member on a receiver of type `t`: a field of a struct, a
+// function that takes it, or a member of a trait it implements.
 takes_member :: fn(t: Type, e: AST.FieldExpr, typed: TypedProgram) -> bool {
     st :: struct_backing(t)
     if st != null {
@@ -1247,7 +1263,9 @@ takes_member :: fn(t: Type, e: AST.FieldExpr, typed: TypedProgram) -> bool {
             return true
         }
     }
-    return try_free_fn_ufcs_with_first(e.field, t, e.span.start.file, null, typed) != null
+    file :: e.span.start.file
+    return try_free_fn_ufcs_with_first(e.field, t, file, null, typed) != null
+        || !members_in_scope(impl_candidates(typed, t, e.field), file, typed).is_empty()
 }
 
 // A member no overload took on a generator's result.
