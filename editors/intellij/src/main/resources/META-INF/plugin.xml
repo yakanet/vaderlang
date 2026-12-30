@@ -103,8 +103,7 @@
 
         <!-- Debug Adapter : `vader dap` (see vader/tools/dap/). LSP4IJ drives the DAP
              client (breakpoints, stepping, variables) ; we only spawn the
-             adapter. Users debug via a "Debug Adapter Protocol" run
-             configuration selecting this server + a `.vader` file. -->
+             adapter. *Debug* on a "Vader" run configuration goes through it. -->
         <debugAdapterServer id="dev.vaderlang.vader-dap"
                             name="Vader Debug Adapter"
                             factoryClass="dev.vaderlang.intellij.VaderDebugAdapterServerFactory"/>

@@ -3,6 +3,7 @@ package dev.vaderlang.intellij
 import com.intellij.codeInsight.daemon.LineMarkerInfo
 import com.intellij.codeInsight.daemon.LineMarkerProviderDescriptor
 import com.intellij.execution.actions.ConfigurationContext
+import com.intellij.execution.actions.ConfigurationFromContext
 import com.intellij.execution.actions.LazyRunConfigurationProducer
 import com.intellij.execution.configurations.ConfigurationFactory
 import com.intellij.execution.configurations.ConfigurationTypeUtil
@@ -14,6 +15,7 @@ import com.intellij.openapi.editor.markup.GutterIconRenderer
 import com.intellij.openapi.util.Ref
 import com.intellij.openapi.util.TextRange
 import com.intellij.psi.PsiElement
+import com.redhat.devtools.lsp4ij.dap.configurations.DAPRunConfiguration
 
 // A top-level `main ::` in a .vader file gets a green ▶ gutter icon, like
 // Java/Kotlin `main`. Clicking it Runs (or Debugs) the file through the Vader
@@ -115,4 +117,9 @@ internal class VaderRunConfigurationProducer : LazyRunConfigurationProducer<Vade
         val vf = context.location?.virtualFile ?: return false
         return configuration.file == vf.path
     }
+
+    // LSP4IJ offers its generic "Debug Adapter Protocol" configuration on every file an
+    // adapter debugs. Ours is the same one with the arguments of the program.
+    override fun shouldReplace(self: ConfigurationFromContext, other: ConfigurationFromContext): Boolean =
+        other.configuration is DAPRunConfiguration
 }
