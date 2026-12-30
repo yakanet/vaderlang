@@ -72,13 +72,8 @@ export check_unused_imports :: fn(
             }
             // Walked for the first import no name serves: most files have none.
             run: ImplsRun | null = null
-            names :: names_written(file.program.decls)
-            // A body another platform selects is source of this file too.
-            for body in loaded.discarded_bodies {
-                if body.span.start.file == file.path {
-                    add_names(body, names)
-                }
-            }
+            written :: decls_written_in(file, loaded.target_decls)
+            names :: names_written(written)
             for d in file.program.decls {
                 if d !is AST.ImportDecl || AST.has_compiler_decorator(d.decorators, .AllowUnused) {
                     continue
@@ -91,7 +86,7 @@ export check_unused_imports :: fn(
                 if typed != null && serves_a_trait(typed, file.program.file, d.path) {
                     continue
                 }
-                walked :: run else impls_run(file, typed, module_of_file)
+                walked :: run else impls_run(written, typed, module_of_file)
                 run = walked
                 if walked.runs_an_impl_of(d.path, imported) || loads_an_impl(project, by_name, loaded, d.path) {
                     continue
@@ -125,13 +120,22 @@ names_written :: fn(decls: AST.Decl[]) -> Set<string> {
     return written.to_set()
 }
 
-// Add to `names` those the declaration `d` writes.
-add_names :: fn(d: AST.Decl, names: Set<string>) -> void {
-    written: string[*]: []
-    collect_names(d, written)
-    for name in written {
-        names.add(name)
+// The declarations the source of `file` holds. The selection of a target drops the
+// bodies of the others and moves the chosen one to its declaration, maybe in another
+// file: those come from `target_decls`, which has them as written.
+decls_written_in :: fn(file: SourceFile, target_decls: AST.FnDecl[]) -> AST.Decl[*] {
+    written: AST.Decl[*]: []
+    for d in file.program.decls {
+        if d !is AST.FnDecl || target_selectors(d.decorators) == null {
+            written.push(d)
+        }
     }
+    for d in target_decls {
+        if d.span.start.file == file.path {
+            written.push(d)
+        }
+    }
+    return written
 }
 
 // The impls the sites of one file run.
@@ -146,9 +150,10 @@ ImplsRun :: struct {
     inherited: bool = false
 }
 
-// What the sites of `file` run, as the typecheck of its module `typed` filed them.
+// What the sites of `decls`, those of one file, run, as the typecheck of its module
+// `typed` filed them.
 impls_run :: fn(
-    file: SourceFile,
+    decls: AST.Decl[],
     typed: TypedProgram | null,
     module_of_file: Map<string, string>,
 ) -> ImplsRun {
@@ -160,7 +165,7 @@ impls_run :: fn(
     // operator, the indexed value, the iterable, the interpolated value) or of the
     // `[...]` pattern that takes a value through its `into`.
     tables :: [...CallRole].map((role) -> sites_of(typed.call_sites, role)).collect()
-    for d in file.program.decls {
+    for d in decls {
         AST.inspect(d, (n) -> note_site(n, tables, module_of_file, run))
     }
     return run

@@ -1,9 +1,12 @@
 // W0006: an import serves its file when a body another target selects uses it:
 // `system/windows` is read by the Windows body of `name` alone, and serves on
-// every host. `std/math` serves nothing and is reported.
+// every host. `std/math` serves nothing and is reported. The body of `described` is
+// written in `other.vader`, whose imports it alone uses.
 
 module "snippet"
 
+import "std/collections"
+import "std/iter"
 import "std/math"
 import "system/windows"
 
@@ -16,4 +19,9 @@ name :: fn() -> string = "posix"
 @target(.Windows)
 name :: fn() -> string = from_wide([0], 0)
 
-main :: fn() -> i32 = i32(name().byte_len())
+@target
+described :: fn() -> string
+
+known :: fn() -> Set<string> = ["posix", "windows"].to_set()
+
+main :: fn() -> i32 = i32(name().byte_len() + described().byte_len())

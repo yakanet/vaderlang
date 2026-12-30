@@ -1,0 +1,12 @@
+module "snippet"
+
+import "std/collections"
+import "std/iter"
+
+@target(.Linux, .Darwin, .Windows)
+described :: fn() -> string {
+    if name() in known() {
+        return "one of ${["a", "b"].filter((word) -> word != "").count()}"
+    }
+    return "unknown"
+}
