@@ -1,0 +1,10 @@
+# stdout
+3 -1 -1
+ABC other
+2 0
+3 0
+3 0
+text of 2, yes, bool, double 3.0, red true, color, nothing
+i64 6, i32 6, no 5
+# exit
+0

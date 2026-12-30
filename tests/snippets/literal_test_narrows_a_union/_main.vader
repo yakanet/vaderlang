@@ -1,0 +1,66 @@
+// A test against a literal narrows a union to the variants the literal equals, in a
+// condition and in a match arm: the text of a `string | null`, every integer of an
+// `i32 | i64`. Where the test fails, nothing is learnt.
+// Expected: prints the lines of `main` in order, exits 0.
+module "snippet"
+
+import "std/console"
+import "std/string"
+
+Color :: enum { Red, Green }
+
+Task :: struct { label: string | null }
+
+length :: fn(s: string | null) -> i64 {
+    if s == "abc" {
+        return s.byte_len()
+    }
+    return -1
+}
+
+// The literal on the left, and a guard that leaves.
+shout :: fn(s: string | null) -> string {
+    if "abc" != s {
+        return "other"
+    }
+    return s.to_upper()
+}
+
+either :: fn(s: string | null) -> i64 = if s == "a" || s == "bc" { s.byte_len() } else { 0 }
+
+field :: fn(t: Task) -> i64 = if t.label == "abc" { t.label.byte_len() } else { 0 }
+
+is_yes :: fn(s: string | null) -> bool = s == "yes"
+
+guarded :: fn(s: string | null) -> i64 = if is_yes(s) { s.byte_len() } else { 0 }
+
+arm :: fn(v: string | bool | f64 | Color | null) -> string = match v {
+    "a" | "bc" -> "text of ${v.byte_len()}"
+    true       -> if v { "yes" } else { "no" }
+    1.5        -> "double ${v * 2.0}"
+    .Red       -> "red ${v == .Red}"
+    is string  -> "text"
+    is bool    -> "bool"
+    is f64     -> "float"
+    is Color   -> "color"
+    is null    -> "nothing"
+}
+
+// `5` equals an integer of either width: the value keeps the variant it holds.
+width :: fn(n: i32 | i64 | string) -> string {
+    if n == 5 {
+        return if n is i64 { "i64 ${n + 1}" } else { "i32 ${n + 1}" }
+    }
+    return "no 5"
+}
+
+main :: fn() -> i32 {
+    println("${length("abc")} ${length("x")} ${length(null)}")
+    println("${shout("abc")} ${shout(null)}")
+    println("${either("bc")} ${either(null)}")
+    println("${field(Task { .label = "abc" })} ${field(Task { .label = null })}")
+    println("${guarded("yes")} ${guarded(null)}")
+    println("${arm("bc")}, ${arm(true)}, ${arm(false)}, ${arm(1.5)}, ${arm(.Red)}, ${arm(.Green)}, ${arm(null)}")
+    println("${width(i64(5))}, ${width(i32(5))}, ${width("5")}")
+    return 0
+}

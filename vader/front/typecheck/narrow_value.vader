@@ -1,4 +1,5 @@
-// vader/front/typecheck/narrow_value: a comparison or a bounds test narrows a range.
+// vader/front/typecheck/narrow_value: a comparison or a bounds test narrows a range,
+// an equality with a literal a union.
 //
 // `h < 12` on an `Hour` holds `0..=11` where it is true and `12..=23` where it is
 // false. The narrowed side is a binding or a field chain whose current type is a
@@ -11,6 +12,10 @@
 // `x in T`, `T` an integer type or a range written with literal bounds, holds `x`
 // within `T` where it is true, a machine integer included, and outside it where it
 // is false, when that leaves a range and `x` is no machine integer.
+//
+// `x == "a"` on a union holds a variant the literal compares with where it is true
+// (`compares_with`) : a `string`, or every integer of the union for `x == 5`. Where
+// it is false it tells nothing.
 
 module "vader/front/typecheck"
 
@@ -18,11 +23,13 @@ import "vader/support/integer"
 import "vader/core/types"
 AST :: import "toolchain/ast"
 
-/// The narrowing a comparison `cond` gives the range it tests, or a call to a guard
-/// the argument it narrows (`guard.vader`), `!` composed by swapping the sides.
+/// The narrowing a comparison `cond` gives the range or the union it tests, or a call
+/// to a guard the argument it narrows (`guard.vader`), `!` composed by swapping the
+/// sides.
 ///
 /// @param cond  a condition, already type-checked.
-/// @return      null when `cond` compares no range with a literal or a range value.
+/// @return      null when `cond` compares no range with a literal or a range value,
+///              and no union with a literal.
 detect_value_narrow :: fn(cond: AST.Expr, typed: TypedProgram) -> IsNarrow | null {
     if cond is AST.UnaryExpr && cond.op == .Not {
         inner :: detect_value_narrow(cond.operand, typed) else return null
@@ -45,8 +52,61 @@ detect_value_narrow :: fn(cond: AST.Expr, typed: TypedProgram) -> IsNarrow | nul
     if on_left != null {
         return on_left
     }
-    return narrowing_of(cond.right, mirrored(cond.op), cond.left, typed)
+    on_right :: narrowing_of(cond.right, mirrored(cond.op), cond.left, typed)
+    if on_right != null || kind != .Equality {
+        return on_right
+    }
+    if is_literal(cond.right) {
+        return literal_narrowing(cond.left, cond.op, cond.right, typed)
+    }
+    if is_literal(cond.left) {
+        return literal_narrowing(cond.right, cond.op, cond.left, typed)
+    }
+    return null
 }
+
+// `subject op literal`, `op` an equality, read as a narrowing of `subject`, a union.
+literal_narrowing :: fn(
+    subject: AST.Expr,
+    op: AST.BinaryOp,
+    literal: AST.Expr,
+    typed: TypedProgram,
+) -> IsNarrow | null {
+    if typed.expr_types[subject.id] !is UnionType {
+        return null
+    }
+    slot :: slot_of(subject, typed) else return null
+    current :: slot.current
+    equal :: equal_to_literal(current, literal, typed) else return null
+    narrowing :: IsNarrow {
+        .sym_id = slot.sym_id,
+        .static_ty = current,
+        .then_ty = equal,
+        .else_ty = current,
+        .field_key = slot.field_key,
+    }
+    if op == .Neq {
+        return swapped(narrowing)
+    }
+    return narrowing
+}
+
+/// What a value of type `t` equal to `literal` is : the variants of `t` that `==`
+/// compares with it (`shared_variants`).
+///
+/// @param literal  an operand of `==` or a pattern, already checked against `t`.
+/// @return         null when `literal` equals no value of `t`.
+equal_to_literal :: fn(t: Type, literal: AST.Expr, typed: TypedProgram) -> Type | null {
+    read :: typed.expr_types[literal.id] else return null
+    equal :: shared_variants(t, read)
+    return if equal.is_empty() { null } else { union_of(equal) }
+}
+
+// Whether `e` is written as a value of one type : a number, a character, a text,
+// `true`, `false` or an enum's `.Red`. `null` has narrowings of its own.
+is_literal :: fn(e: AST.Expr) -> bool =
+    e is AST.IntLitExpr | AST.FloatLitExpr | AST.CharLitExpr | AST.StringLitExpr
+        | AST.BoolLitExpr | AST.DotVariantExpr
 
 // `subject op other` read as a narrowing of `subject`. The types recorded for both
 // operands already carry the narrowings in force, a literal's being the range of

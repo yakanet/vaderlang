@@ -719,9 +719,9 @@ arm_narrow_for :: fn(
     typed: TypedProgram,
 ) -> Type | null = match p {
     // `is T` narrows to `T` (`tested_type`), the wildcard to what the arms above leave,
-    // a literal or range arm an integer scrutinee to its values, `null` to the null of a
-    // union, an or-pattern to what its alternatives give together, `.Red` to the enum it
-    // names in a union ; a struct pattern carries no slot narrowing.
+    // a literal or range arm an integer scrutinee to its values, a literal a union to the
+    // variants it equals, an or-pattern to what its alternatives give together, `.Red` to
+    // the enum it names in a union ; a struct pattern carries no slot narrowing.
     is AST.IsPattern -> tested_type(p, coverage, typed)
     is AST.WildcardPattern -> left_values(coverage)
     is AST.LiteralPattern | AST.RangePattern | AST.OrPattern | AST.EnumVariantPattern -> {
@@ -781,6 +781,9 @@ matched_type :: fn(p: AST.Pattern, coverage: MatchCoverage, typed: TypedProgram)
     integers :: coverage.integers
     if integers != null && pattern_values(p) != null {
         return integers.counted
+    }
+    if p is AST.LiteralPattern {
+        return equal_to_literal(coverage.remaining, p.value, typed)
     }
     return null
 }

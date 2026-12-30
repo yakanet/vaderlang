@@ -32,6 +32,21 @@ if r is T {
 
 `x is T as y` is a parse error.
 
+## Tests against a literal
+
+`x == null` and `x != null` narrow `x` in both branches. An equality with another literal (a number, a character, a string, `true`, `false`, `.Red`) narrows a union where it holds, to the variants the literal equals:
+
+```vader
+length :: fn(s: string | null) -> i64 {
+    if s == "abc" {
+        return s.byte_len()      // `s` is a `string` here
+    }
+    return -1                    // still a `string | null`: another string, or null
+}
+```
+
+An `i32 | i64` equal to `5` stays an `i32 | i64`, since integers compare by value.
+
 ## Conditions with `&&`, `||` and `!`
 
 - **`&&`**: in `if x is T && rest`, `x` is narrowed in `rest` and in the then-branch, so `if x is Circle && x.radius > 0` type-checks. The else-branch is not narrowed: a false `a && b` does not say which operand was false.
