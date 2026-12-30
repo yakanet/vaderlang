@@ -254,6 +254,25 @@ substitute_alias_args :: fn(t: Type, params: TypeParamType[], args: Type[]) -> T
     return substitute_map(t, bindings)
 }
 
+// Those of `args` the type `target` takes, `written` in the source: T3105 when its name
+// is given more than it declares.
+kept_type_args :: fn(
+    target: Symbol, args: Type[], written: AST.TypeExpr[], diags: Diagnostic[*],
+) -> Type[] {
+    declared :: target.type_param_count
+    if args.len() <= declared {
+        return args
+    }
+    diags.push(surplus_type_args(target.name, declared, written))
+    return args[0..<declared]
+}
+
+// T3105 on `name`, which takes `declared` type arguments at most and is `written` with more.
+surplus_type_args :: fn(name: string, declared: i64, written: AST.TypeExpr[]) -> Diagnostic {
+    detail :: "`${name}` takes ${type_args_taken(declared)}, got ${written.len()}"
+    return typecheck_error(.TypeArgumentCountMismatch, written[declared].span, detail)
+}
+
 // `target` instantiated with `args`, written at `span` : an alias's body with its
 // parameters substituted, any other type built from its symbol. T3121 when the
 // instance is an `Iterator` over a `Stop`.
@@ -301,7 +320,8 @@ lower_call_in_type_position :: fn(
     for a in e.args { args.push(type_from_expr(a.value, resolved, diags)) }
     if e.callee is AST.IdentExpr {
         target :: lookup_type_name(e.callee, resolved) else return TY_UNRESOLVED
-        return instantiate_named(target, args, e.span, resolved, diags)
+        kept :: kept_type_args(target, args, e.args.map((a) -> a.value).collect(), diags)
+        return instantiate_named(target, kept, e.span, resolved, diags)
     }
     return TY_UNRESOLVED
 }
@@ -321,18 +341,25 @@ lower_generic_inst :: fn(
     e: AST.GenericInstExpr, resolved: ResolvedModule, diags: Diagnostic[*],
 ) -> Type {
     args :: written_type_args(e.type_args, resolved, diags)
-    callee :: e.callee
+    target :: generic_declaration(e.callee, resolved, diags) else return TY_UNRESOLVED
+    kept :: kept_type_args(target, args, e.type_args, diags)
+    return instantiate_named(target, kept, e.span, resolved, diags)
+}
+
+// The declaration of the type `callee` names before its type arguments ; null when it
+// names none, T3002 when it is no name.
+generic_declaration :: fn(
+    callee: AST.Expr, resolved: ResolvedModule, diags: Diagnostic[*],
+) -> Symbol | null {
     if callee is AST.IdentExpr {
-        target :: lookup_type_name(callee, resolved) else return TY_UNRESOLVED
-        return instantiate_named(target, args, e.span, resolved, diags)
+        return lookup_type_name(callee, resolved)
     }
     if callee is AST.FieldExpr {
-        target :: namespace_member_declaration(callee, resolved, diags) else return TY_UNRESOLVED
-        return instantiate_named(target, args, e.span, resolved, diags)
+        return namespace_member_declaration(callee, resolved, diags)
     }
     diags.push(typecheck_error(.ExpectedKnownType, callee.span,
         "type arguments are written after a type's name"))
-    return TY_UNRESOLVED
+    return null
 }
 
 // The declaration `P.Decl` names when it is a type of the namespace `P` ; null,

@@ -112,7 +112,7 @@ walk_bodies :: fn(decls: AST.Decl[], typed: TypedProgram, diags: Diagnostic[*]) 
             }
             is AST.EnumDecl      -> { check_variant_data(decl, typed, diags) }
             is AST.TraitDecl     -> {
-                reject_untyped_member_params(decl, diags)
+                check_member_signatures(decl, typed.resolved, diags)
                 walk_default_bodies(decl, typed, diags)
             }
             // Body-less decl kinds: nothing to walk. Listed explicitly (not
@@ -125,6 +125,8 @@ walk_bodies :: fn(decls: AST.Decl[], typed: TypedProgram, diags: Diagnostic[*]) 
         check_field_defaults(decl, typed, diags)
         check_decorator_decl(decl, typed, diags)
     }
+    check_param_defaults(decls, typed, diags)
+    check_bounds(typed.resolved, diags)
     check_decorator_uses(decls, typed, diags)
     // Every default is typed first : the walk reads the type of a spread in any of them.
     fill :: DefaultFill {}

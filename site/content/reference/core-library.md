@@ -82,7 +82,7 @@ remainder(7, 2)                  // error: i32 does not implement Rem
 
 ### Ranges
 
-`lo..<hi` and `lo..=hi` build a `Range<T>` from `lo` up to `hi`, `hi` excluded or included. Over an integer type or `char`, a range is an `Iterator<T>` and a `Contains<T>`, through the `Step` and `Comparable` impls of `T`. A `char` range skips the surrogates. `s in "a"..="m"` is an error, since `string` has no `Step`.
+`lo..<hi` and `lo..=hi` build a `Range<T>` from `lo` up to `hi`, `hi` excluded or included. Over an integer type or `char`, a range is an `Iterator<T>` and a `Contains<T>`, through the `Step` and `Comparable` impls of `T`. A `char` range skips the surrogates. `s in "a"..="m"` and `for x in 0.5..<3.0` are errors, since neither `string` nor `f64` has a `Step`. In a generic function, `lo..<hi` over a `T` needs the bound `T: Comparable & Step`, or `T: Int`, whose values it walks as `i64`.
 
 ```vader
 Contains :: trait<T> {

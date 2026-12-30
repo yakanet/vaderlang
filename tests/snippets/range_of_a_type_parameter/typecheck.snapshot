@@ -1,0 +1,132 @@
+# Typecheck
+
+## tests/snippets/range_of_a_type_parameter
+  FnDecl         fused                :: fn(u8, i64) -> i64
+  FnDecl         held                 :: fn(T, T, T) -> bool
+  FnDecl         main                 :: fn() -> i32
+  FnDecl         past_a_byte          :: fn(u8, i64) -> i64
+  FnDecl         past_the_lower_bound :: fn(T, i64) -> i64
+  FnDecl         stored               :: fn(T, T) -> i64
+  FnDecl         summed               :: fn(T, T) -> i64
+  FnDecl         walked               :: fn(T, T) -> i32
+  expr 11:14    IdentExpr      :: Range<i64>
+  expr 12:18    IdentExpr      :: i64
+  expr 12:9     BinaryExpr     :: i64
+  expr 12:9     IdentExpr      :: i64
+  expr 14:12    IdentExpr      :: i64
+  expr 17:50    BinaryExpr     :: bool
+  expr 17:50    IdentExpr      :: T
+  expr 17:55    IdentExpr      :: T
+  expr 17:55    RangeExpr      :: Range<i64>
+  expr 17:60    IdentExpr      :: T
+  expr 21:14    IdentExpr      :: T
+  expr 21:14    RangeExpr      :: Range<T>
+  expr 21:19    IdentExpr      :: T
+  expr 22:9     BinaryExpr     :: i32
+  expr 22:9     IdentExpr      :: i32
+  expr 24:12    IdentExpr      :: i32
+  expr 29:14    IdentExpr      :: T
+  expr 29:14    RangeExpr      :: Range<i64>
+  expr 29:19    IdentExpr      :: T
+  expr 30:18    IdentExpr      :: i64
+  expr 30:9     BinaryExpr     :: i64
+  expr 30:9     IdentExpr      :: i64
+  expr 32:14    RangeExpr      :: Range<i64>
+  expr 32:18    IdentExpr      :: T
+  expr 33:18    IdentExpr      :: i64
+  expr 33:9     BinaryExpr     :: i64
+  expr 33:9     IdentExpr      :: i64
+  expr 35:12    IdentExpr      :: i64
+  expr 41:14    IdentExpr      :: T
+  expr 41:14    RangeExpr      :: Range<i64>
+  expr 41:19    IdentExpr      :: i64
+  expr 42:9     BinaryExpr     :: i64
+  expr 42:9     IdentExpr      :: i64
+  expr 44:12    IdentExpr      :: i64
+  expr 49:14    IdentExpr      :: u8
+  expr 49:14    RangeExpr      :: Range<i64>
+  expr 49:19    IdentExpr      :: i64
+  expr 50:9     BinaryExpr     :: i64
+  expr 50:9     IdentExpr      :: i64
+  expr 52:12    IdentExpr      :: i64
+  expr 55:39    CallExpr       :: Iterator<i64>
+  expr 55:39    CallExpr       :: i64
+  expr 55:39    FieldExpr      :: fn() -> i64
+  expr 55:39    FieldExpr      :: fn(fn(i64) -> i64) -> Iterator<i64>
+  expr 55:39    IdentExpr      :: u8
+  expr 55:39    RangeExpr      :: Range<i64>
+  expr 55:44    IdentExpr      :: i64
+  expr 55:51    LambdaExpr     :: fn(i64) -> i64
+  expr 55:58    CallExpr       :: i64
+  expr 55:58    IdentExpr      :: type
+  expr 55:62    IdentExpr      :: i64
+  expr 58:13    StringLitExpr  :: string
+  expr 58:16    CallExpr       :: i64
+  expr 58:16    IdentExpr      :: fn(T, T) -> i64
+  expr 58:23    CallExpr       :: u8
+  expr 58:23    IdentExpr      :: type
+  expr 58:32    CallExpr       :: u8
+  expr 58:32    IdentExpr      :: type
+  expr 58:44    CallExpr       :: i64
+  expr 58:44    IdentExpr      :: fn(T, T) -> i64
+  expr 58:5     CallExpr       :: void
+  expr 58:5     IdentExpr      :: fn(T) -> void
+  expr 58:51    CallExpr       :: i64
+  expr 58:51    IdentExpr      :: type
+  expr 58:68    CallExpr       :: i64
+  expr 58:68    IdentExpr      :: type
+  expr 59:13    StringLitExpr  :: string
+  expr 59:16    CallExpr       :: bool
+  expr 59:16    IdentExpr      :: fn(T, T, T) -> bool
+  expr 59:21    CallExpr       :: u8
+  expr 59:21    IdentExpr      :: type
+  expr 59:28    CallExpr       :: u8
+  expr 59:28    IdentExpr      :: type
+  expr 59:35    CallExpr       :: u8
+  expr 59:35    IdentExpr      :: type
+  expr 59:45    CallExpr       :: bool
+  expr 59:45    IdentExpr      :: fn(T, T, T) -> bool
+  expr 59:5     CallExpr       :: void
+  expr 59:5     IdentExpr      :: fn(T) -> void
+  expr 59:50    CallExpr       :: i64
+  expr 59:50    IdentExpr      :: type
+  expr 59:58    CallExpr       :: i64
+  expr 59:58    IdentExpr      :: type
+  expr 59:75    CallExpr       :: i64
+  expr 59:75    IdentExpr      :: type
+  expr 60:13    StringLitExpr  :: string
+  expr 60:16    CallExpr       :: i32
+  expr 60:16    IdentExpr      :: fn(T, T) -> i32
+  expr 60:5     CallExpr       :: void
+  expr 60:5     IdentExpr      :: fn(T) -> void
+  expr 60:50    CallExpr       :: i32
+  expr 60:50    IdentExpr      :: fn(T, T) -> i32
+  expr 60:57    CallExpr       :: u8
+  expr 60:57    IdentExpr      :: type
+  expr 60:66    CallExpr       :: u8
+  expr 60:66    IdentExpr      :: type
+  expr 60:78    CallExpr       :: i32
+  expr 60:78    IdentExpr      :: fn(T, T) -> i32
+  expr 61:13    StringLitExpr  :: string
+  expr 61:16    CallExpr       :: i64
+  expr 61:16    IdentExpr      :: fn(T, T) -> i64
+  expr 61:23    CallExpr       :: u8
+  expr 61:23    IdentExpr      :: type
+  expr 61:30    CallExpr       :: u8
+  expr 61:30    IdentExpr      :: type
+  expr 61:5     CallExpr       :: void
+  expr 61:5     IdentExpr      :: fn(T) -> void
+  expr 62:13    StringLitExpr  :: string
+  expr 62:16    CallExpr       :: i64
+  expr 62:16    IdentExpr      :: fn(T, i64) -> i64
+  expr 62:37    CallExpr       :: u8
+  expr 62:37    IdentExpr      :: type
+  expr 62:5     CallExpr       :: void
+  expr 62:5     IdentExpr      :: fn(T) -> void
+  expr 62:54    CallExpr       :: i64
+  expr 62:54    IdentExpr      :: fn(u8, i64) -> i64
+  expr 62:79    CallExpr       :: i64
+  expr 62:79    IdentExpr      :: fn(u8, i64) -> i64
+  expr 9:10     IdentExpr      :: T
+  expr 9:10     RangeExpr      :: Range<i64>
+  expr 9:15     IdentExpr      :: T

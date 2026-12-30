@@ -1,0 +1,41 @@
+// A name in a type slot takes no more type arguments than it declares: the trait of an
+// impl, the type of a parameter, a primitive, an alias, a bound, a
+// member of a trait.
+module "snippet"
+
+Own :: trait {
+    own :: fn(self) -> i32
+}
+
+Box :: struct<T> {
+    value: T
+}
+
+Maybe<T> :: T | null
+
+Shape :: trait {
+    drawn :: fn(self, b: Box<i32, i32>) -> i32
+    sized :: fn(self) -> Box<i32, i32> = Box<i32> { .value = 1 }
+}
+
+File :: struct {}
+
+File implements Own<i32> {
+    own :: fn(self) -> i32 = 1
+}
+
+boxed :: fn(b: Box<i32, string>) -> i32 = b.value
+
+owned :: fn(o: Own<i32>) -> i32 = o.own()
+
+bounded :: fn<T: Own<i32>>(o: T) -> i32 = o.own()
+
+main :: fn() -> i32 {
+    n: i32<u8>: 3
+    m: Maybe<i32, i32>: null
+    file :: File {}
+    if m == null {
+        return n + file.own() + owned(file) + bounded(file) + boxed(Box<i32> { .value = 1 })
+    }
+    return 0
+}

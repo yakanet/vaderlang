@@ -574,14 +574,14 @@ step_callee :: fn(typed: TypedProgram, iter: AST.Expr, iter_ty: Type) -> Callee 
     return UNSETTLED_CALLEE
 }
 
-// Whether `iter` is a range written in place whose lower bound counts
+// Whether `iter` is a range written in place whose element counts
 // (`is_counting_type`) : the lowering walks it with a counter.
 counts_in_place :: fn(typed: TypedProgram, iter: AST.Expr) -> bool {
     if iter !is AST.RangeExpr {
         return false
     }
-    lower :: typed.expr_types[iter.lower.id] else return false
-    return is_counting_type(lower)
+    range :: typed.expr_types[iter.id] else return false
+    return range is StructType && range.args.len() == 1 && is_counting_type(range.args[0])
 }
 
 /// What `${value}` runs to render a value of type `t`: an integer, a `bool` or a

@@ -226,7 +226,9 @@ impl_trait_instance :: fn(
     if target.kind != .Trait {
         return null
     }
-    written :: written_type_args(impl_trait_args(decl), resolved, diags)
+    arguments :: impl_trait_args(decl)
+    given :: written_type_args(arguments, resolved, diags)
+    written :: kept_type_args(target, given, arguments, diags)
     instance :: instance_of_named(target, written, resolved)
     if instance is TraitType {
         return instance

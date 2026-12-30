@@ -60,7 +60,7 @@ A comparison narrows a range where it holds, as `is` narrows a union (§*Type te
 
 ## Converting to a range
 
-`Hour(x)` converts an integer into the range and stops the program, in every build, when `x` lies outside it. A literal outside the range, a float, and a source that holds none of its values are errors. A distinct over a range converts as the range does, and back (`Hour(s)`) with nothing to check.
+`Hour(x)` converts an integer into the range and stops the program, in every build, when `x` lies outside it. A literal outside the range, a float, a source that holds none of its values, and one typed by a type parameter without an `Int` bound are errors; `E(x)` and `char(x)` follow the same rule. A distinct over a range converts as the range does, and back (`Hour(s)`) with nothing to check.
 
 In a generic function, a `T` bound to a range is checked as `Hour(x)` checks it wherever a call or an operator gives one back: `fn<T: Add>(a: T, b: T) -> T = a + b` stops at `Hour` values 20 and 10. There, inside a type argument, a range is read as its integer (a `Box<Hour>` is a `Box<u8>`), except as an array element (`Hour[]` binds `T` to `Hour`).
 

@@ -68,15 +68,16 @@ is_pinned_element :: fn(t: Type) -> bool =
 infer_range_from_bounds :: fn(e: AST.RangeExpr, typed: TypedProgram, diags: Diagnostic[*]) -> Type {
     lower :: check_expr(e.lower, null, typed, diags)
     if lower !is RangeType | FreeIntType {
-        element :: pick_bound_or_default(lower)
-        check_expr(e.upper, element, typed, diags)
+        element :: element_of_bound(lower, typed)
+        upper :: as_computed(check_expr(e.upper, element, typed, diags), typed)
+        emit_unconverted_mismatch_if(upper, element, e.upper.span, .TypeMismatch, typed, diags)
         return range_of(element, typed)
     }
     upper :: check_expr(e.upper, null, typed, diags)
     if lower is RangeType || upper is RangeType {
         return range_of(joined_bounds(e, lower, upper, typed, diags), typed)
     }
-    element :: pick_bound_or_default(upper)
+    element :: element_of_bound(upper, typed)
     // Retype the still-free side to `element` so downstream
     // consumers (slice lowering, dump) see the same width ; through
     // `settle_free_value`, which checks that a literal fits it.
@@ -101,11 +102,7 @@ joined_bounds :: fn(
     return lower
 }
 
-// The element of a range whose bounds are no integer types (`joined_bounds` takes
-// those) : `char` for `char` bounds, else the `i32` a free literal defaults to.
-pick_bound_or_default :: fn(t: Type) -> Type {
-    if is_char(t) || t is FreeCharType {
-        return TY_CHAR
-    }
-    return TY_I32
-}
+// The element of a range one of whose bounds is of the type `t`: a free literal at its
+// default type, a type parameter bounded by `Int` at the integer it is computed on.
+element_of_bound :: fn(t: Type, typed: TypedProgram) -> Type =
+    as_computed(default_if_free(t), typed)

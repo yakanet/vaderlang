@@ -114,14 +114,14 @@ export is_stored_as_integer :: fn(t: Type) -> bool {
     return t is RangeType
 }
 
-/// Whether a range whose lower bound has type `t` counts in place: an integer, or
-/// a free integer or `char` literal. A `for` over such a range written in place
-/// walks a counter instead of stepping a `Range`.
+/// Whether a `Range<t>` counts in place: an integer or a `char`. A `for` over such a
+/// range written in place walks a counter instead of stepping the `Range`.
 ///
-/// @param t  the lower bound's type.
+/// @param t  the element of the range.
 export is_counting_type :: fn(t: Type) -> bool = match t {
-    is FreeIntType | FreeCharType | RangeType -> true
-    is PrimitiveType | FreeFloatType | StructType | EnumType | DistinctType -> false
+    is RangeType -> true
+    is PrimitiveType -> is_char(t)
+    is FreeIntType | FreeCharType | FreeFloatType | StructType | EnumType | DistinctType -> false
     is ArrayType | TupleType | UnionType | FnType | TraitType | TypeParamType -> false
     is InferVar | SelfType | AnyType -> false
     is NeverType | UnresolvedType | TypeMetaType -> false

@@ -1,0 +1,9 @@
+[16:1] warning[W0007] declaration is never used in its module: `Shape` is never used
+[17:35] error[T3105] wrong number of type arguments: `Box` takes at most 1, got 2
+[18:35] error[T3105] wrong number of type arguments: `Box` takes at most 1, got 2
+[23:21] error[T3105] wrong number of type arguments: `Own` takes no type argument, got 1
+[27:25] error[T3105] wrong number of type arguments: `Box` takes at most 1, got 2
+[29:20] error[T3105] wrong number of type arguments: `Own` takes no type argument, got 1
+[31:22] error[T3105] wrong number of type arguments: `Own` takes no type argument, got 1
+[34:12] error[T3105] wrong number of type arguments: `i32` takes no type argument, got 1
+[35:19] error[T3105] wrong number of type arguments: `Maybe` takes at most 1, got 2

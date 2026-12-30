@@ -938,10 +938,8 @@ type_call :: fn(
     for i in 0..<n {
         param_ty :: callee_ty.params[i]
         arg_ty :: check_expr(c.args[i].value, param_ty, typed, diags)
-        if fits_argument(typed, c.args[i].value, arg_ty, param_ty) { continue }
-        if try_into(arg_ty, param_ty, typed, c.args[i].value)      { continue }
         at :: argument_value_span(c.args[i])
-        diags.push(mismatch_diagnostic(arg_ty, param_ty, at, .TypeMismatch, typed))
+        reject_unfit_argument(c.args[i].value, arg_ty, param_ty, at, typed, diags)
     }
     if overloaded {
         typed.overloaded_arg_depth = typed.overloaded_arg_depth - 1
@@ -963,9 +961,7 @@ reject_extra_type_args :: fn(
     if type_args.len() <= declared {
         return
     }
-    taken :: type_args_taken(declared)
-    detail :: "`${callee_name(callee)}` takes ${taken}, got ${type_args.len()}"
-    diags.push(typecheck_error(.TypeArgumentCountMismatch, type_args[declared].span, detail))
+    diags.push(surplus_type_args(callee_name(callee), declared, type_args))
 }
 
 // The parameters a function's written type arguments fix, in order : the callee's,
@@ -1093,11 +1089,8 @@ cast_target_type :: fn(c: AST.CallExpr, typed: TypedProgram, diags: Diagnostic[*
     st :: struct_backing(target)
     if st != null {
         reject_partial_type_args(written, st, typed, diags)
-        return target
     }
-    detail :: "`${callee_name(c.callee)}` takes no type argument"
-    diags.push(typecheck_error(.TypeArgumentCountMismatch, c.type_args[0].span, detail))
-    return type_from_expr(c.callee, typed.resolved, diags)
+    return target
 }
 
 // Whether `c`, once checked, was a conversion `T(x)`, which runs no user code.
@@ -1138,7 +1131,8 @@ cast_call_target :: fn(c: AST.CallExpr, typed: TypedProgram, diags: Diagnostic[*
             if !converts_into_enum(arg.value, src, target, typed, diags) {
                 site = ERRONEOUS_CALLEE
             }
-        } else if is_char(strip_distinct(target)) && !converts_into_char(arg.value, src, diags) {
+        } else if is_char(strip_distinct(target))
+            && !converts_into_char(arg.value, src, typed, diags) {
             site = ERRONEOUS_CALLEE
         } else if !cast_allowed(src, target, typed) {
             diags.push(
@@ -1168,7 +1162,7 @@ converts_into_enum :: fn(
     typed: TypedProgram,
     diags: Diagnostic[*],
 ) -> bool {
-    if equals_type(src, target) || not_decidable(src) {
+    if equals_type(src, target) || not_decidable(src) && !may_hold_no_integer(src, target, typed) {
         return true
     }
     if !is_integer(src) {
@@ -1184,15 +1178,18 @@ converts_into_enum :: fn(
 // distinct over one included, checked where it runs (a literal here, T3066 off
 // them) ; so does a `char`. A float or an enum is T3010 ; any other source is left
 // to `cast_allowed`, an `Into<char>` impl.
-converts_into_char :: fn(value: AST.Expr, src: Type, diags: Diagnostic[*]) -> bool {
+converts_into_char :: fn(
+    value: AST.Expr, src: Type, typed: TypedProgram, diags: Diagnostic[*],
+) -> bool {
     backing :: strip_distinct(src)
-    if is_char(backing) || backing is FreeCharType || not_decidable(backing) {
+    open :: may_hold_no_integer(src, TY_CHAR, typed)
+    if is_char(backing) || backing is FreeCharType || not_decidable(backing) && !open {
         return true
     }
     if is_integer(backing) {
         return converts_into_runs(value, backing, TY_CHAR, CHAR_VALUES, diags)
     }
-    if is_numeric(backing) || backing is EnumType {
+    if open || is_numeric(backing) || backing is EnumType {
         diags.push(typecheck_error(.InvalidCast, value.span,
             "a `char` converts from an integer, got `${display_type(src)}`"))
         return false
@@ -1354,6 +1351,17 @@ reject_ufcs_receiver_at_instance :: fn(
         return
     }
     diags.push(mismatch_diagnostic(receiver_ty, want, callee.target.span, .TypeMismatch, typed))
+}
+
+// T3001 at `at` when `arg`, a value of type `got`, neither fits a parameter of type
+// `want` nor converts into it.
+reject_unfit_argument :: fn(
+    arg: AST.Expr, got: Type, want: Type, at: Span, typed: TypedProgram, diags: Diagnostic[*],
+) -> void {
+    if fits_argument(typed, arg, got, want) || try_into(got, want, typed, arg) {
+        return
+    }
+    diags.push(mismatch_diagnostic(got, want, at, .TypeMismatch, typed))
 }
 
 // Whether an argument of type `from` fits a parameter of type `to`, as it is or by

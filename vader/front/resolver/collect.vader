@@ -161,14 +161,14 @@ collect_decl :: fn(
         is ImportDecl    -> { self.collect_import(d, module_path, module_name, factory, index, paths, diags) }
         is FnDecl        -> { self.add_fn(d, module_path, module_name, factory, diags) }
         is StructDecl    -> {
-            sym :: self.add_named(.Struct, d.name, d.name_span, d.visibility, module_path, module_name, factory, diags)
+            sym :: self.add_generic(.Struct, d, module_path, module_name, factory, diags)
             if sym != null {
                 sym.is_decorator = d.is_decorator()
             }
         }
         is EnumDecl      -> { self.add_named(.Enum,      d.name, d.name_span, d.visibility, module_path, module_name, factory, diags) }
-        is TraitDecl     -> { self.add_named(.Trait,     d.name, d.name_span, d.visibility, module_path, module_name, factory, diags) }
-        is TypeAliasDecl -> { self.add_named(.TypeAlias, d.name, d.name_span, d.visibility, module_path, module_name, factory, diags) }
+        is TraitDecl     -> { self.add_generic(.Trait,     d, module_path, module_name, factory, diags) }
+        is TypeAliasDecl -> { self.add_generic(.TypeAlias, d, module_path, module_name, factory, diags) }
         is ConstDecl     -> { self.add_named(.Const,     d.name, d.name_span, d.visibility, module_path, module_name, factory, diags) }
         is ImplDecl      -> {}   // contributes methods to a type, not new top-level names
         is AssertDecl    -> {}  // @assert doesn't introduce a name
@@ -246,6 +246,20 @@ add_named :: fn(
     }
     sym :: factory.make(kind, name, module_path, module_name, visibility, name_span)
     self.symbols[name] = sym
+    return sym
+}
+
+// `add_named` for a declaration that may take type parameters.
+add_generic :: fn(
+    self: CollectedModule, kind: SymbolKind, d: StructDecl | TraitDecl | TypeAliasDecl,
+    module_path: string, module_name: string, factory: SymbolFactory, diags: Diagnostic[*],
+) -> Symbol | null {
+    sym :: self.add_named(
+        kind, d.name, d.name_span, d.visibility, module_path, module_name, factory, diags,
+    )
+    if sym != null {
+        sym.type_param_count = d.type_params.len()
+    }
     return sym
 }
 

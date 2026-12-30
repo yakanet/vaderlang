@@ -28,6 +28,7 @@ A call writes explicit type arguments after the callee's name, in any call form 
 - Fewer than declared leaves the rest inferred (`pair<i64>(5, "x")` fixes `A` and infers `B`); more, or any on a function that takes none, is an error.
 - A static member takes its type's arguments on the type and its own after its name: `Bag<f64>.make<i64>(1)`, or `Bag.make<i64>(1)` with those of `Bag` inferred.
 - A generic type written with type arguments in a struct literal, as the owner of a static member or as a conversion target (`Box<i64>(x)`) writes all of them: with `Pair :: struct<A, B>`, `Pair<i32> { ... }` and `Pair<f64>.make(1)` are errors.
+- A type written with more arguments than it declares is an error wherever it stands, the trait of an impl and a bound included (`File implements Own<i32>`, where `Own` takes none).
 
 ## Bounds
 

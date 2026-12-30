@@ -1,0 +1,37 @@
+// A conversion into a range, an enum or `char` checks an integer: a type parameter that
+// may be anything has none to check. One bounded by `Int` or by `Into<char>` converts, one
+// bounded by `Into<string>` does not.
+module "snippet"
+
+Hour :: Int in 0..=23
+
+Side :: enum { Left, Right }
+
+Letter :: struct {
+    c: char
+}
+
+Letter implements Into<char> {
+    into :: fn(self) -> char = self.c
+}
+
+to_char :: fn<T>(x: T) -> char = char(x)
+
+to_hour :: fn<T>(x: T) -> Hour = Hour(x)
+
+to_side :: fn<T>(x: T) -> Side = Side(x)
+
+int_to_char :: fn<T: Int>(x: T) -> char = char(x)
+
+letter_to_char :: fn<T: Into<char>>(x: T) -> char = char(x)
+
+export text_to_char :: fn<T: Into<string>>(x: T) -> char = char(x)
+
+main :: fn() -> i32 {
+    a :: to_char(65.0)
+    b :: to_hour("x")
+    c :: to_side(true)
+    d :: int_to_char(65)
+    e :: letter_to_char(Letter { .c = 'e' })
+    return 0
+}

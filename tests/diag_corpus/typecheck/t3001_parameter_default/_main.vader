@@ -1,0 +1,36 @@
+// A default is a value of its parameter's type, whether a call takes it or not, in a
+// function as in an impl. One the parameter's type converts is.
+module "snippet"
+
+Named :: struct {
+    text: string
+}
+
+Named implements Into<string> {
+    into :: fn(self) -> string = self.text
+}
+
+Shape :: trait {
+    grown :: fn(self, by: i32) -> i32
+}
+
+Square :: struct {
+    side: i32
+}
+
+Square implements Shape {
+    grown :: fn(self, by: i32 = "one") -> i32 = self.side + by
+}
+
+shown :: fn(k: i32 = "def") -> i32 = k
+
+picked :: fn<T>(value: T, n: i32 = true) -> i32 = n
+
+greeted :: fn(name: string = Named { .text = "Ada" }) -> string = name
+
+widened :: fn(n: i64 = 3, rest: i32 | null = null) -> i64 = n
+
+main :: fn() -> i32 {
+    greeted()
+    return shown(2) + picked("a", 1) + Square { .side = 1 }.grown(1) + i32(widened())
+}

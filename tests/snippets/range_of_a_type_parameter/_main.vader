@@ -1,0 +1,64 @@
+// A range takes the type of its bounds: a type parameter walks by its own `Step`, which
+// hops over the surrogates of a `char`, and one bounded by `Int` is computed on `i64`.
+module "snippet"
+
+import "std/console"
+import "std/iter"
+
+stored :: fn<T: Int>(lo: T, hi: T) -> i64 {
+    r :: lo..=hi
+    total: i64 = 0
+    for x in r {
+        total += x
+    }
+    return total
+}
+
+held :: fn<T: Int>(lo: T, hi: T, x: T) -> bool = x in lo..=hi
+
+walked :: fn<T: Comparable & Step>(lo: T, hi: T) -> i32 {
+    n := 0
+    for _ in lo..=hi {
+        n += 1
+    }
+    return n
+}
+
+summed :: fn<T: Int>(lo: T, hi: T) -> i64 {
+    total: i64 = 0
+    for x in lo..<hi {
+        total += x
+    }
+    for x in 0..<hi {
+        total += x
+    }
+    return total
+}
+
+// The counter holds both bounds: one of the width of `lo` never reaches 300.
+past_the_lower_bound :: fn<T: Int>(lo: T, n: i64) -> i64 {
+    turns: i64 = 0
+    for _ in lo..<n {
+        turns += 1
+    }
+    return turns
+}
+
+past_a_byte :: fn(lo: u8, n: i64) -> i64 {
+    turns: i64 = 0
+    for _ in lo..=n {
+        turns += 1
+    }
+    return turns
+}
+
+fused :: fn(lo: u8, n: i64) -> i64 = (lo..<n).map((x) -> i64(x)).sum()
+
+main :: fn() -> i32 {
+    println("${stored(u8(250), u8(255))} ${stored(i64(5000000000), i64(5000000001))}")
+    println("${held(u8(1), u8(9), u8(4))} ${held(i64(1), i64(5000000000), i64(4000000000))}")
+    println("${walked('\u{D7FE}', '\u{E001}')} ${walked(u8(250), u8(255))} ${walked('a', 'z')}")
+    println("${summed(u8(1), u8(4))}")
+    println("${past_the_lower_bound(u8(250), 300)} ${past_a_byte(250, 300)} ${fused(250, 300)}")
+    return 0
+}

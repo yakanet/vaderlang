@@ -8,6 +8,7 @@
 
 module "vader/front/typecheck"
 
+import "std/iter"
 import "toolchain/diagnostics"
 import "vader/core/types"
 import "vader/support/integer"
@@ -60,6 +61,9 @@ cast_allowed :: fn(src: Type, target: Type, typed: TypedProgram) -> bool {
     // `T(x)` into a type parameter bounded by `Int` converts an integer.
     if is_integer_param(target, typed) {
         return is_integer_type(src, typed)
+    }
+    if is_refinement(strip_distinct(target)) && may_hold_no_integer(src, target, typed) {
+        return false
     }
     // Undecidable operands (an earlier error, an unbound type param, a metatype)
     // opt out, never pile a T3010 on top of a cascade.
@@ -132,6 +136,22 @@ holds_an_address :: fn(t: Type) -> bool {
 }
 
 not_decidable :: fn(t: Type) = t is UnresolvedType | TypeParamType | InferVar | TypeMetaType
+
+// Whether `src` is a type parameter that may stand for something else than an integer: a
+// conversion into the integers a range, an enum or `char` holds would have nothing to
+// check there. A bound that converts it into `target` (`Into<char>`) answers for it.
+may_hold_no_integer :: fn(src: Type, target: Type, typed: TypedProgram) -> bool {
+    held :: strip_distinct(src)
+    if held !is TypeParamType || is_integer_param(held, typed) {
+        return false
+    }
+    bound :: typed.type_param_bound_traits[held.symbol.id] else return true
+    return !bound.traits.any_match((t) -> converts_to(t, target))
+}
+
+// Whether the trait `t` is `Into<target>`.
+converts_to :: fn(t: TraitType, target: Type) -> bool =
+    trait_key_of(t.symbol) == INTO_TRAIT_KEY && t.args.len() == 1 && equals_type(t.args[0], target)
 
 // A conversion into a range takes an integer some value of which is in it, a
 // distinct over one included ; the rest are stopped at run time. A float goes

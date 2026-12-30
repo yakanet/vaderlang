@@ -1,0 +1,4 @@
+[18:39] error[T3010] invalid cast: a `char` converts from an integer, got `T`
+[20:39] error[T3010] invalid cast: cannot cast T to Hour
+[22:39] error[T3010] invalid cast: an enum converts from an integer, got `T`
+[28:65] error[T3010] invalid cast: a `char` converts from an integer, got `T`

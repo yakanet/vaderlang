@@ -40,7 +40,8 @@ infer_struct_lit :: fn(e: AST.StructLitExpr, typed: TypedProgram, diags: Diagnos
 
 // T3105 on a generic struct written with some of its type arguments where nothing
 // infers the rest : a literal (`Pair<i32> { ... }`), whose fields bind none once some
-// are written, or the owner of a static member (`Pair<f64>.make(1)`).
+// are written, or the owner of a static member (`Pair<f64>.make(1)`). One written with too
+// many is refused as its type is read (`kept_type_args`).
 reject_partial_type_args :: fn(
     name: AST.Expr, st: StructType, typed: TypedProgram, diags: Diagnostic[*],
 ) -> void {
@@ -49,7 +50,7 @@ reject_partial_type_args :: fn(
     }
     decl :: typed.struct_decls[st.symbol.id] else return
     declared :: decl.type_params.len()
-    if name.type_args.len() == declared {
+    if name.type_args.len() >= declared {
         return
     }
     diags.push(

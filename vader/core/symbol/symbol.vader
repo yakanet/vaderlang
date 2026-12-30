@@ -56,6 +56,9 @@ export Symbol :: struct {
     /// A struct declared with `decorator`: the one kind of struct a name after `@`
     /// designates. Everything else treats it as the struct it is.
     is_decorator: bool = false
+    /// How many type parameters the struct, the trait or the alias declares: the most
+    /// type arguments a name in a type slot takes.
+    type_param_count: i64 = 0
 }
 
 /// The module that declares the prelude: the primitives, their impls, the core

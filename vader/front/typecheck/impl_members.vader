@@ -176,18 +176,22 @@ bound_not_given :: fn(member: AST.FnDecl, i: i64, bound: string) -> Diagnostic {
 expected_got :: fn(want: Type, got: Type) -> string =
     "expected `${display_type(want)}`, got `${display_type(got)}`"
 
-// T3024 for each parameter of a member of `d` that writes no type: the impls of the
-// trait read theirs there.
-reject_untyped_member_params :: fn(d: AST.TraitDecl, diags: Diagnostic[*]) -> void {
+// Report what is wrong with the types the members of `d` write, each read again in
+// silence by the impls of the trait : T3024 for a parameter without one.
+check_member_signatures :: fn(
+    d: AST.TraitDecl, resolved: ResolvedModule, diags: Diagnostic[*],
+) -> void {
     for m in d.members {
         for i in receiver_count(m)..<m.params.len() {
             p :: m.params[i]
-            if p.ty == null {
-                diags.push(
-                    typecheck_error(.FnSignatureMustBeAnnotated, p.span, "parameter `${p.name}` lacks a type"),
-                )
+            written :: p.ty else {
+                missing :: "parameter `${p.name}` lacks a type"
+                diags.push(typecheck_error(.FnSignatureMustBeAnnotated, p.span, missing))
+                continue
             }
+            type_from_expr(written, resolved, diags)
         }
+        opt_or_void(m.return_type, resolved, diags)
     }
 }
 

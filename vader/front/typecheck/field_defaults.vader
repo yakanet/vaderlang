@@ -168,3 +168,31 @@ check_field_defaults :: fn(
         emit_mismatch_if(got, field.ty, dv, .TypeMismatch, typed, diags)
     }
 }
+
+// Type each parameter's default against the parameter's declared type, as an argument is:
+// a call that leaves the parameter out takes it. A default whose parameter is generic is
+// typed at each call, against what the call binds.
+check_param_defaults :: fn(decls: AST.Decl[], typed: TypedProgram, diags: Diagnostic[*]) -> void {
+    for d in decls {
+        if d is AST.FnDecl {
+            check_defaults_of(d, typed, diags)
+        }
+        for member in AST.members_of(d) {
+            check_defaults_of(member, typed, diags)
+        }
+    }
+}
+
+check_defaults_of :: fn(decl: AST.FnDecl, typed: TypedProgram, diags: Diagnostic[*]) -> void {
+    for p in decl.params {
+        value :: p.default_value else continue
+        declared :: typed.param_types[p.span.hash()] else continue
+        // `@call_site()` and `@c_length(xs)` have a value at a call alone.
+        filled_by_call :: is_call_site_default(value) || AST.is_length_param(p)
+        if p.ty == null || filled_by_call || type_contains_type_param(declared) {
+            continue
+        }
+        got :: check_expr(value, declared, typed, diags)
+        reject_unfit_argument(value, got, declared, value.span, typed, diags)
+    }
+}
