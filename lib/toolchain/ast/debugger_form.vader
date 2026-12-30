@@ -1,0 +1,33 @@
+// toolchain/ast/debugger_form: the expressions a debugger evaluates itself.
+//
+// A hover, a watch, the condition of a breakpoint and a `@debug_view` run nothing of the
+// program. The virtual machine evaluates them (`vader/vm/debug_eval.vader`), and the typecheck
+// refuses what it would not in a `@debug_view` (`vader/front/typecheck/debug_view.vader`).
+
+module "toolchain/ast"
+
+/// Why any other expression is refused.
+export NOT_READ_BY_DEBUGGER :: "a debugger runs nothing of the program: it reads names, fields, the elements and the `len()` of an array, literals and operators"
+
+/// Whether a debugger computes `op` itself.
+///
+/// @param op  an infix operator.
+export is_debugger_operator :: fn(op: BinaryOp) -> bool = match op {
+    .Add | .Sub | .Mul | .Div | .Mod | .And | .Or -> true
+    .Eq | .Neq | .Lt | .Lte | .Gt | .Gte -> true
+    .Shl | .Shr | .BitAnd | .BitOr | .BitXor -> false
+    .Is | .In | .NotIn | .Same | .NotSame -> false
+    .AddWrap | .SubWrap | .MulWrap -> false
+}
+
+/// The `xs` of the call `xs.len()`, the one a debugger reads when `xs` is an array ; null for
+/// any other call.
+///
+/// @param e  a call.
+export length_owner :: fn(e: CallExpr) -> Expr | null {
+    callee :: e.callee
+    if callee !is FieldExpr || callee.field != "len" || !e.args.is_empty() {
+        return null
+    }
+    return callee.target
+}

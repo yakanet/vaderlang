@@ -1,0 +1,222 @@
+// vader/front/typecheck/debug_view: the lambdas of a `@debug_view`.
+//
+// A debugger evaluates them while the program is stopped (`vader/vm/debug_eval.vader`), and
+// runs nothing of it: what is written here is typed as any lambda, then held to what that
+// evaluator reads.
+
+module "vader/front/typecheck"
+
+import "std/collections"
+import "std/iter"
+AST :: import "toolchain/ast"
+import "toolchain/diagnostics"
+import "toolchain/span"
+import "vader/core/types"
+import "vader/front/resolver"
+
+/// Check the `@debug_view` of `decl`, if it carries one.
+///
+/// @param decl   a struct declaration.
+/// @param typed  the module's typed program.
+/// @param diags  where T3160 goes, and what typing the lambdas reports.
+check_debug_view :: fn(
+    decl: AST.StructDecl,
+    typed: TypedProgram,
+    diags: Diagnostic[*],
+) -> void {
+    marker :: AST.find_compiler_decorator(decl.decorators, .DebugView) else return
+    given: string[*]: []
+    for i in 0..<AST.DEBUG_VIEW_PARTS.len() {
+        part :: AST.DEBUG_VIEW_PARTS[i]
+        written :: AST.argument_named(marker, part, i) else continue
+        given.push(part)
+        check_view_lambda(part, written, decl, typed, diags)
+    }
+    problem :: combination_problem(given)
+    if problem != "" {
+        diags.push(typecheck_error(.InvalidDebugView, marker.span, problem))
+    }
+}
+
+// Why the parts `given` do not go together, "" when they do.
+combination_problem :: fn(given: string[]) -> string {
+    if given.is_empty() {
+        return "write `text`, or `count` and `value`"
+    }
+    if "text" in given {
+        return if given.len() == 1 { "" } else { "`text` is written alone" }
+    }
+    for name in ["count", "value"] {
+        if name !in given {
+            return "`${name}` is missing: a list has `count` and `value`"
+        }
+    }
+    return ""
+}
+
+check_view_lambda :: fn(
+    part: string,
+    written: AST.Expr,
+    decl: AST.StructDecl,
+    typed: TypedProgram,
+    diags: Diagnostic[*],
+) -> void {
+    // An element is asked for by its rank, after the value.
+    of_element :: part == "key" || part == "value"
+    arity: i64: if of_element { 2 } else { 1 }
+    body :: lambda_result(written, arity) else {
+        shape :: if of_element { "(value, i) -> ..." } else { "value -> ..." }
+        diags.push(
+            typecheck_error(
+                .InvalidDebugView,
+                written.span,
+                "`${part}` is written `${shape}`, with one expression",
+            ),
+        )
+        return
+    }
+    sym :: decl_symbol(typed.resolved, decl) else return
+    params: Type[*]: [typed.decl_types[sym.id] else TY_UNRESOLVED]
+    if of_element {
+        params.push(TY_I64)
+    }
+    reported :: diags.len()
+    check_expr(written, mk_fn(params, TY_UNRESOLVED), typed, diags)
+    if diags.len() > reported {
+        return
+    }
+    unread :: unread_part(body, typed)
+    if unread != null {
+        diags.push(typecheck_error(.InvalidDebugView, unread.span, AST.NOT_READ_BY_DEBUGGER))
+        return
+    }
+    got :: typed.expr_types[body.id] else return
+    problem :: result_problem(part, got)
+    if problem != "" {
+        diags.push(typecheck_error(.InvalidDebugView, body.span, problem))
+    }
+}
+
+// The expression the lambda `e` of `arity` parameters gives ; null for any other form.
+lambda_result :: fn(e: AST.Expr, arity: i64) -> AST.Expr | null {
+    if e !is AST.LambdaExpr || e.params.len() != arity || !e.body.stmts.is_empty() {
+        return null
+    }
+    return e.body.trailing
+}
+
+// What is wrong with a `part` that gives `got`, "" for nothing.
+result_problem :: fn(part: string, got: Type) -> string {
+    if part == "count" && !is_integer(got) {
+        return "`count` gives an integer, got `${display_type(got)}`"
+    }
+    is_text :: is_string(got) || got is ArrayType && is_string(got.element)
+    if part == "text" && !is_text {
+        return "`text` gives a `string` or an array of them, got `${display_type(got)}`"
+    }
+    return ""
+}
+
+// The first part of `e` a debugger does not read, null when it reads the whole.
+unread_part :: fn(e: AST.Expr, typed: TypedProgram) -> AST.Expr | null = match e {
+    is AST.IntLitExpr | AST.FloatLitExpr | AST.BoolLitExpr | AST.NullLitExpr | AST.CharLitExpr
+        | AST.DotVariantExpr -> null
+    is AST.IdentExpr -> if names_param(e, typed) { null } else { e }
+    is AST.FieldExpr -> unread_part(e.target, typed)
+    is AST.IndexExpr -> if is_array(e.target, typed) {
+        first_unread([e.target, e.index], typed)
+    } else {
+        e
+    }
+    is AST.CallExpr -> unread_length(e, typed)
+    is AST.StringLitExpr -> first_unread(interpolated(e), typed)
+    is AST.UnaryExpr -> if e.op != .BitNot && is_plain(e.operand, typed) {
+        unread_part(e.operand, typed)
+    } else {
+        e
+    }
+    is AST.BinaryExpr -> if is_read_operator(e, typed) {
+        first_unread([e.left, e.right], typed)
+    } else {
+        e
+    }
+    is AST.FallbackExpr | AST.IfExpr | AST.MatchExpr | AST.BlockExpr | AST.LambdaExpr
+        | AST.StructLitExpr | AST.SeqLitExpr | AST.RangeExpr | AST.CastExpr | AST.GenericInstExpr
+        | AST.IntrinsicCallExpr | AST.FnTypeExpr | AST.ArrayTypeExpr -> e
+}
+
+first_unread :: fn(parts: AST.Expr[], typed: TypedProgram) -> AST.Expr | null {
+    for part in parts {
+        unread :: unread_part(part, typed)
+        if unread != null {
+            return unread
+        }
+    }
+    return null
+}
+
+interpolated :: fn(e: AST.StringLitExpr) -> AST.Expr[*] =
+    e.parts.filter_is<AST.StringLitInterpolation>().map((part) -> part.expr).collect()
+
+// `xs.len()` on an array is read, any other call is not.
+unread_length :: fn(e: AST.CallExpr, typed: TypedProgram) -> AST.Expr | null {
+    owner :: AST.length_owner(e)
+    if owner == null || !is_array(owner, typed) {
+        return e
+    }
+    return unread_part(owner, typed)
+}
+
+names_param :: fn(e: AST.IdentExpr, typed: TypedProgram) -> bool {
+    sym :: typed.resolved.idents[e.span.hash()] else return false
+    return sym.kind == .Param
+}
+
+is_array :: fn(e: AST.Expr, typed: TypedProgram) -> bool {
+    held :: typed.expr_types[e.id] else return false
+    return array_backing(held) != null
+}
+
+// Whether `e` applies an operator a debugger computes itself, to values no program's
+// `implements` gives a meaning.
+is_read_operator :: fn(e: AST.BinaryExpr, typed: TypedProgram) -> bool {
+    if !AST.is_debugger_operator(e.op) {
+        return false
+    }
+    if (e.op == .Eq || e.op == .Neq) && e.right is AST.NullLitExpr {
+        return true
+    }
+    return is_plain(e.left, typed) && is_plain(e.right, typed)
+}
+
+is_plain :: fn(e: AST.Expr, typed: TypedProgram) -> bool {
+    held :: typed.expr_types[e.id] else return false
+    return is_plain_type(held)
+}
+
+is_plain_type :: fn(t: Type) -> bool = match t {
+    is PrimitiveType | RangeType | EnumType | FreeIntType | FreeFloatType | FreeCharType -> true
+    is UnionType -> !t.variants.any_match((v) -> !is_plain_type(v))
+    is StructType | TraitType | ArrayType | TupleType | FnType | DistinctType | TypeParamType
+        | TypeMetaType | SelfType | NeverType | AnyType | InferVar | UnresolvedType -> false
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+@test
+test_debug_view_is_a_text_or_a_list :: fn() -> void {
+    assert_eq(combination_problem(["text"]), "")
+    assert_eq(combination_problem(["count", "value"]), "")
+    assert_eq(combination_problem(["count", "key", "value"]), "")
+}
+
+@test
+test_debug_view_names_the_missing_part :: fn() -> void {
+    assert_eq(combination_problem(["count"]), "`value` is missing: a list has `count` and `value`")
+    assert_eq(
+        combination_problem(["key", "value"]),
+        "`count` is missing: a list has `count` and `value`",
+    )
+}

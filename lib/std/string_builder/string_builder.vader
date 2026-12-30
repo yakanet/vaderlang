@@ -27,6 +27,7 @@ module "std/string_builder"
 /// String accumulator with O(1) `append`. Holds the appended fragments by
 /// reference ; `to_string` (and `${sb}` interpolation) concatenates them into a
 /// single interned string in one pass.
+@debug_view(text = b -> b.parts)
 export StringBuilder :: struct {
     /// Appended fragments, in order. Concatenated at `to_string`. `@internal`:
     /// callers go through `append` / `to_string`, never the backing array.

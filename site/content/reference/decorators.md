@@ -27,6 +27,7 @@ Decorators are written with `@`. The compiler's own, in the table below, are ins
 | `@interceptor(around = f)` | decorator declaration | Routes every call of a function the decorator marks through `f` (§*Interceptors*) |
 | `@returns(cond)` | top-level fn returning `bool` | The function returns the value of `cond` (§*Declared guards*) |
 | `@ensures(cond)` | top-level fn | `cond` holds when the function returns (§*Declared postconditions*) |
+| `@debug_view(count = f, value = g)`, `@debug_view(text = f)` | struct | Says how a debugger shows a value (§*`@debug_view`*) |
 | `@allow_unused` | any top-level declaration, an import | Exempts the declaration from the dead-code warning, or the import from the unused-import warning (below) |
 
 ## `@published`
@@ -98,7 +99,7 @@ list_users :: fn() -> string = "users"
 - It is written only at a place its declaration names. A top-level function is a `Function`, a function declared in a trait a `TraitMember`, one declared in an `implements` block an `ImplMember`; a struct (a decorator declaration included) a `Struct`; a struct field a `Field`; an enum an `Enum`; an enum variant a `Variant`; a function parameter a `Parameter`; a trait a `Trait`; an `implements` block an `Implementation`; a module constant a `Constant`; a type alias an `Alias`; an import an `Import`; a module a `Module`.
 - It is written once per declaration, unless its declaration says `repeatable = true`.
 - Each one builds a value of the decorator, every field filled: its arguments are computed where it is written, the way a constant is folded, and the fields it leaves out take their defaults. An argument the compiler cannot compute that way, such as a call to a function that runs a loop, is an error, unless it is written `@comptime`: it is then computed as the value of a `@comptime` constant, which runs any code, and a block is written there as after a constant's `@comptime`.
-- A name after `@` that names no decorator, or names a declaration that is not one, is an error. The compiler's decorators, declared in `std/core`, are written only at the places their declarations name and take their arguments as their fields say, like any other. They are read as written and never computed: each argument is a literal (a string without interpolation, a number, a boolean, an enum variant), except where an `@extern` comes from, a `CLibrary` or `WasmInterface` constant, the condition of `@returns`, `@ensures` and `@assert`, and the names some take: the traits of `@auto`, the function of `@interceptor`, and those a `@c` refers to. None of them is a value a program names.
+- A name after `@` that names no decorator, or names a declaration that is not one, is an error. The compiler's decorators, declared in `std/core`, are written only at the places their declarations name and take their arguments as their fields say, like any other. They are read as written and never computed: each argument is a literal (a string without interpolation, a number, a boolean, an enum variant), except where an `@extern` comes from, a `CLibrary` or `WasmInterface` constant, the condition of `@returns`, `@ensures` and `@assert`, the lambdas of `@debug_view`, and the names some take: the traits of `@auto`, the function of `@interceptor`, and those a `@c` refers to. None of them is a value a program names.
 
 A decorator is written above a struct field as above a declaration, beside `@internal`, and above an enum variant, where no decorator of the compiler applies. On a function parameter it is written before the name, beside the compiler's `@c_*` of an `@extern`. Above the `module` line it decorates the module; when a module spans several files, each writes its own.
 
@@ -227,6 +228,26 @@ Segment { .from = 1, .to = 2 }.tree()    // "(from 1)(to 2)"
 - For `Equals` and `Display`, each field has to implement the trait: one that does not is an error that leads to that field. For another trait, the fields have to implement what its default bodies ask of them (§*`@comptime for` over reflected fields*).
 - A generic struct implements the trait when each of its type arguments does: `Box<Point>` compares when `Point` does.
 - For `Equals` and `Display`, a `...Base` brings its fields when `Base` is a struct of the same file, not generic; with any other, the impl is written by hand.
+
+## `@debug_view`
+
+A debugger shows a struct as its fields. `@debug_view` makes it a list of elements or a text:
+
+```vader
+@debug_view(count = q -> q.size, value = (q, i) -> q.items[(q.head + i) % q.items.len()])
+Queue :: struct<T> { ... }            // Queue(2) [4, 5]
+
+@debug_view(count = m -> m.size, key = (m, i) -> m.keys[i], value = (m, i) -> m.values[i])
+Table :: struct<K, V> { ... }         // Table(2) ["Ada": 36, "Bob": 41]
+
+@debug_view(text = a -> "${a.host}:${a.port}")
+Address :: struct { ... }             // Address "localhost:8080"
+```
+
+- `count` gives the number of elements, and `value` the element of rank `i`, from 0. `key` is optional: it gives what the element is found by.
+- `text` gives a `string`, or an array of them shown end to end. It is written alone. In a `${...}`, a value that is neither a number nor a text shows as the debugger shows it: its own `Display` does not run.
+- Each lambda is one expression, computed while the program is stopped. It reads its parameters, their fields, the elements and the `len()` of an array, literals, comparisons, arithmetic, `&&`, `||` and `!`. Anything else is an error: any other call, a constant of the module, an operator a type implements.
+- A value whose view has no answer, an index out of bounds for example, shows its fields.
 
 ## `@allow_unused`
 

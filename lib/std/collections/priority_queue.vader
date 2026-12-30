@@ -16,6 +16,10 @@ module "std/collections"
 ///   q.peek()   // 10
 ///   q.pop()    // 10
 ///   q.len()    // 2
+@debug_view(
+    count = q -> q.items.len(),
+    value = (q, i) -> q.items[i],
+)
 export PriorityQueue :: struct<T: Comparable> {
     /// The heap order: no item is smaller than its parent at `(i - 1) / 2`.
     @internal

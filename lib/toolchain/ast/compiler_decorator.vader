@@ -26,6 +26,7 @@ export CompilerDecorator :: enum(DecoratorName) {
     CRefused    { .text = "c_refused" },
     CStruct     { .text = "c_struct" },
     Comptime    { .text = "comptime" },
+    DebugView   { .text = "debug_view" },
     Deprecated  { .text = "deprecated" },
     Ensures     { .text = "ensures" },
     Extern      { .text = "extern" },
@@ -56,6 +57,7 @@ export compiler_decorator_named :: fn(name: string) -> CompilerDecorator | null 
     "c_refused"    -> .CRefused
     "c_struct"     -> .CStruct
     "comptime"     -> .Comptime
+    "debug_view"   -> .DebugView
     "deprecated"   -> .Deprecated
     "ensures"      -> .Ensures
     "extern"       -> .Extern
@@ -126,6 +128,52 @@ export decorators_at :: fn(decl: FnDecl, index: i64 | null) -> Decorator[*] {
         return decorators_on_result(decl)
     }
     return decl.params[index].decorators
+}
+
+// ---- what `@debug_view` says -----------------------------------------------
+
+/// The fields of `@debug_view`, in the order of its declaration.
+export DEBUG_VIEW_PARTS: string[]: ["text", "count", "key", "value"]
+
+/// A `@debug_view` that shows a value as a text.
+export TextView :: struct {
+    text: LambdaExpr
+}
+
+/// A `@debug_view` that shows a value as a list.
+export ListView :: struct {
+    count: LambdaExpr
+    /// What an element is found by ; null when it is its rank.
+    key:   LambdaExpr | null
+    value: LambdaExpr
+}
+
+/// What a `@debug_view` says.
+export DebugView :: TextView | ListView
+
+/// What the `@debug_view` among `decorators` says ; null without one, or for one the
+/// typecheck refuses.
+///
+/// @param decorators  the decorators of a struct.
+export debug_view_of :: fn(decorators: Decorator[]) -> DebugView | null {
+    d :: find_compiler_decorator(decorators, .DebugView) else return null
+    text :: view_lambda(d, 0)
+    if text != null {
+        return TextView { .text }
+    }
+    count :: view_lambda(d, 1) else return null
+    value :: view_lambda(d, 3) else return null
+    return ListView {
+        .count,
+        .key = view_lambda(d, 2),
+        .value,
+    }
+}
+
+// The lambda given for `DEBUG_VIEW_PARTS[part]`.
+view_lambda :: fn(d: Decorator, part: i64) -> LambdaExpr | null {
+    written :: argument_named(d, DEBUG_VIEW_PARTS[part], part)
+    return if written is LambdaExpr { written } else { null }
 }
 
 // ---- what `@c` says ---------------------------------------------------------
@@ -265,7 +313,7 @@ test_a_compiler_decorator_reads_back_from_its_name :: fn() -> void {
     every: CompilerDecorator[]: [
         .Alias, .AllowUnused, .Assert, .Auto, .C, .CBlocking,
         .CRefused, .CStruct, .Comptime,
-        .Deprecated, .Ensures, .Extern, .Interceptor, .Internal, .MainThread,
+        .DebugView, .Deprecated, .Ensures, .Extern, .Interceptor, .Internal, .MainThread,
         .NoReturn, .Partial, .Published, .Returns, .Singleton, .Target, .Test, .Unreachable,
     ]
     for which in every {

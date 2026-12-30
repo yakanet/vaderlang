@@ -22,6 +22,11 @@ TOMB_SLOT  :: -1   // index slot held an entry that was removed
 /// `m[k]` is `V | null`, null for an absent key. A `V` that can hold `null` is
 /// stored and iterated, but `m[k]` and `put_absent` refuse it: their `null`
 /// could no longer say the key is absent.
+@debug_view(
+    count = m -> m.size,
+    key   = (m, i) -> m.ekeys[i],
+    value = (m, i) -> m.evals[i],
+)
 export Map :: struct<K: Hash & Equals, V> {
     /// Dense entry keys in insertion order. `ekeys[i]` pairs with `evals[i]`.
     /// `[size, ekeys.len())` are spare slots freed by `remove`, reused by `put`.

@@ -148,6 +148,7 @@ reserve_cfg_struct :: fn(s: CFGStructDecl, ctx: EmitterCtx) -> void {
         debug_tables :: ctx.debug_tables
         if debug_tables != null {
             debug_tables.fields[idx] = s.fields.map((f) -> f.type).collect()
+            note_debug_view(debug_tables, idx, s.origin)
         }
         return
     }
@@ -184,6 +185,13 @@ reserve_cfg_struct :: fn(s: CFGStructDecl, ctx: EmitterCtx) -> void {
 c_struct_of :: fn(origin: MonoEntry) -> string {
     d :: struct_decl_of(origin) else return ""
     return c_struct_spelling(d.decorators, d.name)
+}
+
+// Keep what the `@debug_view` of the struct `origin` came from says, for the row `row`.
+note_debug_view :: fn(tables: DebugTables, row: i32, origin: MonoEntry) -> void {
+    decl :: struct_decl_of(origin) else return
+    view :: debug_view_of(decl.decorators) else return
+    tables.views[row] = view
 }
 
 // The struct declaration a lowered struct came from ; null when it came from

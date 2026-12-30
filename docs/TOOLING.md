@@ -379,14 +379,16 @@ vader test --watch lib/std
 
 A variable shows as the source writes it, `Person { .name = "Ada", .color = .Red }`, with its type, from its declaration to the end of its block. Its fields and elements are read when it is opened; a long array opens by ranges of 100.
 
-A hover, a watch and the condition of a breakpoint read names, fields, elements, literals, comparisons, `&&`, `||` and `!`:
+A type says how it is shown with `@debug_view` (reference §*`@debug_view`*), as those of `std/collections` do: `Map(2) ["Ada": 36, "Bob": 41]` opens on its elements, then on its fields under `raw`.
+
+A hover, a watch and the condition of a breakpoint read names, fields, the elements and the `len()` of an array, literals, comparisons, arithmetic, `&&`, `||` and `!`:
 
 ```
 someone.home.x
-i == 12 && someone.color != .Red
+i % 100 == 0 && someone.color != .Red
 ```
 
-They run nothing of the program: a call, an arithmetic operator or an `==` a type declares is refused. A condition that has no answer, for a name out of scope say, stops the program and says why.
+They run nothing of the program: any other call, or an operator a type declares, is refused. A condition that has no answer, for a name out of scope say, stops the program and says why.
 
 A breakpoint on a line without code moves to the next one that has some in the same function. Outside a function the program runs, it is refused.
 

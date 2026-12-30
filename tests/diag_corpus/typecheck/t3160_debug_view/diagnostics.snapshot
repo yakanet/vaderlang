@@ -1,0 +1,13 @@
+[10:1] error[T3160] invalid `@debug_view`: write `text`, or `count` and `value`
+[13:1] error[T3160] invalid `@debug_view`: `value` is missing: a list has `count` and `value`
+[16:1] error[T3160] invalid `@debug_view`: `text` is written alone
+[19:21] error[T3160] invalid `@debug_view`: `count` is written `value -> ...`, with one expression
+[19:32] error[T3160] invalid `@debug_view`: `value` is written `(value, i) -> ...`, with one expression
+[22:26] error[T3160] invalid `@debug_view`: `count` gives an integer, got `string`
+[25:25] error[T3160] invalid `@debug_view`: `text` gives a `string` or an array of them, got `i64`
+[28:27] error[T3009] member does not exist on this type: `missing` on UnknownField
+[31:26] error[T3160] invalid `@debug_view`: a debugger runs nothing of the program: it reads names, fields, the elements and the `len()` of an array, literals and operators
+[31:61] error[T3160] invalid `@debug_view`: a debugger runs nothing of the program: it reads names, fields, the elements and the `len()` of an array, literals and operators
+[36:71] error[T3160] invalid `@debug_view`: a debugger runs nothing of the program: it reads names, fields, the elements and the `len()` of an array, literals and operators
+[39:26] error[T3160] invalid `@debug_view`: a debugger runs nothing of the program: it reads names, fields, the elements and the `len()` of an array, literals and operators
+[51:2] error[T3142] this decorator is not declared for this place: `@debug_view` applies to a struct, not to a top-level function

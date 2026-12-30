@@ -182,6 +182,7 @@ export TypecheckCode :: enum(CodeInfo) {
     SpreadHasNoFixedLength          { .id = "T3157", .message = "a literal that spreads has no length known at compile time" },
     InvalidPublished                { .id = "T3158", .message = "a function cannot be published" },
     ImplOnTrait                     { .id = "T3159", .message = "an impl is written on a trait" },
+    InvalidDebugView                { .id = "T3160", .message = "invalid `@debug_view`" },
 }
 
 // Parser-pass codes.

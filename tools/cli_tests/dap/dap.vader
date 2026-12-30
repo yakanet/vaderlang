@@ -622,13 +622,145 @@ test_an_expression_compares_what_the_program_holds :: fn() -> void {
         "someone.name < 3",
         "missing || true",
         "true || missing",
-        "rows.len()",
+        "rows[0].len() == 2",
     ]
     expected :: """
-        true true refused true true true true true true refused false refused refused true refused
+        true true refused true true true true true true refused false refused refused true true
         """
     shown :: shown_at("expressions", source, 16, asked).split("\n")
     assert_eq(shown[shown.len() - asked.len()..<shown.len()].join(" "), expected.trim())
+}
+
+@test
+test_an_expression_computes_on_numbers :: fn() -> void {
+    source :: r"""
+        module "snippet"
+
+        import "std/collections"
+        import "std/console"
+
+        main :: fn() -> i32 {
+            low: i8: -7
+            big: u64: 18446744073709551615
+            half :: 0.5
+            xs :: [4, 5, 6]
+            ages :: Map<string, i64> {}
+            println("${low} ${big} ${half} ${xs.len()} ${ages.len()}")
+            return 0
+        }
+        """
+    shown :: shown_at(
+        "arithmetic",
+        source,
+        12,
+        [
+            "xs[(xs.len() + 1) % 3]",
+            "low / 2",
+            "low % 4",
+            "-low",
+            "big - 1",
+            "big + 1",
+            "half * 3",
+            "low / 0",
+            "low << 1",
+            "ages.len()",
+            "\"\${xs[0]}/\${half}\"",
+        ],
+    )
+    expected :: [
+        "low = -7: i8",
+        "big = 18446744073709551615: u64",
+        "half = 0.5: f64",
+        "xs = [4, 5, 6]: i32[3]",
+        "ages = Map(0) []: Map<string, i64>",
+        "5",
+        "-3",
+        "-3",
+        "7",
+        "18446744073709551614",
+        "refused",
+        "1.5",
+        "refused",
+        "refused",
+        "refused",
+        "\"4/0.5\"",
+    ].join("\n")
+    assert_eq(shown, expected)
+}
+
+@test
+test_a_collection_shows_the_elements_its_view_lists :: fn() -> void {
+    source :: r"""
+        module "snippet"
+
+        import "std/collections"
+        import "std/console"
+        import "std/string_builder"
+
+        main :: fn() -> i32 {
+            ages :: Map<string, i64> {}
+            ages["Ada"] = 36
+            ages["Bob"] = 41
+            seen :: Set<i32> {}
+            seen.add(3)
+            queue :: Queue<i32> {}
+            for i in 0..<4 {
+                queue.push(i)
+            }
+            queue.pop()
+            queue.push(4)
+            heap :: PriorityQueue<i32> {}
+            heap.push(5)
+            heap.push(2)
+            text :: StringBuilder {}
+            text.append("hello ")
+            text.append("world")
+            println("${ages.len()} ${seen.len()} ${queue.len()} ${heap.len()} ${text.byte_len()}")
+            return 0
+        }
+        """
+    expected :: [
+        r"""ages = Map(2) ["Ada": 36, "Bob": 41]: Map<string, i64>""",
+        "seen = Set(1) [3]: Set<i32>",
+        "queue = Queue(4) [1, 2, 3, 4]: Queue<i32>",
+        "heap = PriorityQueue(2) [2, 5]: PriorityQueue<i32>",
+        r"""text = StringBuilder "hello world": StringBuilder""",
+    ].join("\n")
+    assert_eq(shown_at("collections", source, 25), expected)
+}
+
+@test
+test_a_struct_shows_what_its_own_view_says :: fn() -> void {
+    // `Chain` holds itself, and `Late` counts more elements than it holds.
+    source :: r"""
+        module "snippet"
+
+        import "std/console"
+
+        @debug_view(text = a -> "${a.host}:${a.port}")
+        Address :: struct { host: string, port: i32 }
+
+        @debug_view(text = c -> "${c.name} > ${c.next}")
+        Chain :: struct { name: string, next: Chain | null = null }
+
+        Chain implements Display -> self.name
+
+        @debug_view(count = l -> 2, value = (l, i) -> l.items[i])
+        Late :: struct { items: i32[] }
+
+        main :: fn() -> i32 {
+            address :: Address { .host = "localhost", .port = 80 }
+            chain :: Chain { .name = "a" }
+            chain.next = chain
+            late :: Late { .items = [1] }
+            println("${address.port} ${chain.name} ${late.items.len()}")
+            return 0
+        }
+        """
+    shown :: shown_at("views", source, 21)
+    assert(r"""address = Address "localhost:80": Address""" in shown, shown)
+    assert(r"""chain = Chain "a > Chain""" in shown, shown)
+    assert("late = Late { .items = [1] }: Late" in shown, shown)
 }
 
 @test

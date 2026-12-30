@@ -28,4 +28,4 @@ carry and every `.virt` snapshot show.
 ## Consequences
 
 - The bytecode of any other run is unchanged.
-- A `Map` still shows the fields it is made of.
+- A `Map` shows the fields it is made of, unless its type says otherwise (ADR 0297).

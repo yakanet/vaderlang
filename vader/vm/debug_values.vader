@@ -40,6 +40,9 @@ FrameScope :: struct {
     /// The params, what the function captures when it was made from a lambda, then the locals
     /// in scope. A name another hides is left out.
     names: Map<string, TypedValue>
+    /// How many values deep the expression is read: in the `@debug_view` of a value shown
+    /// inside others, or 0.
+    depth: i32 = 0
 }
 
 // The scope of a frame of `function` stopped at `position`, empty without debug tables.
@@ -293,6 +296,10 @@ shown_struct :: fn(view: ValueView, held: StructVal, type: Type, depth: i32) -> 
         }
         return "[${elements.join(", ")}]"
     }
+    return view.shown_view(held, depth) else view.shown_fields(held, type, depth)
+}
+
+shown_fields :: fn(view: ValueView, held: StructVal, type: Type, depth: i32) -> string {
     name :: view.struct_name(held, type)
     count :: held.fields.len()
     if count == 0 {
@@ -311,6 +318,164 @@ shown_struct :: fn(view: ValueView, held: StructVal, type: Type, depth: i32) -> 
     }
     return "${name} { ${parts.join(", ")} }"
 }
+
+// ---- `@debug_view` --------------------------------------------------------
+
+// `held` as its `@debug_view` shows it, `Queue(2) [4, 5]` or `Address "localhost:80"`. Null
+// without one, or when it has no answer: the fields are shown then.
+shown_view :: fn(view: ValueView, held: StructVal, depth: i32) -> string | null {
+    said :: view.tables.views[held.type_id] else return null
+    name :: view.short_name(held)
+    if said is TextView {
+        // A text may interpolate a value that holds itself.
+        if depth > SHOWN_DEPTH {
+            return "${name} { ... }"
+        }
+        written :: view.text_of(held, said.text, depth) else return null
+        return "${name} ${quote_vader(written)}"
+    }
+    count :: view.view_count(held, said) else return null
+    listed :: shown_list(count, "...", depth, (i) -> view.shown_entry(held, said, i, depth))
+        else return null
+    return "${name}(${count}) ${listed}"
+}
+
+// The element `at` of a list, after its key when it has one ; null when it has no answer.
+shown_entry :: fn(
+    view: ValueView,
+    held: StructVal,
+    said: ListView,
+    at: i64,
+    depth: i32,
+) -> string | null {
+    value :: view.read_view(held, said.value, at, depth) else return null
+    shown :: shown_value(view, value.value, value.type, depth + 1)
+    key :: view.shown_key(held, said, at, depth) else return shown
+    return "${key}: ${shown}"
+}
+
+// `[a, b, c]` for `count` elements each shown by `at`, `more` standing for those past
+// `SHOWN_ELEMENTS`. Null when one of them is.
+shown_list :: fn(
+    count: i64,
+    more: string,
+    depth: i32,
+    at: fn(i64) -> string | null,
+) -> string | null {
+    if count == 0 {
+        return "[]"
+    }
+    if depth >= SHOWN_DEPTH {
+        return "[...]"
+    }
+    parts: string[*]: []
+    for i in 0..<min(count, SHOWN_ELEMENTS) {
+        shown :: at(i) else return null
+        parts.push(shown)
+    }
+    if count > SHOWN_ELEMENTS {
+        parts.push(more)
+    }
+    return "[${parts.join(", ")}]"
+}
+
+// The text the lambda `text` gives for `held`, its start when it is long.
+text_of :: fn(view: ValueView, held: StructVal, text: LambdaExpr, depth: i32) -> string | null {
+    found :: view.read_view(held, text, null, depth) else return null
+    value :: representation_of(found.value)
+    if value is StringVal {
+        return shortened(string(value))
+    }
+    if value !is AnyArray {
+        return null
+    }
+    out :: StringBuilder {}
+    for i in 0..<element_count(value) {
+        piece :: representation_of(element_at(value, i))
+        if piece is StringVal {
+            out.append(shortened(string(piece)))
+        }
+        if out.byte_len() > SHOWN_BYTES {
+            break
+        }
+    }
+    return shortened(out.to_string())
+}
+
+// How many elements `held` lists, as `said` counts them ; null when it has no answer.
+view_count :: fn(view: ValueView, held: StructVal, said: ListView) -> i64 | null {
+    found :: view.read_view(held, said.count, null, 0) else return null
+    count :: whole_number(found) else return null
+    if count.negative {
+        return null
+    }
+    return signed_value(count)
+}
+
+// The key of element `at` as it is shown, null for a list without keys.
+shown_key :: fn(
+    view: ValueView,
+    held: StructVal,
+    said: ListView,
+    at: i64,
+    depth: i32,
+) -> string | null {
+    key :: said.key else return null
+    found :: view.read_view(held, key, at, depth) else return null
+    return shown_value(view, found.value, found.type, depth + 1)
+}
+
+// What a lambda of the `@debug_view` of `held` gives, for the element `at` when it takes one.
+read_view :: fn(
+    view: ValueView,
+    held: StructVal,
+    lambda: LambdaExpr,
+    at: i64 | null,
+    depth: i32,
+) -> TypedValue | EvaluationError {
+    body :: lambda.body.trailing else return not_evaluated()
+    names :: Map<string, TypedValue> {}
+    names[lambda.params[0].name] = TypedValue {
+        .value = held,
+        .type = view.row_type(held.type_id),
+    }
+    if at != null {
+        names[lambda.params[1].name] = TypedValue { .value = I64Val(at), .type = TY_I64 }
+    }
+    return FrameScope { .view, .names, .depth }.evaluated(body)
+}
+
+// The elements the `@debug_view` of `held` lists, then its fields under `raw`.
+view_vars :: fn(view: ValueView, held: StructVal, type: Type, said: ListView) -> PauseVar[*] {
+    count :: view.view_count(held, said) else return field_vars(view, held, type)
+    out :: ranged_vars(0, count, (i) -> view.view_element(held, said, i))
+    out.push(
+        PauseVar {
+            .name = "raw",
+            .value = view.shown_fields(held, type, 0),
+            .children = () -> field_vars(view, held, type),
+        },
+    )
+    return out
+}
+
+view_element :: fn(view: ValueView, held: StructVal, said: ListView, at: i64) -> PauseVar {
+    key :: view.shown_key(held, said, at, 0) else "${at}"
+    name :: "[${key}]"
+    found :: view.read_view(held, said.value, at, 0) else return PauseVar {
+        .name,
+        .value = found.message,
+    }
+    return shown_var(view, name, found.value, found.type)
+}
+
+// The name of the struct `held` is, without its type arguments.
+short_name :: fn(view: ValueView, held: StructVal) -> string {
+    known :: view.row_type(held.type_id)
+    return if known is StructType { known.symbol.name } else { "struct" }
+}
+
+// ---- a struct and an array --------------------------------------------------
 
 struct_name :: fn(view: ValueView, held: StructVal, type: Type) -> string {
     known :: if type is StructType { type } else { view.row_type(held.type_id) }
@@ -334,21 +499,13 @@ field_type :: fn(view: ValueView, held: StructVal, at: i64) -> Type {
 
 shown_array :: fn(view: ValueView, held: AnyArray, type: Type, depth: i32) -> string {
     count :: element_count(held)
-    if count == 0 {
-        return "[]"
-    }
-    if depth >= SHOWN_DEPTH {
-        return "[...]"
-    }
     element :: element_type(type)
-    parts: string[*]: []
-    for i in 0..<min(count, SHOWN_ELEMENTS) {
-        parts.push(shown_value(view, element_at(held, i), element, depth + 1))
-    }
-    if count > SHOWN_ELEMENTS {
-        parts.push("... (${count})")
-    }
-    return "[${parts.join(", ")}]"
+    return shown_list(
+        count,
+        "... (${count})",
+        depth,
+        (i) -> shown_value(view, element_at(held, i), element, depth + 1),
+    ) else "[...]"
 }
 
 element_type :: fn(t: Type) -> Type {
@@ -379,10 +536,19 @@ children_of :: fn(view: ValueView, held: Value, type: Type) -> (fn() -> PauseVar
         if count == 0 {
             return null
         }
-        return () -> element_vars(view, held, listed_type(held, backing), 0, count)
+        element :: listed_type(held, backing)
+        return () -> ranged_vars(
+            0,
+            count,
+            (i) -> shown_var(view, "[${i}]", listed_at(held, i), element),
+        )
     }
     if held !is StructVal || held.fields.len() == 0 || backing is FnType {
         return null
+    }
+    said :: view.tables.views[held.type_id]
+    if said is ListView {
+        return () -> view_vars(view, held, backing, said)
     }
     return () -> field_vars(view, held, backing)
 }
@@ -430,13 +596,14 @@ child_type :: fn(view: ValueView, held: StructVal, type: Type, at: i64) -> Type 
     return view.field_type(held, at)
 }
 
-// The elements `[lo, hi)` of `held`, or ranges of them when there are too many to list.
-element_vars :: fn(view: ValueView, held: Value, element: Type, lo: i64, hi: i64) -> PauseVar[*] {
+// The elements `[lo, hi)`, each read by `at`, or ranges of them when there are too many to
+// list.
+ranged_vars :: fn(lo: i64, hi: i64, at: fn(i64) -> PauseVar) -> PauseVar[*] {
     out: PauseVar[*]: []
     count :: hi - lo
     if count <= LISTED_ELEMENTS {
         for i in lo..<hi {
-            out.push(shown_var(view, "[${i}]", listed_at(held, i), element))
+            out.push(at(i))
         }
         return out
     }
@@ -452,7 +619,7 @@ element_vars :: fn(view: ValueView, held: Value, element: Type, lo: i64, hi: i64
             PauseVar {
                 .name = "[${first}..<${past}]",
                 .value = "",
-                .children = () -> element_vars(view, held, element, first, past),
+                .children = () -> ranged_vars(first, past, at),
             },
         )
         from = past

@@ -18,6 +18,10 @@ import "std/abort"
 ///   q.pop()    // "parse"
 ///   q.peek()   // "check"
 ///   q.len()    // 1
+@debug_view(
+    count = q -> q.size,
+    value = (q, i) -> q.items[(q.head + i) % q.items.len()],
+)
 export Queue :: struct<T> {
     /// The ring: the front item sits at `head`, the others follow it and wrap
     /// past the end. A slot outside that run still holds the item last popped

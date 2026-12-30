@@ -1,0 +1,57 @@
+// A `@debug_view` a debugger could not read is refused where it is written: its parts, the
+// form of a lambda, what a lambda gives, or a part of it that would run the program.
+
+module "main"
+
+import "std/collections"
+
+export Color :: enum { Red, Green }
+
+@debug_view
+export Bare :: struct { items: i32[] = [] }
+
+@debug_view(count = b -> b.items.len())
+export CountAlone :: struct { items: i32[] = [] }
+
+@debug_view(text = b -> b.name, count = b -> 1, value = (b, i) -> i)
+export TextAndList :: struct { name: string = "" }
+
+@debug_view(count = 3, value = i -> i)
+export Shapes :: struct { items: i32[] = [] }
+
+@debug_view(count = b -> b.name, value = (b, i) -> b.name)
+export CountOfText :: struct { name: string = "" }
+
+@debug_view(text = b -> b.size)
+export TextOfNumber :: struct { size: i64 = 0 }
+
+@debug_view(text = b -> b.missing)
+export UnknownField :: struct { size: i64 = 0 }
+
+@debug_view(count = b -> b.entries.len(), value = (b, i) -> b.entries[i])
+export RunsProgram :: struct { entries: Map<i64, string> = Map<i64, string> {} }
+
+export OFFSET: i64: 1
+
+@debug_view(count = b -> b.items.len(), value = (b, i) -> b.items[i + OFFSET])
+export ReadsConstant :: struct { items: i32[] = [] }
+
+@debug_view(count = b -> if b.color == .Red { 1 } else { 2 }, value = (b, i) -> i)
+export Branches :: struct { color: Color = .Red }
+
+@debug_view(count = b -> b.items.len(), key = (b, i) -> i * 2, value = (b, i) -> b.items[i])
+export Fine :: struct<T> { items: T[] = [] }
+
+@debug_view(text = b -> "${b.host}:${b.port}")
+export FineText :: struct { host: string = "", port: i32 = 0 }
+
+@debug_view(count = b -> 1, value = (b, i) -> b.next == null)
+export ReadsNull :: struct { next: ReadsNull | null = null }
+
+@debug_view(text = b -> "")
+misplaced :: fn() -> void {}
+
+main :: fn() -> i32 {
+    misplaced()
+    return 0
+}

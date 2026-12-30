@@ -7,6 +7,7 @@
 module "vader/core/bytecode"
 
 import "std/collections"
+import "toolchain/ast"
 import "toolchain/span"
 import "vader/core/types"
 
@@ -35,4 +36,6 @@ export DebugTables :: struct {
     rows: Type[*] = []
     /// The source types of the fields of a struct, by the index of its row.
     fields: Map<i32, Type[*]> = Map<i32, Type[*]> {}
+    /// What the `@debug_view` of a struct says, by the index of its row.
+    views: Map<i32, DebugView> = Map<i32, DebugView> {}
 }

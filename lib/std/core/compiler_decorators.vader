@@ -31,6 +31,10 @@ export CFunctionName :: struct {}
 /// A trait a decorator names as written, `Equals` or `Shapes.Tree` in `@auto(...)`.
 export TraitName :: struct {}
 
+/// A lambda a `@debug_view` reads as written, `q -> q.size`: the debugger evaluates its
+/// body on the value it shows, and runs nothing of the program.
+export DebugLambda :: struct {}
+
 /// Declares a transparent alias of the type on the right: `@alias Real :: f64`
 /// names `f64` itself, where `Real :: f64` declares a distinct type.
 export alias :: decorator(.Constant) {}
@@ -210,6 +214,31 @@ export c_struct :: decorator(.Struct) {
     from: CLibrary
     /// The C type, the struct's own name when left out.
     name: string = ""
+}
+
+/// Says how a debugger shows a value of the struct: as a text, or as a list of elements.
+/// A struct without one shows its fields.
+///
+/// The body of each lambda reads the parameters, their fields, the elements and the `len()`
+/// of an array, literals and operators: a debugger evaluates it while the program is
+/// stopped, so a call is an error.
+///
+/// ```
+/// @debug_view(count = q -> q.size, value = (q, i) -> q.items[(q.head + i) % q.items.len()])
+/// Queue :: struct<T> { ... }
+///
+/// @debug_view(text = a -> "${a.host}:${a.port}")
+/// Address :: struct { ... }
+/// ```
+export debug_view :: decorator(.Struct) {
+    /// The value as a text: a `string`, or an array of them put end to end. Written alone.
+    text:  DebugLambda = DebugLambda {}
+    /// How many elements the value lists.
+    count: DebugLambda = DebugLambda {}
+    /// What element `i` is found by, for a table; left out, the element shows its rank.
+    key:   DebugLambda = DebugLambda {}
+    /// The element `i`, from 0 up to `count`.
+    value: DebugLambda = DebugLambda {}
 }
 
 /// Marks a field of a `@c_struct` mirror as padding: it holds the place of a C
