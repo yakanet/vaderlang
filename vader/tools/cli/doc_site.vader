@@ -123,7 +123,7 @@ vite :: fn(install: string, copy: string, args: string[]) -> i32 {
         join_path(install, "node_modules/vite/bin/vite.js"),
     ]
     argv.push_all(args)
-    argv.push_all(["--configLoader", "runner"])
+    argv.push_all(["--configLoader", "native"])
     ran :: run_in(copy, argv) else {
         eprintln("vader doc: ${ran.message()}")
         return 1

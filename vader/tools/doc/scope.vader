@@ -17,6 +17,7 @@ import "std/sort"
 import "vader/front/resolver"
 import "vader/pipeline"
 import "toolchain/diagnostics"
+import "toolchain/project"
 Tc :: import "vader/front/typecheck"
 
 /// Find the module folders under `path`.
@@ -83,10 +84,29 @@ doc_overlay :: fn() -> Map<string, string> {
     return overlay
 }
 
-// Record the module of `folder`, when its files declare one. A problem with
-// their headers is left to the load, which reports it.
+// Record the module of `folder`, when its files declare one other than a build
+// driver's. A problem with their headers is left to the load, which reports it.
 record_module :: fn(folder: string, found: DiscoveredModule[*]) -> void {
     ignored: Diagnostic[*]: []
     module :: seed_entry(folder, Map<string, string> {}, ignored) else return
-    found.push(module)
+    if module.name != DRIVER_MODULE {
+        found.push(module)
+    }
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/abort"
+import "std/env"
+import "std/testing"
+
+@test
+test_doc_scope_leaves_out_the_build_driver :: fn() -> void {
+    root :: create_unique_dir(temp_dir(), "doc_scope_driver.") else panic("no temporary folder")
+    assert_succeeds(write_file(join_path(root, DRIVER_FILENAME), "import \"toolchain/build\"\n"))
+    app :: join_path(root, "app")
+    assert_succeeds(create_dir(app))
+    assert_succeeds(write_file(join_path(app, "main.vader"), "module \"app\"\n"))
+    scope :: doc_scope(root) else is string { panic(scope) }
+    assert_eq(scope.map((m: DiscoveredModule) -> m.name).collect(), ["app"])
 }
