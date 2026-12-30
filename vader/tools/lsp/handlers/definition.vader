@@ -88,16 +88,24 @@ member_by_type :: fn(
         return null
     }
     nm_span :: index.span_at(line, character) else return null
-    // A namespace alias FIRST, and cheaply: `AST.MatchExpr` has no receiver
-    // whose type could be read (the alias names a module, not a value) so the
-    // typed path below can never answer it. Resolving the member as an EXPORT of
-    // that module is the only route, and it is the spelling T3078 makes
-    // mandatory once an alias is taken.
+    // A namespace alias FIRST, and cheaply: an alias names a module, not a value,
+    // so `AST.MatchExpr` has no receiver whose type could be read. The member is an
+    // EXPORT of that module, found by its name; only a fn that overloads asks the
+    // typecheck which one is meant.
     alias_path :: alias_before(index, nm_span.start.offset)
     if alias_path != null {
         // `true`: an alias exposes only the module's public surface, exactly
         // like a wildcard.
-        return resolve_in_module(state, uri, alias_path, name, true)
+        by_name :: resolve_in_module(state, uri, alias_path, name, true) else return null
+        named :: by_name.target
+        if named.kind != .Fn || !exports_another_fn(state, uri, alias_path, named) {
+            return by_name
+        }
+        picked :: picked_at(state, uri, line, character)
+        if picked != null {
+            return picked
+        }
+        return by_name
     }
     file_path :: path_of_uri(uri) else return null
     // DURING an edit burst this project is deliberately stale: `handle_did_change`
@@ -202,6 +210,11 @@ chosen_overload :: fn(
     if index.top_level_fn_count(index.name_at(line, character)) == 1 {
         return null
     }
+    return picked_at(state, uri, line, character)
+}
+
+// The fn the typecheck chose for the expression under the cursor (`chosen_member`).
+picked_at :: fn(state: ServerState, uri: string, line: i32, character: i32) -> ExternalHit | null {
     file_path :: path_of_uri(uri) else return null
     cursor :: typed_cursor(state, file_path, line, character) else return null
     return chosen_member(state, cursor.typed, expr_under(cursor), cursor.decls, [cursor.line, cursor.column])

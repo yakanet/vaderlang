@@ -385,6 +385,33 @@ test_definition_and_hover_on_an_overloaded_value_name_the_function_it_stands_for
     assert("Of its bytes." in hover, hover)
 }
 
+// Behind a namespace alias, a call and a value each name the overload they stand for.
+@test
+test_definition_through_an_alias_reaches_the_overload_picked :: fn() -> void {
+    source :: """
+        module "t"
+
+        U :: import "t/util"
+
+        called :: fn() -> i32 = U.size("a")
+        value: fn(string) -> i32: U.size
+        """
+    util :: "module \"t/util\"\n\nexport size :: fn(n: i32) -> i32 = n\n\nexport size :: fn(s: string) -> i32 = 1\n"
+    results :: drive(
+        "definition_alias_overload",
+        source,
+        [
+            ask_at("textDocument/definition", position_of(source, "U.size(", 3)),
+            ask_at("textDocument/definition", position_of(source, "i32: U.size", 8)),
+        ],
+        Project { .files = [["util/util.vader", util]] },
+    )
+    for result in results {
+        assert((string_member(result, "uri") else "").ends_with("util.vader"), stringify(result))
+        assert_eq(int_at(result, ["range", "start", "line"]), 4)
+    }
+}
+
 // The overloads live in a sibling file of the module: the resolver knows them by
 // name only, the call knows which one it runs.
 @test

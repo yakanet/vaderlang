@@ -165,6 +165,21 @@ export resolve_in_module :: fn(
     return find_in_module(state, roots.paths, module_path, name, exported_only)
 }
 
+/// Whether the module `module_path`, which the document `from_uri` imports, exports
+/// another fn under the name of `found`: a use of the name stands for one of them.
+///
+/// @param state        the server state.
+/// @param from_uri     the document, whose roots find the module.
+/// @param module_path  the module, as an `import` writes it.
+/// @param found        a fn the module exports.
+export exports_another_fn :: fn(
+    state: ServerState, from_uri: string, module_path: string, found: DeclEntry,
+) -> bool {
+    roots :: document_roots(state, from_uri) else return false
+    module :: module_named(state, module_path, roots.paths) else return false
+    return state.first_in_files(module.files, null, (file) -> file.exported_fn_beside(found)) != null
+}
+
 // Resolve `name` to a top-level decl of the module `module_path` names, its
 // files read in the order the loader reads them. A wildcard or an alias exposes
 // only the module's public surface ; a rename may name a private decl, which

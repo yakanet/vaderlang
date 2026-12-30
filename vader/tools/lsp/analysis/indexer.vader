@@ -789,6 +789,19 @@ export top_level_fn_count :: fn(idx: DocIndex, name: string) -> i32 {
     return count
 }
 
+/// Another exported fn of the document under the name of `found`, or null.
+///
+/// @param idx    the document's index.
+/// @param found  a fn, of this document or of another.
+export exported_fn_beside :: fn(idx: DocIndex, found: DeclEntry) -> DeclEntry | null {
+    for d in idx.decls {
+        if d.kind == .Fn && d.exported && d.name == found.name && d.name_span != found.name_span {
+            return d
+        }
+    }
+    return null
+}
+
 /// Like `find_toplevel`, but only an `export`ed decl matches. Used to resolve a
 /// name brought into scope by a bare `import "p"` wildcard, which exposes only
 /// `p`'s public surface, so goto-def / hover never lands on a private decl.
