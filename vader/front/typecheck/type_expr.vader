@@ -255,12 +255,16 @@ through_trait_aliases :: fn(t: Type, resolved: ResolvedModule) -> Type {
 // Substitute an alias's type-params with the call-site's args.
 // `Maybe<T> :: T | null` instantiated as `Maybe(i32)` walks the
 // alias body and replaces every `TypeParam<T>` with `i32`.
-substitute_alias_args :: fn(t: Type, params: TypeParamType[], args: Type[]) -> Type {
+substitute_alias_args :: fn(t: Type, params: TypeParamType[], args: Type[]) -> Type =
+    substitute_map(t, alias_bindings(params, args))
+
+// The argument of `args` each of an alias's `params` takes, by the parameter's symbol id.
+alias_bindings :: fn(params: TypeParamType[], args: Type[]) -> Map<i32, Type> {
     bindings :: Map<i32, Type> {}
     for i in 0..<min(params.len(), args.len()) {
         bindings[params[i].symbol.id] = args[i]
     }
-    return substitute_map(t, bindings)
+    return bindings
 }
 
 // Those of `args` the type `target` takes, `written` in the source: T3105 when its name

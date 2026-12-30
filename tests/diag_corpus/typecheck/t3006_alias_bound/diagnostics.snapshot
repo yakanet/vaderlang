@@ -1,0 +1,15 @@
+[14:13] error[T3006] trait not satisfied: type parameter `T` of `Maybe` requires `Equals`, and `T` does not implement it
+[14:1] warning[W0007] declaration is never used in its module: `Loose` is never used
+[16:1] warning[W0007] declaration is never used in its module: `Holder` is never used
+[16:25] error[T3006] trait not satisfied: type parameter `T` of `Maybe` requires `Equals`, and `Raw` does not implement it ; write `Equals` in an `@auto(...)` above `Raw`
+[18:1] warning[W0007] declaration is never used in its module: `met` is never used
+[20:1] warning[W0007] declaration is never used in its module: `met_in_a_generic` is never used
+[22:1] warning[W0007] declaration is never used in its module: `unmet_in_a_generic` is never used
+[22:32] error[T3006] trait not satisfied: type parameter `T` of `Maybe` requires `Equals`, and `T` does not implement it
+[24:1] warning[W0007] declaration is never used in its module: `no_integer` is never used
+[24:21] error[T3006] trait not satisfied: type parameter `T` of `Integers` is an `Int`, an integer type within `i64`, got `f64`
+[26:1] warning[W0007] declaration is never used in its module: `other_arguments` is never used
+[26:26] error[T3006] trait not satisfied: type parameter `T` of `Holding` requires `Contains<i32>`, and `string[]` does not implement it
+[29:10] error[T3006] trait not satisfied: type parameter `T` of `Same` requires `Equals`, and `Raw` does not implement it ; write `Equals` in an `@auto(...)` above `Raw`
+[8:1] warning[W0007] declaration is never used in its module: `Integers` is never used
+[9:1] warning[W0007] declaration is never used in its module: `Holding` is never used

@@ -59,6 +59,7 @@ A type parameter's bound applies in the generic body and at every call:
 
 - In a generic body, a method call or an operator on a value typed by a type parameter resolves through its bound: `key.hash()` under `K: Hash`, `a < b` under `T: Comparable` (§*Operator overloading*).
 - At every call, wherever the callee is declared and however it is called (through UFCS, the receiver alone may bind the parameter: `m.println()`), each type argument must implement every trait of its parameter's bound, at the bound's arguments: a `string[]` (`Contains<string>`) does not meet `C: Contains<i32>`.
+- The bounds of an alias hold wherever it is written: with `Maybe<T: Equals> :: T | null`, `Maybe<Raw>` is an error in a signature, a field or another alias when `Raw` has no `Equals`. Those of a struct hold at its literals.
 - A type argument that is itself a type parameter meets a bound its own bound names.
 - A union meets a bound when every variant does, unless the trait has a member a union cannot call (§*Traits*), such as one taking another `Self`: `less(p, q)` under `T: Comparable` is an error on two `Point | Label`, whose values may be of two types. A trait value is held to the same rule.
 

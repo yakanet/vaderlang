@@ -127,6 +127,7 @@ walk_bodies :: fn(decls: AST.Decl[], typed: TypedProgram, diags: Diagnostic[*]) 
     }
     check_param_defaults(decls, typed, diags)
     check_bounds(typed.resolved, diags)
+    check_alias_arguments(decls, typed, diags)
     check_decorator_uses(decls, typed, diags)
     // Every default is typed first : the walk reads the type of a spread in any of them.
     fill :: DefaultFill {}
@@ -498,6 +499,7 @@ export check_late_bodies :: fn(late: LateFn[], typed: TypedProgram, diags: Diagn
     typed.return_walk = ReturnWalk { .diags }
     record_type_param_bounds(typed.resolved, typed.type_param_bound_traits)
     files :: Set<string> {}
+    bodies: AST.BlockExpr[*]: []
     for l in late {
         given :: l.decl.body else continue
         lend_file_scope(typed, l.decl.span.start.file, given.span.start.file)
@@ -510,7 +512,9 @@ export check_late_bodies :: fn(late: LateFn[], typed: TypedProgram, diags: Diagn
         typed.enclosing_impl = 0
         typed.enclosing_impl_params = Set<i32> {}
         files.add(given.span.start.file)
+        bodies.push(given)
     }
+    check_alias_arguments(bodies, typed, diags)
     settled: Diagnostic[*]: []
     report_literals_past_default(typed, settled)
     settle_fn_references(typed, settled)

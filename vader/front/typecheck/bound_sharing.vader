@@ -179,6 +179,35 @@ check_bounds :: fn(resolved: ResolvedModule, diags: Diagnostic[*]) -> void {
     }
 }
 
+// T3006 on each alias written in `nodes` with a type argument its bound refuses: no value
+// is ever built of the alias itself, so the check is where it is written.
+check_alias_arguments :: fn(nodes: AST.Node[], typed: TypedProgram, diags: Diagnostic[*]) -> void {
+    if !writes_bounded_alias(typed) {
+        return
+    }
+    for node in nodes {
+        AST.inspect(node, (n) -> check_alias_instance(n, typed, diags))
+    }
+}
+
+// Whether an alias of the project puts a bound on a parameter.
+writes_bounded_alias :: fn(typed: TypedProgram) -> bool {
+    bounds :: typed.type_param_bound_traits
+    return typed.resolved.alias_params.values()
+        .any_match((params) -> params.any_match((p) -> p.symbol.id in bounds))
+}
+
+check_alias_instance :: fn(n: AST.Node, typed: TypedProgram, diags: Diagnostic[*]) -> AST.Walk {
+    if n !is AST.GenericInstExpr {
+        return .Descend
+    }
+    alias :: named_declaration(n.callee, typed.resolved) else return .Descend
+    params :: typed.resolved.alias_params[alias.id] else return .Descend
+    args :: written_type_args(n.type_args, typed.resolved, diag_sink())
+    check_typeparam_bounds(n.span, alias.name, alias_bindings(params, args), typed, diags)
+    return .Descend
+}
+
 collect_bound_trait_types :: fn(
     bound: AST.Expr, resolved: ResolvedModule, out: TraitType[*], diags: Diagnostic[*],
 ) -> void {

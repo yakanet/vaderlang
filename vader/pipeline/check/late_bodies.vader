@@ -289,6 +289,13 @@ test_a_late_body_is_typed_against_its_signature :: fn() -> void {
 }
 
 @test
+test_a_late_body_is_held_to_the_bounds_of_an_alias :: fn() -> void {
+    declared :: "\nRaw :: struct { x: i64 }\n\nMaybe<T: Equals> :: T | null\n"
+    body :: "{\n    raw: Maybe<Raw>: null\n    return if raw == null { 42 } else { 0 }\n}"
+    assert(ids_of(checked_answer([AnswerBodies { .fixed = body }], declared)).contains("T3006"), "T3006")
+}
+
+@test
 test_a_function_without_a_body_stage_is_reported :: fn() -> void {
     assert(ids_of(checked_answer([])).contains("H6017"), "H6017")
 }
