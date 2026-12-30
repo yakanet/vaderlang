@@ -344,7 +344,8 @@ build_cfg_signature :: fn(
 
 // A `type_check` on an instance of a generic struct compares tags, which only
 // tells instances apart when every type argument is kept (`kept_type_argument`).
-// The typechecker refuses every such test in the source (T3087), so one reaching
+// The typechecker refuses every such test in the source (T3087), and the `Equals`
+// guard asks for the shared tag on purpose (`shared_body`), so any other reaching
 // here came from a lowering that built it: stop rather than emit a test that
 // would silently mix the instances.
 refuse_shared_identity_test :: fn(fn_name: string, check_type: Type) -> void {
@@ -1431,7 +1432,9 @@ emit_instr :: fn(ctx: FnEmitCfg, ins: Instruction, pos: i64) -> void {
         return
     }
     if ins is InstrTypeCheck {
-        refuse_shared_identity_test(ctx.fn_.mangled, ins.check_type)
+        if !ins.shared_body {
+            refuse_shared_identity_test(ctx.fn_.mangled, ins.check_type)
+        }
         emit_first_get(ctx, pos, ins.value, ins.span)
         type_index :: intern_box_tag(ins.check_type, ctx.project)
         push_emit(ctx, TypeCheck { .type_id = type_index }, ins.span)

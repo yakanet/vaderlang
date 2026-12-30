@@ -10,7 +10,7 @@ typedef struct vader_struct_snippet$Chain__i32_t vader_struct_snippet$Chain__i32
 typedef struct vader_struct_snippet$Options_t vader_struct_snippet$Options_t;
 typedef struct vader_struct_snippet$Pair__string___t vader_struct_snippet$Pair__string___t;
 typedef struct vader_struct_snippet$Chain__string_t vader_struct_snippet$Chain__string_t;
-typedef struct vader_struct_snippet$Pair__Any___t vader_struct_snippet$Pair__Any___t;
+typedef struct vader_struct_snippet$Pair__AnyObject_t vader_struct_snippet$Pair__AnyObject_t;
 typedef struct vader_struct_std_core$Buffer_t vader_struct_std_core$Buffer_t;
 typedef struct vader_struct_snippet_layout$Layout_t vader_struct_snippet_layout$Layout_t;
 
@@ -49,7 +49,7 @@ struct vader_struct_snippet$Chain__string_t {
 	int32_t f_count;
 	int32_t f_depth;
 };
-struct vader_struct_snippet$Pair__Any___t {
+struct vader_struct_snippet$Pair__AnyObject_t {
 	vader_obj_header_t header;
 	void* f_first;
 	int32_t f_count;
@@ -148,8 +148,8 @@ const vader_type_info_t vader_type_info_table[23] = {
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 4u,
 	},
 	[16] = {
-		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Pair__Any___t),
-		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Pair__Any___t, f_first) },
+		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Pair__AnyObject_t),
+		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Pair__AnyObject_t, f_first) },
 		.ref_count = 1,
 	},
 	[17] = { .kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t) },
@@ -338,8 +338,8 @@ static int32_t snippet$main(void) {
 	_a12_obj->f_first = t0;
 	_a12_obj->f_count = INT32_C(2);
 	l1 = (void*) _a12_obj;
-	l2 = (((vader_obj_header_t*) l1)->type_index == 5u ? ((vader_struct_snippet$Pair__i32___t*) l1)->f_first : (((vader_obj_header_t*) l1)->type_index == 16u ? ((vader_struct_snippet$Pair__Any___t*) l1)->f_first : ((vader_struct_snippet$Pair__string___t*) l1)->f_first));
-	l3 = (((vader_obj_header_t*) l1)->type_index == 5u ? ((vader_struct_snippet$Pair__i32___t*) l1)->f_count : (((vader_obj_header_t*) l1)->type_index == 16u ? ((vader_struct_snippet$Pair__Any___t*) l1)->f_count : ((vader_struct_snippet$Pair__string___t*) l1)->f_count));
+	l2 = (((vader_obj_header_t*) l1)->type_index == 5u ? ((vader_struct_snippet$Pair__i32___t*) l1)->f_first : (((vader_obj_header_t*) l1)->type_index == 16u ? ((vader_struct_snippet$Pair__AnyObject_t*) l1)->f_first : ((vader_struct_snippet$Pair__string___t*) l1)->f_first));
+	l3 = (((vader_obj_header_t*) l1)->type_index == 5u ? ((vader_struct_snippet$Pair__i32___t*) l1)->f_count : (((vader_obj_header_t*) l1)->type_index == 16u ? ((vader_struct_snippet$Pair__AnyObject_t*) l1)->f_count : ((vader_struct_snippet$Pair__string___t*) l1)->f_count));
 	vader_struct_snippet$Chain__string_t* _a14_obj = &_a13_storage;
 	vader_obj_header_init(_a14_obj, 11u);
 	_a14_obj->f_first = l2;
@@ -365,7 +365,7 @@ static int32_t snippet$main(void) {
 	((int32_t*) _a15_arr->buf->slots)[vader_array_offset(_a15_arr) + 1u] = (int32_t) INT32_C(2);
 	((int32_t*) _a15_arr->buf->slots)[vader_array_offset(_a15_arr) + 0u] = (int32_t) INT32_C(1);
 	t0 = (void*) _a15_arr;
-	vader_struct_snippet$Pair__Any___t* _a16_obj = (vader_struct_snippet$Pair__Any___t*) vader_gc_alloc(sizeof(vader_struct_snippet$Pair__Any___t));
+	vader_struct_snippet$Pair__AnyObject_t* _a16_obj = (vader_struct_snippet$Pair__AnyObject_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Pair__AnyObject_t));
 	vader_obj_header_init(_a16_obj, 16u);
 	_a16_obj->f_first = t0;
 	_a16_obj->f_count = INT32_C(0);

@@ -166,10 +166,13 @@
   snippet$Label$std_core$Equals$equals$guard :: fn(self: Label, other: Any) -> bool {
       (other is Label) && snippet.Label.equals(self, Label(other))
   }
+  snippet$Box$std_core$Equals$equals__AnyObject$guard :: fn(self: Box<AnyObject>, other: Any) -> bool {
+      (other is Box<AnyObject>) && snippet.Box<AnyObject>.equals(self, Box<AnyObject>(other))
+  }
   snippet$Color$Equals$equals$guard :: fn(self: Color, other: Any) -> bool {
       (other is Color) && snippet$Color$Equals$equals(self, Color(other))
   }
-  vtable std.core.Equals.equals for Box<AnyObject>  snippet.Box<AnyObject>.equals  // snippet$Box$std_core$Equals$equals__AnyObject
+  vtable std.core.Equals.equals for Box<AnyObject>  snippet$Box$std_core$Equals$equals__AnyObject$guard
   vtable std.core.Equals.equals for Color  snippet$Color$Equals$equals$guard
   vtable std.core.Equals.equals for Label  snippet$Label$std_core$Equals$equals$guard
   vtable std.core.Equals.equals for Pair  snippet.Pair.equals  // snippet$Pair$std_core$Equals$equals

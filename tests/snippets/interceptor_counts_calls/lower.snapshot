@@ -73,7 +73,7 @@
   }
   snippet$add$$layer$singleton :: fn() -> add$$Layer {
       add$$Layer {
-          .state = Log<[Any, Any], i32> {},
+          .state = Log<AnyObject, i32> {},
           .site = Site<AnyObject> {
               .function = "add",
               .module = "snippet",
@@ -121,7 +121,6 @@
       } :string)
       return result
   }
-  snippet.Log<[Any, Any], i32> :: struct {}  // snippet$Log___Any__Any___i32
   snippet.Log<AnyObject, i32> :: struct {}  // snippet$Log__AnyObject__i32
   std_core$Runtime$panic :: fn(msg: string) -> void
   concat_2 :: fn(p0: string, p1: string) -> string {

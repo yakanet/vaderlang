@@ -15,7 +15,7 @@ type 12 array* 3 10
 type 13 ref obj
 type 14 array* 4 15
 type 15 array 4
-type 16 struct snippet$Pair__Any__ { first:13,count:4 }
+type 16 struct snippet$Pair__AnyObject { first:13,count:4 }
 type 17 struct std_core$Buffer {  }
 type 18 scalar i64
 type 19 scalar u8
@@ -301,7 +301,7 @@ fn 1 snippet$main () -> i32
   i32.const 3
   array.new 15 3   ; i32[]
   i32.const 0
-  struct.new 16   ; snippet$Pair__Any__
+  struct.new 16   ; snippet$Pair__AnyObject
   call 2   ; snippet$lift__i32
   local.set 0   ; layout
   i64.const 62

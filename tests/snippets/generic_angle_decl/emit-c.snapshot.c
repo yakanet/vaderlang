@@ -7,7 +7,7 @@
 typedef struct vader_struct_snippet$Box__snippet_Box_i32__t vader_struct_snippet$Box__snippet_Box_i32__t;
 typedef struct vader_struct_snippet$Box__i32_t vader_struct_snippet$Box__i32_t;
 typedef struct vader_struct_snippet$Pair__i32__i32_t vader_struct_snippet$Pair__i32__i32_t;
-typedef struct vader_struct_snippet$Box__snippet_Box_Any__t vader_struct_snippet$Box__snippet_Box_Any__t;
+typedef struct vader_struct_snippet$Box__AnyObject_t vader_struct_snippet$Box__AnyObject_t;
 typedef struct vader_struct_std_core$Buffer_t vader_struct_std_core$Buffer_t;
 
 struct vader_struct_snippet$Box__snippet_Box_i32__t {
@@ -23,7 +23,7 @@ struct vader_struct_snippet$Pair__i32__i32_t {
 	int32_t f_first;
 	int32_t f_second;
 };
-struct vader_struct_snippet$Box__snippet_Box_Any__t {
+struct vader_struct_snippet$Box__AnyObject_t {
 	vader_obj_header_t header;
 	void* f_value;
 };
@@ -97,9 +97,8 @@ const vader_type_info_t vader_type_info_table[17] = {
 	[7] = { .kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Box__i32_t) },
 	[8] = { .kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Pair__i32__i32_t) },
 	[10] = {
-		.kind = VADER_TYPE_KIND_STRUCT,
-		.size = sizeof(vader_struct_snippet$Box__snippet_Box_Any__t),
-		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Box__snippet_Box_Any__t, f_value) },
+		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Box__AnyObject_t),
+		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Box__AnyObject_t, f_value) },
 		.ref_count = 1,
 	},
 	[11] = { .kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t) },
@@ -300,7 +299,7 @@ static void* snippet$make_nested__i32(int32_t l0) {
 	vader_obj_header_init(_a0_obj, 7u);
 	_a0_obj->f_value = l0;
 	t0 = (void*) _a0_obj;
-	vader_struct_snippet$Box__snippet_Box_Any__t* _a1_obj = (vader_struct_snippet$Box__snippet_Box_Any__t*) vader_gc_alloc(sizeof(vader_struct_snippet$Box__snippet_Box_Any__t));
+	vader_struct_snippet$Box__AnyObject_t* _a1_obj = (vader_struct_snippet$Box__AnyObject_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Box__AnyObject_t));
 	vader_obj_header_init(_a1_obj, 10u);
 	_a1_obj->f_value = t0;
 	t0 = (void*) _a1_obj;

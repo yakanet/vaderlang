@@ -10,7 +10,6 @@ typedef struct vader_struct_snippet$Box__string_t vader_struct_snippet$Box__stri
 typedef struct vader_struct_snippet$Wrap__AnyObject_t vader_struct_snippet$Wrap__AnyObject_t;
 typedef struct vader_struct_snippet$Wrap__snippet_Label_t vader_struct_snippet$Wrap__snippet_Label_t;
 typedef struct vader_struct_snippet$Wrap__snippet_Wrap_snippet_Label__t vader_struct_snippet$Wrap__snippet_Wrap_snippet_Label__t;
-typedef struct vader_struct_snippet$Wrap__snippet_Wrap_AnyObject__t vader_struct_snippet$Wrap__snippet_Wrap_AnyObject__t;
 typedef struct vader_struct_std_core$Buffer_t vader_struct_std_core$Buffer_t;
 
 struct vader_struct_snippet$Label_t {
@@ -34,10 +33,6 @@ struct vader_struct_snippet$Wrap__snippet_Label_t {
 	void* f_inner;
 };
 struct vader_struct_snippet$Wrap__snippet_Wrap_snippet_Label__t {
-	vader_obj_header_t header;
-	void* f_inner;
-};
-struct vader_struct_snippet$Wrap__snippet_Wrap_AnyObject__t {
 	vader_obj_header_t header;
 	void* f_inner;
 };
@@ -84,7 +79,7 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
  * Out-of-arena pointers are immortal to the GC (it never copies /
  * relocates them), so `data.const` boxes a zero-copy view. */
 static const VADER_ARRAY_STATIC_BUF(uint64_t, 1334) vader_data_0_buf = {
-	VADER_STATIC_BUF_HEADER(14u, VADER_ARRAY_KIND_U64, 1334u),
+	VADER_STATIC_BUF_HEADER(13u, VADER_ARRAY_KIND_U64, 1334u),
 	.slots = {
 		(uint64_t) UINT64_C(17218479456385750618), (uint64_t) UINT64_C(1242899115359157055),
 		(uint64_t) UINT64_C(10761549660241094136), (uint64_t) UINT64_C(5388497965526861063),
@@ -755,7 +750,7 @@ static const VADER_ARRAY_STATIC_BUF(uint64_t, 1334) vader_data_0_buf = {
 		(uint64_t) UINT64_C(11392378155556871081), (uint64_t) UINT64_C(7784369436827535057),
 	},
 };
-static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(26u, 1334u, &vader_data_0_buf);
+static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(25u, 1334u, &vader_data_0_buf);
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static vader_string_t concat_3(vader_string_t l0, vader_string_t l1, vader_string_t l2);
@@ -821,7 +816,7 @@ typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
-const vader_type_info_t vader_type_info_table[27] = {
+const vader_type_info_t vader_type_info_table[26] = {
 	[2] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Label_t),
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Label_t, f_text) },
@@ -849,27 +844,21 @@ const vader_type_info_t vader_type_info_table[27] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Wrap__snippet_Wrap_snippet_Label__t, f_inner) },
 		.ref_count = 1,
 	},
-	[11] = {
-		.kind = VADER_TYPE_KIND_STRUCT,
-		.size = sizeof(vader_struct_snippet$Wrap__snippet_Wrap_AnyObject__t),
-		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Wrap__snippet_Wrap_AnyObject__t, f_inner) },
-		.ref_count = 1,
+	[11] = { .kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t) },
+	[23] = {
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t),
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 16u,
 	},
-	[12] = { .kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t) },
 	[24] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t),
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 17u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 16u,
 	},
 	[25] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t),
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 17u,
-	},
-	[26] = {
-		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t),
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 14u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 13u,
 	},
 };
-const size_t vader_type_info_count = 27;
+const size_t vader_type_info_count = 26;
 
 /* Headers named by a `CLibrary`: they own the prototypes below. */
 #include <unistd.h>
@@ -884,7 +873,7 @@ _Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(typ
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes(a0, 25u);
+	return (void*) vader_string_bytes(a0, 24u);
 }
 
 static vader_string_t vader_host_std_core$Runtime$bytes_to_string(void* a0) {
@@ -965,8 +954,8 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a3_obj, 7u);
 	_a3_obj->f_inner = t1;
 	l0 = (void*) _a3_obj;
-	vader_struct_snippet$Wrap__snippet_Wrap_AnyObject__t* _a4_obj = (vader_struct_snippet$Wrap__snippet_Wrap_AnyObject__t*) vader_gc_alloc(sizeof(vader_struct_snippet$Wrap__snippet_Wrap_AnyObject__t));
-	vader_obj_header_init(_a4_obj, 11u);
+	vader_struct_snippet$Wrap__AnyObject_t* _a4_obj = (vader_struct_snippet$Wrap__AnyObject_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Wrap__AnyObject_t));
+	vader_obj_header_init(_a4_obj, 7u);
 	_a4_obj->f_inner = l0;
 	l1 = (void*) _a4_obj;
 	l2 = snippet$Wrap$std_core$Display$to_string__AnyObject(l0);
@@ -1370,12 +1359,12 @@ static void* std_core$utf8_encode(uint32_t l0) {
 	t0 = ((int32_t) (uint32_t) l0);
 	l1 = (uint32_t) (int32_t) t0;
 	if ((l1 < INT32_C(128))) {
-		vader_array_t* _a0_arr = vader_array_new(25u, 1u, VADER_ARRAY_KIND_U8, 17u);
+		vader_array_t* _a0_arr = vader_array_new(24u, 1u, VADER_ARRAY_KIND_U8, 16u);
 		((uint8_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (uint8_t) (((int32_t) (uint32_t) l1) & INT32_C(255));
 		t1 = (void*) _a0_arr;
 		{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_array_t* _a1_arr = vader_array_new(25u, 0u, VADER_ARRAY_KIND_U8, 17u);
+	vader_array_t* _a1_arr = vader_array_new(24u, 0u, VADER_ARRAY_KIND_U8, 16u);
 	l2 = (void*) _a1_arr;
 	if ((l1 < INT32_C(2048))) {
 		l3 = (l1 >> INT32_C(6));
@@ -2233,20 +2222,20 @@ static vader_string_t std_core$Display$to_string$$dispatch(vader_box_t recv) {
 		case 5u: return snippet$Box$std_core$Display$to_string__i32(recv.payload.obj);
 		case 6u: return snippet$Box$std_core$Display$to_string__string$1(recv.payload.obj);
 		case 7u: return snippet$Wrap$std_core$Display$to_string__AnyObject(recv.payload.obj);
-		case 15u: return std_core$i8$Display$to_string(((int8_t) recv.payload.i));
-		case 16u: return std_core$i16$Display$to_string(((int16_t) recv.payload.i));
+		case 14u: return std_core$i8$Display$to_string(((int8_t) recv.payload.i));
+		case 15u: return std_core$i16$Display$to_string(((int16_t) recv.payload.i));
 		case 4u: return std_core$i32$Display$to_string(((int32_t) recv.payload.i));
-		case 13u: return std_core$i64$Display$to_string(((int64_t) recv.payload.i));
-		case 17u: return std_core$u8$Display$to_string(((uint8_t) recv.payload.i));
-		case 18u: return std_core$u16$Display$to_string(((uint16_t) recv.payload.i));
-		case 19u: return std_core$u32$Display$to_string(((uint32_t) recv.payload.i));
-		case 14u: return std_core$u64$Display$to_string(((uint64_t) recv.payload.i));
-		case 20u: return std_core$bool$Display$to_string(recv.payload.b);
-		case 21u: return std_core$char$Display$to_string(((uint32_t) recv.payload.i));
+		case 12u: return std_core$i64$Display$to_string(((int64_t) recv.payload.i));
+		case 16u: return std_core$u8$Display$to_string(((uint8_t) recv.payload.i));
+		case 17u: return std_core$u16$Display$to_string(((uint16_t) recv.payload.i));
+		case 18u: return std_core$u32$Display$to_string(((uint32_t) recv.payload.i));
+		case 13u: return std_core$u64$Display$to_string(((uint64_t) recv.payload.i));
+		case 19u: return std_core$bool$Display$to_string(recv.payload.b);
+		case 20u: return std_core$char$Display$to_string(((uint32_t) recv.payload.i));
 		case 3u: return std_core$string$Display$to_string(recv.payload.s);
 		case 0u: return std_core$null$Display$to_string(recv);
-		case 22u: return std_core$f32$Display$to_string(((float) recv.payload.f));
-		case 23u: return std_core$f64$Display$to_string(((double) recv.payload.f));
+		case 21u: return std_core$f32$Display$to_string(((float) recv.payload.f));
+		case 22u: return std_core$f64$Display$to_string(((double) recv.payload.f));
 		default: vader_unreachable("vtable miss in std_core$Display.to_string");
 	}
 	vader_unreachable("vtable miss in std_core$Display.to_string");

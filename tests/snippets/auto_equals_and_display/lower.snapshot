@@ -244,6 +244,9 @@
   snippet$Empty$std_core$Equals$equals$guard :: fn(self: Empty, other: Any) -> bool {
       (other is Empty) && snippet.Empty.equals(self, Empty(other))
   }
+  snippet$Box$std_core$Equals$equals__AnyObject$guard :: fn(self: Box<AnyObject>, other: Any) -> bool {
+      (other is Box<AnyObject>) && snippet.Box<AnyObject>.equals(self, Box<AnyObject>(other))
+  }
   snippet$Color$Equals$equals$guard :: fn(self: Color, other: Any) -> bool {
       (other is Color) && snippet$Color$Equals$equals(self, Color(other))
   }
@@ -254,7 +257,7 @@
   vtable std.core.Display.to_string for Shape  snippet.Shape.to_string  // snippet$Shape$std_core$Display$to_string
   vtable std.core.Display.to_string for Tree  snippet.Tree.to_string  // snippet$Tree$std_core$Display$to_string
   vtable std.core.Display.to_string for User  snippet.User.to_string  // snippet$User$std_core$Display$to_string
-  vtable std.core.Equals.equals for Box<AnyObject>  snippet.Box<AnyObject>.equals  // snippet$Box$std_core$Equals$equals__AnyObject
+  vtable std.core.Equals.equals for Box<AnyObject>  snippet$Box$std_core$Equals$equals__AnyObject$guard
   vtable std.core.Equals.equals for Color  snippet$Color$Equals$equals$guard
   vtable std.core.Equals.equals for Empty  snippet$Empty$std_core$Equals$equals$guard
   vtable std.core.Equals.equals for Point  snippet$Point$std_core$Equals$equals$guard

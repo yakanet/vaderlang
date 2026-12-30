@@ -21,8 +21,8 @@ type 18 array 3
 type 19 array 9
 type 20 scalar u8
 type 21 fn () -> 1
-type 22 struct std_runtime_scheduler$Mutex { word:274 }
-type 23 struct std_runtime_scheduler$ParkingLock { word:274,holder:3 }
+type 22 struct std_runtime_scheduler$Mutex { word:270 }
+type 23 struct std_runtime_scheduler$ParkingLock { word:270,holder:3 }
 type 24 array 20
 type 25 struct std_task$AtomicBool shared { value:3 }
 type 26 struct std_task$Keyed__string__i64 { value:9,key:3 }
@@ -266,73 +266,69 @@ type 263 fn () -> 40
 type 264 array* 40 265
 type 265 array 40
 type 266 ref _
-type 267 struct std_task$Fold__i32__Any__ { start:27,add:243,combine:233,stop:25 }
-type 268 struct std_task$Fold__i64__Any__ { start:27,add:232,combine:233,stop:25 }
-type 269 struct std_task$Folded__Any { index:3,value:32 }
-type 270 struct std_task$Run__i32__Any__ { parallel:102,fold:190,left:13 }
-type 271 struct std_task$Folded__Any__ { index:3,value:28 }
-type 272 struct std_task$Run__i64__Any__ { parallel:94,fold:192,left:13 }
-type 273 scalar u64
-type 274 scalar u32
-type 275 ref $genstate_evens
-type 276 array 8
-type 277 fn () -> 66
-type 278 array* 66 279
-type 279 array 66
-type 280 fn () -> 68
-type 281 array* 68 282
-type 282 array 11
-type 283 fn () -> 70
-type 284 array* 70 285
-type 285 array 18
-type 286 fn () -> 72
-type 287 array* 72 288
-type 288 array 73
-type 289 fn () -> 76
-type 290 array* 76 291
-type 291 array 77
-type 292 fn () -> 80
-type 293 array* 80 294
-type 294 array 81
-type 295 fn () -> 84
-type 296 array* 84 297
-type 297 array 85
-type 298 array* 39 265
-type 299 array* 45 258
-type 300 array* 55 255
-type 301 fn (68,5) -> 68
-type 302 fn (68,68) -> 68
-type 303 fn (70,3) -> 70
-type 304 fn (70,70) -> 70
-type 305 fn (55,9) -> 55
-type 306 fn (55,55) -> 55
-type 307 fn () -> 0
-type 308 fn (66,10) -> 66
-type 309 fn (66,66) -> 66
-type 310 array 311
-type 311 union ref 74,0
-type 312 array* 311 310
-type 313 array 314
-type 314 union ref 78,0
-type 315 array* 314 313
-type 316 array 317
-type 317 union ref 82,0
-type 318 array* 317 316
-type 319 array 320
-type 320 union ref 86,0
-type 321 array* 320 319
-type 322 array 323
-type 323 union ref 41,0
-type 324 array* 323 322
-type 325 array 326
-type 326 union ref 47,0
-type 327 array* 326 325
-type 328 struct $Cell_Union_bool_null__a94a96af { value:66 }
-type 329 struct $Cell_Array_i32__50448dcc { value:68 }
-type 330 struct $Cell_i64_2ae1af19 { value:3 }
-type 331 struct $Cell_Array_i64__7a395ccd { value:70 }
-type 332 struct $Cell_19e837f5b80c649a { value:51 }
-type 333 struct $Cell_Array_string__a8e74f49 { value:55 }
+type 267 struct std_task$Folded__Any { index:3,value:32 }
+type 268 struct std_task$Folded__AnyObject { index:3,value:28 }
+type 269 scalar u64
+type 270 scalar u32
+type 271 ref $genstate_evens
+type 272 array 8
+type 273 fn () -> 66
+type 274 array* 66 275
+type 275 array 66
+type 276 fn () -> 68
+type 277 array* 68 278
+type 278 array 11
+type 279 fn () -> 70
+type 280 array* 70 281
+type 281 array 18
+type 282 fn () -> 72
+type 283 array* 72 284
+type 284 array 73
+type 285 fn () -> 76
+type 286 array* 76 287
+type 287 array 77
+type 288 fn () -> 80
+type 289 array* 80 290
+type 290 array 81
+type 291 fn () -> 84
+type 292 array* 84 293
+type 293 array 85
+type 294 array* 39 265
+type 295 array* 45 258
+type 296 array* 55 255
+type 297 fn (68,5) -> 68
+type 298 fn (68,68) -> 68
+type 299 fn (70,3) -> 70
+type 300 fn (70,70) -> 70
+type 301 fn (55,9) -> 55
+type 302 fn (55,55) -> 55
+type 303 fn () -> 0
+type 304 fn (66,10) -> 66
+type 305 fn (66,66) -> 66
+type 306 array 307
+type 307 union ref 74,0
+type 308 array* 307 306
+type 309 array 310
+type 310 union ref 78,0
+type 311 array* 310 309
+type 312 array 313
+type 313 union ref 82,0
+type 314 array* 313 312
+type 315 array 316
+type 316 union ref 86,0
+type 317 array* 316 315
+type 318 array 319
+type 319 union ref 41,0
+type 320 array* 319 318
+type 321 array 322
+type 322 union ref 47,0
+type 323 array* 322 321
+type 324 struct $Cell_Union_bool_null__a94a96af { value:66 }
+type 325 struct $Cell_Array_i32__50448dcc { value:68 }
+type 326 struct $Cell_i64_2ae1af19 { value:3 }
+type 327 struct $Cell_Array_i64__7a395ccd { value:70 }
+type 328 struct $Cell_19e837f5b80c649a { value:51 }
+type 329 struct $Cell_Array_string__a8e74f49 { value:55 }
 string 0 "pear"
 string 1 "fig"
 string 2 "kiwi"
@@ -373,7 +369,7 @@ import 18 atomic_load std_core$Runtime$atomic_load__std_task_AtomicBool service=
 import 19 atomic_store std_core$Runtime$atomic_store__std_task_AtomicBool service=atomic_store result_type=1 param_types=25,3 param_c_out= param_by_address= (ref,i64) -> void
 import 20 atomic_add std_core$Runtime$atomic_add__std_task_AtomicInt service=atomic_add result_type=3 param_types=13,3 param_c_out= param_by_address= (ref,i64) -> i64
 import 21 atomic_compare_and_set std_core$Runtime$atomic_compare_and_set__std_task_AtomicInt service=atomic_compare_and_set result_type=10 param_types=13,3,3 param_c_out= param_by_address= (ref,i64,i64) -> bool
-import 22 extern :write system_posix$write$extern_import result_type=3 param_types=5,24,273 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 22 extern :write system_posix$write$extern_import result_type=3 param_types=5,24,269 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
 import 23 extern :vader_last_errno system_runtime$vader_last_errno result_type=5 result_c_type=int32_t library_headers=vader.h () -> i32
 import 24 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 6 std_core$Iterator
@@ -772,9 +768,9 @@ fn 3 snippet$$genstate_evens$Iterator$next (ref) -> any
                   local.get 0   ; arg 0
                   i32.const -1
                   struct.set 6 2   ; snippet$$genstate_evens.state
-                  data.const 0 276   ; pool[0] std_core$Stop[]
+                  data.const 0 272   ; pool[0] std_core$Stop[]
                   i64.const 0
-                  array.get 276 safe   ; std_core$Stop[]
+                  array.get 272 safe   ; std_core$Stop[]
                   return
                 end $L11
                 local.get 0   ; arg 0
@@ -915,9 +911,9 @@ fn 15 std_core$Range$Iterator$next__i64 (ref) -> any
   struct.get 14 3   ; std_core$Range__i64.done
   ref.cast 10   ; bool
   if $L0 void
-    data.const 0 276   ; pool[0] std_core$Stop[]
+    data.const 0 272   ; pool[0] std_core$Stop[]
     i64.const 0
-    array.get 276 safe   ; std_core$Stop[]
+    array.get 272 safe   ; std_core$Stop[]
     return
   end $L0
   local.get 0   ; arg 0
@@ -970,9 +966,9 @@ fn 15 std_core$Range$Iterator$next__i64 (ref) -> any
     retag 3   ; i64
     return
   end $L3
-  data.const 0 276   ; pool[0] std_core$Stop[]
+  data.const 0 272   ; pool[0] std_core$Stop[]
   i64.const 0
-  array.get 276 safe   ; std_core$Stop[]
+  array.get 272 safe   ; std_core$Stop[]
   return
 end
 
@@ -985,9 +981,9 @@ fn 16 std_core$Range$Iterator$next__i32 (ref) -> any
   struct.get 15 3   ; std_core$Range__i32.done
   ref.cast 10   ; bool
   if $L0 void
-    data.const 0 276   ; pool[0] std_core$Stop[]
+    data.const 0 272   ; pool[0] std_core$Stop[]
     i64.const 0
-    array.get 276 safe   ; std_core$Stop[]
+    array.get 272 safe   ; std_core$Stop[]
     return
   end $L0
   local.get 0   ; arg 0
@@ -1040,9 +1036,9 @@ fn 16 std_core$Range$Iterator$next__i32 (ref) -> any
     retag 5   ; i32
     return
   end $L3
-  data.const 0 276   ; pool[0] std_core$Stop[]
+  data.const 0 272   ; pool[0] std_core$Stop[]
   i64.const 0
-  array.get 276 safe   ; std_core$Stop[]
+  array.get 272 safe   ; std_core$Stop[]
   return
 end
 
@@ -2772,7 +2768,7 @@ fn 82 std_task$finish_fork__bool___null (ref) -> any
   if $L0 void
     local.get 0   ; arg 0
     struct.get 65 0   ; std_task$Fork__bool___null.entry
-    call.indirect 277   ; fn
+    call.indirect 273   ; fn
     return
   end $L0
   local.get 0   ; arg 0
@@ -2789,7 +2785,7 @@ fn 82 std_task$finish_fork__bool___null (ref) -> any
   local.get 0   ; arg 0
   struct.get 65 4   ; std_task$Fork__bool___null.result
   i32.const 0
-  array.get 278   ; union[*]
+  array.get 274   ; union[*]
   return
 end
 
@@ -2801,7 +2797,7 @@ fn 83 std_task$finish_fork__i32__ (ref) -> ref
   if $L0 void
     local.get 0   ; arg 0
     struct.get 67 0   ; std_task$Fork__i32__.entry
-    call.indirect 280   ; fn
+    call.indirect 276   ; fn
     return
   end $L0
   local.get 0   ; arg 0
@@ -2818,7 +2814,7 @@ fn 83 std_task$finish_fork__i32__ (ref) -> ref
   local.get 0   ; arg 0
   struct.get 67 4   ; std_task$Fork__i32__.result
   i32.const 0
-  array.get 281   ; i32[*][*]
+  array.get 277   ; i32[*][*]
   return
 end
 
@@ -2859,7 +2855,7 @@ fn 85 std_task$finish_fork__i64__ (ref) -> ref
   if $L0 void
     local.get 0   ; arg 0
     struct.get 69 0   ; std_task$Fork__i64__.entry
-    call.indirect 283   ; fn
+    call.indirect 279   ; fn
     return
   end $L0
   local.get 0   ; arg 0
@@ -2876,7 +2872,7 @@ fn 85 std_task$finish_fork__i64__ (ref) -> ref
   local.get 0   ; arg 0
   struct.get 69 4   ; std_task$Fork__i64__.result
   i32.const 0
-  array.get 284   ; i64[*][*]
+  array.get 280   ; i64[*][*]
   return
 end
 
@@ -2888,7 +2884,7 @@ fn 86 std_task$finish_fork__std_task_Folded_bool___null___ (ref) -> ref
   if $L0 void
     local.get 0   ; arg 0
     struct.get 71 0   ; std_task$Fork__std_task_Folded_bool___null___.entry
-    call.indirect 286   ; fn
+    call.indirect 282   ; fn
     return
   end $L0
   local.get 0   ; arg 0
@@ -2905,7 +2901,7 @@ fn 86 std_task$finish_fork__std_task_Folded_bool___null___ (ref) -> ref
   local.get 0   ; arg 0
   struct.get 71 4   ; std_task$Fork__std_task_Folded_bool___null___.result
   i32.const 0
-  array.get 287   ; std_task$Folded__bool___null[*][*]
+  array.get 283   ; std_task$Folded__bool___null[*][*]
   return
 end
 
@@ -2917,7 +2913,7 @@ fn 87 std_task$finish_fork__std_task_Folded_i32_____ (ref) -> ref
   if $L0 void
     local.get 0   ; arg 0
     struct.get 75 0   ; std_task$Fork__std_task_Folded_i32_____.entry
-    call.indirect 289   ; fn
+    call.indirect 285   ; fn
     return
   end $L0
   local.get 0   ; arg 0
@@ -2934,7 +2930,7 @@ fn 87 std_task$finish_fork__std_task_Folded_i32_____ (ref) -> ref
   local.get 0   ; arg 0
   struct.get 75 4   ; std_task$Fork__std_task_Folded_i32_____.result
   i32.const 0
-  array.get 290   ; std_task$Folded__i32__[*][*]
+  array.get 286   ; std_task$Folded__i32__[*][*]
   return
 end
 
@@ -2946,7 +2942,7 @@ fn 88 std_task$finish_fork__std_task_Folded_i64___ (ref) -> ref
   if $L0 void
     local.get 0   ; arg 0
     struct.get 79 0   ; std_task$Fork__std_task_Folded_i64___.entry
-    call.indirect 292   ; fn
+    call.indirect 288   ; fn
     return
   end $L0
   local.get 0   ; arg 0
@@ -2963,7 +2959,7 @@ fn 88 std_task$finish_fork__std_task_Folded_i64___ (ref) -> ref
   local.get 0   ; arg 0
   struct.get 79 4   ; std_task$Fork__std_task_Folded_i64___.result
   i32.const 0
-  array.get 293   ; std_task$Folded__i64[*][*]
+  array.get 289   ; std_task$Folded__i64[*][*]
   return
 end
 
@@ -2975,7 +2971,7 @@ fn 89 std_task$finish_fork__std_task_Folded_i64_____ (ref) -> ref
   if $L0 void
     local.get 0   ; arg 0
     struct.get 83 0   ; std_task$Fork__std_task_Folded_i64_____.entry
-    call.indirect 295   ; fn
+    call.indirect 291   ; fn
     return
   end $L0
   local.get 0   ; arg 0
@@ -2992,7 +2988,7 @@ fn 89 std_task$finish_fork__std_task_Folded_i64_____ (ref) -> ref
   local.get 0   ; arg 0
   struct.get 83 4   ; std_task$Fork__std_task_Folded_i64_____.result
   i32.const 0
-  array.get 296   ; std_task$Folded__i64__[*][*]
+  array.get 292   ; std_task$Folded__i64__[*][*]
   return
 end
 
@@ -3021,7 +3017,7 @@ fn 90 std_task$finish_fork__std_task_Folded_std_task_Keyed_string__i64____null__
   local.get 0   ; arg 0
   struct.get 42 4   ; std_task$Fork__std_task_Folded_std_task_Keyed_string__i64____null___.result
   i32.const 0
-  array.get 298   ; std_task$Folded__std_task_Keyed_string__i64____null[*][*]
+  array.get 294   ; std_task$Folded__std_task_Keyed_string__i64____null[*][*]
   return
 end
 
@@ -3050,7 +3046,7 @@ fn 91 std_task$finish_fork__std_task_Folded_string_____ (ref) -> ref
   local.get 0   ; arg 0
   struct.get 48 4   ; std_task$Fork__std_task_Folded_string_____.result
   i32.const 0
-  array.get 299   ; std_task$Folded__string__[*][*]
+  array.get 295   ; std_task$Folded__string__[*][*]
   return
 end
 
@@ -3108,7 +3104,7 @@ fn 93 std_task$finish_fork__string__ (ref) -> ref
   local.get 0   ; arg 0
   struct.get 56 4   ; std_task$Fork__string__.result
   i32.const 0
-  array.get 300   ; string[*][*]
+  array.get 296   ; string[*][*]
   return
 end
 
@@ -5395,11 +5391,11 @@ fn 182 std_task$collect__i32 (ref) -> ref
   local $fn_ref_2 ref
   local $fn_ref_3 ref
   local $struct_5 ref
-  fn.ref 183 280   ; __lambda_std_task_43 fn
+  fn.ref 183 276   ; __lambda_std_task_43 fn
   local.set 1   ; $fn_ref_1
-  fn.ref 184 301   ; __lambda_std_task_44 fn
+  fn.ref 184 297   ; __lambda_std_task_44 fn
   local.set 2   ; $fn_ref_2
-  fn.ref 185 302   ; __lambda_std_task_45 fn
+  fn.ref 185 298   ; __lambda_std_task_45 fn
   local.set 3   ; $fn_ref_3
   i64.const 0
   struct.new 25   ; std_task$AtomicBool
@@ -5408,7 +5404,7 @@ fn 182 std_task$collect__i32 (ref) -> ref
   local.get 2   ; $fn_ref_2
   local.get 3   ; $fn_ref_3
   local.get 4   ; $struct_5
-  struct.new 267   ; std_task$Fold__i32__Any__
+  struct.new 190   ; std_task$Fold__i32__AnyObject
   local.set 1   ; $fn_ref_1
   local.get 0   ; arg 0
   local.get 1   ; $fn_ref_1
@@ -5442,11 +5438,11 @@ fn 186 std_task$collect__i64 (ref) -> ref
   local $fn_ref_2 ref
   local $fn_ref_3 ref
   local $struct_5 ref
-  fn.ref 187 283   ; __lambda_std_task_8 fn
+  fn.ref 187 279   ; __lambda_std_task_8 fn
   local.set 1   ; $fn_ref_1
-  fn.ref 188 303   ; __lambda_std_task_9 fn
+  fn.ref 188 299   ; __lambda_std_task_9 fn
   local.set 2   ; $fn_ref_2
-  fn.ref 189 304   ; __lambda_std_task_10 fn
+  fn.ref 189 300   ; __lambda_std_task_10 fn
   local.set 3   ; $fn_ref_3
   i64.const 0
   struct.new 25   ; std_task$AtomicBool
@@ -5455,7 +5451,7 @@ fn 186 std_task$collect__i64 (ref) -> ref
   local.get 2   ; $fn_ref_2
   local.get 3   ; $fn_ref_3
   local.get 4   ; $struct_5
-  struct.new 268   ; std_task$Fold__i64__Any__
+  struct.new 192   ; std_task$Fold__i64__AnyObject
   local.set 1   ; $fn_ref_1
   local.get 0   ; arg 0
   local.get 1   ; $fn_ref_1
@@ -5491,9 +5487,9 @@ fn 190 std_task$collect__string (ref) -> ref
   local $struct_5 ref
   fn.ref 191 54   ; __lambda_std_task_15 fn
   local.set 1   ; $fn_ref_1
-  fn.ref 192 305   ; __lambda_std_task_16 fn
+  fn.ref 192 301   ; __lambda_std_task_16 fn
   local.set 2   ; $fn_ref_2
-  fn.ref 193 306   ; __lambda_std_task_17 fn
+  fn.ref 193 302   ; __lambda_std_task_17 fn
   local.set 3   ; $fn_ref_3
   i64.const 0
   struct.new 25   ; std_task$AtomicBool
@@ -5697,14 +5693,14 @@ fn 206 std_task$find__bool (ref,ref) -> any
   i64.const 0
   struct.new 25   ; std_task$AtomicBool
   local.set 2   ; found
-  fn.ref 207 307   ; __lambda_std_task_87 fn
+  fn.ref 207 303   ; __lambda_std_task_87 fn
   local.set 3   ; $fn_ref_5
   local.get 2   ; found
   local.get 1   ; arg 1
   struct.new 178   ; __lambda_env_std_task_89
-  make_closure 208 308   ; __lambda_std_task_88 fn
+  make_closure 208 304   ; __lambda_std_task_88 fn
   local.set 4   ; $closure_7
-  fn.ref 209 309   ; __lambda_std_task_90 fn
+  fn.ref 209 305   ; __lambda_std_task_90 fn
   local.set 5   ; $fn_ref_8
   local.get 3   ; $fn_ref_5
   local.get 4   ; $closure_7
@@ -5776,7 +5772,7 @@ fn 210 std_task$extreme__std_task_Keyed_string__i64_ (ref,ref) -> ref
   local $closure_4 ref
   local $closure_6 ref
   local $struct_8 ref
-  fn.ref 211 307   ; __lambda_std_task_70 fn
+  fn.ref 211 303   ; __lambda_std_task_70 fn
   local.set 2   ; $fn_ref_2
   local.get 1   ; arg 1
   struct.new 180   ; __lambda_env_std_task_72
@@ -6877,7 +6873,7 @@ fn 242 std_task$split__bool__bool___null (ref,i64,i64,i64) -> any
     local.get 4   ; pieces
     local.get 5   ; half
     struct.new 203   ; __lambda_env_std_task_158
-    make_closure 243 277   ; __lambda_std_task_157 fn
+    make_closure 243 273   ; __lambda_std_task_157 fn
     call 49   ; std_task$start_fork__bool___null
     local.set 7   ; right
     local.get 0   ; arg 0
@@ -6896,7 +6892,7 @@ fn 242 std_task$split__bool__bool___null (ref,i64,i64,i64) -> any
     local.get 8   ; left
     local.get 10   ; $call_28
     local.get 9   ; $field_27
-    call.indirect 309   ; fn
+    call.indirect 305   ; fn
     return
   end $L1
   local.get 0   ; arg 0
@@ -6994,7 +6990,7 @@ fn 244 std_task$split__i32__i32__ (ref,i64,i64,i64) -> ref
     local.get 4   ; pieces
     local.get 5   ; half
     struct.new 205   ; __lambda_env_std_task_114
-    make_closure 245 280   ; __lambda_std_task_113 fn
+    make_closure 245 276   ; __lambda_std_task_113 fn
     call 47   ; std_task$start_fork__AnyObject
     local.set 7   ; right
     local.get 0   ; arg 0
@@ -7013,7 +7009,7 @@ fn 244 std_task$split__i32__i32__ (ref,i64,i64,i64) -> ref
     local.get 8   ; left
     local.get 7   ; right
     local.get 9   ; $field_27
-    call.indirect 302   ; fn
+    call.indirect 298   ; fn
     return
   end $L1
   local.get 0   ; arg 0
@@ -7229,7 +7225,7 @@ fn 248 std_task$split__i64__i64__ (ref,i64,i64,i64) -> ref
     local.get 4   ; pieces
     local.get 5   ; half
     struct.new 208   ; __lambda_env_std_task_100
-    make_closure 249 283   ; __lambda_std_task_99 fn
+    make_closure 249 279   ; __lambda_std_task_99 fn
     call 47   ; std_task$start_fork__AnyObject
     local.set 7   ; right
     local.get 0   ; arg 0
@@ -7248,7 +7244,7 @@ fn 248 std_task$split__i64__i64__ (ref,i64,i64,i64) -> ref
     local.get 8   ; left
     local.get 7   ; right
     local.get 9   ; $field_27
-    call.indirect 304   ; fn
+    call.indirect 300   ; fn
     return
   end $L1
   local.get 0   ; arg 0
@@ -7482,7 +7478,7 @@ fn 252 std_task$split__string__string__ (ref,i64,i64,i64) -> ref
     local.get 8   ; left
     local.get 7   ; right
     local.get 9   ; $field_27
-    call.indirect 306   ; fn
+    call.indirect 302   ; fn
     return
   end $L1
   local.get 0   ; arg 0
@@ -7544,7 +7540,7 @@ fn 254 std_task$drain__bool__bool___null (ref,i64) -> any
   call 260   ; std_task$lanes__bool__bool___null
   local.tee 2   ; packets
   array.len
-  array.reserve 310   ; union[]
+  array.reserve 306   ; union[]
   local.set 3   ; placed
   i64.const 0
   local.set 4   ; i
@@ -7558,7 +7554,7 @@ fn 254 std_task$drain__bool__bool___null (ref,i64) -> any
     if $L1 void
       local.get 3   ; placed
       null.const
-      array.push 311 3   ; union placed
+      array.push 307 3   ; union placed
       local.get 4   ; i
       i64.const 1
       i64.add
@@ -7586,7 +7582,7 @@ fn 254 std_task$drain__bool__bool___null (ref,i64) -> any
       local.get 3   ; placed
       local.get 7   ; $field_23
       local.get 6   ; packet
-      array.set 312   ; union[*]
+      array.set 308   ; union[*]
       local.get 5   ; __for_hi_0
       i64.const 1
       i64.add
@@ -7597,7 +7593,7 @@ fn 254 std_task$drain__bool__bool___null (ref,i64) -> any
   local.get 0   ; arg 0
   struct.get 202 1   ; std_task$Run__bool__bool___null.fold
   struct.get 182 0   ; std_task$Fold__bool__bool___null.start
-  call.indirect 277   ; fn
+  call.indirect 273   ; fn
   local.set 8   ; folded
   local.get 3   ; placed
   local.tee 2   ; packets
@@ -7612,7 +7608,7 @@ fn 254 std_task$drain__bool__bool___null (ref,i64) -> any
     if $L5 void
       local.get 2   ; packets
       local.get 5   ; __for_hi_0
-      array.get 312   ; union[*]
+      array.get 308   ; union[*]
       local.tee 3   ; placed
       type_check 0   ; null
       if $L6 void
@@ -7627,7 +7623,7 @@ fn 254 std_task$drain__bool__bool___null (ref,i64) -> any
         local.get 8   ; folded
         local.get 9   ; $field_42
         local.get 6   ; packet
-        call.indirect 309   ; fn
+        call.indirect 305   ; fn
         local.set 8   ; folded
       end $L6
       local.get 5   ; __for_hi_0
@@ -7655,7 +7651,7 @@ fn 255 std_task$drain__i32__i32__ (ref,i64) -> ref
   call 262   ; std_task$lanes__i32__i32__
   local.tee 2   ; packets
   array.len
-  array.reserve 313   ; union[]
+  array.reserve 309   ; union[]
   local.set 3   ; placed
   i64.const 0
   local.set 4   ; i
@@ -7669,7 +7665,7 @@ fn 255 std_task$drain__i32__i32__ (ref,i64) -> ref
     if $L1 void
       local.get 3   ; placed
       null.const
-      array.push 314 3   ; union placed
+      array.push 310 3   ; union placed
       local.get 4   ; i
       i64.const 1
       i64.add
@@ -7697,7 +7693,7 @@ fn 255 std_task$drain__i32__i32__ (ref,i64) -> ref
       local.get 3   ; placed
       local.get 7   ; $field_23
       local.get 6   ; packet
-      array.set 315   ; union[*]
+      array.set 311   ; union[*]
       local.get 5   ; __for_hi_0
       i64.const 1
       i64.add
@@ -7708,7 +7704,7 @@ fn 255 std_task$drain__i32__i32__ (ref,i64) -> ref
   local.get 0   ; arg 0
   struct.get 204 1   ; std_task$Run__i32__i32__.fold
   struct.get 183 0   ; std_task$Fold__i32__i32__.start
-  call.indirect 280   ; fn
+  call.indirect 276   ; fn
   local.set 2   ; packets
   local.get 3   ; placed
   array.len
@@ -7722,7 +7718,7 @@ fn 255 std_task$drain__i32__i32__ (ref,i64) -> ref
     if $L5 void
       local.get 3   ; placed
       local.get 5   ; __for_hi_0
-      array.get 315   ; union[*]
+      array.get 311   ; union[*]
       local.tee 6   ; packet
       type_check 0   ; null
       if $L6 void
@@ -7737,7 +7733,7 @@ fn 255 std_task$drain__i32__i32__ (ref,i64) -> ref
         local.get 2   ; packets
         local.get 9   ; $field_42
         local.get 8   ; $field_40
-        call.indirect 302   ; fn
+        call.indirect 298   ; fn
         local.set 2   ; packets
       end $L6
       local.get 5   ; __for_hi_0
@@ -7764,7 +7760,7 @@ fn 256 std_task$drain__i64__i64 (ref,i64) -> i64
   call 264   ; std_task$lanes__i64__i64
   local.tee 2   ; packets
   array.len
-  array.reserve 316   ; union[]
+  array.reserve 312   ; union[]
   local.set 3   ; placed
   i64.const 0
   local.set 4   ; i
@@ -7778,7 +7774,7 @@ fn 256 std_task$drain__i64__i64 (ref,i64) -> i64
     if $L1 void
       local.get 3   ; placed
       null.const
-      array.push 317 3   ; union placed
+      array.push 313 3   ; union placed
       local.get 4   ; i
       i64.const 1
       i64.add
@@ -7806,7 +7802,7 @@ fn 256 std_task$drain__i64__i64 (ref,i64) -> i64
       local.get 3   ; placed
       local.get 7   ; $field_23
       local.get 6   ; packet
-      array.set 318   ; union[*]
+      array.set 314   ; union[*]
       local.get 5   ; __for_hi_0
       i64.const 1
       i64.add
@@ -7832,7 +7828,7 @@ fn 256 std_task$drain__i64__i64 (ref,i64) -> i64
     if $L5 void
       local.get 2   ; packets
       local.get 7   ; $field_23
-      array.get 318   ; union[*]
+      array.get 314   ; union[*]
       local.tee 3   ; placed
       type_check 0   ; null
       if $L6 void
@@ -7878,7 +7874,7 @@ fn 257 std_task$drain__i64__i64__ (ref,i64) -> ref
   call 266   ; std_task$lanes__i64__i64__
   local.tee 2   ; packets
   array.len
-  array.reserve 319   ; union[]
+  array.reserve 315   ; union[]
   local.set 3   ; placed
   i64.const 0
   local.set 4   ; i
@@ -7892,7 +7888,7 @@ fn 257 std_task$drain__i64__i64__ (ref,i64) -> ref
     if $L1 void
       local.get 3   ; placed
       null.const
-      array.push 320 3   ; union placed
+      array.push 316 3   ; union placed
       local.get 4   ; i
       i64.const 1
       i64.add
@@ -7920,7 +7916,7 @@ fn 257 std_task$drain__i64__i64__ (ref,i64) -> ref
       local.get 3   ; placed
       local.get 7   ; $field_23
       local.get 6   ; packet
-      array.set 321   ; union[*]
+      array.set 317   ; union[*]
       local.get 5   ; __for_hi_0
       i64.const 1
       i64.add
@@ -7931,7 +7927,7 @@ fn 257 std_task$drain__i64__i64__ (ref,i64) -> ref
   local.get 0   ; arg 0
   struct.get 207 1   ; std_task$Run__i64__i64__.fold
   struct.get 185 0   ; std_task$Fold__i64__i64__.start
-  call.indirect 283   ; fn
+  call.indirect 279   ; fn
   local.set 2   ; packets
   local.get 3   ; placed
   array.len
@@ -7945,7 +7941,7 @@ fn 257 std_task$drain__i64__i64__ (ref,i64) -> ref
     if $L5 void
       local.get 3   ; placed
       local.get 5   ; __for_hi_0
-      array.get 321   ; union[*]
+      array.get 317   ; union[*]
       local.tee 6   ; packet
       type_check 0   ; null
       if $L6 void
@@ -7960,7 +7956,7 @@ fn 257 std_task$drain__i64__i64__ (ref,i64) -> ref
         local.get 2   ; packets
         local.get 9   ; $field_42
         local.get 8   ; $field_40
-        call.indirect 304   ; fn
+        call.indirect 300   ; fn
         local.set 2   ; packets
       end $L6
       local.get 5   ; __for_hi_0
@@ -7988,7 +7984,7 @@ fn 258 std_task$drain__std_task_Keyed_string__i64___std_task_Keyed_string__i64__
   call 268   ; std_task$lanes__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null
   local.tee 2   ; packets
   array.len
-  array.reserve 322   ; union[]
+  array.reserve 318   ; union[]
   local.set 3   ; placed
   i64.const 0
   local.set 4   ; i
@@ -8002,7 +7998,7 @@ fn 258 std_task$drain__std_task_Keyed_string__i64___std_task_Keyed_string__i64__
     if $L1 void
       local.get 3   ; placed
       null.const
-      array.push 323 3   ; union placed
+      array.push 319 3   ; union placed
       local.get 4   ; i
       i64.const 1
       i64.add
@@ -8030,7 +8026,7 @@ fn 258 std_task$drain__std_task_Keyed_string__i64___std_task_Keyed_string__i64__
       local.get 3   ; placed
       local.get 7   ; $field_23
       local.get 6   ; packet
-      array.set 324   ; union[*]
+      array.set 320   ; union[*]
       local.get 5   ; __for_hi_0
       i64.const 1
       i64.add
@@ -8055,7 +8051,7 @@ fn 258 std_task$drain__std_task_Keyed_string__i64___std_task_Keyed_string__i64__
     if $L5 void
       local.get 3   ; placed
       local.get 5   ; __for_hi_0
-      array.get 324   ; union[*]
+      array.get 320   ; union[*]
       local.tee 6   ; packet
       type_check 0   ; null
       if $L6 void
@@ -8098,7 +8094,7 @@ fn 259 std_task$drain__string__string__ (ref,i64) -> ref
   call 270   ; std_task$lanes__string__string__
   local.tee 2   ; packets
   array.len
-  array.reserve 325   ; union[]
+  array.reserve 321   ; union[]
   local.set 3   ; placed
   i64.const 0
   local.set 4   ; i
@@ -8112,7 +8108,7 @@ fn 259 std_task$drain__string__string__ (ref,i64) -> ref
     if $L1 void
       local.get 3   ; placed
       null.const
-      array.push 326 3   ; union placed
+      array.push 322 3   ; union placed
       local.get 4   ; i
       i64.const 1
       i64.add
@@ -8140,7 +8136,7 @@ fn 259 std_task$drain__string__string__ (ref,i64) -> ref
       local.get 3   ; placed
       local.get 7   ; $field_23
       local.get 6   ; packet
-      array.set 327   ; union[*]
+      array.set 323   ; union[*]
       local.get 5   ; __for_hi_0
       i64.const 1
       i64.add
@@ -8165,7 +8161,7 @@ fn 259 std_task$drain__string__string__ (ref,i64) -> ref
     if $L5 void
       local.get 3   ; placed
       local.get 5   ; __for_hi_0
-      array.get 327   ; union[*]
+      array.get 323   ; union[*]
       local.tee 6   ; packet
       type_check 0   ; null
       if $L6 void
@@ -8180,7 +8176,7 @@ fn 259 std_task$drain__string__string__ (ref,i64) -> ref
         local.get 2   ; packets
         local.get 9   ; $field_42
         local.get 8   ; $field_40
-        call.indirect 306   ; fn
+        call.indirect 302   ; fn
         local.set 2   ; packets
       end $L6
       local.get 5   ; __for_hi_0
@@ -8211,7 +8207,7 @@ fn 260 std_task$lanes__bool__bool___null (ref,i64) -> ref
     local.get 1   ; arg 1
     local.get 2   ; half
     struct.new 211   ; __lambda_env_std_task_190
-    make_closure 261 286   ; __lambda_std_task_189 fn
+    make_closure 261 282   ; __lambda_std_task_189 fn
     call 47   ; std_task$start_fork__AnyObject
     local.set 3   ; right
     local.get 0   ; arg 0
@@ -8274,7 +8270,7 @@ fn 262 std_task$lanes__i32__i32__ (ref,i64) -> ref
     local.get 1   ; arg 1
     local.get 2   ; half
     struct.new 212   ; __lambda_env_std_task_150
-    make_closure 263 289   ; __lambda_std_task_149 fn
+    make_closure 263 285   ; __lambda_std_task_149 fn
     call 47   ; std_task$start_fork__AnyObject
     local.set 3   ; right
     local.get 0   ; arg 0
@@ -8337,7 +8333,7 @@ fn 264 std_task$lanes__i64__i64 (ref,i64) -> ref
     local.get 1   ; arg 1
     local.get 2   ; half
     struct.new 213   ; __lambda_env_std_task_144
-    make_closure 265 292   ; __lambda_std_task_143 fn
+    make_closure 265 288   ; __lambda_std_task_143 fn
     call 47   ; std_task$start_fork__AnyObject
     local.set 3   ; right
     local.get 0   ; arg 0
@@ -8400,7 +8396,7 @@ fn 266 std_task$lanes__i64__i64__ (ref,i64) -> ref
     local.get 1   ; arg 1
     local.get 2   ; half
     struct.new 214   ; __lambda_env_std_task_124
-    make_closure 267 295   ; __lambda_std_task_123 fn
+    make_closure 267 291   ; __lambda_std_task_123 fn
     call 47   ; std_task$start_fork__AnyObject
     local.set 3   ; right
     local.get 0   ; arg 0
@@ -8658,7 +8654,7 @@ fn 272 std_task$lane__bool__bool___null (ref) -> ref
         local.set 15   ; $call_31
         local.get 12   ; $field_27
         local.get 15   ; $call_31
-        struct.new 269   ; std_task$Folded__Any
+        struct.new 267   ; std_task$Folded__Any
         local.set 16   ; $struct_32
         local.get 1   ; folded
         local.get 16   ; $struct_32
@@ -8761,7 +8757,7 @@ fn 273 std_task$lane__i32__i32__ (ref) -> ref
         local.get 9   ; $field_23
         local.get 10   ; $field_24
         local.get 11   ; $field_25
-        struct.new 270   ; std_task$Run__i32__Any__
+        struct.new 191   ; std_task$Run__i32__AnyObject
         local.set 7   ; packet
         local.get 4   ; pulled
         struct.get 119 0   ; std_task$Pulled__i32.index
@@ -8783,7 +8779,7 @@ fn 273 std_task$lane__i32__i32__ (ref) -> ref
         local.set 15   ; $call_31
         local.get 12   ; $field_27
         local.get 15   ; $call_31
-        struct.new 271   ; std_task$Folded__Any__
+        struct.new 268   ; std_task$Folded__AnyObject
         local.set 16   ; $struct_32
         local.get 1   ; folded
         local.get 16   ; $struct_32
@@ -9011,7 +9007,7 @@ fn 275 std_task$lane__i64__i64__ (ref) -> ref
         local.get 9   ; $field_23
         local.get 10   ; $field_24
         local.get 11   ; $field_25
-        struct.new 272   ; std_task$Run__i64__Any__
+        struct.new 193   ; std_task$Run__i64__AnyObject
         local.set 7   ; packet
         local.get 4   ; pulled
         struct.get 110 0   ; std_task$Pulled__i64.index
@@ -9033,7 +9029,7 @@ fn 275 std_task$lane__i64__i64__ (ref) -> ref
         local.set 15   ; $call_31
         local.get 12   ; $field_27
         local.get 15   ; $call_31
-        struct.new 271   ; std_task$Folded__Any__
+        struct.new 268   ; std_task$Folded__AnyObject
         local.set 16   ; $struct_32
         local.get 1   ; folded
         local.get 16   ; $struct_32
@@ -9335,8 +9331,8 @@ fn 278 std_task$part__bool__bool___null (ref,i64,i64,bool) -> any
   local.get 0   ; arg 0
   struct.get 202 1   ; std_task$Run__bool__bool___null.fold
   struct.get 182 0   ; std_task$Fold__bool__bool___null.start
-  call.indirect 277   ; fn
-  struct.new 328   ; $Cell_Union_bool_null__a94a96af
+  call.indirect 273   ; fn
+  struct.new 324   ; $Cell_Union_bool_null__a94a96af
   local.set 4   ; folded
   local.get 0   ; arg 0
   struct.get 202 0   ; std_task$Run__bool__bool___null.parallel
@@ -9387,7 +9383,7 @@ fn 278 std_task$part__bool__bool___null (ref,i64,i64,bool) -> any
               struct.get 182 2   ; std_task$Fold__bool__bool___null.combine
               local.set 9   ; $field_29
               local.get 4   ; folded
-              struct.get 328 0   ; $Cell_Union_bool_null__a94a96af.value
+              struct.get 324 0   ; $Cell_Union_bool_null__a94a96af.value
               local.set 10   ; $cell_get_30
               local.get 8   ; i
               i64.const 1
@@ -9401,7 +9397,7 @@ fn 278 std_task$part__bool__bool___null (ref,i64,i64,bool) -> any
               local.get 10   ; $cell_get_30
               local.get 12   ; $call_33
               local.get 9   ; $field_29
-              call.indirect 309   ; fn
+              call.indirect 305   ; fn
               return
             end $L5
           end $L4
@@ -9415,7 +9411,7 @@ fn 278 std_task$part__bool__bool___null (ref,i64,i64,bool) -> any
     end $L1
   end $L0
   local.get 4   ; folded
-  struct.get 328 0   ; $Cell_Union_bool_null__a94a96af.value
+  struct.get 324 0   ; $Cell_Union_bool_null__a94a96af.value
   return
 end
 
@@ -9433,15 +9429,15 @@ fn 279 __lambda_std_task_193 (ref,bool) -> void
   local.set 3   ; $field_5
   local.get 0   ; arg 0
   struct.get 217 0   ; __lambda_env_std_task_194.cap_0
-  struct.get 328 0   ; $Cell_Union_bool_null__a94a96af.value
+  struct.get 324 0   ; $Cell_Union_bool_null__a94a96af.value
   local.get 1   ; arg 1
   retag 10   ; bool
   local.get 3   ; $field_5
-  call.indirect 308   ; fn
+  call.indirect 304   ; fn
   local.set 4   ; $call_ind_8
   local.get 2   ; $field_2
   local.get 4   ; $call_ind_8
-  struct.set 328 0   ; $Cell_Union_bool_null__a94a96af.value
+  struct.set 324 0   ; $Cell_Union_bool_null__a94a96af.value
   return
 end
 
@@ -9458,8 +9454,8 @@ fn 280 std_task$part__i32__i32__ (ref,i64,i64,bool) -> ref
   local.get 0   ; arg 0
   struct.get 204 1   ; std_task$Run__i32__i32__.fold
   struct.get 183 0   ; std_task$Fold__i32__i32__.start
-  call.indirect 280   ; fn
-  struct.new 329   ; $Cell_Array_i32__50448dcc
+  call.indirect 276   ; fn
+  struct.new 325   ; $Cell_Array_i32__50448dcc
   local.set 4   ; folded
   local.get 0   ; arg 0
   struct.get 204 0   ; std_task$Run__i32__i32__.parallel
@@ -9510,7 +9506,7 @@ fn 280 std_task$part__i32__i32__ (ref,i64,i64,bool) -> ref
               struct.get 183 2   ; std_task$Fold__i32__i32__.combine
               local.set 9   ; $field_29
               local.get 4   ; folded
-              struct.get 329 0   ; $Cell_Array_i32__50448dcc.value
+              struct.get 325 0   ; $Cell_Array_i32__50448dcc.value
               local.set 10   ; $cell_get_30
               local.get 8   ; i
               i64.const 1
@@ -9524,7 +9520,7 @@ fn 280 std_task$part__i32__i32__ (ref,i64,i64,bool) -> ref
               local.get 10   ; $cell_get_30
               local.get 12   ; $call_33
               local.get 9   ; $field_29
-              call.indirect 302   ; fn
+              call.indirect 298   ; fn
               return
             end $L5
           end $L4
@@ -9538,7 +9534,7 @@ fn 280 std_task$part__i32__i32__ (ref,i64,i64,bool) -> ref
     end $L1
   end $L0
   local.get 4   ; folded
-  struct.get 329 0   ; $Cell_Array_i32__50448dcc.value
+  struct.get 325 0   ; $Cell_Array_i32__50448dcc.value
   return
 end
 
@@ -9555,15 +9551,15 @@ fn 281 __lambda_std_task_153 (ref,i32) -> void
   local.set 3   ; $field_5
   local.get 0   ; arg 0
   struct.get 218 0   ; __lambda_env_std_task_154.cap_0
-  struct.get 329 0   ; $Cell_Array_i32__50448dcc.value
+  struct.get 325 0   ; $Cell_Array_i32__50448dcc.value
   local.get 1   ; arg 1
   retag 5   ; i32
   local.get 3   ; $field_5
-  call.indirect 301   ; fn
+  call.indirect 297   ; fn
   local.set 3   ; $field_5
   local.get 2   ; $field_2
   local.get 3   ; $field_5
-  struct.set 329 0   ; $Cell_Array_i32__50448dcc.value
+  struct.set 325 0   ; $Cell_Array_i32__50448dcc.value
   return
 end
 
@@ -9581,7 +9577,7 @@ fn 282 std_task$part__i64__i64 (ref,i64,i64,bool) -> i64
   struct.get 194 1   ; std_task$Run__i64__i64.fold
   struct.get 184 0   ; std_task$Fold__i64__i64.start
   call.indirect 35   ; fn
-  struct.new 330   ; $Cell_i64_2ae1af19
+  struct.new 326   ; $Cell_i64_2ae1af19
   local.set 4   ; folded
   local.get 0   ; arg 0
   struct.get 194 0   ; std_task$Run__i64__i64.parallel
@@ -9632,7 +9628,7 @@ fn 282 std_task$part__i64__i64 (ref,i64,i64,bool) -> i64
               struct.get 184 2   ; std_task$Fold__i64__i64.combine
               local.set 9   ; $field_29
               local.get 4   ; folded
-              struct.get 330 0   ; $Cell_i64_2ae1af19.value
+              struct.get 326 0   ; $Cell_i64_2ae1af19.value
               local.set 10   ; $cell_get_30
               local.get 8   ; i
               i64.const 1
@@ -9662,7 +9658,7 @@ fn 282 std_task$part__i64__i64 (ref,i64,i64,bool) -> i64
     end $L1
   end $L0
   local.get 4   ; folded
-  struct.get 330 0   ; $Cell_i64_2ae1af19.value
+  struct.get 326 0   ; $Cell_i64_2ae1af19.value
   return
 end
 
@@ -9680,7 +9676,7 @@ fn 283 __lambda_std_task_145 (ref,i64) -> void
   local.set 3   ; $field_5
   local.get 0   ; arg 0
   struct.get 219 0   ; __lambda_env_std_task_146.cap_0
-  struct.get 330 0   ; $Cell_i64_2ae1af19.value
+  struct.get 326 0   ; $Cell_i64_2ae1af19.value
   retag 3   ; i64
   local.get 1   ; arg 1
   retag 3   ; i64
@@ -9689,7 +9685,7 @@ fn 283 __lambda_std_task_145 (ref,i64) -> void
   local.set 4   ; $call_ind_8
   local.get 2   ; $field_2
   local.get 4   ; $call_ind_8
-  struct.set 330 0   ; $Cell_i64_2ae1af19.value
+  struct.set 326 0   ; $Cell_i64_2ae1af19.value
   return
 end
 
@@ -9706,8 +9702,8 @@ fn 284 std_task$part__i64__i64__ (ref,i64,i64,bool) -> ref
   local.get 0   ; arg 0
   struct.get 207 1   ; std_task$Run__i64__i64__.fold
   struct.get 185 0   ; std_task$Fold__i64__i64__.start
-  call.indirect 283   ; fn
-  struct.new 331   ; $Cell_Array_i64__7a395ccd
+  call.indirect 279   ; fn
+  struct.new 327   ; $Cell_Array_i64__7a395ccd
   local.set 4   ; folded
   local.get 0   ; arg 0
   struct.get 207 0   ; std_task$Run__i64__i64__.parallel
@@ -9758,7 +9754,7 @@ fn 284 std_task$part__i64__i64__ (ref,i64,i64,bool) -> ref
               struct.get 185 2   ; std_task$Fold__i64__i64__.combine
               local.set 9   ; $field_29
               local.get 4   ; folded
-              struct.get 331 0   ; $Cell_Array_i64__7a395ccd.value
+              struct.get 327 0   ; $Cell_Array_i64__7a395ccd.value
               local.set 10   ; $cell_get_30
               local.get 8   ; i
               i64.const 1
@@ -9772,7 +9768,7 @@ fn 284 std_task$part__i64__i64__ (ref,i64,i64,bool) -> ref
               local.get 10   ; $cell_get_30
               local.get 12   ; $call_33
               local.get 9   ; $field_29
-              call.indirect 304   ; fn
+              call.indirect 300   ; fn
               return
             end $L5
           end $L4
@@ -9786,7 +9782,7 @@ fn 284 std_task$part__i64__i64__ (ref,i64,i64,bool) -> ref
     end $L1
   end $L0
   local.get 4   ; folded
-  struct.get 331 0   ; $Cell_Array_i64__7a395ccd.value
+  struct.get 327 0   ; $Cell_Array_i64__7a395ccd.value
   return
 end
 
@@ -9803,15 +9799,15 @@ fn 285 __lambda_std_task_127 (ref,i64) -> void
   local.set 3   ; $field_5
   local.get 0   ; arg 0
   struct.get 220 0   ; __lambda_env_std_task_128.cap_0
-  struct.get 331 0   ; $Cell_Array_i64__7a395ccd.value
+  struct.get 327 0   ; $Cell_Array_i64__7a395ccd.value
   local.get 1   ; arg 1
   retag 3   ; i64
   local.get 3   ; $field_5
-  call.indirect 303   ; fn
+  call.indirect 299   ; fn
   local.set 3   ; $field_5
   local.get 2   ; $field_2
   local.get 3   ; $field_5
-  struct.set 331 0   ; $Cell_Array_i64__7a395ccd.value
+  struct.set 327 0   ; $Cell_Array_i64__7a395ccd.value
   return
 end
 
@@ -9829,7 +9825,7 @@ fn 286 std_task$part__std_task_Keyed_string__i64___std_task_Keyed_string__i64___
   struct.get 195 1   ; std_task$Run__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null.fold
   struct.get 186 0   ; std_task$Fold__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null.start
   call.indirect 50   ; fn
-  struct.new 332   ; $Cell_19e837f5b80c649a
+  struct.new 328   ; $Cell_19e837f5b80c649a
   local.set 4   ; folded
   local.get 0   ; arg 0
   struct.get 195 0   ; std_task$Run__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null.parallel
@@ -9880,7 +9876,7 @@ fn 286 std_task$part__std_task_Keyed_string__i64___std_task_Keyed_string__i64___
               struct.get 186 2   ; std_task$Fold__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null.combine
               local.set 9   ; $field_29
               local.get 4   ; folded
-              struct.get 332 0   ; $Cell_19e837f5b80c649a.value
+              struct.get 328 0   ; $Cell_19e837f5b80c649a.value
               local.set 10   ; $cell_get_30
               local.get 8   ; i
               i64.const 1
@@ -9908,7 +9904,7 @@ fn 286 std_task$part__std_task_Keyed_string__i64___std_task_Keyed_string__i64___
     end $L1
   end $L0
   local.get 4   ; folded
-  struct.get 332 0   ; $Cell_19e837f5b80c649a.value
+  struct.get 328 0   ; $Cell_19e837f5b80c649a.value
   return
 end
 
@@ -9925,14 +9921,14 @@ fn 287 __lambda_std_task_177 (ref,ref) -> void
   local.set 3   ; $field_5
   local.get 0   ; arg 0
   struct.get 221 0   ; __lambda_env_std_task_178.cap_0
-  struct.get 332 0   ; $Cell_19e837f5b80c649a.value
+  struct.get 328 0   ; $Cell_19e837f5b80c649a.value
   local.get 1   ; arg 1
   local.get 3   ; $field_5
   call.indirect 244   ; fn
   local.set 3   ; $field_5
   local.get 2   ; $field_2
   local.get 3   ; $field_5
-  struct.set 332 0   ; $Cell_19e837f5b80c649a.value
+  struct.set 328 0   ; $Cell_19e837f5b80c649a.value
   return
 end
 
@@ -9950,7 +9946,7 @@ fn 288 std_task$part__string__string__ (ref,i64,i64,bool) -> ref
   struct.get 196 1   ; std_task$Run__string__string__.fold
   struct.get 187 0   ; std_task$Fold__string__string__.start
   call.indirect 54   ; fn
-  struct.new 333   ; $Cell_Array_string__a8e74f49
+  struct.new 329   ; $Cell_Array_string__a8e74f49
   local.set 4   ; folded
   local.get 0   ; arg 0
   struct.get 196 0   ; std_task$Run__string__string__.parallel
@@ -10001,7 +9997,7 @@ fn 288 std_task$part__string__string__ (ref,i64,i64,bool) -> ref
               struct.get 187 2   ; std_task$Fold__string__string__.combine
               local.set 9   ; $field_29
               local.get 4   ; folded
-              struct.get 333 0   ; $Cell_Array_string__a8e74f49.value
+              struct.get 329 0   ; $Cell_Array_string__a8e74f49.value
               local.set 10   ; $cell_get_30
               local.get 8   ; i
               i64.const 1
@@ -10015,7 +10011,7 @@ fn 288 std_task$part__string__string__ (ref,i64,i64,bool) -> ref
               local.get 10   ; $cell_get_30
               local.get 12   ; $call_33
               local.get 9   ; $field_29
-              call.indirect 306   ; fn
+              call.indirect 302   ; fn
               return
             end $L5
           end $L4
@@ -10029,7 +10025,7 @@ fn 288 std_task$part__string__string__ (ref,i64,i64,bool) -> ref
     end $L1
   end $L0
   local.get 4   ; folded
-  struct.get 333 0   ; $Cell_Array_string__a8e74f49.value
+  struct.get 329 0   ; $Cell_Array_string__a8e74f49.value
   return
 end
 
@@ -10046,15 +10042,15 @@ fn 289 __lambda_std_task_135 (ref,string) -> void
   local.set 3   ; $field_5
   local.get 0   ; arg 0
   struct.get 222 0   ; __lambda_env_std_task_136.cap_0
-  struct.get 333 0   ; $Cell_Array_string__a8e74f49.value
+  struct.get 329 0   ; $Cell_Array_string__a8e74f49.value
   local.get 1   ; arg 1
   retag 9   ; string
   local.get 3   ; $field_5
-  call.indirect 305   ; fn
+  call.indirect 301   ; fn
   local.set 3   ; $field_5
   local.get 2   ; $field_2
   local.get 3   ; $field_5
-  struct.set 333 0   ; $Cell_Array_string__a8e74f49.value
+  struct.set 329 0   ; $Cell_Array_string__a8e74f49.value
   return
 end
 
@@ -10096,7 +10092,7 @@ fn 290 std_task$spread__bool__bool___null (ref,i64,i64) -> any
     local.get 4   ; $div_14
     local.get 2   ; arg 2
     struct.new 223   ; __lambda_env_std_task_210
-    make_closure 291 277   ; __lambda_std_task_209 fn
+    make_closure 291 273   ; __lambda_std_task_209 fn
     call 49   ; std_task$start_fork__bool___null
     local.set 5   ; right
     local.get 0   ; arg 0
@@ -10114,7 +10110,7 @@ fn 290 std_task$spread__bool__bool___null (ref,i64,i64) -> any
     local.get 6   ; left
     local.get 8   ; $call_25
     local.get 7   ; $field_24
-    call.indirect 309   ; fn
+    call.indirect 305   ; fn
     local.set 6   ; left
     local.get 0   ; arg 0
     call 314   ; std_task$give_fork__bool__Any
@@ -10188,7 +10184,7 @@ fn 292 std_task$spread__i32__i32__ (ref,i64,i64) -> ref
     local.get 4   ; $div_14
     local.get 2   ; arg 2
     struct.new 224   ; __lambda_env_std_task_188
-    make_closure 293 280   ; __lambda_std_task_187 fn
+    make_closure 293 276   ; __lambda_std_task_187 fn
     call 47   ; std_task$start_fork__AnyObject
     local.set 5   ; right
     local.get 0   ; arg 0
@@ -10206,7 +10202,7 @@ fn 292 std_task$spread__i32__i32__ (ref,i64,i64) -> ref
     local.get 6   ; left
     local.get 5   ; right
     local.get 7   ; $field_24
-    call.indirect 302   ; fn
+    call.indirect 298   ; fn
     local.set 5   ; right
     local.get 0   ; arg 0
     call 315   ; std_task$give_fork__i32__AnyObject
@@ -10374,7 +10370,7 @@ fn 296 std_task$spread__i64__i64__ (ref,i64,i64) -> ref
     local.get 4   ; $div_14
     local.get 2   ; arg 2
     struct.new 226   ; __lambda_env_std_task_160
-    make_closure 297 283   ; __lambda_std_task_159 fn
+    make_closure 297 279   ; __lambda_std_task_159 fn
     call 47   ; std_task$start_fork__AnyObject
     local.set 5   ; right
     local.get 0   ; arg 0
@@ -10392,7 +10388,7 @@ fn 296 std_task$spread__i64__i64__ (ref,i64,i64) -> ref
     local.get 6   ; left
     local.get 5   ; right
     local.get 7   ; $field_24
-    call.indirect 304   ; fn
+    call.indirect 300   ; fn
     local.set 5   ; right
     local.get 0   ; arg 0
     call 316   ; std_task$give_fork__i64__AnyObject
@@ -10576,7 +10572,7 @@ fn 300 std_task$spread__string__string__ (ref,i64,i64) -> ref
     local.get 6   ; left
     local.get 5   ; right
     local.get 7   ; $field_24
-    call.indirect 306   ; fn
+    call.indirect 302   ; fn
     local.set 5   ; right
     local.get 0   ; arg 0
     call 319   ; std_task$give_fork__string__string__

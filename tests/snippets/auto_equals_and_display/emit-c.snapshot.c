@@ -822,6 +822,7 @@ static vader_string_t concat_5(vader_string_t l0, vader_string_t l1, vader_strin
 static vader_string_t concat_9(vader_string_t l0, vader_string_t l1, vader_string_t l2, vader_string_t l3, vader_string_t l4, vader_string_t l5, vader_string_t l6, vader_string_t l7, vader_string_t l8);
 static vader_string_t snippet$Box$std_core$Display$to_string__AnyObject(void* l0);
 static bool snippet$Box$std_core$Equals$equals__AnyObject(void* l0, void* l1);
+static bool snippet$Box$std_core$Equals$equals__AnyObject$guard(void* l0, vader_box_t l1);
 static vader_string_t snippet$Color$std_core$Display$to_string(uint8_t l0);
 static vader_string_t snippet$Empty$std_core$Display$to_string(void* l0);
 static bool snippet$Empty$std_core$Equals$equals(void* l0, void* l1);
@@ -1679,6 +1680,21 @@ static bool snippet$Empty$std_core$Equals$equals$guard(void* l0, vader_box_t l1)
 		return t0;
 	}
 	return false;
+}
+
+static bool snippet$Box$std_core$Equals$equals__AnyObject$guard(void* l0, vader_box_t l1) {
+	void* l2 = NULL;
+	bool t0;
+	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 2u };
+	void* gc_roots[3] = { &l1, &l0, &l2 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
+	vader_gc_top = &gc_frame;
+	if (l1.tag == 12u) {
+		l2 = l1.payload.obj;
+		t0 = snippet$Box$std_core$Equals$equals__AnyObject(l0, l2);
+		{ bool __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+	}
+	{ vader_gc_top = gc_frame.prev; return false; }
 }
 
 static vader_string_t std_core$finish_buffer(void* l0, int64_t l1) {
@@ -3283,12 +3299,12 @@ static vader_string_t std_core$Display$to_string$$dispatch(vader_box_t recv) {
 
 static bool std_core$Equals$equals$$dispatch(vader_box_t recv, vader_box_t a0) {
 	switch (recv.tag) {
-		case 12u: return snippet$Box$std_core$Equals$equals__AnyObject(recv.payload.obj, a0.payload.obj);
 		case 7u: return snippet$Point$std_core$Equals$equals$guard(recv.payload.obj, a0);
 		case 3u: return snippet$Shape$std_core$Equals$equals$guard(recv.payload.obj, a0);
 		case 9u: return snippet$User$std_core$Equals$equals$guard(recv.payload.obj, a0);
 		case 10u: return snippet$Tree$std_core$Equals$equals$guard(recv.payload.obj, a0);
 		case 11u: return snippet$Empty$std_core$Equals$equals$guard(recv.payload.obj, a0);
+		case 12u: return snippet$Box$std_core$Equals$equals__AnyObject$guard(recv.payload.obj, a0);
 		case 25u: return std_core$i8$Equals$equals$guard(((int8_t) recv.payload.i), a0);
 		case 26u: return std_core$i16$Equals$equals$guard(((int16_t) recv.payload.i), a0);
 		case 4u: return std_core$i32$Equals$equals$guard(((int32_t) recv.payload.i), a0);

@@ -9,7 +9,7 @@ type 6 scalar string
 type 7 scalar i32
 type 8 struct snippet$Box__snippet_Meters { value:5 }
 type 9 struct snippet$Box__f64 { value:5 }
-type 10 struct snippet$Box__snippet_Box_Any_ { value:12 }
+type 10 struct snippet$Box__AnyObject { value:12 }
 type 11 struct snippet$Box__snippet_Box_snippet_Meters_ { value:12 }
 type 12 ref obj
 type 13 struct snippet$Box__snippet_Box_f64_ { value:12 }
@@ -338,10 +338,10 @@ fn 3 snippet$main () -> i32
   call 15   ; concat_3
   call 91   ; std_console$println__string
   local.get 0   ; $arr_0
-  struct.new 10   ; snippet$Box__snippet_Box_Any_
+  struct.new 10   ; snippet$Box__AnyObject
   local.set 0   ; $arr_0
   local.get 1   ; $arr_1
-  struct.new 10   ; snippet$Box__snippet_Box_Any_
+  struct.new 10   ; snippet$Box__AnyObject
   local.set 1   ; $arr_1
   local.get 0   ; $arr_0
   call 6   ; snippet$Box$std_core$Display$to_string__AnyObject
@@ -511,7 +511,7 @@ end
 fn 6 snippet$Box$std_core$Display$to_string__AnyObject (ref) -> string
   local $vcall_3 string
   local.get 0   ; arg 0
-  struct.get 10 0   ; snippet$Box__snippet_Box_Any_.value
+  struct.get 10 0   ; snippet$Box__AnyObject.value
   virtual.call 1 std_core$Display.to_string -> string
   local.set 1   ; $vcall_3
   string.const 7   ; "box("

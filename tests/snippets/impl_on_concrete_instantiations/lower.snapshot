@@ -12,7 +12,7 @@
       std.console.println<string>(snippet.Box<string>.to_string(b))
       std.console.println<string>(concat_3(snippet.Box<i32>.to_string(a), " ", snippet.Box<string>.to_string(b)))
       once: Wrap<Label> = Wrap<AnyObject> { .inner = Label { .text = "y" } }
-      twice: Wrap<Wrap<Label>> = Wrap<Wrap<AnyObject>> { .inner = once }
+      twice: Wrap<Wrap<Label>> = Wrap<AnyObject> { .inner = once }
       std.console.println<string>(concat_3(snippet.Wrap<AnyObject>.to_string(once), " ", snippet.Wrap<AnyObject>.to_string(twice)))
       return 0
   }
@@ -36,7 +36,6 @@
   }
   snippet.Wrap<AnyObject> :: struct { inner: AnyObject }  // snippet$Wrap__AnyObject
   snippet.Wrap<Wrap<Label>> :: struct { inner: AnyObject }  // snippet$Wrap__snippet_Wrap_snippet_Label_
-  snippet.Wrap<Wrap<AnyObject>> :: struct { inner: AnyObject }  // snippet$Wrap__snippet_Wrap_AnyObject_
   concat_3 :: fn(p0: string, p1: string, p2: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

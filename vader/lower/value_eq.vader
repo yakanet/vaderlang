@@ -251,11 +251,15 @@ holds_test :: fn(
     out.push(type_check(value, variant, span))
 }
 
-type_check :: fn(value: LoweredExpr, check: Type, span: Span) -> LoweredExpr = LoweredTypeCheck {
+// `value is check` ; `shared_body` as `LoweredTypeCheck.shared_body` says.
+type_check :: fn(
+    value: LoweredExpr, check: Type, span: Span, shared_body: bool = false,
+) -> LoweredExpr = LoweredTypeCheck {
     .span,
     .type = TY_BOOL,
     .value,
     .check_type = check,
+    .shared_body,
 }
 
 // A part typecheck has proven to compare, yet with no `Equals` to call.

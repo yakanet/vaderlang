@@ -73,55 +73,15 @@ kept_or_any :: fn(impls: ImplRegistry, bindings: Map<i32, Type>) -> Map<i32, Typ
     return out
 }
 
-/// Replace every concrete leaf in a `Type` tree with `Any` while
-/// preserving generic wrappers (Struct / Trait / Array / Union /
-/// Tuple).
-any_leaves_of :: fn(t: Type) -> Type {
-    if t is StructType {
-        if t.args.is_empty() { return erased_as(t) }
-        new_args: Type[*]: []
-        for a in t.args { new_args.push(any_leaves_of(a)) }
-        return mk_struct(t.symbol, new_args)
-    }
-    if t is TraitType {
-        if t.args.is_empty() { return TY_ANY }
-        new_args: Type[*]: []
-        for a in t.args { new_args.push(any_leaves_of(a)) }
-        return TraitType { ...t, .args = new_args }
-    }
-    if t is ArrayType {
-        return ArrayType { ...t, .element = any_leaves_of(t.element) }
-    }
-    if t is UnionType {
-        // Erase THEN build the union (`union_of` dedupes). Every variant that
-        // carries no args erases to `Any`, so a union of N such variants (a
-        // type-param's trait bounds, say `Hash & Equals`, or a many-trait array
-        // bound) would otherwise become a union of N `Any`s, a distinct SHAPE per
-        // arity, each one materialised as its own struct decl under its own, very
-        // long, mangle. `Any | Any` is `Any`.
-        erased: Type[*]: []
-        for v in t.variants {
-            erased.push(any_leaves_of(v))
-        }
-        return union_of(erased)
-    }
-    if t is TupleType {
-        new_elems: Type[*]: []
-        for el in t.elements { new_elems.push(any_leaves_of(el)) }
-        return mk_tuple(new_elems)
-    }
-    return erased_as(t)
-}
-
-// Keep every arg `kept_argument` keeps, collapse every other one to its
-// `Any` leaves (via `keep_concrete_or_erase`). This is the
+// Keep every arg `kept_argument` keeps, erase every other one whole, as the body the
+// instances share does (`kept_or_erased`). This is the
 // single per-arg erasure kernel shared by the vtable-receiver self
 // (`materialize_impl_for_instance`) and the box runtime tag (`erase_generic_struct_tag`):
 // the two MUST agree arg-for-arg or a generic-struct box `vtable miss`es, so the
 // formula lives here once, not copied at each site.
 build_mixed_args_list :: fn(impls: ImplRegistry, args: Type[]) -> Type[*] {
     out: Type[*]: []
-    for a in args { out.push(keep_concrete_or_erase(impls, a)) }
+    for a in args { out.push(kept_or_erased(impls, a)) }
     return out
 }
 
@@ -161,7 +121,7 @@ impl_param_bindings :: fn(entry: ImplEntry, args: Type[]) -> Map<i32, Type> {
 }
 
 /// Variant of `build_impl_subst` keeping the type args `kept_argument` keeps and
-/// erasing every other one to `Any` (see `keep_concrete_or_erase`). Every type
+/// erasing every other one (see `kept_or_erased`). Every type
 /// parameter of a generic impl is mapped, so the substitution is empty exactly
 /// when the impl is concrete (`ImplEntry.is_generic` false).
 build_impl_mixed_subst :: fn(
@@ -175,11 +135,6 @@ build_impl_mixed_subst :: fn(
     }
     return substitution_of(kept)
 }
-
-/// Erase a type arg for the impl-member self-type, but KEEP what `kept_argument`
-/// keeps.
-keep_concrete_or_erase :: fn(impls: ImplRegistry, t: Type) -> Type =
-    impls.kept_argument(t) else any_leaves_of(t)
 
 // The type a generic instance keeps for the argument `t`, or null when it erases
 // it to `Any` : what `kept_type_argument` keeps, and an argument an impl on one
@@ -239,7 +194,7 @@ args_suffix :: fn(args: Type[]) -> string = instance_suffix(args.map(mangle_type
 /// dispatch: `i32.eq` instead of a `virtual.call` thunk) and flattens every
 /// other arg to its bare erased type (`__Any`, `__AnyObject`). The flatten avoids
 /// the inner-shape leak a structure-preserving
-/// `args_suffix(any_leaves_of(...))` would cause, e.g. `Map<Any, Any[]>`
+/// `args_suffix` of the erased types would cause, e.g. `Map<Any, Any[]>`
 /// -> `at__Any__Any__` diverging from a sibling's `at__Any__Any`. All three
 /// suffix sites (`materialize_impl_for_instance`, `find_impl_member_for`,
 /// `lower_for_in`) MUST call this with the same `args` so each call name

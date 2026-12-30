@@ -778,6 +778,9 @@ export LoweredTypeCheck :: struct {
     type:       Type
     value:      LoweredExpr
     check_type: Type
+    /// Whether every instance sharing the body of `check_type`, a generic struct's,
+    /// passes: the tag they share is what the test asks for, not one instance.
+    shared_body: bool
 }
 
 /// Marker for code paths that can't actually be reached (e.g. the

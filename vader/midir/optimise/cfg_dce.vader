@@ -413,6 +413,7 @@ remap_instr :: fn(ins: Instruction, m: i32[]) -> Instruction = match ins {
         .dst = remap_local(m, ins.dst),
         .value = remap_local(m, ins.value),
         .check_type = ins.check_type,
+        .shared_body = ins.shared_body,
     }
     is InstrCast          -> InstrCast {
         .span = ins.span,

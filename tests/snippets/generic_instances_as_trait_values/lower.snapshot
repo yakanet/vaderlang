@@ -1,0 +1,205 @@
+# Lower
+
+## snippet
+  snippet.Point :: struct { x: i32 }  // snippet$Point
+  snippet.Label :: struct { text: string }  // snippet$Label
+  snippet.Point.kind :: fn(self: Point) -> string {  // snippet$Point$Shape$kind
+      "point"
+  }
+  snippet.Point.equals :: fn(self: Point, other: Point) -> bool {  // snippet$Point$std_core$Equals$equals
+      self.x == other.x
+  }
+  snippet.Label.equals :: fn(self: Label, other: Label) -> bool {  // snippet$Label$std_core$Equals$equals
+      self.text == other.text
+  }
+  snippet.same :: fn(a: Equals, b: Equals) -> bool {  // snippet$same
+      @vcall(std.core.Equals.equals, a, b)
+  }
+  snippet.shapes :: fn(point: Point, count: i32 | null, text: null | string, shape: Shape) -> Shape[] {  // snippet$shapes
+      [Box<AnyObject> { .held = point }, Box<AnyObject> { .held = Box<AnyObject> { .held = point } }, Box<AnyObject> { .held = [1] :i32[] }, Box<AnyObject> { .held = [point] :Point[] }, Box<AnyObject> { .held = [1, point] :[i32, Point] }, Box<Any> { .held = count }, Box<null | string> { .held = text }, Box<Any> { .held = shape }, Box<AnyObject> { .held = __lambda_snippet_0 }, Box<AnyObject> { .held = Box<i32> { .held = 1 } }, Box<i32> { .held = 1 }, Pair<i32, AnyObject> { .first = 1, .second = Box<AnyObject> { .held = point } }] :Shape[]
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      point: Point = Point { .x = 1 }
+      {
+          __for_arr_0: Shape[] = snippet.shapes(point, 3, "a", point)
+          __for_len_1: i64 = @array.len(__for_arr_0)
+          __for_i_2: i64 = 0
+          for __for_i_2 < __for_len_1 {
+              shape: Shape = __for_arr_0[__for_i_2]
+              std.console.println<string>(@vcall(snippet.Shape.kind, shape))
+          } @step {
+              __for_i_2 = __for_i_2 +% i64(1)
+          }
+      }
+      values: Equals[] = [Box<AnyObject> { .held = point }, Box<AnyObject> { .held = Label { .text = "a" } }, Box<i32> { .held = 1 }, Box<AnyObject> { .held = Box<AnyObject> { .held = point } }, point, Label { .text = "a" }, 1, "a"] :Equals[]
+      {
+          __for_arr_3: Equals[] = values
+          __for_len_4: i64 = @array.len(__for_arr_3)
+          __for_i_5: i64 = 0
+          for __for_i_5 < __for_len_4 {
+              a: Equals = __for_arr_3[__for_i_5]
+              row: string = std.string.join({
+                  __fuse_arr_6: Equals[] = values
+                  f: __lambda_env_snippet_2 = __lambda_env_snippet_2 { .cap_0 = a }
+                  out: string[*] = @array.reserve(@array.len(__fuse_arr_6))
+                  {
+                      __fuse_len_0: i64 = @array.len(__fuse_arr_6)
+                      __fuse_i_1: i64 = 0
+                      for __fuse_i_1 < __fuse_len_0 {
+                          x: Equals = __fuse_arr_6[__fuse_i_1]
+                          x: string = __lambda_snippet_1(f, x)
+                          @array.push(out, x)
+                      } @step {
+                          __fuse_i_1 = __fuse_i_1 +% i64(1)
+                      }
+                  }
+                  out
+              } :string[*], "")
+              std.console.println<string>(row)
+          } @step {
+              __for_i_5 = __for_i_5 +% i64(1)
+          }
+      }
+      return 0
+  }
+  __lambda_snippet_0 :: fn(x: i32) -> i32 {
+      x
+  }
+  __lambda_env_snippet_2 :: struct { cap_0: Equals }
+  __lambda_snippet_1 :: fn(__env_7: __lambda_env_snippet_2, b: Equals) -> string {
+      if snippet.same(__env_7.cap_0, b) { "1" } else { "." } :string
+  }
+  snippet.Box<Point> :: struct { held: AnyObject }  // snippet$Box__snippet_Point
+  snippet.Box<AnyObject>.kind :: fn(self: Box<AnyObject>) -> string {  // snippet$Box$Shape$kind__AnyObject
+      "box"
+  }
+  snippet.Box<AnyObject>.equals :: fn(self: Box<AnyObject>, other: Box<AnyObject>) -> bool {  // snippet$Box$std_core$Equals$equals__AnyObject
+      @vcall(std.core.Equals.equals, self.held, other.held)
+  }
+  snippet.Box<i32 | null> :: struct { held: Any }  // snippet$Box__i32___null
+  snippet.Box<Any>.kind :: fn(self: Box<Any>) -> string {  // snippet$Box$Shape$kind__Any
+      "box"
+  }
+  snippet.Box<Any>.equals :: fn(self: Box<Any>, other: Box<Any>) -> bool {  // snippet$Box$std_core$Equals$equals__Any
+      @vcall(std.core.Equals.equals, self.held, other.held)
+  }
+  snippet.Box<null | string> :: struct { held: null | string }  // snippet$Box__null___string
+  snippet.Box<null | string>.kind :: fn(self: Box<null | string>) -> string {  // snippet$Box$Shape$kind__null___string
+      "box"
+  }
+  snippet.Box<i32> :: struct { held: i32 }  // snippet$Box__i32
+  snippet.Box<i32>.kind :: fn(self: Box<i32>) -> string {  // snippet$Box$Shape$kind__i32
+      "box"
+  }
+  snippet.Box<i32>.equals :: fn(self: Box<i32>, other: Box<i32>) -> bool {  // snippet$Box$std_core$Equals$equals__i32
+      self.held == other.held
+  }
+  snippet.Pair<i32, Box<Point>> :: struct { first: i32, second: AnyObject }  // snippet$Pair__i32__snippet_Box_snippet_Point_
+  snippet.Pair<i32, AnyObject>.kind :: fn(self: Pair<i32, AnyObject>) -> string {  // snippet$Pair$Shape$kind__i32__AnyObject
+      "pair"
+  }
+  snippet.Box<AnyObject> :: struct { held: AnyObject }  // snippet$Box__AnyObject
+  snippet.Box<Any> :: struct { held: Any }  // snippet$Box__Any
+  snippet.Pair<i32, AnyObject> :: struct { first: i32, second: AnyObject }  // snippet$Pair__i32__AnyObject
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  snippet$Point$std_core$Equals$equals$guard :: fn(self: Point, other: Any) -> bool {
+      (other is Point) && snippet.Point.equals(self, Point(other))
+  }
+  snippet$Label$std_core$Equals$equals$guard :: fn(self: Label, other: Any) -> bool {
+      (other is Label) && snippet.Label.equals(self, Label(other))
+  }
+  snippet$Box$std_core$Equals$equals__AnyObject$guard :: fn(self: Box<AnyObject>, other: Any) -> bool {
+      (other is Box<AnyObject>) && snippet.Box<AnyObject>.equals(self, Box<AnyObject>(other))
+  }
+  snippet$Box$std_core$Equals$equals__Any$guard :: fn(self: Box<Any>, other: Any) -> bool {
+      (other is Box<Any>) && snippet.Box<Any>.equals(self, Box<Any>(other))
+  }
+  snippet$Box$std_core$Equals$equals__i32$guard :: fn(self: Box<i32>, other: Any) -> bool {
+      (other is Box<i32>) && snippet.Box<i32>.equals(self, Box<i32>(other))
+  }
+  vtable snippet.Shape.kind for Box<Any>  snippet.Box<Any>.kind  // snippet$Box$Shape$kind__Any
+  vtable snippet.Shape.kind for Box<AnyObject>  snippet.Box<AnyObject>.kind  // snippet$Box$Shape$kind__AnyObject
+  vtable snippet.Shape.kind for Box<i32>  snippet.Box<i32>.kind  // snippet$Box$Shape$kind__i32
+  vtable snippet.Shape.kind for Box<null | string>  snippet.Box<null | string>.kind  // snippet$Box$Shape$kind__null___string
+  vtable snippet.Shape.kind for Pair<i32, AnyObject>  snippet.Pair<i32, AnyObject>.kind  // snippet$Pair$Shape$kind__i32__AnyObject
+  vtable snippet.Shape.kind for Point  snippet.Point.kind  // snippet$Point$Shape$kind
+  vtable std.core.Equals.equals for Box<Any>  snippet$Box$std_core$Equals$equals__Any$guard
+  vtable std.core.Equals.equals for Box<AnyObject>  snippet$Box$std_core$Equals$equals__AnyObject$guard
+  vtable std.core.Equals.equals for Box<i32>  snippet$Box$std_core$Equals$equals__i32$guard
+  vtable std.core.Equals.equals for Label  snippet$Label$std_core$Equals$equals$guard
+  vtable std.core.Equals.equals for Point  snippet$Point$std_core$Equals$equals$guard
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.bool.equals  // std_core$bool$Equals$equals
+    fn std.core.char.equals  // std_core$char$Equals$equals
+    fn std.core.f32.equals  // std_core$f32$Equals$equals
+    fn std.core.f64.equals  // std_core$f64$Equals$equals
+    fn std.core.i16.equals  // std_core$i16$Equals$equals
+    fn std.core.i32.equals  // std_core$i32$Equals$equals
+    fn std.core.i64.equals  // std_core$i64$Equals$equals
+    fn std.core.i8.equals  // std_core$i8$Equals$equals
+    fn std.core.string.equals  // std_core$string$Equals$equals
+    fn std.core.u16.equals  // std_core$u16$Equals$equals
+    fn std.core.u32.equals  // std_core$u32$Equals$equals
+    fn std.core.u64.equals  // std_core$u64$Equals$equals
+    fn std.core.u8.equals  // std_core$u8$Equals$equals
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    fn std_core$bool$Equals$equals$guard
+    fn std_core$char$Equals$equals$guard
+    fn std_core$f32$Equals$equals$guard
+    fn std_core$f64$Equals$equals$guard
+    fn std_core$i16$Equals$equals$guard
+    fn std_core$i32$Equals$equals$guard
+    fn std_core$i64$Equals$equals$guard
+    fn std_core$i8$Equals$equals$guard
+    fn std_core$string$Equals$equals$guard
+    fn std_core$u16$Equals$equals$guard
+    fn std_core$u32$Equals$equals$guard
+    fn std_core$u64$Equals$equals$guard
+    fn std_core$u8$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/string
+    fn std.string.join  // std_string$join
+  std/string_builder
+    fn std.string_builder.StringBuilder.to_string  // std_string__builder$StringBuilder$std_core$Display$to_string
+    fn std.string_builder.append  // std_string__builder$append
+    fn std.string_builder.byte_len  // std_string__builder$byte_len
+    struct std.string_builder.StringBuilder  // std_string__builder$StringBuilder
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec

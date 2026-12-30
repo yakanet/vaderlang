@@ -90,7 +90,7 @@
           __off_9 = std.core.write_int(__buf_8, __off_9, chain.depth)
           std.core.finish_buffer(__buf_8, __off_9)
       } :string)
-      lifted: Chain<i32> = snippet.lift<i32>(Pair<Any[*]> { .first = [1, 2, 3] :i32[*], .count = 0 })
+      lifted: Chain<i32> = snippet.lift<i32>(Pair<AnyObject> { .first = [1, 2, 3] :i32[*], .count = 0 })
       std.console.println<string>({
           __buf_10: Buffer = std_core$Intrinsic$new_byte_buffer(i64(62))
           __off_11: i64 = 0
@@ -117,7 +117,7 @@
           }
       } :Chain<i32>
   }
-  snippet.Pair<Any[]> :: struct { first: AnyObject, count: i32 }  // snippet$Pair__Any__
+  snippet.Pair<AnyObject> :: struct { first: AnyObject, count: i32 }  // snippet$Pair__AnyObject
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

@@ -598,15 +598,13 @@
     struct std.task.Fold<bool, Any>  // std_task$Fold__bool__Any
     struct std.task.Fold<bool, bool | null>  // std_task$Fold__bool__bool___null
     struct std.task.Fold<i32, AnyObject>  // std_task$Fold__i32__AnyObject
-    struct std.task.Fold<i32, Any[]>  // std_task$Fold__i32__Any__
     struct std.task.Fold<i32, i32[]>  // std_task$Fold__i32__i32__
     struct std.task.Fold<i64, AnyObject>  // std_task$Fold__i64__AnyObject
-    struct std.task.Fold<i64, Any[]>  // std_task$Fold__i64__Any__
     struct std.task.Fold<i64, i64>  // std_task$Fold__i64__i64
     struct std.task.Fold<i64, i64[]>  // std_task$Fold__i64__i64__
     struct std.task.Fold<string, string[]>  // std_task$Fold__string__string__
     struct std.task.Folded<Any>  // std_task$Folded__Any
-    struct std.task.Folded<Any[]>  // std_task$Folded__Any__
+    struct std.task.Folded<AnyObject>  // std_task$Folded__AnyObject
     struct std.task.Folded<Keyed<string, i64> | null>  // std_task$Folded__std_task_Keyed_string__i64____null
     struct std.task.Folded<bool | null>  // std_task$Folded__bool___null
     struct std.task.Folded<i32[]>  // std_task$Folded__i32__
@@ -642,10 +640,8 @@
     struct std.task.Run<bool, Any>  // std_task$Run__bool__Any
     struct std.task.Run<bool, bool | null>  // std_task$Run__bool__bool___null
     struct std.task.Run<i32, AnyObject>  // std_task$Run__i32__AnyObject
-    struct std.task.Run<i32, Any[]>  // std_task$Run__i32__Any__
     struct std.task.Run<i32, i32[]>  // std_task$Run__i32__i32__
     struct std.task.Run<i64, AnyObject>  // std_task$Run__i64__AnyObject
-    struct std.task.Run<i64, Any[]>  // std_task$Run__i64__Any__
     struct std.task.Run<i64, i64>  // std_task$Run__i64__i64
     struct std.task.Run<i64, i64[]>  // std_task$Run__i64__i64__
     struct std.task.Run<string, string[]>  // std_task$Run__string__string__

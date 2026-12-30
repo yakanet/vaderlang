@@ -298,6 +298,7 @@
     fn std.task.stop_waiting<i64>  // std_task$stop_waiting__i64
     fn std.task.taken_at<i64>  // std_task$taken_at__i64
     fn std.task.wrapped  // std_task$wrapped
+    fn std_task$Task$std_core$Equals$equals__Any$guard
     fn std_task$Task$std_core$Equals$equals__i64$guard
     fn std_task$started$keep
     fn std_task$started$singleton

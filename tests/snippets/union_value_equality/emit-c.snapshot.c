@@ -61,6 +61,7 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static bool snippet$Box$std_core$Equals$equals__AnyObject(void* l0, void* l1);
+static bool snippet$Box$std_core$Equals$equals__AnyObject$guard(void* l0, vader_box_t l1);
 static bool snippet$Color$Equals$equals(uint8_t l0, uint8_t l1);
 static bool snippet$Color$Equals$equals$guard(uint8_t l0, vader_box_t l1);
 static bool snippet$Label$std_core$Equals$equals(void* l0, void* l1);
@@ -745,6 +746,21 @@ static bool snippet$Label$std_core$Equals$equals$guard(void* l0, vader_box_t l1)
 	return false;
 }
 
+static bool snippet$Box$std_core$Equals$equals__AnyObject$guard(void* l0, vader_box_t l1) {
+	void* l2 = NULL;
+	bool t0;
+	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 2u };
+	void* gc_roots[3] = { &l1, &l0, &l2 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
+	vader_gc_top = &gc_frame;
+	if (l1.tag == 7u) {
+		l2 = l1.payload.obj;
+		t0 = snippet$Box$std_core$Equals$equals__AnyObject(l0, l2);
+		{ bool __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+	}
+	{ vader_gc_top = gc_frame.prev; return false; }
+}
+
 static bool snippet$Color$Equals$equals$guard(uint8_t l0, vader_box_t l1) {
 	uint8_t l2;
 	bool t0;
@@ -995,9 +1011,9 @@ static int64_t system_posix$write(int32_t l0, void* l1) {
 /* vtable dispatchers */
 static bool std_core$Equals$equals$$dispatch(vader_box_t recv, vader_box_t a0) {
 	switch (recv.tag) {
-		case 7u: return snippet$Box$std_core$Equals$equals__AnyObject(recv.payload.obj, a0.payload.obj);
 		case 2u: return snippet$Point$std_core$Equals$equals$guard(recv.payload.obj, a0);
 		case 4u: return snippet$Label$std_core$Equals$equals$guard(recv.payload.obj, a0);
+		case 7u: return snippet$Box$std_core$Equals$equals__AnyObject$guard(recv.payload.obj, a0);
 		case 27u: return snippet$Color$Equals$equals$guard(((uint8_t) recv.payload.i), a0);
 		case 17u: return std_core$i8$Equals$equals$guard(((int8_t) recv.payload.i), a0);
 		case 18u: return std_core$i16$Equals$equals$guard(((int16_t) recv.payload.i), a0);

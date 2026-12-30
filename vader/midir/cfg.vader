@@ -507,6 +507,8 @@ export InstrTypeCheck :: struct {
     dst:        LocalId
     value:      LocalId
     check_type: Type
+    /// `LoweredTypeCheck.shared_body`.
+    shared_body: bool
 }
 
 /// Static type cast: same as LoweredCast ; emits a tag re-stamp or

@@ -199,6 +199,7 @@
     fn std.task.start<string[*]>  // std_task$start__string__
     fn std.task.started  // std_task$started
     fn std.task.stop_waiting<string[*]>  // std_task$stop_waiting__string__
+    fn std_task$Task$std_core$Equals$equals__string__$guard
     fn std_task$started$keep
     fn std_task$started$singleton
     struct __defer_env_std_task_1

@@ -1667,7 +1667,11 @@ build_type_check :: fn(fn_ctx: FnCtx, e: LoweredTypeCheck) -> LocalId | null {
     value :: build_expr(fn_ctx, e.value) else return null
     dst :: fresh_tmp(fn_ctx, "type_check", e.type)
     emit(fn_ctx, InstrTypeCheck {
-        .dst, .value, .check_type = e.check_type, .span = e.span,
+        .dst,
+        .value,
+        .check_type = e.check_type,
+        .shared_body = e.shared_body,
+        .span = e.span,
     })
     return dst
 }

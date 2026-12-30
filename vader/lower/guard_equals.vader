@@ -10,11 +10,12 @@
 //     Point$Equals$equals$guard(self: Point, other: any) =
 //         other is Point && Point$Equals$equals(self, other as Point)
 //
-// A receiver that does not carry its own tag (`carries_own_tag`) keeps its plain
-// entry, since a tag test cannot tell it apart: an enum's tag answers as its
-// representation's, a distinct boxes under that tag, and a generic instance whose
-// body other instances share has none (refused beside another variant in a
-// `T: Equals` union).
+// A generic instance is tested by the tag of the body it shares with others: two
+// boxes of different types reach the impl, whose erased fields are compared through
+// this same dispatch.
+//
+// A receiver tagged as another type (a distinct over an object, `carries_own_tag`)
+// keeps its plain entry, since a tag test cannot tell it apart.
 
 module "vader/lower"
 
@@ -27,7 +28,7 @@ import "vader/core/types"
 import "vader/front/typecheck"
 import "vader/lower/ir"
 
-/// Route every `Equals` vtable slot whose receiver carries its own tag through a
+/// Route every `Equals` vtable slot whose receiver a tag tells apart through a
 /// guard fn, see the file header. Runs before `collect_vtable_entries`, which then
 /// registers the guards in the slots their impls leave.
 ///
@@ -51,7 +52,7 @@ guard_equals_slots :: fn(project: LoweredProject, project_ctx: LowerProjectCtx) 
                 continue
             }
             receiver :: d.params[0].type
-            if !carries_own_tag(receiver) {
+            if receiver !is StructType && !carries_own_tag(receiver) {
                 continue
             }
             unslotted :: MonoEntry { ...d.origin, .vtable_slot = null }
@@ -76,7 +77,7 @@ guard_for :: fn(d: LoweredFnDecl, receiver: Type, project_ctx: LowerProjectCtx) 
         .type = receiver,
         .value = other_ref,
     }
-    same_type :: type_check(other_ref, receiver, span)
+    same_type :: type_check(other_ref, receiver, span, shared_body = true)
     answer :: guarded_answer(d, [self_ref, other_as_receiver], project_ctx, span)
     // A symbol of its own, so the DCE reaches the guard through the vtable slot only.
     id :: next_project_synthetic_id(project_ctx)

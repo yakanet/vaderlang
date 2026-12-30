@@ -1,0 +1,107 @@
+# Typecheck
+
+## tests/snippets/generic_instances_as_trait_values
+  StructDecl     Box                  :: Box<T>
+  StructDecl     Label                :: Label
+  FnDecl         main                 :: fn() -> i32
+  StructDecl     Pair                 :: Pair<A, B>
+  StructDecl     Point                :: Point
+  FnDecl         same                 :: fn(Equals, Equals) -> bool
+  TraitDecl      Shape                :: Shape
+  FnDecl         shapes               :: fn(Point, i32 | null, null | string, Shape) -> Shape[]
+  expr 27:34    StringLitExpr  :: string
+  expr 31:34    StringLitExpr  :: string
+  expr 35:34    StringLitExpr  :: string
+  expr 39:47    BinaryExpr     :: bool
+  expr 39:47    FieldExpr      :: T
+  expr 39:47    IdentExpr      :: Box<T>
+  expr 39:60    FieldExpr      :: T
+  expr 39:60    IdentExpr      :: Box<T>
+  expr 43:47    BinaryExpr     :: bool
+  expr 43:47    FieldExpr      :: i32
+  expr 43:47    IdentExpr      :: Point
+  expr 43:57    FieldExpr      :: i32
+  expr 43:57    IdentExpr      :: Point
+  expr 47:47    BinaryExpr     :: bool
+  expr 47:47    FieldExpr      :: string
+  expr 47:47    IdentExpr      :: Label
+  expr 47:60    FieldExpr      :: string
+  expr 47:60    IdentExpr      :: Label
+  expr 50:44    CallExpr       :: bool
+  expr 50:44    FieldExpr      :: fn(Equals) -> bool
+  expr 50:44    IdentExpr      :: Equals
+  expr 50:53    IdentExpr      :: Equals
+  expr 52:95    SeqLitExpr     :: Shape[]
+  expr 53:18    IdentExpr      :: Point
+  expr 53:5     StructLitExpr  :: Box<Point>
+  expr 54:23    StructLitExpr  :: Box<Point>
+  expr 54:36    IdentExpr      :: Point
+  expr 54:5     StructLitExpr  :: Box<Box<Point>>
+  expr 55:18    SeqLitExpr     :: i32[]
+  expr 55:5     StructLitExpr  :: Box<i32[]>
+  expr 56:20    SeqLitExpr     :: Point[]
+  expr 56:21    IdentExpr      :: Point
+  expr 56:5     StructLitExpr  :: Box<Point[]>
+  expr 57:25    SeqLitExpr     :: [i32, Point]
+  expr 57:29    IdentExpr      :: Point
+  expr 57:5     StructLitExpr  :: Box<[i32, Point]>
+  expr 58:23    IdentExpr      :: i32 | null
+  expr 58:5     StructLitExpr  :: Box<i32 | null>
+  expr 59:26    IdentExpr      :: null | string
+  expr 59:5     StructLitExpr  :: Box<null | string>
+  expr 60:18    IdentExpr      :: Shape
+  expr 60:5     StructLitExpr  :: Box<Shape>
+  expr 61:27    LambdaExpr     :: fn(i32) -> i32
+  expr 61:34    IdentExpr      :: i32
+  expr 61:5     StructLitExpr  :: Box<fn(i32) -> i32>
+  expr 62:21    StructLitExpr  :: Box<i32>
+  expr 62:5     StructLitExpr  :: Box<Box<i32>>
+  expr 63:5     StructLitExpr  :: Box<i32>
+  expr 64:32    StructLitExpr  :: Box<Point>
+  expr 64:45    IdentExpr      :: Point
+  expr 64:5     StructLitExpr  :: Pair<i32, Box<Point>>
+  expr 68:14    StructLitExpr  :: Point
+  expr 69:18    CallExpr       :: Shape[]
+  expr 69:18    IdentExpr      :: fn(Point, i32 | null, null | string, Shape) -> Shape[]
+  expr 69:25    IdentExpr      :: Point
+  expr 69:35    StringLitExpr  :: string
+  expr 69:40    IdentExpr      :: Point
+  expr 70:17    CallExpr       :: string
+  expr 70:17    FieldExpr      :: fn() -> string
+  expr 70:17    IdentExpr      :: Shape
+  expr 70:9     CallExpr       :: void
+  expr 70:9     IdentExpr      :: fn(T) -> void
+  expr 72:23    SeqLitExpr     :: Equals[]
+  expr 73:22    IdentExpr      :: Point
+  expr 73:9     StructLitExpr  :: Box<Point>
+  expr 74:22    StructLitExpr  :: Label
+  expr 74:30    StringLitExpr  :: string
+  expr 74:9     StructLitExpr  :: Box<Label>
+  expr 75:9     StructLitExpr  :: Box<i32>
+  expr 76:27    StructLitExpr  :: Box<Point>
+  expr 76:40    IdentExpr      :: Point
+  expr 76:9     StructLitExpr  :: Box<Box<Point>>
+  expr 77:9     IdentExpr      :: Point
+  expr 78:17    StringLitExpr  :: string
+  expr 78:9     StructLitExpr  :: Label
+  expr 80:9     StringLitExpr  :: string
+  expr 82:14    IdentExpr      :: Equals[]
+  expr 83:16    CallExpr       :: Iterator<string>
+  expr 83:16    CallExpr       :: string
+  expr 83:16    CallExpr       :: string[*]
+  expr 83:16    FieldExpr      :: fn() -> string[*]
+  expr 83:16    FieldExpr      :: fn(fn(Equals) -> string) -> Iterator<string>
+  expr 83:16    FieldExpr      :: fn(string) -> string
+  expr 83:16    IdentExpr      :: Equals[]
+  expr 83:27    LambdaExpr     :: fn(Equals) -> string
+  expr 83:34    IfExpr         :: string
+  expr 83:37    CallExpr       :: bool
+  expr 83:37    IdentExpr      :: fn(Equals, Equals) -> bool
+  expr 83:42    IdentExpr      :: Equals
+  expr 83:45    IdentExpr      :: Equals
+  expr 83:50    StringLitExpr  :: string
+  expr 83:63    StringLitExpr  :: string
+  expr 83:85    StringLitExpr  :: string
+  expr 84:17    IdentExpr      :: string
+  expr 84:9     CallExpr       :: void
+  expr 84:9     IdentExpr      :: fn(T) -> void

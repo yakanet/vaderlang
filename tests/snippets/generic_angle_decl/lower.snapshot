@@ -103,13 +103,12 @@
   }
   snippet.make_nested<i32> :: fn(v: i32) -> Box<Box<i32>> {  // snippet$make_nested__i32
       inner: Box<i32> = Box<i32> { .value = v }
-      return Box<Box<Any>> { .value = inner }
+      return Box<AnyObject> { .value = inner }
   }
   snippet.make_box<i32> :: fn(v: i32) -> Box<i32> {  // snippet$make_box__i32
       return Box<i32> { .value = v }
   }
-  snippet.Box<Box<Any>> :: struct { value: AnyObject }  // snippet$Box__snippet_Box_Any_
-  snippet.Box<Any> :: struct { value: Any }  // snippet$Box__Any
+  snippet.Box<AnyObject> :: struct { value: AnyObject }  // snippet$Box__AnyObject
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

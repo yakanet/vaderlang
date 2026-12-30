@@ -1,0 +1,87 @@
+// Instances of a generic struct held as trait values, whatever their argument: a
+// struct, another instance, an array, a tuple, a union, a trait value, a function.
+// Those whose argument is held by reference share one body, and one row of the
+// dispatch.
+//
+// `equals` between two of them compares what they hold, and answers `false` against
+// a value of another type without running the impl.
+//
+// Expected: eleven `box`, one `pair`, then a matrix whose diagonal is `1`.
+
+module "snippet"
+
+import "std/console"
+import "std/iter"
+import "std/string"
+
+Shape :: trait {
+    kind :: fn(self) -> string
+}
+
+Box :: struct<T> { held: T }
+Pair :: struct<A, B> { first: A, second: B }
+Point :: struct { x: i32 }
+Label :: struct { text: string }
+
+Box<T> implements<T> Shape {
+    kind :: fn(self) -> string = "box"
+}
+
+Pair<A, B> implements<A, B> Shape {
+    kind :: fn(self) -> string = "pair"
+}
+
+Point implements Shape {
+    kind :: fn(self) -> string = "point"
+}
+
+Box<T> implements<T: Equals> Equals {
+    equals :: fn(self, other: Self) -> bool = self.held == other.held
+}
+
+Point implements Equals {
+    equals :: fn(self, other: Self) -> bool = self.x == other.x
+}
+
+Label implements Equals {
+    equals :: fn(self, other: Self) -> bool = self.text == other.text
+}
+
+same :: fn(a: Equals, b: Equals) -> bool = a.equals(b)
+
+shapes :: fn(point: Point, count: i32 | null, text: string | null, shape: Shape) -> Shape[] = [
+    Box<Point> { point },
+    Box<Box<Point>> { Box<Point> { point } },
+    Box<i32[]> { [1] },
+    Box<Point[]> { [point] },
+    Box<[i32, Point]> { [1, point] },
+    Box<i32 | null> { count },
+    Box<string | null> { text },
+    Box<Shape> { shape },
+    Box<fn(i32) -> i32> { (x) -> x },
+    Box<Box<i32>> { Box<i32> { 1 } },
+    Box<i32> { 1 },
+    Pair<i32, Box<Point>> { 1, Box<Point> { point } },
+]
+
+main :: fn() -> i32 {
+    point :: Point { 1 }
+    for shape in shapes(point, 3, "a", point) {
+        println(shape.kind())
+    }
+    values: Equals[]: [
+        Box<Point> { point },
+        Box<Label> { Label { "a" } },
+        Box<i32> { 1 },
+        Box<Box<Point>> { Box<Point> { point } },
+        point,
+        Label { "a" },
+        1,
+        "a",
+    ]
+    for a in values {
+        row :: values.map((b) -> if same(a, b) { "1" } else { "." }).collect().join("")
+        println(row)
+    }
+    return 0
+}

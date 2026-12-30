@@ -6,7 +6,7 @@
 
 typedef struct vader_struct_snippet$Box__snippet_Meters_t vader_struct_snippet$Box__snippet_Meters_t;
 typedef struct vader_struct_snippet$Box__f64_t vader_struct_snippet$Box__f64_t;
-typedef struct vader_struct_snippet$Box__snippet_Box_Any__t vader_struct_snippet$Box__snippet_Box_Any__t;
+typedef struct vader_struct_snippet$Box__AnyObject_t vader_struct_snippet$Box__AnyObject_t;
 typedef struct vader_struct_snippet$Box__snippet_Box_snippet_Meters__t vader_struct_snippet$Box__snippet_Box_snippet_Meters__t;
 typedef struct vader_struct_snippet$Box__snippet_Box_f64__t vader_struct_snippet$Box__snippet_Box_f64__t;
 typedef struct vader_struct_std_core$Buffer_t vader_struct_std_core$Buffer_t;
@@ -23,7 +23,7 @@ struct vader_struct_snippet$Box__f64_t {
 	vader_obj_header_t header;
 	double f_value;
 };
-struct vader_struct_snippet$Box__snippet_Box_Any__t {
+struct vader_struct_snippet$Box__AnyObject_t {
 	vader_obj_header_t header;
 	void* f_value;
 };
@@ -891,9 +891,8 @@ const vader_type_info_t vader_type_info_table[38] = {
 	},
 	[9] = { .kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Box__f64_t) },
 	[10] = {
-		.kind = VADER_TYPE_KIND_STRUCT,
-		.size = sizeof(vader_struct_snippet$Box__snippet_Box_Any__t),
-		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Box__snippet_Box_Any__t, f_value) },
+		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Box__AnyObject_t),
+		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Box__AnyObject_t, f_value) },
 		.ref_count = 1,
 	},
 	[11] = {
@@ -1162,11 +1161,11 @@ static int32_t snippet$main(void) {
 	l5 = snippet$Box$std_core$Display$to_string__f64(l1);
 	t0 = concat_3(l4, 4u, l5);
 	std_console$println__string(t0);
-	vader_struct_snippet$Box__snippet_Box_Any__t* _a10_obj = (vader_struct_snippet$Box__snippet_Box_Any__t*) vader_gc_alloc(sizeof(vader_struct_snippet$Box__snippet_Box_Any__t));
+	vader_struct_snippet$Box__AnyObject_t* _a10_obj = (vader_struct_snippet$Box__AnyObject_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Box__AnyObject_t));
 	vader_obj_header_init(_a10_obj, 10u);
 	_a10_obj->f_value = l0;
 	l0 = (void*) _a10_obj;
-	vader_struct_snippet$Box__snippet_Box_Any__t* _a11_obj = (vader_struct_snippet$Box__snippet_Box_Any__t*) vader_gc_alloc(sizeof(vader_struct_snippet$Box__snippet_Box_Any__t));
+	vader_struct_snippet$Box__AnyObject_t* _a11_obj = (vader_struct_snippet$Box__AnyObject_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Box__AnyObject_t));
 	vader_obj_header_init(_a11_obj, 10u);
 	_a11_obj->f_value = l1;
 	l1 = (void*) _a11_obj;
@@ -1260,7 +1259,7 @@ static vader_string_t snippet$Box$std_core$Display$to_string__AnyObject(void* l0
 	void* gc_roots[3] = { &l0, &l1, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	l1 = std_core$Display$to_string$$dispatch(vader_ref_box(((vader_struct_snippet$Box__snippet_Box_Any__t*) l0)->f_value));
+	l1 = std_core$Display$to_string$$dispatch(vader_ref_box(((vader_struct_snippet$Box__AnyObject_t*) l0)->f_value));
 	t0 = concat_3(8u, l1, 9u);
 	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }

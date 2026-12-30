@@ -202,8 +202,8 @@
           std.core.finish_buffer(__buf_15, __off_16)
       } :string)
       boxed: Box<ByX> = Box<ByX> { .value = ByX(snippet.point(1, 2)) }
-      std.console.println<string>(concat_5(snippet.Box<ByX>.to_string(boxed), " ", snippet.Box<AnyObject>.to_string(Box<AnyObject> { .value = snippet.point(1, 2) }), " ", snippet.Box<AnyObject>.to_string(Box<Box<AnyObject>> { .value = boxed })))
-      nested: Map<Box<ByX>, i32> = Map<Box<AnyObject>, i32> {
+      std.console.println<string>(concat_5(snippet.Box<ByX>.to_string(boxed), " ", snippet.Box<AnyObject>.to_string(Box<AnyObject> { .value = snippet.point(1, 2) }), " ", snippet.Box<AnyObject>.to_string(Box<AnyObject> { .value = boxed })))
+      nested: Map<Box<ByX>, i32> = Map<AnyObject, i32> {
           .ekeys = [] :AnyObject[*],
           .evals = [] :i32[*],
           .index = [] :i32[*],
@@ -264,7 +264,6 @@
       } :bool
   }
   snippet.Box<AnyObject> :: struct { value: AnyObject }  // snippet$Box__AnyObject
-  snippet.Box<Box<AnyObject>> :: struct { value: AnyObject }  // snippet$Box__snippet_Box_AnyObject_
   concat_5 :: fn(p0: string, p1: string, p2: string, p3: string, p4: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
@@ -304,6 +303,9 @@
   snippet$Box$std_core$Equals$equals__snippet_ByX$guard :: fn(self: Box<ByX>, other: Any) -> bool {
       (other is Box<ByX>) && snippet.Box<ByX>.equals(self, Box<ByX>(other))
   }
+  snippet$Box$std_core$Equals$equals__AnyObject$guard :: fn(self: Box<AnyObject>, other: Any) -> bool {
+      (other is Box<AnyObject>) && snippet.Box<AnyObject>.equals(self, Box<AnyObject>(other))
+  }
   snippet$Box$std_core$Equals$equals__snippet_ByY$guard :: fn(self: Box<ByY>, other: Any) -> bool {
       (other is Box<ByY>) && snippet.Box<ByY>.equals(self, Box<ByY>(other))
   }
@@ -312,7 +314,7 @@
   vtable std.core.Display.to_string for Box<ByY>  snippet.Box<ByY>.to_string  // snippet$Box$std_core$Display$to_string__snippet_ByY
   vtable std.core.Display.to_string for ByX  snippet.ByX.to_string  // snippet$ByX$std_core$Display$to_string
   vtable std.core.Display.to_string for Point  snippet.Point.to_string  // snippet$Point$std_core$Display$to_string
-  vtable std.core.Equals.equals for Box<AnyObject>  snippet.Box<AnyObject>.equals  // snippet$Box$std_core$Equals$equals__AnyObject
+  vtable std.core.Equals.equals for Box<AnyObject>  snippet$Box$std_core$Equals$equals__AnyObject$guard
   vtable std.core.Equals.equals for Box<ByX>  snippet$Box$std_core$Equals$equals__snippet_ByX$guard
   vtable std.core.Equals.equals for Box<ByY>  snippet$Box$std_core$Equals$equals__snippet_ByY$guard
   vtable std.core.Equals.equals for ByX  snippet.ByX.equals  // snippet$ByX$std_core$Equals$equals
@@ -409,7 +411,6 @@
     fn std_collections$__gen_state_std_collections_6$Iterator$next
     fn std_collections$__gen_state_std_collections_7$Iterator$next
     struct std.collections.Map<AnyObject, i32>  // std_collections$Map__AnyObject__i32
-    struct std.collections.Map<Box<AnyObject>, i32>  // std_collections$Map__snippet_Box_AnyObject___i32
     struct std.collections.Map<Box<ByX>, i32>  // std_collections$Map__snippet_Box_snippet_ByX___i32
     struct std.collections.Map<ByX, bool>  // std_collections$Map__snippet_ByX__bool
     struct std.collections.Map<ByX, i32>  // std_collections$Map__snippet_ByX__i32
