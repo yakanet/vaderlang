@@ -120,6 +120,35 @@ tag_member :: fn(
     return TagMember { .member, .self_hazard = hazard }
 }
 
+/// Why the tag of an `owner`, a union or a trait value, is not enough to call every
+/// member of the trait `required`: the first one that is generic, takes another `Self`, or
+/// returns one inside another type. Null when it is, and for an `owner` of any other
+/// type, whose own type picks the impl.
+///
+/// @param required  the trait, at the arguments asked of `owner`.
+/// @param owner     the type standing for `Self`.
+/// @return          a sentence naming the member.
+undispatched_member :: fn(
+    required: TraitType, owner: Type, typed: TypedProgram,
+) -> string | null {
+    if owner !is UnionType | TraitType {
+        return null
+    }
+    decl :: typed.trait_decls[required.symbol.id] else return null
+    shown :: display_type(owner)
+    for member in decl.members {
+        if member.type_params.len() > 0 {
+            return "`${member.name}` is generic, which no value of `${shown}` can dispatch"
+        }
+        found :: tag_member(required, owner, member.name, typed) else continue
+        if found.self_hazard != "" {
+            differs :: if owner is UnionType { "variant" } else { "implementor" }
+            return "${found.self_hazard} ${differs} of `${shown}`"
+        }
+    }
+    return null
+}
+
 // The start of a T3098 detail when the signature `sig` (`Self` unsubstituted) cannot
 // be dispatched by the receiver's tag, else "". A `Self` parameter may be filled by
 // another type than the receiver's, unless the slot is `guarded` ; a `Self` inside
@@ -235,11 +264,8 @@ export variant_without_identity :: fn(
 ) -> Symbol | null {
     for variant in union_variants(t) else [t] {
         if variant is ArrayType {
-            element :: lift_enum_placeholder(innermost_element(variant), typed)
-            if has_nominal_tag(element) || boxes_as_representation(element) {
-                return nominal_symbol(element)
-            }
-            continue
+            named :: nominal_element(variant, typed) else continue
+            return named
         }
         real :: lift_enum_placeholder(variant, typed)
         if boxes_as_representation(real) && struct_implements_trait(real, trait_key, typed) {
@@ -248,6 +274,11 @@ export variant_without_identity :: fn(
     }
     return null
 }
+
+// The enum or the distinct an array holds, at whatever depth: the array is boxed as the
+// one of its representation, `Code[]` as an `i32[]`. Null for any other element.
+nominal_element :: fn(t: ArrayType, typed: TypedProgram) -> Symbol | null =
+    nominal_symbol(lift_enum_placeholder(innermost_element(t), typed))
 
 innermost_element :: fn(t: Type) -> Type =
     if t is ArrayType { innermost_element(t.element) } else { t }

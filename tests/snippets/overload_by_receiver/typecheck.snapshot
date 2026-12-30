@@ -8,47 +8,47 @@
   FnDecl         pick                 :: fn(Boom | T, T) -> T
   FnDecl         risky                :: fn(bool) -> Boom | i32
   expr 14:57    StringLitExpr  :: string
-  expr 16:41    IfExpr         :: void
-  expr 16:44    BinaryExpr     :: bool
-  expr 16:44    IdentExpr      :: null | T
-  expr 16:63    IdentExpr      :: T
-  expr 16:75    IdentExpr      :: T
-  expr 17:41    IfExpr         :: void
-  expr 17:44    BinaryExpr     :: bool
-  expr 17:44    IdentExpr      :: Boom | T
-  expr 17:49    IdentExpr      :: Boom
-  expr 17:64    IdentExpr      :: T
-  expr 17:76    IdentExpr      :: T
-  expr 19:38    IfExpr         :: void
-  expr 19:41    IdentExpr      :: bool
-  expr 20:38    IfExpr         :: void
-  expr 20:41    IdentExpr      :: bool
-  expr 20:64    StructLitExpr  :: Boom
-  expr 23:13    StringLitExpr  :: string
-  expr 23:16    CallExpr       :: i32
-  expr 23:16    CallExpr       :: i32 | null
-  expr 23:16    FieldExpr      :: fn(i32) -> i32
-  expr 23:16    IdentExpr      :: fn(bool) -> i32 | null
-  expr 23:5     CallExpr       :: void
-  expr 23:5     IdentExpr      :: fn(T) -> void
-  expr 24:13    StringLitExpr  :: string
-  expr 24:16    CallExpr       :: i32
-  expr 24:16    CallExpr       :: i32 | null
-  expr 24:16    FieldExpr      :: fn(i32) -> i32
-  expr 24:16    IdentExpr      :: fn(bool) -> i32 | null
-  expr 24:5     CallExpr       :: void
-  expr 24:5     IdentExpr      :: fn(T) -> void
-  expr 25:13    StringLitExpr  :: string
-  expr 25:16    CallExpr       :: Boom | i32
-  expr 25:16    CallExpr       :: i32
-  expr 25:16    FieldExpr      :: fn(i32) -> i32
-  expr 25:16    IdentExpr      :: fn(bool) -> Boom | i32
-  expr 25:5     CallExpr       :: void
-  expr 25:5     IdentExpr      :: fn(T) -> void
-  expr 26:13    StringLitExpr  :: string
-  expr 26:16    CallExpr       :: Boom | i32
-  expr 26:16    CallExpr       :: i32
-  expr 26:16    FieldExpr      :: fn(i32) -> i32
-  expr 26:16    IdentExpr      :: fn(bool) -> Boom | i32
-  expr 26:5     CallExpr       :: void
-  expr 26:5     IdentExpr      :: fn(T) -> void
+  expr 17:5     IfExpr         :: void
+  expr 17:8     BinaryExpr     :: bool
+  expr 17:8     IdentExpr      :: null | T
+  expr 18:16    IdentExpr      :: T
+  expr 20:12    IdentExpr      :: T
+  expr 23:13    IdentExpr      :: Boom
+  expr 23:5     IfExpr         :: void
+  expr 23:8     BinaryExpr     :: bool
+  expr 23:8     IdentExpr      :: Boom | T
+  expr 24:16    IdentExpr      :: T
+  expr 26:12    IdentExpr      :: T
+  expr 30:5     IfExpr         :: void
+  expr 30:8     IdentExpr      :: bool
+  expr 36:5     IfExpr         :: void
+  expr 36:8     IdentExpr      :: bool
+  expr 39:12    StructLitExpr  :: Boom
+  expr 43:13    StringLitExpr  :: string
+  expr 43:16    CallExpr       :: i32
+  expr 43:16    CallExpr       :: i32 | null
+  expr 43:16    FieldExpr      :: fn(i32) -> i32
+  expr 43:16    IdentExpr      :: fn(bool) -> i32 | null
+  expr 43:5     CallExpr       :: void
+  expr 43:5     IdentExpr      :: fn(T) -> void
+  expr 44:13    StringLitExpr  :: string
+  expr 44:16    CallExpr       :: i32
+  expr 44:16    CallExpr       :: i32 | null
+  expr 44:16    FieldExpr      :: fn(i32) -> i32
+  expr 44:16    IdentExpr      :: fn(bool) -> i32 | null
+  expr 44:5     CallExpr       :: void
+  expr 44:5     IdentExpr      :: fn(T) -> void
+  expr 45:13    StringLitExpr  :: string
+  expr 45:16    CallExpr       :: Boom | i32
+  expr 45:16    CallExpr       :: i32
+  expr 45:16    FieldExpr      :: fn(i32) -> i32
+  expr 45:16    IdentExpr      :: fn(bool) -> Boom | i32
+  expr 45:5     CallExpr       :: void
+  expr 45:5     IdentExpr      :: fn(T) -> void
+  expr 46:13    StringLitExpr  :: string
+  expr 46:16    CallExpr       :: Boom | i32
+  expr 46:16    CallExpr       :: i32
+  expr 46:16    FieldExpr      :: fn(i32) -> i32
+  expr 46:16    IdentExpr      :: fn(bool) -> Boom | i32
+  expr 46:5     CallExpr       :: void
+  expr 46:5     IdentExpr      :: fn(T) -> void

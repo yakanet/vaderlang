@@ -197,7 +197,7 @@ Every parameter the list declares appears in the for-type: `T[] implements<T, U>
 
 A bounded impl holds only for the arguments its bounds admit. With `Box<T> implements<T: Display> Display`, `Box<Point>` has no `Display` while `Point` has none: interpolating it, or passing it to a `T: Display` parameter, is an error naming the unmet bound.
 
-- An argument meets a bound as at a call (§*Generics*); a union, when every variant does; a distinct type, through its own impl or its backing's. An array does not meet a `Display` bound there.
+- An argument meets a bound as at a call (§*Generics*), a union included; a distinct type, through its own impl or its backing's. An array does not meet a `Display` bound there.
 - A member of a bounded impl is reached only through an instance its bounds admit, in every form: with `Wrapper<T> implements<T: Bump> Poke`, `w.poke()` on a `Wrapper<Plain>` is an error, as are `for`, `w[i]`, `w[i] = v` and an operator through such an impl.
 - An `is Trait` test still matches by the type's base, whatever the bounds.
 
@@ -248,6 +248,8 @@ report :: fn(e: Error) -> string {
     return e.message()       // dispatches on `e`'s actual struct tag
 }
 ```
+
+A value that would run the impl of another type is an error as a trait value: a distinct type over an object, for a trait it implements itself, and an array of enums or of distinct types. With `Code :: i32` and an impl on every array, a `Code[]` carries the run-time type of an `i32[]` (§*Unions*). Call the member on the value itself.
 
 ## Single-method trait sugar (SAM)
 

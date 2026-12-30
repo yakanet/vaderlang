@@ -473,9 +473,11 @@ impl_bound_note :: fn(unmet: UnmetBound) -> string {
 }
 
 /// Why `arg` does not meet the bound trait `required`, or null when it does: it
-/// must implement the trait at its arguments ; a union must also keep each variant's
-/// impl once boxed, since the generic body dispatches it by its tag. The one rule a generic call, a struct
-/// literal and a bounded impl's member are held to.
+/// must implement the trait at its arguments. The generic body dispatches a union and a
+/// trait value by the tag of the value, so a union must also keep each variant's impl
+/// once boxed, and the trait must have no member the tag alone cannot dispatch
+/// (`undispatched_member`). The one rule a generic call, a struct literal and a bounded
+/// impl's member are held to.
 ///
 /// @param arg       the type bound to the parameter.
 /// @param required  one trait of the parameter's bound ; arguments naming a type
@@ -489,10 +491,12 @@ unmet_bound_reason :: fn(
         return "`${display_type(arg)}` does not implement it${missing_trait_note(arg, key, typed)}"
     }
     if arg is UnionType {
-        lost :: variant_without_identity(arg, key, typed) else return null
-        return "`${display_type(arg)}` boxes its `${lost.name}` as the backing, whose impl would run"
+        lost :: variant_without_identity(arg, key, typed)
+        if lost != null {
+            return "`${display_type(arg)}` boxes its `${lost.name}` as the backing, whose impl would run"
+        }
     }
-    return null
+    return undispatched_member(required, arg, typed)
 }
 
 // A bound of a generic impl or struct that one of `t`'s arguments leaves unmet.

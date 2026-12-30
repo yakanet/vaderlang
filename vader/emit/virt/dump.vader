@@ -770,7 +770,10 @@ scope_label_before :: fn(
 
 write_indent :: fn(sb: StringBuilder, depth: i32) -> void {
     d := depth
-    for d > 0 { sb.append("  ")  d = d - 1 }
+    for d > 0 {
+        sb.append("  ")
+        d = d - 1
+    }
 }
 
 /// Render an op as its `.virt`-style name + operands (when any): human-readable

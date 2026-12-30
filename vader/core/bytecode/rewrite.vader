@@ -19,10 +19,19 @@ export remap_jump_table :: fn(old_jt: i32[], old_to_new: i32[], new_len: i64) ->
     i: i64 = 0
     for i < old_n {
         target :: old_jt[i]
-        if target < 0 { i = i + 1  continue }
-        if i64(target) >= old_to_new.len() { i = i + 1  continue }
+        if target < 0 {
+            i = i + 1
+            continue
+        }
+        if i64(target) >= old_to_new.len() {
+            i = i + 1
+            continue
+        }
         new_pc_branch :: old_to_new[i]
-        if new_pc_branch < 0 { i = i + 1  continue }
+        if new_pc_branch < 0 {
+            i = i + 1
+            continue
+        }
         // Resolve target : the op at `old PC target` may have been
         // deleted (old_to_new[target] = -1). In that case the branch's
         // semantic destination is the NEXT surviving op: scan forward
@@ -30,7 +39,10 @@ export remap_jump_table :: fn(old_jt: i32[], old_to_new: i32[], new_len: i64) ->
         new_pc_target: i32 = -1
         for t in i64(target)..<old_to_new.len() {
             cand :: old_to_new[t]
-            if cand >= 0 { new_pc_target = cand  break }
+            if cand >= 0 {
+                new_pc_target = cand
+                break
+            }
         }
         if new_pc_target < 0 { new_pc_target = i32(new_len) }
         if i64(new_pc_branch) in 0..<new_len {

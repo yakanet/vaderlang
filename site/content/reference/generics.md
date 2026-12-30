@@ -32,7 +32,7 @@ A call writes explicit type arguments after the callee's name, in any call form 
 
 ## Bounds
 
-A bound follows the parameter after `:` and names traits, or `Int` (§*Range types*), joined by `&` and all required. A union is an error as a bound, as in a trait's composition: `null` goes where the parameter is used, `fn<T: Bump>(x: T | null)`, never `fn<T: Bump | null>(x: T)`.
+A bound follows the parameter after `:` and names traits, or `Int` (§*Range types*), joined by `&` and all required. Any other type is an error: `fn<N: i32>`. A union is an error as a bound, as in a trait's composition: `null` goes where the parameter is used, `fn<T: Bump>(x: T | null)`, never `fn<T: Bump | null>(x: T)`.
 
 A type parameter written beside `null` in a signature cannot be bound to a type that can hold `null`. There, the `null` says a value is absent, and a `T` holding one would read the same:
 
@@ -59,6 +59,7 @@ A type parameter's bound applies in the generic body and at every call:
 - In a generic body, a method call or an operator on a value typed by a type parameter resolves through its bound: `key.hash()` under `K: Hash`, `a < b` under `T: Comparable` (§*Operator overloading*).
 - At every call, wherever the callee is declared and however it is called (through UFCS, the receiver alone may bind the parameter: `m.println()`), each type argument must implement every trait of its parameter's bound, at the bound's arguments: a `string[]` (`Contains<string>`) does not meet `C: Contains<i32>`.
 - A type argument that is itself a type parameter meets a bound its own bound names.
+- A union meets a bound when every variant does, unless the trait has a member a union cannot call (§*Traits*), such as one taking another `Self`: `less(p, q)` under `T: Comparable` is an error on two `Point | Label`, whose values may be of two types. A trait value is held to the same rule.
 
 ## The body of a generic
 

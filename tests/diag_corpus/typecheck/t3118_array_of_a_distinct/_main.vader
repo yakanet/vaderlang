@@ -1,0 +1,31 @@
+// T3118: an array of a distinct or of an enum is boxed as the array of what stores its
+// elements, `Code[]` as an `i32[]`. A value of a trait both implement would run the impl
+// for `i32`, so it is refused, at whatever depth. A direct call, an array of a struct
+// and an array of the integer itself pass.
+module "snippet"
+
+Code :: i32
+Color :: enum { Red, Green }
+
+Point :: struct {
+    x: i32
+}
+
+Count :: trait {
+    count :: fn(self) -> i64
+}
+
+T[] implements<T> Count -> self.len()
+
+counted :: fn(c: Count) -> i64 = c.count()
+
+main :: fn() -> i32 {
+    codes: Code[]: [Code(1), Code(2)]
+    colors: Color[]: [.Red]
+    rows: Code[][]: [codes]
+    a :: counted(codes)
+    b: Count: colors
+    c: Count | null: rows
+    d :: codes.count() + counted([1, 2]) + counted([Point { .x = 1 }])
+    return 0
+}

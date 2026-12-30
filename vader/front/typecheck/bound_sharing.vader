@@ -190,6 +190,12 @@ collect_bound_trait_types :: fn(
     bound_type :: type_from_expr(bound, resolved, diags)
     if bound_type is TraitType {
         out.push(bound_type)
+        return
+    }
+    // A union written in the bound is the resolver's to report (R2042).
+    if bound_type !is UnresolvedType && bound !is AST.BinaryExpr {
+        diags.push(typecheck_error(.TypeMismatch, bound.span,
+            "a bound names traits, joined by `&`, got `${display_type(bound_type)}`"))
     }
 }
 

@@ -106,7 +106,10 @@ coalesce_slots :: fn(function: BcFunction) -> BcFunction {
     // body rewrite is a no-op. Return the original to skip work.
     identity := true
     for id_chk in param_count..<total_slots {
-        if remap[id_chk] != i32(id_chk) { identity = false  break }
+        if remap[id_chk] != i32(id_chk) {
+            identity = false
+            break
+        }
     }
     if identity { return function }
 
@@ -175,7 +178,7 @@ extend_into_loops :: fn(
 // Linear scan to collect `(loop_pc, end_pc)` pairs. Pushes onto a
 // stack on `Block` / `Loop` / `If` ; pops on `End` and records when
 // the popped scope was a loop.
-find_loop_ranges :: fn(body: Op[]) -> SlotRange[*] {
+find_loop_ranges :: fn(body: Op[]) -> SlotRange[] {
     out: SlotRange[*]: []
     kinds: string[*]: []
     starts: i32[*]: []
@@ -183,10 +186,16 @@ find_loop_ranges :: fn(body: Op[]) -> SlotRange[*] {
     n :: body.len()
     for pc in 0..<n {
         op :: body[pc]
-        if op is Block { push_scope(kinds, starts, sp, "block", i32(pc))  sp = sp + 1 }
-        else if op is Loop { push_scope(kinds, starts, sp, "loop", i32(pc))  sp = sp + 1 }
-        else if op is If   { push_scope(kinds, starts, sp, "if",   i32(pc))  sp = sp + 1 }
-        else if op is End  {
+        if op is Block {
+            push_scope(kinds, starts, sp, "block", i32(pc))
+            sp = sp + 1
+        } else if op is Loop {
+            push_scope(kinds, starts, sp, "loop", i32(pc))
+            sp = sp + 1
+        } else if op is If {
+            push_scope(kinds, starts, sp, "if", i32(pc))
+            sp = sp + 1
+        } else if op is End {
             if sp > 0 {
                 sp = sp - 1
                 if kinds[sp] == "loop" {

@@ -1,7 +1,8 @@
-// vader/lower/lost_impl: a distinct an instance would dispatch as its backing (M5011).
+// vader/lower/lost_impl: a value an instance would dispatch as its representation (M5011).
 //
-// A distinct over an object is its backing's object, header included, so a dispatch
-// by the run-time type reaches the backing's impl, never the distinct's. The
+// A distinct over an object is its backing's object, header included, and an array of an
+// enum or a distinct is the array of what stores its elements, so a dispatch by the
+// run-time type reaches the impl of that, never its own. The
 // typecheck refuses each such dispatch where it knows the types (T3086, T3118). A
 // generic body names a type parameter there, which only its instance binds to the
 // distinct : the same rules are held here, on the types of the instance.
@@ -21,7 +22,7 @@ import "vader/front/typecheck"
 /// @param slot   the type of the slot.
 /// @param span   where the value is written.
 refuse_lost_impl :: fn(ctx: FnLowerCtx, value: Type, slot: Type, span: Span) -> void {
-    if value !is DistinctType | UnionType || slot !is TraitType | UnionType {
+    if value !is DistinctType | ArrayType | UnionType || slot !is TraitType | UnionType {
         return
     }
     slots :: union_variants(slot) else [slot]
@@ -63,6 +64,6 @@ refuse_lost_variant :: fn(ctx: FnLowerCtx, receiver: Type, trait_key: string, sp
 
 report_lost_impl :: fn(ctx: FnLowerCtx, lost: string, holder: Type, span: Span) -> void {
     ctx.project.diags.push(lower_error(.InstanceLosesImpl, span,
-        "a `${display_type(holder)}` holds a `${lost}` as its backing, whose impl would run ; "
+        "a `${display_type(holder)}` holds a `${lost}` as its representation, whose impl would run ; "
             + "call the member on the value itself"))
 }

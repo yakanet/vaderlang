@@ -1,0 +1,30 @@
+// A bound names traits, or `Int`: a primitive, a struct or a union under a name bounds
+// nothing, so each is T3001, on a function, a struct, an impl and a composed trait.
+module "snippet"
+
+Point :: struct {
+    x: i32
+}
+
+Maybe :: Point | null
+
+number :: fn<N: i32>(n: N) -> N = n
+point :: fn<P: Comparable & Point>(p: P) -> P = p
+maybe :: fn<M: Maybe>(m: M) -> M = m
+
+Holder :: struct<T: string> {
+    value: T
+}
+
+Size :: trait {
+    size :: fn(self) -> i32
+}
+
+T[] implements<T: Point> Size -> i32(self.len())
+
+Ranked :: trait : i32 {
+    rank :: fn(self) -> i32
+}
+
+whole :: fn<N: Int>(n: N) -> i64 = n
+sized :: fn<S: Size & Display>(s: S) -> i32 = s.size()

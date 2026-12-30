@@ -1,0 +1,34 @@
+// A newline ends a declaration, a member and a statement ; a `,` may end a field, a
+// variant and an arm too: P1017 where another one follows on the line. The last one before
+// a `}` needs neither, and a field typed `Listed<i32>` still ends with its line.
+module "snippet"
+
+FIRST :: 1 SECOND :: 2
+
+Pair :: struct { left: i32 right: i32 }
+Point :: struct { x: i32, y: i32 }
+Side :: enum { Left Right }
+
+Shape :: trait { area :: fn(self) -> i32 sides :: fn(self) -> i32 }
+
+Point implements Shape {
+    area :: fn(self) -> i32 = self.x * self.y sides :: fn(self) -> i32 = 4
+}
+
+Listed :: struct<T> {
+    items: T[]
+}
+
+Lists :: struct {
+    first: Listed<i32>
+    second: Listed<i32>
+}
+
+main :: fn() -> i32 {
+    x :: 1 y :: 2
+    if x == 1 { return 1 } if y == 1 { return 2 }
+    if x == 2 { return 3 } else { return 4 } return 5
+    size :: match x { 1 -> 1, _ -> 2 }
+    named :: match y { 1 -> size _ -> 2 }
+    return named /* the last */
+}

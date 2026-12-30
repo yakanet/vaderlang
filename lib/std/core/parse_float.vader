@@ -49,7 +49,10 @@ scan_decimal :: fn(s: string) -> DecimalParts | null {
     if n == 0 { return null }
     i: i64 = 0
     negative := false
-    if s.byte_at(0) == '-' { negative = true  i = 1 }
+    if s.byte_at(0) == '-' {
+        negative = true
+        i = 1
+    }
     else if s.byte_at(0) == '+' { i = 1 }
 
     w: u64 = 0
@@ -63,7 +66,10 @@ scan_decimal :: fn(s: string) -> DecimalParts | null {
         saw_digit = true
         d :: u64(s.byte_at(i) - '0')
         if sig < 19 {
-            if w != 0 || d != 0 { w = w * 10 + d  sig += 1 }   // skip leading zeros
+            if w != 0 || d != 0 {   // skip leading zeros
+                w = w * 10 + d
+                sig += 1
+            }
         } else {
             q += 1                                             // digit past 19 -> scale up
             too_many = true
@@ -77,7 +83,10 @@ scan_decimal :: fn(s: string) -> DecimalParts | null {
             saw_digit = true
             d :: u64(s.byte_at(i) - '0')
             if sig < 19 {
-                if w != 0 || d != 0 { w = w * 10 + d  sig += 1 }
+                if w != 0 || d != 0 {
+                    w = w * 10 + d
+                    sig += 1
+                }
                 q -= 1                                         // every fraction digit lowers q
             } else {
                 too_many = true                                // below precision -> ignore
@@ -90,7 +99,10 @@ scan_decimal :: fn(s: string) -> DecimalParts | null {
     if i < n && (s.byte_at(i) == 'e' || s.byte_at(i) == 'E') {
         i += 1
         exp_neg := false
-        if i < n && s.byte_at(i) == '-' { exp_neg = true  i = i + 1 }
+        if i < n && s.byte_at(i) == '-' {
+            exp_neg = true
+            i = i + 1
+        }
         else if i < n && s.byte_at(i) == '+' { i = i + 1 }
         if i >= n || !pf_is_digit(s.byte_at(i)) { return null }
         e: i32 = 0
@@ -110,7 +122,10 @@ scan_decimal :: fn(s: string) -> DecimalParts | null {
 pf_clz64 :: fn(x: u64) -> i32 {
     n: i32 = 0
     v: u64 = x
-    for (v & 0x8000000000000000) == 0 { v = v << 1  n += 1 }
+    for (v & 0x8000000000000000) == 0 {
+        v = v << 1
+        n += 1
+    }
     return n
 }
 
@@ -215,7 +230,10 @@ export parse_f64 :: fn(s: string) -> f64 | null {
 sd_neg_sign: u64: 0x8000000000000000
 
 // Re-scan `s`, accumulating ALL significant digits into a big-int + exponent.
-SlowParts :: struct { d: BigInt  e: i32 }
+SlowParts :: struct {
+    d: BigInt
+    e: i32
+}
 sd_scan :: fn(s: string) -> SlowParts {
     n :: s.byte_len()
     i: i64 = 0
@@ -225,14 +243,20 @@ sd_scan :: fn(s: string) -> SlowParts {
     started := false
     for i < n && pf_is_digit(s.byte_at(i)) {
         digit :: s.byte_at(i) - '0'
-        if started || digit != 0 { d = d.mul_add_small(10, u32(digit))  started = true }
+        if started || digit != 0 {
+            d = d.mul_add_small(10, u32(digit))
+            started = true
+        }
         i += 1
     }
     if i < n && s.byte_at(i) == '.' {
         i += 1
         for i < n && pf_is_digit(s.byte_at(i)) {
             digit :: s.byte_at(i) - '0'
-            if started || digit != 0 { d = d.mul_add_small(10, u32(digit))  started = true }
+            if started || digit != 0 {
+                d = d.mul_add_small(10, u32(digit))
+                started = true
+            }
             e -= 1
             i += 1
         }
@@ -240,7 +264,10 @@ sd_scan :: fn(s: string) -> SlowParts {
     if i < n && (s.byte_at(i) == 'e' || s.byte_at(i) == 'E') {
         i += 1
         eneg := false
-        if i < n && s.byte_at(i) == '-' { eneg = true  i = i + 1 }
+        if i < n && s.byte_at(i) == '-' {
+            eneg = true
+            i = i + 1
+        }
         else if i < n && s.byte_at(i) == '+' { i = i + 1 }
         ev: i32 = 0
         for i < n && pf_is_digit(s.byte_at(i)) {
@@ -291,7 +318,10 @@ parse_f64_slow :: fn(s: string, negative: bool) -> f64 {
         // normal : 53-bit significand, biased exponent from the leading bit.
         biased: i32 = lead + 1023
         mant: u64 = sd_round_at(m, nb - 53, sticky)
-        if mant >= (u64(1) << 53) { mant = mant >> 1  biased = biased + 1 }   // carried past 53 bits
+        if mant >= (u64(1) << 53) {   // carried past 53 bits
+            mant = mant >> 1
+            biased = biased + 1
+        }
         if biased >= 2047 { return (sign | (u64(2047) << 52)).from_bits() }
         return (sign | (u64(biased) << 52) | (mant & ((u64(1) << 52) - 1))).from_bits()
     }

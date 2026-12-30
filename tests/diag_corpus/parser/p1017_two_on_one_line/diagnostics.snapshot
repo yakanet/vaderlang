@@ -1,0 +1,16 @@
+[10:1] warning[W0007] declaration is never used in its module: `Side` is never used
+[10:21] error[P1017] missing newline: a variant with no `,` after it ends its line (got `Right`)
+[12:42] error[P1017] missing newline: a member ends its line (got `sides`)
+[15:47] error[P1017] missing newline: a member ends its line (got `sides`)
+[18:1] warning[W0007] declaration is never used in its module: `Listed` is never used
+[22:1] warning[W0007] declaration is never used in its module: `Lists` is never used
+[28:12] error[P1017] missing newline: a statement ends its line (got `y`)
+[29:28] error[P1017] missing newline: a statement ends its line (got `if`)
+[30:46] error[P1017] missing newline: a statement ends its line (got `return`)
+[30:46] warning[W0002] unreachable code: code after a divergent statement
+[32:34] error[P1017] missing newline: an arm with no `,` after it ends its line (got `_`)
+[6:12] error[P1017] missing newline: a declaration ends its line (got `SECOND`)
+[6:12] warning[W0007] declaration is never used in its module: `SECOND` is never used
+[6:1] warning[W0007] declaration is never used in its module: `FIRST` is never used
+[8:1] warning[W0007] declaration is never used in its module: `Pair` is never used
+[8:28] error[P1017] missing newline: a field with no `,` after it ends its line (got `right`)

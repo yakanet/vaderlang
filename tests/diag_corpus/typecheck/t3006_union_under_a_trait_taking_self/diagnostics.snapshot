@@ -1,0 +1,6 @@
+[64:14] error[T3006] trait not satisfied: type parameter `T` of `less` requires `Comparable`, and `compare` takes another `Self`, which may be another variant of `Label | Point`
+[65:21] error[T3006] trait not satisfied: type parameter `T` of `less` requires `Comparable`, and `compare` takes another `Self`, which may be another implementor of `Comparable`
+[66:12] error[T3006] trait not satisfied: type parameter `T` of `merged` requires `Merge`, and `merge` takes another `Self`, which may be another variant of `Label | Point`
+[67:16] error[T3006] trait not satisfied: type parameter `T` of `mixed_with` requires `Mix`, and `mix` is generic, which no value of `Label | Point` can dispatch
+[68:17] error[T3006] trait not satisfied: type parameter `T` of `Greatest` requires `Comparable`, and `compare` takes another `Self`, which may be another variant of `Label | Point`
+[70:22] error[T3006] trait not satisfied: `(Label | Point)[]` does not implement `Best` ; its impl requires `T: Comparable`, and `compare` takes another `Self`, which may be another variant of `Label | Point`

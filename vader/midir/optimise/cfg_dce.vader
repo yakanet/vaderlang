@@ -95,19 +95,34 @@ fold_moves_in_block :: fn(
                 cand :: folded[j]
                 cdst_opt :: dst_of(cand)
                 if cdst_opt is LocalId {
-                    if cdst_opt == ins.src { producer_idx = j  break }
-                    if cdst_opt == mdst { intervening = true  break }
+                    if cdst_opt == ins.src {
+                        producer_idx = j
+                        break
+                    }
+                    if cdst_opt == mdst {
+                        intervening = true
+                        break
+                    }
                 }
                 reads_cell[0] = false
                 for_each_read_local(cand, (l: LocalId) -> {
                     if l == mdst { reads_cell[0] = true }
                 })
-                if reads_cell[0] { intervening = true  break }
+                if reads_cell[0] {
+                    intervening = true
+                    break
+                }
                 j = j - 1
             }
-            if producer_idx < 0 || intervening { folded.push(ins)  continue }
+            if producer_idx < 0 || intervening {
+                folded.push(ins)
+                continue
+            }
             producer :: folded[producer_idx]
-            if instruction_has_side_effect(producer) { folded.push(ins)  continue }
+            if instruction_has_side_effect(producer) {
+                folded.push(ins)
+                continue
+            }
             rewritten :: with_dst(producer, ins.dst)
             folded[producer_idx] = rewritten
             // Move drops: don't push it. continue the outer loop.
@@ -169,14 +184,22 @@ compact_locals :: fn(f: CFGFunction) -> CFGFunction {
 
     // Short-circuit when nothing drops.
     dropped_any := false
-    for pc in f.params.len()..<n { if !referenced[pc] { dropped_any = true  break } }
+    for pc in f.params.len()..<n {
+        if !referenced[pc] {
+            dropped_any = true
+            break
+        }
+    }
     if !dropped_any { return f }
 
     // Build remap + new locals.
     remap: i32[*]: [] * n
     new_locals: CFGLocal[*]: [] * n
     for i in 0..<n {
-        if !referenced[i] { remap.push(-1)  continue }
+        if !referenced[i] {
+            remap.push(-1)
+            continue
+        }
         remap.push(i32(new_locals.len()))
         new_locals.push(f.locals[i])
     }

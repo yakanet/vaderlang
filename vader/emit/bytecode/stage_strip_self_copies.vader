@@ -31,7 +31,10 @@ strip_self_copies :: fn(function: BcFunction) -> BcFunction {
     any_fold := false
     scan: i64 = 0
     for scan < n {
-        if foldable_self_copy(body, scan, n, is_jump_target) { any_fold = true  break }
+        if foldable_self_copy(body, scan, n, is_jump_target) {
+            any_fold = true
+            break
+        }
         scan += 1
     }
     if !any_fold {

@@ -150,7 +150,7 @@ trait_value_error :: fn(
 
 // T3097 when `held` implements `slot` several times and the arguments of `slot`
 // single out none of the impls, which a trait value dispatches by. T3118 when
-// `held` is a distinct that would dispatch as its backing.
+// `held` would dispatch as its representation.
 held_as_trait_error :: fn(
     held: Type, slot: TraitType, span: Span, typed: TypedProgram,
 ) -> Diagnostic | null {
@@ -160,11 +160,21 @@ held_as_trait_error :: fn(
         return several_impls_error(held, trait_key, what, span)
     }
     if dispatches_as_backing(held, trait_key, typed) {
-        backing :: display_type(strip_distinct(held))
-        detail :: "`${display_type(held)}` would dispatch as `${backing}`"
+        carried :: display_type(representation(held, typed))
+        detail :: "`${display_type(held)}` would dispatch as `${carried}`"
         return typecheck_error(.DistinctTraitValueLosesImpl, span, detail)
     }
     return null
+}
+
+// The type whose tag a boxed `t` carries when it has none of its own: the backing of a
+// distinct, and for an array the one of what its element is stored as.
+representation :: fn(t: Type, typed: TypedProgram) -> Type {
+    if t is ArrayType {
+        return ArrayType { ...t, .element = representation(t.element, typed) }
+    }
+    under :: stored_as(lift_enum_placeholder(t, typed)) else return t
+    return representation(under, typed)
 }
 
 // ---- array slot layout ----------------------------------------------------

@@ -13,11 +13,31 @@ import "std/console"
 Boom :: struct {}
 Boom implements Error { message :: fn(self) -> string = "boom" }
 
-pick :: fn<T>(x: T | null, d: T) -> T { if x == null { return d }  return x }
-pick :: fn<T>(x: T | Boom, d: T) -> T { if x is Boom  { return d }  return x }
+pick :: fn<T>(x: T | null, d: T) -> T {
+    if x == null {
+        return d
+    }
+    return x
+}
+pick :: fn<T>(x: T | Boom, d: T) -> T {
+    if x is Boom {
+        return d
+    }
+    return x
+}
 
-maybe :: fn(h: bool) -> i32 | null { if h { return 7 }  return null }
-risky :: fn(h: bool) -> i32 | Boom { if h { return 42 } return Boom {} }
+maybe :: fn(h: bool) -> i32 | null {
+    if h {
+        return 7
+    }
+    return null
+}
+risky :: fn(h: bool) -> i32 | Boom {
+    if h {
+        return 42
+    }
+    return Boom {}
+}
 
 main :: fn() -> i32 {
     println("${maybe(true).pick(0)}")    // 7: null overload, present

@@ -1,0 +1,73 @@
+// A generic body dispatches a union, or a trait value, by the type its value holds. A
+// member taking another `Self` would then run on an operand of another type, and no value
+// picks an instance of a generic one, so neither meets a bound with either (`Comparable`,
+// `Merge`, `Mix`): T3006 at a call, a struct literal and an impl. `Equals` checks its operand's type, and a struct alone is dispatched by its
+// own type: both pass.
+module "snippet"
+
+Point :: struct {
+    x: i32
+}
+
+Label :: struct {
+    text: string
+}
+
+Merge :: trait {
+    merge :: fn(self, other: Self) -> i32
+}
+
+Point implements Comparable -> self.x.compare(other.x)
+Label implements Comparable -> self.text.compare(other.text)
+Point implements Merge -> self.x + other.x
+Label implements Merge -> i32(other.text.byte_len())
+Point implements Equals -> self.x == other.x
+Label implements Equals -> self.text == other.text
+
+Mix :: trait {
+    mix :: fn<U>(self, with: U) -> i32
+}
+
+Point implements Mix {
+    mix :: fn<U>(self, with: U) -> i32 = 1
+}
+
+Label implements Mix {
+    mix :: fn<U>(self, with: U) -> i32 = 2
+}
+
+mixed_with :: fn<T: Mix>(a: T) -> i32 = a.mix("s")
+less :: fn<T: Comparable>(a: T, b: T) -> bool = a < b
+merged :: fn<T: Merge>(a: T, b: T) -> i32 = a.merge(b)
+same :: fn<T: Equals>(a: T, b: T) -> bool = a == b
+
+Greatest :: struct<T: Comparable> {
+    value: T
+}
+
+Best :: trait {
+    best :: fn(self) -> i32
+}
+
+T[] implements<T: Comparable> Best -> i32(self.len())
+
+pick :: fn(first: bool) -> Point | Label {
+    if first {
+        return Point { .x = 1 }
+    }
+    return Label { .text = "a" }
+}
+
+main :: fn() -> i32 {
+    either :: pick(true)
+    any: Comparable: Point { .x = 2 }
+    mixed :: less(either, pick(false))
+    trait_values :: less(any, any)
+    sum :: merged(either, pick(false))
+    generic :: mixed_with(either) + mixed_with(Point { .x = 3 })
+    greatest :: Greatest<Point | Label> { .value = either }
+    several: (Point | Label)[]: [either]
+    count :: several.best()
+    fine :: same(either, pick(false)) && less(Point { .x = 1 }, Point { .x = 2 })
+    return 0
+}

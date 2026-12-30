@@ -140,7 +140,7 @@ export TypecheckCode :: enum(CodeInfo) {
     BitwiseOperationOnRange         { .id = "T3115", .message = "a bitwise operation needs an integer of a fixed width" },
     ModuleAliasIsNoValue            { .id = "T3116", .message = "a namespace alias names a module, not a value" },
     UnboundImplParameter            { .id = "T3117", .message = "an impl parameter does not appear in the type the impl is for" },
-    DistinctTraitValueLosesImpl     { .id = "T3118", .message = "a distinct over a heap object cannot be a value of a trait it implements" },
+    DistinctTraitValueLosesImpl     { .id = "T3118", .message = "a value boxed as its representation cannot be a value of a trait it implements" },
     ConstantCallsSingleton          { .id = "T3119", .message = "a module constant cannot call a singleton" },
     UnionFieldReadsApart            { .id = "T3120", .message = "a field does not read the same in every variant of the union" },
     IteratorElementHoldsStop        { .id = "T3121", .message = "an iterator's element cannot hold `Stop`" },
@@ -196,8 +196,7 @@ export ParserCode :: enum(CodeInfo) {
     /// Reserved: the parser reads such a literal as the condition followed by the body.
     StructLitInControlCondition { .id = "P1011", .message = "struct literal not allowed at the top level of a control-flow condition" },
     UnknownDecoratorPlacement   { .id = "P1014", .message = "unknown decorator placement" },
-    /// Reserved: the parser accepts two declarations or statements on one line.
-    MissingNewlineBetweenDecls { .id = "P1017", .message = "missing newline between top-level declarations" },
+    MissingNewline             { .id = "P1017", .message = "missing newline" },
     OneTupleNotAllowed         { .id = "P1021", .message = "1-tuple types are not allowed" },
     TuplePatternRemoved        { .id = "P1022", .message = "a match arm cannot destructure a tuple" },
     DestructureTooFewElements  { .id = "P1023", .message = "too few elements to destructure" },
@@ -299,7 +298,7 @@ export LowerCode :: enum(CodeInfo) {
     UnresolvedIdent          { .id = "M5007", .message = "identifier did not resolve at lowering" },
     FieldLacksTrait          { .id = "M5008", .message = "a field lacks a trait `@fields` asks for" },
     ComptimeForNotUnrollable { .id = "M5010", .message = "`@comptime for` cannot be unrolled" },
-    InstanceLosesImpl        { .id = "M5011", .message = "a generic instance would dispatch a distinct as its backing" },
+    InstanceLosesImpl        { .id = "M5011", .message = "a generic instance would dispatch a value as its representation" },
 }
 
 // `WARNING`: non-fatal diagnostics.
@@ -320,7 +319,6 @@ export WarningCode :: enum(CodeInfo) {
     NeedlessEnumTypePrefix      { .id = "W0016", .message = "the enum name adds nothing here, since the slot already pins it and the bare variant reads the same" },
     WriteToUnreadCopy           { .id = "W0019", .message = "a write into a copy nothing reads" },
     IdentityOfFieldlessStruct   { .id = "W0020", .message = "identity comparison of a struct with no field" },
-    BlockAfterElseValue         { .id = "W0021", .message = "a block follows the value of an `else` on its line, so it runs whatever the `else` took" },
     GuardAfterBinding           { .id = "W0022", .message = "a guard on the failure of the value just bound is the `else` of its binding" },
     DiscardedError              { .id = "W0023", .message = "an error is thrown away" },
     CostlyConstant              { .id = "W0024", .message = "a constant written without `@comptime` costs every build a long computation" },

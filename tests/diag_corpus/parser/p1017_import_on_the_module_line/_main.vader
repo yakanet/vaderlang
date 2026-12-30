@@ -1,0 +1,7 @@
+// The `module` declaration ends its line, as any other does: P1017.
+module "snippet" import "std/console"
+
+main :: fn() -> i32 {
+    println("one")
+    return 0
+}

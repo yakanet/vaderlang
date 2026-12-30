@@ -102,7 +102,7 @@ The rules:
 - When every value of `left` goes to a clause that leaves, the fallback has no value: an error.
 - `a else b else c` is an error, since the first `else` handled every failure of `a`. A fallback on `b` is written `a else (b else c)` or `a else { b else c }`.
 - A clause gives a value or leaves: `f() else count += 1` is an error.
-- The compiler warns when a block follows a value fallback on the same line, `x else y { ... }`: the block runs whatever the `else` took, and an `is` may be missing.
+- A block after a value fallback, `x else null { ... }`, is an error, as two statements on one line are: to handle one type, write `x else is T { ... }`.
 
 `else` can appear wherever a value can. It binds looser than arithmetic and ranges, and tighter than comparisons, `&&` and `||` (§*Operator precedence*): `a else b + c` is `a else (b + c)`, and `m[k] else false && ready` is `(m[k] else false) && ready`. A `return` takes all that follows it: `(x else return 1) > 0` needs its parentheses.
 

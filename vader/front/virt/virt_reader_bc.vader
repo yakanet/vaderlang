@@ -216,7 +216,10 @@ export parse_virt_listing :: fn(source: string) -> VirtListing | VirtParseError 
             // frozen into the snapshot corpus (six `bytecode.snapshot.virt` carry
             // a report), so separating the streams is its own change.
             if head == "#"      { break }
-            if head == "module" { module_name = parse_module_name(cleaned) continue }
+            if head == "module" {
+                module_name = parse_module_name(cleaned)
+                continue
+            }
             if head == "type" {
                 failed :: positioned(parse_type_decl_bc(cleaned, types), line_index, cleaned)
                     else return failed
@@ -451,7 +454,10 @@ parse_type_decl_bc :: fn(cleaned: string, types: BcType[*]) -> void | DirectiveE
         types.push(BcRef { .trait_name = normalised })
         return
     }
-    if rest.starts_with("fn ") { types.push(parse_fn_type_bc(rest)) return }
+    if rest.starts_with("fn ") {
+        types.push(parse_fn_type_bc(rest))
+        return
+    }
     if rest.starts_with("union ") {
         parsed :: parse_union_type_bc(rest) else is DirectiveError { return parsed }
         types.push(parsed)
@@ -673,7 +679,10 @@ parse_import_decl_bc :: fn(
     parts :: head_part.trim().split(" ")
     is_extern := false
     name_i: i64 = 1
-    if parts.len() > 1 && parts[1] == "extern" { is_extern = true  name_i = 2 }
+    if parts.len() > 1 && parts[1] == "extern" {
+        is_extern = true
+        name_i = 2
+    }
     if parts.len() < name_i + 2 {
         return DirectiveError {
             .reason = "expected `import <module> <name> ...`, got ${parts.len()} field(s)",
@@ -938,7 +947,10 @@ parse_vtable_decl_bc :: fn(cleaned: string, vtables: VtableRow[*]) -> void | Dir
 
 register_vtable_row :: fn(vtables: VtableRow[*], key: string, entry: VtableEntry) -> void {
     for i in 0..<vtables.len() {
-        if vtables[i].key == key { vtables[i].entries.push(entry) return }
+        if vtables[i].key == key {
+            vtables[i].entries.push(entry)
+            return
+        }
     }
     fresh: VtableEntry[*]: [entry]
     vtables.push(VtableRow { .key, .entries = fresh })

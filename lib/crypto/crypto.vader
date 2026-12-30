@@ -206,7 +206,10 @@ SHA256_K :: @comptime {
         prime := true
         for p in primes {
             if p * p > cand { break }
-            if cand % p == 0 { prime = false break }
+            if cand % p == 0 {
+                prime = false
+                break
+            }
         }
         if prime { primes.push(cand) }
         cand = cand + 1

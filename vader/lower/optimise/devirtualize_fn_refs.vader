@@ -126,11 +126,22 @@ analyze_stmt :: fn(s: LoweredStmt, ctx: AnalyzeCtx) -> void {
             }
             analyze_expr(value, ctx)
         }
-        is LoweredAssign -> { analyze_expr(s.target, ctx) analyze_expr(s.value, ctx) }
-        is LoweredCellSet -> { analyze_expr(s.target, ctx) analyze_expr(s.value, ctx) }
+        is LoweredAssign -> {
+            analyze_expr(s.target, ctx)
+            analyze_expr(s.value, ctx)
+        }
+        is LoweredCellSet -> {
+            analyze_expr(s.target, ctx)
+            analyze_expr(s.value, ctx)
+        }
         is LoweredGlobalSet -> { analyze_expr(s.value, ctx) }
         is LoweredExprStmt -> { analyze_expr(s.expr, ctx) }
-        is LoweredReturn -> { v :: s.value  if v != null { analyze_expr(v, ctx) } }
+        is LoweredReturn -> {
+            v :: s.value
+            if v != null {
+                analyze_expr(v, ctx)
+            }
+        }
         is LoweredYield -> { analyze_expr(s.value, ctx) }
         is LoweredLabelledBlock -> { analyze_block(s.body, ctx) }
         is LoweredLoop -> {
@@ -158,11 +169,22 @@ analyze_expr :: fn(e: LoweredExpr, ctx: AnalyzeCtx) -> void {
             if !(e.callee is LoweredIdent) { analyze_expr(e.callee, ctx) }
             for a in e.args { analyze_expr(a, ctx) }
         }
-        is LoweredVirtualCall -> { analyze_expr(e.receiver, ctx)  for a in e.args { analyze_expr(a, ctx) } }
+        is LoweredVirtualCall -> {
+            analyze_expr(e.receiver, ctx)
+            for a in e.args {
+                analyze_expr(a, ctx)
+            }
+        }
         is LoweredFieldAccess | LoweredUnionField -> { analyze_expr(e.target, ctx) }
-        is LoweredIndex -> { analyze_expr(e.target, ctx) analyze_expr(e.index, ctx) }
+        is LoweredIndex -> {
+            analyze_expr(e.target, ctx)
+            analyze_expr(e.index, ctx)
+        }
         is LoweredUnary -> { analyze_expr(e.operand, ctx) }
-        is LoweredBinary -> { analyze_expr(e.left, ctx) analyze_expr(e.right, ctx) }
+        is LoweredBinary -> {
+            analyze_expr(e.left, ctx)
+            analyze_expr(e.right, ctx)
+        }
         is LoweredIf -> {
             analyze_expr(e.cond, ctx)
             analyze_block(e.then_block, ctx)
@@ -173,8 +195,15 @@ analyze_expr :: fn(e: LoweredExpr, ctx: AnalyzeCtx) -> void {
         is LoweredStructLit -> { for f in e.fields { analyze_expr(f.value, ctx) } }
         is LoweredArrayLit -> { for el in e.elements { analyze_expr(el, ctx) } }
         is LoweredArrayLen -> { analyze_expr(e.target, ctx) }
-        is LoweredArrayPush -> { analyze_expr(e.target, ctx) analyze_expr(e.value, ctx) }
-        is LoweredArraySlice -> { analyze_expr(e.target, ctx) analyze_expr(e.lo, ctx) analyze_expr(e.hi, ctx) }
+        is LoweredArrayPush -> {
+            analyze_expr(e.target, ctx)
+            analyze_expr(e.value, ctx)
+        }
+        is LoweredArraySlice -> {
+            analyze_expr(e.target, ctx)
+            analyze_expr(e.lo, ctx)
+            analyze_expr(e.hi, ctx)
+        }
         is LoweredCast -> { analyze_expr(e.value, ctx) }
         is LoweredTypeCheck -> { analyze_expr(e.value, ctx) }
         is LoweredIntrinsicCall -> { for a in e.args { analyze_expr(a, ctx) } }
@@ -221,11 +250,22 @@ rewrite_stmt :: fn(s: LoweredStmt, ctx: AnalyzeCtx) -> void {
             }
             rewrite_expr(s.value, ctx)
         }
-        is LoweredAssign -> { rewrite_expr(s.target, ctx) rewrite_expr(s.value, ctx) }
-        is LoweredCellSet -> { rewrite_expr(s.target, ctx) rewrite_expr(s.value, ctx) }
+        is LoweredAssign -> {
+            rewrite_expr(s.target, ctx)
+            rewrite_expr(s.value, ctx)
+        }
+        is LoweredCellSet -> {
+            rewrite_expr(s.target, ctx)
+            rewrite_expr(s.value, ctx)
+        }
         is LoweredGlobalSet -> { rewrite_expr(s.value, ctx) }
         is LoweredExprStmt -> { rewrite_expr(s.expr, ctx) }
-        is LoweredReturn -> { v :: s.value  if v != null { rewrite_expr(v, ctx) } }
+        is LoweredReturn -> {
+            v :: s.value
+            if v != null {
+                rewrite_expr(v, ctx)
+            }
+        }
         is LoweredYield -> { rewrite_expr(s.value, ctx) }
         is LoweredLabelledBlock -> { rewrite_block(s.body, ctx) }
         is LoweredLoop -> {
@@ -273,11 +313,22 @@ rewrite_expr :: fn(e: LoweredExpr, ctx: AnalyzeCtx) -> void {
                 for a in e.args { rewrite_expr(a, ctx) }
             }
         }
-        is LoweredVirtualCall -> { rewrite_expr(e.receiver, ctx)  for a in e.args { rewrite_expr(a, ctx) } }
+        is LoweredVirtualCall -> {
+            rewrite_expr(e.receiver, ctx)
+            for a in e.args {
+                rewrite_expr(a, ctx)
+            }
+        }
         is LoweredFieldAccess | LoweredUnionField -> { rewrite_expr(e.target, ctx) }
-        is LoweredIndex -> { rewrite_expr(e.target, ctx) rewrite_expr(e.index, ctx) }
+        is LoweredIndex -> {
+            rewrite_expr(e.target, ctx)
+            rewrite_expr(e.index, ctx)
+        }
         is LoweredUnary -> { rewrite_expr(e.operand, ctx) }
-        is LoweredBinary -> { rewrite_expr(e.left, ctx) rewrite_expr(e.right, ctx) }
+        is LoweredBinary -> {
+            rewrite_expr(e.left, ctx)
+            rewrite_expr(e.right, ctx)
+        }
         is LoweredIf -> {
             rewrite_expr(e.cond, ctx)
             rewrite_block(e.then_block, ctx)
@@ -288,8 +339,15 @@ rewrite_expr :: fn(e: LoweredExpr, ctx: AnalyzeCtx) -> void {
         is LoweredStructLit -> { for f in e.fields { rewrite_expr(f.value, ctx) } }
         is LoweredArrayLit -> { for el in e.elements { rewrite_expr(el, ctx) } }
         is LoweredArrayLen -> { rewrite_expr(e.target, ctx) }
-        is LoweredArrayPush -> { rewrite_expr(e.target, ctx) rewrite_expr(e.value, ctx) }
-        is LoweredArraySlice -> { rewrite_expr(e.target, ctx) rewrite_expr(e.lo, ctx) rewrite_expr(e.hi, ctx) }
+        is LoweredArrayPush -> {
+            rewrite_expr(e.target, ctx)
+            rewrite_expr(e.value, ctx)
+        }
+        is LoweredArraySlice -> {
+            rewrite_expr(e.target, ctx)
+            rewrite_expr(e.lo, ctx)
+            rewrite_expr(e.hi, ctx)
+        }
         is LoweredCast -> { rewrite_expr(e.value, ctx) }
         is LoweredTypeCheck -> { rewrite_expr(e.value, ctx) }
         is LoweredIntrinsicCall -> { for a in e.args { rewrite_expr(a, ctx) } }

@@ -442,6 +442,31 @@ skip_newlines :: fn(p: Parser) -> void {
     for p.check(.Newline) { p.pos = p.pos + 1 }
 }
 
+// Report what stands on the line of the statement, the declaration or the member just
+// read, which a newline ends. Silent when the parse already failed there, which leaves
+// the cursor anywhere.
+//
+// `what` names what was read ("a statement"), `errors_before` counts the errors then.
+expect_line_end :: fn(p: Parser, what: string, errors_before: i64) -> void {
+    if p.check(.RBrace) || p.check(.Eof) || p.errors.len() > errors_before {
+        return
+    }
+    // An `@assert` reads the newline after it.
+    if p.check(.Newline) || p.peek_at(-1).kind == .Newline || p.ends_its_line(p.pos - 1) {
+        return
+    }
+    next :: p.peek()
+    p.error(.MissingNewline, next.span, "${what} ends its line (got ${describe_token(next)})")
+}
+
+// `expect_line_end` for an entry of a list a `,` may separate too: a field, a variant,
+// an arm.
+expect_entry_end :: fn(p: Parser, what: string, errors_before: i64) -> void {
+    if !p.check(.Comma) {
+        p.expect_line_end(what, errors_before)
+    }
+}
+
 // Tokens that mark the boundary of a top-level item: used for recovery.
 at_top_level_start :: fn(p: Parser) -> bool {
     t :: p.peek()
@@ -535,9 +560,14 @@ parse_program :: fn(p: Parser) -> Program {
     start_tok :: p.peek()
     decls: Decl[*]: []
     p.skip_newlines()
+    errors_at_start :: p.errors.len()
     module :: p.parse_optional_module_decl(p.module_decorators())
+    if module != null {
+        p.expect_line_end("the `module` declaration", errors_at_start)
+    }
     p.skip_newlines()
     for !p.check(.Eof) {
+        errors_before :: p.errors.len()
         d :: p.parse_decl()
         // Flush any synthetic decls the parse produced (e.g. `__comptime_NAME`
         // fns from the `@comptime <expr>` desugar) ahead of the decl itself.
@@ -558,6 +588,7 @@ parse_program :: fn(p: Parser) -> Program {
             is ConstDecl      -> { decls.push(d) }
             is AssertDecl     -> { decls.push(d) }
         }
+        p.expect_line_end("a declaration", errors_before)
         p.skip_newlines()
     }
     end_tok :: p.peek()
@@ -1090,6 +1121,7 @@ parse_impl_decl :: fn(p: Parser, decorators: Decorator[*]) -> ImplDecl {
         p.advance()  // `{`
         p.skip_newlines()
         for !p.check(.RBrace) && !p.check(.Eof) {
+            errors_before :: p.errors.len()
             member :: p.parse_fn_decl_inside_trait()
             if member != null {
                 // Only a trait member may be a bare signature: nothing else
@@ -1099,6 +1131,7 @@ parse_impl_decl :: fn(p: Parser, decorators: Decorator[*]) -> ImplDecl {
                 }
                 members.push(member)
             }
+            p.expect_line_end("a member", errors_before)
             p.skip_newlines()
         }
         end_tok = p.expect(.RBrace, "`}` to close impl body")
@@ -1565,12 +1598,13 @@ parse_struct_body :: fn(
     fields: StructField[*]: []
     spreads: StructSpread[*]: []
     for !p.check(.RBrace) && !p.check(.Eof) {
+        errors_before :: p.errors.len()
         doc :: p.take_doc()
         field_decos :: p.parse_decorators()
         variadic :: opens_variadic_field(p)
         if p.check(.DotDotDot) && !variadic {
             spreads.push(p.parse_struct_spread(field_decos, fields.len()))
-            p.skip_member_separator()
+            p.skip_member_separator(errors_before)
             continue
         }
         // Fields are PUBLIC by default ; an `@internal` decorator restricts a
@@ -1609,7 +1643,7 @@ parse_struct_body :: fn(
             .variadic,
         }
         fields.push(field)
-        p.skip_member_separator()
+        p.skip_member_separator(errors_before)
         if variadic {
             p.check_variadic_field(field, decorator_args != null)
         }
@@ -1663,10 +1697,11 @@ parse_struct_spread :: fn(p: Parser, decorators: Decorator[], written: i64) -> S
 }
 
 // The `,` or the newlines between two members of a struct body, unless the body ends.
-skip_member_separator :: fn(p: Parser) -> void {
+skip_member_separator :: fn(p: Parser, errors_before: i64) -> void {
     if p.check(.RBrace) {
         return
     }
+    p.expect_entry_end("a field with no `,` after it", errors_before)
     p.match_kind(.Comma)
     p.skip_newlines()
 }
@@ -1740,11 +1775,13 @@ parse_trait_decl :: fn(p: Parser, decorators: Decorator[*], visibility: Visibili
     p.expect(.LBrace, "`{` to open trait body")
     p.skip_newlines()
     for !p.check(.RBrace) && !p.check(.Eof) {
+        errors_before :: p.errors.len()
         fn_opt :: p.parse_fn_decl_inside_trait()
         if fn_opt != null {
             p.reject_trait_member_defaults(fn_opt)
             members.push(fn_opt)
         }
+        p.expect_line_end("a member", errors_before)
         p.skip_newlines()
     }
     end_tok :: p.expect(.RBrace, "`}` to close trait body")
@@ -1831,6 +1868,7 @@ parse_enum_decl :: fn(p: Parser, decorators: Decorator[*], visibility: Visibilit
                 p.advance()
             }
         }
+        p.expect_entry_end("a variant with no `,` after it", errors_before)
         p.match_kind(.Comma)
         p.skip_newlines()
     }
@@ -2370,6 +2408,17 @@ parse_type_list_until_angle :: fn(p: Parser) -> TypeExpr[*] {
 
 // ---- Statements / blocks --------------------------------------------------
 
+// What `expect_line_end` calls the statement `s`. The block of
+// `x :: f() else null { ... }` reads as a part of the `else`, which takes one after a
+// type alone.
+named_at_its_end :: fn(p: Parser, s: Stmt | null) -> string {
+    falls_back :: s is LetStmt && s.value is FallbackExpr || s is ExprStmt && s.expr is FallbackExpr
+    if falls_back && p.check(.LBrace) {
+        return "the value of an `else` (`else is T { ... }` handles one type)"
+    }
+    return "a statement"
+}
+
 parse_block :: fn(p: Parser) -> BlockExpr {
     lb :: p.expect(.LBrace, "`{` to open block")
     // Depth guard, sharing `parse_expr`/`parse_type`'s budget. Block nesting
@@ -2393,6 +2442,7 @@ parse_block :: fn(p: Parser) -> BlockExpr {
     p.skip_newlines()
     stmts: Stmt[*]: []
     for !p.check(.RBrace) && !p.check(.Eof) {
+        errors_before :: p.errors.len()
         s_opt :: p.parse_stmt()
         match s_opt {
             is null                  -> {}
@@ -2407,6 +2457,7 @@ parse_block :: fn(p: Parser) -> BlockExpr {
             is ContinueStmt          -> { stmts.push(s_opt) }
             is DeferStmt             -> { stmts.push(s_opt) }
         }
+        p.expect_line_end(p.named_at_its_end(s_opt), errors_before)
         p.skip_newlines()
     }
     // Promote a trailing ExprStmt into the block's implicit return value.
@@ -4240,7 +4291,9 @@ parse_match_expr :: fn(p: Parser, partial: bool, unreachable: bool, opening: Spa
     p.skip_newlines()
     arms: MatchArm[*]: []
     for !p.check(.RBrace) && !p.check(.Eof) {
+        errors_before :: p.errors.len()
         arms.push(p.parse_match_arm())
+        p.expect_entry_end("an arm with no `,` after it", errors_before)
         p.skip_newlines()
         if p.match_kind(.Comma) != null { p.skip_newlines() }
     }

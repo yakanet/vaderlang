@@ -84,7 +84,13 @@ Also reserved:
 
 ## Statement separators
 
-Statements in a block are separated by newlines (§*Newline-significant*). `;` is not a separator.
+A newline ends a statement, a declaration, and a member of a trait or an impl (§*Newline-significant*); two on one line are an error. `;` is not a separator. A field of a struct, a variant of an enum and an arm of a `match` end with a newline or a comma.
+
+```vader
+x :: 1 y :: 2                                  // error: two statements on one line
+if x == 1 { println("one") }                   // one statement, its block included
+Point :: struct { x: i32, y: i32 }
+```
 
 A newline right after `{` is ignored, so a block can start on the next line.
 
