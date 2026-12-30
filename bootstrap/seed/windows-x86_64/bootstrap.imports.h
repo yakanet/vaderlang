@@ -176,7 +176,7 @@ static inline void vader_host_std_core$Scheduler$mutex_wait__std_runtime_schedul
 }
 
 static inline void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes(a0, 437u);
+	return (void*) vader_string_bytes(a0, 420u);
 }
 
 static inline vader_string_t vader_host_std_core$Runtime$bytes_to_string(void* a0) {

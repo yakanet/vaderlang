@@ -9,7 +9,7 @@ static bool system_posix$Fd$Equals$equals(int32_t l0, int32_t l1) {
 bool system_posix$Fd$Equals$equals$guard(int32_t l0, vader_box_t l1) {
 	int32_t l2;
 	bool t0;
-	if (l1.tag == 1132u) {
+	if (l1.tag == 1117u) {
 		l2 = ((int32_t) l1.payload.i);
 		t0 = system_posix$Fd$Equals$equals(l0, l2);
 		return t0;
@@ -26,7 +26,7 @@ int32_t system_posix$closedir(void* l0) {
 	vader_gc_top = &gc_frame;
 	t0 = ((vader_struct_std_core$CResource_t*) l0)->f_freed;
 	if (t0) {
-		vader_host_std_core$Runtime$panic(2030u);
+		vader_host_std_core$Runtime$panic(2043u);
 		vader_unreachable("a no-return call returned");
 	} else {
 		t0 = ((vader_struct_std_core$CResource_t*) l0)->f_lent;
@@ -35,7 +35,7 @@ int32_t system_posix$closedir(void* l0) {
 			((vader_struct_std_core$CResource_t*) l0)->f_freed = true;
 			{ int32_t __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
 		}
-		vader_host_std_core$Runtime$panic(2031u);
+		vader_host_std_core$Runtime$panic(2044u);
 		vader_unreachable("a no-return call returned");
 	}
 	vader_gc_top = gc_frame.prev;
@@ -84,7 +84,7 @@ void* system_posix$opendir(vader_string_t l0) {
 		{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL).payload.obj; }
 	}
 	vader_struct_std_core$CResource_t* _a0_obj = (vader_struct_std_core$CResource_t*) vader_gc_alloc(sizeof(vader_struct_std_core$CResource_t));
-	vader_obj_header_init(_a0_obj, 1783u);
+	vader_obj_header_init(_a0_obj, 1756u);
 	_a0_obj->f_address = l1;
 	_a0_obj->f_freed = false;
 	_a0_obj->f_lent = false;
@@ -118,7 +118,7 @@ void* system_posix$readdir(void* l0) {
 	vader_gc_top = &gc_frame;
 	t0 = ((vader_struct_std_core$CResource_t*) l0)->f_freed;
 	if (t0) {
-		vader_host_std_core$Runtime$panic(2061u);
+		vader_host_std_core$Runtime$panic(2074u);
 		vader_unreachable("a no-return call returned");
 	} else {
 		l1 = vader_host_system_posix$readdir$extern_import(((vader_struct_std_core$CResource_t*) l0)->f_address);
