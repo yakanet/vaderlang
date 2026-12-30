@@ -19,6 +19,9 @@ struct vader_struct_std_core$Buffer_t {
 
 /* Compile-time atom table. */
 static const char vader_atom_blob[] =
+	"`free`: `block`, a `Block`, was freed already" "\0"
+	"`free`: `block`, a `Block`, was only lent by C, which takes it back itself" "\0"
+	"`memset`: `block`, a `Block`, was freed already" "\0"
 	"cleared" "\0"
 	"released once" "\0"
 	"released twice" "\0"
@@ -27,12 +30,14 @@ static const char vader_atom_blob[] =
 	"<string.h>" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	VADER_STATIC_ATOM(&vader_atom_blob[0], 7u), VADER_STATIC_ATOM(&vader_atom_blob[8], 13u),
-	VADER_STATIC_ATOM(&vader_atom_blob[22], 14u), VADER_STATIC_ATOM(&vader_atom_blob[37], 1u),
-	VADER_STATIC_ATOM(&vader_atom_blob[39], 10u), VADER_STATIC_ATOM(&vader_atom_blob[50], 10u),
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 45u), VADER_STATIC_ATOM(&vader_atom_blob[46], 74u),
+	VADER_STATIC_ATOM(&vader_atom_blob[121], 47u), VADER_STATIC_ATOM(&vader_atom_blob[169], 7u),
+	VADER_STATIC_ATOM(&vader_atom_blob[177], 13u), VADER_STATIC_ATOM(&vader_atom_blob[191], 14u),
+	VADER_STATIC_ATOM(&vader_atom_blob[206], 1u), VADER_STATIC_ATOM(&vader_atom_blob[208], 10u),
+	VADER_STATIC_ATOM(&vader_atom_blob[219], 10u),
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 6u
+#define VADER_COMPTIME_ATOM_COUNT 9u
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static void* snippet$allocate(uint64_t l0);
@@ -116,6 +121,10 @@ static void* vader_host_snippet$clear$extern_import(vader_box_t a0, int32_t a1, 
 	return (void*) r;
 }
 
+static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
+	vader_panic(a0);
+}
+
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
 	return (void*) vader_string_bytes(a0, 11u);
 }
@@ -172,7 +181,8 @@ static void snippet$release(void* l0) {
 	vader_gc_top = &gc_frame;
 	t0 = ((vader_struct_std_core$CResource_t*) l0)->f_freed;
 	if (t0) {
-		vader_unreachable("`free`: `block`, a `Block`, was freed already");
+		vader_host_std_core$Runtime$panic(1u);
+		vader_unreachable("a no-return call returned");
 	} else {
 		t0 = ((vader_struct_std_core$CResource_t*) l0)->f_lent;
 		if (!(t0)) {
@@ -180,7 +190,8 @@ static void snippet$release(void* l0) {
 			((vader_struct_std_core$CResource_t*) l0)->f_freed = true;
 			{ vader_gc_top = gc_frame.prev; return; }
 		}
-		vader_unreachable("`free`: `block`, a `Block`, was only lent by C, which takes it back itself");
+		vader_host_std_core$Runtime$panic(2u);
+		vader_unreachable("a no-return call returned");
 	}
 	vader_gc_top = gc_frame.prev;
 }
@@ -197,7 +208,8 @@ static void* snippet$clear(void* l0, int32_t l1, uint64_t l2) {
 		t1 = vader_host_snippet$clear$extern_import(((vader_struct_std_core$CResource_t*) l0)->f_address, l1, l2);
 		{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_unreachable("`memset`: `block`, a `Block`, was freed already");
+	vader_host_std_core$Runtime$panic(3u);
+	vader_unreachable("a no-return call returned");
 	vader_gc_top = gc_frame.prev;
 }
 
@@ -212,11 +224,11 @@ static int32_t snippet$main(void) {
 		{ vader_gc_top = gc_frame.prev; return INT32_C(1); }
 	}
 	snippet$clear(l0, INT32_C(0), (uint64_t) 16);
-	std_console$println__string(1u);
+	std_console$println__string(4u);
 	snippet$release(l0);
-	std_console$println__string(2u);
+	std_console$println__string(5u);
 	snippet$release(l0);
-	std_console$println__string(3u);
+	std_console$println__string(6u);
 	{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
 }
 
@@ -309,7 +321,7 @@ static void std_console$println__string(vader_string_t l0) {
 	void* gc_roots[2] = { &l0, &l1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	l1 = concat_2(l0, 4u);
+	l1 = concat_2(l0, 7u);
 	std_console$write((uint8_t) 0, l1);
 	{ vader_gc_top = gc_frame.prev; return; }
 }

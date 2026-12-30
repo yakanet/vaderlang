@@ -62,6 +62,7 @@ static const char vader_atom_blob[] =
 	"/a//b" "\0"
 	"true" "\0"
 	"false" "\0"
+	"value out of range: no Unicode scalar value" "\0"
 	"\n" "\0"
 	"/" "\0"
 	"." "\0";
@@ -89,11 +90,12 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	VADER_STATIC_ATOM(&vader_atom_blob[418], 2u), VADER_STATIC_ATOM(&vader_atom_blob[421], 8u),
 	VADER_STATIC_ATOM(&vader_atom_blob[430], 3u), VADER_STATIC_ATOM(&vader_atom_blob[434], 10u),
 	VADER_STATIC_ATOM(&vader_atom_blob[445], 5u), VADER_STATIC_ATOM(&vader_atom_blob[451], 4u),
-	VADER_STATIC_ATOM(&vader_atom_blob[456], 5u), VADER_STATIC_ATOM(&vader_atom_blob[462], 1u),
-	VADER_STATIC_ATOM(&vader_atom_blob[464], 1u), VADER_STATIC_ATOM(&vader_atom_blob[466], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[456], 5u), VADER_STATIC_ATOM(&vader_atom_blob[462], 43u),
+	VADER_STATIC_ATOM(&vader_atom_blob[506], 1u), VADER_STATIC_ATOM(&vader_atom_blob[508], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[510], 1u),
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 48u
+#define VADER_COMPTIME_ATOM_COUNT 49u
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static vader_string_t concat_3(vader_string_t l0, vader_string_t l1, vader_string_t l2);
@@ -193,6 +195,10 @@ _Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(typ
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+
+static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
+	vader_panic(a0);
+}
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
 	return (void*) vader_string_bytes(a0, 11u);
@@ -474,7 +480,8 @@ static void std_core$codepoint_at_byte(vader_string_t l0, int64_t l1, uint32_t* 
 			l5 = (l3 > INT32_C(1114111));
 		}
 		if (l5) {
-			vader_unreachable("value out of range: no Unicode scalar value");
+			vader_host_std_core$Runtime$panic(46u);
+			vader_unreachable("a no-return call returned");
 		} else {
 			*__o1 = l4; *__o0 = ((uint32_t) (uint32_t) l3); return;
 		}
@@ -683,7 +690,7 @@ static void std_console$println__string(vader_string_t l0) {
 	void* gc_roots[2] = { &l0, &l1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	l1 = concat_2(l0, 46u);
+	l1 = concat_2(l0, 47u);
 	std_console$write((uint8_t) 0, l1);
 	{ vader_gc_top = gc_frame.prev; return; }
 }
@@ -692,7 +699,7 @@ static vader_string_t std_path$to_path(vader_string_t l0) {
 	uint8_t l1;
 	bool t0;
 	vader_string_t t1;
-	t0 = std_string$ends_with(l0, 47u);
+	t0 = std_string$ends_with(l0, 48u);
 	if (!(t0)) {
 		return l0;
 	}
@@ -941,7 +948,7 @@ static vader_string_t std_path$normalize_on(vader_string_t l0, uint8_t l1) {
 		if (t0) {
 			continue;
 		}
-		if (l9 == 48u) {
+		if (l9 == 49u) {
 			continue;
 		}
 		if (l9 == 39u) {
@@ -978,7 +985,7 @@ static vader_string_t std_path$normalize_on(vader_string_t l0, uint8_t l1) {
 	if (l3 == INT64_C(0)) {
 		t0 = std_core$is_empty__string(l5);
 		if (t0) {
-			{ vader_gc_top = gc_frame.prev; return 48u; }
+			{ vader_gc_top = gc_frame.prev; return 49u; }
 		}
 	}
 	vader_array_t* _a2_arr = vader_array_new(10u, 0u, VADER_ARRAY_KIND_BOXED, 2u);
@@ -993,7 +1000,7 @@ static vader_string_t std_path$normalize_on(vader_string_t l0, uint8_t l1) {
 	l3 = vader_array_length(((vader_array_t*) l5));
 	while ((l2 < l3)) {
 		if ((l2 > INT64_C(0))) {
-			std_string__builder$append(l14, 47u);
+			std_string__builder$append(l14, 48u);
 		}
 		vader_array_t* _a4_slotarr = ((vader_array_t*) l5);
 		VADER_ARRAY_RESOLVE_BUF(_a4_slotarr)
@@ -1072,7 +1079,7 @@ static bool std_path$is_anchored(vader_string_t l0, uint8_t l1) {
 	bool l3;
 	bool t0;
 	l2 = std_path$root_length(l0, l1);
-	t0 = std_string$starts_with(l0, 47u);
+	t0 = std_string$starts_with(l0, 48u);
 	if (t0) {
 		return true;
 	}
@@ -1157,14 +1164,14 @@ static vader_string_t std_path$join_on(vader_string_t l0, vader_string_t l1, uin
 		t1 = std_path$without_trailing_separators(l1, l2);
 		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	t0 = std_string$starts_with(l1, 47u);
+	t0 = std_string$starts_with(l1, 48u);
 	if (t0) {
 		l4 = std_path$prefix_length(l0, l2);
 		t1 = concat_2(vader_string_byte_slice(l0, INT64_C(0), l4), l1);
 		t3 = std_path$without_trailing_separators(t1, l2);
 		{ vader_string_t __vret = t3; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	t0 = std_string$ends_with(l0, 47u);
+	t0 = std_string$ends_with(l0, 48u);
 	if (t0) {
 		l3 = true;
 	} else {
@@ -1178,7 +1185,7 @@ static vader_string_t std_path$join_on(vader_string_t l0, vader_string_t l1, uin
 		t3 = std_path$without_trailing_separators(t1, l2);
 		{ vader_string_t __vret = t3; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	l6 = 47u;
+	l6 = 48u;
 	t1 = concat_3(l0, l6, l1);
 	t3 = std_path$without_trailing_separators(t1, l2);
 	{ vader_string_t __vret = t3; vader_gc_top = gc_frame.prev; return __vret; }

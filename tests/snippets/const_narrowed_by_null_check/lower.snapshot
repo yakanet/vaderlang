@@ -18,9 +18,10 @@
       }
       return null
   }
+  std_core$Runtime$panic :: fn(msg: string) -> void
   __const_snippet$FOUND :: fn() -> null | Point {
       if @global(0) == 1 {
-          @unreachable("constant `FOUND` read while its value is computed")
+          std_core$Runtime$panic("constant `FOUND` read while its value is computed")
       }
       @global(0) = 1
       value: null | Point = snippet.first_on_diagonal()

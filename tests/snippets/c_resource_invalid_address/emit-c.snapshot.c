@@ -25,6 +25,7 @@ struct vader_struct_std_core$Buffer_t {
 
 /* Compile-time atom table. */
 static const char vader_atom_blob[] =
+	"`slot_number`: `slot`, a `Slot`, was freed already" "\0"
 	"none, error " "\0"
 	"slot " "\0"
 	", " "\0"
@@ -33,18 +34,22 @@ static const char vader_atom_blob[] =
 	"into " "\0"
 	": " "\0"
 	"into a full pool: " "\0"
+	"`slot_give`: `slot`, a `Slot`, was freed already" "\0"
+	"`slot_give`: `slot`, a `Slot`, was only lent by C, which takes it back itself" "\0"
 	"\n" "\0"
 	"helper.h" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	VADER_STATIC_ATOM(&vader_atom_blob[0], 12u), VADER_STATIC_ATOM(&vader_atom_blob[13], 5u),
-	VADER_STATIC_ATOM(&vader_atom_blob[19], 2u), VADER_STATIC_ATOM(&vader_atom_blob[22], 6u),
-	VADER_STATIC_ATOM(&vader_atom_blob[29], 9u), VADER_STATIC_ATOM(&vader_atom_blob[39], 5u),
-	VADER_STATIC_ATOM(&vader_atom_blob[45], 2u), VADER_STATIC_ATOM(&vader_atom_blob[48], 18u),
-	VADER_STATIC_ATOM(&vader_atom_blob[67], 1u), VADER_STATIC_ATOM(&vader_atom_blob[69], 8u),
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 50u), VADER_STATIC_ATOM(&vader_atom_blob[51], 12u),
+	VADER_STATIC_ATOM(&vader_atom_blob[64], 5u), VADER_STATIC_ATOM(&vader_atom_blob[70], 2u),
+	VADER_STATIC_ATOM(&vader_atom_blob[73], 6u), VADER_STATIC_ATOM(&vader_atom_blob[80], 9u),
+	VADER_STATIC_ATOM(&vader_atom_blob[90], 5u), VADER_STATIC_ATOM(&vader_atom_blob[96], 2u),
+	VADER_STATIC_ATOM(&vader_atom_blob[99], 18u), VADER_STATIC_ATOM(&vader_atom_blob[118], 48u),
+	VADER_STATIC_ATOM(&vader_atom_blob[167], 77u), VADER_STATIC_ATOM(&vader_atom_blob[245], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[247], 8u),
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 10u
+#define VADER_COMPTIME_ATOM_COUNT 13u
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static vader_string_t concat_3(vader_string_t l0, vader_string_t l1, vader_string_t l2);
@@ -150,6 +155,10 @@ static int32_t vader_host_snippet$slot_number$extern_import(vader_box_t a0) {
 	int32_t r = slot_number(p0);
 	VADER_FOREIGN_LEAVE();
 	return r;
+}
+
+static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
+	vader_panic(a0);
 }
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
@@ -280,7 +289,8 @@ static int32_t snippet$slot_number(void* l0) {
 		t1 = vader_host_snippet$slot_number$extern_import(((vader_struct_std_core$CResource_t*) l0)->f_address);
 		{ int32_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_unreachable("`slot_number`: `slot`, a `Slot`, was freed already");
+	vader_host_std_core$Runtime$panic(1u);
+	vader_unreachable("a no-return call returned");
 	vader_gc_top = gc_frame.prev;
 }
 
@@ -296,7 +306,7 @@ static vader_string_t snippet$shown(void* l0) {
 	if (!(l0 == NULL)) {
 		l1 = (void*) vader_buffer_new((size_t) INT64_C(25));
 		l2 = INT64_C(0);
-		l2 = std_core$write_string_at(l1, l2, 2u);
+		l2 = std_core$write_string_at(l1, l2, 3u);
 		t0 = snippet$slot_number(l0);
 		l3 = ((int64_t) (int32_t) t0);
 		l2 = std_core$write_int(l1, l2, l3);
@@ -305,7 +315,7 @@ static vader_string_t snippet$shown(void* l0) {
 	}
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(32));
 	l2 = INT64_C(0);
-	l2 = std_core$write_string_at(l1, l2, 1u);
+	l2 = std_core$write_string_at(l1, l2, 2u);
 	t0 = vader_host_snippet$slot_last_error();
 	l3 = ((int64_t) (int32_t) t0);
 	l2 = std_core$write_int(l1, l2, l3);
@@ -330,15 +340,15 @@ static int32_t snippet$main(void) {
 	l1 = snippet$slot_take(INT32_C(2));
 	l2 = snippet$shown(l0);
 	l3 = snippet$shown(l1);
-	t0 = concat_3(l2, 3u, l3);
+	t0 = concat_3(l2, 4u, l3);
 	std_console$println__string(t0);
 	t1 = snippet$slot_take(INT32_C(3));
 	l2 = snippet$shown(t1);
-	t0 = concat_2(4u, l2);
+	t0 = concat_2(5u, l2);
 	std_console$println__string(t0);
 	t1 = snippet$slot_take(INT32_C(-1));
 	l2 = snippet$shown(t1);
-	t0 = concat_2(5u, l2);
+	t0 = concat_2(6u, l2);
 	std_console$println__string(t0);
 	if (!(l0 == NULL)) {
 		snippet_pool$slot_give(l0);
@@ -349,16 +359,16 @@ static int32_t snippet$main(void) {
 	l5 = (int64_t) vader_string_byte_len(l2);
 	l0 = (void*) vader_buffer_new((size_t) (INT64_C(27) + l5));
 	l5 = INT64_C(0);
-	l5 = std_core$write_string_at(l0, l5, 6u);
+	l5 = std_core$write_string_at(l0, l5, 7u);
 	l6 = ((int64_t) (int32_t) l4);
 	l5 = std_core$write_int(l0, l5, l6);
-	l5 = std_core$write_string_at(l0, l5, 7u);
+	l5 = std_core$write_string_at(l0, l5, 8u);
 	l5 = std_core$write_string_at(l0, l5, l2);
 	t0 = std_core$finish_buffer(l0, l5);
 	std_console$println__string(t0);
 	t1 = snippet$slot_take_into(INT32_C(4));
 	l2 = snippet$shown(((vader_struct___Tuple_2_7e830bb4b8075dbf_t*) t1)->f__1);
-	t0 = concat_2(8u, l2);
+	t0 = concat_2(9u, l2);
 	std_console$println__string(t0);
 	{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
 }
@@ -476,7 +486,8 @@ static void snippet_pool$slot_give(void* l0) {
 	vader_gc_top = &gc_frame;
 	t0 = ((vader_struct_std_core$CResource_t*) l0)->f_freed;
 	if (t0) {
-		vader_unreachable("`slot_give`: `slot`, a `Slot`, was freed already");
+		vader_host_std_core$Runtime$panic(10u);
+		vader_unreachable("a no-return call returned");
 	} else {
 		t0 = ((vader_struct_std_core$CResource_t*) l0)->f_lent;
 		if (!(t0)) {
@@ -484,7 +495,8 @@ static void snippet_pool$slot_give(void* l0) {
 			((vader_struct_std_core$CResource_t*) l0)->f_freed = true;
 			{ vader_gc_top = gc_frame.prev; return; }
 		}
-		vader_unreachable("`slot_give`: `slot`, a `Slot`, was only lent by C, which takes it back itself");
+		vader_host_std_core$Runtime$panic(11u);
+		vader_unreachable("a no-return call returned");
 	}
 	vader_gc_top = gc_frame.prev;
 }
@@ -560,7 +572,7 @@ static void std_console$println__string(vader_string_t l0) {
 	void* gc_roots[2] = { &l0, &l1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	l1 = concat_2(l0, 9u);
+	l1 = concat_2(l0, 12u);
 	std_console$write((uint8_t) 0, l1);
 	{ vader_gc_top = gc_frame.prev; return; }
 }

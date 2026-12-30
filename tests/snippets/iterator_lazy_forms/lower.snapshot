@@ -137,14 +137,14 @@
           __off_10 = std.core.write_bool(__buf_9, __off_10, {
               n: i32 = 0
               __consumed_8: bool = false
-              $exit$i55: {
+              $exit$i65: {
                   {
                       {
                           i: i32 = 0
                           for i < n {
                               _: i32 = i
                               __consumed_8 = false
-                              break $exit$i55
+                              break $exit$i65
                           } @step {
                               i = i +% 1
                           }
@@ -340,144 +340,168 @@
   }
   snippet$$genstate_upto :: struct { s0: i32, s1: i32, state: i32 }
   snippet$$genstate_upto$Iterator$next :: fn(self: $genstate_upto) -> i32 | Stop {
+      __state_1: i32 = __self_0.state
+      if __state_1 == -2 {
+          std_core$Runtime$panic("generator already executing")
+      }
+      __self_0.state = -2
       dispatch$: for {
-          if __self_0.state == 0 {
-              __self_0.state = -1
-          } else if __self_0.state == 1 {
-              __self_0.state = 0
-          } else if __self_0.state == 2 {
+          if __state_1 == 0 {
+              __state_1 = -1
+          } else if __state_1 == 1 {
+              __state_1 = 0
+          } else if __state_1 == 2 {
               if __self_0.s1 < __self_0.s0 {
-                  __self_0.state = 4
+                  __state_1 = 4
               } else {
-                  __self_0.state = 1
+                  __state_1 = 1
               }
-          } else if __self_0.state == 3 {
+          } else if __state_1 == 3 {
               __self_0.s1 = __self_0.s1 +% 1
-              __self_0.state = 2
-          } else if __self_0.state == 4 {
+              __state_1 = 2
+          } else if __state_1 == 4 {
+              __yielded_2: i32 = __self_0.s1
               __self_0.state = 3
-              return __self_0.s1
-          } else if __self_0.state == 5 {
+              return __yielded_2
+          } else if __state_1 == 5 {
               __self_0.s1 = 0
-              __self_0.state = 2
+              __state_1 = 2
           } else {
+              __self_0.state = -1
               return Stop {}
           }
       }
   }
   snippet$$genstate_after_yield :: struct { s0: i32, s1: i32, s2: i32, state: i32 }
   snippet$$genstate_after_yield$Iterator$next :: fn(self: $genstate_after_yield) -> i32 | Stop {
+      __state_1: i32 = __self_0.state
+      if __state_1 == -2 {
+          std_core$Runtime$panic("generator already executing")
+      }
+      __self_0.state = -2
       dispatch$: for {
-          if __self_0.state == 0 {
-              __self_0.state = -1
-          } else if __self_0.state == 1 {
-              __self_0.state = 0
-          } else if __self_0.state == 2 {
+          if __state_1 == 0 {
+              __state_1 = -1
+          } else if __state_1 == 1 {
+              __state_1 = 0
+          } else if __state_1 == 2 {
               if __self_0.s1 < __self_0.s0 {
-                  __self_0.state = 8
+                  __state_1 = 8
               } else {
-                  __self_0.state = 1
+                  __state_1 = 1
               }
-          } else if __self_0.state == 3 {
+          } else if __state_1 == 3 {
               __self_0.s1 = __self_0.s1 +% 1
-              __self_0.state = 2
-          } else if __self_0.state == 4 {
-              __self_0.state = 3
-          } else if __self_0.state == 5 {
+              __state_1 = 2
+          } else if __state_1 == 4 {
+              __state_1 = 3
+          } else if __state_1 == 5 {
+              __yielded_2: i32 = __self_0.s2 + 100
               __self_0.state = 4
-              return __self_0.s2 + 100
-          } else if __self_0.state == 6 {
+              return __yielded_2
+          } else if __state_1 == 6 {
               __self_0.s2 = __self_0.s1 * 2
-              __self_0.state = 5
-          } else if __self_0.state == 7 {
+              __state_1 = 5
+          } else if __state_1 == 7 {
               if (__self_0.s1 % 2) == 0 {
-                  __self_0.state = 6
+                  __state_1 = 6
               } else {
-                  __self_0.state = 3
+                  __state_1 = 3
               }
-          } else if __self_0.state == 8 {
+          } else if __state_1 == 8 {
+              __yielded_3: i32 = __self_0.s1
               __self_0.state = 7
-              return __self_0.s1
-          } else if __self_0.state == 9 {
+              return __yielded_3
+          } else if __state_1 == 9 {
               __self_0.s1 = 0
-              __self_0.state = 2
+              __state_1 = 2
           } else {
+              __self_0.state = -1
               return Stop {}
           }
       }
   }
   snippet$$genstate_relay :: struct { s0: i32[], s1: i32[], s2: fn(i32) -> i32, s3: fn(i32) -> i32, s4: i64, s5: i64, s6: i32, s7: i32, s8: i32, s9: i32[], s10: fn(i32) -> i32, s11: fn(i32) -> i32, s12: i64, s13: i64, s14: i32, s15: i32, s16: i32, state: i32 }
   snippet$$genstate_relay$Iterator$next :: fn(self: $genstate_relay) -> i32 | Stop {
+      __state_7: i32 = __self_6.state
+      if __state_7 == -2 {
+          std_core$Runtime$panic("generator already executing")
+      }
+      __self_6.state = -2
       dispatch$: for {
-          if __self_6.state == 0 {
-              __self_6.state = -1
-          } else if __self_6.state == 1 {
-              __self_6.state = 0
-          } else if __self_6.state == 2 {
+          if __state_7 == 0 {
+              __state_7 = -1
+          } else if __state_7 == 1 {
+              __state_7 = 0
+          } else if __state_7 == 2 {
               if __self_6.s5 < __self_6.s4 {
-                  __self_6.state = 14
+                  __state_7 = 14
               } else {
-                  __self_6.state = 1
+                  __state_7 = 1
               }
-          } else if __self_6.state == 3 {
+          } else if __state_7 == 3 {
               __self_6.s5 = __self_6.s5 +% i64(1)
-              __self_6.state = 2
-          } else if __self_6.state == 4 {
-              __self_6.state = 3
-          } else if __self_6.state == 5 {
+              __state_7 = 2
+          } else if __state_7 == 4 {
+              __state_7 = 3
+          } else if __state_7 == 5 {
               if __self_6.s13 < __self_6.s12 {
-                  __self_6.state = 11
+                  __state_7 = 11
               } else {
-                  __self_6.state = 4
+                  __state_7 = 4
               }
-          } else if __self_6.state == 6 {
+          } else if __state_7 == 6 {
               __self_6.s13 = __self_6.s13 +% i64(1)
-              __self_6.state = 5
-          } else if __self_6.state == 7 {
-              __self_6.state = 6
-          } else if __self_6.state == 8 {
-              __self_6.state = 4
-          } else if __self_6.state == 9 {
+              __state_7 = 5
+          } else if __state_7 == 7 {
+              __state_7 = 6
+          } else if __state_7 == 8 {
+              __state_7 = 4
+          } else if __state_7 == 9 {
+              __yielded_8: i32 = __self_6.s16 * 100
               __self_6.state = 8
-              return __self_6.s16 * 100
-          } else if __self_6.state == 10 {
+              return __yielded_8
+          } else if __state_7 == 10 {
               if __self_6.s16 > __self_6.s8 {
-                  __self_6.state = 9
+                  __state_7 = 9
               } else {
-                  __self_6.state = 6
+                  __state_7 = 6
               }
-          } else if __self_6.state == 11 {
+          } else if __state_7 == 11 {
               __self_6.s14 = __self_6.s9[__self_6.s13]
               __self_6.s15 = __self_6.s10(__self_6.s14)
               __self_6.s16 = __self_6.s11(__self_6.s15)
-              __self_6.state = 10
-          } else if __self_6.state == 12 {
+              __state_7 = 10
+          } else if __state_7 == 12 {
               __self_6.s9 = __self_6.s0
               __self_6.s10 = snippet.inc
               __self_6.s11 = snippet.twice
               __self_6.s12 = @array.len(__self_6.s9)
               __self_6.s13 = 0
-              __self_6.state = 5
-          } else if __self_6.state == 13 {
+              __state_7 = 5
+          } else if __state_7 == 13 {
+              __yielded_9: i32 = __self_6.s8
               __self_6.state = 12
-              return __self_6.s8
-          } else if __self_6.state == 14 {
+              return __yielded_9
+          } else if __state_7 == 14 {
               __self_6.s6 = __self_6.s1[__self_6.s5]
               __self_6.s7 = __self_6.s2(__self_6.s6)
               __self_6.s8 = __self_6.s3(__self_6.s7)
-              __self_6.state = 13
-          } else if __self_6.state == 15 {
+              __state_7 = 13
+          } else if __state_7 == 15 {
               __self_6.s1 = __self_6.s0
               __self_6.s2 = snippet.inc
               __self_6.s3 = snippet.twice
               __self_6.s4 = @array.len(__self_6.s1)
               __self_6.s5 = 0
-              __self_6.state = 2
+              __state_7 = 2
           } else {
+              __self_6.state = -1
               return Stop {}
           }
       }
   }
+  std_core$Runtime$panic :: fn(msg: string) -> void
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

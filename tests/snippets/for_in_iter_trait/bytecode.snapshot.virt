@@ -21,11 +21,13 @@ string 1 "array sum  = "
 string 2 "hello, world!"
 string 3 "l count    = "
 string 4 "\n"
+string 5 "value out of range: no Unicode scalar value"
 data 0 structs 11 0 1
-import 0 bytes std_core$Runtime$bytes service=bytes result_type=10 param_types=4 param_c_out= param_by_address= (string) -> ref
-import 1 extern :write system_posix$write$extern_import result_type=5 param_types=6,10,14 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
-import 2 extern :vader_last_errno system_runtime$vader_last_errno result_type=6 result_c_type=int32_t library_headers=vader.h () -> i32
-import 3 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
+import 0 std_core$Runtime$panic std_core$Runtime$panic service=panic result_type=1 param_types=4 param_c_out= param_by_address= (string) -> void
+import 1 bytes std_core$Runtime$bytes service=bytes result_type=10 param_types=4 param_c_out= param_by_address= (string) -> ref
+import 2 extern :write system_posix$write$extern_import result_type=5 param_types=6,10,14 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 3 extern :vader_last_errno system_runtime$vader_last_errno result_type=6 result_c_type=int32_t library_headers=vader.h () -> i32
+import 4 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 12 std_core$Iterator
 impl 7 std_core$ByteAccess
 export main 2
@@ -674,7 +676,7 @@ fn 9 std_console$write (u8,string) -> void
     return
   end $L0
   local.get 1   ; arg 1
-  call.import 0   ; std_core$Runtime$bytes
+  call.import 1   ; std_core$Runtime$bytes
   local.set 2   ; buf
   i64.const 0
   local.set 3   ; sent
@@ -742,11 +744,11 @@ fn 11 std_console$write_bytes (u8,ref) -> i32
   i64.const 0
   i64.lt
   if $L1 void
-    call.import 2   ; system_runtime$vader_last_errno
+    call.import 3   ; system_runtime$vader_last_errno
     i32.const 32
     i32.eq
     if $L2 void
-      call.import 3   ; system_runtime$vader_end_on_broken_pipe
+      call.import 4   ; system_runtime$vader_end_on_broken_pipe
       local.get 3   ; written
       i64.to_i32
       return
@@ -785,7 +787,7 @@ fn 14 std_string$StringChars$std_core$Iterator$next (ref) -> any
   local b u8
   local code u32
   local or_res bool
-  local $call_elem_35 i64
+  local $call_elem_36 i64
   local.get 0   ; arg 0
   struct.get 12 1   ; std_string$StringChars.cursor
   ref.cast 5   ; i64
@@ -831,9 +833,9 @@ fn 14 std_string$StringChars$std_core$Iterator$next (ref) -> any
   local.get 3   ; b
   local.get 1   ; i
   call 7   ; std_core$decode_tail
-  local.set 6   ; $call_elem_35
+  local.set 6   ; $call_elem_36
   local.set 4   ; code
-  local.get 6   ; $call_elem_35
+  local.get 6   ; $call_elem_36
   local.set 2   ; $call_4
   local.get 1   ; i
   local.get 2   ; $call_4
@@ -860,7 +862,9 @@ fn 14 std_string$StringChars$std_core$Iterator$next (ref) -> any
     end $L3
     local.get 5   ; or_res
     if $L4 void
-      unreachable "value out of range: no Unicode scalar value"
+      string.const 5   ; "value out of range: no Unicode scalar value"
+      call.import 0   ; std_core$Runtime$panic
+      unreachable "a no-return call returned"
     else
       local.get 4   ; code
       u32.to_char
@@ -884,6 +888,6 @@ fn 15 system_posix$write (i32,ref) -> i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   local.get 2   ; $cast_3
-  call.import 1   ; system_posix$write$extern_import
+  call.import 2   ; system_posix$write$extern_import
   return
 end

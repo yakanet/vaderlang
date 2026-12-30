@@ -86,6 +86,8 @@ struct vader_struct_snippet_counter$Counted_t {
 
 /* Compile-time atom table. */
 static const char vader_atom_blob[] =
+	"singleton `fib$$layer` called while it initialises" "\0"
+	"singleton `add$$layer` called while it initialises" "\0"
 	"fib" "\0"
 	"snippet" "\0"
 	"tests/snippets/interceptor_counts_calls/_main.vader" "\0"
@@ -100,15 +102,16 @@ static const char vader_atom_blob[] =
 	" call " "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	VADER_STATIC_ATOM(&vader_atom_blob[0], 3u), VADER_STATIC_ATOM(&vader_atom_blob[4], 7u),
-	VADER_STATIC_ATOM(&vader_atom_blob[12], 51u), VADER_STATIC_ATOM(&vader_atom_blob[64], 3u),
-	VADER_STATIC_ATOM(&vader_atom_blob[68], 3u), VADER_STATIC_ATOM(&vader_atom_blob[72], 1u),
-	VADER_STATIC_ATOM(&vader_atom_blob[74], 4u), VADER_STATIC_ATOM(&vader_atom_blob[79], 1u),
-	VADER_STATIC_ATOM(&vader_atom_blob[81], 2u), VADER_STATIC_ATOM(&vader_atom_blob[84], 4u),
-	VADER_STATIC_ATOM(&vader_atom_blob[89], 1u), VADER_STATIC_ATOM(&vader_atom_blob[91], 6u),
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 50u), VADER_STATIC_ATOM(&vader_atom_blob[51], 50u),
+	VADER_STATIC_ATOM(&vader_atom_blob[102], 3u), VADER_STATIC_ATOM(&vader_atom_blob[106], 7u),
+	VADER_STATIC_ATOM(&vader_atom_blob[114], 51u), VADER_STATIC_ATOM(&vader_atom_blob[166], 3u),
+	VADER_STATIC_ATOM(&vader_atom_blob[170], 3u), VADER_STATIC_ATOM(&vader_atom_blob[174], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[176], 4u), VADER_STATIC_ATOM(&vader_atom_blob[181], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[183], 2u), VADER_STATIC_ATOM(&vader_atom_blob[186], 4u),
+	VADER_STATIC_ATOM(&vader_atom_blob[191], 1u), VADER_STATIC_ATOM(&vader_atom_blob[193], 6u),
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 12u
+#define VADER_COMPTIME_ATOM_COUNT 14u
 
 /* Comptime data pool: read-only arrays in `.rodata`.
  * Out-of-arena pointers are immortal to the GC (it never copies /
@@ -306,6 +309,10 @@ _Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(typ
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
+static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
+	vader_panic(a0);
+}
+
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
 	return (void*) vader_string_bytes(a0, 19u);
 }
@@ -385,7 +392,8 @@ static void* snippet$fib$$layer(void) {
 		t1 = vader_global$snippet$fib$$layer$instance;
 		{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_unreachable("singleton `fib$$layer` called while it initialises");
+	vader_host_std_core$Runtime$panic(1u);
+	vader_unreachable("a no-return call returned");
 	vader_gc_top = gc_frame.prev;
 }
 
@@ -433,7 +441,8 @@ static void* snippet$add$$layer(void) {
 		t1 = vader_global$snippet$add$$layer$instance;
 		{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_unreachable("singleton `add$$layer` called while it initialises");
+	vader_host_std_core$Runtime$panic(2u);
+	vader_unreachable("a no-return call returned");
 	vader_gc_top = gc_frame.prev;
 }
 
@@ -483,9 +492,9 @@ static void* snippet$fib$$layer$singleton(void) {
 	l1 = vader_array_ref_load_obj(_a1_slotarr->buf, vader_array_offset(_a1_slotarr) + (size_t) INT64_C(0));
 	vader_struct_std_core$Site__AnyObject_t* _a2_obj = (vader_struct_std_core$Site__AnyObject_t*) vader_gc_alloc(sizeof(vader_struct_std_core$Site__AnyObject_t));
 	vader_obj_header_init(_a2_obj, 20u);
-	_a2_obj->f_function = 1u;
-	_a2_obj->f_module = 2u;
-	_a2_obj->f_file = 3u;
+	_a2_obj->f_function = 3u;
+	_a2_obj->f_module = 4u;
+	_a2_obj->f_file = 5u;
 	_a2_obj->f_line = INT32_C(32);
 	_a2_obj->f_column = INT32_C(1);
 	_a2_obj->f_marker = l1;
@@ -518,13 +527,13 @@ static void* snippet$add$$layer$singleton(void) {
 	l0 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) INT64_C(0));
 	vader_struct_snippet$Logged_t* _a1_obj = (vader_struct_snippet$Logged_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Logged_t));
 	vader_obj_header_init(_a1_obj, 12u);
-	_a1_obj->f_label = 5u;
+	_a1_obj->f_label = 7u;
 	l1 = (void*) _a1_obj;
 	vader_struct_std_core$Site__AnyObject_t* _a2_obj = (vader_struct_std_core$Site__AnyObject_t*) vader_gc_alloc(sizeof(vader_struct_std_core$Site__AnyObject_t));
 	vader_obj_header_init(_a2_obj, 20u);
-	_a2_obj->f_function = 4u;
-	_a2_obj->f_module = 2u;
-	_a2_obj->f_file = 3u;
+	_a2_obj->f_function = 6u;
+	_a2_obj->f_module = 4u;
+	_a2_obj->f_file = 5u;
 	_a2_obj->f_line = INT32_C(40);
 	_a2_obj->f_column = INT32_C(1);
 	_a2_obj->f_marker = l1;
@@ -574,15 +583,15 @@ static int32_t snippet$logged__AnyObject__i32(void* l0, void* l1, void* l2, void
 	l10 = (void*) vader_buffer_new((size_t) (INT64_C(47) + l8));
 	l8 = INT64_C(0);
 	l8 = std_core$write_string_at(l10, l8, l5);
-	l8 = std_core$write_string_at(l10, l8, 6u);
-	l8 = std_core$write_string_at(l10, l8, l6);
-	l8 = std_core$write_string_at(l10, l8, 7u);
-	l8 = std_core$write_string_at(l10, l8, l7);
 	l8 = std_core$write_string_at(l10, l8, 8u);
+	l8 = std_core$write_string_at(l10, l8, l6);
+	l8 = std_core$write_string_at(l10, l8, 9u);
+	l8 = std_core$write_string_at(l10, l8, l7);
+	l8 = std_core$write_string_at(l10, l8, 10u);
 	t1 = ((vader_struct_std_core$Site__snippet_Logged_t*) l1)->f_line;
 	l9 = ((int64_t) (int32_t) t1);
 	l8 = std_core$write_int(l10, l8, l9);
-	l8 = std_core$write_string_at(l10, l8, 8u);
+	l8 = std_core$write_string_at(l10, l8, 10u);
 	t1 = ((vader_struct_std_core$Site__snippet_Logged_t*) l1)->f_column;
 	l9 = ((int64_t) (int32_t) t1);
 	l8 = std_core$write_int(l10, l8, l9);
@@ -594,9 +603,9 @@ static int32_t snippet$logged__AnyObject__i32(void* l0, void* l1, void* l2, void
 	l10 = (void*) vader_buffer_new((size_t) (INT64_C(26) + l8));
 	l8 = INT64_C(0);
 	l8 = std_core$write_string_at(l10, l8, l5);
-	l8 = std_core$write_string_at(l10, l8, 9u);
+	l8 = std_core$write_string_at(l10, l8, 11u);
 	l8 = std_core$write_string_at(l10, l8, l6);
-	l8 = std_core$write_string_at(l10, l8, 10u);
+	l8 = std_core$write_string_at(l10, l8, 12u);
 	l9 = ((int64_t) (int32_t) l4);
 	l8 = std_core$write_int(l10, l8, l9);
 	t2 = std_core$finish_buffer(l10, l8);
@@ -765,7 +774,7 @@ static void std_console$println__i32(int32_t l0) {
 	l2 = INT64_C(0);
 	l3 = ((int64_t) (int32_t) l0);
 	l2 = std_core$write_int(l1, l2, l3);
-	l2 = std_core$write_string_at(l1, l2, 11u);
+	l2 = std_core$write_string_at(l1, l2, 13u);
 	l4 = std_core$finish_buffer(l1, l2);
 	std_console$write((uint8_t) 0, l4);
 	{ vader_gc_top = gc_frame.prev; return; }
@@ -782,7 +791,7 @@ static void std_console$println__i64(int64_t l0) {
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(21));
 	l2 = INT64_C(0);
 	l2 = std_core$write_int(l1, l2, l0);
-	l2 = std_core$write_string_at(l1, l2, 11u);
+	l2 = std_core$write_string_at(l1, l2, 13u);
 	l3 = std_core$finish_buffer(l1, l2);
 	std_console$write((uint8_t) 0, l3);
 	{ vader_gc_top = gc_frame.prev; return; }
@@ -794,7 +803,7 @@ static void std_console$println__string(vader_string_t l0) {
 	void* gc_roots[2] = { &l0, &l1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	l1 = concat_2(l0, 11u);
+	l1 = concat_2(l0, 13u);
 	std_console$write((uint8_t) 0, l1);
 	{ vader_gc_top = gc_frame.prev; return; }
 }
@@ -818,7 +827,7 @@ static int64_t snippet_counter$counted__i64__i64(void* l0, void* l1, int64_t l2,
 	l6 = (void*) vader_buffer_new((size_t) (INT64_C(26) + l4));
 	l4 = INT64_C(0);
 	l4 = std_core$write_string_at(l6, l4, l5);
-	l4 = std_core$write_string_at(l6, l4, 12u);
+	l4 = std_core$write_string_at(l6, l4, 14u);
 	l7 = ((vader_struct_snippet_counter$Count__i64__i64_t*) l0)->f_calls;
 	l4 = std_core$write_int(l6, l4, l7);
 	t1 = std_core$finish_buffer(l6, l4);

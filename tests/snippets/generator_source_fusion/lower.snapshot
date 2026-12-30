@@ -96,12 +96,12 @@
           f: fn(i32) -> i32 = snippet.double
           out: i32[*] = [] :i32[*]
           {
-              $exit$i38: {
+              $exit$i45: {
                   {
                       i: i32 = 0
                       for i < n {
                           if i == stop {
-                              break $exit$i38
+                              break $exit$i45
                           }
                           x: i32 = i * 10
                           x: i32 = snippet.double(x)
@@ -208,7 +208,7 @@
           n: i32 = 10
           pred: fn(i32) -> bool = __lambda_snippet_0
           __consumed_8: i32 | null = null
-          $exit$i93: {
+          $exit$i100: {
               {
                   {
                       i: i32 = 1
@@ -217,7 +217,7 @@
                           x: i32 = i * i
                           if __lambda_snippet_0(x) {
                               __consumed_8 = x
-                              break $exit$i93
+                              break $exit$i100
                           }
                       } @step {
                           __more_turns_0 = i < n
@@ -244,22 +244,22 @@
           n: i32 = 4
           stop: i32 = 99
           f: fn(i32) -> i32 = snippet.double
-          $leave110: {
-              $exit$i104: {
+          $leave117: {
+              $exit$i111: {
                   {
                       i: i32 = 0
                       for i < n {
                           if i == stop {
-                              break $exit$i104
+                              break $exit$i111
                           }
                           x: i32 = i * 10
                           x: i32 = snippet.double(x)
-                          $resume109: {
+                          $resume116: {
                               if x == 2 {
-                                  break $resume109
+                                  break $resume116
                               }
                               if x > 50 {
-                                  break $leave110
+                                  break $leave117
                               }
                               total = total + x
                           }
@@ -268,12 +268,12 @@
                               for j < 2 {
                                   x: i32 = ((i * 10) + j) + 1
                                   x: i32 = snippet.double(x)
-                                  $resume109: {
+                                  $resume116: {
                                       if x == 2 {
-                                          break $resume109
+                                          break $resume116
                                       }
                                       if x > 50 {
-                                          break $leave110
+                                          break $leave117
                                       }
                                       total = total + x
                                   }
@@ -350,84 +350,99 @@
   }
   snippet$$genstate_pairs_until :: struct { s0: i32, s1: i32, s2: i32, s3: i32, state: i32 }
   snippet$$genstate_pairs_until$Iterator$next :: fn(self: $genstate_pairs_until) -> i32 | Stop {
+      __state_1: i32 = __self_0.state
+      if __state_1 == -2 {
+          std_core$Runtime$panic("generator already executing")
+      }
+      __self_0.state = -2
       dispatch$: for {
-          if __self_0.state == 0 {
-              __self_0.state = -1
-          } else if __self_0.state == 1 {
-              __self_0.state = 0
-          } else if __self_0.state == 2 {
+          if __state_1 == 0 {
+              __state_1 = -1
+          } else if __state_1 == 1 {
+              __state_1 = 0
+          } else if __state_1 == 2 {
               if __self_0.s2 < __self_0.s0 {
-                  __self_0.state = 12
+                  __state_1 = 12
               } else {
-                  __self_0.state = 1
+                  __state_1 = 1
               }
-          } else if __self_0.state == 3 {
+          } else if __state_1 == 3 {
               __self_0.s2 = __self_0.s2 +% 1
-              __self_0.state = 2
-          } else if __self_0.state == 4 {
-              __self_0.state = 3
-          } else if __self_0.state == 5 {
+              __state_1 = 2
+          } else if __state_1 == 4 {
+              __state_1 = 3
+          } else if __state_1 == 5 {
               if __self_0.s3 < 2 {
-                  __self_0.state = 7
+                  __state_1 = 7
               } else {
-                  __self_0.state = 4
+                  __state_1 = 4
               }
-          } else if __self_0.state == 6 {
+          } else if __state_1 == 6 {
               __self_0.s3 = __self_0.s3 +% 1
-              __self_0.state = 5
-          } else if __self_0.state == 7 {
+              __state_1 = 5
+          } else if __state_1 == 7 {
+              __yielded_2: i32 = ((__self_0.s2 * 10) + __self_0.s3) + 1
               __self_0.state = 6
-              return ((__self_0.s2 * 10) + __self_0.s3) + 1
-          } else if __self_0.state == 8 {
+              return __yielded_2
+          } else if __state_1 == 8 {
               __self_0.s3 = 0
-              __self_0.state = 5
-          } else if __self_0.state == 9 {
+              __state_1 = 5
+          } else if __state_1 == 9 {
+              __yielded_3: i32 = __self_0.s2 * 10
               __self_0.state = 8
-              return __self_0.s2 * 10
-          } else if __self_0.state == 10 {
-              __self_0.state = 9
-          } else if __self_0.state == 11 {
+              return __yielded_3
+          } else if __state_1 == 10 {
+              __state_1 = 9
+          } else if __state_1 == 11 {
               __self_0.state = -1
               return Stop {}
-          } else if __self_0.state == 12 {
+          } else if __state_1 == 12 {
               if __self_0.s2 == __self_0.s1 {
-                  __self_0.state = 11
+                  __state_1 = 11
               } else {
-                  __self_0.state = 9
+                  __state_1 = 9
               }
-          } else if __self_0.state == 13 {
+          } else if __state_1 == 13 {
               __self_0.s2 = 0
-              __self_0.state = 2
+              __state_1 = 2
           } else {
+              __self_0.state = -1
               return Stop {}
           }
       }
   }
   snippet$$genstate_squares :: struct { s0: i32, s1: i32, s2: bool, state: i32 }
   snippet$$genstate_squares$Iterator$next :: fn(self: $genstate_squares) -> i32 | Stop {
+      __state_2: i32 = __self_1.state
+      if __state_2 == -2 {
+          std_core$Runtime$panic("generator already executing")
+      }
+      __self_1.state = -2
       dispatch$: for {
-          if __self_1.state == 0 {
-              __self_1.state = -1
-          } else if __self_1.state == 1 {
-              __self_1.state = 0
-          } else if __self_1.state == 2 {
+          if __state_2 == 0 {
+              __state_2 = -1
+          } else if __state_2 == 1 {
+              __state_2 = 0
+          } else if __state_2 == 2 {
               if __self_1.s2 {
-                  __self_1.state = 4
+                  __state_2 = 4
               } else {
-                  __self_1.state = 1
+                  __state_2 = 1
               }
-          } else if __self_1.state == 3 {
+          } else if __state_2 == 3 {
               __self_1.s2 = __self_1.s1 < __self_1.s0
               __self_1.s1 = __self_1.s1 +% 1
-              __self_1.state = 2
-          } else if __self_1.state == 4 {
+              __state_2 = 2
+          } else if __state_2 == 4 {
+              __yielded_3: i32 = __self_1.s1 * __self_1.s1
               __self_1.state = 3
-              return __self_1.s1 * __self_1.s1
-          } else if __self_1.state == 5 {
+              return __yielded_3
+          } else if __state_2 == 5 {
               __self_1.s1 = 1
               __self_1.s2 = __self_1.s1 <= __self_1.s0
-              __self_1.state = 2
+              __state_2 = 2
           } else {
+              __self_1.state = -1
               return Stop {}
           }
       }
@@ -435,6 +450,7 @@
   __lambda_snippet_0 :: fn(x: i32) -> bool {
       x > 30
   }
+  std_core$Runtime$panic :: fn(msg: string) -> void
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

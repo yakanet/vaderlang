@@ -1,0 +1,90 @@
+# Typecheck
+
+## tests/snippets/generator_pulls_itself
+  FnDecl         countdown            :: fn(i32) -> Iterator<i32>
+  FnDecl         main                 :: fn() -> i32
+  FnDecl         pulled               :: fn(Relay) -> i32
+  StructDecl     Relay                :: Relay
+  FnDecl         relayed              :: fn(Relay) -> Iterator<i32>
+  FnDecl         shown                :: fn(i32 | Stop) -> string
+  expr 13:16    IdentExpr      :: i32
+  expr 13:5     IfExpr         :: void
+  expr 13:8     BinaryExpr     :: bool
+  expr 13:8     IdentExpr      :: i32 | Stop
+  expr 14:16    StringLitExpr  :: string
+  expr 14:19    IdentExpr      :: i32
+  expr 16:12    StringLitExpr  :: string
+  expr 20:10    IdentExpr      :: i32
+  expr 21:9     BinaryExpr     :: bool
+  expr 21:9     IdentExpr      :: i32
+  expr 22:15    IdentExpr      :: i32
+  expr 23:9     BinaryExpr     :: i32
+  expr 23:9     IdentExpr      :: i32
+  expr 28:15    FallbackExpr   :: Iterator<i32>
+  expr 28:15    FieldExpr      :: Iterator<i32> | null
+  expr 28:15    IdentExpr      :: Relay
+  expr 29:13    CallExpr       :: i32 | Stop
+  expr 29:13    FieldExpr      :: fn() -> i32 | Stop
+  expr 29:13    IdentExpr      :: Iterator<i32>
+  expr 30:12    IfExpr         :: i32
+  expr 30:15    BinaryExpr     :: bool
+  expr 30:15    IdentExpr      :: i32 | Stop
+  expr 30:23    IdentExpr      :: i32
+  expr 30:29    IdentExpr      :: i32
+  expr 34:11    BinaryExpr     :: i32
+  expr 34:11    CallExpr       :: i32
+  expr 34:11    IdentExpr      :: fn(Relay) -> i32
+  expr 34:18    IdentExpr      :: Relay
+  expr 35:11    BinaryExpr     :: i32
+  expr 35:11    CallExpr       :: i32
+  expr 35:11    IdentExpr      :: fn(Relay) -> i32
+  expr 35:18    IdentExpr      :: Relay
+  expr 39:27    CallExpr       :: Iterator<i32>
+  expr 39:27    IdentExpr      :: fn(i32) -> Iterator<i32>
+  expr 40:13    StringLitExpr  :: string
+  expr 40:16    CallExpr       :: string
+  expr 40:16    IdentExpr      :: fn(i32 | Stop) -> string
+  expr 40:22    CallExpr       :: i32 | Stop
+  expr 40:22    FieldExpr      :: fn() -> i32 | Stop
+  expr 40:22    IdentExpr      :: Iterator<i32>
+  expr 40:39    CallExpr       :: string
+  expr 40:39    IdentExpr      :: fn(i32 | Stop) -> string
+  expr 40:45    CallExpr       :: i32 | Stop
+  expr 40:45    FieldExpr      :: fn() -> i32 | Stop
+  expr 40:45    IdentExpr      :: Iterator<i32>
+  expr 40:5     CallExpr       :: void
+  expr 40:5     IdentExpr      :: fn(T) -> void
+  expr 41:13    StringLitExpr  :: string
+  expr 41:16    CallExpr       :: string
+  expr 41:16    IdentExpr      :: fn(i32 | Stop) -> string
+  expr 41:22    CallExpr       :: i32 | Stop
+  expr 41:22    FieldExpr      :: fn() -> i32 | Stop
+  expr 41:22    IdentExpr      :: Iterator<i32>
+  expr 41:39    CallExpr       :: string
+  expr 41:39    IdentExpr      :: fn(i32 | Stop) -> string
+  expr 41:45    CallExpr       :: i32 | Stop
+  expr 41:45    FieldExpr      :: fn() -> i32 | Stop
+  expr 41:45    IdentExpr      :: Iterator<i32>
+  expr 41:5     CallExpr       :: void
+  expr 41:5     IdentExpr      :: fn(T) -> void
+  expr 43:14    StructLitExpr  :: Relay
+  expr 44:28    CallExpr       :: Iterator<i32>
+  expr 44:28    IdentExpr      :: fn(Relay) -> Iterator<i32>
+  expr 44:36    IdentExpr      :: Relay
+  expr 45:13    CallExpr       :: string
+  expr 45:13    IdentExpr      :: fn(i32 | Stop) -> string
+  expr 45:19    CallExpr       :: i32 | Stop
+  expr 45:19    FieldExpr      :: fn() -> i32 | Stop
+  expr 45:19    IdentExpr      :: Iterator<i32>
+  expr 45:5     CallExpr       :: void
+  expr 45:5     IdentExpr      :: fn(T) -> void
+  expr 46:20    IdentExpr      :: Iterator<i32>
+  expr 46:5     FieldExpr      :: Iterator<i32> | null
+  expr 46:5     IdentExpr      :: Relay
+  expr 47:13    CallExpr       :: string
+  expr 47:13    IdentExpr      :: fn(i32 | Stop) -> string
+  expr 47:19    CallExpr       :: i32 | Stop
+  expr 47:19    FieldExpr      :: fn() -> i32 | Stop
+  expr 47:19    IdentExpr      :: Iterator<i32>
+  expr 47:5     CallExpr       :: void
+  expr 47:5     IdentExpr      :: fn(T) -> void

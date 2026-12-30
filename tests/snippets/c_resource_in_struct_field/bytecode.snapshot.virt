@@ -14,33 +14,44 @@ type 11 scalar bool
 type 12 scalar u8
 type 13 array 12
 type 14 scalar u64
-string 0 "none"
-string 1 "slot "
-string 2 "by value: "
-string 3 "filled: "
-string 4 ", made "
-string 5 ", given "
-string 6 "same address: "
-string 7 "equal: "
-string 8 ", "
-string 9 "empty: "
-string 10 "given back"
-string 11 "given back twice"
-string 12 "true"
-string 13 "false"
-string 14 "\n"
-string 15 ""
-string 16 "helper.h"
+string 0 "`slot_take` returned NULL, which its declaration does not allow"
+string 1 "`slot_number`: `slot`, a `Slot`, was freed already"
+string 2 "`slot_same`: `slot`, a `Slot`, was freed already"
+string 3 "`slot_same` returned NULL, which its declaration does not allow"
+string 4 "`slot_give`: `slot`, a `Slot`, was freed already"
+string 5 "`slot_give`: `slot`, a `Slot`, was only lent by C, which takes it back itself"
+string 6 "`order_fill`: `order.given`, a `Slot`, was freed already"
+string 7 "`order_fill`: `order.made`, a `Slot`, was freed already"
+string 8 "`order_given`: `order.given`, a `Slot`, was freed already"
+string 9 "`order_given`: `order.made`, a `Slot`, was freed already"
+string 10 "none"
+string 11 "slot "
+string 12 "by value: "
+string 13 "filled: "
+string 14 ", made "
+string 15 ", given "
+string 16 "same address: "
+string 17 "equal: "
+string 18 ", "
+string 19 "empty: "
+string 20 "given back"
+string 21 "given back twice"
+string 22 "true"
+string 23 "false"
+string 24 "\n"
+string 25 ""
+string 26 "helper.h"
 import 0 extern :slot_take snippet$slot_take$extern_import result_type=7 param_types=2 param_c_out= param_by_address= library_headers=helper.h (i32) -> any
 import 1 extern :slot_number snippet$slot_number$extern_import result_type=2 param_types=7 param_c_out= param_by_address= library_headers=helper.h (any) -> i32
 import 2 extern :slot_same snippet$slot_same$extern_import result_type=7 param_types=7 param_c_out= param_by_address= library_headers=helper.h (any) -> any
 import 3 extern :slot_give snippet$slot_give$extern_import result_type=1 param_types=7 param_c_out= param_by_address= library_headers=helper.h (any) -> void
 import 4 extern :order_fill snippet$order_fill$extern_import result_type=2 param_types=4 param_c_out=1 param_by_address=1 library_headers=helper.h (ref) -> i32
 import 5 extern :order_given snippet$order_given$extern_import result_type=2 param_types=4 param_c_out= param_by_address= library_headers=helper.h (ref) -> i32
-import 6 bytes std_core$Runtime$bytes service=bytes result_type=13 param_types=6 param_c_out= param_by_address= (string) -> ref
-import 7 extern :write system_posix$write$extern_import result_type=10 param_types=2,13,14 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
-import 8 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
-import 9 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
+import 6 std_core$Runtime$panic std_core$Runtime$panic service=panic result_type=1 param_types=6 param_c_out= param_by_address= (string) -> void
+import 7 bytes std_core$Runtime$bytes service=bytes result_type=13 param_types=6 param_c_out= param_by_address= (string) -> ref
+import 8 extern :write system_posix$write$extern_import result_type=10 param_types=2,13,14 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 9 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
+import 10 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 3 std_core$Equals
 impl 9 std_core$ByteAccess
 export main 7
@@ -59,7 +70,9 @@ fn 0 snippet$slot_take (i32) -> ref
     struct.new 3   ; std_core$CResource
     return
   end $L0
-  unreachable "`slot_take` returned NULL, which its declaration does not allow"
+  string.const 0   ; "`slot_take` returned NULL, which its declaration does not allow"
+  call.import 6   ; std_core$Runtime$panic
+  unreachable "a no-return call returned"
 end
 
 fn 1 snippet$slot_number (ref) -> i32
@@ -73,7 +86,9 @@ fn 1 snippet$slot_number (ref) -> i32
     call.import 1   ; snippet$slot_number$extern_import
     return
   end $L0
-  unreachable "`slot_number`: `slot`, a `Slot`, was freed already"
+  string.const 1   ; "`slot_number`: `slot`, a `Slot`, was freed already"
+  call.import 6   ; std_core$Runtime$panic
+  unreachable "a no-return call returned"
 end
 
 fn 2 snippet$slot_same (ref) -> ref
@@ -82,7 +97,9 @@ fn 2 snippet$slot_same (ref) -> ref
   struct.get 3 1   ; std_core$CResource.freed
   ref.cast 11   ; bool
   if $L0 void
-    unreachable "`slot_same`: `slot`, a `Slot`, was freed already"
+    string.const 2   ; "`slot_same`: `slot`, a `Slot`, was freed already"
+    call.import 6   ; std_core$Runtime$panic
+    unreachable "a no-return call returned"
   else
     local.get 0   ; arg 0
     struct.get 3 0   ; std_core$CResource.address
@@ -97,7 +114,9 @@ fn 2 snippet$slot_same (ref) -> ref
       struct.new 3   ; std_core$CResource
       return
     end $L1
-    unreachable "`slot_same` returned NULL, which its declaration does not allow"
+    string.const 3   ; "`slot_same` returned NULL, which its declaration does not allow"
+    call.import 6   ; std_core$Runtime$panic
+    unreachable "a no-return call returned"
   end $L0
 end
 
@@ -106,7 +125,9 @@ fn 3 snippet$slot_give (ref) -> void
   struct.get 3 1   ; std_core$CResource.freed
   ref.cast 11   ; bool
   if $L0 void
-    unreachable "`slot_give`: `slot`, a `Slot`, was freed already"
+    string.const 4   ; "`slot_give`: `slot`, a `Slot`, was freed already"
+    call.import 6   ; std_core$Runtime$panic
+    unreachable "a no-return call returned"
   else
     local.get 0   ; arg 0
     struct.get 3 2   ; std_core$CResource.lent
@@ -121,16 +142,18 @@ fn 3 snippet$slot_give (ref) -> void
       struct.set 3 1   ; std_core$CResource.freed
       return
     end $L1
-    unreachable "`slot_give`: `slot`, a `Slot`, was only lent by C, which takes it back itself"
+    string.const 5   ; "`slot_give`: `slot`, a `Slot`, was only lent by C, which takes it back itself"
+    call.import 6   ; std_core$Runtime$panic
+    unreachable "a no-return call returned"
   end $L0
 end
 
 fn 4 snippet$order_fill (ref) -> i32
   local __kept_0 ref
   local __lent_1 any
-  local $cast_13 ref
+  local $cast_14 ref
   local __lent_4 any
-  local $cast_26 ref
+  local $cast_28 ref
   local returned i32
   local __wrote_2 any
   local if_res i64
@@ -147,7 +170,9 @@ fn 4 snippet$order_fill (ref) -> i32
     struct.get 3 1   ; std_core$CResource.freed
     ref.cast 11   ; bool
     if $L1 void
-      unreachable "`order_fill`: `order.given`, a `Slot`, was freed already"
+      string.const 6   ; "`order_fill`: `order.given`, a `Slot`, was freed already"
+      call.import 6   ; std_core$Runtime$panic
+      unreachable "a no-return call returned"
     else
       local.get 1   ; __kept_0
       struct.get 3 0   ; std_core$CResource.address
@@ -158,25 +183,27 @@ fn 4 snippet$order_fill (ref) -> i32
   bool.const false
   bool.const false
   struct.new 3   ; std_core$CResource
-  local.set 3   ; $cast_13
+  local.set 3   ; $cast_14
   local.get 0   ; arg 0
-  local.get 3   ; $cast_13
+  local.get 3   ; $cast_14
   struct.set 4 1   ; snippet$Order.given
   local.get 0   ; arg 0
   struct.get 4 2   ; snippet$Order.made
-  local.tee 3   ; $cast_13
+  local.tee 3   ; $cast_14
   type_check 0   ; null
   if $L2 void
     null.const
     local.set 4   ; __lent_4
   else
-    local.get 3   ; $cast_13
+    local.get 3   ; $cast_14
     struct.get 3 1   ; std_core$CResource.freed
     ref.cast 11   ; bool
     if $L3 void
-      unreachable "`order_fill`: `order.made`, a `Slot`, was freed already"
+      string.const 7   ; "`order_fill`: `order.made`, a `Slot`, was freed already"
+      call.import 6   ; std_core$Runtime$panic
+      unreachable "a no-return call returned"
     else
-      local.get 3   ; $cast_13
+      local.get 3   ; $cast_14
       struct.get 3 0   ; std_core$CResource.address
       local.set 4   ; __lent_4
     end $L3
@@ -185,9 +212,9 @@ fn 4 snippet$order_fill (ref) -> i32
   bool.const false
   bool.const false
   struct.new 3   ; std_core$CResource
-  local.set 5   ; $cast_26
+  local.set 5   ; $cast_28
   local.get 0   ; arg 0
-  local.get 5   ; $cast_26
+  local.get 5   ; $cast_28
   struct.set 4 2   ; snippet$Order.made
   local.get 0   ; arg 0
   call.import 4   ; snippet$order_fill$extern_import
@@ -268,7 +295,7 @@ fn 4 snippet$order_fill (ref) -> i32
   local.get 9   ; if_res
   i64.eq
   if $L10 void
-    local.get 3   ; $cast_13
+    local.get 3   ; $cast_14
     local.set 1   ; __kept_0
     local.get 0   ; arg 0
     local.get 1   ; __kept_0
@@ -306,7 +333,9 @@ fn 5 snippet$order_given (ref) -> i32
     struct.get 3 1   ; std_core$CResource.freed
     ref.cast 11   ; bool
     if $L1 void
-      unreachable "`order_given`: `order.given`, a `Slot`, was freed already"
+      string.const 8   ; "`order_given`: `order.given`, a `Slot`, was freed already"
+      call.import 6   ; std_core$Runtime$panic
+      unreachable "a no-return call returned"
     else
       local.get 0   ; arg 0
       struct.get 4 1   ; snippet$Order.given
@@ -326,7 +355,9 @@ fn 5 snippet$order_given (ref) -> i32
   struct.get 3 1   ; std_core$CResource.freed
   ref.cast 11   ; bool
   if $L3 void
-    unreachable "`order_given`: `order.made`, a `Slot`, was freed already"
+    string.const 9   ; "`order_given`: `order.made`, a `Slot`, was freed already"
+    call.import 6   ; std_core$Runtime$panic
+    unreachable "a no-return call returned"
   else
     local.get 0   ; arg 0
     struct.get 4 2   ; snippet$Order.made
@@ -352,7 +383,7 @@ fn 6 snippet$shown (ref) -> string
     local.set 2   ; __off_1
     local.get 1   ; __buf_0
     local.get 2   ; __off_1
-    string.const 1   ; "slot "
+    string.const 11   ; "slot "
     call 10   ; std_core$write_string_at
     local.set 2   ; __off_1
     local.get 0   ; arg 0
@@ -369,7 +400,7 @@ fn 6 snippet$shown (ref) -> string
     call 9   ; std_core$finish_buffer
     return
   end $L0
-  string.const 0   ; "none"
+  string.const 10   ; "none"
   return
 end
 
@@ -402,7 +433,7 @@ fn 7 snippet$main () -> i32
   local.set 3   ; __off_1
   local.get 2   ; __buf_0
   local.get 3   ; __off_1
-  string.const 2   ; "by value: "
+  string.const 12   ; "by value: "
   call 10   ; std_core$write_string_at
   local.set 3   ; __off_1
   local.get 1   ; order
@@ -448,7 +479,7 @@ fn 7 snippet$main () -> i32
   local.set 3   ; __off_1
   local.get 2   ; __buf_0
   local.get 3   ; __off_1
-  string.const 3   ; "filled: "
+  string.const 13   ; "filled: "
   call 10   ; std_core$write_string_at
   local.set 3   ; __off_1
   local.get 5   ; __p_2
@@ -461,7 +492,7 @@ fn 7 snippet$main () -> i32
   local.set 3   ; __off_1
   local.get 2   ; __buf_0
   local.get 3   ; __off_1
-  string.const 4   ; ", made "
+  string.const 14   ; ", made "
   call 10   ; std_core$write_string_at
   local.set 3   ; __off_1
   local.get 2   ; __buf_0
@@ -471,7 +502,7 @@ fn 7 snippet$main () -> i32
   local.set 3   ; __off_1
   local.get 2   ; __buf_0
   local.get 3   ; __off_1
-  string.const 5   ; ", given "
+  string.const 15   ; ", given "
   call 10   ; std_core$write_string_at
   local.set 3   ; __off_1
   local.get 2   ; __buf_0
@@ -490,7 +521,7 @@ fn 7 snippet$main () -> i32
   local.set 3   ; __off_1
   local.get 2   ; __buf_0
   local.get 3   ; __off_1
-  string.const 6   ; "same address: "
+  string.const 16   ; "same address: "
   call 10   ; std_core$write_string_at
   local.set 3   ; __off_1
   local.get 1   ; order
@@ -550,7 +581,7 @@ fn 7 snippet$main () -> i32
   local.set 3   ; __off_1
   local.get 2   ; __buf_0
   local.get 3   ; __off_1
-  string.const 7   ; "equal: "
+  string.const 17   ; "equal: "
   call 10   ; std_core$write_string_at
   local.set 3   ; __off_1
   local.get 0   ; first
@@ -565,7 +596,7 @@ fn 7 snippet$main () -> i32
   local.set 3   ; __off_1
   local.get 2   ; __buf_0
   local.get 3   ; __off_1
-  string.const 8   ; ", "
+  string.const 18   ; ", "
   call 10   ; std_core$write_string_at
   local.set 3   ; __off_1
   local.get 1   ; order
@@ -612,7 +643,7 @@ fn 7 snippet$main () -> i32
   local.set 3   ; __off_1
   local.get 2   ; __buf_0
   local.get 3   ; __off_1
-  string.const 9   ; "empty: "
+  string.const 19   ; "empty: "
   call 10   ; std_core$write_string_at
   local.set 3   ; __off_1
   local.get 5   ; __p_2
@@ -625,7 +656,7 @@ fn 7 snippet$main () -> i32
   local.set 3   ; __off_1
   local.get 2   ; __buf_0
   local.get 3   ; __off_1
-  string.const 4   ; ", made "
+  string.const 14   ; ", made "
   call 10   ; std_core$write_string_at
   local.set 3   ; __off_1
   local.get 2   ; __buf_0
@@ -657,11 +688,11 @@ fn 7 snippet$main () -> i32
   end $L5
   local.get 1   ; order
   call 3   ; snippet$slot_give
-  string.const 10   ; "given back"
+  string.const 20   ; "given back"
   call 17   ; std_console$println__string
   local.get 0   ; first
   call 3   ; snippet$slot_give
-  string.const 11   ; "given back twice"
+  string.const 21   ; "given back twice"
   call 17   ; std_console$println__string
   i32.const 0
   return
@@ -838,13 +869,13 @@ fn 12 std_core$write_bool (ref,i64,bool) -> i64
   else
     local.get 0   ; arg 0
     local.get 1   ; arg 1
-    string.const 13   ; "false"
+    string.const 23   ; "false"
     call 10   ; std_core$write_string_at
     return
   end $L0
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  string.const 12   ; "true"
+  string.const 22   ; "true"
   call 10   ; std_core$write_string_at
   return
 end
@@ -879,7 +910,7 @@ fn 14 std_console$write (u8,string) -> void
     return
   end $L0
   local.get 1   ; arg 1
-  call.import 6   ; std_core$Runtime$bytes
+  call.import 7   ; std_core$Runtime$bytes
   local.set 2   ; buf
   i64.const 0
   local.set 3   ; sent
@@ -947,11 +978,11 @@ fn 16 std_console$write_bytes (u8,ref) -> i32
   i64.const 0
   i64.lt
   if $L1 void
-    call.import 8   ; system_runtime$vader_last_errno
+    call.import 9   ; system_runtime$vader_last_errno
     i32.const 32
     i32.eq
     if $L2 void
-      call.import 9   ; system_runtime$vader_end_on_broken_pipe
+      call.import 10   ; system_runtime$vader_end_on_broken_pipe
       local.get 3   ; written
       i64.to_i32
       return
@@ -968,7 +999,7 @@ end
 fn 17 std_console$println__string (string) -> void
   local $call_3 string
   local.get 0   ; arg 0
-  string.const 14   ; "\n"
+  string.const 24   ; "\n"
   call 8   ; concat_2
   local.set 1   ; $call_3
   i32.const 0
@@ -986,6 +1017,6 @@ fn 18 system_posix$write (i32,ref) -> i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   local.get 2   ; $cast_3
-  call.import 7   ; system_posix$write$extern_import
+  call.import 8   ; system_posix$write$extern_import
   return
 end

@@ -4,7 +4,7 @@
   snippet.slot_of :: fn(x: i32) -> Slot {  // snippet$slot_of
       Slot({
           if (x < 0) || (x > 23) {
-              @unreachable("value out of range: not in `Hour` (0..=23)")
+              std_core$Runtime$panic("value out of range: not in `Hour` (0..=23)")
           }
           Hour(x)
       } :Hour)
@@ -24,6 +24,7 @@
       } :string)
       return 0
   }
+  std_core$Runtime$panic :: fn(msg: string) -> void
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

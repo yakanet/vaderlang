@@ -152,6 +152,7 @@ for d in concat_file_decls(files) { process(d) }
 - `return v` in a generator is an error. A bare `return`, or the end of the body, ends the iteration: every later `next()` returns `Stop`.
 - `break` and `continue` keep their meaning across a `yield`.
 - `defer` in a generator is an error.
+- A generator that asks itself for its next element, through a variable or a field that holds it, stops the program: `generator already executing`. So does asking one whose task was cancelled while it computed an element.
 - A generator's result is an ordinary `Iterator<T>` value: it can be stored, passed, returned and given to any combinator.
 
 There is no `yield from` or `yield*`: a nested `for` flattens, as in the example.

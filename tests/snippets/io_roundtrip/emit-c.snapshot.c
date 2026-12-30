@@ -140,6 +140,7 @@ static const char vader_atom_blob[] =
 	"not connected" "\0"
 	"timed out" "\0"
 	"too many open files" "\0"
+	"`WriteFile`: `h_file`, a `Handle`, was freed already" "\0"
 	"/" "\0"
 	"path contains a NUL byte" "\0"
 	"file is closed" "\0";
@@ -165,17 +166,18 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	VADER_STATIC_ATOM(&vader_atom_blob[527], 18u), VADER_STATIC_ATOM(&vader_atom_blob[546], 16u),
 	VADER_STATIC_ATOM(&vader_atom_blob[563], 22u), VADER_STATIC_ATOM(&vader_atom_blob[586], 21u),
 	VADER_STATIC_ATOM(&vader_atom_blob[608], 13u), VADER_STATIC_ATOM(&vader_atom_blob[622], 9u),
-	VADER_STATIC_ATOM(&vader_atom_blob[632], 19u), VADER_STATIC_ATOM(&vader_atom_blob[652], 1u),
-	VADER_STATIC_ATOM(&vader_atom_blob[654], 24u), VADER_STATIC_ATOM(&vader_atom_blob[679], 14u),
+	VADER_STATIC_ATOM(&vader_atom_blob[632], 19u), VADER_STATIC_ATOM(&vader_atom_blob[652], 52u),
+	VADER_STATIC_ATOM(&vader_atom_blob[705], 1u), VADER_STATIC_ATOM(&vader_atom_blob[707], 24u),
+	VADER_STATIC_ATOM(&vader_atom_blob[732], 14u),
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 44u
+#define VADER_COMPTIME_ATOM_COUNT 45u
 
 /* Comptime data pool: read-only arrays in `.rodata`.
  * Out-of-arena pointers are immortal to the GC (it never copies /
  * relocates them), so `data.const` boxes a zero-copy view. */
 static const struct vader_struct_std_io$IOError_t vader_data_0_e0 = {
-	VADER_STATIC_HEADER(18u), 43u, (uint8_t) UINT64_C(10), (int32_t) UINT64_C(0),
+	VADER_STATIC_HEADER(18u), 44u, (uint8_t) UINT64_C(10), (int32_t) UINT64_C(0),
 };
 static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_0_buf = {
 	VADER_STATIC_BUF_HEADER(18u, VADER_ARRAY_KIND_BOXED, 1u),
@@ -185,7 +187,7 @@ static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_0_buf = {
 };
 static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(41u, 1u, &vader_data_0_buf);
 static const struct vader_struct_std_io$IOError_t vader_data_1_e0 = {
-	VADER_STATIC_HEADER(18u), 44u, (uint8_t) UINT64_C(12), (int32_t) UINT64_C(0),
+	VADER_STATIC_HEADER(18u), 45u, (uint8_t) UINT64_C(12), (int32_t) UINT64_C(0),
 };
 static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_1_buf = {
 	VADER_STATIC_BUF_HEADER(18u, VADER_ARRAY_KIND_BOXED, 1u),
@@ -443,16 +445,16 @@ _Static_assert(((__typeof__(((struct stat*) 0)->st_mtim.tv_nsec)) -1 < 0) == 1, 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
+static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
+	vader_panic(a0);
+}
+
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
 	return (void*) vader_string_bytes(a0, 7u);
 }
 
 static vader_string_t vader_host_std_core$Runtime$bytes_to_string(void* a0) {
 	return vader_string_as_string((vader_array_t*) a0);
-}
-
-static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
-	vader_panic(a0);
 }
 
 static uint8_t vader_host_std_core$Runtime$current_os(void) {
@@ -1801,7 +1803,7 @@ static vader_string_t std_path$to_path(vader_string_t l0) {
 	uint8_t l1;
 	bool t0;
 	vader_string_t t1;
-	t0 = std_string$ends_with(l0, 42u);
+	t0 = std_string$ends_with(l0, 43u);
 	if (!(t0)) {
 		return l0;
 	}
@@ -1858,14 +1860,14 @@ static vader_string_t std_path$join_on(vader_string_t l0, vader_string_t l1, uin
 		t1 = std_path$without_trailing_separators(l1, l2);
 		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	t0 = std_string$starts_with(l1, 42u);
+	t0 = std_string$starts_with(l1, 43u);
 	if (t0) {
 		l4 = std_path$prefix_length(l0, l2);
 		t1 = concat_2(vader_string_byte_slice(l0, INT64_C(0), l4), l1);
 		t3 = std_path$without_trailing_separators(t1, l2);
 		{ vader_string_t __vret = t3; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	t0 = std_string$ends_with(l0, 42u);
+	t0 = std_string$ends_with(l0, 43u);
 	if (t0) {
 		l3 = true;
 	} else {
@@ -1879,7 +1881,7 @@ static vader_string_t std_path$join_on(vader_string_t l0, vader_string_t l1, uin
 		t3 = std_path$without_trailing_separators(t1, l2);
 		{ vader_string_t __vret = t3; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	l6 = 42u;
+	l6 = 43u;
 	t1 = concat_3(l0, l6, l1);
 	t3 = std_path$without_trailing_separators(t1, l2);
 	{ vader_string_t __vret = t3; vader_gc_top = gc_frame.prev; return __vret; }
@@ -1996,7 +1998,7 @@ static bool std_path$is_anchored(vader_string_t l0, uint8_t l1) {
 	bool l3;
 	bool t0;
 	l2 = std_path$root_length(l0, l1);
-	t0 = std_string$starts_with(l0, 42u);
+	t0 = std_string$starts_with(l0, 43u);
 	if (t0) {
 		return true;
 	}

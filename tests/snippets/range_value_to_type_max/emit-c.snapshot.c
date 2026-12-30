@@ -51,14 +51,20 @@ struct vader_struct_std_core$Buffer_t {
 };
 
 /* Compile-time atom table. */
-static const char vader_atom_blob[] = " " "\0" "true" "\0" "false" "\0" "\n" "\0";
+static const char vader_atom_blob[] =
+	" " "\0"
+	"true" "\0"
+	"false" "\0"
+	"value out of range: no Unicode scalar value" "\0"
+	"\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	VADER_STATIC_ATOM(&vader_atom_blob[0], 1u), VADER_STATIC_ATOM(&vader_atom_blob[2], 4u),
-	VADER_STATIC_ATOM(&vader_atom_blob[7], 5u), VADER_STATIC_ATOM(&vader_atom_blob[13], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[7], 5u), VADER_STATIC_ATOM(&vader_atom_blob[13], 43u),
+	VADER_STATIC_ATOM(&vader_atom_blob[57], 1u),
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 4u
+#define VADER_COMPTIME_ATOM_COUNT 5u
 
 /* Comptime data pool: read-only arrays in `.rodata`.
  * Out-of-arena pointers are immortal to the GC (it never copies /
@@ -167,6 +173,10 @@ _Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(typ
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+
+static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
+	vader_panic(a0);
+}
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
 	return (void*) vader_string_bytes(a0, 21u);
@@ -780,7 +790,8 @@ static uint32_t std_core$next_scalar(uint32_t l0) {
 			l2 = (l1 > INT32_C(1114111));
 		}
 		if (l2) {
-			vader_unreachable("value out of range: no Unicode scalar value");
+			vader_host_std_core$Runtime$panic(4u);
+			vader_unreachable("a no-return call returned");
 		} else {
 			return ((uint32_t) (uint32_t) l1);
 		}
@@ -860,7 +871,7 @@ static void std_console$println__string(vader_string_t l0) {
 	void* gc_roots[2] = { &l0, &l1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	l1 = concat_2(l0, 4u);
+	l1 = concat_2(l0, 5u);
 	std_console$write((uint8_t) 0, l1);
 	{ vader_gc_top = gc_frame.prev; return; }
 }

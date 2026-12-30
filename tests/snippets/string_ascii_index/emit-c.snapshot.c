@@ -54,6 +54,7 @@ static const char vader_atom_blob[] =
 	"th\xc3\xa9 qu\xc3\xaf""ck" "\0"
 	"true" "\0"
 	"false" "\0"
+	"value out of range: no Unicode scalar value" "\0"
 	"\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
@@ -71,10 +72,10 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	VADER_STATIC_ATOM(&vader_atom_blob[276], 19u), VADER_STATIC_ATOM(&vader_atom_blob[296], 1u),
 	VADER_STATIC_ATOM(&vader_atom_blob[298], 1u), VADER_STATIC_ATOM(&vader_atom_blob[300], 11u),
 	VADER_STATIC_ATOM(&vader_atom_blob[312], 4u), VADER_STATIC_ATOM(&vader_atom_blob[317], 5u),
-	VADER_STATIC_ATOM(&vader_atom_blob[323], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[323], 43u), VADER_STATIC_ATOM(&vader_atom_blob[367], 1u),
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 29u
+#define VADER_COMPTIME_ATOM_COUNT 30u
 
 static vader_string_t concat_10(vader_string_t l0, vader_string_t l1, vader_string_t l2, vader_string_t l3, vader_string_t l4, vader_string_t l5, vader_string_t l6, vader_string_t l7, vader_string_t l8, vader_string_t l9);
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
@@ -167,6 +168,10 @@ _Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(typ
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+
+static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
+	vader_panic(a0);
+}
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
 	return (void*) vader_string_bytes(a0, 12u);
@@ -909,7 +914,8 @@ static void std_core$codepoint_at_byte(vader_string_t l0, int64_t l1, uint32_t* 
 			l5 = (l3 > INT32_C(1114111));
 		}
 		if (l5) {
-			vader_unreachable("value out of range: no Unicode scalar value");
+			vader_host_std_core$Runtime$panic(29u);
+			vader_unreachable("a no-return call returned");
 		} else {
 			*__o1 = l4; *__o0 = ((uint32_t) (uint32_t) l3); return;
 		}
@@ -1007,7 +1013,7 @@ static void std_console$println__string(vader_string_t l0) {
 	void* gc_roots[2] = { &l0, &l1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	l1 = concat_2(l0, 29u);
+	l1 = concat_2(l0, 30u);
 	std_console$write((uint8_t) 0, l1);
 	{ vader_gc_top = gc_frame.prev; return; }
 }

@@ -13,26 +13,28 @@ type 10 struct __lambda_env_snippet_1 { cap_0:4 }
 type 11 struct std_core$Buffer {  }
 type 12 scalar i64
 type 13 scalar u64
-string 0 "midnight"
-string 1 "noon"
-string 2 "morning"
-string 3 "afternoon"
-string 4 ":"
-string 5 " then "
-string 6 ", later "
-string 7 "tokyo "
-string 8 ", honolulu "
-string 9 ", "
-string 10 " "
-string 11 "first free "
-string 12 "count "
-string 13 "true"
-string 14 "false"
-string 15 "\n"
-import 0 bytes std_core$Runtime$bytes service=bytes result_type=8 param_types=7 param_c_out= param_by_address= (string) -> ref
-import 1 extern :write system_posix$write$extern_import result_type=12 param_types=4,8,13 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
-import 2 extern :vader_last_errno system_runtime$vader_last_errno result_type=4 result_c_type=int32_t library_headers=vader.h () -> i32
-import 3 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
+string 0 "value out of range: not in `Hour` (0..=23)"
+string 1 "midnight"
+string 2 "noon"
+string 3 "morning"
+string 4 "afternoon"
+string 5 ":"
+string 6 " then "
+string 7 ", later "
+string 8 "tokyo "
+string 9 ", honolulu "
+string 10 ", "
+string 11 " "
+string 12 "first free "
+string 13 "count "
+string 14 "true"
+string 15 "false"
+string 16 "\n"
+import 0 std_core$Runtime$panic std_core$Runtime$panic service=panic result_type=1 param_types=7 param_c_out= param_by_address= (string) -> void
+import 1 bytes std_core$Runtime$bytes service=bytes result_type=8 param_types=7 param_c_out= param_by_address= (string) -> ref
+import 2 extern :write system_posix$write$extern_import result_type=12 param_types=4,8,13 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 3 extern :vader_last_errno system_runtime$vader_last_errno result_type=4 result_c_type=int32_t library_headers=vader.h () -> i32
+import 4 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 11 std_core$ByteAccess
 export main 9
 
@@ -157,7 +159,9 @@ fn 4 snippet$parse_hour (i32) -> u8
     i32.bitand
     return
   end $L1
-  unreachable "value out of range: not in `Hour` (0..=23)"
+  string.const 0   ; "value out of range: not in `Hour` (0..=23)"
+  call.import 0   ; std_core$Runtime$panic
+  unreachable "a no-return call returned"
 end
 
 fn 5 snippet$part_of_day (u8) -> string
@@ -167,7 +171,7 @@ fn 5 snippet$part_of_day (u8) -> string
   i32.const 0
   i32.eq
   if $L0 void
-    string.const 0   ; "midnight"
+    string.const 1   ; "midnight"
     local.tee 1   ; if_res
     return
   end $L0
@@ -175,7 +179,7 @@ fn 5 snippet$part_of_day (u8) -> string
   i32.const 12
   i32.eq
   if $L1 void
-    string.const 1   ; "noon"
+    string.const 2   ; "noon"
     local.set 1   ; if_res
   else
     local.get 0   ; arg 0
@@ -192,10 +196,10 @@ fn 5 snippet$part_of_day (u8) -> string
     end $L2
     local.get 2   ; and_res
     if $L3 void
-      string.const 2   ; "morning"
+      string.const 3   ; "morning"
       local.set 1   ; if_res
     else
-      string.const 3   ; "afternoon"
+      string.const 4   ; "afternoon"
       local.set 1   ; if_res
     end $L3
   end $L1
@@ -309,7 +313,9 @@ fn 8 snippet$first_free (ref) -> any
         retag 2   ; u8
         return
       end $L8
-      unreachable "value out of range: not in `Hour` (0..=23)"
+      string.const 0   ; "value out of range: not in `Hour` (0..=23)"
+      call.import 0   ; std_core$Runtime$panic
+      unreachable "a no-return call returned"
     end $L1
   end $L0
   null.const
@@ -357,7 +363,7 @@ fn 9 snippet$main () -> i32
   local.set 3   ; __off_1
   local.get 2   ; __buf_0
   local.get 3   ; __off_1
-  string.const 4   ; ":"
+  string.const 5   ; ":"
   call 13   ; std_core$write_string_at
   local.set 3   ; __off_1
   local.get 0   ; c
@@ -372,7 +378,7 @@ fn 9 snippet$main () -> i32
   local.set 3   ; __off_1
   local.get 2   ; __buf_0
   local.get 3   ; __off_1
-  string.const 5   ; " then "
+  string.const 6   ; " then "
   call 13   ; std_core$write_string_at
   local.set 3   ; __off_1
   local.get 1   ; d
@@ -387,7 +393,7 @@ fn 9 snippet$main () -> i32
   local.set 3   ; __off_1
   local.get 2   ; __buf_0
   local.get 3   ; __off_1
-  string.const 4   ; ":"
+  string.const 5   ; ":"
   call 13   ; std_core$write_string_at
   local.set 3   ; __off_1
   local.get 1   ; d
@@ -402,7 +408,7 @@ fn 9 snippet$main () -> i32
   local.set 3   ; __off_1
   local.get 2   ; __buf_0
   local.get 3   ; __off_1
-  string.const 6   ; ", later "
+  string.const 7   ; ", later "
   call 13   ; std_core$write_string_at
   local.set 3   ; __off_1
   local.get 0   ; c
@@ -425,7 +431,7 @@ fn 9 snippet$main () -> i32
   local.set 3   ; __off_1
   local.get 1   ; d
   local.get 3   ; __off_1
-  string.const 7   ; "tokyo "
+  string.const 8   ; "tokyo "
   call 13   ; std_core$write_string_at
   local.set 3   ; __off_1
   local.get 0   ; c
@@ -442,7 +448,7 @@ fn 9 snippet$main () -> i32
   local.set 3   ; __off_1
   local.get 1   ; d
   local.get 3   ; __off_1
-  string.const 8   ; ", honolulu "
+  string.const 9   ; ", honolulu "
   call 13   ; std_core$write_string_at
   local.set 3   ; __off_1
   local.get 0   ; c
@@ -459,7 +465,7 @@ fn 9 snippet$main () -> i32
   local.set 3   ; __off_1
   local.get 1   ; d
   local.get 3   ; __off_1
-  string.const 9   ; ", "
+  string.const 10   ; ", "
   call 13   ; std_core$write_string_at
   local.set 3   ; __off_1
   i32.const 2
@@ -493,7 +499,7 @@ fn 9 snippet$main () -> i32
   local.set 3   ; __off_1
   local.get 1   ; d
   local.get 3   ; __off_1
-  string.const 10   ; " "
+  string.const 11   ; " "
   call 13   ; std_core$write_string_at
   local.set 3   ; __off_1
   i32.const 7
@@ -507,7 +513,7 @@ fn 9 snippet$main () -> i32
   local.set 3   ; __off_1
   local.get 1   ; d
   local.get 3   ; __off_1
-  string.const 10   ; " "
+  string.const 11   ; " "
   call 13   ; std_core$write_string_at
   local.set 3   ; __off_1
   local.get 0   ; c
@@ -573,7 +579,7 @@ fn 9 snippet$main () -> i32
   local.set 3   ; __off_1
   local.get 1   ; d
   local.get 3   ; __off_1
-  string.const 10   ; " "
+  string.const 11   ; " "
   call 13   ; std_core$write_string_at
   local.set 3   ; __off_1
   local.get 1   ; d
@@ -583,7 +589,7 @@ fn 9 snippet$main () -> i32
   local.set 3   ; __off_1
   local.get 1   ; d
   local.get 3   ; __off_1
-  string.const 10   ; " "
+  string.const 11   ; " "
   call 13   ; std_core$write_string_at
   local.set 3   ; __off_1
   local.get 1   ; d
@@ -593,7 +599,7 @@ fn 9 snippet$main () -> i32
   local.set 3   ; __off_1
   local.get 1   ; d
   local.get 3   ; __off_1
-  string.const 10   ; " "
+  string.const 11   ; " "
   call 13   ; std_core$write_string_at
   local.set 3   ; __off_1
   i32.const -3
@@ -607,7 +613,7 @@ fn 9 snippet$main () -> i32
   local.set 3   ; __off_1
   local.get 1   ; d
   local.get 3   ; __off_1
-  string.const 10   ; " "
+  string.const 11   ; " "
   call 13   ; std_core$write_string_at
   local.set 3   ; __off_1
   i32.const 20
@@ -635,7 +641,7 @@ fn 9 snippet$main () -> i32
   local.set 3   ; __off_1
   local.get 2   ; __buf_0
   local.get 3   ; __off_1
-  string.const 11   ; "first free "
+  string.const 12   ; "first free "
   call 13   ; std_core$write_string_at
   local.set 3   ; __off_1
   local.get 1   ; d
@@ -679,7 +685,7 @@ fn 9 snippet$main () -> i32
   local.set 3   ; __off_1
   local.get 0   ; c
   local.get 3   ; __off_1
-  string.const 12   ; "count "
+  string.const 13   ; "count "
   call 13   ; std_core$write_string_at
   local.set 3   ; __off_1
   local.get 12   ; count
@@ -965,13 +971,13 @@ fn 16 std_core$write_bool (ref,i64,bool) -> i64
   else
     local.get 0   ; arg 0
     local.get 1   ; arg 1
-    string.const 14   ; "false"
+    string.const 15   ; "false"
     call 13   ; std_core$write_string_at
     return
   end $L0
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  string.const 13   ; "true"
+  string.const 14   ; "true"
   call 13   ; std_core$write_string_at
   return
 end
@@ -991,7 +997,7 @@ fn 17 std_console$write (u8,string) -> void
     return
   end $L0
   local.get 1   ; arg 1
-  call.import 0   ; std_core$Runtime$bytes
+  call.import 1   ; std_core$Runtime$bytes
   local.set 2   ; buf
   i64.const 0
   local.set 3   ; sent
@@ -1059,11 +1065,11 @@ fn 19 std_console$write_bytes (u8,ref) -> i32
   i64.const 0
   i64.lt
   if $L1 void
-    call.import 2   ; system_runtime$vader_last_errno
+    call.import 3   ; system_runtime$vader_last_errno
     i32.const 32
     i32.eq
     if $L2 void
-      call.import 3   ; system_runtime$vader_end_on_broken_pipe
+      call.import 4   ; system_runtime$vader_end_on_broken_pipe
       local.get 3   ; written
       i64.to_i32
       return
@@ -1080,7 +1086,7 @@ end
 fn 20 std_console$println__string (string) -> void
   local $call_3 string
   local.get 0   ; arg 0
-  string.const 15   ; "\n"
+  string.const 16   ; "\n"
   call 11   ; concat_2
   local.set 1   ; $call_3
   i32.const 0
@@ -1098,6 +1104,6 @@ fn 21 system_posix$write (i32,ref) -> i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   local.get 2   ; $cast_3
-  call.import 1   ; system_posix$write$extern_import
+  call.import 2   ; system_posix$write$extern_import
   return
 end

@@ -50,32 +50,40 @@
   }
   snippet$__gen_state_snippet_0 :: struct { s0: Deck, s1: i32, s2: i32, state: i32 }
   snippet$__gen_state_snippet_0$Iterator$next :: fn(self: __gen_state_snippet_0) -> i32 | Stop {
+      __state_2: i32 = __self_1.state
+      if __state_2 == -2 {
+          std_core$Runtime$panic("generator already executing")
+      }
+      __self_1.state = -2
       dispatch$: for {
-          if __self_1.state == 0 {
-              __self_1.state = -1
-          } else if __self_1.state == 1 {
-              __self_1.state = 0
-          } else if __self_1.state == 2 {
+          if __state_2 == 0 {
+              __state_2 = -1
+          } else if __state_2 == 1 {
+              __state_2 = 0
+          } else if __state_2 == 2 {
               if __self_1.s1 < __self_1.s2 {
-                  __self_1.state = 4
+                  __state_2 = 4
               } else {
-                  __self_1.state = 1
+                  __state_2 = 1
               }
-          } else if __self_1.state == 3 {
+          } else if __state_2 == 3 {
               __self_1.s1 = __self_1.s1 +% 1
-              __self_1.state = 2
-          } else if __self_1.state == 4 {
+              __state_2 = 2
+          } else if __state_2 == 4 {
+              __yielded_3: i32 = __self_1.s1 * 10
               __self_1.state = 3
-              return __self_1.s1 * 10
-          } else if __self_1.state == 5 {
+              return __yielded_3
+          } else if __state_2 == 5 {
               __self_1.s1 = 0
               __self_1.s2 = __self_1.s0.n
-              __self_1.state = 2
+              __state_2 = 2
           } else {
+              __self_1.state = -1
               return Stop {}
           }
       }
   }
+  std_core$Runtime$panic :: fn(msg: string) -> void
   vtable std.core.Into.into for Deck  snippet.Deck.into  // snippet$Deck$std_core$Into$into
   vtable std.core.Iterator.next for __gen_state_snippet_0  snippet$__gen_state_snippet_0$Iterator$next
 

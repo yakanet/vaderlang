@@ -53,15 +53,16 @@ static const char vader_atom_blob[] =
 	"count " "\0"
 	"lambda param " "\0"
 	"generator " "\0"
+	"generator already executing" "\0"
 	"\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	VADER_STATIC_ATOM(&vader_atom_blob[0], 6u), VADER_STATIC_ATOM(&vader_atom_blob[7], 6u),
 	VADER_STATIC_ATOM(&vader_atom_blob[14], 13u), VADER_STATIC_ATOM(&vader_atom_blob[28], 10u),
-	VADER_STATIC_ATOM(&vader_atom_blob[39], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[39], 27u), VADER_STATIC_ATOM(&vader_atom_blob[67], 1u),
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 5u
+#define VADER_COMPTIME_ATOM_COUNT 6u
 
 /* Comptime data pool: read-only arrays in `.rodata`.
  * Out-of-arena pointers are immortal to the GC (it never copies /
@@ -185,6 +186,10 @@ _Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(typ
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+
+static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
+	vader_panic(a0);
+}
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
 	return (void*) vader_string_bytes(a0, 17u);
@@ -345,89 +350,86 @@ static int32_t __lambda_snippet_2(void* l0, int32_t l1) {
 }
 
 static vader_box_t snippet$$genstate_stepped$Iterator$next(void* l0) {
-	vader_box_t l1 = vader_box_null();
-	int32_t l2, l3;
-	void* l4 = NULL;
+	int32_t l1, l3, l4, l6;
+	vader_box_t l2 = vader_box_null();
 	void* l5 = NULL;
+	void* l7 = NULL;
 	int32_t t0;
 	vader_box_t t1 = vader_box_null();
 	void* t2 = NULL;
 	static const vader_gc_shape_t gc_shape = { .nrefs = 2u, .nraw = 4u };
-	void* gc_roots[6] = { &l1, &t1, &l0, &l4, &l5, &t2 };
+	void* gc_roots[6] = { &l2, &t1, &l0, &l5, &l7, &t2 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	for (;;) {
-		t0 = ((vader_struct_snippet$$genstate_stepped_t*) l0)->f_state;
-		if (t0 == INT32_C(0)) {
-			((vader_struct_snippet$$genstate_stepped_t*) l0)->f_state = INT32_C(-1);
+	l1 = ((vader_struct_snippet$$genstate_stepped_t*) l0)->f_state;
+	if (l1 == INT32_C(-2)) {
+		vader_host_std_core$Runtime$panic(5u);
+		vader_unreachable("a no-return call returned");
+	} else {
+		((vader_struct_snippet$$genstate_stepped_t*) l0)->f_state = INT32_C(-2);
+		for (;;) {
+			if (l1 == INT32_C(0)) {
+				l1 = INT32_C(-1);
+				VADER_POLL()
+				continue;
+			}
+			if (l1 == INT32_C(1)) {
+				l1 = INT32_C(0);
+			} else if (l1 == INT32_C(2)) {
+				t0 = ((vader_struct_snippet$$genstate_stepped_t*) l0)->f_s2;
+				if ((t0 < INT32_C(3))) {
+					l1 = INT32_C(4);
+				} else {
+					l1 = INT32_C(1);
+				}
+			} else if (l1 == INT32_C(3)) {
+				l2 = ((vader_struct_snippet$$genstate_stepped_t*) l0)->f_s0;
+				l3 = vader_chk_add(i32, ((vader_struct_$Cell_i32_2af2b319_t*) ((vader_struct_snippet$$genstate_stepped_t*) l0)->f_s0.payload.obj)->f_value, INT32_C(100));
+				((vader_struct_$Cell_i32_2af2b319_t*) l2.payload.obj)->f_value = l3;
+				t0 = ((vader_struct_snippet$$genstate_stepped_t*) l0)->f_s2;
+				l4 = (t0 + INT32_C(1));
+				((vader_struct_snippet$$genstate_stepped_t*) l0)->f_s2 = l4;
+				l1 = INT32_C(2);
+			} else {
+				if (l1 == INT32_C(4)) {
+					l5 = ((vader_struct_snippet$$genstate_stepped_t*) l0)->f_s1;
+					t0 = ((vader_struct_snippet$$genstate_stepped_t*) l0)->f_s2;
+					vader_fn_t* _a0_fnobj = (vader_fn_t*) l5;
+					t1 = ((vader_fn_erased_sig_1_t) _a0_fnobj->code)(_a0_fnobj->env, vader_box_i32(2u, t0));
+					l6 = ((int32_t) t1.payload.i);
+					((vader_struct_snippet$$genstate_stepped_t*) l0)->f_state = INT32_C(3);
+					{ vader_box_t __vret = vader_box_i32(2u, l6); vader_gc_top = gc_frame.prev; return __vret; }
+				}
+				if (l1 == INT32_C(5)) {
+					((vader_struct_snippet$$genstate_stepped_t*) l0)->f_s2 = INT32_C(0);
+					l1 = INT32_C(2);
+				} else {
+					if (!(l1 == INT32_C(6))) {
+						((vader_struct_snippet$$genstate_stepped_t*) l0)->f_state = INT32_C(-1);
+						t2 = (void*) &vader_data_0;
+						vader_array_t* _a1_slotarr = ((vader_array_t*) t2);
+						VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
+						t2 = vader_array_ref_load_obj(_a1_slotarr->buf, vader_array_offset(_a1_slotarr) + (size_t) INT64_C(0));
+						{ vader_box_t __vret = vader_ref_box(t2); vader_gc_top = gc_frame.prev; return __vret; }
+					}
+					vader_struct___lambda_env_snippet_3_t* _a2_obj = (vader_struct___lambda_env_snippet_3_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_snippet_3_t));
+					vader_obj_header_init(_a2_obj, 5u);
+					_a2_obj->f_cap_0 = ((vader_struct_snippet$$genstate_stepped_t*) l0)->f_s0;
+					t2 = (void*) _a2_obj;
+					vader_fn_t* _a3_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+					vader_obj_header_init(_a3_closure, 13u);
+					_a3_closure->code = (void*) &vader_fn_lift___lambda_snippet_2;
+					_a3_closure->env = t2;
+					l7 = (void*) _a3_closure;
+					VADER_SATB_REF((vader_struct_snippet$$genstate_stepped_t*) l0, ((vader_struct_snippet$$genstate_stepped_t*) l0)->f_s1);
+					((vader_struct_snippet$$genstate_stepped_t*) l0)->f_s1 = l7;
+					VADER_WRITE_BARRIER((vader_struct_snippet$$genstate_stepped_t*) l0);
+					l1 = INT32_C(5);
+				}
+			}
 			VADER_POLL()
 			continue;
 		}
-		t0 = ((vader_struct_snippet$$genstate_stepped_t*) l0)->f_state;
-		if (t0 == INT32_C(1)) {
-			((vader_struct_snippet$$genstate_stepped_t*) l0)->f_state = INT32_C(0);
-		} else {
-			t0 = ((vader_struct_snippet$$genstate_stepped_t*) l0)->f_state;
-			if (t0 == INT32_C(2)) {
-				t0 = ((vader_struct_snippet$$genstate_stepped_t*) l0)->f_s2;
-				if ((t0 < INT32_C(3))) {
-					((vader_struct_snippet$$genstate_stepped_t*) l0)->f_state = INT32_C(4);
-				} else {
-					((vader_struct_snippet$$genstate_stepped_t*) l0)->f_state = INT32_C(1);
-				}
-			} else {
-				t0 = ((vader_struct_snippet$$genstate_stepped_t*) l0)->f_state;
-				if (t0 == INT32_C(3)) {
-					l1 = ((vader_struct_snippet$$genstate_stepped_t*) l0)->f_s0;
-					l2 = vader_chk_add(i32, ((vader_struct_$Cell_i32_2af2b319_t*) ((vader_struct_snippet$$genstate_stepped_t*) l0)->f_s0.payload.obj)->f_value, INT32_C(100));
-					((vader_struct_$Cell_i32_2af2b319_t*) l1.payload.obj)->f_value = l2;
-					t0 = ((vader_struct_snippet$$genstate_stepped_t*) l0)->f_s2;
-					l3 = (t0 + INT32_C(1));
-					((vader_struct_snippet$$genstate_stepped_t*) l0)->f_s2 = l3;
-					((vader_struct_snippet$$genstate_stepped_t*) l0)->f_state = INT32_C(2);
-				} else {
-					t0 = ((vader_struct_snippet$$genstate_stepped_t*) l0)->f_state;
-					if (t0 == INT32_C(4)) {
-						((vader_struct_snippet$$genstate_stepped_t*) l0)->f_state = INT32_C(3);
-						l4 = ((vader_struct_snippet$$genstate_stepped_t*) l0)->f_s1;
-						t0 = ((vader_struct_snippet$$genstate_stepped_t*) l0)->f_s2;
-						vader_fn_t* _a0_fnobj = (vader_fn_t*) l4;
-						t1 = ((vader_fn_erased_sig_1_t) _a0_fnobj->code)(_a0_fnobj->env, vader_box_i32(2u, t0));
-						t0 = ((int32_t) t1.payload.i);
-						{ vader_box_t __vret = vader_box_i32(2u, t0); vader_gc_top = gc_frame.prev; return __vret; }
-					}
-					t0 = ((vader_struct_snippet$$genstate_stepped_t*) l0)->f_state;
-					if (t0 == INT32_C(5)) {
-						((vader_struct_snippet$$genstate_stepped_t*) l0)->f_s2 = INT32_C(0);
-						((vader_struct_snippet$$genstate_stepped_t*) l0)->f_state = INT32_C(2);
-					} else {
-						t0 = ((vader_struct_snippet$$genstate_stepped_t*) l0)->f_state;
-						if (!(t0 == INT32_C(6))) {
-							t2 = (void*) &vader_data_0;
-							vader_array_t* _a1_slotarr = ((vader_array_t*) t2);
-							VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
-							t2 = vader_array_ref_load_obj(_a1_slotarr->buf, vader_array_offset(_a1_slotarr) + (size_t) INT64_C(0));
-							{ vader_box_t __vret = vader_ref_box(t2); vader_gc_top = gc_frame.prev; return __vret; }
-						}
-						vader_struct___lambda_env_snippet_3_t* _a2_obj = (vader_struct___lambda_env_snippet_3_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_snippet_3_t));
-						vader_obj_header_init(_a2_obj, 5u);
-						_a2_obj->f_cap_0 = ((vader_struct_snippet$$genstate_stepped_t*) l0)->f_s0;
-						t2 = (void*) _a2_obj;
-						vader_fn_t* _a3_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-						vader_obj_header_init(_a3_closure, 13u);
-						_a3_closure->code = (void*) &vader_fn_lift___lambda_snippet_2;
-						_a3_closure->env = t2;
-						l5 = (void*) _a3_closure;
-						VADER_SATB_REF((vader_struct_snippet$$genstate_stepped_t*) l0, ((vader_struct_snippet$$genstate_stepped_t*) l0)->f_s1);
-						((vader_struct_snippet$$genstate_stepped_t*) l0)->f_s1 = l5;
-						VADER_WRITE_BARRIER((vader_struct_snippet$$genstate_stepped_t*) l0);
-						((vader_struct_snippet$$genstate_stepped_t*) l0)->f_state = INT32_C(5);
-					}
-				}
-			}
-		}
-		VADER_POLL()
-		continue;
 	}
 	vader_gc_top = gc_frame.prev;
 }
@@ -625,7 +627,7 @@ static void std_console$println__string(vader_string_t l0) {
 	void* gc_roots[2] = { &l0, &l1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	l1 = concat_2(l0, 5u);
+	l1 = concat_2(l0, 6u);
 	std_console$write((uint8_t) 0, l1);
 	{ vader_gc_top = gc_frame.prev; return; }
 }

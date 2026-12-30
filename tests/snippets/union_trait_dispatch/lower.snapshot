@@ -194,6 +194,7 @@
       std_core$Intrinsic$buffer_write_string(buf, c1, p2)
       std_core$Intrinsic$buffer_intern_string(buf, c2)
   }
+  std_core$Runtime$panic :: fn(msg: string) -> void
   vtable snippet.Loud.loud for i32  snippet.i32.loud  // snippet$i32$Loud$loud
   vtable snippet.Loud.loud for string  snippet.string.loud  // snippet$string$Loud$loud
   vtable snippet.Shape.area for Circle  snippet.Circle.area  // snippet$Circle$Shape$area

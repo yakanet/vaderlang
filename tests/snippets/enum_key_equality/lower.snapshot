@@ -145,7 +145,7 @@
           __off_25 = std.core.write_int(__buf_24, __off_25, {
               __fallback_23: i32 | null = std.collections.Map<Color, i32>.at(by_color, {
                   if (rank < 0) || (rank > 2) {
-                      @unreachable("value out of range: no value of `Color`")
+                      std_core$Runtime$panic("value out of range: no value of `Color`")
                   }
                   Color(rank)
               } :Color)
@@ -164,6 +164,7 @@
   __lambda_snippet_0 :: fn(__env_0: __lambda_env_snippet_1, x: Color) -> bool {
       x == __env_0.cap_0
   }
+  std_core$Runtime$panic :: fn(msg: string) -> void
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

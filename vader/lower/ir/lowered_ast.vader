@@ -783,8 +783,9 @@ export LoweredTypeCheck :: struct {
 }
 
 /// Marker for code paths that can't actually be reached (e.g. the
-/// trailing else of an exhaustive match). The bytecode emitter lowers
-/// this to a panic if reached at runtime.
+/// trailing else of an exhaustive match, or of an `@unreachable match`, which asserts
+/// it). Reached at run time, it traps. A stop a program can reach is a `panic`
+/// (`stop.vader`).
 export LoweredUnreachable :: struct {
     span:   Span
     type:   Type

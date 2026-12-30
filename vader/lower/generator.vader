@@ -8,7 +8,7 @@
 //   1. a synthesized `g$State` struct: every param + every spilled local
 //      (v1: spill-all) + a `state: i32` resume discriminant;
 //   2. a synthesized `<module>$<State>$Iterator$next` fn whose body is the
-//      resumable state machine `loop { if self.state == 0 { ... } else if ... }`
+//      resumable state machine `loop { if state == 0 { ... } else if ... }`
 //      (no `LoweredMatch` node -> an `i32` if-chain), returning `T | Stop`;
 //   3. the rewritten `g` body: `return g$State { <params>, .state = 0 }`.
 //
@@ -146,7 +146,9 @@ lower_generator_fn :: fn(
         else panic("generator lowering: no `Iterator` step type in std/core")
 
     gb :: GenBuild {
-        .self_sym, .state_ty,
+        .self_sym,
+        .state_sym = fresh_synthetic_symbol(fn_ctx, "state"),
+        .state_ty,
         .step = shape, .span,
         .states = [], .field_map = Map<i32, string> {}, .fields = [], .loop_stack = [],
         .fn_ctx,

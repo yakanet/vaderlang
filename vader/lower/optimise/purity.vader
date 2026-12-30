@@ -189,7 +189,13 @@ fields_may_disturb :: fn(ctx: PurityCtx, fields: LoweredStructLitField[]) -> boo
 // fused body still calls `square`, keep its array state in locals, for any pure
 // callback: no combinator is named. Indirect callees, virtual calls, intrinsics and
 // impure or unknown fns disturb.
+//
+// So does no call typed `never`, a `panic`: nothing of the caller reads the array after
+// it, and a defer it runs reads no array held in locals, which nobody else has.
 call_may_disturb :: fn(ctx: PurityCtx, call: LoweredCall) -> bool {
+    if call.type is NeverType {
+        return any_expr_may_disturb(ctx, call.args)
+    }
     callee :: call.callee
     if callee !is LoweredIdent {
         return true
@@ -362,4 +368,16 @@ purity_test_register :: fn(ctx: PurityCtx, fd: LoweredFnDecl) -> void {
     ctx :: purity_test_ctx()
     purity_test_register(ctx, rec)
     assert(!is_pure_fn(ctx, rec), "a recursion cycle is conservatively impure")
+}
+
+@test
+test_purity_call_that_never_returns :: fn() -> void {
+    ctx :: purity_test_ctx()
+    span :: empty_span()
+    unknown :: test_fn_symbol(9, "stop")
+    message :: LoweredStringLit { .span, .type = TY_STRING, .value = "stop" }
+    stops :: mk_lowered_call(unknown, [message], TY_NEVER, span)
+    returns :: mk_lowered_call(unknown, [message], TY_VOID, span)
+    assert(!expr_may_disturb(ctx, stops), "a call typed `never` disturbs nothing")
+    assert(expr_may_disturb(ctx, returns), "an unknown callee disturbs")
 }

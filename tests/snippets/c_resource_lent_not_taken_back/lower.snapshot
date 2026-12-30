@@ -7,7 +7,7 @@
       {
           handed: CPointer | null = snippet$counter_new$extern_import(start)
           if handed is null {
-              @unreachable("`counter_new` returned NULL, which its declaration does not allow")
+              std_core$Runtime$panic("`counter_new` returned NULL, which its declaration does not allow")
           }
           Counter {
               .address = handed,
@@ -20,7 +20,7 @@
       {
           handed: CPointer | null = snippet$counter_shared$extern_import()
           if handed is null {
-              @unreachable("`counter_shared` returned NULL, which its declaration does not allow")
+              std_core$Runtime$panic("`counter_shared` returned NULL, which its declaration does not allow")
           }
           Counter {
               .address = handed,
@@ -32,7 +32,7 @@
   snippet.counter_next :: fn(counter: Counter) -> i32 {  // snippet$counter_next
       snippet$counter_next$extern_import({
           if counter.freed {
-              @unreachable("`counter_next`: `counter`, a `Counter`, was freed already")
+              std_core$Runtime$panic("`counter_next`: `counter`, a `Counter`, was freed already")
           }
           counter.address
       } :CPointer | null)
@@ -41,10 +41,10 @@
       {
           snippet$counter_close$extern_import({
               if counter.freed {
-                  @unreachable("`counter_close`: `counter`, a `Counter`, was freed already")
+                  std_core$Runtime$panic("`counter_close`: `counter`, a `Counter`, was freed already")
               }
               if counter.lent {
-                  @unreachable("`counter_close`: `counter`, a `Counter`, was only lent by C, which takes it back itself")
+                  std_core$Runtime$panic("`counter_close`: `counter`, a `Counter`, was only lent by C, which takes it back itself")
               }
               counter.address
           } :CPointer | null)
@@ -79,6 +79,7 @@
   snippet$counter_shared$extern_import :: fn() -> CPointer | null
   snippet$counter_next$extern_import :: fn(counter: CPointer | null) -> i32
   snippet$counter_close$extern_import :: fn(counter: CPointer | null) -> void
+  std_core$Runtime$panic :: fn(msg: string) -> void
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

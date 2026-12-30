@@ -12,7 +12,10 @@ struct vader_struct_std_core$Buffer_t {
 
 /* Compile-time atom table. */
 static const char vader_atom_blob[] =
+	"`format_ints`: `buf` holds fewer elements than `size` says, or `size` is negative" "\0"
 	"%d|%d" "\0"
+	"`format_real`: `buf` holds fewer elements than `size` says, or `size` is negative" "\0"
+	"`format_plain`: `buf` holds fewer elements than `size` says, or `size` is negative" "\0"
 	"pair " "\0"
 	"%.2f" "\0"
 	"real " "\0"
@@ -22,13 +25,15 @@ static const char vader_atom_blob[] =
 	"helper.h" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	VADER_STATIC_ATOM(&vader_atom_blob[0], 5u), VADER_STATIC_ATOM(&vader_atom_blob[6], 5u),
-	VADER_STATIC_ATOM(&vader_atom_blob[12], 4u), VADER_STATIC_ATOM(&vader_atom_blob[17], 5u),
-	VADER_STATIC_ATOM(&vader_atom_blob[23], 5u), VADER_STATIC_ATOM(&vader_atom_blob[29], 6u),
-	VADER_STATIC_ATOM(&vader_atom_blob[36], 1u), VADER_STATIC_ATOM(&vader_atom_blob[38], 8u),
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 81u), VADER_STATIC_ATOM(&vader_atom_blob[82], 5u),
+	VADER_STATIC_ATOM(&vader_atom_blob[88], 81u), VADER_STATIC_ATOM(&vader_atom_blob[170], 82u),
+	VADER_STATIC_ATOM(&vader_atom_blob[253], 5u), VADER_STATIC_ATOM(&vader_atom_blob[259], 4u),
+	VADER_STATIC_ATOM(&vader_atom_blob[264], 5u), VADER_STATIC_ATOM(&vader_atom_blob[270], 5u),
+	VADER_STATIC_ATOM(&vader_atom_blob[276], 6u), VADER_STATIC_ATOM(&vader_atom_blob[283], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[285], 8u),
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 8u
+#define VADER_COMPTIME_ATOM_COUNT 11u
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static int32_t snippet$format_ints(void* l0, uint64_t l1, vader_string_t l2, int32_t l3, int32_t l4);
@@ -109,6 +114,10 @@ static int32_t vader_host_snippet$format_plain$extern_import(void* a0, uint64_t 
 	return r;
 }
 
+static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
+	vader_panic(a0);
+}
+
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
 	return (void*) vader_string_bytes(a0, 2u);
 }
@@ -160,13 +169,14 @@ static int32_t snippet$format_ints(void* l0, uint64_t l1, vader_string_t l2, int
 		t0 = vader_host_snippet$format_ints$extern_import(l0, l1, l2, l3, l4);
 		{ int32_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_unreachable("`format_ints`: `buf` holds fewer elements than `size` says, or `size` is negative");
+	vader_host_std_core$Runtime$panic(1u);
+	vader_unreachable("a no-return call returned");
 	vader_gc_top = gc_frame.prev;
 }
 
 static int32_t snippet$format_pair(void* l0, uint64_t l1, int32_t l2, int32_t l3) {
 	int32_t t0;
-	t0 = snippet$format_ints(l0, l1, 1u, l2, l3);
+	t0 = snippet$format_ints(l0, l1, 2u, l2, l3);
 	return t0;
 }
 
@@ -189,7 +199,8 @@ static int32_t snippet$format_real(void* l0, uint64_t l1, vader_string_t l2, dou
 		t0 = vader_host_snippet$format_real$extern_import(l0, l1, l2, l3);
 		{ int32_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_unreachable("`format_real`: `buf` holds fewer elements than `size` says, or `size` is negative");
+	vader_host_std_core$Runtime$panic(3u);
+	vader_unreachable("a no-return call returned");
 	vader_gc_top = gc_frame.prev;
 }
 
@@ -212,7 +223,8 @@ static int32_t snippet$format_plain(void* l0, uint64_t l1, vader_string_t l2) {
 		t0 = vader_host_snippet$format_plain$extern_import(l0, l1, l2);
 		{ int32_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_unreachable("`format_plain`: `buf` holds fewer elements than `size` says, or `size` is negative");
+	vader_host_std_core$Runtime$panic(4u);
+	vader_unreachable("a no-return call returned");
 	vader_gc_top = gc_frame.prev;
 }
 
@@ -248,15 +260,15 @@ static int32_t snippet$main(void) {
 	l0 = (void*) _a1_arr;
 	l1 = snippet$format_pair(l0, (uint64_t) 32, INT32_C(7), INT32_C(-2));
 	l2 = snippet$text_of(l0, l1);
-	t1 = concat_2(2u, l2);
+	t1 = concat_2(5u, l2);
 	std_console$println__string(t1);
-	l1 = snippet$format_real(l0, (uint64_t) 32, 3u, 2.5);
+	l1 = snippet$format_real(l0, (uint64_t) 32, 6u, 2.5);
 	l2 = snippet$text_of(l0, l1);
-	t1 = concat_2(4u, l2);
+	t1 = concat_2(7u, l2);
 	std_console$println__string(t1);
-	l1 = snippet$format_plain(l0, (uint64_t) 32, 5u);
+	l1 = snippet$format_plain(l0, (uint64_t) 32, 8u);
 	l2 = snippet$text_of(l0, l1);
-	t1 = concat_2(6u, l2);
+	t1 = concat_2(9u, l2);
 	std_console$println__string(t1);
 	{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
 }
@@ -350,7 +362,7 @@ static void std_console$println__string(vader_string_t l0) {
 	void* gc_roots[2] = { &l0, &l1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	l1 = concat_2(l0, 7u);
+	l1 = concat_2(l0, 10u);
 	std_console$write((uint8_t) 0, l1);
 	{ vader_gc_top = gc_frame.prev; return; }
 }

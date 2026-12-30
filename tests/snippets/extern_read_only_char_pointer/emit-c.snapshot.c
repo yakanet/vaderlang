@@ -12,6 +12,7 @@ struct vader_struct_std_core$Buffer_t {
 
 /* Compile-time atom table. */
 static const char vader_atom_blob[] =
+	"`sum_bytes`: `data` holds fewer elements than `count` says, or `count` is negative" "\0"
 	"constant: " "\0"
 	"view: " "\0"
 	"AB" "\0"
@@ -21,13 +22,13 @@ static const char vader_atom_blob[] =
 	"helper.h" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	VADER_STATIC_ATOM(&vader_atom_blob[0], 10u), VADER_STATIC_ATOM(&vader_atom_blob[11], 6u),
-	VADER_STATIC_ATOM(&vader_atom_blob[18], 2u), VADER_STATIC_ATOM(&vader_atom_blob[21], 9u),
-	VADER_STATIC_ATOM(&vader_atom_blob[31], 6u), VADER_STATIC_ATOM(&vader_atom_blob[38], 1u),
-	VADER_STATIC_ATOM(&vader_atom_blob[40], 8u),
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 82u), VADER_STATIC_ATOM(&vader_atom_blob[83], 10u),
+	VADER_STATIC_ATOM(&vader_atom_blob[94], 6u), VADER_STATIC_ATOM(&vader_atom_blob[101], 2u),
+	VADER_STATIC_ATOM(&vader_atom_blob[104], 9u), VADER_STATIC_ATOM(&vader_atom_blob[114], 6u),
+	VADER_STATIC_ATOM(&vader_atom_blob[121], 1u), VADER_STATIC_ATOM(&vader_atom_blob[123], 8u),
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 7u
+#define VADER_COMPTIME_ATOM_COUNT 8u
 
 /* Comptime data pool: read-only arrays in `.rodata`.
  * Out-of-arena pointers are immortal to the GC (it never copies /
@@ -105,6 +106,10 @@ static int32_t vader_host_snippet$sum_bytes$extern_import(void* a0, int32_t a1) 
 	return r;
 }
 
+static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
+	vader_panic(a0);
+}
+
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
 	return (void*) vader_string_bytes(a0, 2u);
 }
@@ -152,7 +157,8 @@ static int32_t snippet$sum_bytes(void* l0, int32_t l1) {
 		t0 = vader_host_snippet$sum_bytes$extern_import(l0, l1);
 		{ int32_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_unreachable("`sum_bytes`: `data` holds fewer elements than `count` says, or `count` is negative");
+	vader_host_std_core$Runtime$panic(1u);
+	vader_unreachable("a no-return call returned");
 	vader_gc_top = gc_frame.prev;
 }
 
@@ -168,7 +174,7 @@ static int32_t snippet$main(void) {
 	vader_gc_top = &gc_frame;
 	l0 = (void*) vader_buffer_new((size_t) INT64_C(30));
 	l1 = INT64_C(0);
-	l1 = std_core$write_string_at(l0, l1, 1u);
+	l1 = std_core$write_string_at(l0, l1, 2u);
 	t0 = (void*) &vader_data_0;
 	t1 = snippet$sum_bytes(t0, INT32_C(4));
 	l2 = ((int64_t) (int32_t) t1);
@@ -177,8 +183,8 @@ static int32_t snippet$main(void) {
 	std_console$println__string(t2);
 	l0 = (void*) vader_buffer_new((size_t) INT64_C(26));
 	l1 = INT64_C(0);
-	l1 = std_core$write_string_at(l0, l1, 2u);
-	t0 = vader_host_std_core$Runtime$bytes(3u);
+	l1 = std_core$write_string_at(l0, l1, 3u);
+	t0 = vader_host_std_core$Runtime$bytes(4u);
 	t1 = snippet$sum_bytes(t0, INT32_C(2));
 	l2 = ((int64_t) (int32_t) t1);
 	l1 = std_core$write_int(l0, l1, l2);
@@ -186,8 +192,8 @@ static int32_t snippet$main(void) {
 	std_console$println__string(t2);
 	l0 = (void*) vader_buffer_new((size_t) INT64_C(29));
 	l1 = INT64_C(0);
-	l1 = std_core$write_string_at(l0, l1, 4u);
-	t1 = vader_host_snippet$count_letter(5u, 97u);
+	l1 = std_core$write_string_at(l0, l1, 5u);
+	t1 = vader_host_snippet$count_letter(6u, 97u);
 	l2 = ((int64_t) (int32_t) t1);
 	l1 = std_core$write_int(l0, l1, l2);
 	t2 = std_core$finish_buffer(l0, l1);
@@ -350,7 +356,7 @@ static void std_console$println__string(vader_string_t l0) {
 	void* gc_roots[2] = { &l0, &l1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	l1 = concat_2(l0, 6u);
+	l1 = concat_2(l0, 7u);
 	std_console$write((uint8_t) 0, l1);
 	{ vader_gc_top = gc_frame.prev; return; }
 }

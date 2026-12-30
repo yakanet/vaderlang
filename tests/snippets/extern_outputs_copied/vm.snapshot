@@ -9,6 +9,6 @@ digits: [3, 1, 4, 1]
 released: 2
 asking for label 2
 # stderr
-vader: trap: reached unreachable: `lookup_label` wrote NULL to `label`, which its declaration does not allow
+vader: panic: `lookup_label` wrote NULL to `label`, which its declaration does not allow
 # exit
 134

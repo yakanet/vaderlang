@@ -32,7 +32,7 @@
           return @global(1)
       }
       if @global(0) == 1 {
-          @unreachable("singleton `counts` called while it initialises")
+          std_core$Runtime$panic("singleton `counts` called while it initialises")
       }
       @global(0) = 1
       @global(1) = snippet$counts$singleton()
@@ -44,7 +44,7 @@
           return @global(3)
       }
       if @global(2) == 1 {
-          @unreachable("singleton `slots` called while it initialises")
+          std_core$Runtime$panic("singleton `slots` called while it initialises")
       }
       @global(2) = 1
       @global(3) = snippet$slots$singleton()
@@ -56,7 +56,7 @@
           return @global(5)
       }
       if @global(4) == 1 {
-          @unreachable("singleton `flags` called while it initialises")
+          std_core$Runtime$panic("singleton `flags` called while it initialises")
       }
       @global(4) = 1
       @global(5) = snippet$flags$singleton()
@@ -68,7 +68,7 @@
           return @global(7)
       }
       if @global(6) == 1 {
-          @unreachable("singleton `queue` called while it initialises")
+          std_core$Runtime$panic("singleton `queue` called while it initialises")
       }
       @global(6) = 1
       @global(7) = snippet$queue$singleton()
@@ -352,6 +352,7 @@
   snippet$queue$singleton :: fn() -> Spec[*] {
       [] :Spec[*]
   }
+  std_core$Runtime$panic :: fn(msg: string) -> void
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

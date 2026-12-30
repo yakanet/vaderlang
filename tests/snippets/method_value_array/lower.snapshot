@@ -66,6 +66,7 @@
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_intern_string(buf, c1)
   }
+  std_core$Runtime$panic :: fn(msg: string) -> void
   vtable std.core.Iterator.next for Countdown  snippet.Countdown.next  // snippet$Countdown$std_core$Iterator$next
 
 ## lowered in dependencies

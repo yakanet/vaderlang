@@ -105,55 +105,66 @@
   }
   snippet$$genstate_scaled :: struct { s0: Mon[], s1: Mon[], s2: i64, s3: i64, s4: Mon, state: i32 }
   snippet$$genstate_scaled$Iterator$next :: fn(self: $genstate_scaled) -> Mon | Stop {
+      __state_4: i32 = __self_3.state
+      if __state_4 == -2 {
+          std_core$Runtime$panic("generator already executing")
+      }
+      __self_3.state = -2
       dispatch$: for {
-          if __self_3.state == 0 {
-              __self_3.state = -1
-          } else if __self_3.state == 1 {
-              __self_3.state = 0
-          } else if __self_3.state == 2 {
+          if __state_4 == 0 {
+              __state_4 = -1
+          } else if __state_4 == 1 {
+              __state_4 = 0
+          } else if __state_4 == 2 {
               if __self_3.s3 < __self_3.s2 {
-                  __self_3.state = 5
+                  __state_4 = 5
               } else {
-                  __self_3.state = 1
+                  __state_4 = 1
               }
-          } else if __self_3.state == 3 {
+          } else if __state_4 == 3 {
               __self_3.s3 = __self_3.s3 +% i64(1)
-              __self_3.state = 2
-          } else if __self_3.state == 4 {
+              __state_4 = 2
+          } else if __state_4 == 4 {
+              __yielded_5: Mon = Mon { .v = __self_3.s4.v * 100 }
               __self_3.state = 3
-              return Mon { .v = __self_3.s4.v * 100 }
-          } else if __self_3.state == 5 {
+              return __yielded_5
+          } else if __state_4 == 5 {
               __self_3.s4 = __self_3.s1[__self_3.s3]
-              __self_3.state = 4
-          } else if __self_3.state == 6 {
+              __state_4 = 4
+          } else if __state_4 == 6 {
               __self_3.s1 = __self_3.s0
               __self_3.s2 = @array.len(__self_3.s1)
               __self_3.s3 = 0
-              __self_3.state = 2
+              __state_4 = 2
           } else {
+              __self_3.state = -1
               return Stop {}
           }
       }
   }
   snippet$$genstate_labels :: struct { s0: Mon[], s1: Mon[], s2: i64, s3: i64, s4: Mon, state: i32 }
   snippet$$genstate_labels$Iterator$next :: fn(self: $genstate_labels) -> Label | Stop {
+      __state_6: i32 = __self_5.state
+      if __state_6 == -2 {
+          std_core$Runtime$panic("generator already executing")
+      }
+      __self_5.state = -2
       dispatch$: for {
-          if __self_5.state == 0 {
-              __self_5.state = -1
-          } else if __self_5.state == 1 {
-              __self_5.state = 0
-          } else if __self_5.state == 2 {
+          if __state_6 == 0 {
+              __state_6 = -1
+          } else if __state_6 == 1 {
+              __state_6 = 0
+          } else if __state_6 == 2 {
               if __self_5.s3 < __self_5.s2 {
-                  __self_5.state = 5
+                  __state_6 = 5
               } else {
-                  __self_5.state = 1
+                  __state_6 = 1
               }
-          } else if __self_5.state == 3 {
+          } else if __state_6 == 3 {
               __self_5.s3 = __self_5.s3 +% i64(1)
-              __self_5.state = 2
-          } else if __self_5.state == 4 {
-              __self_5.state = 3
-              return Label {
+              __state_6 = 2
+          } else if __state_6 == 4 {
+              __yielded_7: Label = Label {
                   .s = {
                       __buf_3: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21))
                       __off_4: i64 = 0
@@ -162,47 +173,57 @@
                       std.core.finish_buffer(__buf_3, __off_4)
                   } :string,
               }
-          } else if __self_5.state == 5 {
+              __self_5.state = 3
+              return __yielded_7
+          } else if __state_6 == 5 {
               __self_5.s4 = __self_5.s1[__self_5.s3]
-              __self_5.state = 4
-          } else if __self_5.state == 6 {
+              __state_6 = 4
+          } else if __state_6 == 6 {
               __self_5.s1 = __self_5.s0
               __self_5.s2 = @array.len(__self_5.s1)
               __self_5.s3 = 0
-              __self_5.state = 2
+              __state_6 = 2
           } else {
+              __self_5.state = -1
               return Stop {}
           }
       }
   }
   snippet$$genstate_shifted :: struct { s0: Pt[], s1: Pt[], s2: i64, s3: i64, s4: Pt, state: i32 }
   snippet$$genstate_shifted$Iterator$next :: fn(self: $genstate_shifted) -> Pt | Stop {
+      __state_4: i32 = __self_3.state
+      if __state_4 == -2 {
+          std_core$Runtime$panic("generator already executing")
+      }
+      __self_3.state = -2
       dispatch$: for {
-          if __self_3.state == 0 {
-              __self_3.state = -1
-          } else if __self_3.state == 1 {
-              __self_3.state = 0
-          } else if __self_3.state == 2 {
+          if __state_4 == 0 {
+              __state_4 = -1
+          } else if __state_4 == 1 {
+              __state_4 = 0
+          } else if __state_4 == 2 {
               if __self_3.s3 < __self_3.s2 {
-                  __self_3.state = 5
+                  __state_4 = 5
               } else {
-                  __self_3.state = 1
+                  __state_4 = 1
               }
-          } else if __self_3.state == 3 {
+          } else if __state_4 == 3 {
               __self_3.s3 = __self_3.s3 +% i64(1)
-              __self_3.state = 2
-          } else if __self_3.state == 4 {
+              __state_4 = 2
+          } else if __state_4 == 4 {
+              __yielded_5: Pt = Pt { .x = __self_3.s4.x + 1000 }
               __self_3.state = 3
-              return Pt { .x = __self_3.s4.x + 1000 }
-          } else if __self_3.state == 5 {
+              return __yielded_5
+          } else if __state_4 == 5 {
               __self_3.s4 = __self_3.s1[__self_3.s3]
-              __self_3.state = 4
-          } else if __self_3.state == 6 {
+              __state_4 = 4
+          } else if __state_4 == 6 {
               __self_3.s1 = __self_3.s0
               __self_3.s2 = @array.len(__self_3.s1)
               __self_3.s3 = 0
-              __self_3.state = 2
+              __state_4 = 2
           } else {
+              __self_3.state = -1
               return Stop {}
           }
       }
@@ -219,6 +240,7 @@
   snippet.Pt[].into :: fn(self: Pt[]) -> Iterator<Pt> {  // snippet$$array$std_core$Into$into__snippet_Pt$2
       snippet.shifted(self)
   }
+  std_core$Runtime$panic :: fn(msg: string) -> void
   concat_3 :: fn(p0: string, p1: string, p2: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

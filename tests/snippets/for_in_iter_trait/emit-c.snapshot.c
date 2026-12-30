@@ -26,15 +26,16 @@ static const char vader_atom_blob[] =
 	"array sum  = " "\0"
 	"hello, world!" "\0"
 	"l count    = " "\0"
-	"\n" "\0";
+	"\n" "\0"
+	"value out of range: no Unicode scalar value" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	VADER_STATIC_ATOM(&vader_atom_blob[0], 13u), VADER_STATIC_ATOM(&vader_atom_blob[14], 13u),
 	VADER_STATIC_ATOM(&vader_atom_blob[28], 13u), VADER_STATIC_ATOM(&vader_atom_blob[42], 13u),
-	VADER_STATIC_ATOM(&vader_atom_blob[56], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[56], 1u), VADER_STATIC_ATOM(&vader_atom_blob[58], 43u),
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 5u
+#define VADER_COMPTIME_ATOM_COUNT 6u
 
 /* Comptime data pool: read-only arrays in `.rodata`.
  * Out-of-arena pointers are immortal to the GC (it never copies /
@@ -119,6 +120,10 @@ _Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(typ
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+
+static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
+	vader_panic(a0);
+}
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
 	return (void*) vader_string_bytes(a0, 10u);
@@ -572,7 +577,8 @@ static vader_box_t std_string$StringChars$std_core$Iterator$next(void* l0) {
 			l5 = (l4 > INT32_C(1114111));
 		}
 		if (l5) {
-			vader_unreachable("value out of range: no Unicode scalar value");
+			vader_host_std_core$Runtime$panic(6u);
+			vader_unreachable("a no-return call returned");
 		} else {
 			return vader_box_i32(2u, (int32_t) ((uint32_t) (uint32_t) l4));
 		}

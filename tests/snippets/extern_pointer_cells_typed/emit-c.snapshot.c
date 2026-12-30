@@ -11,14 +11,18 @@ struct vader_struct_std_core$Buffer_t {
 };
 
 /* Compile-time atom table. */
-static const char vader_atom_blob[] = "filled: " "\0" "\n" "\0" "helper.h" "\0";
+static const char vader_atom_blob[] =
+	"`name_colours`: `names` holds fewer elements than `count` says, or `count` is negative" "\0"
+	"filled: " "\0"
+	"\n" "\0"
+	"helper.h" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	VADER_STATIC_ATOM(&vader_atom_blob[0], 8u), VADER_STATIC_ATOM(&vader_atom_blob[9], 1u),
-	VADER_STATIC_ATOM(&vader_atom_blob[11], 8u),
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 86u), VADER_STATIC_ATOM(&vader_atom_blob[87], 8u),
+	VADER_STATIC_ATOM(&vader_atom_blob[96], 1u), VADER_STATIC_ATOM(&vader_atom_blob[98], 8u),
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 3u
+#define VADER_COMPTIME_ATOM_COUNT 4u
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static int32_t snippet$main(void);
@@ -87,6 +91,10 @@ static void vader_host_snippet$name_colours$extern_import(void* a0, int32_t a1) 
 	return;
 }
 
+static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
+	vader_panic(a0);
+}
+
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
 	return (void*) vader_string_bytes(a0, 10u);
 }
@@ -133,7 +141,8 @@ static void snippet$name_colours(void* l0, int32_t l1) {
 		vader_host_snippet$name_colours$extern_import(l0, l1);
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
-	vader_unreachable("`name_colours`: `names` holds fewer elements than `count` says, or `count` is negative");
+	vader_host_std_core$Runtime$panic(1u);
+	vader_unreachable("a no-return call returned");
 	vader_gc_top = gc_frame.prev;
 }
 
@@ -168,7 +177,7 @@ static int32_t snippet$main(void) {
 	}
 	l0 = (void*) vader_buffer_new((size_t) INT64_C(28));
 	l2 = INT64_C(0);
-	l2 = std_core$write_string_at(l0, l2, 1u);
+	l2 = std_core$write_string_at(l0, l2, 2u);
 	l3 = ((int64_t) (int32_t) l1);
 	l2 = std_core$write_int(l0, l2, l3);
 	t1 = std_core$finish_buffer(l0, l2);
@@ -331,7 +340,7 @@ static void std_console$println__string(vader_string_t l0) {
 	void* gc_roots[2] = { &l0, &l1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	l1 = concat_2(l0, 2u);
+	l1 = concat_2(l0, 3u);
 	std_console$write((uint8_t) 0, l1);
 	{ vader_gc_top = gc_frame.prev; return; }
 }

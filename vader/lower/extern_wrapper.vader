@@ -204,7 +204,7 @@ lower_extern_wrapper :: fn(
             import_params.push(LoweredParam { ...p, .type = c_params[i] })
             frees :: c_access(fn_decl.params[i].decorators) == .Frees
             named :: resource_named(fn_decl, fn_decl.params[i].name, kind)
-            args.push(resource_address(named, arg, kind, frees, span))
+            args.push(resource_address(ctx, named, arg, kind, frees, span))
             if frees {
                 after.push(marked_freed(arg, kind, span))
             }
@@ -236,7 +236,7 @@ lower_extern_wrapper :: fn(
     for i in 0..<params.len() {
         length :: declared_length(fn_decl, i) else continue
         lent :: passed[i] else continue
-        prelude.push(length_check(fn_decl, i, lent, length, passed, params, span))
+        prelude.push(length_check(ctx, fn_decl, i, lent, length, passed, params, span))
     }
     // An output's count may be a parameter after it: each is built once all are held.
     outputs: LoweredExpr[*]: []
@@ -477,10 +477,11 @@ output_cell :: fn(
     }
 }
 
-// `if count < 0 || lent.len() < count { trap }`, the check that the array `lent`,
+// `if count < 0 || lent.len() < count { panic }`, the check that the array `lent`,
 // parameter `index`, holds the `length` elements C reads or writes through it.
-// A `u64` past `i64` turns negative in the conversion, and traps too.
+// A `u64` past `i64` turns negative in the conversion, and stops too.
 length_check :: fn(
+    ctx: FnLowerCtx,
     fn_decl: FnDecl,
     index: i64,
     lent: LoweredExpr,
@@ -504,7 +505,7 @@ length_check :: fn(
         too_few
     }
     reason :: "`${fn_decl.name}`: ${length_shortfall(fn_decl, index, length)}"
-    return stop_if(short, reason, span)
+    return stop_if(ctx.project, short, reason, span)
 }
 
 // The length `length` reads, as an `i64`, out of `values`, what each parameter
@@ -528,7 +529,7 @@ length_count :: fn(
 // Whether the count `count` may be negative: anything but a literal at least 0.
 may_be_negative :: fn(count: LoweredExpr) -> bool = count !is LoweredIntLit || count.value < 0
 
-// What the trap of `length_check` on parameter `index` says went wrong.
+// What the stop of `length_check` on parameter `index` says went wrong.
 length_shortfall :: fn(
     fn_decl: FnDecl,
     index: i64,
@@ -595,11 +596,11 @@ CopiedResult :: struct {
     result:   Type
     /// The copy: the result but for its `null`.
     copy:     Type
-    /// The trap of a NULL the declaration does not admit.
+    /// The stop of a NULL the declaration does not admit.
     refused:  string
     /// How many elements an array holds, as an `i64` ; null for a string or a struct.
     count:    LoweredExpr | null
-    /// The trap of a negative count, null when the count is a literal.
+    /// The stop of a negative count, null when the count is a literal.
     negative: string | null
 }
 
@@ -702,9 +703,9 @@ copied_once :: fn(
 }
 
 // The copy of what `pointer`, the import's result, points to. A NULL is `null`
-// when the result admits it ; otherwise a string traps, and an array is empty
-// when its count is 0 and traps when it is not. Any other pointer goes back to C
-// once copied, when `@c(free_with = ...)` says how.
+// when the result admits it ; otherwise a string stops the program, and an array is
+// empty when its count is 0 and stops it when it is not. Any other pointer goes back to
+// C once copied, when `@c(free_with = ...)` says how.
 copied :: fn(ctx: FnLowerCtx, copy: CopiedResult, pointer: LoweredExpr, span: Span) -> LoweredExpr {
     read :: copy.count else return copied_uncounted(ctx, copy, pointer, span)
     // The count is read once: an output's cell, widened.
@@ -714,7 +715,7 @@ copied :: fn(ctx: FnLowerCtx, copy: CopiedResult, pointer: LoweredExpr, span: Sp
     checks: LoweredStmt[*]: []
     negative :: copy.negative
     if negative != null {
-        checks.push(stop_if(bound_test(count, .Lt, 0, TY_I64, span), negative, span))
+        checks.push(stop_if(ctx.project, bound_test(count, .Lt, 0, TY_I64, span), negative, span))
     }
     present :: LoweredCast { .span, .type = TY_CPOINTER, .value = pointer }
     absent :: if admits_null(copy) {
@@ -723,7 +724,7 @@ copied :: fn(ctx: FnLowerCtx, copy: CopiedResult, pointer: LoweredExpr, span: Sp
         LoweredBlock {
             .span,
             .type = copy.copy,
-            .stmts = [stop_if(bound_test(count, .Neq, 0, TY_I64, span), copy.refused, span)],
+            .stmts = [stop_if(ctx.project, bound_test(count, .Neq, 0, TY_I64, span), copy.refused, span)],
             .trailing = LoweredArrayLit { .span, .type = copy.copy, .elements = [] },
         }
     }
@@ -755,7 +756,7 @@ copied_uncounted :: fn(
         taken :: copy_then_free(ctx, copy, present, [], span)
         return if_null(copy, pointer, null_block(span), taken, span)
     }
-    stop :: stop_if(type_check(pointer, TY_NULL, span), copy.refused, span)
+    stop :: stop_if(ctx.project, type_check(pointer, TY_NULL, span), copy.refused, span)
     return copy_then_free(ctx, copy, present, [stop], span)
 }
 

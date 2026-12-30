@@ -61,27 +61,34 @@
   }
   snippet$$genstate_count_to :: struct { s0: i64, s1: i64, state: i32 }
   snippet$$genstate_count_to$Iterator$next :: fn(self: $genstate_count_to) -> i64 | Stop {
+      __state_1: i32 = __self_0.state
+      if __state_1 == -2 {
+          std_core$Runtime$panic("generator already executing")
+      }
+      __self_0.state = -2
       dispatch$: for {
-          if __self_0.state == 0 {
-              __self_0.state = -1
-          } else if __self_0.state == 1 {
-              __self_0.state = 0
-          } else if __self_0.state == 2 {
+          if __state_1 == 0 {
+              __state_1 = -1
+          } else if __state_1 == 1 {
+              __state_1 = 0
+          } else if __state_1 == 2 {
               if __self_0.s1 < __self_0.s0 {
-                  __self_0.state = 4
+                  __state_1 = 4
               } else {
-                  __self_0.state = 1
+                  __state_1 = 1
               }
-          } else if __self_0.state == 3 {
+          } else if __state_1 == 3 {
               __self_0.s1 = __self_0.s1 +% i64(1)
-              __self_0.state = 2
-          } else if __self_0.state == 4 {
+              __state_1 = 2
+          } else if __state_1 == 4 {
+              __yielded_2: i64 = __self_0.s1
               __self_0.state = 3
-              return __self_0.s1
-          } else if __self_0.state == 5 {
+              return __yielded_2
+          } else if __state_1 == 5 {
               __self_0.s1 = 0
-              __self_0.state = 2
+              __state_1 = 2
           } else {
+              __self_0.state = -1
               return Stop {}
           }
       }
@@ -98,16 +105,24 @@
   }
   snippet$__gen_state_snippet_3 :: struct { s0: i32, state: i32 }
   snippet$__gen_state_snippet_3$Iterator$next :: fn(self: __gen_state_snippet_3) -> i32 | Stop {
+      __state_1: i32 = __self_0.state
+      if __state_1 == -2 {
+          std_core$Runtime$panic("generator already executing")
+      }
+      __self_0.state = -2
       dispatch$: for {
-          if __self_0.state == 0 {
-              __self_0.state = -1
-          } else if __self_0.state == 1 {
+          if __state_1 == 0 {
+              __state_1 = -1
+          } else if __state_1 == 1 {
+              __yielded_2: i32 = __self_0.s0
               __self_0.state = 0
-              return __self_0.s0
-          } else if __self_0.state == 2 {
+              return __yielded_2
+          } else if __state_1 == 2 {
+              __yielded_3: i32 = __self_0.s0
               __self_0.state = 1
-              return __self_0.s0
+              return __yielded_3
           } else {
+              __self_0.state = -1
               return Stop {}
           }
       }
@@ -117,16 +132,24 @@
   }
   snippet$__gen_state_snippet_4 :: struct { s0: string, state: i32 }
   snippet$__gen_state_snippet_4$Iterator$next :: fn(self: __gen_state_snippet_4) -> Stop | string {
+      __state_1: i32 = __self_0.state
+      if __state_1 == -2 {
+          std_core$Runtime$panic("generator already executing")
+      }
+      __self_0.state = -2
       dispatch$: for {
-          if __self_0.state == 0 {
-              __self_0.state = -1
-          } else if __self_0.state == 1 {
+          if __state_1 == 0 {
+              __state_1 = -1
+          } else if __state_1 == 1 {
+              __yielded_2: string = __self_0.s0
               __self_0.state = 0
-              return __self_0.s0
-          } else if __self_0.state == 2 {
+              return __yielded_2
+          } else if __state_1 == 2 {
+              __yielded_3: string = __self_0.s0
               __self_0.state = 1
-              return __self_0.s0
+              return __yielded_3
           } else {
+              __self_0.state = -1
               return Stop {}
           }
       }
@@ -147,6 +170,7 @@
       }
       return count
   }
+  std_core$Runtime$panic :: fn(msg: string) -> void
   concat_3 :: fn(p0: string, p1: string, p2: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

@@ -25,7 +25,7 @@
   }
   __const_snippet$ROOM :: fn() -> Label {
       if @global(0) == 1 {
-          @unreachable("constant `ROOM` read while its value is computed")
+          std_core$Runtime$panic("constant `ROOM` read while its value is computed")
       }
       @global(0) = 1
       value: Label = snippet.Celsius.into(Celsius { .degrees = 21 })
@@ -43,7 +43,7 @@
   snippet.NOTE_TEXT: string: "from a file"  // snippet$NOTE_TEXT
   __const_snippet$NOTE :: fn() -> Label {
       if @global(1) == 1 {
-          @unreachable("constant `NOTE` read while its value is computed")
+          std_core$Runtime$panic("constant `NOTE` read while its value is computed")
       }
       @global(1) = 1
       value: Label = snippet.string.into("from a file")

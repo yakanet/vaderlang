@@ -25,17 +25,20 @@ static const char vader_atom_blob[] =
 	" C" "\0"
 	"<" "\0"
 	">" "\0"
+	"constant `ROOM` read while its value is computed" "\0"
+	"constant `NOTE` read while its value is computed" "\0"
 	"from a file" "\0"
 	"\n" "\0"
 	"path contains a NUL byte" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	VADER_STATIC_ATOM(&vader_atom_blob[0], 2u), VADER_STATIC_ATOM(&vader_atom_blob[3], 1u),
-	VADER_STATIC_ATOM(&vader_atom_blob[5], 1u), VADER_STATIC_ATOM(&vader_atom_blob[7], 11u),
-	VADER_STATIC_ATOM(&vader_atom_blob[19], 1u), VADER_STATIC_ATOM(&vader_atom_blob[21], 24u),
+	VADER_STATIC_ATOM(&vader_atom_blob[5], 1u), VADER_STATIC_ATOM(&vader_atom_blob[7], 48u),
+	VADER_STATIC_ATOM(&vader_atom_blob[56], 48u), VADER_STATIC_ATOM(&vader_atom_blob[105], 11u),
+	VADER_STATIC_ATOM(&vader_atom_blob[117], 1u), VADER_STATIC_ATOM(&vader_atom_blob[119], 24u),
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 6u
+#define VADER_COMPTIME_ATOM_COUNT 8u
 
 /* Comptime data pool: read-only arrays in `.rodata`.
  * Out-of-arena pointers are immortal to the GC (it never copies /
@@ -107,6 +110,10 @@ _Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(typ
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
 	return (void*) vader_string_bytes(a0, 9u);
+}
+
+static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
+	vader_panic(a0);
 }
 
 static int64_t vader_host_system_posix$write$extern_import(int32_t a0, void* a1, uint64_t a2) {
@@ -191,7 +198,8 @@ static void* __const_snippet$ROOM(void) {
 		vader_global$snippet$ROOM$state = INT32_C(0);
 		{ void* __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_unreachable("constant `ROOM` read while its value is computed");
+	vader_host_std_core$Runtime$panic(4u);
+	vader_unreachable("a no-return call returned");
 	vader_gc_top = gc_frame.prev;
 }
 
@@ -205,11 +213,12 @@ static void* __const_snippet$NOTE(void) {
 	t0 = vader_global$snippet$NOTE$state;
 	if (!(t0 == INT32_C(1))) {
 		vader_global$snippet$NOTE$state = INT32_C(1);
-		l0 = snippet$string$std_core$Into$into(4u);
+		l0 = snippet$string$std_core$Into$into(6u);
 		vader_global$snippet$NOTE$state = INT32_C(0);
 		{ void* __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_unreachable("constant `NOTE` read while its value is computed");
+	vader_host_std_core$Runtime$panic(5u);
+	vader_unreachable("a no-return call returned");
 	vader_gc_top = gc_frame.prev;
 }
 
@@ -405,7 +414,7 @@ static void std_console$println__string(vader_string_t l0) {
 	void* gc_roots[2] = { &l0, &l1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	l1 = concat_2(l0, 5u);
+	l1 = concat_2(l0, 7u);
 	std_console$write((uint8_t) 0, l1);
 	{ vader_gc_top = gc_frame.prev; return; }
 }

@@ -18,6 +18,7 @@ static const char vader_atom_blob[] =
 	"discounts " "\0"
 	", " "\0"
 	" " "\0"
+	"value out of range: no value of `Discount`" "\0"
 	"Mon" "\0"
 	"Tue" "\0"
 	"Wed" "\0"
@@ -36,16 +37,16 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	VADER_STATIC_ATOM(&vader_atom_blob[0], 7u), VADER_STATIC_ATOM(&vader_atom_blob[8], 5u),
 	VADER_STATIC_ATOM(&vader_atom_blob[14], 4u), VADER_STATIC_ATOM(&vader_atom_blob[19], 10u),
 	VADER_STATIC_ATOM(&vader_atom_blob[30], 2u), VADER_STATIC_ATOM(&vader_atom_blob[33], 1u),
-	VADER_STATIC_ATOM(&vader_atom_blob[35], 3u), VADER_STATIC_ATOM(&vader_atom_blob[39], 3u),
-	VADER_STATIC_ATOM(&vader_atom_blob[43], 3u), VADER_STATIC_ATOM(&vader_atom_blob[47], 3u),
-	VADER_STATIC_ATOM(&vader_atom_blob[51], 3u), VADER_STATIC_ATOM(&vader_atom_blob[55], 3u),
-	VADER_STATIC_ATOM(&vader_atom_blob[59], 3u), VADER_STATIC_ATOM(&vader_atom_blob[63], 4u),
-	VADER_STATIC_ATOM(&vader_atom_blob[68], 4u), VADER_STATIC_ATOM(&vader_atom_blob[73], 4u),
-	VADER_STATIC_ATOM(&vader_atom_blob[78], 4u), VADER_STATIC_ATOM(&vader_atom_blob[83], 5u),
-	VADER_STATIC_ATOM(&vader_atom_blob[89], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[35], 42u), VADER_STATIC_ATOM(&vader_atom_blob[78], 3u),
+	VADER_STATIC_ATOM(&vader_atom_blob[82], 3u), VADER_STATIC_ATOM(&vader_atom_blob[86], 3u),
+	VADER_STATIC_ATOM(&vader_atom_blob[90], 3u), VADER_STATIC_ATOM(&vader_atom_blob[94], 3u),
+	VADER_STATIC_ATOM(&vader_atom_blob[98], 3u), VADER_STATIC_ATOM(&vader_atom_blob[102], 3u),
+	VADER_STATIC_ATOM(&vader_atom_blob[106], 4u), VADER_STATIC_ATOM(&vader_atom_blob[111], 4u),
+	VADER_STATIC_ATOM(&vader_atom_blob[116], 4u), VADER_STATIC_ATOM(&vader_atom_blob[121], 4u),
+	VADER_STATIC_ATOM(&vader_atom_blob[126], 5u), VADER_STATIC_ATOM(&vader_atom_blob[132], 1u),
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 19u
+#define VADER_COMPTIME_ATOM_COUNT 20u
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static vader_string_t concat_3(vader_string_t l0, vader_string_t l1, vader_string_t l2);
@@ -103,6 +104,10 @@ _Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(typ
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+
+static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
+	vader_panic(a0);
+}
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
 	return (void*) vader_string_bytes(a0, 9u);
@@ -230,7 +235,8 @@ static int32_t snippet$main(void* l0) {
 	if (!(l5 == INT64_C(0))) {
 		if (!(l5 == INT64_C(50))) {
 			if (!(l5 == INT64_C(100))) {
-				vader_unreachable("value out of range: no value of `Discount`");
+				vader_host_std_core$Runtime$panic(7u);
+				vader_unreachable("a no-return call returned");
 			}
 		}
 	}
@@ -277,24 +283,24 @@ static int32_t snippet$main(void* l0) {
 static vader_string_t snippet$Weekday$std_core$Display$to_string(uint8_t l0) {
 	vader_string_t l1;
 	if (l0 == INT32_C(0)) {
-		l1 = 7u;
+		l1 = 8u;
 		return l1;
 	}
 	if (l0 == INT32_C(1)) {
-		l1 = 8u;
-	} else if (l0 == INT32_C(2)) {
 		l1 = 9u;
-	} else if (l0 == INT32_C(3)) {
+	} else if (l0 == INT32_C(2)) {
 		l1 = 10u;
-	} else if (l0 == INT32_C(4)) {
+	} else if (l0 == INT32_C(3)) {
 		l1 = 11u;
-	} else if (l0 == INT32_C(5)) {
+	} else if (l0 == INT32_C(4)) {
 		l1 = 12u;
+	} else if (l0 == INT32_C(5)) {
+		l1 = 13u;
 	} else {
 		if (!(l0 == INT32_C(6))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
-		l1 = 13u;
+		l1 = 14u;
 	}
 	return l1;
 }
@@ -302,16 +308,16 @@ static vader_string_t snippet$Weekday$std_core$Display$to_string(uint8_t l0) {
 static vader_string_t snippet$Discount$std_core$Display$to_string(uint8_t l0) {
 	vader_string_t l1;
 	if (l0 == INT32_C(100)) {
-		l1 = 14u;
+		l1 = 15u;
 		return l1;
 	}
 	if (l0 == INT32_C(0)) {
-		l1 = 15u;
+		l1 = 16u;
 	} else {
 		if (!(l0 == INT32_C(50))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
-		l1 = 16u;
+		l1 = 17u;
 	}
 	return l1;
 }
@@ -448,10 +454,10 @@ static int64_t std_core$write_int(void* l0, int64_t l1, int64_t l2) {
 static int64_t std_core$write_bool(void* l0, int64_t l1, bool l2) {
 	int64_t t0;
 	if (!(l2)) {
-		t0 = std_core$write_string_at(l0, l1, 18u);
+		t0 = std_core$write_string_at(l0, l1, 19u);
 		return t0;
 	}
-	t0 = std_core$write_string_at(l0, l1, 17u);
+	t0 = std_core$write_string_at(l0, l1, 18u);
 	return t0;
 }
 
@@ -541,7 +547,7 @@ static void std_console$println__string(vader_string_t l0) {
 	void* gc_roots[2] = { &l0, &l1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	l1 = concat_2(l0, 19u);
+	l1 = concat_2(l0, 20u);
 	std_console$write((uint8_t) 0, l1);
 	{ vader_gc_top = gc_frame.prev; return; }
 }

@@ -32,7 +32,7 @@
           return @global(1)
       }
       if @global(0) == 1 {
-          @unreachable("singleton `fib\$\$layer` called while it initialises")
+          std_core$Runtime$panic("singleton `fib\$\$layer` called while it initialises")
       }
       @global(0) = 1
       @global(1) = snippet$fib$$layer$singleton()
@@ -49,7 +49,7 @@
           return @global(3)
       }
       if @global(2) == 1 {
-          @unreachable("singleton `fib\$\$layer2` called while it initialises")
+          std_core$Runtime$panic("singleton `fib\$\$layer2` called while it initialises")
       }
       @global(2) = 1
       @global(3) = snippet$fib$$layer2$singleton()
@@ -66,7 +66,7 @@
           return @global(5)
       }
       if @global(4) == 1 {
-          @unreachable("singleton `add\$\$layer` called while it initialises")
+          std_core$Runtime$panic("singleton `add\$\$layer` called while it initialises")
       }
       @global(4) = 1
       @global(5) = snippet$add$$layer$singleton()
@@ -83,7 +83,7 @@
           return @global(7)
       }
       if @global(6) == 1 {
-          @unreachable("singleton `add\$\$layer2` called while it initialises")
+          std_core$Runtime$panic("singleton `add\$\$layer2` called while it initialises")
       }
       @global(6) = 1
       @global(7) = snippet$add$$layer2$singleton()
@@ -226,6 +226,7 @@
   snippet.Trace<[Any, Any], i32> :: struct {}  // snippet$Trace___Any__Any___i32
   snippet.Trace<AnyObject, i32> :: struct {}  // snippet$Trace__AnyObject__i32
   snippet.Count<AnyObject, i32> :: struct { calls: i64 }  // snippet$Count__AnyObject__i32
+  std_core$Runtime$panic :: fn(msg: string) -> void
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

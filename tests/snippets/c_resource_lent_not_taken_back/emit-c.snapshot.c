@@ -19,6 +19,11 @@ struct vader_struct_std_core$Buffer_t {
 
 /* Compile-time atom table. */
 static const char vader_atom_blob[] =
+	"`counter_new` returned NULL, which its declaration does not allow" "\0"
+	"`counter_shared` returned NULL, which its declaration does not allow" "\0"
+	"`counter_next`: `counter`, a `Counter`, was freed already" "\0"
+	"`counter_close`: `counter`, a `Counter`, was freed already" "\0"
+	"`counter_close`: `counter`, a `Counter`, was only lent by C, which takes it back itself" "\0"
 	"owned: " "\0"
 	"shared: " "\0"
 	", " "\0"
@@ -27,12 +32,15 @@ static const char vader_atom_blob[] =
 	"helper.h" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	VADER_STATIC_ATOM(&vader_atom_blob[0], 7u), VADER_STATIC_ATOM(&vader_atom_blob[8], 8u),
-	VADER_STATIC_ATOM(&vader_atom_blob[17], 2u), VADER_STATIC_ATOM(&vader_atom_blob[20], 17u),
-	VADER_STATIC_ATOM(&vader_atom_blob[38], 1u), VADER_STATIC_ATOM(&vader_atom_blob[40], 8u),
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 65u), VADER_STATIC_ATOM(&vader_atom_blob[66], 68u),
+	VADER_STATIC_ATOM(&vader_atom_blob[135], 57u), VADER_STATIC_ATOM(&vader_atom_blob[193], 58u),
+	VADER_STATIC_ATOM(&vader_atom_blob[252], 87u), VADER_STATIC_ATOM(&vader_atom_blob[340], 7u),
+	VADER_STATIC_ATOM(&vader_atom_blob[348], 8u), VADER_STATIC_ATOM(&vader_atom_blob[357], 2u),
+	VADER_STATIC_ATOM(&vader_atom_blob[360], 17u), VADER_STATIC_ATOM(&vader_atom_blob[378], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[380], 8u),
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 6u
+#define VADER_COMPTIME_ATOM_COUNT 11u
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static void snippet$counter_close(void* l0);
@@ -122,6 +130,10 @@ static void vader_host_snippet$counter_close$extern_import(vader_box_t a0) {
 	return;
 }
 
+static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
+	vader_panic(a0);
+}
+
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
 	return (void*) vader_string_bytes(a0, 10u);
 }
@@ -167,7 +179,8 @@ static void* snippet$counter_new(int32_t l0) {
 		t0 = (void*) _a0_obj;
 		{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_unreachable("`counter_new` returned NULL, which its declaration does not allow");
+	vader_host_std_core$Runtime$panic(1u);
+	vader_unreachable("a no-return call returned");
 	vader_gc_top = gc_frame.prev;
 }
 
@@ -188,7 +201,8 @@ static void* snippet$counter_shared(void) {
 		t0 = (void*) _a0_obj;
 		{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_unreachable("`counter_shared` returned NULL, which its declaration does not allow");
+	vader_host_std_core$Runtime$panic(2u);
+	vader_unreachable("a no-return call returned");
 	vader_gc_top = gc_frame.prev;
 }
 
@@ -204,7 +218,8 @@ static int32_t snippet$counter_next(void* l0) {
 		t1 = vader_host_snippet$counter_next$extern_import(((vader_struct_std_core$CResource_t*) l0)->f_address);
 		{ int32_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_unreachable("`counter_next`: `counter`, a `Counter`, was freed already");
+	vader_host_std_core$Runtime$panic(3u);
+	vader_unreachable("a no-return call returned");
 	vader_gc_top = gc_frame.prev;
 }
 
@@ -216,7 +231,8 @@ static void snippet$counter_close(void* l0) {
 	vader_gc_top = &gc_frame;
 	t0 = ((vader_struct_std_core$CResource_t*) l0)->f_freed;
 	if (t0) {
-		vader_unreachable("`counter_close`: `counter`, a `Counter`, was freed already");
+		vader_host_std_core$Runtime$panic(4u);
+		vader_unreachable("a no-return call returned");
 	} else {
 		t0 = ((vader_struct_std_core$CResource_t*) l0)->f_lent;
 		if (!(t0)) {
@@ -224,7 +240,8 @@ static void snippet$counter_close(void* l0) {
 			((vader_struct_std_core$CResource_t*) l0)->f_freed = true;
 			{ vader_gc_top = gc_frame.prev; return; }
 		}
-		vader_unreachable("`counter_close`: `counter`, a `Counter`, was only lent by C, which takes it back itself");
+		vader_host_std_core$Runtime$panic(5u);
+		vader_unreachable("a no-return call returned");
 	}
 	vader_gc_top = gc_frame.prev;
 }
@@ -242,7 +259,7 @@ static int32_t snippet$main(void) {
 	l0 = snippet$counter_new(INT32_C(1));
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(27));
 	l2 = INT64_C(0);
-	l2 = std_core$write_string_at(l1, l2, 1u);
+	l2 = std_core$write_string_at(l1, l2, 6u);
 	t0 = snippet$counter_next(l0);
 	l3 = ((int64_t) (int32_t) t0);
 	l2 = std_core$write_int(l1, l2, l3);
@@ -252,18 +269,18 @@ static int32_t snippet$main(void) {
 	l0 = snippet$counter_shared();
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(50));
 	l2 = INT64_C(0);
-	l2 = std_core$write_string_at(l1, l2, 2u);
+	l2 = std_core$write_string_at(l1, l2, 7u);
 	t0 = snippet$counter_next(l0);
 	l3 = ((int64_t) (int32_t) t0);
 	l2 = std_core$write_int(l1, l2, l3);
-	l2 = std_core$write_string_at(l1, l2, 3u);
+	l2 = std_core$write_string_at(l1, l2, 8u);
 	t0 = snippet$counter_next(l0);
 	l3 = ((int64_t) (int32_t) t0);
 	l2 = std_core$write_int(l1, l2, l3);
 	t1 = std_core$finish_buffer(l1, l2);
 	std_console$println__string(t1);
 	snippet$counter_close(l0);
-	std_console$println__string(4u);
+	std_console$println__string(9u);
 	{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
 }
 
@@ -422,7 +439,7 @@ static void std_console$println__string(vader_string_t l0) {
 	void* gc_roots[2] = { &l0, &l1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	l1 = concat_2(l0, 5u);
+	l1 = concat_2(l0, 10u);
 	std_console$write((uint8_t) 0, l1);
 	{ vader_gc_top = gc_frame.prev; return; }
 }

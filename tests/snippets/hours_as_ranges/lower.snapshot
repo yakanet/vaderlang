@@ -17,7 +17,7 @@
   snippet.parse_hour :: fn(raw: i32) -> Hour {  // snippet$parse_hour
       {
           if (raw < 0) || (raw > 23) {
-              @unreachable("value out of range: not in `Hour` (0..=23)")
+              std_core$Runtime$panic("value out of range: not in `Hour` (0..=23)")
           }
           Hour(raw)
       } :Hour
@@ -49,7 +49,7 @@
                   __fuse_arr_0: Hour[] = taken
                   pred: __lambda_env_snippet_1 = __lambda_env_snippet_1 { .cap_0 = h }
                   __consumed_2: bool = false
-                  $exit$i4: {
+                  $exit$i6: {
                       {
                           __fuse_len_0: i64 = @array.len(__fuse_arr_0)
                           __fuse_i_1: i64 = 0
@@ -57,7 +57,7 @@
                               x: Hour = __fuse_arr_0[__fuse_i_1]
                               if __lambda_snippet_0(pred, x) {
                                   __consumed_2 = true
-                                  break $exit$i4
+                                  break $exit$i6
                               }
                           } @step {
                               __fuse_i_1 = __fuse_i_1 +% i64(1)
@@ -69,7 +69,7 @@
               } :bool) {
                   return {
                       if (h < 0) || (h > 23) {
-                          @unreachable("value out of range: not in `Hour` (0..=23)")
+                          std_core$Runtime$panic("value out of range: not in `Hour` (0..=23)")
                       }
                       Hour(h)
                   } :Hour
@@ -161,6 +161,7 @@
   __lambda_snippet_0 :: fn(__env_1: __lambda_env_snippet_1, t: Hour) -> bool {
       t == __env_1.cap_0
   }
+  std_core$Runtime$panic :: fn(msg: string) -> void
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

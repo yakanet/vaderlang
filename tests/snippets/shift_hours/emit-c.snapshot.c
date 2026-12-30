@@ -15,17 +15,20 @@ static const char vader_atom_blob[] =
 	"ends at " "\0"
 	"worked " "\0"
 	"long shifts " "\0"
+	"value out of range: not in `Hour` (0..=23)" "\0"
 	"first month " "\0"
 	"bytes " "\0"
+	"value out of range: not in `Month` (1..=12)" "\0"
 	"\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	VADER_STATIC_ATOM(&vader_atom_blob[0], 8u), VADER_STATIC_ATOM(&vader_atom_blob[9], 7u),
-	VADER_STATIC_ATOM(&vader_atom_blob[17], 12u), VADER_STATIC_ATOM(&vader_atom_blob[30], 12u),
-	VADER_STATIC_ATOM(&vader_atom_blob[43], 6u), VADER_STATIC_ATOM(&vader_atom_blob[50], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[17], 12u), VADER_STATIC_ATOM(&vader_atom_blob[30], 42u),
+	VADER_STATIC_ATOM(&vader_atom_blob[73], 12u), VADER_STATIC_ATOM(&vader_atom_blob[86], 6u),
+	VADER_STATIC_ATOM(&vader_atom_blob[93], 43u), VADER_STATIC_ATOM(&vader_atom_blob[137], 1u),
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 6u
+#define VADER_COMPTIME_ATOM_COUNT 8u
 
 static bool __lambda_snippet_0(uint8_t l0);
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
@@ -78,6 +81,10 @@ _Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(typ
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+
+static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
+	vader_panic(a0);
+}
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
 	return (void*) vader_string_bytes(a0, 5u);
@@ -152,7 +159,8 @@ static int32_t snippet$main(void) {
 	l2 = std_core$write_string_at(l4, l2, 3u);
 	l5 = std_core$u8$Zero$zero();
 	if ((l5 > INT32_C(23))) {
-		vader_unreachable("value out of range: not in `Hour` (0..=23)");
+		vader_host_std_core$Runtime$panic(4u);
+		vader_unreachable("a no-return call returned");
 	} else {
 		l6 = vader_array_length(((vader_array_t*) l1));
 		l7 = INT64_C(0);
@@ -168,7 +176,8 @@ static int32_t snippet$main(void) {
 				t5 = vader_chk_add(u8, l5, l9);
 				l10 = (uint8_t) (int32_t) t5;
 				if ((l10 > INT32_C(23))) {
-					vader_unreachable("value out of range: not in `Hour` (0..=23)");
+					vader_host_std_core$Runtime$panic(4u);
+					vader_unreachable("a no-return call returned");
 				} else {
 					l5 = l10;
 				}
@@ -182,7 +191,7 @@ static int32_t snippet$main(void) {
 		std_console$println__string(t2);
 		l1 = (void*) vader_buffer_new((size_t) INT64_C(32));
 		l2 = INT64_C(0);
-		l2 = std_core$write_string_at(l1, l2, 4u);
+		l2 = std_core$write_string_at(l1, l2, 5u);
 		t0 = snippet$first_month__Int_in_1___12((uint8_t) 3);
 		t1 = ((int64_t) (uint8_t) t0);
 		l3 = (uint64_t) (int64_t) t1;
@@ -192,7 +201,7 @@ static int32_t snippet$main(void) {
 		l5 = (uint8_t) 200;
 		l1 = (void*) vader_buffer_new((size_t) INT64_C(26));
 		l2 = INT64_C(0);
-		l2 = std_core$write_string_at(l1, l2, 5u);
+		l2 = std_core$write_string_at(l1, l2, 6u);
 		t5 = vader_chk_sub(u8, l5, INT32_C(170));
 		l8 = (uint8_t) (int32_t) t5;
 		t0 = snippet$later__u8(l5, l8);
@@ -227,7 +236,8 @@ static uint8_t snippet$later__Int_in_0___23(uint8_t l0, uint8_t l1) {
 	if (!((l2 > INT32_C(23)))) {
 		return l2;
 	}
-	vader_unreachable("value out of range: not in `Hour` (0..=23)");
+	vader_host_std_core$Runtime$panic(4u);
+	vader_unreachable("a no-return call returned");
 }
 
 static uint8_t snippet$later__u8(uint8_t l0, uint8_t l1) {
@@ -244,7 +254,8 @@ static uint8_t snippet$total__Int_in_0___23(void* l0) {
 	int32_t t1;
 	l1 = std_core$u8$Zero$zero();
 	if ((l1 > INT32_C(23))) {
-		vader_unreachable("value out of range: not in `Hour` (0..=23)");
+		vader_host_std_core$Runtime$panic(4u);
+		vader_unreachable("a no-return call returned");
 	} else {
 		l2 = l0;
 		l3 = vader_array_length(((vader_array_t*) l2));
@@ -259,7 +270,8 @@ static uint8_t snippet$total__Int_in_0___23(void* l0) {
 				t1 = vader_chk_add(u8, l1, l5);
 				l6 = (uint8_t) (int32_t) t1;
 				if ((l6 > INT32_C(23))) {
-					vader_unreachable("value out of range: not in `Hour` (0..=23)");
+					vader_host_std_core$Runtime$panic(4u);
+					vader_unreachable("a no-return call returned");
 				} else {
 					l1 = l6;
 					l4 = (l4 + INT64_C(1));
@@ -284,7 +296,8 @@ static uint8_t snippet$first_month__Int_in_1___12(uint8_t l0) {
 	if (!(l2)) {
 		return l1;
 	}
-	vader_unreachable("value out of range: not in `Month` (1..=12)");
+	vader_host_std_core$Runtime$panic(7u);
+	vader_unreachable("a no-return call returned");
 }
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1) {
@@ -436,7 +449,7 @@ static void std_console$println__string(vader_string_t l0) {
 	void* gc_roots[2] = { &l0, &l1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	l1 = concat_2(l0, 6u);
+	l1 = concat_2(l0, 8u);
 	std_console$write((uint8_t) 0, l1);
 	{ vader_gc_top = gc_frame.prev; return; }
 }

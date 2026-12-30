@@ -16,7 +16,7 @@
       }
       gate: InitGate = std.runtime.scheduler.gate_or_new(@global(2))
       if !std.runtime.scheduler.run_gated(gate, snippet$selfish$keep) {
-          @unreachable("singleton `selfish` called while it initialises")
+          std_core$Runtime$panic("singleton `selfish` called while it initialises")
       }
       std.runtime.scheduler.leave_gate(gate)
       return @global(1)
@@ -46,6 +46,7 @@
   __lambda_snippet_0 :: fn() -> i32 {
       if @global(0) == 2 { @global(1) } else { snippet.selfish() } :i32
   }
+  std_core$Runtime$panic :: fn(msg: string) -> void
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

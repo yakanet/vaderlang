@@ -40,6 +40,7 @@
   snippet.twice<i32> :: fn(x: Doubler<i32>) -> i32 {  // snippet$twice__i32
       return @vcall(snippet.Doubler.doubled, x)
   }
+  std_core$Runtime$panic :: fn(msg: string) -> void
   vtable snippet.Doubler.doubled for i32  snippet.i32.doubled  // snippet$i32$Doubler$doubled
   vtable snippet.Greeter.greet for Hello  snippet.Hello.greet  // snippet$Hello$Greeter$greet
 

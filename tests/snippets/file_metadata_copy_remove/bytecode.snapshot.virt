@@ -151,14 +151,18 @@ string 87 "NotConnected"
 string 88 "TimedOut"
 string 89 "NoDescriptor"
 string 90 "assert_succeeds failed: "
-string 91 "path contains a NUL byte"
-string 92 "file is closed"
-data 0 structs 18 3 1 strref 91 u8 0a i32 00000000
-data 1 structs 18 3 1 strref 92 u8 0c i32 00000000
-import 0 __c_struct_at_system_posix_LinuxDirent __c_struct_at_system_posix_LinuxDirent service=c_struct_at result_type=5 param_types=4 param_c_out= param_by_address= (i64) -> ref
-import 1 bytes std_core$Runtime$bytes service=bytes result_type=8 param_types=3 param_c_out= param_by_address= (string) -> ref
-import 2 bytes_to_string std_core$Runtime$bytes_to_string service=bytes_to_string result_type=3 param_types=8 param_c_out= param_by_address= (ref) -> string
-import 3 panic std_core$Runtime$panic service=panic result_type=1 param_types=3 param_c_out= param_by_address= (string) -> void
+string 91 "`closedir`: `dirp`, a `Dir`, was freed already"
+string 92 "`closedir`: `dirp`, a `Dir`, was only lent by C, which takes it back itself"
+string 93 "`readdir`: `dirp`, a `Dir`, was freed already"
+string 94 "`WriteFile`: `h_file`, a `Handle`, was freed already"
+string 95 "path contains a NUL byte"
+string 96 "file is closed"
+data 0 structs 18 3 1 strref 95 u8 0a i32 00000000
+data 1 structs 18 3 1 strref 96 u8 0c i32 00000000
+import 0 std_core$Runtime$panic std_core$Runtime$panic service=panic result_type=1 param_types=3 param_c_out= param_by_address= (string) -> void
+import 1 __c_struct_at_system_posix_LinuxDirent __c_struct_at_system_posix_LinuxDirent service=c_struct_at result_type=5 param_types=4 param_c_out= param_by_address= (i64) -> ref
+import 2 bytes std_core$Runtime$bytes service=bytes result_type=8 param_types=3 param_c_out= param_by_address= (string) -> ref
+import 3 bytes_to_string std_core$Runtime$bytes_to_string service=bytes_to_string result_type=3 param_types=8 param_c_out= param_by_address= (ref) -> string
 import 4 current_os std_core$Runtime$current_os service=current_os result_type=9 () -> u8
 import 5 comptime_working_directory std_core$Runtime$comptime_working_directory service=comptime_working_directory result_type=11 () -> any
 import 6 extern :opendir system_posix$opendir$extern_import result_type=13 param_types=3 param_c_out= param_by_address= library_headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> (string) -> any
@@ -820,7 +824,7 @@ fn 9 std_core$string_until_nul (ref) -> string
   i64.const 0
   local.get 1   ; end
   array.slice 8   ; u8[]
-  call.import 2   ; std_core$Runtime$bytes_to_string
+  call.import 3   ; std_core$Runtime$bytes_to_string
   return
 end
 
@@ -874,7 +878,7 @@ fn 11 std_console$write (u8,string) -> void
     return
   end $L0
   local.get 1   ; arg 1
-  call.import 1   ; std_core$Runtime$bytes
+  call.import 2   ; std_core$Runtime$bytes
   local.set 2   ; buf
   i64.const 0
   local.set 3   ; sent
@@ -1366,7 +1370,7 @@ end
 
 fn 30 std_fs$has_nul (string) -> bool
   local.get 0   ; arg 0
-  call.import 1   ; std_core$Runtime$bytes
+  call.import 2   ; std_core$Runtime$bytes
   i32.const 0
   call 10   ; std_core$index_of__u8
   type_check 0   ; null
@@ -3326,7 +3330,7 @@ fn 78 std_io$bytes_of (any) -> ref
   if $L0 void
     local.get 0   ; arg 0
     ref.cast 3   ; string
-    call.import 1   ; std_core$Runtime$bytes
+    call.import 2   ; std_core$Runtime$bytes
     return
   end $L0
   local.get 0   ; arg 0
@@ -3348,7 +3352,7 @@ fn 79 std_testing$assert_succeeds (any) -> void
   string.const 90   ; "assert_succeeds failed: "
   local.get 1   ; $vcall_4
   call 1   ; concat_2
-  call.import 3   ; std_core$Runtime$panic
+  call.import 0   ; std_core$Runtime$panic
   unreachable "a no-return call returned"
 end
 
@@ -3375,7 +3379,9 @@ fn 81 system_posix$closedir (ref) -> i32
   struct.get 12 1   ; std_core$CResource.freed
   ref.cast 7   ; bool
   if $L0 void
-    unreachable "`closedir`: `dirp`, a `Dir`, was freed already"
+    string.const 91   ; "`closedir`: `dirp`, a `Dir`, was freed already"
+    call.import 0   ; std_core$Runtime$panic
+    unreachable "a no-return call returned"
   else
     local.get 0   ; arg 0
     struct.get 12 2   ; std_core$CResource.lent
@@ -3392,7 +3398,9 @@ fn 81 system_posix$closedir (ref) -> i32
       local.get 1   ; returned
       return
     end $L1
-    unreachable "`closedir`: `dirp`, a `Dir`, was only lent by C, which takes it back itself"
+    string.const 92   ; "`closedir`: `dirp`, a `Dir`, was only lent by C, which takes it back itself"
+    call.import 0   ; std_core$Runtime$panic
+    unreachable "a no-return call returned"
   end $L0
 end
 
@@ -3402,7 +3410,9 @@ fn 82 system_posix$readdir (ref) -> ref
   struct.get 12 1   ; std_core$CResource.freed
   ref.cast 7   ; bool
   if $L0 void
-    unreachable "`readdir`: `dirp`, a `Dir`, was freed already"
+    string.const 93   ; "`readdir`: `dirp`, a `Dir`, was freed already"
+    call.import 0   ; std_core$Runtime$panic
+    unreachable "a no-return call returned"
   else
     local.get 0   ; arg 0
     struct.get 12 0   ; std_core$CResource.address
@@ -3416,7 +3426,7 @@ fn 82 system_posix$readdir (ref) -> ref
     local.get 1   ; returned
     ref.cast 14   ; pointer
     ref.cast 4   ; i64
-    call.import 0   ; __c_struct_at_system_posix_LinuxDirent
+    call.import 1   ; __c_struct_at_system_posix_LinuxDirent
     return
   end $L0
 end

@@ -12,6 +12,7 @@ struct vader_struct_std_core$Buffer_t {
 
 /* Compile-time atom table. */
 static const char vader_atom_blob[] =
+	"value out of range: no Unicode scalar value" "\0"
 	" " "\0"
 	"true" "\0"
 	"false" "\0"
@@ -23,14 +24,14 @@ static const char vader_atom_blob[] =
 	"\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	VADER_STATIC_ATOM(&vader_atom_blob[0], 1u), VADER_STATIC_ATOM(&vader_atom_blob[2], 4u),
-	VADER_STATIC_ATOM(&vader_atom_blob[7], 5u), VADER_STATIC_ATOM(&vader_atom_blob[13], 3u),
-	VADER_STATIC_ATOM(&vader_atom_blob[17], 4u), VADER_STATIC_ATOM(&vader_atom_blob[22], 3u),
-	VADER_STATIC_ATOM(&vader_atom_blob[26], 4u), VADER_STATIC_ATOM(&vader_atom_blob[31], 3u),
-	VADER_STATIC_ATOM(&vader_atom_blob[35], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 43u), VADER_STATIC_ATOM(&vader_atom_blob[44], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[46], 4u), VADER_STATIC_ATOM(&vader_atom_blob[51], 5u),
+	VADER_STATIC_ATOM(&vader_atom_blob[57], 3u), VADER_STATIC_ATOM(&vader_atom_blob[61], 4u),
+	VADER_STATIC_ATOM(&vader_atom_blob[66], 3u), VADER_STATIC_ATOM(&vader_atom_blob[70], 4u),
+	VADER_STATIC_ATOM(&vader_atom_blob[75], 3u), VADER_STATIC_ATOM(&vader_atom_blob[79], 1u),
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 9u
+#define VADER_COMPTIME_ATOM_COUNT 10u
 
 /* Comptime data pool: read-only arrays in `.rodata`.
  * Out-of-arena pointers are immortal to the GC (it never copies /
@@ -798,6 +799,10 @@ _Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(typ
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
+static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
+	vader_panic(a0);
+}
+
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
 	return (void*) vader_string_bytes(a0, 11u);
 }
@@ -855,7 +860,8 @@ static int64_t snippet$to_long(int32_t l0) {
 static uint32_t snippet$to_chr(int32_t l0) {
 	bool l1;
 	if ((l0 < INT32_C(0))) {
-		vader_unreachable("value out of range: no Unicode scalar value");
+		vader_host_std_core$Runtime$panic(1u);
+		vader_unreachable("a no-return call returned");
 	} else if ((l0 > INT32_C(55295))) {
 		if ((l0 < INT32_C(57344))) {
 			l1 = true;
@@ -863,7 +869,8 @@ static uint32_t snippet$to_chr(int32_t l0) {
 			l1 = (l0 > INT32_C(1114111));
 		}
 		if (l1) {
-			vader_unreachable("value out of range: no Unicode scalar value");
+			vader_host_std_core$Runtime$panic(1u);
+			vader_unreachable("a no-return call returned");
 		} else {
 			return ((uint32_t) (int32_t) l0);
 		}
@@ -899,10 +906,10 @@ static int32_t snippet$main(void) {
 	l2 = INT64_C(0);
 	l3 = vader_chk_add(i64, l0, l0);
 	l2 = std_core$write_int(l1, l2, l3);
-	l2 = std_core$write_string_at(l1, l2, 1u);
+	l2 = std_core$write_string_at(l1, l2, 2u);
 	l3 = vader_div_i64(INT64_C(-7), INT64_C(2));
 	l2 = std_core$write_int(l1, l2, l3);
-	l2 = std_core$write_string_at(l1, l2, 1u);
+	l2 = std_core$write_string_at(l1, l2, 2u);
 	l3 = vader_mod_i64(INT64_C(-7), INT64_C(2));
 	l2 = std_core$write_int(l1, l2, l3);
 	t0 = std_core$finish_buffer(l1, l2);
@@ -911,10 +918,10 @@ static int32_t snippet$main(void) {
 	l2 = INT64_C(0);
 	l3 = (l0 & INT64_C(65535));
 	l2 = std_core$write_int(l1, l2, l3);
-	l2 = std_core$write_string_at(l1, l2, 1u);
+	l2 = std_core$write_string_at(l1, l2, 2u);
 	l3 = (INT64_C(1) << INT64_C(40));
 	l2 = std_core$write_int(l1, l2, l3);
-	l2 = std_core$write_string_at(l1, l2, 1u);
+	l2 = std_core$write_string_at(l1, l2, 2u);
 	t1 = vader_chk_neg(i64, l0);
 	l4 = (t1 < l0);
 	l2 = std_core$write_bool(l1, l2, l4);
@@ -924,7 +931,7 @@ static int32_t snippet$main(void) {
 	l2 = INT64_C(0);
 	l3 = snippet$l_neg(l0);
 	l2 = std_core$write_int(l1, l2, l3);
-	l2 = std_core$write_string_at(l1, l2, 1u);
+	l2 = std_core$write_string_at(l1, l2, 2u);
 	l0 = snippet$l_bnot(l0);
 	l2 = std_core$write_int(l1, l2, l0);
 	t0 = std_core$finish_buffer(l1, l2);
@@ -934,11 +941,11 @@ static int32_t snippet$main(void) {
 	t2 = vader_div_i32(INT32_C(-7), INT32_C(2));
 	l2 = ((int64_t) (int32_t) t2);
 	l0 = std_core$write_int(l1, l0, l2);
-	l0 = std_core$write_string_at(l1, l0, 1u);
+	l0 = std_core$write_string_at(l1, l0, 2u);
 	t2 = vader_mod_i32(INT32_C(-7), INT32_C(2));
 	l2 = ((int64_t) (int32_t) t2);
 	l0 = std_core$write_int(l1, l0, l2);
-	l0 = std_core$write_string_at(l1, l0, 1u);
+	l0 = std_core$write_string_at(l1, l0, 2u);
 	t2 = vader_mod_i32(INT32_C(7), INT32_C(-2));
 	l2 = ((int64_t) (int32_t) t2);
 	l0 = std_core$write_int(l1, l0, l2);
@@ -950,7 +957,7 @@ static int32_t snippet$main(void) {
 	t1 = ((int64_t) (uint32_t) t3);
 	l5 = (uint64_t) (int64_t) t1;
 	l0 = std_core$write_unsigned(l1, l0, l5);
-	l0 = std_core$write_string_at(l1, l0, 1u);
+	l0 = std_core$write_string_at(l1, l0, 2u);
 	l4 = ((uint32_t) (int32_t) INT32_MIN < INT32_C(2147483647));
 	l0 = std_core$write_bool(l1, l0, l4);
 	t0 = std_core$finish_buffer(l1, l0);
@@ -959,7 +966,7 @@ static int32_t snippet$main(void) {
 	l0 = INT64_C(0);
 	l5 = vader_div_u64(INT64_C(-446744073709551616), INT64_C(7));
 	l0 = std_core$write_unsigned(l1, l0, l5);
-	l0 = std_core$write_string_at(l1, l0, 1u);
+	l0 = std_core$write_string_at(l1, l0, 2u);
 	l4 = ((uint64_t) (int64_t) INT64_MIN >= INT64_C(1));
 	l0 = std_core$write_bool(l1, l0, l4);
 	t0 = std_core$finish_buffer(l1, l0);
@@ -969,7 +976,7 @@ static int32_t snippet$main(void) {
 	t1 = ((int64_t) (uint32_t) ((uint32_t) -294967296 >> INT32_C(4)));
 	l5 = (uint64_t) (int64_t) t1;
 	l0 = std_core$write_unsigned(l1, l0, l5);
-	l0 = std_core$write_string_at(l1, l0, 1u);
+	l0 = std_core$write_string_at(l1, l0, 2u);
 	l5 = ((uint64_t) -446744073709551616 >> INT64_C(60));
 	l0 = std_core$write_unsigned(l1, l0, l5);
 	t0 = std_core$finish_buffer(l1, l0);
@@ -988,11 +995,11 @@ static int32_t snippet$main(void) {
 	l1 = (void*) vader_buffer_new((size_t) (INT64_C(8) + l0));
 	l0 = INT64_C(0);
 	l0 = std_core$write_string_at(l1, l0, l6);
-	l0 = std_core$write_string_at(l1, l0, 1u);
+	l0 = std_core$write_string_at(l1, l0, 2u);
 	l0 = std_core$write_string_at(l1, l0, l7);
-	l0 = std_core$write_string_at(l1, l0, 1u);
+	l0 = std_core$write_string_at(l1, l0, 2u);
 	l0 = std_core$write_bool(l1, l0, l4);
-	l0 = std_core$write_string_at(l1, l0, 1u);
+	l0 = std_core$write_string_at(l1, l0, 2u);
 	l0 = std_core$write_string_at(l1, l0, l8);
 	t0 = std_core$finish_buffer(l1, l0);
 	std_console$println__string(t0);
@@ -1004,11 +1011,11 @@ static int32_t snippet$main(void) {
 	l1 = (void*) vader_buffer_new((size_t) (INT64_C(48) + l2));
 	l2 = INT64_C(0);
 	l2 = std_core$write_bool(l1, l2, l4);
-	l2 = std_core$write_string_at(l1, l2, 1u);
+	l2 = std_core$write_string_at(l1, l2, 2u);
 	l2 = std_core$write_int(l1, l2, l0);
-	l2 = std_core$write_string_at(l1, l2, 1u);
+	l2 = std_core$write_string_at(l1, l2, 2u);
 	l2 = std_core$write_string_at(l1, l2, l6);
-	l2 = std_core$write_string_at(l1, l2, 1u);
+	l2 = std_core$write_string_at(l1, l2, 2u);
 	t2 = snippet$from_chr(122u);
 	l0 = ((int64_t) (int32_t) t2);
 	l2 = std_core$write_int(l1, l2, l0);
@@ -1137,10 +1144,10 @@ static int64_t std_core$write_unsigned(void* l0, int64_t l1, uint64_t l2) {
 static int64_t std_core$write_bool(void* l0, int64_t l1, bool l2) {
 	int64_t t0;
 	if (!(l2)) {
-		t0 = std_core$write_string_at(l0, l1, 3u);
+		t0 = std_core$write_string_at(l0, l1, 4u);
 		return t0;
 	}
-	t0 = std_core$write_string_at(l0, l1, 2u);
+	t0 = std_core$write_string_at(l0, l1, 3u);
 	return t0;
 }
 
@@ -1254,19 +1261,19 @@ static vader_string_t std_core$format_f64(double l0) {
 	l1 = (uint64_t) (int64_t) t0;
 	if (l1 == INT64_C(2047)) {
 		if (l3 != INT64_C(0)) {
-			{ vader_gc_top = gc_frame.prev; return 4u; }
-		}
-		if (l2) {
 			{ vader_gc_top = gc_frame.prev; return 5u; }
 		}
-		{ vader_gc_top = gc_frame.prev; return 6u; }
+		if (l2) {
+			{ vader_gc_top = gc_frame.prev; return 6u; }
+		}
+		{ vader_gc_top = gc_frame.prev; return 7u; }
 	}
 	if (l1 == INT64_C(0)) {
 		if (l3 == INT64_C(0)) {
 			if (l2) {
-				{ vader_gc_top = gc_frame.prev; return 7u; }
+				{ vader_gc_top = gc_frame.prev; return 8u; }
 			}
-			{ vader_gc_top = gc_frame.prev; return 8u; }
+			{ vader_gc_top = gc_frame.prev; return 9u; }
 		}
 	}
 	std_core$shortest_f64(l3, l1, &t1, &t2);
@@ -1867,7 +1874,7 @@ static void std_console$println__string(vader_string_t l0) {
 	void* gc_roots[2] = { &l0, &l1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	l1 = concat_2(l0, 9u);
+	l1 = concat_2(l0, 10u);
 	std_console$write((uint8_t) 0, l1);
 	{ vader_gc_top = gc_frame.prev; return; }
 }

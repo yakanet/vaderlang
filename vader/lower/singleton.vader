@@ -9,7 +9,7 @@
 // A program that never loads `std/runtime/scheduler` has one thread:
 //
 //     if state == READY { return instance }
-//     if state == STARTED { trap: called while it initialises }
+//     if state == STARTED { panic: called while it initialises }
 //     state = STARTED
 //     instance = init()
 //     state = READY
@@ -20,7 +20,7 @@
 // instance unless a thread it waited for did.
 //
 //     if state == READY { return instance }
-//     <run keep under the gate, trap: called while it initialises>
+//     <run keep under the gate, panic: called while it initialises>
 //     return instance
 //
 //     keep: if state == READY { return } ; instance = init() ; state = READY
@@ -88,14 +88,12 @@ lower_singleton :: fn(
     state :: slots.state
     instance :: slots.instance
     built :: mk_lowered_call(init, [], instance_type, span)
-    reentered :: LoweredExprStmt {
-        .span,
-        .expr = LoweredUnreachable {
-            .span,
-            .type   = TY_VOID,
-            .reason = "singleton `${fn_decl.name}` called while it initialises",
-        },
-    }
+    reentered :: stop_with(
+        ctx.project,
+        ctx.project.entry_decls,
+        "singleton `${fn_decl.name}` called while it initialises",
+        span,
+    )
     stmts: LoweredStmt[*]: [
         when_state(state, READY, LoweredReturn { .span, .value = instance }),
     ]

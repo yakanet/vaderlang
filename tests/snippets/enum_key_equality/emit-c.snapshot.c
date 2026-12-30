@@ -44,6 +44,7 @@ static const char vader_atom_blob[] =
 	"here" "\0"
 	"missing" "\0"
 	"?" "\0"
+	"value out of range: no value of `Color`" "\0"
 	"true" "\0"
 	"false" "\0"
 	"\n" "\0";
@@ -51,11 +52,12 @@ static const char vader_atom_blob[] =
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	VADER_STATIC_ATOM(&vader_atom_blob[0], 1u), VADER_STATIC_ATOM(&vader_atom_blob[2], 4u),
 	VADER_STATIC_ATOM(&vader_atom_blob[7], 4u), VADER_STATIC_ATOM(&vader_atom_blob[12], 7u),
-	VADER_STATIC_ATOM(&vader_atom_blob[20], 1u), VADER_STATIC_ATOM(&vader_atom_blob[22], 4u),
-	VADER_STATIC_ATOM(&vader_atom_blob[27], 5u), VADER_STATIC_ATOM(&vader_atom_blob[33], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[20], 1u), VADER_STATIC_ATOM(&vader_atom_blob[22], 39u),
+	VADER_STATIC_ATOM(&vader_atom_blob[62], 4u), VADER_STATIC_ATOM(&vader_atom_blob[67], 5u),
+	VADER_STATIC_ATOM(&vader_atom_blob[73], 1u),
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 8u
+#define VADER_COMPTIME_ATOM_COUNT 9u
 
 static bool __lambda_snippet_0(void* l0, uint8_t l1);
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
@@ -205,6 +207,10 @@ _Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(typ
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+
+static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
+	vader_panic(a0);
+}
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
 	return (void*) vader_string_bytes(a0, 22u);
@@ -463,7 +469,8 @@ static int32_t snippet$main(void) {
 		l3 = (l7 > INT32_C(2));
 	}
 	if (l3) {
-		vader_unreachable("value out of range: no value of `Color`");
+		vader_host_std_core$Runtime$panic(6u);
+		vader_unreachable("a no-return call returned");
 	} else {
 		t2 = (l7 & INT32_C(255));
 		l0 = (uint8_t) (int32_t) t2;
@@ -611,10 +618,10 @@ static int64_t std_core$write_int(void* l0, int64_t l1, int64_t l2) {
 static int64_t std_core$write_bool(void* l0, int64_t l1, bool l2) {
 	int64_t t0;
 	if (!(l2)) {
-		t0 = std_core$write_string_at(l0, l1, 7u);
+		t0 = std_core$write_string_at(l0, l1, 8u);
 		return t0;
 	}
-	t0 = std_core$write_string_at(l0, l1, 6u);
+	t0 = std_core$write_string_at(l0, l1, 7u);
 	return t0;
 }
 
@@ -1512,7 +1519,7 @@ static void std_console$println__string(vader_string_t l0) {
 	void* gc_roots[2] = { &l0, &l1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	l1 = concat_2(l0, 8u);
+	l1 = concat_2(l0, 9u);
 	std_console$write((uint8_t) 0, l1);
 	{ vader_gc_top = gc_frame.prev; return; }
 }

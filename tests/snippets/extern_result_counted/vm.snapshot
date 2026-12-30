@@ -11,6 +11,6 @@ empty: []
 released: 3
 asking for a broken list
 # stderr
-vader: trap: reached unreachable: `broken_list` returned NULL, which its declaration does not allow
+vader: panic: `broken_list` returned NULL, which its declaration does not allow
 # exit
 134

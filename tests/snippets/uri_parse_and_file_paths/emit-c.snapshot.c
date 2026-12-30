@@ -70,7 +70,8 @@ static const char vader_atom_blob[] =
 	"0123456789ABCDEF" "\0"
 	":" "\0"
 	"?" "\0"
-	"@" "\0";
+	"@" "\0"
+	"value out of range: no Unicode scalar value" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	VADER_STATIC_ATOM(&vader_atom_blob[0], 44u), VADER_STATIC_ATOM(&vader_atom_blob[45], 5u),
@@ -89,9 +90,10 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	VADER_STATIC_ATOM(&vader_atom_blob[470], 20u), VADER_STATIC_ATOM(&vader_atom_blob[491], 15u),
 	VADER_STATIC_ATOM(&vader_atom_blob[507], 16u), VADER_STATIC_ATOM(&vader_atom_blob[524], 1u),
 	VADER_STATIC_ATOM(&vader_atom_blob[526], 1u), VADER_STATIC_ATOM(&vader_atom_blob[528], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[530], 43u),
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 32u
+#define VADER_COMPTIME_ATOM_COUNT 33u
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static vader_string_t concat_3(vader_string_t l0, vader_string_t l1, vader_string_t l2);
@@ -269,6 +271,10 @@ _Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(typ
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+
+static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
+	vader_panic(a0);
+}
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
 	return (void*) vader_string_bytes(a0, 10u);
@@ -1925,7 +1931,8 @@ static vader_string_t std_string$to_lower(vader_string_t l0) {
 						l7 = (l6 > INT32_C(1114111));
 					}
 					if (l7) {
-						vader_unreachable("value out of range: no Unicode scalar value");
+						vader_host_std_core$Runtime$panic(33u);
+						vader_unreachable("a no-return call returned");
 					}
 				}
 				l8 = ((uint32_t) (uint32_t) l6);
@@ -1945,7 +1952,8 @@ static vader_string_t std_string$to_lower(vader_string_t l0) {
 					l11 = (l9 > INT32_C(1114111));
 				}
 				if (l11) {
-					vader_unreachable("value out of range: no Unicode scalar value");
+					vader_host_std_core$Runtime$panic(33u);
+					vader_unreachable("a no-return call returned");
 				}
 			}
 			l12 = std_string$to_lower_cp((uint32_t) (int32_t) ((int32_t) (uint32_t) ((uint32_t) (uint32_t) l9)));
@@ -1956,7 +1964,8 @@ static vader_string_t std_string$to_lower(vader_string_t l0) {
 					l13 = (l12 > INT32_C(1114111));
 				}
 				if (l13) {
-					vader_unreachable("value out of range: no Unicode scalar value");
+					vader_host_std_core$Runtime$panic(33u);
+					vader_unreachable("a no-return call returned");
 				}
 			}
 			l14 = ((uint32_t) (uint32_t) l12);
@@ -2057,7 +2066,8 @@ static vader_string_t std_string$to_upper(vader_string_t l0) {
 						l7 = (l6 > INT32_C(1114111));
 					}
 					if (l7) {
-						vader_unreachable("value out of range: no Unicode scalar value");
+						vader_host_std_core$Runtime$panic(33u);
+						vader_unreachable("a no-return call returned");
 					}
 				}
 				l8 = ((uint32_t) (uint32_t) l6);
@@ -2077,7 +2087,8 @@ static vader_string_t std_string$to_upper(vader_string_t l0) {
 					l11 = (l9 > INT32_C(1114111));
 				}
 				if (l11) {
-					vader_unreachable("value out of range: no Unicode scalar value");
+					vader_host_std_core$Runtime$panic(33u);
+					vader_unreachable("a no-return call returned");
 				}
 			}
 			l12 = std_string$to_upper_cp((uint32_t) (int32_t) ((int32_t) (uint32_t) ((uint32_t) (uint32_t) l9)));
@@ -2088,7 +2099,8 @@ static vader_string_t std_string$to_upper(vader_string_t l0) {
 					l13 = (l12 > INT32_C(1114111));
 				}
 				if (l13) {
-					vader_unreachable("value out of range: no Unicode scalar value");
+					vader_host_std_core$Runtime$panic(33u);
+					vader_unreachable("a no-return call returned");
 				}
 			}
 			l14 = ((uint32_t) (uint32_t) l12);

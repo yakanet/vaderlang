@@ -8,7 +8,7 @@
       {
           handed: CPointer | null = snippet$slot_take$extern_import(number)
           if handed is null {
-              @unreachable("`slot_take` returned NULL, which its declaration does not allow")
+              std_core$Runtime$panic("`slot_take` returned NULL, which its declaration does not allow")
           }
           Slot {
               .address = handed,
@@ -20,7 +20,7 @@
   snippet.slot_number :: fn(slot: Slot) -> i32 {  // snippet$slot_number
       snippet$slot_number$extern_import({
           if slot.freed {
-              @unreachable("`slot_number`: `slot`, a `Slot`, was freed already")
+              std_core$Runtime$panic("`slot_number`: `slot`, a `Slot`, was freed already")
           }
           slot.address
       } :CPointer | null)
@@ -29,12 +29,12 @@
       {
           handed: CPointer | null = snippet$slot_same$extern_import({
               if slot.freed {
-                  @unreachable("`slot_same`: `slot`, a `Slot`, was freed already")
+                  std_core$Runtime$panic("`slot_same`: `slot`, a `Slot`, was freed already")
               }
               slot.address
           } :CPointer | null)
           if handed is null {
-              @unreachable("`slot_same` returned NULL, which its declaration does not allow")
+              std_core$Runtime$panic("`slot_same` returned NULL, which its declaration does not allow")
           }
           Slot {
               .address = handed,
@@ -47,10 +47,10 @@
       {
           snippet$slot_give$extern_import({
               if slot.freed {
-                  @unreachable("`slot_give`: `slot`, a `Slot`, was freed already")
+                  std_core$Runtime$panic("`slot_give`: `slot`, a `Slot`, was freed already")
               }
               if slot.lent {
-                  @unreachable("`slot_give`: `slot`, a `Slot`, was only lent by C, which takes it back itself")
+                  std_core$Runtime$panic("`slot_give`: `slot`, a `Slot`, was only lent by C, which takes it back itself")
               }
               slot.address
           } :CPointer | null)
@@ -64,7 +64,7 @@
       } else {
           {
               if Slot(__kept_0).freed {
-                  @unreachable("`order_fill`: `order.given`, a `Slot`, was freed already")
+                  std_core$Runtime$panic("`order_fill`: `order.given`, a `Slot`, was freed already")
               }
               Slot(__kept_0).address
           } :CPointer | null
@@ -80,7 +80,7 @@
       } else {
           {
               if Slot(__kept_3).freed {
-                  @unreachable("`order_fill`: `order.made`, a `Slot`, was freed already")
+                  std_core$Runtime$panic("`order_fill`: `order.made`, a `Slot`, was freed already")
               }
               Slot(__kept_3).address
           } :CPointer | null
@@ -135,7 +135,7 @@
       } else {
           {
               if Slot(order.given).freed {
-                  @unreachable("`order_given`: `order.given`, a `Slot`, was freed already")
+                  std_core$Runtime$panic("`order_given`: `order.given`, a `Slot`, was freed already")
               }
               Slot(order.given).address
           } :CPointer | null
@@ -145,7 +145,7 @@
       } else {
           {
               if Slot(order.made).freed {
-                  @unreachable("`order_given`: `order.made`, a `Slot`, was freed already")
+                  std_core$Runtime$panic("`order_given`: `order.made`, a `Slot`, was freed already")
               }
               Slot(order.made).address
           } :CPointer | null
@@ -270,6 +270,7 @@
   snippet$slot_give$extern_import :: fn(slot: CPointer | null) -> void
   snippet$order_fill$extern_import :: fn(order: Order) -> i32
   snippet$order_given$extern_import :: fn(order: Order) -> i32
+  std_core$Runtime$panic :: fn(msg: string) -> void
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

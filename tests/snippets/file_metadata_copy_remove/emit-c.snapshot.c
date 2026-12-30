@@ -236,6 +236,10 @@ static const char vader_atom_blob[] =
 	"TimedOut" "\0"
 	"NoDescriptor" "\0"
 	"assert_succeeds failed: " "\0"
+	"`closedir`: `dirp`, a `Dir`, was freed already" "\0"
+	"`closedir`: `dirp`, a `Dir`, was only lent by C, which takes it back itself" "\0"
+	"`readdir`: `dirp`, a `Dir`, was freed already" "\0"
+	"`WriteFile`: `h_file`, a `Handle`, was freed already" "\0"
 	"path contains a NUL byte" "\0"
 	"file is closed" "\0";
 
@@ -285,16 +289,18 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	VADER_STATIC_ATOM(&vader_atom_blob[1191], 12u), VADER_STATIC_ATOM(&vader_atom_blob[1204], 19u),
 	VADER_STATIC_ATOM(&vader_atom_blob[1224], 12u), VADER_STATIC_ATOM(&vader_atom_blob[1237], 8u),
 	VADER_STATIC_ATOM(&vader_atom_blob[1246], 12u), VADER_STATIC_ATOM(&vader_atom_blob[1259], 24u),
-	VADER_STATIC_ATOM(&vader_atom_blob[1284], 24u), VADER_STATIC_ATOM(&vader_atom_blob[1309], 14u),
+	VADER_STATIC_ATOM(&vader_atom_blob[1284], 46u), VADER_STATIC_ATOM(&vader_atom_blob[1331], 75u),
+	VADER_STATIC_ATOM(&vader_atom_blob[1407], 45u), VADER_STATIC_ATOM(&vader_atom_blob[1453], 52u),
+	VADER_STATIC_ATOM(&vader_atom_blob[1506], 24u), VADER_STATIC_ATOM(&vader_atom_blob[1531], 14u),
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 92u
+#define VADER_COMPTIME_ATOM_COUNT 96u
 
 /* Comptime data pool: read-only arrays in `.rodata`.
  * Out-of-arena pointers are immortal to the GC (it never copies /
  * relocates them), so `data.const` boxes a zero-copy view. */
 static const struct vader_struct_std_io$IOError_t vader_data_0_e0 = {
-	VADER_STATIC_HEADER(18u), 91u, (uint8_t) UINT64_C(10), (int32_t) UINT64_C(0),
+	VADER_STATIC_HEADER(18u), 95u, (uint8_t) UINT64_C(10), (int32_t) UINT64_C(0),
 };
 static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_0_buf = {
 	VADER_STATIC_BUF_HEADER(18u, VADER_ARRAY_KIND_BOXED, 1u),
@@ -304,7 +310,7 @@ static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_0_buf = {
 };
 static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(57u, 1u, &vader_data_0_buf);
 static const struct vader_struct_std_io$IOError_t vader_data_1_e0 = {
-	VADER_STATIC_HEADER(18u), 92u, (uint8_t) UINT64_C(12), (int32_t) UINT64_C(0),
+	VADER_STATIC_HEADER(18u), 96u, (uint8_t) UINT64_C(12), (int32_t) UINT64_C(0),
 };
 static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_1_buf = {
 	VADER_STATIC_BUF_HEADER(18u, VADER_ARRAY_KIND_BOXED, 1u),
@@ -678,6 +684,10 @@ _Static_assert(((__typeof__(((struct stat*) 0)->st_mtim.tv_nsec)) -1 < 0) == 1, 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
+static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
+	vader_panic(a0);
+}
+
 static void* vader_host___c_struct_at_system_posix_LinuxDirent(int64_t a0) {
 	struct dirent r = *((struct dirent*) (void*) (intptr_t) a0);
 	vader_struct_system_posix$LinuxDirent_t* obj0 = NULL;
@@ -697,10 +707,6 @@ static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
 
 static vader_string_t vader_host_std_core$Runtime$bytes_to_string(void* a0) {
 	return vader_string_as_string((vader_array_t*) a0);
-}
-
-static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
-	vader_panic(a0);
 }
 
 static uint8_t vader_host_std_core$Runtime$current_os(void) {
@@ -3093,7 +3099,8 @@ static int32_t system_posix$closedir(void* l0) {
 	vader_gc_top = &gc_frame;
 	t0 = ((vader_struct_std_core$CResource_t*) l0)->f_freed;
 	if (t0) {
-		vader_unreachable("`closedir`: `dirp`, a `Dir`, was freed already");
+		vader_host_std_core$Runtime$panic(91u);
+		vader_unreachable("a no-return call returned");
 	} else {
 		t0 = ((vader_struct_std_core$CResource_t*) l0)->f_lent;
 		if (!(t0)) {
@@ -3101,7 +3108,8 @@ static int32_t system_posix$closedir(void* l0) {
 			((vader_struct_std_core$CResource_t*) l0)->f_freed = true;
 			{ int32_t __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
 		}
-		vader_unreachable("`closedir`: `dirp`, a `Dir`, was only lent by C, which takes it back itself");
+		vader_host_std_core$Runtime$panic(92u);
+		vader_unreachable("a no-return call returned");
 	}
 	vader_gc_top = gc_frame.prev;
 }
@@ -3118,7 +3126,8 @@ static void* system_posix$readdir(void* l0) {
 	vader_gc_top = &gc_frame;
 	t0 = ((vader_struct_std_core$CResource_t*) l0)->f_freed;
 	if (t0) {
-		vader_unreachable("`readdir`: `dirp`, a `Dir`, was freed already");
+		vader_host_std_core$Runtime$panic(93u);
+		vader_unreachable("a no-return call returned");
 	} else {
 		l1 = vader_host_system_posix$readdir$extern_import(((vader_struct_std_core$CResource_t*) l0)->f_address);
 		if (l1.tag == 0u) {

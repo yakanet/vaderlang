@@ -21,7 +21,8 @@ import "vader/core/types"
 /// account for. Each level holds the ones before it: a service that lets other
 /// threads run may collect, one that suspends lets other threads run.
 export DuringCall :: enum {
-    /// Nothing the program holds moves: no collection, no other thread.
+    /// Nothing the program holds moves: no collection, no other thread, or a call that
+    /// never returns.
     NothingMoves,
     /// The collector may run, so a live reference must be rooted across the
     /// call ; no other code runs before it returns.
@@ -122,9 +123,9 @@ export RuntimeService :: enum(ServiceFacts) {
     WasmThreadYield       { .member = "wasm_thread_yield", .during_call = .OthersRun, .component_thread = true },
     WasmThreadIndex       { .member = "wasm_thread_index", .during_call = .NothingMoves, .component_thread = true },
     WasmThreadExit        { .member = "wasm_thread_exit", .during_call = .MayCollect, .component_thread = true },
-    // std/abort: `panic` never returns ; unclassified, so conservatively a
-    // safepoint.
-    AbortPanic { .member = "panic", .during_call = .MayCollect },
+    // std/abort: the defers `panic` runs may collect, but it never returns, so its
+    // caller reads no reference after it: as for any trap, none is rooted across it.
+    AbortPanic { .member = "panic", .during_call = .NothingMoves },
     // std/target: the OS the process is RUNNING on, not the one it was built
     // for. `VADER_OS` answers the latter and is a baked constant, not a service.
     TargetCurrentOs   { .member = "current_os", .during_call = .NothingMoves },
@@ -191,7 +192,7 @@ SERVICES_BY_MEMBER: Map<string, RuntimeService>: @comptime {
 /// Whether a call to the service `service` can trigger a collection: the
 /// question `c_emit`'s `compute_may_alloc` asks of every import to decide which
 /// fns need a GC frame. `false` is a promise that the native implementation
-/// never reaches `vader_gc_alloc`: a fn whose only safepoint would be this call
+/// never reaches `vader_gc_alloc`, or never returns: a fn whose only safepoint would be this call
 /// skips its shadow-stack frame, so a wrong `false` leaves live refs unrooted
 /// across a collection.
 ///

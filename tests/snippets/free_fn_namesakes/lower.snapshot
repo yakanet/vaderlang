@@ -30,7 +30,7 @@
                   c: char = {
                       if code > u32(55295) {
                           if (code < u32(57344)) || (code > u32(1114111)) {
-                              @unreachable("value out of range: no Unicode scalar value")
+                              std_core$Runtime$panic("value out of range: no Unicode scalar value")
                           }
                       }
                       char(code)
@@ -60,6 +60,7 @@
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_intern_string(buf, c1)
   }
+  std_core$Runtime$panic :: fn(msg: string) -> void
 
 ## lowered in dependencies
   std/console

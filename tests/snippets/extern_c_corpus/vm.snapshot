@@ -10,6 +10,6 @@ bump: 41 42
 released: 3
 filling 8 bytes into 4
 # stderr
-vader: trap: reached unreachable: `fill`: `buf` holds fewer elements than `count` says, or `count` is negative
+vader: panic: `fill`: `buf` holds fewer elements than `count` says, or `count` is negative
 # exit
 134

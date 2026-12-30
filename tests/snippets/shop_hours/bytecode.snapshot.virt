@@ -17,23 +17,25 @@ string 3 "discounts "
 string 4 ", "
 string 5 " "
 string 6 ""
-string 7 "Mon"
-string 8 "Tue"
-string 9 "Wed"
-string 10 "Thu"
-string 11 "Fri"
-string 12 "Sat"
-string 13 "Sun"
-string 14 "Full"
-string 15 "None"
-string 16 "Half"
-string 17 "true"
-string 18 "false"
-string 19 "\n"
-import 0 bytes std_core$Runtime$bytes service=bytes result_type=9 param_types=3 param_c_out= param_by_address= (string) -> ref
-import 1 extern :write system_posix$write$extern_import result_type=7 param_types=2,9,10 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
-import 2 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
-import 3 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
+string 7 "value out of range: no value of `Discount`"
+string 8 "Mon"
+string 9 "Tue"
+string 10 "Wed"
+string 11 "Thu"
+string 12 "Fri"
+string 13 "Sat"
+string 14 "Sun"
+string 15 "Full"
+string 16 "None"
+string 17 "Half"
+string 18 "true"
+string 19 "false"
+string 20 "\n"
+import 0 std_core$Runtime$panic std_core$Runtime$panic service=panic result_type=1 param_types=3 param_c_out= param_by_address= (string) -> void
+import 1 bytes std_core$Runtime$bytes service=bytes result_type=9 param_types=3 param_c_out= param_by_address= (string) -> ref
+import 2 extern :write system_posix$write$extern_import result_type=7 param_types=2,9,10 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 3 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
+import 4 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 6 std_core$ByteAccess
 export main 1
 
@@ -97,7 +99,7 @@ fn 1 snippet$main (ref) -> i32
   local __for_i_3 i64
   local __p_4 bool
   local hours i32
-  local $cast_94 i32
+  local $cast_95 i32
   i32.const 0
   call 2   ; snippet$Weekday$std_core$Display$to_string
   local.set 1   ; $call_3
@@ -224,7 +226,9 @@ fn 1 snippet$main (ref) -> i32
       i64.eq
       if $L8 void
       else
-        unreachable "value out of range: no value of `Discount`"
+        string.const 7   ; "value out of range: no value of `Discount`"
+        call.import 0   ; std_core$Runtime$panic
+        unreachable "a no-return call returned"
       end $L8
     end $L7
   end $L6
@@ -283,9 +287,9 @@ fn 1 snippet$main (ref) -> i32
     if $L10 void
       local.get 3   ; __for_v_0
       u8.to_i32
-      local.set 9   ; $cast_94
+      local.set 9   ; $cast_95
       local.get 8   ; hours
-      local.get 9   ; $cast_94
+      local.get 9   ; $cast_95
       i32.checked_add
       local.set 8   ; hours
       local.get 3   ; __for_v_0
@@ -298,7 +302,7 @@ fn 1 snippet$main (ref) -> i32
     end $L10
   end $L9
   i32.const 0
-  local.set 9   ; $cast_94
+  local.set 9   ; $cast_95
   i32.const 0
   local.tee 3   ; __for_v_0
   i32.const 255
@@ -307,10 +311,10 @@ fn 1 snippet$main (ref) -> i32
   loop $L11 void
     local.get 7   ; __p_4
     if $L12 void
-      local.get 9   ; $cast_94
+      local.get 9   ; $cast_95
       i32.const 1
       i32.checked_add
-      local.set 9   ; $cast_94
+      local.set 9   ; $cast_95
       local.get 3   ; __for_v_0
       i32.const 255
       u32.lt
@@ -342,7 +346,7 @@ fn 1 snippet$main (ref) -> i32
   string.const 5   ; " "
   call 8   ; std_core$write_string_at
   local.set 5   ; __for_len_2
-  local.get 9   ; $cast_94
+  local.get 9   ; $cast_95
   i32.to_i64
   local.set 6   ; __for_i_3
   local.get 4   ; __for_arr_1
@@ -364,7 +368,7 @@ fn 2 snippet$Weekday$std_core$Display$to_string (u8) -> string
   i32.const 0
   i32.eq
   if $L0 void
-    string.const 7   ; "Mon"
+    string.const 8   ; "Mon"
     local.tee 1   ; if_res
     return
   end $L0
@@ -372,35 +376,35 @@ fn 2 snippet$Weekday$std_core$Display$to_string (u8) -> string
   i32.const 1
   i32.eq
   if $L1 void
-    string.const 8   ; "Tue"
+    string.const 9   ; "Tue"
     local.set 1   ; if_res
   else
     local.get 0   ; arg 0
     i32.const 2
     i32.eq
     if $L2 void
-      string.const 9   ; "Wed"
+      string.const 10   ; "Wed"
       local.set 1   ; if_res
     else
       local.get 0   ; arg 0
       i32.const 3
       i32.eq
       if $L3 void
-        string.const 10   ; "Thu"
+        string.const 11   ; "Thu"
         local.set 1   ; if_res
       else
         local.get 0   ; arg 0
         i32.const 4
         i32.eq
         if $L4 void
-          string.const 11   ; "Fri"
+          string.const 12   ; "Fri"
           local.set 1   ; if_res
         else
           local.get 0   ; arg 0
           i32.const 5
           i32.eq
           if $L5 void
-            string.const 12   ; "Sat"
+            string.const 13   ; "Sat"
             local.set 1   ; if_res
           else
             local.get 0   ; arg 0
@@ -410,7 +414,7 @@ fn 2 snippet$Weekday$std_core$Display$to_string (u8) -> string
             else
               unreachable "non-exhaustive match (T3013 should have caught this)"
             end $L6
-            string.const 13   ; "Sun"
+            string.const 14   ; "Sun"
             local.set 1   ; if_res
           end $L5
         end $L4
@@ -427,7 +431,7 @@ fn 3 snippet$Discount$std_core$Display$to_string (u8) -> string
   i32.const 100
   i32.eq
   if $L0 void
-    string.const 14   ; "Full"
+    string.const 15   ; "Full"
     local.tee 1   ; if_res
     return
   end $L0
@@ -435,7 +439,7 @@ fn 3 snippet$Discount$std_core$Display$to_string (u8) -> string
   i32.const 0
   i32.eq
   if $L1 void
-    string.const 15   ; "None"
+    string.const 16   ; "None"
     local.set 1   ; if_res
   else
     local.get 0   ; arg 0
@@ -445,7 +449,7 @@ fn 3 snippet$Discount$std_core$Display$to_string (u8) -> string
     else
       unreachable "non-exhaustive match (T3013 should have caught this)"
     end $L2
-    string.const 16   ; "Half"
+    string.const 17   ; "Half"
     local.set 1   ; if_res
   end $L1
   local.get 1   ; if_res
@@ -717,13 +721,13 @@ fn 10 std_core$write_bool (ref,i64,bool) -> i64
   else
     local.get 0   ; arg 0
     local.get 1   ; arg 1
-    string.const 18   ; "false"
+    string.const 19   ; "false"
     call 8   ; std_core$write_string_at
     return
   end $L0
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  string.const 17   ; "true"
+  string.const 18   ; "true"
   call 8   ; std_core$write_string_at
   return
 end
@@ -748,7 +752,7 @@ fn 12 std_console$write (u8,string) -> void
     return
   end $L0
   local.get 1   ; arg 1
-  call.import 0   ; std_core$Runtime$bytes
+  call.import 1   ; std_core$Runtime$bytes
   local.set 2   ; buf
   i64.const 0
   local.set 3   ; sent
@@ -816,11 +820,11 @@ fn 14 std_console$write_bytes (u8,ref) -> i32
   i64.const 0
   i64.lt
   if $L1 void
-    call.import 2   ; system_runtime$vader_last_errno
+    call.import 3   ; system_runtime$vader_last_errno
     i32.const 32
     i32.eq
     if $L2 void
-      call.import 3   ; system_runtime$vader_end_on_broken_pipe
+      call.import 4   ; system_runtime$vader_end_on_broken_pipe
       local.get 3   ; written
       i64.to_i32
       return
@@ -848,7 +852,7 @@ end
 fn 16 std_console$println__string (string) -> void
   local $call_3 string
   local.get 0   ; arg 0
-  string.const 19   ; "\n"
+  string.const 20   ; "\n"
   call 6   ; concat_2
   local.set 1   ; $call_3
   i32.const 0
@@ -866,6 +870,6 @@ fn 17 system_posix$write (i32,ref) -> i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   local.get 2   ; $cast_3
-  call.import 1   ; system_posix$write$extern_import
+  call.import 2   ; system_posix$write$extern_import
   return
 end

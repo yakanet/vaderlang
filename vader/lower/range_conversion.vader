@@ -172,12 +172,12 @@ checked_into :: fn(
     }
     compared :: RangeType { .bounds = known }
     if is_stable_operand(value) {
-        tests :: stops_outside(value, known, runs, compared, reason, span)
+        tests :: stops_outside(ctx.project, value, known, runs, compared, reason, span)
         return with_prelude(tests, converted(value, result, span), span)
     }
     stmts: LoweredStmt[*]: []
     bound :: bind_to_local(ctx, value, compared, "in_range", span, stmts)
-    stmts.push_all(stops_outside(bound, known, runs, compared, reason, span))
+    stmts.push_all(stops_outside(ctx.project, bound, known, runs, compared, reason, span))
     return with_prelude(stmts, checked_read(bound, result, span), span)
 }
 
@@ -209,6 +209,7 @@ converted :: fn(value: LoweredExpr, result: Type, span: Span) -> LoweredExpr {
 // value of the first makes one comparison. Over more, the test stays one condition,
 // linear in the runs.
 stops_outside :: fn(
+    project_ctx: LowerProjectCtx,
     value: LoweredExpr,
     source: Interval,
     runs: Interval[],
@@ -218,14 +219,14 @@ stops_outside :: fn(
 ) -> LoweredStmt[*] {
     reachable :: reachable_runs(source, runs)
     if reachable.len() != 2 {
-        return [stop_if(outside_test(value, source, runs, compared, span), reason, span)]
+        return [stop_if(project_ctx, outside_test(value, source, runs, compared, span), reason, span)]
     }
     first :: reachable[0]
     beyond :: Interval { ...source, .lo = first.hi + 1, .lo_open = false }
-    second :: stop_if(outside_test(value, beyond, [reachable[1]], compared, span), reason, span)
+    second :: stop_if(project_ctx, outside_test(value, beyond, [reachable[1]], compared, span), reason, span)
     stmts: LoweredStmt[*]: []
     if may_lie_below(source, first) {
-        stmts.push(stop_if(bound_test(value, .Lt, first.lo, compared, span), reason, span))
+        stmts.push(stop_if(project_ctx, bound_test(value, .Lt, first.lo, compared, span), reason, span))
     }
     if is_single_value(first) {
         stmts.push(second)
@@ -473,16 +474,6 @@ bound_test :: fn(
     .op,
     .left = value,
     .right = LoweredIntLit { .span, .type = compared, .value = bound },
-}
-
-// `if stop { @unreachable(reason) }` : a value off its type stops the program, in
-// every build.
-stop_if :: fn(stop: LoweredExpr, reason: string, span: Span) -> LoweredStmt {
-    trap :: LoweredExprStmt {
-        .span,
-        .expr = LoweredUnreachable { .span, .type = TY_VOID, .reason },
-    }
-    return if_then(stop, [trap], span)
 }
 
 // `if cond { body }`.

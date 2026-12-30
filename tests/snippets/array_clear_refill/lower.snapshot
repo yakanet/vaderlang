@@ -9,7 +9,7 @@
           return @global(1)
       }
       if @global(0) == 1 {
-          @unreachable("singleton `seen` called while it initialises")
+          std_core$Runtime$panic("singleton `seen` called while it initialises")
       }
       @global(0) = 1
       @global(1) = snippet$seen$singleton()
@@ -93,6 +93,7 @@
   snippet$seen$singleton :: fn() -> string[*] {
       [] :string[*]
   }
+  std_core$Runtime$panic :: fn(msg: string) -> void
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

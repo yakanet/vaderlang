@@ -70,6 +70,7 @@
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_intern_string(buf, c1)
   }
+  std_core$Runtime$panic :: fn(msg: string) -> void
   __c_struct_at_system_posix_LinuxDirent :: fn(address: i64) -> LinuxDirent
   concat_3 :: fn(p0: string, p1: string, p2: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)

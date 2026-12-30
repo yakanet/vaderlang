@@ -11,13 +11,18 @@ struct vader_struct_std_core$Buffer_t {
 };
 
 /* Compile-time atom table. */
-static const char vader_atom_blob[] = " " "\0" "\n" "\0";
+static const char vader_atom_blob[] =
+	"constant `SPARE_ROOT` read while its value is computed" "\0"
+	"constant `SPARE` read while its value is computed" "\0"
+	" " "\0"
+	"\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	VADER_STATIC_ATOM(&vader_atom_blob[0], 1u), VADER_STATIC_ATOM(&vader_atom_blob[2], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 54u), VADER_STATIC_ATOM(&vader_atom_blob[55], 49u),
+	VADER_STATIC_ATOM(&vader_atom_blob[105], 1u), VADER_STATIC_ATOM(&vader_atom_blob[107], 1u),
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 2u
+#define VADER_COMPTIME_ATOM_COUNT 4u
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static int32_t snippet$main(void);
@@ -105,22 +110,22 @@ static int32_t snippet$main(void) {
 	l0 = (void*) vader_buffer_new((size_t) INT64_C(83));
 	l1 = INT64_C(0);
 	l1 = std_core$write_int(l0, l1, INT64_C(7));
-	l1 = std_core$write_string_at(l0, l1, 1u);
+	l1 = std_core$write_string_at(l0, l1, 3u);
 	l1 = std_core$write_int(l0, l1, INT64_C(8));
-	l1 = std_core$write_string_at(l0, l1, 1u);
+	l1 = std_core$write_string_at(l0, l1, 3u);
 	l1 = std_core$write_int(l0, l1, INT64_C(16));
-	l1 = std_core$write_string_at(l0, l1, 1u);
+	l1 = std_core$write_string_at(l0, l1, 3u);
 	l1 = std_core$write_int(l0, l1, INT64_C(11));
 	t0 = std_core$finish_buffer(l0, l1);
 	std_console$println__string(t0);
 	l0 = (void*) vader_buffer_new((size_t) INT64_C(62));
 	l1 = INT64_C(0);
 	l1 = std_core$write_int(l0, l1, INT64_C(70));
-	l1 = std_core$write_string_at(l0, l1, 1u);
+	l1 = std_core$write_string_at(l0, l1, 3u);
 	t1 = snippet_lib$lib_limit();
 	l2 = ((int64_t) (int32_t) t1);
 	l1 = std_core$write_int(l0, l1, l2);
-	l1 = std_core$write_string_at(l0, l1, 1u);
+	l1 = std_core$write_string_at(l0, l1, 3u);
 	l1 = std_core$write_int(l0, l1, INT64_C(5));
 	t0 = std_core$finish_buffer(l0, l1);
 	std_console$println__string(t0);
@@ -286,7 +291,7 @@ static void std_console$println__string(vader_string_t l0) {
 	void* gc_roots[2] = { &l0, &l1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	l1 = concat_2(l0, 2u);
+	l1 = concat_2(l0, 4u);
 	std_console$write((uint8_t) 0, l1);
 	{ vader_gc_top = gc_frame.prev; return; }
 }

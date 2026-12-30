@@ -73,7 +73,8 @@ static const char vader_atom_blob[] =
 	"0o" "\0"
 	"0x" "\0"
 	"1" "\0"
-	"." "\0";
+	"." "\0"
+	"value out of range: no Unicode scalar value" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	VADER_STATIC_ATOM(&vader_atom_blob[0], 1u), VADER_STATIC_ATOM(&vader_atom_blob[2], 1u),
@@ -85,9 +86,10 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	VADER_STATIC_ATOM(&vader_atom_blob[36], 1u), VADER_STATIC_ATOM(&vader_atom_blob[38], 2u),
 	VADER_STATIC_ATOM(&vader_atom_blob[41], 2u), VADER_STATIC_ATOM(&vader_atom_blob[44], 2u),
 	VADER_STATIC_ATOM(&vader_atom_blob[47], 1u), VADER_STATIC_ATOM(&vader_atom_blob[49], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[51], 43u),
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 18u
+#define VADER_COMPTIME_ATOM_COUNT 19u
 
 /* Comptime data pool: read-only arrays in `.rodata`.
  * Out-of-arena pointers are immortal to the GC (it never copies /
@@ -955,6 +957,10 @@ _Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(typ
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+
+static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
+	vader_panic(a0);
+}
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
 	return (void*) vader_string_bytes(a0, 10u);
@@ -2845,7 +2851,8 @@ static uint32_t std_numbers$digit_char(uint64_t l0, bool l1) {
 					l3 = (l2 > INT32_C(1114111));
 				}
 				if (l3) {
-					vader_unreachable("value out of range: no Unicode scalar value");
+					vader_host_std_core$Runtime$panic(19u);
+					vader_unreachable("a no-return call returned");
 				} else {
 					return ((uint32_t) (uint32_t) l2);
 				}
@@ -2937,7 +2944,8 @@ static uint32_t std_numbers$hex_digit(uint64_t l0) {
 				l2 = (l1 > INT32_C(1114111));
 			}
 			if (l2) {
-				vader_unreachable("value out of range: no Unicode scalar value");
+				vader_host_std_core$Runtime$panic(19u);
+				vader_unreachable("a no-return call returned");
 			} else {
 				return ((uint32_t) (uint32_t) l1);
 			}
@@ -2957,7 +2965,8 @@ static uint32_t std_numbers$hex_digit(uint64_t l0) {
 				l2 = (l1 > INT32_C(1114111));
 			}
 			if (l2) {
-				vader_unreachable("value out of range: no Unicode scalar value");
+				vader_host_std_core$Runtime$panic(19u);
+				vader_unreachable("a no-return call returned");
 			} else {
 				return ((uint32_t) (uint32_t) l1);
 			}

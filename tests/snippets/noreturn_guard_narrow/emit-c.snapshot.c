@@ -110,17 +110,12 @@ static void vader_host_system_runtime$vader_end_on_broken_pipe(void) {
 
 static int32_t snippet$unwrap(void* l0) {
 	int32_t t0;
-	static const vader_gc_shape_t gc_shape = { .nraw = 1u };
-	void* gc_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
 	if (!(l0 == NULL)) {
 		t0 = ((vader_struct_snippet$Box_t*) l0)->f_v;
-		{ int32_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+		return t0;
 	}
 	vader_host_std_core$Runtime$panic(1u);
 	vader_unreachable("a no-return call returned");
-	vader_gc_top = gc_frame.prev;
 }
 
 static int32_t snippet$unwrap_logged(void* l0) {

@@ -11,14 +11,20 @@ struct vader_struct_std_core$Buffer_t {
 };
 
 /* Compile-time atom table. */
-static const char vader_atom_blob[] = "even: " "\0" "again: " "\0" "\n" "\0" "helper.h" "\0";
+static const char vader_atom_blob[] =
+	"`count_matching`: `items` holds fewer elements than `count` says, or `count` is negative" "\0"
+	"even: " "\0"
+	"again: " "\0"
+	"\n" "\0"
+	"helper.h" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	VADER_STATIC_ATOM(&vader_atom_blob[0], 6u), VADER_STATIC_ATOM(&vader_atom_blob[7], 7u),
-	VADER_STATIC_ATOM(&vader_atom_blob[15], 1u), VADER_STATIC_ATOM(&vader_atom_blob[17], 8u),
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 88u), VADER_STATIC_ATOM(&vader_atom_blob[89], 6u),
+	VADER_STATIC_ATOM(&vader_atom_blob[96], 7u), VADER_STATIC_ATOM(&vader_atom_blob[104], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[106], 8u),
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 4u
+#define VADER_COMPTIME_ATOM_COUNT 5u
 
 /* Comptime data pool: read-only arrays in `.rodata`.
  * Out-of-arena pointers are immortal to the GC (it never copies /
@@ -98,6 +104,10 @@ static int32_t vader_host_snippet$count_matching$extern_import(void* a0, int64_t
 	return r;
 }
 
+static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
+	vader_panic(a0);
+}
+
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
 	return (void*) vader_string_bytes(a0, 9u);
 }
@@ -144,7 +154,8 @@ static int32_t snippet$count_matching(void* l0, int64_t l1, void* l2) {
 		t1 = vader_host_snippet$count_matching$extern_import(l0, l1, l2);
 		{ int32_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_unreachable("`count_matching`: `items` holds fewer elements than `count` says, or `count` is negative");
+	vader_host_std_core$Runtime$panic(1u);
+	vader_unreachable("a no-return call returned");
 	vader_gc_top = gc_frame.prev;
 }
 
@@ -171,7 +182,7 @@ static int32_t snippet$main(void) {
 	vader_gc_top = &gc_frame;
 	l0 = (void*) vader_buffer_new((size_t) INT64_C(26));
 	l1 = INT64_C(0);
-	l1 = std_core$write_string_at(l0, l1, 1u);
+	l1 = std_core$write_string_at(l0, l1, 2u);
 	l2 = (void*) &vader_data_0;
 	t0 = (void*) &vader_fn_callback_snippet$is_even;
 	vader_ffi_callback_escape();
@@ -183,7 +194,7 @@ static int32_t snippet$main(void) {
 	std_console$println__string(t2);
 	l0 = (void*) vader_buffer_new((size_t) INT64_C(27));
 	l1 = INT64_C(0);
-	l1 = std_core$write_string_at(l0, l1, 2u);
+	l1 = std_core$write_string_at(l0, l1, 3u);
 	l2 = (void*) &vader_data_0;
 	t0 = (void*) &vader_fn_callback_snippet$is_even;
 	vader_ffi_callback_escape();
@@ -351,7 +362,7 @@ static void std_console$println__string(vader_string_t l0) {
 	void* gc_roots[2] = { &l0, &l1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	l1 = concat_2(l0, 3u);
+	l1 = concat_2(l0, 4u);
 	std_console$write((uint8_t) 0, l1);
 	{ vader_gc_top = gc_frame.prev; return; }
 }

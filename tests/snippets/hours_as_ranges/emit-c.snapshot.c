@@ -23,6 +23,7 @@ struct vader_struct_std_core$Buffer_t {
 
 /* Compile-time atom table. */
 static const char vader_atom_blob[] =
+	"value out of range: not in `Hour` (0..=23)" "\0"
 	"midnight" "\0"
 	"noon" "\0"
 	"morning" "\0"
@@ -41,17 +42,18 @@ static const char vader_atom_blob[] =
 	"\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	VADER_STATIC_ATOM(&vader_atom_blob[0], 8u), VADER_STATIC_ATOM(&vader_atom_blob[9], 4u),
-	VADER_STATIC_ATOM(&vader_atom_blob[14], 7u), VADER_STATIC_ATOM(&vader_atom_blob[22], 9u),
-	VADER_STATIC_ATOM(&vader_atom_blob[32], 1u), VADER_STATIC_ATOM(&vader_atom_blob[34], 6u),
-	VADER_STATIC_ATOM(&vader_atom_blob[41], 8u), VADER_STATIC_ATOM(&vader_atom_blob[50], 6u),
-	VADER_STATIC_ATOM(&vader_atom_blob[57], 11u), VADER_STATIC_ATOM(&vader_atom_blob[69], 2u),
-	VADER_STATIC_ATOM(&vader_atom_blob[72], 1u), VADER_STATIC_ATOM(&vader_atom_blob[74], 11u),
-	VADER_STATIC_ATOM(&vader_atom_blob[86], 6u), VADER_STATIC_ATOM(&vader_atom_blob[93], 4u),
-	VADER_STATIC_ATOM(&vader_atom_blob[98], 5u), VADER_STATIC_ATOM(&vader_atom_blob[104], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 42u), VADER_STATIC_ATOM(&vader_atom_blob[43], 8u),
+	VADER_STATIC_ATOM(&vader_atom_blob[52], 4u), VADER_STATIC_ATOM(&vader_atom_blob[57], 7u),
+	VADER_STATIC_ATOM(&vader_atom_blob[65], 9u), VADER_STATIC_ATOM(&vader_atom_blob[75], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[77], 6u), VADER_STATIC_ATOM(&vader_atom_blob[84], 8u),
+	VADER_STATIC_ATOM(&vader_atom_blob[93], 6u), VADER_STATIC_ATOM(&vader_atom_blob[100], 11u),
+	VADER_STATIC_ATOM(&vader_atom_blob[112], 2u), VADER_STATIC_ATOM(&vader_atom_blob[115], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[117], 11u), VADER_STATIC_ATOM(&vader_atom_blob[129], 6u),
+	VADER_STATIC_ATOM(&vader_atom_blob[136], 4u), VADER_STATIC_ATOM(&vader_atom_blob[141], 5u),
+	VADER_STATIC_ATOM(&vader_atom_blob[147], 1u),
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 16u
+#define VADER_COMPTIME_ATOM_COUNT 17u
 
 static bool __lambda_snippet_0(void* l0, uint8_t l1);
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
@@ -119,6 +121,10 @@ _Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(typ
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+
+static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
+	vader_panic(a0);
+}
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
 	return (void*) vader_string_bytes(a0, 8u);
@@ -206,18 +212,19 @@ static uint8_t snippet$parse_hour(int32_t l0) {
 	if (!(l1)) {
 		return (uint8_t) (int32_t) (l0 & INT32_C(255));
 	}
-	vader_unreachable("value out of range: not in `Hour` (0..=23)");
+	vader_host_std_core$Runtime$panic(1u);
+	vader_unreachable("a no-return call returned");
 }
 
 static vader_string_t snippet$part_of_day(uint8_t l0) {
 	vader_string_t l1;
 	bool l2;
 	if (l0 == INT32_C(0)) {
-		l1 = 1u;
+		l1 = 2u;
 		return l1;
 	}
 	if (l0 == INT32_C(12)) {
-		l1 = 2u;
+		l1 = 3u;
 	} else {
 		if ((l0 >= INT32_C(0))) {
 			l2 = (l0 <= INT32_C(11));
@@ -225,9 +232,9 @@ static vader_string_t snippet$part_of_day(uint8_t l0) {
 			l2 = false;
 		}
 		if (l2) {
-			l1 = 3u;
-		} else {
 			l1 = 4u;
+		} else {
+			l1 = 5u;
 		}
 	}
 	return l1;
@@ -300,7 +307,8 @@ static vader_box_t snippet$first_free(void* l0) {
 			if (!(l8)) {
 				{ vader_box_t __vret = vader_box_i32(2u, (l1 & INT32_C(255))); vader_gc_top = gc_frame.prev; return __vret; }
 			}
-			vader_unreachable("value out of range: not in `Hour` (0..=23)");
+			vader_host_std_core$Runtime$panic(1u);
+			vader_unreachable("a no-return call returned");
 		}
 		break;
 	}
@@ -347,41 +355,41 @@ static int32_t snippet$main(void) {
 	t2 = ((int64_t) (uint8_t) t0);
 	l4 = (uint64_t) (int64_t) t2;
 	l3 = std_core$write_unsigned(l2, l3, l4);
-	l3 = std_core$write_string_at(l2, l3, 5u);
+	l3 = std_core$write_string_at(l2, l3, 6u);
 	t0 = ((vader_struct_snippet$Clock_t*) l0)->f_minute;
 	t2 = ((int64_t) (uint8_t) t0);
 	l4 = (uint64_t) (int64_t) t2;
 	l3 = std_core$write_unsigned(l2, l3, l4);
-	l3 = std_core$write_string_at(l2, l3, 6u);
+	l3 = std_core$write_string_at(l2, l3, 7u);
 	t0 = ((vader_struct_snippet$Clock_t*) l1)->f_hour;
 	t2 = ((int64_t) (uint8_t) t0);
 	l4 = (uint64_t) (int64_t) t2;
 	l3 = std_core$write_unsigned(l2, l3, l4);
-	l3 = std_core$write_string_at(l2, l3, 5u);
+	l3 = std_core$write_string_at(l2, l3, 6u);
 	t0 = ((vader_struct_snippet$Clock_t*) l1)->f_minute;
 	t2 = ((int64_t) (uint8_t) t0);
 	l4 = (uint64_t) (int64_t) t2;
 	l3 = std_core$write_unsigned(l2, l3, l4);
-	l3 = std_core$write_string_at(l2, l3, 7u);
+	l3 = std_core$write_string_at(l2, l3, 8u);
 	l5 = snippet$later(l0, l1);
 	l3 = std_core$write_bool(l2, l3, l5);
 	t3 = std_core$finish_buffer(l2, l3);
 	std_console$println__string(t3);
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(79));
 	l3 = INT64_C(0);
-	l3 = std_core$write_string_at(l1, l3, 8u);
+	l3 = std_core$write_string_at(l1, l3, 9u);
 	t0 = ((vader_struct_snippet$Clock_t*) l0)->f_hour;
 	t1 = snippet$shifted(t0, (int8_t) 9);
 	t2 = ((int64_t) (uint8_t) t1);
 	l4 = (uint64_t) (int64_t) t2;
 	l3 = std_core$write_unsigned(l1, l3, l4);
-	l3 = std_core$write_string_at(l1, l3, 9u);
+	l3 = std_core$write_string_at(l1, l3, 10u);
 	t0 = ((vader_struct_snippet$Clock_t*) l0)->f_hour;
 	t1 = snippet$shifted(t0, (int8_t) -10);
 	t2 = ((int64_t) (uint8_t) t1);
 	l4 = (uint64_t) (int64_t) t2;
 	l3 = std_core$write_unsigned(l1, l3, l4);
-	l3 = std_core$write_string_at(l1, l3, 10u);
+	l3 = std_core$write_string_at(l1, l3, 11u);
 	t0 = snippet$shifted((uint8_t) 2, (int8_t) -10);
 	t2 = ((int64_t) (uint8_t) t0);
 	l4 = (uint64_t) (int64_t) t2;
@@ -393,12 +401,12 @@ static int32_t snippet$main(void) {
 	t4 = snippet$total((uint8_t) 100, (uint8_t) 100);
 	l6 = ((int64_t) (int32_t) t4);
 	l3 = std_core$write_int(l1, l3, l6);
-	l3 = std_core$write_string_at(l1, l3, 11u);
+	l3 = std_core$write_string_at(l1, l3, 12u);
 	t0 = snippet$parse_hour(INT32_C(7));
 	t2 = ((int64_t) (uint8_t) t0);
 	l4 = (uint64_t) (int64_t) t2;
 	l3 = std_core$write_unsigned(l1, l3, l4);
-	l3 = std_core$write_string_at(l1, l3, 11u);
+	l3 = std_core$write_string_at(l1, l3, 12u);
 	t0 = ((vader_struct_snippet$Clock_t*) l0)->f_hour;
 	t4 = vader_chk_neg(i16, ((int32_t) (uint8_t) t0));
 	l6 = ((int64_t) (int32_t) (((t4 & INT32_C(255)) ^ INT32_C(128)) - INT32_C(128)));
@@ -416,15 +424,15 @@ static int32_t snippet$main(void) {
 	l1 = (void*) vader_buffer_new((size_t) (INT64_C(44) + l3));
 	l3 = INT64_C(0);
 	l3 = std_core$write_string_at(l1, l3, l7);
-	l3 = std_core$write_string_at(l1, l3, 11u);
+	l3 = std_core$write_string_at(l1, l3, 12u);
 	l3 = std_core$write_string_at(l1, l3, l8);
-	l3 = std_core$write_string_at(l1, l3, 11u);
+	l3 = std_core$write_string_at(l1, l3, 12u);
 	l3 = std_core$write_string_at(l1, l3, l9);
-	l3 = std_core$write_string_at(l1, l3, 11u);
+	l3 = std_core$write_string_at(l1, l3, 12u);
 	t5 = snippet$low_bits((int8_t) -3);
 	l6 = ((int64_t) (int8_t) t5);
 	l3 = std_core$write_int(l1, l3, l6);
-	l3 = std_core$write_string_at(l1, l3, 11u);
+	l3 = std_core$write_string_at(l1, l3, 12u);
 	t0 = snippet$six_later((uint8_t) 20);
 	t2 = ((int64_t) (uint8_t) t0);
 	l4 = (uint64_t) (int64_t) t2;
@@ -438,7 +446,7 @@ static int32_t snippet$main(void) {
 	l1 = (void*) _a2_arr;
 	l2 = (void*) vader_buffer_new((size_t) INT64_C(31));
 	l3 = INT64_C(0);
-	l3 = std_core$write_string_at(l2, l3, 12u);
+	l3 = std_core$write_string_at(l2, l3, 13u);
 	l10 = snippet$first_free(l1);
 	if (l10.tag == 0u) {
 		l11 = (uint8_t) 0;
@@ -456,7 +464,7 @@ static int32_t snippet$main(void) {
 	l12 = vader_chk_mul(i32, l12, INT32_C(1000));
 	l0 = (void*) vader_buffer_new((size_t) INT64_C(26));
 	l3 = INT64_C(0);
-	l3 = std_core$write_string_at(l0, l3, 13u);
+	l3 = std_core$write_string_at(l0, l3, 14u);
 	l6 = ((int64_t) (int32_t) l12);
 	l3 = std_core$write_int(l0, l3, l6);
 	t3 = std_core$finish_buffer(l0, l3);
@@ -591,10 +599,10 @@ static int64_t std_core$write_unsigned(void* l0, int64_t l1, uint64_t l2) {
 static int64_t std_core$write_bool(void* l0, int64_t l1, bool l2) {
 	int64_t t0;
 	if (!(l2)) {
-		t0 = std_core$write_string_at(l0, l1, 15u);
+		t0 = std_core$write_string_at(l0, l1, 16u);
 		return t0;
 	}
-	t0 = std_core$write_string_at(l0, l1, 14u);
+	t0 = std_core$write_string_at(l0, l1, 15u);
 	return t0;
 }
 
@@ -669,7 +677,7 @@ static void std_console$println__string(vader_string_t l0) {
 	void* gc_roots[2] = { &l0, &l1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	l1 = concat_2(l0, 16u);
+	l1 = concat_2(l0, 17u);
 	std_console$write((uint8_t) 0, l1);
 	{ vader_gc_top = gc_frame.prev; return; }
 }

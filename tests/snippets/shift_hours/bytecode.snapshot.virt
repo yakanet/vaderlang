@@ -12,13 +12,16 @@ type 9 scalar u64
 string 0 "ends at "
 string 1 "worked "
 string 2 "long shifts "
-string 3 "first month "
-string 4 "bytes "
-string 5 "\n"
-import 0 bytes std_core$Runtime$bytes service=bytes result_type=5 param_types=6 param_c_out= param_by_address= (string) -> ref
-import 1 extern :write system_posix$write$extern_import result_type=8 param_types=2,5,9 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
-import 2 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
-import 3 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
+string 3 "value out of range: not in `Hour` (0..=23)"
+string 4 "first month "
+string 5 "bytes "
+string 6 "value out of range: not in `Month` (1..=12)"
+string 7 "\n"
+import 0 std_core$Runtime$panic std_core$Runtime$panic service=panic result_type=1 param_types=6 param_c_out= param_by_address= (string) -> void
+import 1 bytes std_core$Runtime$bytes service=bytes result_type=5 param_types=6 param_c_out= param_by_address= (string) -> ref
+import 2 extern :write system_posix$write$extern_import result_type=8 param_types=2,5,9 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 3 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
+import 4 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 7 std_core$ByteAccess
 export main 0
 
@@ -103,7 +106,9 @@ fn 0 snippet$main () -> i32
   i32.const 23
   u32.gt
   if $L0 void
-    unreachable "value out of range: not in `Hour` (0..=23)"
+    string.const 3   ; "value out of range: not in `Hour` (0..=23)"
+    call.import 0   ; std_core$Runtime$panic
+    unreachable "a no-return call returned"
   else
     local.get 1   ; __buf_0
     array.len
@@ -131,7 +136,9 @@ fn 0 snippet$main () -> i32
           i32.const 23
           u32.gt
           if $L4 void
-            unreachable "value out of range: not in `Hour` (0..=23)"
+            string.const 3   ; "value out of range: not in `Hour` (0..=23)"
+            call.import 0   ; std_core$Runtime$panic
+            unreachable "a no-return call returned"
           else
             local.get 10   ; __in_range_1
             local.set 5   ; s
@@ -163,7 +170,7 @@ fn 0 snippet$main () -> i32
     local.set 2   ; __off_1
     local.get 1   ; __buf_0
     local.get 2   ; __off_1
-    string.const 3   ; "first month "
+    string.const 4   ; "first month "
     call 8   ; std_core$write_string_at
     local.set 2   ; __off_1
     i32.const 3
@@ -188,7 +195,7 @@ fn 0 snippet$main () -> i32
     local.set 2   ; __off_1
     local.get 1   ; __buf_0
     local.get 2   ; __off_1
-    string.const 4   ; "bytes "
+    string.const 5   ; "bytes "
     call 8   ; std_core$write_string_at
     local.set 2   ; __off_1
     local.get 5   ; s
@@ -258,7 +265,9 @@ fn 2 snippet$later__Int_in_0___23 (u8,u8) -> u8
     local.get 2   ; __in_range_0
     return
   end $L0
-  unreachable "value out of range: not in `Hour` (0..=23)"
+  string.const 3   ; "value out of range: not in `Hour` (0..=23)"
+  call.import 0   ; std_core$Runtime$panic
+  unreachable "a no-return call returned"
 end
 
 fn 3 snippet$later__u8 (u8,u8) -> u8
@@ -280,7 +289,9 @@ fn 4 snippet$total__Int_in_0___23 (ref) -> u8
   i32.const 23
   u32.gt
   if $L0 void
-    unreachable "value out of range: not in `Hour` (0..=23)"
+    string.const 3   ; "value out of range: not in `Hour` (0..=23)"
+    call.import 0   ; std_core$Runtime$panic
+    unreachable "a no-return call returned"
   else
     local.get 0   ; arg 0
     local.tee 2   ; __for_arr_1
@@ -305,7 +316,9 @@ fn 4 snippet$total__Int_in_0___23 (ref) -> u8
         i32.const 23
         u32.gt
         if $L3 void
-          unreachable "value out of range: not in `Hour` (0..=23)"
+          string.const 3   ; "value out of range: not in `Hour` (0..=23)"
+          call.import 0   ; std_core$Runtime$panic
+          unreachable "a no-return call returned"
         else
           local.get 6   ; __in_range_4
           local.set 1   ; sum
@@ -344,7 +357,9 @@ fn 5 snippet$first_month__Int_in_1___12 (u8) -> u8
     local.get 1   ; __in_range_0
     return
   end $L1
-  unreachable "value out of range: not in `Month` (1..=12)"
+  string.const 6   ; "value out of range: not in `Month` (1..=12)"
+  call.import 0   ; std_core$Runtime$panic
+  unreachable "a no-return call returned"
 end
 
 fn 6 concat_2 (string,string) -> string
@@ -503,7 +518,7 @@ fn 12 std_console$write (u8,string) -> void
     return
   end $L0
   local.get 1   ; arg 1
-  call.import 0   ; std_core$Runtime$bytes
+  call.import 1   ; std_core$Runtime$bytes
   local.set 2   ; buf
   i64.const 0
   local.set 3   ; sent
@@ -571,11 +586,11 @@ fn 14 std_console$write_bytes (u8,ref) -> i32
   i64.const 0
   i64.lt
   if $L1 void
-    call.import 2   ; system_runtime$vader_last_errno
+    call.import 3   ; system_runtime$vader_last_errno
     i32.const 32
     i32.eq
     if $L2 void
-      call.import 3   ; system_runtime$vader_end_on_broken_pipe
+      call.import 4   ; system_runtime$vader_end_on_broken_pipe
       local.get 3   ; written
       i64.to_i32
       return
@@ -592,7 +607,7 @@ end
 fn 15 std_console$println__string (string) -> void
   local $call_3 string
   local.get 0   ; arg 0
-  string.const 5   ; "\n"
+  string.const 7   ; "\n"
   call 6   ; concat_2
   local.set 1   ; $call_3
   i32.const 0
@@ -610,6 +625,6 @@ fn 16 system_posix$write (i32,ref) -> i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   local.get 2   ; $cast_3
-  call.import 1   ; system_posix$write$extern_import
+  call.import 2   ; system_posix$write$extern_import
   return
 end

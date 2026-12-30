@@ -12,25 +12,28 @@ type 9 scalar u8
 type 10 array 9
 type 11 scalar bool
 type 12 scalar u64
-string 0 "vader"
-string 1 "released: "
-string 2 "name 1: "
-string 3 "none"
-string 4 "name 2: "
-string 5 "asking for name 2"
-string 6 "\n"
-string 7 ""
-string 8 "helper.h"
+string 0 "`make_greeting` returned NULL, which its declaration does not allow"
+string 1 "`lookup_name` returned NULL, which its declaration does not allow"
+string 2 "vader"
+string 3 "released: "
+string 4 "name 1: "
+string 5 "none"
+string 6 "name 2: "
+string 7 "asking for name 2"
+string 8 "\n"
+string 9 ""
+string 10 "helper.h"
 import 0 extern :release snippet$release result_type=1 param_types=5 param_c_out= param_by_address= library_headers=helper.h (pointer) -> void
 import 1 extern :released snippet$released result_type=3 library_headers=helper.h () -> i32
 import 2 extern :make_greeting snippet$make_greeting$extern_import result_type=6 param_types=2 param_c_out= param_by_address= library_headers=helper.h (string) -> any
 import 3 extern :lookup_name snippet$maybe_name$extern_import result_type=6 param_types=3 param_c_out= param_by_address= library_headers=helper.h (i32) -> any
 import 4 extern :lookup_name snippet$name_of$extern_import result_type=6 param_types=3 param_c_out= param_by_address= library_headers=helper.h (i32) -> any
 import 5 __c_string_at __c_string_at service=c_string_at result_type=2 param_types=7 param_c_out= param_by_address= (i64) -> string
-import 6 bytes std_core$Runtime$bytes service=bytes result_type=10 param_types=2 param_c_out= param_by_address= (string) -> ref
-import 7 extern :write system_posix$write$extern_import result_type=7 param_types=3,10,12 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
-import 8 extern :vader_last_errno system_runtime$vader_last_errno result_type=3 result_c_type=int32_t library_headers=vader.h () -> i32
-import 9 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
+import 6 std_core$Runtime$panic std_core$Runtime$panic service=panic result_type=1 param_types=2 param_c_out= param_by_address= (string) -> void
+import 7 bytes std_core$Runtime$bytes service=bytes result_type=10 param_types=2 param_c_out= param_by_address= (string) -> ref
+import 8 extern :write system_posix$write$extern_import result_type=7 param_types=3,10,12 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 9 extern :vader_last_errno system_runtime$vader_last_errno result_type=3 result_c_type=int32_t library_headers=vader.h () -> i32
+import 10 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 8 std_core$ByteAccess
 export main 3
 
@@ -54,7 +57,9 @@ fn 0 snippet$make_greeting (string) -> string
     local.get 2   ; copied
     return
   end $L0
-  unreachable "`make_greeting` returned NULL, which its declaration does not allow"
+  string.const 0   ; "`make_greeting` returned NULL, which its declaration does not allow"
+  call.import 6   ; std_core$Runtime$panic
+  unreachable "a no-return call returned"
 end
 
 fn 1 snippet$maybe_name (i32) -> any
@@ -101,7 +106,9 @@ fn 2 snippet$name_of (i32) -> string
     local.get 2   ; copied
     return
   end $L0
-  unreachable "`lookup_name` returned NULL, which its declaration does not allow"
+  string.const 1   ; "`lookup_name` returned NULL, which its declaration does not allow"
+  call.import 6   ; std_core$Runtime$panic
+  unreachable "a no-return call returned"
 end
 
 fn 3 snippet$main () -> i32
@@ -110,7 +117,7 @@ fn 3 snippet$main () -> i32
   local $cast_10 i64
   local __fallback_2 any
   local if_res string
-  string.const 0   ; "vader"
+  string.const 2   ; "vader"
   call 0   ; snippet$make_greeting
   call 11   ; std_console$println__string
   i64.const 30
@@ -120,7 +127,7 @@ fn 3 snippet$main () -> i32
   local.set 1   ; __off_1
   local.get 0   ; __buf_0
   local.get 1   ; __off_1
-  string.const 1   ; "released: "
+  string.const 3   ; "released: "
   call 6   ; std_core$write_string_at
   local.set 1   ; __off_1
   call.import 1   ; snippet$released
@@ -140,14 +147,14 @@ fn 3 snippet$main () -> i32
   local.tee 3   ; __fallback_2
   type_check 0   ; null
   if $L0 void
-    string.const 3   ; "none"
+    string.const 5   ; "none"
     local.set 4   ; if_res
   else
     local.get 3   ; __fallback_2
     ref.cast 2   ; string
     local.set 4   ; if_res
   end $L0
-  string.const 2   ; "name 1: "
+  string.const 4   ; "name 1: "
   local.get 4   ; if_res
   call 4   ; concat_2
   call 11   ; std_console$println__string
@@ -156,14 +163,14 @@ fn 3 snippet$main () -> i32
   local.tee 3   ; __fallback_2
   type_check 0   ; null
   if $L1 void
-    string.const 3   ; "none"
+    string.const 5   ; "none"
     local.set 4   ; if_res
   else
     local.get 3   ; __fallback_2
     ref.cast 2   ; string
     local.set 4   ; if_res
   end $L1
-  string.const 4   ; "name 2: "
+  string.const 6   ; "name 2: "
   local.get 4   ; if_res
   call 4   ; concat_2
   call 11   ; std_console$println__string
@@ -174,7 +181,7 @@ fn 3 snippet$main () -> i32
   local.set 1   ; __off_1
   local.get 0   ; __buf_0
   local.get 1   ; __off_1
-  string.const 1   ; "released: "
+  string.const 3   ; "released: "
   call 6   ; std_core$write_string_at
   local.set 1   ; __off_1
   call.import 1   ; snippet$released
@@ -189,7 +196,7 @@ fn 3 snippet$main () -> i32
   local.get 1   ; __off_1
   call 5   ; std_core$finish_buffer
   call 11   ; std_console$println__string
-  string.const 5   ; "asking for name 2"
+  string.const 7   ; "asking for name 2"
   call 11   ; std_console$println__string
   i32.const 2
   call 2   ; snippet$name_of
@@ -378,7 +385,7 @@ fn 8 std_console$write (u8,string) -> void
     return
   end $L0
   local.get 1   ; arg 1
-  call.import 6   ; std_core$Runtime$bytes
+  call.import 7   ; std_core$Runtime$bytes
   local.set 2   ; buf
   i64.const 0
   local.set 3   ; sent
@@ -446,11 +453,11 @@ fn 10 std_console$write_bytes (u8,ref) -> i32
   i64.const 0
   i64.lt
   if $L1 void
-    call.import 8   ; system_runtime$vader_last_errno
+    call.import 9   ; system_runtime$vader_last_errno
     i32.const 32
     i32.eq
     if $L2 void
-      call.import 9   ; system_runtime$vader_end_on_broken_pipe
+      call.import 10   ; system_runtime$vader_end_on_broken_pipe
       local.get 3   ; written
       i64.to_i32
       return
@@ -467,7 +474,7 @@ end
 fn 11 std_console$println__string (string) -> void
   local $call_3 string
   local.get 0   ; arg 0
-  string.const 6   ; "\n"
+  string.const 8   ; "\n"
   call 4   ; concat_2
   local.set 1   ; $call_3
   i32.const 0
@@ -485,6 +492,6 @@ fn 12 system_posix$write (i32,ref) -> i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   local.get 2   ; $cast_3
-  call.import 7   ; system_posix$write$extern_import
+  call.import 8   ; system_posix$write$extern_import
   return
 end

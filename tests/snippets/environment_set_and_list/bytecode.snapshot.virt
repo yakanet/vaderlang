@@ -43,56 +43,57 @@ string 9 "after unset: "
 string 10 "A=B"
 string 11 "x"
 string 12 "refused: "
-string 13 "\n"
-string 14 "name `"
-string 15 "`"
-string 16 "value with a NUL byte"
-string 17 "="
-string 18 "invalid environment variable: "
-string 19 "cannot set variable"
-string 20 "cannot unset variable"
-string 21 "file not found"
-string 22 "permission denied"
-string 23 "interrupted"
-string 24 "already exists"
-string 25 "not a directory"
-string 26 "is a directory"
-string 27 "would block"
-string 28 "broken pipe"
-string 29 "no space left on device"
-string 30 "invalid argument"
-string 31 "directory not empty"
-string 32 "bad file descriptor"
-string 33 "end of input"
-string 34 "connection refused"
-string 35 "connection reset"
-string 36 "address already in use"
-string 37 "address not available"
-string 38 "not connected"
-string 39 "timed out"
-string 40 "too many open files"
-string 41 "Other"
-string 42 "NotFound"
-string 43 "PermissionDenied"
-string 44 "Interrupted"
-string 45 "AlreadyExists"
-string 46 "NotADirectory"
-string 47 "IsADirectory"
-string 48 "WouldBlock"
-string 49 "BrokenPipe"
-string 50 "NoSpace"
-string 51 "InvalidInput"
-string 52 "DirectoryNotEmpty"
-string 53 "BadHandle"
-string 54 "EndOfInput"
-string 55 "ConnectionRefused"
-string 56 "ConnectionReset"
-string 57 "AddressInUse"
-string 58 "AddressNotAvailable"
-string 59 "NotConnected"
-string 60 "TimedOut"
-string 61 "NoDescriptor"
-string 62 "assert_succeeds failed: "
+string 13 "generator already executing"
+string 14 "\n"
+string 15 "name `"
+string 16 "`"
+string 17 "value with a NUL byte"
+string 18 "="
+string 19 "invalid environment variable: "
+string 20 "cannot set variable"
+string 21 "cannot unset variable"
+string 22 "file not found"
+string 23 "permission denied"
+string 24 "interrupted"
+string 25 "already exists"
+string 26 "not a directory"
+string 27 "is a directory"
+string 28 "would block"
+string 29 "broken pipe"
+string 30 "no space left on device"
+string 31 "invalid argument"
+string 32 "directory not empty"
+string 33 "bad file descriptor"
+string 34 "end of input"
+string 35 "connection refused"
+string 36 "connection reset"
+string 37 "address already in use"
+string 38 "address not available"
+string 39 "not connected"
+string 40 "timed out"
+string 41 "too many open files"
+string 42 "Other"
+string 43 "NotFound"
+string 44 "PermissionDenied"
+string 45 "Interrupted"
+string 46 "AlreadyExists"
+string 47 "NotADirectory"
+string 48 "IsADirectory"
+string 49 "WouldBlock"
+string 50 "BrokenPipe"
+string 51 "NoSpace"
+string 52 "InvalidInput"
+string 53 "DirectoryNotEmpty"
+string 54 "BadHandle"
+string 55 "EndOfInput"
+string 56 "ConnectionRefused"
+string 57 "ConnectionReset"
+string 58 "AddressInUse"
+string 59 "AddressNotAvailable"
+string 60 "NotConnected"
+string 61 "TimedOut"
+string 62 "NoDescriptor"
+string 63 "assert_succeeds failed: "
 data 0 structs 12 0 1
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=13 param_types=3 param_c_out= param_by_address= (string) -> ref
 import 1 panic std_core$Runtime$panic service=panic result_type=1 param_types=3 param_c_out= param_by_address= (string) -> void
@@ -459,130 +460,134 @@ fn 5 std_core$$array$Into$into__std_env_EnvVar (ref) -> any
 end
 
 fn 6 std_core$__gen_state_std_core_0$Iterator$next (ref) -> ref
-  local $field_12 i64
-  local $field_13 i64
-  local $add_22 i64
+  local __state_2 i32
+  local $field_15 i64
+  local $field_16 i64
+  local $add_24 i64
   local $field_28 ref
   local $field_29 i64
-  local $len_36 i64
-  loop $L0 void
+  local __yielded_3 ref
+  local $len_37 i64
+  local.get 0   ; arg 0
+  struct.get 10 3   ; std_core$__gen_state_std_core_0.state
+  ref.cast 2   ; i32
+  local.tee 1   ; __state_2
+  i32.const -2
+  i32.eq
+  if $L0 void
+    string.const 13   ; "generator already executing"
+    call.import 1   ; std_core$Runtime$panic
+    unreachable "a no-return call returned"
+  else
     local.get 0   ; arg 0
-    struct.get 10 3   ; std_core$__gen_state_std_core_0.state
-    ref.cast 2   ; i32
-    i32.const 0
-    i32.eq
-    if $L1 void
-      local.get 0   ; arg 0
-      i32.const -1
-      struct.set 10 3   ; std_core$__gen_state_std_core_0.state
-      br $L0
-    end $L1
-    local.get 0   ; arg 0
-    struct.get 10 3   ; std_core$__gen_state_std_core_0.state
-    ref.cast 2   ; i32
-    i32.const 1
-    i32.eq
-    if $L2 void
-      local.get 0   ; arg 0
+    i32.const -2
+    struct.set 10 3   ; std_core$__gen_state_std_core_0.state
+    loop $L1 void
+      local.get 1   ; __state_2
       i32.const 0
-      struct.set 10 3   ; std_core$__gen_state_std_core_0.state
-    else
-      local.get 0   ; arg 0
-      struct.get 10 3   ; std_core$__gen_state_std_core_0.state
-      ref.cast 2   ; i32
-      i32.const 2
+      i32.eq
+      if $L2 void
+        i32.const -1
+        local.set 1   ; __state_2
+        br $L1
+      end $L2
+      local.get 1   ; __state_2
+      i32.const 1
       i32.eq
       if $L3 void
-        local.get 0   ; arg 0
-        struct.get 10 1   ; std_core$__gen_state_std_core_0.s1
-        ref.cast 5   ; i64
-        local.set 1   ; $field_12
-        local.get 0   ; arg 0
-        struct.get 10 2   ; std_core$__gen_state_std_core_0.s2
-        ref.cast 5   ; i64
-        local.set 2   ; $field_13
-        local.get 1   ; $field_12
-        local.get 2   ; $field_13
-        i64.lt
-        if $L4 void
-          local.get 0   ; arg 0
-          i32.const 4
-          struct.set 10 3   ; std_core$__gen_state_std_core_0.state
-        else
-          local.get 0   ; arg 0
-          i32.const 1
-          struct.set 10 3   ; std_core$__gen_state_std_core_0.state
-        end $L4
+        i32.const 0
+        local.set 1   ; __state_2
       else
-        local.get 0   ; arg 0
-        struct.get 10 3   ; std_core$__gen_state_std_core_0.state
-        ref.cast 2   ; i32
-        i32.const 3
+        local.get 1   ; __state_2
+        i32.const 2
         i32.eq
-        if $L5 void
+        if $L4 void
           local.get 0   ; arg 0
           struct.get 10 1   ; std_core$__gen_state_std_core_0.s1
           ref.cast 5   ; i64
-          i64.const 1
-          i64.add
-          local.set 3   ; $add_22
+          local.set 2   ; $field_15
           local.get 0   ; arg 0
-          local.get 3   ; $add_22
-          struct.set 10 1   ; std_core$__gen_state_std_core_0.s1
-          local.get 0   ; arg 0
-          i32.const 2
-          struct.set 10 3   ; std_core$__gen_state_std_core_0.state
+          struct.get 10 2   ; std_core$__gen_state_std_core_0.s2
+          ref.cast 5   ; i64
+          local.set 3   ; $field_16
+          local.get 2   ; $field_15
+          local.get 3   ; $field_16
+          i64.lt
+          if $L5 void
+            i32.const 4
+            local.set 1   ; __state_2
+          else
+            i32.const 1
+            local.set 1   ; __state_2
+          end $L5
         else
-          local.get 0   ; arg 0
-          struct.get 10 3   ; std_core$__gen_state_std_core_0.state
-          ref.cast 2   ; i32
-          i32.const 4
+          local.get 1   ; __state_2
+          i32.const 3
           i32.eq
           if $L6 void
             local.get 0   ; arg 0
-            i32.const 3
-            struct.set 10 3   ; std_core$__gen_state_std_core_0.state
-            local.get 0   ; arg 0
-            struct.get 10 0   ; std_core$__gen_state_std_core_0.s0
-            local.set 4   ; $field_28
-            local.get 0   ; arg 0
             struct.get 10 1   ; std_core$__gen_state_std_core_0.s1
             ref.cast 5   ; i64
-            local.set 5   ; $field_29
-            local.get 4   ; $field_28
-            local.get 5   ; $field_29
-            array.get 7   ; std_env$EnvVar[]
-            return
-          end $L6
-          local.get 0   ; arg 0
-          struct.get 10 3   ; std_core$__gen_state_std_core_0.state
-          ref.cast 2   ; i32
-          i32.const 5
-          i32.eq
-          if $L7 void
+            i64.const 1
+            i64.add
+            local.set 4   ; $add_24
+            local.get 0   ; arg 0
+            local.get 4   ; $add_24
+            struct.set 10 1   ; std_core$__gen_state_std_core_0.s1
+            i32.const 2
+            local.set 1   ; __state_2
           else
-            data.const 0 29   ; pool[0] std_core$Stop[]
+            local.get 1   ; __state_2
+            i32.const 4
+            i32.eq
+            if $L7 void
+              local.get 0   ; arg 0
+              struct.get 10 0   ; std_core$__gen_state_std_core_0.s0
+              local.set 5   ; $field_28
+              local.get 0   ; arg 0
+              struct.get 10 1   ; std_core$__gen_state_std_core_0.s1
+              ref.cast 5   ; i64
+              local.set 6   ; $field_29
+              local.get 5   ; $field_28
+              local.get 6   ; $field_29
+              array.get 7   ; std_env$EnvVar[]
+              local.set 7   ; __yielded_3
+              local.get 0   ; arg 0
+              i32.const 3
+              struct.set 10 3   ; std_core$__gen_state_std_core_0.state
+              local.get 7   ; __yielded_3
+              return
+            end $L7
+            local.get 1   ; __state_2
+            i32.const 5
+            i32.eq
+            if $L8 void
+            else
+              local.get 0   ; arg 0
+              i32.const -1
+              struct.set 10 3   ; std_core$__gen_state_std_core_0.state
+              data.const 0 29   ; pool[0] std_core$Stop[]
+              i64.const 0
+              array.get 29 safe   ; std_core$Stop[]
+              return
+            end $L8
+            local.get 0   ; arg 0
             i64.const 0
-            array.get 29 safe   ; std_core$Stop[]
-            return
-          end $L7
-          local.get 0   ; arg 0
-          i64.const 0
-          struct.set 10 1   ; std_core$__gen_state_std_core_0.s1
-          local.get 0   ; arg 0
-          struct.get 10 0   ; std_core$__gen_state_std_core_0.s0
-          array.len
-          local.set 6   ; $len_36
-          local.get 0   ; arg 0
-          local.get 6   ; $len_36
-          struct.set 10 2   ; std_core$__gen_state_std_core_0.s2
-          local.get 0   ; arg 0
-          i32.const 2
-          struct.set 10 3   ; std_core$__gen_state_std_core_0.state
-        end $L5
+            struct.set 10 1   ; std_core$__gen_state_std_core_0.s1
+            local.get 0   ; arg 0
+            struct.get 10 0   ; std_core$__gen_state_std_core_0.s0
+            array.len
+            local.set 8   ; $len_37
+            local.get 0   ; arg 0
+            local.get 8   ; $len_37
+            struct.set 10 2   ; std_core$__gen_state_std_core_0.s2
+            i32.const 2
+            local.set 1   ; __state_2
+          end $L6
+        end $L4
       end $L3
-    end $L2
-    br $L0
+      br $L1
+    end $L1
   end $L0
 end
 
@@ -737,7 +742,7 @@ end
 fn 12 std_console$println__string (string) -> void
   local $call_3 string
   local.get 0   ; arg 0
-  string.const 13   ; "\n"
+  string.const 14   ; "\n"
   call 1   ; concat_2
   local.set 1   ; $call_3
   i32.const 0
@@ -751,9 +756,9 @@ fn 13 std_env$set_env (string,string) -> any
   call 17   ; std_env$is_variable_name
   if $L0 void
   else
-    string.const 14   ; "name `"
+    string.const 15   ; "name `"
     local.get 0   ; arg 0
-    string.const 15   ; "`"
+    string.const 16   ; "`"
     call 2   ; concat_3
     call 18   ; std_env$invalid_variable
     return
@@ -765,7 +770,7 @@ fn 13 std_env$set_env (string,string) -> any
   type_check 0   ; null
   if $L1 void
   else
-    string.const 16   ; "value with a NUL byte"
+    string.const 17   ; "value with a NUL byte"
     call 18   ; std_env$invalid_variable
     return
   end $L1
@@ -810,7 +815,7 @@ fn 15 std_env$env_vars () -> ref
       i64.checked_add
       local.set 1   ; index
       local.get 2   ; entry
-      string.const 17   ; "="
+      string.const 18   ; "="
       call 36   ; std_string$split_first
       local.tee 5   ; __fallback_1
       type_check 0   ; null
@@ -861,9 +866,9 @@ fn 16 std_env$unset_env (string) -> any
   call 17   ; std_env$is_variable_name
   if $L0 void
   else
-    string.const 14   ; "name `"
+    string.const 15   ; "name `"
     local.get 0   ; arg 0
-    string.const 15   ; "`"
+    string.const 16   ; "`"
     call 2   ; concat_3
     call 18   ; std_env$invalid_variable
     return
@@ -903,7 +908,7 @@ fn 17 std_env$is_variable_name (string) -> bool
 end
 
 fn 18 std_env$invalid_variable (string) -> ref
-  string.const 18   ; "invalid environment variable: "
+  string.const 19   ; "invalid environment variable: "
   local.get 0   ; arg 0
   call 1   ; concat_2
   i32.const 10
@@ -919,7 +924,7 @@ fn 19 std_env$system_set_env (string,string) -> any
   call.import 2   ; system_posix$setenv
   i32.const 0
   i32.eq
-  string.const 19   ; "cannot set variable"
+  string.const 20   ; "cannot set variable"
   call 23   ; std_io$failure_unless
   return
 end
@@ -954,7 +959,7 @@ fn 22 std_env$system_unset_env (string) -> any
   call.import 3   ; system_posix$unsetenv
   i32.const 0
   i32.eq
-  string.const 20   ; "cannot unset variable"
+  string.const 21   ; "cannot unset variable"
   call 23   ; std_io$failure_unless
   return
 end
@@ -1166,7 +1171,7 @@ fn 28 std_io$describe_io_error_kind (u8,string) -> string
   i32.const 1
   i32.eq
   if $L0 void
-    string.const 21   ; "file not found"
+    string.const 22   ; "file not found"
     local.tee 2   ; if_res
     return
   end $L0
@@ -1174,133 +1179,133 @@ fn 28 std_io$describe_io_error_kind (u8,string) -> string
   i32.const 2
   i32.eq
   if $L1 void
-    string.const 22   ; "permission denied"
+    string.const 23   ; "permission denied"
     local.set 2   ; if_res
   else
     local.get 0   ; arg 0
     i32.const 3
     i32.eq
     if $L2 void
-      string.const 23   ; "interrupted"
+      string.const 24   ; "interrupted"
       local.set 2   ; if_res
     else
       local.get 0   ; arg 0
       i32.const 4
       i32.eq
       if $L3 void
-        string.const 24   ; "already exists"
+        string.const 25   ; "already exists"
         local.set 2   ; if_res
       else
         local.get 0   ; arg 0
         i32.const 5
         i32.eq
         if $L4 void
-          string.const 25   ; "not a directory"
+          string.const 26   ; "not a directory"
           local.set 2   ; if_res
         else
           local.get 0   ; arg 0
           i32.const 6
           i32.eq
           if $L5 void
-            string.const 26   ; "is a directory"
+            string.const 27   ; "is a directory"
             local.set 2   ; if_res
           else
             local.get 0   ; arg 0
             i32.const 7
             i32.eq
             if $L6 void
-              string.const 27   ; "would block"
+              string.const 28   ; "would block"
               local.set 2   ; if_res
             else
               local.get 0   ; arg 0
               i32.const 8
               i32.eq
               if $L7 void
-                string.const 28   ; "broken pipe"
+                string.const 29   ; "broken pipe"
                 local.set 2   ; if_res
               else
                 local.get 0   ; arg 0
                 i32.const 9
                 i32.eq
                 if $L8 void
-                  string.const 29   ; "no space left on device"
+                  string.const 30   ; "no space left on device"
                   local.set 2   ; if_res
                 else
                   local.get 0   ; arg 0
                   i32.const 10
                   i32.eq
                   if $L9 void
-                    string.const 30   ; "invalid argument"
+                    string.const 31   ; "invalid argument"
                     local.set 2   ; if_res
                   else
                     local.get 0   ; arg 0
                     i32.const 11
                     i32.eq
                     if $L10 void
-                      string.const 31   ; "directory not empty"
+                      string.const 32   ; "directory not empty"
                       local.set 2   ; if_res
                     else
                       local.get 0   ; arg 0
                       i32.const 12
                       i32.eq
                       if $L11 void
-                        string.const 32   ; "bad file descriptor"
+                        string.const 33   ; "bad file descriptor"
                         local.set 2   ; if_res
                       else
                         local.get 0   ; arg 0
                         i32.const 13
                         i32.eq
                         if $L12 void
-                          string.const 33   ; "end of input"
+                          string.const 34   ; "end of input"
                           local.set 2   ; if_res
                         else
                           local.get 0   ; arg 0
                           i32.const 14
                           i32.eq
                           if $L13 void
-                            string.const 34   ; "connection refused"
+                            string.const 35   ; "connection refused"
                             local.set 2   ; if_res
                           else
                             local.get 0   ; arg 0
                             i32.const 15
                             i32.eq
                             if $L14 void
-                              string.const 35   ; "connection reset"
+                              string.const 36   ; "connection reset"
                               local.set 2   ; if_res
                             else
                               local.get 0   ; arg 0
                               i32.const 16
                               i32.eq
                               if $L15 void
-                                string.const 36   ; "address already in use"
+                                string.const 37   ; "address already in use"
                                 local.set 2   ; if_res
                               else
                                 local.get 0   ; arg 0
                                 i32.const 17
                                 i32.eq
                                 if $L16 void
-                                  string.const 37   ; "address not available"
+                                  string.const 38   ; "address not available"
                                   local.set 2   ; if_res
                                 else
                                   local.get 0   ; arg 0
                                   i32.const 18
                                   i32.eq
                                   if $L17 void
-                                    string.const 38   ; "not connected"
+                                    string.const 39   ; "not connected"
                                     local.set 2   ; if_res
                                   else
                                     local.get 0   ; arg 0
                                     i32.const 19
                                     i32.eq
                                     if $L18 void
-                                      string.const 39   ; "timed out"
+                                      string.const 40   ; "timed out"
                                       local.set 2   ; if_res
                                     else
                                       local.get 0   ; arg 0
                                       i32.const 20
                                       i32.eq
                                       if $L19 void
-                                        string.const 40   ; "too many open files"
+                                        string.const 41   ; "too many open files"
                                         local.set 2   ; if_res
                                       else
                                         local.get 0   ; arg 0
@@ -1348,7 +1353,7 @@ fn 30 std_io$IOErrorKind$std_core$Display$to_string (u8) -> string
   i32.const 0
   i32.eq
   if $L0 void
-    string.const 41   ; "Other"
+    string.const 42   ; "Other"
     local.tee 1   ; if_res
     return
   end $L0
@@ -1356,133 +1361,133 @@ fn 30 std_io$IOErrorKind$std_core$Display$to_string (u8) -> string
   i32.const 1
   i32.eq
   if $L1 void
-    string.const 42   ; "NotFound"
+    string.const 43   ; "NotFound"
     local.set 1   ; if_res
   else
     local.get 0   ; arg 0
     i32.const 2
     i32.eq
     if $L2 void
-      string.const 43   ; "PermissionDenied"
+      string.const 44   ; "PermissionDenied"
       local.set 1   ; if_res
     else
       local.get 0   ; arg 0
       i32.const 3
       i32.eq
       if $L3 void
-        string.const 44   ; "Interrupted"
+        string.const 45   ; "Interrupted"
         local.set 1   ; if_res
       else
         local.get 0   ; arg 0
         i32.const 4
         i32.eq
         if $L4 void
-          string.const 45   ; "AlreadyExists"
+          string.const 46   ; "AlreadyExists"
           local.set 1   ; if_res
         else
           local.get 0   ; arg 0
           i32.const 5
           i32.eq
           if $L5 void
-            string.const 46   ; "NotADirectory"
+            string.const 47   ; "NotADirectory"
             local.set 1   ; if_res
           else
             local.get 0   ; arg 0
             i32.const 6
             i32.eq
             if $L6 void
-              string.const 47   ; "IsADirectory"
+              string.const 48   ; "IsADirectory"
               local.set 1   ; if_res
             else
               local.get 0   ; arg 0
               i32.const 7
               i32.eq
               if $L7 void
-                string.const 48   ; "WouldBlock"
+                string.const 49   ; "WouldBlock"
                 local.set 1   ; if_res
               else
                 local.get 0   ; arg 0
                 i32.const 8
                 i32.eq
                 if $L8 void
-                  string.const 49   ; "BrokenPipe"
+                  string.const 50   ; "BrokenPipe"
                   local.set 1   ; if_res
                 else
                   local.get 0   ; arg 0
                   i32.const 9
                   i32.eq
                   if $L9 void
-                    string.const 50   ; "NoSpace"
+                    string.const 51   ; "NoSpace"
                     local.set 1   ; if_res
                   else
                     local.get 0   ; arg 0
                     i32.const 10
                     i32.eq
                     if $L10 void
-                      string.const 51   ; "InvalidInput"
+                      string.const 52   ; "InvalidInput"
                       local.set 1   ; if_res
                     else
                       local.get 0   ; arg 0
                       i32.const 11
                       i32.eq
                       if $L11 void
-                        string.const 52   ; "DirectoryNotEmpty"
+                        string.const 53   ; "DirectoryNotEmpty"
                         local.set 1   ; if_res
                       else
                         local.get 0   ; arg 0
                         i32.const 12
                         i32.eq
                         if $L12 void
-                          string.const 53   ; "BadHandle"
+                          string.const 54   ; "BadHandle"
                           local.set 1   ; if_res
                         else
                           local.get 0   ; arg 0
                           i32.const 13
                           i32.eq
                           if $L13 void
-                            string.const 54   ; "EndOfInput"
+                            string.const 55   ; "EndOfInput"
                             local.set 1   ; if_res
                           else
                             local.get 0   ; arg 0
                             i32.const 14
                             i32.eq
                             if $L14 void
-                              string.const 55   ; "ConnectionRefused"
+                              string.const 56   ; "ConnectionRefused"
                               local.set 1   ; if_res
                             else
                               local.get 0   ; arg 0
                               i32.const 15
                               i32.eq
                               if $L15 void
-                                string.const 56   ; "ConnectionReset"
+                                string.const 57   ; "ConnectionReset"
                                 local.set 1   ; if_res
                               else
                                 local.get 0   ; arg 0
                                 i32.const 16
                                 i32.eq
                                 if $L16 void
-                                  string.const 57   ; "AddressInUse"
+                                  string.const 58   ; "AddressInUse"
                                   local.set 1   ; if_res
                                 else
                                   local.get 0   ; arg 0
                                   i32.const 17
                                   i32.eq
                                   if $L17 void
-                                    string.const 58   ; "AddressNotAvailable"
+                                    string.const 59   ; "AddressNotAvailable"
                                     local.set 1   ; if_res
                                   else
                                     local.get 0   ; arg 0
                                     i32.const 18
                                     i32.eq
                                     if $L18 void
-                                      string.const 59   ; "NotConnected"
+                                      string.const 60   ; "NotConnected"
                                       local.set 1   ; if_res
                                     else
                                       local.get 0   ; arg 0
                                       i32.const 19
                                       i32.eq
                                       if $L19 void
-                                        string.const 60   ; "TimedOut"
+                                        string.const 61   ; "TimedOut"
                                         local.set 1   ; if_res
                                       else
                                         local.get 0   ; arg 0
@@ -1492,7 +1497,7 @@ fn 30 std_io$IOErrorKind$std_core$Display$to_string (u8) -> string
                                         else
                                           unreachable "non-exhaustive match (T3013 should have caught this)"
                                         end $L20
-                                        string.const 61   ; "NoDescriptor"
+                                        string.const 62   ; "NoDescriptor"
                                         local.set 1   ; if_res
                                       end $L19
                                     end $L18
@@ -1528,7 +1533,7 @@ fn 31 std_testing$assert_succeeds (any) -> void
   local.get 0   ; arg 0
   virtual.call 1 std_core$Error.message -> string
   local.set 1   ; $vcall_4
-  string.const 62   ; "assert_succeeds failed: "
+  string.const 63   ; "assert_succeeds failed: "
   local.get 1   ; $vcall_4
   call 1   ; concat_2
   call.import 1   ; std_core$Runtime$panic

@@ -1,0 +1,8 @@
+# stdout
+2 1
+stop stop
+1
+# stderr
+vader: panic: generator already executing
+# exit
+134

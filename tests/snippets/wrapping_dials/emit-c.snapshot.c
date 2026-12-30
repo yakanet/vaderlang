@@ -18,6 +18,9 @@ static const char vader_atom_blob[] =
 	"lowest " "\0"
 	" over " "\0"
 	"month " "\0"
+	"value out of range: not in `Hour` (0..=23)" "\0"
+	"value out of range: not in `Month` (1..=12)" "\0"
+	"value out of range: not in `u8`" "\0"
 	" of " "\0"
 	"..=" "\0"
 	"\n" "\0";
@@ -26,11 +29,12 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	VADER_STATIC_ATOM(&vader_atom_blob[0], 8u), VADER_STATIC_ATOM(&vader_atom_blob[9], 1u),
 	VADER_STATIC_ATOM(&vader_atom_blob[11], 5u), VADER_STATIC_ATOM(&vader_atom_blob[17], 7u),
 	VADER_STATIC_ATOM(&vader_atom_blob[25], 6u), VADER_STATIC_ATOM(&vader_atom_blob[32], 6u),
-	VADER_STATIC_ATOM(&vader_atom_blob[39], 4u), VADER_STATIC_ATOM(&vader_atom_blob[44], 3u),
-	VADER_STATIC_ATOM(&vader_atom_blob[48], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[39], 42u), VADER_STATIC_ATOM(&vader_atom_blob[82], 43u),
+	VADER_STATIC_ATOM(&vader_atom_blob[126], 31u), VADER_STATIC_ATOM(&vader_atom_blob[158], 4u),
+	VADER_STATIC_ATOM(&vader_atom_blob[163], 3u), VADER_STATIC_ATOM(&vader_atom_blob[167], 1u),
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 9u
+#define VADER_COMPTIME_ATOM_COUNT 12u
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static uint8_t snippet$clamp_to__Int_in_0___23(int64_t l0);
@@ -91,6 +95,10 @@ _Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(typ
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+
+static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
+	vader_panic(a0);
+}
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
 	return (void*) vader_string_bytes(a0, 7u);
@@ -270,7 +278,8 @@ static uint8_t snippet$wrap_next__Int_in_0___23(uint8_t l0) {
 	if (!(l3)) {
 		return (uint8_t) (int32_t) (((int32_t) (int64_t) l1) & INT32_C(255));
 	}
-	vader_unreachable("value out of range: not in `Hour` (0..=23)");
+	vader_host_std_core$Runtime$panic(7u);
+	vader_unreachable("a no-return call returned");
 }
 
 static uint8_t snippet$wrap_next__Int_in_1___12(uint8_t l0) {
@@ -290,7 +299,8 @@ static uint8_t snippet$wrap_next__Int_in_1___12(uint8_t l0) {
 	if (!(l3)) {
 		return (uint8_t) (int32_t) (((int32_t) (int64_t) l1) & INT32_C(255));
 	}
-	vader_unreachable("value out of range: not in `Month` (1..=12)");
+	vader_host_std_core$Runtime$panic(8u);
+	vader_unreachable("a no-return call returned");
 }
 
 static uint8_t snippet$wrap_next__u8(uint8_t l0) {
@@ -310,7 +320,8 @@ static uint8_t snippet$wrap_next__u8(uint8_t l0) {
 	if (!(l3)) {
 		return (uint8_t) (int32_t) (((int32_t) (int64_t) l1) & INT32_C(255));
 	}
-	vader_unreachable("value out of range: not in `u8`");
+	vader_host_std_core$Runtime$panic(9u);
+	vader_unreachable("a no-return call returned");
 }
 
 static int64_t snippet$span_of__Int_in_0___23(uint8_t l0, uint8_t l1) {
@@ -360,9 +371,9 @@ static vader_string_t snippet$show__Int_in_1___12(uint8_t l0) {
 	t0 = ((int64_t) (uint8_t) l0);
 	l3 = (uint64_t) (int64_t) t0;
 	l2 = std_core$write_unsigned(l1, l2, l3);
-	l2 = std_core$write_string_at(l1, l2, 7u);
+	l2 = std_core$write_string_at(l1, l2, 10u);
 	l2 = std_core$write_unsigned(l1, l2, (uint64_t) 1);
-	l2 = std_core$write_string_at(l1, l2, 8u);
+	l2 = std_core$write_string_at(l1, l2, 11u);
 	l2 = std_core$write_unsigned(l1, l2, (uint64_t) 12);
 	t1 = std_core$finish_buffer(l1, l2);
 	{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
@@ -378,7 +389,8 @@ static uint8_t snippet$exactly__Int_in_1___12(int64_t l0) {
 	if (!(l1)) {
 		return (uint8_t) (int32_t) (((int32_t) (int64_t) l0) & INT32_C(255));
 	}
-	vader_unreachable("value out of range: not in `Month` (1..=12)");
+	vader_host_std_core$Runtime$panic(8u);
+	vader_unreachable("a no-return call returned");
 }
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1) {
@@ -569,7 +581,7 @@ static void std_console$println__string(vader_string_t l0) {
 	void* gc_roots[2] = { &l0, &l1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	l1 = concat_2(l0, 9u);
+	l1 = concat_2(l0, 12u);
 	std_console$write((uint8_t) 0, l1);
 	{ vader_gc_top = gc_frame.prev; return; }
 }

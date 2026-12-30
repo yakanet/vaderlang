@@ -124,6 +124,7 @@
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_intern_string(buf, c1)
   }
+  std_core$Runtime$panic :: fn(msg: string) -> void
   vtable std.core.IndexSet.set_at for Log  snippet.Log.set_at  // snippet$Log$std_core$IndexSet$set_at
 
 ## lowered in dependencies

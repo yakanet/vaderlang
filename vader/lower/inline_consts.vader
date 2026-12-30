@@ -196,7 +196,7 @@ add_accessor :: fn(
 // whose threads may share it, `gated_value` ; otherwise a global slot says whether
 // the value is being computed:
 //
-//     if state == STARTED { trap: read while its value is computed }
+//     if state == STARTED { panic: read while its value is computed }
 //     state = STARTED
 //     value :: <the value>
 //     state = IDLE
@@ -205,14 +205,8 @@ guarded_value :: fn(
     project_ctx: LowerProjectCtx, d: LoweredConstDecl, sym: Symbol, decls: LoweredDecl[*],
 ) -> LoweredBlock {
     span :: d.value.span
-    reentered :: LoweredExprStmt {
-        .span,
-        .expr = LoweredUnreachable {
-            .span,
-            .type   = TY_VOID,
-            .reason = "constant `${sym.name}` read while its value is computed",
-        },
-    }
+    reason :: "constant `${sym.name}` read while its value is computed"
+    reentered :: stop_with(project_ctx, decls, reason, span)
     fns :: gate_runtime_of(project_ctx, sym.module)
     if fns != null {
         return gated_value(project_ctx, fns, d, sym, reentered, decls)
@@ -244,7 +238,7 @@ guarded_value :: fn(
 // in a global slot under the constant's gate (`init_gate.vader`), and a thread that
 // finds another computing it waits, then computes its own.
 //
-//     <run compute under the gate, trap: read while its value is computed>
+//     <run compute under the gate, panic: read while its value is computed>
 //     value :: value_slot
 //     <let the gate go>
 //     value

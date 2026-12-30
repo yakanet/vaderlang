@@ -18,27 +18,32 @@ type 15 struct std_core$Buffer {  }
 type 16 array* 6 17
 type 17 array 6
 type 18 scalar bool
-string 0 "fill: "
-string 1 " "
-string 2 "load: "
-string 3 "map"
-string 4 "duplicate: "
-string 5 "vader"
-string 6 "name: "
-string 7 "label 1: "
-string 8 "none"
-string 9 "label 2: "
-string 10 "square: "
-string 11 "bump: "
-string 12 "released: "
-string 13 "filling 8 bytes into 4"
-string 14 "["
-string 15 ", "
-string 16 "]"
-string 17 "0"
-string 18 "\n"
-string 19 ""
-string 20 "helper.h"
+string 0 "`fill`: `buf` holds fewer elements than `count` says, or `count` is negative"
+string 1 "`load_data` returned NULL, which its declaration does not allow"
+string 2 "`load_data`: `size` is negative"
+string 3 "`duplicate` returned NULL, which its declaration does not allow"
+string 4 "`make_name` wrote NULL to `name`, which its declaration does not allow"
+string 5 "fill: "
+string 6 " "
+string 7 "load: "
+string 8 "map"
+string 9 "duplicate: "
+string 10 "vader"
+string 11 "name: "
+string 12 "label 1: "
+string 13 "none"
+string 14 "label 2: "
+string 15 "square: "
+string 16 "bump: "
+string 17 "released: "
+string 18 "filling 8 bytes into 4"
+string 19 "["
+string 20 ", "
+string 21 "]"
+string 22 "0"
+string 23 "\n"
+string 24 ""
+string 25 "helper.h"
 import 0 extern :release snippet$release result_type=1 param_types=11 param_c_out= param_by_address= library_headers=helper.h (pointer) -> void
 import 1 extern :released snippet$released result_type=8 library_headers=helper.h () -> i32
 import 2 extern :unload_data snippet$unload_data result_type=1 param_types=11 param_c_out= param_by_address= library_headers=helper.h (pointer) -> void
@@ -49,12 +54,13 @@ import 6 extern :duplicate snippet$duplicate$extern_import result_type=13 param_
 import 7 extern :make_name snippet$make_name$extern_import result_type=8 param_types=8,14 param_c_out=0,1 param_by_address= library_headers=helper.h (i32,ref) -> i32
 import 8 extern :lookup_label snippet$lookup_label$extern_import result_type=1 param_types=8,14 param_c_out=0,1 param_by_address= library_headers=helper.h (i32,ref) -> void
 import 9 extern :bump snippet$bump$extern_import result_type=8 param_types=12 param_c_out=1 param_by_address= library_headers=helper.h (ref) -> i32
-import 10 __c_elements_at_u8__ __c_elements_at_u8__ service=c_elements_at result_type=7 param_types=5,5 param_c_out= param_by_address= (i64,i64) -> ref
-import 11 __c_string_at __c_string_at service=c_string_at result_type=6 param_types=5 param_c_out= param_by_address= (i64) -> string
-import 12 bytes std_core$Runtime$bytes service=bytes result_type=2 param_types=6 param_c_out= param_by_address= (string) -> ref
-import 13 extern :write system_posix$write$extern_import result_type=5 param_types=8,2,4 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
-import 14 extern :vader_last_errno system_runtime$vader_last_errno result_type=8 result_c_type=int32_t library_headers=vader.h () -> i32
-import 15 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
+import 10 std_core$Runtime$panic std_core$Runtime$panic service=panic result_type=1 param_types=6 param_c_out= param_by_address= (string) -> void
+import 11 __c_elements_at_u8__ __c_elements_at_u8__ service=c_elements_at result_type=7 param_types=5,5 param_c_out= param_by_address= (i64,i64) -> ref
+import 12 __c_string_at __c_string_at service=c_string_at result_type=6 param_types=5 param_c_out= param_by_address= (i64) -> string
+import 13 bytes std_core$Runtime$bytes service=bytes result_type=2 param_types=6 param_c_out= param_by_address= (string) -> ref
+import 14 extern :write system_posix$write$extern_import result_type=5 param_types=8,2,4 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 15 extern :vader_last_errno system_runtime$vader_last_errno result_type=8 result_c_type=int32_t library_headers=vader.h () -> i32
+import 16 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 2 std_core$Display
 impl 15 std_core$ByteAccess
 export main 6
@@ -90,7 +96,9 @@ fn 0 snippet$fill (ref,u64) -> i64
     call.import 4   ; snippet$fill$extern_import
     return
   end $L1
-  unreachable "`fill`: `buf` holds fewer elements than `count` says, or `count` is negative"
+  string.const 0   ; "`fill`: `buf` holds fewer elements than `count` says, or `count` is negative"
+  call.import 10   ; std_core$Runtime$panic
+  unreachable "a no-return call returned"
 end
 
 fn 1 snippet$load_data (string) -> ref
@@ -118,7 +126,9 @@ fn 1 snippet$load_data (string) -> ref
     i64.const 0
     i64.ne
     if $L1 void
-      unreachable "`load_data` returned NULL, which its declaration does not allow"
+      string.const 1   ; "`load_data` returned NULL, which its declaration does not allow"
+      call.import 10   ; std_core$Runtime$panic
+      unreachable "a no-return call returned"
     else
       array.new 2 0   ; u8[]
       local.tee 1   ; out1
@@ -129,13 +139,15 @@ fn 1 snippet$load_data (string) -> ref
     i64.const 0
     i64.lt
     if $L2 void
-      unreachable "`load_data`: `size` is negative"
+      string.const 2   ; "`load_data`: `size` is negative"
+      call.import 10   ; std_core$Runtime$panic
+      unreachable "a no-return call returned"
     else
       local.get 2   ; returned
       ref.cast 11   ; pointer
       ref.cast 5   ; i64
       local.get 3   ; count
-      call.import 10   ; __c_elements_at_u8__
+      call.import 11   ; __c_elements_at_u8__
       local.set 1   ; out1
       local.get 2   ; returned
       ref.cast 11   ; pointer
@@ -158,7 +170,7 @@ fn 2 snippet$duplicate (string) -> string
     local.get 1   ; returned
     ref.cast 11   ; pointer
     ref.cast 5   ; i64
-    call.import 11   ; __c_string_at
+    call.import 12   ; __c_string_at
     local.set 2   ; copied
     local.get 1   ; returned
     ref.cast 11   ; pointer
@@ -166,7 +178,9 @@ fn 2 snippet$duplicate (string) -> string
     local.get 2   ; copied
     return
   end $L0
-  unreachable "`duplicate` returned NULL, which its declaration does not allow"
+  string.const 3   ; "`duplicate` returned NULL, which its declaration does not allow"
+  call.import 10   ; std_core$Runtime$panic
+  unreachable "a no-return call returned"
 end
 
 fn 3 snippet$make_name (i32) -> ref
@@ -191,7 +205,7 @@ fn 3 snippet$make_name (i32) -> ref
     local.get 3   ; written
     ref.cast 11   ; pointer
     ref.cast 5   ; i64
-    call.import 11   ; __c_string_at
+    call.import 12   ; __c_string_at
     local.set 4   ; copied
     local.get 3   ; written
     ref.cast 11   ; pointer
@@ -201,7 +215,9 @@ fn 3 snippet$make_name (i32) -> ref
     struct.new 9   ; __Tuple_i32_string_d0b3dcb6
     return
   end $L0
-  unreachable "`make_name` wrote NULL to `name`, which its declaration does not allow"
+  string.const 4   ; "`make_name` wrote NULL to `name`, which its declaration does not allow"
+  call.import 10   ; std_core$Runtime$panic
+  unreachable "a no-return call returned"
 end
 
 fn 4 snippet$lookup_label (i32) -> any
@@ -225,7 +241,7 @@ fn 4 snippet$lookup_label (i32) -> any
   local.get 2   ; written
   ref.cast 11   ; pointer
   ref.cast 5   ; i64
-  call.import 11   ; __c_string_at
+  call.import 12   ; __c_string_at
   retag 6   ; string
   return
 end
@@ -281,7 +297,7 @@ fn 6 snippet$main () -> i32
   local.set 3   ; $call_11
   local.get 4   ; __buf_2
   local.get 3   ; $call_11
-  string.const 0   ; "fill: "
+  string.const 5   ; "fill: "
   call 9   ; std_core$write_string_at
   local.set 3   ; $call_11
   local.get 4   ; __buf_2
@@ -291,7 +307,7 @@ fn 6 snippet$main () -> i32
   local.set 3   ; $call_11
   local.get 4   ; __buf_2
   local.get 3   ; $call_11
-  string.const 1   ; " "
+  string.const 6   ; " "
   call 9   ; std_core$write_string_at
   local.set 3   ; $call_11
   local.get 4   ; __buf_2
@@ -303,18 +319,18 @@ fn 6 snippet$main () -> i32
   local.get 3   ; $call_11
   call 8   ; std_core$finish_buffer
   call 17   ; std_console$println__string
-  string.const 3   ; "map"
+  string.const 8   ; "map"
   call 1   ; snippet$load_data
   call 11   ; std_core$$array$Display$to_string__u8
   local.set 2   ; __p_1
-  string.const 2   ; "load: "
+  string.const 7   ; "load: "
   local.get 2   ; __p_1
   call 7   ; concat_2
   call 17   ; std_console$println__string
-  string.const 5   ; "vader"
+  string.const 10   ; "vader"
   call 2   ; snippet$duplicate
   local.set 2   ; __p_1
-  string.const 4   ; "duplicate: "
+  string.const 9   ; "duplicate: "
   local.get 2   ; __p_1
   call 7   ; concat_2
   call 17   ; std_console$println__string
@@ -339,7 +355,7 @@ fn 6 snippet$main () -> i32
   local.set 1   ; __p_0
   local.get 4   ; __buf_2
   local.get 1   ; __p_0
-  string.const 6   ; "name: "
+  string.const 11   ; "name: "
   call 9   ; std_core$write_string_at
   local.set 1   ; __p_0
   local.get 5   ; code
@@ -352,7 +368,7 @@ fn 6 snippet$main () -> i32
   local.set 1   ; __p_0
   local.get 4   ; __buf_2
   local.get 1   ; __p_0
-  string.const 1   ; " "
+  string.const 6   ; " "
   call 9   ; std_core$write_string_at
   local.set 1   ; __p_0
   local.get 4   ; __buf_2
@@ -369,14 +385,14 @@ fn 6 snippet$main () -> i32
   local.tee 6   ; __fallback_8
   type_check 0   ; null
   if $L0 void
-    string.const 8   ; "none"
+    string.const 13   ; "none"
     local.set 2   ; __p_1
   else
     local.get 6   ; __fallback_8
     ref.cast 6   ; string
     local.set 2   ; __p_1
   end $L0
-  string.const 7   ; "label 1: "
+  string.const 12   ; "label 1: "
   local.get 2   ; __p_1
   call 7   ; concat_2
   call 17   ; std_console$println__string
@@ -385,14 +401,14 @@ fn 6 snippet$main () -> i32
   local.tee 6   ; __fallback_8
   type_check 0   ; null
   if $L1 void
-    string.const 8   ; "none"
+    string.const 13   ; "none"
     local.set 2   ; __p_1
   else
     local.get 6   ; __fallback_8
     ref.cast 6   ; string
     local.set 2   ; __p_1
   end $L1
-  string.const 9   ; "label 2: "
+  string.const 14   ; "label 2: "
   local.get 2   ; __p_1
   call 7   ; concat_2
   call 17   ; std_console$println__string
@@ -403,7 +419,7 @@ fn 6 snippet$main () -> i32
   local.set 1   ; __p_0
   local.get 4   ; __buf_2
   local.get 1   ; __p_0
-  string.const 10   ; "square: "
+  string.const 15   ; "square: "
   call 9   ; std_core$write_string_at
   local.set 1   ; __p_0
   i32.const 9
@@ -430,7 +446,7 @@ fn 6 snippet$main () -> i32
   local.set 1   ; __p_0
   local.get 4   ; __buf_2
   local.get 1   ; __p_0
-  string.const 11   ; "bump: "
+  string.const 16   ; "bump: "
   call 9   ; std_core$write_string_at
   local.set 1   ; __p_0
   local.get 5   ; code
@@ -443,7 +459,7 @@ fn 6 snippet$main () -> i32
   local.set 1   ; __p_0
   local.get 4   ; __buf_2
   local.get 1   ; __p_0
-  string.const 1   ; " "
+  string.const 6   ; " "
   call 9   ; std_core$write_string_at
   local.set 1   ; __p_0
   local.get 7   ; after
@@ -465,7 +481,7 @@ fn 6 snippet$main () -> i32
   local.set 1   ; __p_0
   local.get 4   ; __buf_2
   local.get 1   ; __p_0
-  string.const 12   ; "released: "
+  string.const 17   ; "released: "
   call 9   ; std_core$write_string_at
   local.set 1   ; __p_0
   call.import 1   ; snippet$released
@@ -480,7 +496,7 @@ fn 6 snippet$main () -> i32
   local.get 1   ; __p_0
   call 8   ; std_core$finish_buffer
   call 17   ; std_console$println__string
-  string.const 13   ; "filling 8 bytes into 4"
+  string.const 18   ; "filling 8 bytes into 4"
   call 17   ; std_console$println__string
   i64.const 20
   buffer.new
@@ -739,7 +755,7 @@ fn 11 std_core$$array$Display$to_string__u8 (ref) -> string
   buffer.new
   local.tee 3   ; __for_arr_0
   i64.const 0
-  string.const 14   ; "["
+  string.const 19   ; "["
   call 9   ; std_core$write_string_at
   local.set 2   ; size
   i64.const 0
@@ -758,7 +774,7 @@ fn 11 std_core$$array$Display$to_string__u8 (ref) -> string
       if $L5 void
         local.get 3   ; __for_arr_0
         local.get 2   ; size
-        string.const 15   ; ", "
+        string.const 20   ; ", "
         call 9   ; std_core$write_string_at
         local.set 2   ; size
       end $L5
@@ -781,7 +797,7 @@ fn 11 std_core$$array$Display$to_string__u8 (ref) -> string
   end $L3
   local.get 3   ; __for_arr_0
   local.get 2   ; size
-  string.const 16   ; "]"
+  string.const 21   ; "]"
   call 9   ; std_core$write_string_at
   local.set 2   ; size
   local.get 3   ; __for_arr_0
@@ -808,7 +824,7 @@ fn 13 std_core$format_unsigned (u64) -> string
   i64.const 0
   i64.eq
   if $L0 void
-    string.const 17   ; "0"
+    string.const 22   ; "0"
     return
   end $L0
   i64.const 0
@@ -888,7 +904,7 @@ fn 14 std_console$write (u8,string) -> void
     return
   end $L0
   local.get 1   ; arg 1
-  call.import 12   ; std_core$Runtime$bytes
+  call.import 13   ; std_core$Runtime$bytes
   local.set 2   ; buf
   i64.const 0
   local.set 3   ; sent
@@ -956,11 +972,11 @@ fn 16 std_console$write_bytes (u8,ref) -> i32
   i64.const 0
   i64.lt
   if $L1 void
-    call.import 14   ; system_runtime$vader_last_errno
+    call.import 15   ; system_runtime$vader_last_errno
     i32.const 32
     i32.eq
     if $L2 void
-      call.import 15   ; system_runtime$vader_end_on_broken_pipe
+      call.import 16   ; system_runtime$vader_end_on_broken_pipe
       local.get 3   ; written
       i64.to_i32
       return
@@ -977,7 +993,7 @@ end
 fn 17 std_console$println__string (string) -> void
   local $call_3 string
   local.get 0   ; arg 0
-  string.const 18   ; "\n"
+  string.const 23   ; "\n"
   call 7   ; concat_2
   local.set 1   ; $call_3
   i32.const 0
@@ -995,6 +1011,6 @@ fn 18 system_posix$write (i32,ref) -> i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   local.get 2   ; $cast_3
-  call.import 13   ; system_posix$write$extern_import
+  call.import 14   ; system_posix$write$extern_import
   return
 end

@@ -25,54 +25,58 @@ type 22 array 21
 type 23 array 24
 type 24 scalar f32
 type 25 array 15
-string 0 "hello"
-string 1 " "
-string 2 "origin"
-string 3 "seven"
-string 4 "floats: "
-string 5 "lengths: "
-string 6 " code="
-string 7 "nested: "
-string 8 "counts="
-string 9 ","
-string 10 "runtime-slot-"
-string 11 "slots="
-string 12 "/"
-string 13 " lost="
-string 14 "/24 collected="
-string 15 "flags="
-string 16 " len="
-string 17 "grown="
-string 18 "/40 len="
-string 19 "seed"
-string 20 "replaced-"
-string 21 "q-"
-string 22 "replaced-2"
-string 23 "queue="
-string 24 "/9 len="
-string 25 "total="
-string 26 ""
-string 27 "true"
-string 28 "false"
-string 29 "\n"
-string 30 "0"
-string 31 "1"
-string 32 "2"
-string 33 "a\\b"
-string 34 "x"
-string 35 "alpha"
-string 36 "beta"
-string 37 "size_of"
-string 38 "i64"
-string 39 "cast"
-string 40 "T"
+string 0 "singleton `counts` called while it initialises"
+string 1 "singleton `slots` called while it initialises"
+string 2 "singleton `flags` called while it initialises"
+string 3 "singleton `queue` called while it initialises"
+string 4 "hello"
+string 5 " "
+string 6 "origin"
+string 7 "seven"
+string 8 "floats: "
+string 9 "lengths: "
+string 10 " code="
+string 11 "nested: "
+string 12 "counts="
+string 13 ","
+string 14 "runtime-slot-"
+string 15 "slots="
+string 16 "/"
+string 17 " lost="
+string 18 "/24 collected="
+string 19 "flags="
+string 20 " len="
+string 21 "grown="
+string 22 "/40 len="
+string 23 "seed"
+string 24 "replaced-"
+string 25 "q-"
+string 26 "replaced-2"
+string 27 "queue="
+string 28 "/9 len="
+string 29 "total="
+string 30 ""
+string 31 "true"
+string 32 "false"
+string 33 "\n"
+string 34 "0"
+string 35 "1"
+string 36 "2"
+string 37 "a\\b"
+string 38 "x"
+string 39 "alpha"
+string 40 "beta"
+string 41 "size_of"
+string 42 "i64"
+string 43 "cast"
+string 44 "T"
 data 0 str "0" "1" "2"
 data 1 i32 hex"0a000000140000001e000000"
 data 2 f64 hex"000000000000f83f00000000000004400000000000000c40"
 data 3 f32 hex"0000803e0000003f"
 data 4 str "a\\b" "x"
-data 5 structs 13 2 2 strref 35 i32 01000000 strref 36 i32 02000000
-data 6 structs 15 3 2 strref 37 array 17 1 u8 01 strref 38 strref 39 array 17 2 u8 00 u8 01 strref 40
+data 5 structs 13 2 2 strref 39 i32 01000000 strref 40 i32 02000000
+data 6 structs 15 3 2 strref 41 array 17 1 u8 01 strref 42 strref 43 array 17 2 u8 00 u8 01 strref 44
 global 0 4 snippet counts.state
 global 1 2 snippet counts.instance
 global 2 4 snippet slots.state
@@ -81,12 +85,13 @@ global 4 4 snippet flags.state
 global 5 8 snippet flags.instance
 global 6 4 snippet queue.state
 global 7 11 snippet queue.instance
-import 0 bytes std_core$Runtime$bytes service=bytes result_type=17 param_types=7 param_c_out= param_by_address= (string) -> ref
-import 1 collect std_core$Runtime$collect service=collect result_type=1 () -> void
-import 2 collector_statistic std_core$Runtime$collector_statistic service=collector_statistic result_type=14 param_types=4 param_c_out= param_by_address= (i32) -> i64
-import 3 extern :write system_posix$write$extern_import result_type=14 param_types=4,17,20 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
-import 4 extern :vader_last_errno system_runtime$vader_last_errno result_type=4 result_c_type=int32_t library_headers=vader.h () -> i32
-import 5 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
+import 0 std_core$Runtime$panic std_core$Runtime$panic service=panic result_type=1 param_types=7 param_c_out= param_by_address= (string) -> void
+import 1 bytes std_core$Runtime$bytes service=bytes result_type=17 param_types=7 param_c_out= param_by_address= (string) -> ref
+import 2 collect std_core$Runtime$collect service=collect result_type=1 () -> void
+import 3 collector_statistic std_core$Runtime$collector_statistic service=collector_statistic result_type=14 param_types=4 param_c_out= param_by_address= (i32) -> i64
+import 4 extern :write system_posix$write$extern_import result_type=14 param_types=4,17,20 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 5 extern :vader_last_errno system_runtime$vader_last_errno result_type=4 result_c_type=int32_t library_headers=vader.h () -> i32
+import 6 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 19 std_core$ByteAccess
 export main 5
 
@@ -112,7 +117,9 @@ fn 0 snippet$counts () -> ref
     global.get 1   ; counts.instance
     return
   end $L1
-  unreachable "singleton `counts` called while it initialises"
+  string.const 0   ; "singleton `counts` called while it initialises"
+  call.import 0   ; std_core$Runtime$panic
+  unreachable "a no-return call returned"
 end
 
 fn 1 snippet$slots () -> ref
@@ -137,7 +144,9 @@ fn 1 snippet$slots () -> ref
     global.get 3   ; slots.instance
     return
   end $L1
-  unreachable "singleton `slots` called while it initialises"
+  string.const 1   ; "singleton `slots` called while it initialises"
+  call.import 0   ; std_core$Runtime$panic
+  unreachable "a no-return call returned"
 end
 
 fn 2 snippet$flags () -> ref
@@ -162,7 +171,9 @@ fn 2 snippet$flags () -> ref
     global.get 5   ; flags.instance
     return
   end $L1
-  unreachable "singleton `flags` called while it initialises"
+  string.const 2   ; "singleton `flags` called while it initialises"
+  call.import 0   ; std_core$Runtime$panic
+  unreachable "a no-return call returned"
 end
 
 fn 3 snippet$queue () -> ref
@@ -187,7 +198,9 @@ fn 3 snippet$queue () -> ref
     global.get 7   ; queue.instance
     return
   end $L1
-  unreachable "singleton `queue` called while it initialises"
+  string.const 3   ; "singleton `queue` called while it initialises"
+  call.import 0   ; std_core$Runtime$panic
+  unreachable "a no-return call returned"
 end
 
 fn 4 snippet$bump (i64) -> void
@@ -233,7 +246,7 @@ fn 5 snippet$main () -> i32
   local $idx_372 i32
   local $cast_373 i32
   local $struct_442 ref
-  string.const 0   ; "hello"
+  string.const 4   ; "hello"
   local.tee 0   ; __p_0
   string.byte_len
   local.set 1   ; $call_3
@@ -251,7 +264,7 @@ fn 5 snippet$main () -> i32
   local.set 1   ; $call_3
   local.get 2   ; __buf_1
   local.get 1   ; $call_3
-  string.const 1   ; " "
+  string.const 5   ; " "
   call 12   ; std_core$write_string_at
   local.set 1   ; $call_3
   local.get 2   ; __buf_1
@@ -261,7 +274,7 @@ fn 5 snippet$main () -> i32
   local.set 1   ; $call_3
   local.get 2   ; __buf_1
   local.get 1   ; $call_3
-  string.const 1   ; " "
+  string.const 5   ; " "
   call 12   ; std_core$write_string_at
   local.set 1   ; $call_3
   local.get 2   ; __buf_1
@@ -288,7 +301,7 @@ fn 5 snippet$main () -> i32
   struct.get 13 0   ; snippet$Spec.name
   ref.cast 7   ; string
   local.set 4   ; __p_5
-  string.const 2   ; "origin"
+  string.const 6   ; "origin"
   local.set 5   ; __p_6
   local.get 0   ; __p_0
   string.byte_len
@@ -321,7 +334,7 @@ fn 5 snippet$main () -> i32
   local.set 1   ; $call_3
   local.get 2   ; __buf_1
   local.get 1   ; $call_3
-  string.const 1   ; " "
+  string.const 5   ; " "
   call 12   ; std_core$write_string_at
   local.set 1   ; $call_3
   local.get 3   ; __p_4
@@ -334,7 +347,7 @@ fn 5 snippet$main () -> i32
   local.set 1   ; $call_3
   local.get 2   ; __buf_1
   local.get 1   ; $call_3
-  string.const 1   ; " "
+  string.const 5   ; " "
   call 12   ; std_core$write_string_at
   local.set 1   ; $call_3
   local.get 2   ; __buf_1
@@ -344,7 +357,7 @@ fn 5 snippet$main () -> i32
   local.set 1   ; $call_3
   local.get 2   ; __buf_1
   local.get 1   ; $call_3
-  string.const 1   ; " "
+  string.const 5   ; " "
   call 12   ; std_core$write_string_at
   local.set 1   ; $call_3
   local.get 2   ; __buf_1
@@ -356,7 +369,7 @@ fn 5 snippet$main () -> i32
   local.get 1   ; $call_3
   call 11   ; std_core$finish_buffer
   call 18   ; std_console$println__string
-  string.const 3   ; "seven"
+  string.const 7   ; "seven"
   local.tee 0   ; __p_0
   string.byte_len
   local.set 1   ; $call_3
@@ -388,7 +401,7 @@ fn 5 snippet$main () -> i32
   local.set 1   ; $call_3
   local.get 2   ; __buf_1
   local.get 1   ; $call_3
-  string.const 4   ; "floats: "
+  string.const 8   ; "floats: "
   call 12   ; std_core$write_string_at
   local.set 1   ; $call_3
   data.const 2 22   ; pool[2] f64[]
@@ -404,7 +417,7 @@ fn 5 snippet$main () -> i32
   local.set 1   ; $call_3
   local.get 2   ; __buf_1
   local.get 1   ; $call_3
-  string.const 1   ; " "
+  string.const 5   ; " "
   call 12   ; std_core$write_string_at
   local.set 1   ; $call_3
   data.const 3 23   ; pool[3] f32[]
@@ -439,7 +452,7 @@ fn 5 snippet$main () -> i32
   local.set 1   ; $call_3
   local.get 2   ; __buf_1
   local.get 1   ; $call_3
-  string.const 5   ; "lengths: "
+  string.const 9   ; "lengths: "
   call 12   ; std_core$write_string_at
   local.set 1   ; $call_3
   data.const 0 6   ; pool[0] string[]
@@ -452,7 +465,7 @@ fn 5 snippet$main () -> i32
   local.set 1   ; $call_3
   local.get 2   ; __buf_1
   local.get 1   ; $call_3
-  string.const 1   ; " "
+  string.const 5   ; " "
   call 12   ; std_core$write_string_at
   local.set 1   ; $call_3
   data.const 4 6   ; pool[4] string[]
@@ -465,7 +478,7 @@ fn 5 snippet$main () -> i32
   local.set 1   ; $call_3
   local.get 2   ; __buf_1
   local.get 1   ; $call_3
-  string.const 6   ; " code="
+  string.const 10   ; " code="
   call 12   ; std_core$write_string_at
   local.set 1   ; $call_3
   data.const 5 12   ; pool[5] snippet$Spec[]
@@ -521,7 +534,7 @@ fn 5 snippet$main () -> i32
   local.set 6   ; $call_36
   local.get 2   ; __buf_1
   local.get 6   ; $call_36
-  string.const 7   ; "nested: "
+  string.const 11   ; "nested: "
   call 12   ; std_core$write_string_at
   local.set 6   ; $call_36
   local.get 2   ; __buf_1
@@ -531,7 +544,7 @@ fn 5 snippet$main () -> i32
   local.set 6   ; $call_36
   local.get 2   ; __buf_1
   local.get 6   ; $call_36
-  string.const 1   ; " "
+  string.const 5   ; " "
   call 12   ; std_core$write_string_at
   local.set 6   ; $call_36
   local.get 3   ; __p_4
@@ -544,7 +557,7 @@ fn 5 snippet$main () -> i32
   local.set 6   ; $call_36
   local.get 2   ; __buf_1
   local.get 6   ; $call_36
-  string.const 1   ; " "
+  string.const 5   ; " "
   call 12   ; std_core$write_string_at
   local.set 6   ; $call_36
   local.get 2   ; __buf_1
@@ -569,7 +582,7 @@ fn 5 snippet$main () -> i32
   local.set 1   ; $call_3
   local.get 2   ; __buf_1
   local.get 1   ; $call_3
-  string.const 8   ; "counts="
+  string.const 12   ; "counts="
   call 12   ; std_core$write_string_at
   local.set 1   ; $call_3
   global.get 0   ; counts.state
@@ -594,7 +607,7 @@ fn 5 snippet$main () -> i32
   local.set 1   ; $call_3
   local.get 2   ; __buf_1
   local.get 1   ; $call_3
-  string.const 9   ; ","
+  string.const 13   ; ","
   call 12   ; std_core$write_string_at
   local.set 1   ; $call_3
   global.get 0   ; counts.state
@@ -619,7 +632,7 @@ fn 5 snippet$main () -> i32
   local.set 1   ; $call_3
   local.get 2   ; __buf_1
   local.get 1   ; $call_3
-  string.const 9   ; ","
+  string.const 13   ; ","
   call 12   ; std_core$write_string_at
   local.set 1   ; $call_3
   global.get 0   ; counts.state
@@ -670,7 +683,7 @@ fn 5 snippet$main () -> i32
       local.set 1   ; $call_3
       local.get 10   ; if_res
       local.get 1   ; $call_3
-      string.const 10   ; "runtime-slot-"
+      string.const 14   ; "runtime-slot-"
       call 12   ; std_core$write_string_at
       local.set 1   ; $call_3
       local.get 3   ; __p_4
@@ -696,7 +709,7 @@ fn 5 snippet$main () -> i32
       br $L4
     end $L5
   end $L4
-  call.import 1   ; std_core$Runtime$collect
+  call.import 2   ; std_core$Runtime$collect
   i32.const 0
   local.set 3   ; __p_4
   i32.const 0
@@ -728,7 +741,7 @@ fn 5 snippet$main () -> i32
       local.set 1   ; $call_3
       local.get 10   ; if_res
       local.get 1   ; $call_3
-      string.const 10   ; "runtime-slot-"
+      string.const 14   ; "runtime-slot-"
       call 12   ; std_core$write_string_at
       local.set 1   ; $call_3
       local.get 11   ; i
@@ -808,7 +821,7 @@ fn 5 snippet$main () -> i32
   local.set 1   ; $call_3
   local.get 2   ; __buf_1
   local.get 1   ; $call_3
-  string.const 11   ; "slots="
+  string.const 15   ; "slots="
   call 12   ; std_core$write_string_at
   local.set 1   ; $call_3
   local.get 2   ; __buf_1
@@ -818,7 +831,7 @@ fn 5 snippet$main () -> i32
   local.set 1   ; $call_3
   local.get 2   ; __buf_1
   local.get 1   ; $call_3
-  string.const 12   ; "/"
+  string.const 16   ; "/"
   call 12   ; std_core$write_string_at
   local.set 1   ; $call_3
   local.get 2   ; __buf_1
@@ -828,7 +841,7 @@ fn 5 snippet$main () -> i32
   local.set 1   ; $call_3
   local.get 2   ; __buf_1
   local.get 1   ; $call_3
-  string.const 13   ; " lost="
+  string.const 17   ; " lost="
   call 12   ; std_core$write_string_at
   local.set 1   ; $call_3
   local.get 3   ; __p_4
@@ -841,7 +854,7 @@ fn 5 snippet$main () -> i32
   local.set 1   ; $call_3
   local.get 2   ; __buf_1
   local.get 1   ; $call_3
-  string.const 14   ; "/24 collected="
+  string.const 18   ; "/24 collected="
   call 12   ; std_core$write_string_at
   local.set 1   ; $call_3
   call 19   ; std_runtime$collections
@@ -878,7 +891,7 @@ fn 5 snippet$main () -> i32
   local.set 1   ; $call_3
   local.get 2   ; __buf_1
   local.get 1   ; $call_3
-  string.const 15   ; "flags="
+  string.const 19   ; "flags="
   call 12   ; std_core$write_string_at
   local.set 1   ; $call_3
   global.get 4   ; flags.state
@@ -903,7 +916,7 @@ fn 5 snippet$main () -> i32
   local.set 1   ; $call_3
   local.get 2   ; __buf_1
   local.get 1   ; $call_3
-  string.const 9   ; ","
+  string.const 13   ; ","
   call 12   ; std_core$write_string_at
   local.set 1   ; $call_3
   global.get 4   ; flags.state
@@ -928,7 +941,7 @@ fn 5 snippet$main () -> i32
   local.set 1   ; $call_3
   local.get 2   ; __buf_1
   local.get 1   ; $call_3
-  string.const 16   ; " len="
+  string.const 20   ; " len="
   call 12   ; std_core$write_string_at
   local.set 1   ; $call_3
   global.get 4   ; flags.state
@@ -982,7 +995,7 @@ fn 5 snippet$main () -> i32
       br $L17
     end $L18
   end $L17
-  call.import 1   ; std_core$Runtime$collect
+  call.import 2   ; std_core$Runtime$collect
   i32.const 0
   local.set 3   ; __p_4
   i32.const 0
@@ -1035,7 +1048,7 @@ fn 5 snippet$main () -> i32
   local.set 1   ; $call_3
   local.get 2   ; __buf_1
   local.get 1   ; $call_3
-  string.const 17   ; "grown="
+  string.const 21   ; "grown="
   call 12   ; std_core$write_string_at
   local.set 1   ; $call_3
   local.get 3   ; __p_4
@@ -1048,7 +1061,7 @@ fn 5 snippet$main () -> i32
   local.set 1   ; $call_3
   local.get 2   ; __buf_1
   local.get 1   ; $call_3
-  string.const 18   ; "/40 len="
+  string.const 22   ; "/40 len="
   call 12   ; std_core$write_string_at
   local.set 1   ; $call_3
   global.get 0   ; counts.state
@@ -1083,7 +1096,7 @@ fn 5 snippet$main () -> i32
     call 3   ; snippet$queue
     local.set 2   ; __buf_1
   end $L24
-  string.const 19   ; "seed"
+  string.const 23   ; "seed"
   i32.const 0
   struct.new 13   ; snippet$Spec
   local.set 10   ; if_res
@@ -1097,7 +1110,7 @@ fn 5 snippet$main () -> i32
   local.set 1   ; $call_3
   local.get 10   ; if_res
   local.get 1   ; $call_3
-  string.const 20   ; "replaced-"
+  string.const 24   ; "replaced-"
   call 12   ; std_core$write_string_at
   local.set 1   ; $call_3
   i32.const 2
@@ -1137,7 +1150,7 @@ fn 5 snippet$main () -> i32
       local.set 1   ; $call_3
       local.get 10   ; if_res
       local.get 1   ; $call_3
-      string.const 21   ; "q-"
+      string.const 25   ; "q-"
       call 12   ; std_core$write_string_at
       local.set 1   ; $call_3
       local.get 3   ; __p_4
@@ -1168,7 +1181,7 @@ fn 5 snippet$main () -> i32
       br $L25
     end $L26
   end $L25
-  call.import 1   ; std_core$Runtime$collect
+  call.import 2   ; std_core$Runtime$collect
   i32.const 0
   local.set 3   ; __p_4
   global.get 6   ; queue.state
@@ -1186,7 +1199,7 @@ fn 5 snippet$main () -> i32
   array.get 11   ; snippet$Spec[*]
   struct.get 13 0   ; snippet$Spec.name
   ref.cast 7   ; string
-  string.const 22   ; "replaced-2"
+  string.const 26   ; "replaced-2"
   string.eq
   if $L28 void
     local.get 3   ; __p_4
@@ -1228,7 +1241,7 @@ fn 5 snippet$main () -> i32
       local.set 1   ; $call_3
       local.get 10   ; if_res
       local.get 1   ; $call_3
-      string.const 21   ; "q-"
+      string.const 25   ; "q-"
       call 12   ; std_core$write_string_at
       local.set 1   ; $call_3
       local.get 11   ; i
@@ -1266,7 +1279,7 @@ fn 5 snippet$main () -> i32
   local.set 1   ; $call_3
   local.get 2   ; __buf_1
   local.get 1   ; $call_3
-  string.const 23   ; "queue="
+  string.const 27   ; "queue="
   call 12   ; std_core$write_string_at
   local.set 1   ; $call_3
   local.get 3   ; __p_4
@@ -1279,7 +1292,7 @@ fn 5 snippet$main () -> i32
   local.set 1   ; $call_3
   local.get 2   ; __buf_1
   local.get 1   ; $call_3
-  string.const 24   ; "/9 len="
+  string.const 28   ; "/9 len="
   call 12   ; std_core$write_string_at
   local.set 1   ; $call_3
   global.get 6   ; queue.state
@@ -1302,7 +1315,7 @@ fn 5 snippet$main () -> i32
   local.set 1   ; $call_3
   local.get 2   ; __buf_1
   local.get 1   ; $call_3
-  string.const 6   ; " code="
+  string.const 10   ; " code="
   call 12   ; std_core$write_string_at
   local.set 1   ; $call_3
   global.get 6   ; queue.state
@@ -1366,7 +1379,7 @@ fn 5 snippet$main () -> i32
   local.set 1   ; $call_3
   local.get 2   ; __buf_1
   local.get 1   ; $call_3
-  string.const 25   ; "total="
+  string.const 29   ; "total="
   call 12   ; std_core$write_string_at
   local.set 1   ; $call_3
   local.get 3   ; __p_4
@@ -1394,7 +1407,7 @@ fn 6 snippet$counts$singleton () -> ref
 end
 
 fn 7 snippet$slots$singleton () -> ref
-  string.const 26   ; ""
+  string.const 30   ; ""
   array.new 6 1   ; string[]
   i64.const 24
   array.repeat
@@ -1585,13 +1598,13 @@ fn 14 std_core$write_bool (ref,i64,bool) -> i64
   else
     local.get 0   ; arg 0
     local.get 1   ; arg 1
-    string.const 28   ; "false"
+    string.const 32   ; "false"
     call 12   ; std_core$write_string_at
     return
   end $L0
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  string.const 27   ; "true"
+  string.const 31   ; "true"
   call 12   ; std_core$write_string_at
   return
 end
@@ -1611,7 +1624,7 @@ fn 15 std_console$write (u8,string) -> void
     return
   end $L0
   local.get 1   ; arg 1
-  call.import 0   ; std_core$Runtime$bytes
+  call.import 1   ; std_core$Runtime$bytes
   local.set 2   ; buf
   i64.const 0
   local.set 3   ; sent
@@ -1679,11 +1692,11 @@ fn 17 std_console$write_bytes (u8,ref) -> i32
   i64.const 0
   i64.lt
   if $L1 void
-    call.import 4   ; system_runtime$vader_last_errno
+    call.import 5   ; system_runtime$vader_last_errno
     i32.const 32
     i32.eq
     if $L2 void
-      call.import 5   ; system_runtime$vader_end_on_broken_pipe
+      call.import 6   ; system_runtime$vader_end_on_broken_pipe
       local.get 3   ; written
       i64.to_i32
       return
@@ -1700,7 +1713,7 @@ end
 fn 18 std_console$println__string (string) -> void
   local $call_3 string
   local.get 0   ; arg 0
-  string.const 29   ; "\n"
+  string.const 33   ; "\n"
   call 10   ; concat_2
   local.set 1   ; $call_3
   i32.const 0
@@ -1711,7 +1724,7 @@ end
 
 fn 19 std_runtime$collections () -> i64
   i32.const 0
-  call.import 2   ; std_core$Runtime$collector_statistic
+  call.import 3   ; std_core$Runtime$collector_statistic
   return
 end
 
@@ -1724,6 +1737,6 @@ fn 20 system_posix$write (i32,ref) -> i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   local.get 2   ; $cast_3
-  call.import 3   ; system_posix$write$extern_import
+  call.import 4   ; system_posix$write$extern_import
   return
 end

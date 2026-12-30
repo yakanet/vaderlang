@@ -6,9 +6,10 @@
     const LOOP: i32  accessor __const_snippet$LOOP
     global #0 i32  CACHED.state
     global #1 i32  LOOP.state
+  std_core$Runtime$panic :: fn(msg: string) -> void
   __const_snippet$CACHED :: fn() -> i32 {
       if @global(0) == 1 {
-          @unreachable("constant `CACHED` read while its value is computed")
+          std_core$Runtime$panic("constant `CACHED` read while its value is computed")
       }
       @global(0) = 1
       value: i32 = snippet.build(false)
@@ -23,7 +24,7 @@
   }
   __const_snippet$LOOP :: fn() -> i32 {
       if @global(1) == 1 {
-          @unreachable("constant `LOOP` read while its value is computed")
+          std_core$Runtime$panic("constant `LOOP` read while its value is computed")
       }
       @global(1) = 1
       value: i32 = snippet.next()

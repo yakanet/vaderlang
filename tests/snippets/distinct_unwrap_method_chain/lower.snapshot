@@ -44,6 +44,7 @@
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_intern_string(buf, c1)
   }
+  std_core$Runtime$panic :: fn(msg: string) -> void
   snippet$Name$Equals$equals :: fn(self: Name, other: Name) -> bool {
       self == other
   }

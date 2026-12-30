@@ -43,7 +43,7 @@
   snippet.hour_of :: fn(raw: i64) -> Hour {  // snippet$hour_of
       {
           if (raw < i64(0)) || (raw > i64(23)) {
-              @unreachable("value out of range: not in `Hour` (0..=23)")
+              std_core$Runtime$panic("value out of range: not in `Hour` (0..=23)")
           }
           Hour(raw)
       } :Hour
@@ -78,6 +78,7 @@
       } :string)
       return 0
   }
+  std_core$Runtime$panic :: fn(msg: string) -> void
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

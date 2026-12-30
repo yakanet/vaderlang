@@ -12,12 +12,12 @@
           count: i64 = i64(i32(out0[i64(0)]))
           if returned is null {
               if count != i64(0) {
-                  @unreachable("`samples` returned NULL, which its declaration does not allow")
+                  std_core$Runtime$panic("`samples` returned NULL, which its declaration does not allow")
               }
               [] :f64[*]
           } else {
               if count < i64(0) {
-                  @unreachable("`samples`: `count` is negative")
+                  std_core$Runtime$panic("`samples`: `count` is negative")
               }
               copied: f64[*] = __c_elements_at_f64__(i64(CPointer(returned)), count)
               snippet.release(CPointer(returned))
@@ -32,12 +32,12 @@
           count: i64 = i64(i32(out0[i64(0)]))
           if returned is null {
               if count != i64(0) {
-                  @unreachable("`samples` returned NULL, which its declaration does not allow")
+                  std_core$Runtime$panic("`samples` returned NULL, which its declaration does not allow")
               }
               [] :Celsius[*]
           } else {
               if count < i64(0) {
-                  @unreachable("`temperatures`: `count` is negative")
+                  std_core$Runtime$panic("`temperatures`: `count` is negative")
               }
               copied: Celsius[*] = __c_elements_at_snippet_Celsius__(i64(CPointer(returned)), count)
               snippet.release(CPointer(returned))
@@ -51,12 +51,12 @@
           count: i64 = n
           if returned is null {
               if count != i64(0) {
-                  @unreachable("`first_primes` returned NULL, which its declaration does not allow")
+                  std_core$Runtime$panic("`first_primes` returned NULL, which its declaration does not allow")
               }
               [] :i32[*]
           } else {
               if count < i64(0) {
-                  @unreachable("`first_primes`: `n` is negative")
+                  std_core$Runtime$panic("`first_primes`: `n` is negative")
               }
               copied: i32[*] = __c_elements_at_i32__(i64(CPointer(returned)), count)
               copied
@@ -69,7 +69,7 @@
           count: i64 = 3
           if returned is null {
               if count != i64(0) {
-                  @unreachable("`rgb` returned NULL, which its declaration does not allow")
+                  std_core$Runtime$panic("`rgb` returned NULL, which its declaration does not allow")
               }
               [] :u8[*]
           } else {
@@ -85,12 +85,12 @@
           count: i64 = i64(i32(out0[i64(0)]))
           if returned is null {
               if count != i64(0) {
-                  @unreachable("`flags` returned NULL, which its declaration does not allow")
+                  std_core$Runtime$panic("`flags` returned NULL, which its declaration does not allow")
               }
               [] :bool[*]
           } else {
               if count < i64(0) {
-                  @unreachable("`flags`: `count` is negative")
+                  std_core$Runtime$panic("`flags`: `count` is negative")
               }
               copied: bool[*] = __c_elements_at_bool__(i64(CPointer(returned)), count)
               copied
@@ -106,7 +106,7 @@
               null
           } else {
               if count < i64(0) {
-                  @unreachable("`maybe_list`: `count` is negative")
+                  std_core$Runtime$panic("`maybe_list`: `count` is negative")
               }
               copied: i32[*] = __c_elements_at_i32__(i64(CPointer(returned)), count)
               snippet.release(CPointer(returned))
@@ -121,12 +121,12 @@
           count: i64 = i64(i32(out1[i64(0)]))
           if returned is null {
               if count != i64(0) {
-                  @unreachable("`list_of` returned NULL, which its declaration does not allow")
+                  std_core$Runtime$panic("`list_of` returned NULL, which its declaration does not allow")
               }
               [] :i32[*]
           } else {
               if count < i64(0) {
-                  @unreachable("`list_of`: `count` is negative")
+                  std_core$Runtime$panic("`list_of`: `count` is negative")
               }
               copied: i32[*] = __c_elements_at_i32__(i64(CPointer(returned)), count)
               snippet.release(CPointer(returned))
@@ -141,12 +141,12 @@
           count: i64 = i64(i32(out0[i64(0)]))
           if returned is null {
               if count != i64(0) {
-                  @unreachable("`broken_list` returned NULL, which its declaration does not allow")
+                  std_core$Runtime$panic("`broken_list` returned NULL, which its declaration does not allow")
               }
               [] :i32[*]
           } else {
               if count < i64(0) {
-                  @unreachable("`broken_list`: `count` is negative")
+                  std_core$Runtime$panic("`broken_list`: `count` is negative")
               }
               copied: i32[*] = __c_elements_at_i32__(i64(CPointer(returned)), count)
               snippet.release(CPointer(returned))
@@ -210,6 +210,7 @@
   snippet$list_of$extern_import :: fn(want: i32, count: i64[]) -> CPointer | null
   snippet$broken_list$extern_import :: fn(count: i64[]) -> CPointer | null
   __c_elements_at_f64__ :: fn(address: i64, count: i64) -> f64[*]
+  std_core$Runtime$panic :: fn(msg: string) -> void
   __c_elements_at_snippet_Celsius__ :: fn(address: i64, count: i64) -> Celsius[*]
   __c_elements_at_i32__ :: fn(address: i64, count: i64) -> i32[*]
   __c_elements_at_u8__ :: fn(address: i64, count: i64) -> u8[*]

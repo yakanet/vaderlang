@@ -1,0 +1,49 @@
+// A generator that asks itself for its next element while it computes one stops the
+// program with a message. Asked again once it is suspended or finished, it goes on, or
+// gives `Stop`.
+module "snippet"
+
+import "std/console"
+
+Relay :: struct {
+    source: Iterator<i32> | null = null
+}
+
+shown :: fn(step: i32 | Stop) -> string {
+    if step is i32 {
+        return "${step}"
+    }
+    return "stop"
+}
+
+countdown :: fn(from: i32) -> Iterator<i32> {
+    n := from
+    for n > 0 {
+        yield n
+        n -= 1
+    }
+}
+
+pulled :: fn(relay: Relay) -> i32 {
+    source :: relay.source else return 0
+    step :: source.next()
+    return if step is i32 { step } else { -1 }
+}
+
+relayed :: fn(relay: Relay) -> Iterator<i32> {
+    yield pulled(relay) + 1
+    yield pulled(relay) + 2
+}
+
+main :: fn() -> i32 {
+    steps: Iterator<i32>: countdown(2)
+    println("${shown(steps.next())} ${shown(steps.next())}")
+    println("${shown(steps.next())} ${shown(steps.next())}")
+
+    relay :: Relay {}
+    looped: Iterator<i32>: relayed(relay)
+    println(shown(looped.next()))
+    relay.source = looped
+    println(shown(looped.next()))
+    return 0
+}

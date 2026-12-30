@@ -340,39 +340,42 @@ string 3 "yam"
 string 4 "plum"
 string 5 "none"
 string 6 ", never more than 3 at once: "
-string 7 "true"
-string 8 "false"
-string 9 "["
-string 10 ", "
-string 11 "]"
-string 12 "0"
-string 13 "\n"
-string 14 ""
+string 7 "generator already executing"
+string 8 "true"
+string 9 "false"
+string 10 "["
+string 11 ", "
+string 12 "]"
+string 13 "0"
+string 14 "\n"
+string 15 ""
+string 16 "value out of range: not in `i32`"
 data 0 structs 8 0 1
-import 0 spawn_thread std_core$Scheduler$spawn_thread service=spawn_thread result_type=3 param_types=21,3,9,10 param_c_out= param_by_address= (ref,i64,string,bool) -> i64
-import 1 take_back std_core$Scheduler$take_back service=take_back result_type=10 param_types=3 param_c_out= param_by_address= (i64) -> bool
-import 2 worker_count std_core$Scheduler$worker_count service=worker_count result_type=3 () -> i64
-import 3 park_count std_core$Scheduler$park_count service=park_count result_type=3 () -> i64
-import 4 wake std_core$Scheduler$wake service=wake result_type=1 param_types=3 param_c_out= param_by_address= (i64) -> void
-import 5 sleep_for std_core$Scheduler$sleep_for service=sleep_for result_type=1 param_types=3 param_c_out= param_by_address= (i64) -> void
-import 6 cancel_thread std_core$Scheduler$cancel_thread service=cancel_thread result_type=1 param_types=3 param_c_out= param_by_address= (i64) -> void
-import 7 current_thread std_core$Scheduler$current_thread service=current_thread result_type=3 () -> i64
-import 8 is_cancelled std_core$Scheduler$is_cancelled service=is_cancelled result_type=10 () -> bool
-import 9 task_ended std_core$Scheduler$task_ended service=task_ended result_type=1 () -> void
-import 10 mutex_lock std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex service=mutex_lock result_type=1 param_types=22 param_c_out= param_by_address= (ref) -> void
-import 11 mutex_unlock std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex service=mutex_unlock result_type=1 param_types=22 param_c_out= param_by_address= (ref) -> void
-import 12 mutex_wait std_core$Scheduler$mutex_wait__std_runtime_scheduler_Mutex service=mutex_wait result_type=1 param_types=22 param_c_out= param_by_address= (ref) -> void
-import 13 parking_lock std_core$Scheduler$parking_lock__std_runtime_scheduler_ParkingLock service=parking_lock result_type=1 param_types=23 param_c_out= param_by_address= (ref) -> void
-import 14 parking_unlock std_core$Scheduler$parking_unlock__std_runtime_scheduler_ParkingLock service=parking_unlock result_type=1 param_types=23 param_c_out= param_by_address= (ref) -> void
-import 15 bytes std_core$Runtime$bytes service=bytes result_type=24 param_types=9 param_c_out= param_by_address= (string) -> ref
-import 16 atomic_load std_core$Runtime$atomic_load__std_task_AtomicInt service=atomic_load result_type=3 param_types=13 param_c_out= param_by_address= (ref) -> i64
-import 17 atomic_load std_core$Runtime$atomic_load__std_task_AtomicBool service=atomic_load result_type=3 param_types=25 param_c_out= param_by_address= (ref) -> i64
-import 18 atomic_store std_core$Runtime$atomic_store__std_task_AtomicBool service=atomic_store result_type=1 param_types=25,3 param_c_out= param_by_address= (ref,i64) -> void
-import 19 atomic_add std_core$Runtime$atomic_add__std_task_AtomicInt service=atomic_add result_type=3 param_types=13,3 param_c_out= param_by_address= (ref,i64) -> i64
-import 20 atomic_compare_and_set std_core$Runtime$atomic_compare_and_set__std_task_AtomicInt service=atomic_compare_and_set result_type=10 param_types=13,3,3 param_c_out= param_by_address= (ref,i64,i64) -> bool
-import 21 extern :write system_posix$write$extern_import result_type=3 param_types=5,24,273 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
-import 22 extern :vader_last_errno system_runtime$vader_last_errno result_type=5 result_c_type=int32_t library_headers=vader.h () -> i32
-import 23 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
+import 0 std_core$Runtime$panic std_core$Runtime$panic service=panic result_type=1 param_types=9 param_c_out= param_by_address= (string) -> void
+import 1 spawn_thread std_core$Scheduler$spawn_thread service=spawn_thread result_type=3 param_types=21,3,9,10 param_c_out= param_by_address= (ref,i64,string,bool) -> i64
+import 2 take_back std_core$Scheduler$take_back service=take_back result_type=10 param_types=3 param_c_out= param_by_address= (i64) -> bool
+import 3 worker_count std_core$Scheduler$worker_count service=worker_count result_type=3 () -> i64
+import 4 park_count std_core$Scheduler$park_count service=park_count result_type=3 () -> i64
+import 5 wake std_core$Scheduler$wake service=wake result_type=1 param_types=3 param_c_out= param_by_address= (i64) -> void
+import 6 sleep_for std_core$Scheduler$sleep_for service=sleep_for result_type=1 param_types=3 param_c_out= param_by_address= (i64) -> void
+import 7 cancel_thread std_core$Scheduler$cancel_thread service=cancel_thread result_type=1 param_types=3 param_c_out= param_by_address= (i64) -> void
+import 8 current_thread std_core$Scheduler$current_thread service=current_thread result_type=3 () -> i64
+import 9 is_cancelled std_core$Scheduler$is_cancelled service=is_cancelled result_type=10 () -> bool
+import 10 task_ended std_core$Scheduler$task_ended service=task_ended result_type=1 () -> void
+import 11 mutex_lock std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex service=mutex_lock result_type=1 param_types=22 param_c_out= param_by_address= (ref) -> void
+import 12 mutex_unlock std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex service=mutex_unlock result_type=1 param_types=22 param_c_out= param_by_address= (ref) -> void
+import 13 mutex_wait std_core$Scheduler$mutex_wait__std_runtime_scheduler_Mutex service=mutex_wait result_type=1 param_types=22 param_c_out= param_by_address= (ref) -> void
+import 14 parking_lock std_core$Scheduler$parking_lock__std_runtime_scheduler_ParkingLock service=parking_lock result_type=1 param_types=23 param_c_out= param_by_address= (ref) -> void
+import 15 parking_unlock std_core$Scheduler$parking_unlock__std_runtime_scheduler_ParkingLock service=parking_unlock result_type=1 param_types=23 param_c_out= param_by_address= (ref) -> void
+import 16 bytes std_core$Runtime$bytes service=bytes result_type=24 param_types=9 param_c_out= param_by_address= (string) -> ref
+import 17 atomic_load std_core$Runtime$atomic_load__std_task_AtomicInt service=atomic_load result_type=3 param_types=13 param_c_out= param_by_address= (ref) -> i64
+import 18 atomic_load std_core$Runtime$atomic_load__std_task_AtomicBool service=atomic_load result_type=3 param_types=25 param_c_out= param_by_address= (ref) -> i64
+import 19 atomic_store std_core$Runtime$atomic_store__std_task_AtomicBool service=atomic_store result_type=1 param_types=25,3 param_c_out= param_by_address= (ref,i64) -> void
+import 20 atomic_add std_core$Runtime$atomic_add__std_task_AtomicInt service=atomic_add result_type=3 param_types=13,3 param_c_out= param_by_address= (ref,i64) -> i64
+import 21 atomic_compare_and_set std_core$Runtime$atomic_compare_and_set__std_task_AtomicInt service=atomic_compare_and_set result_type=10 param_types=13,3,3 param_c_out= param_by_address= (ref,i64,i64) -> bool
+import 22 extern :write system_posix$write$extern_import result_type=3 param_types=5,24,273 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 23 extern :vader_last_errno system_runtime$vader_last_errno result_type=5 result_c_type=int32_t library_headers=vader.h () -> i32
+import 24 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 6 std_core$Iterator
 impl 14 std_core$Iterator
 impl 15 std_core$Iterator
@@ -394,13 +397,13 @@ fn 0 snippet$wait_a_little (ref,i64) -> i64
   local.get 0   ; arg 0
   struct.get 2 0   ; snippet$Peak.now
   i64.const 1
-  call.import 19   ; std_core$Runtime$atomic_add__std_task_AtomicInt
+  call.import 20   ; std_core$Runtime$atomic_add__std_task_AtomicInt
   i64.const 1
   i64.checked_add
   local.set 2   ; now
   local.get 0   ; arg 0
   struct.get 2 1   ; snippet$Peak.most
-  call.import 16   ; std_core$Runtime$atomic_load__std_task_AtomicInt
+  call.import 17   ; std_core$Runtime$atomic_load__std_task_AtomicInt
   local.set 3   ; most
   block $L0 void
     loop $L1 void
@@ -412,11 +415,11 @@ fn 0 snippet$wait_a_little (ref,i64) -> i64
         struct.get 2 1   ; snippet$Peak.most
         local.get 3   ; most
         local.get 2   ; now
-        call.import 20   ; std_core$Runtime$atomic_compare_and_set__std_task_AtomicInt
+        call.import 21   ; std_core$Runtime$atomic_compare_and_set__std_task_AtomicInt
         br_if $L0
         local.get 0   ; arg 0
         struct.get 2 1   ; snippet$Peak.most
-        call.import 16   ; std_core$Runtime$atomic_load__std_task_AtomicInt
+        call.import 17   ; std_core$Runtime$atomic_load__std_task_AtomicInt
         local.set 3   ; most
         br $L1
       end $L2
@@ -428,7 +431,7 @@ fn 0 snippet$wait_a_little (ref,i64) -> i64
   local.get 0   ; arg 0
   struct.get 2 0   ; snippet$Peak.now
   i64.const -1
-  call.import 19   ; std_core$Runtime$atomic_add__std_task_AtomicInt
+  call.import 20   ; std_core$Runtime$atomic_add__std_task_AtomicInt
   drop
   local.get 1   ; arg 1
   return
@@ -628,7 +631,7 @@ fn 2 snippet$main () -> i32
   local.set 6   ; __off_3
   local.get 0   ; words
   struct.get 2 1   ; snippet$Peak.most
-  call.import 16   ; std_core$Runtime$atomic_load__std_task_AtomicInt
+  call.import 17   ; std_core$Runtime$atomic_load__std_task_AtomicInt
   i64.const 3
   i64.le
   local.set 7   ; $lte_107
@@ -646,149 +649,146 @@ fn 2 snippet$main () -> i32
 end
 
 fn 3 snippet$$genstate_evens$Iterator$next (ref) -> any
-  local $field_12 i64
-  local $field_13 i64
-  local $add_22 i64
-  loop $L0 void
+  local __state_1 i32
+  local $field_15 i64
+  local $field_16 i64
+  local $add_24 i64
+  local __yielded_2 i64
+  local.get 0   ; arg 0
+  struct.get 6 2   ; snippet$$genstate_evens.state
+  ref.cast 5   ; i32
+  local.tee 1   ; __state_1
+  i32.const -2
+  i32.eq
+  if $L0 void
+    string.const 7   ; "generator already executing"
+    call.import 0   ; std_core$Runtime$panic
+    unreachable "a no-return call returned"
+  else
     local.get 0   ; arg 0
-    struct.get 6 2   ; snippet$$genstate_evens.state
-    ref.cast 5   ; i32
-    i32.const 0
-    i32.eq
-    if $L1 void
-      local.get 0   ; arg 0
-      i32.const -1
-      struct.set 6 2   ; snippet$$genstate_evens.state
-      br $L0
-    end $L1
-    local.get 0   ; arg 0
-    struct.get 6 2   ; snippet$$genstate_evens.state
-    ref.cast 5   ; i32
-    i32.const 1
-    i32.eq
-    if $L2 void
-      local.get 0   ; arg 0
+    i32.const -2
+    struct.set 6 2   ; snippet$$genstate_evens.state
+    loop $L1 void
+      local.get 1   ; __state_1
       i32.const 0
-      struct.set 6 2   ; snippet$$genstate_evens.state
-    else
-      local.get 0   ; arg 0
-      struct.get 6 2   ; snippet$$genstate_evens.state
-      ref.cast 5   ; i32
-      i32.const 2
+      i32.eq
+      if $L2 void
+        i32.const -1
+        local.set 1   ; __state_1
+        br $L1
+      end $L2
+      local.get 1   ; __state_1
+      i32.const 1
       i32.eq
       if $L3 void
-        local.get 0   ; arg 0
-        struct.get 6 1   ; snippet$$genstate_evens.s1
-        ref.cast 3   ; i64
-        local.set 1   ; $field_12
-        local.get 0   ; arg 0
-        struct.get 6 0   ; snippet$$genstate_evens.s0
-        ref.cast 3   ; i64
-        local.set 2   ; $field_13
-        local.get 1   ; $field_12
-        local.get 2   ; $field_13
-        i64.lt
-        if $L4 void
-          local.get 0   ; arg 0
-          i32.const 6
-          struct.set 6 2   ; snippet$$genstate_evens.state
-        else
-          local.get 0   ; arg 0
-          i32.const 1
-          struct.set 6 2   ; snippet$$genstate_evens.state
-        end $L4
+        i32.const 0
+        local.set 1   ; __state_1
       else
-        local.get 0   ; arg 0
-        struct.get 6 2   ; snippet$$genstate_evens.state
-        ref.cast 5   ; i32
-        i32.const 3
+        local.get 1   ; __state_1
+        i32.const 2
         i32.eq
-        if $L5 void
+        if $L4 void
           local.get 0   ; arg 0
           struct.get 6 1   ; snippet$$genstate_evens.s1
           ref.cast 3   ; i64
-          i64.const 1
-          i64.add
-          local.set 3   ; $add_22
+          local.set 2   ; $field_15
           local.get 0   ; arg 0
-          local.get 3   ; $add_22
-          struct.set 6 1   ; snippet$$genstate_evens.s1
-          local.get 0   ; arg 0
-          i32.const 2
-          struct.set 6 2   ; snippet$$genstate_evens.state
+          struct.get 6 0   ; snippet$$genstate_evens.s0
+          ref.cast 3   ; i64
+          local.set 3   ; $field_16
+          local.get 2   ; $field_15
+          local.get 3   ; $field_16
+          i64.lt
+          if $L5 void
+            i32.const 6
+            local.set 1   ; __state_1
+          else
+            i32.const 1
+            local.set 1   ; __state_1
+          end $L5
         else
-          local.get 0   ; arg 0
-          struct.get 6 2   ; snippet$$genstate_evens.state
-          ref.cast 5   ; i32
-          i32.const 4
+          local.get 1   ; __state_1
+          i32.const 3
           i32.eq
           if $L6 void
             local.get 0   ; arg 0
-            i32.const 3
-            struct.set 6 2   ; snippet$$genstate_evens.state
-          else
+            struct.get 6 1   ; snippet$$genstate_evens.s1
+            ref.cast 3   ; i64
+            i64.const 1
+            i64.add
+            local.set 4   ; $add_24
             local.get 0   ; arg 0
-            struct.get 6 2   ; snippet$$genstate_evens.state
-            ref.cast 5   ; i32
-            i32.const 5
+            local.get 4   ; $add_24
+            struct.set 6 1   ; snippet$$genstate_evens.s1
+            i32.const 2
+            local.set 1   ; __state_1
+          else
+            local.get 1   ; __state_1
+            i32.const 4
             i32.eq
             if $L7 void
-              local.get 0   ; arg 0
-              i32.const 4
-              struct.set 6 2   ; snippet$$genstate_evens.state
-              local.get 0   ; arg 0
-              struct.get 6 1   ; snippet$$genstate_evens.s1
-              ref.cast 3   ; i64
-              retag 3   ; i64
-              return
-            end $L7
-            local.get 0   ; arg 0
-            struct.get 6 2   ; snippet$$genstate_evens.state
-            ref.cast 5   ; i32
-            i32.const 6
-            i32.eq
-            if $L8 void
-              local.get 0   ; arg 0
-              struct.get 6 1   ; snippet$$genstate_evens.s1
-              ref.cast 3   ; i64
-              i64.const 2
-              i64.rem
-              i64.const 0
-              i64.eq
+              i32.const 3
+              local.set 1   ; __state_1
+            else
+              local.get 1   ; __state_1
+              i32.const 5
+              i32.eq
+              if $L8 void
+                local.get 0   ; arg 0
+                struct.get 6 1   ; snippet$$genstate_evens.s1
+                ref.cast 3   ; i64
+                local.set 5   ; __yielded_2
+                local.get 0   ; arg 0
+                i32.const 4
+                struct.set 6 2   ; snippet$$genstate_evens.state
+                local.get 5   ; __yielded_2
+                retag 3   ; i64
+                return
+              end $L8
+              local.get 1   ; __state_1
+              i32.const 6
+              i32.eq
               if $L9 void
                 local.get 0   ; arg 0
-                i32.const 5
-                struct.set 6 2   ; snippet$$genstate_evens.state
-              else
-                local.get 0   ; arg 0
-                i32.const 3
-                struct.set 6 2   ; snippet$$genstate_evens.state
-              end $L9
-            else
-              local.get 0   ; arg 0
-              struct.get 6 2   ; snippet$$genstate_evens.state
-              ref.cast 5   ; i32
-              i32.const 7
-              i32.eq
-              if $L10 void
-              else
-                data.const 0 276   ; pool[0] std_core$Stop[]
+                struct.get 6 1   ; snippet$$genstate_evens.s1
+                ref.cast 3   ; i64
+                i64.const 2
+                i64.rem
                 i64.const 0
-                array.get 276 safe   ; std_core$Stop[]
-                return
-              end $L10
-              local.get 0   ; arg 0
-              i64.const 0
-              struct.set 6 1   ; snippet$$genstate_evens.s1
-              local.get 0   ; arg 0
-              i32.const 2
-              struct.set 6 2   ; snippet$$genstate_evens.state
-            end $L8
+                i64.eq
+                if $L10 void
+                  i32.const 5
+                  local.set 1   ; __state_1
+                else
+                  i32.const 3
+                  local.set 1   ; __state_1
+                end $L10
+              else
+                local.get 1   ; __state_1
+                i32.const 7
+                i32.eq
+                if $L11 void
+                else
+                  local.get 0   ; arg 0
+                  i32.const -1
+                  struct.set 6 2   ; snippet$$genstate_evens.state
+                  data.const 0 276   ; pool[0] std_core$Stop[]
+                  i64.const 0
+                  array.get 276 safe   ; std_core$Stop[]
+                  return
+                end $L11
+                local.get 0   ; arg 0
+                i64.const 0
+                struct.set 6 1   ; snippet$$genstate_evens.s1
+                i32.const 2
+                local.set 1   ; __state_1
+              end $L9
+            end $L7
           end $L6
-        end $L5
+        end $L4
       end $L3
-    end $L2
-    br $L0
+      br $L1
+    end $L1
   end $L0
 end
 
@@ -1188,13 +1188,13 @@ fn 20 std_core$write_bool (ref,i64,bool) -> i64
   else
     local.get 0   ; arg 0
     local.get 1   ; arg 1
-    string.const 8   ; "false"
+    string.const 9   ; "false"
     call 18   ; std_core$write_string_at
     return
   end $L0
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  string.const 7   ; "true"
+  string.const 8   ; "true"
   call 18   ; std_core$write_string_at
   return
 end
@@ -1268,7 +1268,7 @@ fn 21 std_core$$array$Display$to_string__i64 (ref) -> string
   buffer.new
   local.tee 3   ; __for_arr_0
   i64.const 0
-  string.const 9   ; "["
+  string.const 10   ; "["
   call 18   ; std_core$write_string_at
   local.set 2   ; size
   i64.const 0
@@ -1287,7 +1287,7 @@ fn 21 std_core$$array$Display$to_string__i64 (ref) -> string
       if $L5 void
         local.get 3   ; __for_arr_0
         local.get 2   ; size
-        string.const 10   ; ", "
+        string.const 11   ; ", "
         call 18   ; std_core$write_string_at
         local.set 2   ; size
       end $L5
@@ -1310,7 +1310,7 @@ fn 21 std_core$$array$Display$to_string__i64 (ref) -> string
   end $L3
   local.get 3   ; __for_arr_0
   local.get 2   ; size
-  string.const 11   ; "]"
+  string.const 12   ; "]"
   call 18   ; std_core$write_string_at
   local.set 2   ; size
   local.get 3   ; __for_arr_0
@@ -1389,7 +1389,7 @@ fn 22 std_core$$array$Display$to_string__string (ref) -> string
   buffer.new
   local.tee 3   ; __for_arr_0
   i64.const 0
-  string.const 9   ; "["
+  string.const 10   ; "["
   call 18   ; std_core$write_string_at
   local.set 2   ; size
   i64.const 0
@@ -1408,7 +1408,7 @@ fn 22 std_core$$array$Display$to_string__string (ref) -> string
       if $L5 void
         local.get 3   ; __for_arr_0
         local.get 2   ; size
-        string.const 10   ; ", "
+        string.const 11   ; ", "
         call 18   ; std_core$write_string_at
         local.set 2   ; size
       end $L5
@@ -1431,7 +1431,7 @@ fn 22 std_core$$array$Display$to_string__string (ref) -> string
   end $L3
   local.get 3   ; __for_arr_0
   local.get 2   ; size
-  string.const 11   ; "]"
+  string.const 12   ; "]"
   call 18   ; std_core$write_string_at
   local.set 2   ; size
   local.get 3   ; __for_arr_0
@@ -1509,7 +1509,7 @@ fn 23 std_core$$array$Display$to_string__i32 (ref) -> string
   buffer.new
   local.tee 3   ; __for_arr_0
   i64.const 0
-  string.const 9   ; "["
+  string.const 10   ; "["
   call 18   ; std_core$write_string_at
   local.set 2   ; size
   i64.const 0
@@ -1528,7 +1528,7 @@ fn 23 std_core$$array$Display$to_string__i32 (ref) -> string
       if $L5 void
         local.get 3   ; __for_arr_0
         local.get 2   ; size
-        string.const 10   ; ", "
+        string.const 11   ; ", "
         call 18   ; std_core$write_string_at
         local.set 2   ; size
       end $L5
@@ -1551,7 +1551,7 @@ fn 23 std_core$$array$Display$to_string__i32 (ref) -> string
   end $L3
   local.get 3   ; __for_arr_0
   local.get 2   ; size
-  string.const 11   ; "]"
+  string.const 12   ; "]"
   call 18   ; std_core$write_string_at
   local.set 2   ; size
   local.get 3   ; __for_arr_0
@@ -1625,7 +1625,7 @@ fn 31 std_core$format_signed (i64) -> string
   i64.const 0
   i64.eq
   if $L0 void
-    string.const 12   ; "0"
+    string.const 13   ; "0"
     return
   end $L0
   local.get 0   ; arg 0
@@ -1759,7 +1759,7 @@ fn 33 std_console$write (u8,string) -> void
     return
   end $L0
   local.get 1   ; arg 1
-  call.import 15   ; std_core$Runtime$bytes
+  call.import 16   ; std_core$Runtime$bytes
   local.set 2   ; buf
   i64.const 0
   local.set 3   ; sent
@@ -1827,11 +1827,11 @@ fn 35 std_console$write_bytes (u8,ref) -> i32
   i64.const 0
   i64.lt
   if $L1 void
-    call.import 22   ; system_runtime$vader_last_errno
+    call.import 23   ; system_runtime$vader_last_errno
     i32.const 32
     i32.eq
     if $L2 void
-      call.import 23   ; system_runtime$vader_end_on_broken_pipe
+      call.import 24   ; system_runtime$vader_end_on_broken_pipe
       local.get 3   ; written
       i64.to_i32
       return
@@ -1861,7 +1861,7 @@ fn 36 std_console$println__bool (bool) -> void
   local.set 2   ; __off_1
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
-  string.const 13   ; "\n"
+  string.const 14   ; "\n"
   call 18   ; std_core$write_string_at
   local.set 2   ; __off_1
   local.get 1   ; __buf_0
@@ -1890,7 +1890,7 @@ fn 37 std_console$println__i64 (i64) -> void
   local.set 2   ; __off_1
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
-  string.const 13   ; "\n"
+  string.const 14   ; "\n"
   call 18   ; std_core$write_string_at
   local.set 2   ; __off_1
   local.get 1   ; __buf_0
@@ -1906,7 +1906,7 @@ end
 fn 38 std_console$println__string (string) -> void
   local $call_3 string
   local.get 0   ; arg 0
-  string.const 13   ; "\n"
+  string.const 14   ; "\n"
   call 14   ; concat_2
   local.set 1   ; $call_3
   i32.const 0
@@ -1934,7 +1934,7 @@ end
 
 fn 40 std_task$sleep (i64) -> void
   local.get 0   ; arg 0
-  call.import 5   ; std_core$Scheduler$sleep_for
+  call.import 6   ; std_core$Scheduler$sleep_for
   return
 end
 
@@ -1989,14 +1989,14 @@ fn 44 std_task$store_1 (ref,bool) -> void
     local.set 2   ; if_res
     local.get 0   ; arg 0
     local.get 2   ; if_res
-    call.import 18   ; std_core$Runtime$atomic_store__std_task_AtomicBool
+    call.import 19   ; std_core$Runtime$atomic_store__std_task_AtomicBool
     return
   end $L0
   i64.const 0
   local.set 2   ; if_res
   local.get 0   ; arg 0
   local.get 2   ; if_res
-  call.import 18   ; std_core$Runtime$atomic_store__std_task_AtomicBool
+  call.import 19   ; std_core$Runtime$atomic_store__std_task_AtomicBool
   return
 end
 
@@ -2030,7 +2030,7 @@ end
 
 fn 46 std_task$flag_of (ref) -> bool
   local.get 0   ; arg 0
-  call.import 17   ; std_core$Runtime$atomic_load__std_task_AtomicBool
+  call.import 18   ; std_core$Runtime$atomic_load__std_task_AtomicBool
   i64.const 0
   i64.ne
   return
@@ -2056,9 +2056,9 @@ fn 47 std_task$start_fork__AnyObject (ref) -> ref
   struct.new 30   ; __lambda_env_std_task_130
   make_closure 48 21   ; __lambda_std_task_129 fn
   i64.const -1
-  string.const 14   ; ""
+  string.const 15   ; ""
   bool.const true
-  call.import 0   ; std_core$Scheduler$spawn_thread
+  call.import 1   ; std_core$Scheduler$spawn_thread
   local.set 3   ; $call_14
   local.get 1   ; $struct_3
   local.get 3   ; $call_14
@@ -2094,9 +2094,9 @@ fn 49 std_task$start_fork__bool___null (ref) -> ref
   struct.new 34   ; __lambda_env_std_task_196
   make_closure 50 21   ; __lambda_std_task_195 fn
   i64.const -1
-  string.const 14   ; ""
+  string.const 15   ; ""
   bool.const true
-  call.import 0   ; std_core$Scheduler$spawn_thread
+  call.import 1   ; std_core$Scheduler$spawn_thread
   local.set 3   ; $call_14
   local.get 1   ; $struct_3
   local.get 3   ; $call_14
@@ -2132,9 +2132,9 @@ fn 51 std_task$start_fork__i64 (ref) -> ref
   struct.new 37   ; __lambda_env_std_task_148
   make_closure 52 21   ; __lambda_std_task_147 fn
   i64.const -1
-  string.const 14   ; ""
+  string.const 15   ; ""
   bool.const true
-  call.import 0   ; std_core$Scheduler$spawn_thread
+  call.import 1   ; std_core$Scheduler$spawn_thread
   local.set 3   ; $call_14
   local.get 1   ; $struct_3
   local.get 3   ; $call_14
@@ -2170,9 +2170,9 @@ fn 53 std_task$start_fork__std_task_Folded_std_task_Keyed_string__i64____null___
   struct.new 43   ; __lambda_env_std_task_202
   make_closure 54 21   ; __lambda_std_task_201 fn
   i64.const -1
-  string.const 14   ; ""
+  string.const 15   ; ""
   bool.const true
-  call.import 0   ; std_core$Scheduler$spawn_thread
+  call.import 1   ; std_core$Scheduler$spawn_thread
   local.set 3   ; $call_14
   local.get 1   ; $struct_3
   local.get 3   ; $call_14
@@ -2208,9 +2208,9 @@ fn 55 std_task$start_fork__std_task_Folded_string_____ (ref) -> ref
   struct.new 49   ; __lambda_env_std_task_166
   make_closure 56 21   ; __lambda_std_task_165 fn
   i64.const -1
-  string.const 14   ; ""
+  string.const 15   ; ""
   bool.const true
-  call.import 0   ; std_core$Scheduler$spawn_thread
+  call.import 1   ; std_core$Scheduler$spawn_thread
   local.set 3   ; $call_14
   local.get 1   ; $struct_3
   local.get 3   ; $call_14
@@ -2246,9 +2246,9 @@ fn 57 std_task$start_fork__std_task_Keyed_string__i64____null (ref) -> ref
   struct.new 53   ; __lambda_env_std_task_180
   make_closure 58 21   ; __lambda_std_task_179 fn
   i64.const -1
-  string.const 14   ; ""
+  string.const 15   ; ""
   bool.const true
-  call.import 0   ; std_core$Scheduler$spawn_thread
+  call.import 1   ; std_core$Scheduler$spawn_thread
   local.set 3   ; $call_14
   local.get 1   ; $struct_3
   local.get 3   ; $call_14
@@ -2284,9 +2284,9 @@ fn 59 std_task$start_fork__string__ (ref) -> ref
   struct.new 57   ; __lambda_env_std_task_138
   make_closure 60 21   ; __lambda_std_task_137 fn
   i64.const -1
-  string.const 14   ; ""
+  string.const 15   ; ""
   bool.const true
-  call.import 0   ; std_core$Scheduler$spawn_thread
+  call.import 1   ; std_core$Scheduler$spawn_thread
   local.set 3   ; $call_14
   local.get 1   ; $struct_3
   local.get 3   ; $call_14
@@ -2308,7 +2308,7 @@ fn 61 std_task$run_fork__Any (ref) -> void
   struct.new 58   ; __defer_env_std_task_212
   make_closure 62 21   ; __defer_std_task_211 fn
   defer.push
-  call.import 8   ; std_core$Scheduler$is_cancelled
+  call.import 9   ; std_core$Scheduler$is_cancelled
   if $L0 void
   else
     local.get 0   ; arg 0
@@ -2317,14 +2317,14 @@ fn 61 std_task$run_fork__Any (ref) -> void
     local.set 1   ; value
     local.get 0   ; arg 0
     struct.get 33 2   ; std_task$Fork__Any.mutex
-    call.import 10   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
+    call.import 11   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
     local.get 0   ; arg 0
     struct.get 33 4   ; std_task$Fork__Any.result
     local.get 1   ; value
     array.push 32   ; ref
     local.get 0   ; arg 0
     struct.get 33 2   ; std_task$Fork__Any.mutex
-    call.import 11   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
+    call.import 12   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
     defer.pop_exec 1
     return
   end $L0
@@ -2345,7 +2345,7 @@ fn 63 std_task$run_fork__AnyObject (ref) -> void
   struct.new 59   ; __defer_env_std_task_162
   make_closure 64 21   ; __defer_std_task_161 fn
   defer.push
-  call.import 8   ; std_core$Scheduler$is_cancelled
+  call.import 9   ; std_core$Scheduler$is_cancelled
   if $L0 void
   else
     local.get 0   ; arg 0
@@ -2354,14 +2354,14 @@ fn 63 std_task$run_fork__AnyObject (ref) -> void
     local.set 1   ; value
     local.get 0   ; arg 0
     struct.get 29 2   ; std_task$Fork__AnyObject.mutex
-    call.import 10   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
+    call.import 11   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
     local.get 0   ; arg 0
     struct.get 29 4   ; std_task$Fork__AnyObject.result
     local.get 1   ; value
     array.push 28   ; ref obj
     local.get 0   ; arg 0
     struct.get 29 2   ; std_task$Fork__AnyObject.mutex
-    call.import 11   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
+    call.import 12   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
     defer.pop_exec 1
     return
   end $L0
@@ -2382,7 +2382,7 @@ fn 65 std_task$run_fork__i64 (ref) -> void
   struct.new 60   ; __defer_env_std_task_184
   make_closure 66 21   ; __defer_std_task_183 fn
   defer.push
-  call.import 8   ; std_core$Scheduler$is_cancelled
+  call.import 9   ; std_core$Scheduler$is_cancelled
   if $L0 void
   else
     local.get 0   ; arg 0
@@ -2391,14 +2391,14 @@ fn 65 std_task$run_fork__i64 (ref) -> void
     local.set 1   ; value
     local.get 0   ; arg 0
     struct.get 36 2   ; std_task$Fork__i64.mutex
-    call.import 10   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
+    call.import 11   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
     local.get 0   ; arg 0
     struct.get 36 4   ; std_task$Fork__i64.result
     local.get 1   ; value
     array.push 3   ; i64
     local.get 0   ; arg 0
     struct.get 36 2   ; std_task$Fork__i64.mutex
-    call.import 11   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
+    call.import 12   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
     defer.pop_exec 1
     return
   end $L0
@@ -2419,7 +2419,7 @@ fn 67 std_task$run_fork__std_task_Folded_std_task_Keyed_string__i64____null___ (
   struct.new 61   ; __defer_env_std_task_216
   make_closure 68 21   ; __defer_std_task_215 fn
   defer.push
-  call.import 8   ; std_core$Scheduler$is_cancelled
+  call.import 9   ; std_core$Scheduler$is_cancelled
   if $L0 void
   else
     local.get 0   ; arg 0
@@ -2428,14 +2428,14 @@ fn 67 std_task$run_fork__std_task_Folded_std_task_Keyed_string__i64____null___ (
     local.set 1   ; value
     local.get 0   ; arg 0
     struct.get 42 2   ; std_task$Fork__std_task_Folded_std_task_Keyed_string__i64____null___.mutex
-    call.import 10   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
+    call.import 11   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
     local.get 0   ; arg 0
     struct.get 42 4   ; std_task$Fork__std_task_Folded_std_task_Keyed_string__i64____null___.result
     local.get 1   ; value
     array.push 39   ; std_task$Folded__std_task_Keyed_string__i64____null[*]
     local.get 0   ; arg 0
     struct.get 42 2   ; std_task$Fork__std_task_Folded_std_task_Keyed_string__i64____null___.mutex
-    call.import 11   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
+    call.import 12   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
     defer.pop_exec 1
     return
   end $L0
@@ -2456,7 +2456,7 @@ fn 69 std_task$run_fork__std_task_Folded_string_____ (ref) -> void
   struct.new 62   ; __defer_env_std_task_198
   make_closure 70 21   ; __defer_std_task_197 fn
   defer.push
-  call.import 8   ; std_core$Scheduler$is_cancelled
+  call.import 9   ; std_core$Scheduler$is_cancelled
   if $L0 void
   else
     local.get 0   ; arg 0
@@ -2465,14 +2465,14 @@ fn 69 std_task$run_fork__std_task_Folded_string_____ (ref) -> void
     local.set 1   ; value
     local.get 0   ; arg 0
     struct.get 48 2   ; std_task$Fork__std_task_Folded_string_____.mutex
-    call.import 10   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
+    call.import 11   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
     local.get 0   ; arg 0
     struct.get 48 4   ; std_task$Fork__std_task_Folded_string_____.result
     local.get 1   ; value
     array.push 45   ; std_task$Folded__string__[*]
     local.get 0   ; arg 0
     struct.get 48 2   ; std_task$Fork__std_task_Folded_string_____.mutex
-    call.import 11   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
+    call.import 12   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
     defer.pop_exec 1
     return
   end $L0
@@ -2493,7 +2493,7 @@ fn 71 std_task$run_fork__std_task_Keyed_string__i64____null (ref) -> void
   struct.new 63   ; __defer_env_std_task_206
   make_closure 72 21   ; __defer_std_task_205 fn
   defer.push
-  call.import 8   ; std_core$Scheduler$is_cancelled
+  call.import 9   ; std_core$Scheduler$is_cancelled
   if $L0 void
   else
     local.get 0   ; arg 0
@@ -2502,14 +2502,14 @@ fn 71 std_task$run_fork__std_task_Keyed_string__i64____null (ref) -> void
     local.set 1   ; value
     local.get 0   ; arg 0
     struct.get 52 2   ; std_task$Fork__std_task_Keyed_string__i64____null.mutex
-    call.import 10   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
+    call.import 11   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
     local.get 0   ; arg 0
     struct.get 52 4   ; std_task$Fork__std_task_Keyed_string__i64____null.result
     local.get 1   ; value
     array.push 51   ; union
     local.get 0   ; arg 0
     struct.get 52 2   ; std_task$Fork__std_task_Keyed_string__i64____null.mutex
-    call.import 11   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
+    call.import 12   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
     defer.pop_exec 1
     return
   end $L0
@@ -2530,7 +2530,7 @@ fn 73 std_task$run_fork__string__ (ref) -> void
   struct.new 64   ; __defer_env_std_task_170
   make_closure 74 21   ; __defer_std_task_169 fn
   defer.push
-  call.import 8   ; std_core$Scheduler$is_cancelled
+  call.import 9   ; std_core$Scheduler$is_cancelled
   if $L0 void
   else
     local.get 0   ; arg 0
@@ -2539,14 +2539,14 @@ fn 73 std_task$run_fork__string__ (ref) -> void
     local.set 1   ; value
     local.get 0   ; arg 0
     struct.get 56 2   ; std_task$Fork__string__.mutex
-    call.import 10   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
+    call.import 11   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
     local.get 0   ; arg 0
     struct.get 56 4   ; std_task$Fork__string__.result
     local.get 1   ; value
     array.push 55   ; string[*]
     local.get 0   ; arg 0
     struct.get 56 2   ; std_task$Fork__string__.mutex
-    call.import 11   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
+    call.import 12   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
     defer.pop_exec 1
     return
   end $L0
@@ -2562,10 +2562,10 @@ fn 74 __defer_std_task_169 (ref) -> void
 end
 
 fn 75 std_task$end_fork__Any (ref) -> void
-  call.import 9   ; std_core$Scheduler$task_ended
+  call.import 10   ; std_core$Scheduler$task_ended
   local.get 0   ; arg 0
   struct.get 33 2   ; std_task$Fork__Any.mutex
-  call.import 10   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
+  call.import 11   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
   local.get 0   ; arg 0
   bool.const true
   struct.set 33 3   ; std_task$Fork__Any.ended
@@ -2578,23 +2578,23 @@ fn 75 std_task$end_fork__Any (ref) -> void
     local.get 0   ; arg 0
     struct.get 33 5   ; std_task$Fork__Any.waiter
     ref.cast 3   ; i64
-    call.import 4   ; std_core$Scheduler$wake
+    call.import 5   ; std_core$Scheduler$wake
     local.get 0   ; arg 0
     struct.get 33 2   ; std_task$Fork__Any.mutex
-    call.import 11   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
+    call.import 12   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
     return
   end $L0
   local.get 0   ; arg 0
   struct.get 33 2   ; std_task$Fork__Any.mutex
-  call.import 11   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
+  call.import 12   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
   return
 end
 
 fn 76 std_task$end_fork__AnyObject (ref) -> void
-  call.import 9   ; std_core$Scheduler$task_ended
+  call.import 10   ; std_core$Scheduler$task_ended
   local.get 0   ; arg 0
   struct.get 29 2   ; std_task$Fork__AnyObject.mutex
-  call.import 10   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
+  call.import 11   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
   local.get 0   ; arg 0
   bool.const true
   struct.set 29 3   ; std_task$Fork__AnyObject.ended
@@ -2607,23 +2607,23 @@ fn 76 std_task$end_fork__AnyObject (ref) -> void
     local.get 0   ; arg 0
     struct.get 29 5   ; std_task$Fork__AnyObject.waiter
     ref.cast 3   ; i64
-    call.import 4   ; std_core$Scheduler$wake
+    call.import 5   ; std_core$Scheduler$wake
     local.get 0   ; arg 0
     struct.get 29 2   ; std_task$Fork__AnyObject.mutex
-    call.import 11   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
+    call.import 12   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
     return
   end $L0
   local.get 0   ; arg 0
   struct.get 29 2   ; std_task$Fork__AnyObject.mutex
-  call.import 11   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
+  call.import 12   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
   return
 end
 
 fn 77 std_task$end_fork__i64 (ref) -> void
-  call.import 9   ; std_core$Scheduler$task_ended
+  call.import 10   ; std_core$Scheduler$task_ended
   local.get 0   ; arg 0
   struct.get 36 2   ; std_task$Fork__i64.mutex
-  call.import 10   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
+  call.import 11   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
   local.get 0   ; arg 0
   bool.const true
   struct.set 36 3   ; std_task$Fork__i64.ended
@@ -2636,23 +2636,23 @@ fn 77 std_task$end_fork__i64 (ref) -> void
     local.get 0   ; arg 0
     struct.get 36 5   ; std_task$Fork__i64.waiter
     ref.cast 3   ; i64
-    call.import 4   ; std_core$Scheduler$wake
+    call.import 5   ; std_core$Scheduler$wake
     local.get 0   ; arg 0
     struct.get 36 2   ; std_task$Fork__i64.mutex
-    call.import 11   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
+    call.import 12   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
     return
   end $L0
   local.get 0   ; arg 0
   struct.get 36 2   ; std_task$Fork__i64.mutex
-  call.import 11   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
+  call.import 12   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
   return
 end
 
 fn 78 std_task$end_fork__std_task_Folded_std_task_Keyed_string__i64____null___ (ref) -> void
-  call.import 9   ; std_core$Scheduler$task_ended
+  call.import 10   ; std_core$Scheduler$task_ended
   local.get 0   ; arg 0
   struct.get 42 2   ; std_task$Fork__std_task_Folded_std_task_Keyed_string__i64____null___.mutex
-  call.import 10   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
+  call.import 11   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
   local.get 0   ; arg 0
   bool.const true
   struct.set 42 3   ; std_task$Fork__std_task_Folded_std_task_Keyed_string__i64____null___.ended
@@ -2665,23 +2665,23 @@ fn 78 std_task$end_fork__std_task_Folded_std_task_Keyed_string__i64____null___ (
     local.get 0   ; arg 0
     struct.get 42 5   ; std_task$Fork__std_task_Folded_std_task_Keyed_string__i64____null___.waiter
     ref.cast 3   ; i64
-    call.import 4   ; std_core$Scheduler$wake
+    call.import 5   ; std_core$Scheduler$wake
     local.get 0   ; arg 0
     struct.get 42 2   ; std_task$Fork__std_task_Folded_std_task_Keyed_string__i64____null___.mutex
-    call.import 11   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
+    call.import 12   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
     return
   end $L0
   local.get 0   ; arg 0
   struct.get 42 2   ; std_task$Fork__std_task_Folded_std_task_Keyed_string__i64____null___.mutex
-  call.import 11   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
+  call.import 12   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
   return
 end
 
 fn 79 std_task$end_fork__std_task_Folded_string_____ (ref) -> void
-  call.import 9   ; std_core$Scheduler$task_ended
+  call.import 10   ; std_core$Scheduler$task_ended
   local.get 0   ; arg 0
   struct.get 48 2   ; std_task$Fork__std_task_Folded_string_____.mutex
-  call.import 10   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
+  call.import 11   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
   local.get 0   ; arg 0
   bool.const true
   struct.set 48 3   ; std_task$Fork__std_task_Folded_string_____.ended
@@ -2694,23 +2694,23 @@ fn 79 std_task$end_fork__std_task_Folded_string_____ (ref) -> void
     local.get 0   ; arg 0
     struct.get 48 5   ; std_task$Fork__std_task_Folded_string_____.waiter
     ref.cast 3   ; i64
-    call.import 4   ; std_core$Scheduler$wake
+    call.import 5   ; std_core$Scheduler$wake
     local.get 0   ; arg 0
     struct.get 48 2   ; std_task$Fork__std_task_Folded_string_____.mutex
-    call.import 11   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
+    call.import 12   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
     return
   end $L0
   local.get 0   ; arg 0
   struct.get 48 2   ; std_task$Fork__std_task_Folded_string_____.mutex
-  call.import 11   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
+  call.import 12   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
   return
 end
 
 fn 80 std_task$end_fork__std_task_Keyed_string__i64____null (ref) -> void
-  call.import 9   ; std_core$Scheduler$task_ended
+  call.import 10   ; std_core$Scheduler$task_ended
   local.get 0   ; arg 0
   struct.get 52 2   ; std_task$Fork__std_task_Keyed_string__i64____null.mutex
-  call.import 10   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
+  call.import 11   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
   local.get 0   ; arg 0
   bool.const true
   struct.set 52 3   ; std_task$Fork__std_task_Keyed_string__i64____null.ended
@@ -2723,23 +2723,23 @@ fn 80 std_task$end_fork__std_task_Keyed_string__i64____null (ref) -> void
     local.get 0   ; arg 0
     struct.get 52 5   ; std_task$Fork__std_task_Keyed_string__i64____null.waiter
     ref.cast 3   ; i64
-    call.import 4   ; std_core$Scheduler$wake
+    call.import 5   ; std_core$Scheduler$wake
     local.get 0   ; arg 0
     struct.get 52 2   ; std_task$Fork__std_task_Keyed_string__i64____null.mutex
-    call.import 11   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
+    call.import 12   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
     return
   end $L0
   local.get 0   ; arg 0
   struct.get 52 2   ; std_task$Fork__std_task_Keyed_string__i64____null.mutex
-  call.import 11   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
+  call.import 12   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
   return
 end
 
 fn 81 std_task$end_fork__string__ (ref) -> void
-  call.import 9   ; std_core$Scheduler$task_ended
+  call.import 10   ; std_core$Scheduler$task_ended
   local.get 0   ; arg 0
   struct.get 56 2   ; std_task$Fork__string__.mutex
-  call.import 10   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
+  call.import 11   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
   local.get 0   ; arg 0
   bool.const true
   struct.set 56 3   ; std_task$Fork__string__.ended
@@ -2752,15 +2752,15 @@ fn 81 std_task$end_fork__string__ (ref) -> void
     local.get 0   ; arg 0
     struct.get 56 5   ; std_task$Fork__string__.waiter
     ref.cast 3   ; i64
-    call.import 4   ; std_core$Scheduler$wake
+    call.import 5   ; std_core$Scheduler$wake
     local.get 0   ; arg 0
     struct.get 56 2   ; std_task$Fork__string__.mutex
-    call.import 11   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
+    call.import 12   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
     return
   end $L0
   local.get 0   ; arg 0
   struct.get 56 2   ; std_task$Fork__string__.mutex
-  call.import 11   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
+  call.import 12   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
   return
 end
 
@@ -2768,7 +2768,7 @@ fn 82 std_task$finish_fork__bool___null (ref) -> any
   local.get 0   ; arg 0
   struct.get 65 1   ; std_task$Fork__bool___null.thread
   ref.cast 3   ; i64
-  call.import 1   ; std_core$Scheduler$take_back
+  call.import 2   ; std_core$Scheduler$take_back
   if $L0 void
     local.get 0   ; arg 0
     struct.get 65 0   ; std_task$Fork__bool___null.entry
@@ -2783,8 +2783,8 @@ fn 82 std_task$finish_fork__bool___null (ref) -> any
   i64.const 0
   i64.eq
   if $L1 void
-    call.import 7   ; std_core$Scheduler$current_thread
-    call.import 6   ; std_core$Scheduler$cancel_thread
+    call.import 8   ; std_core$Scheduler$current_thread
+    call.import 7   ; std_core$Scheduler$cancel_thread
   end $L1
   local.get 0   ; arg 0
   struct.get 65 4   ; std_task$Fork__bool___null.result
@@ -2797,7 +2797,7 @@ fn 83 std_task$finish_fork__i32__ (ref) -> ref
   local.get 0   ; arg 0
   struct.get 67 1   ; std_task$Fork__i32__.thread
   ref.cast 3   ; i64
-  call.import 1   ; std_core$Scheduler$take_back
+  call.import 2   ; std_core$Scheduler$take_back
   if $L0 void
     local.get 0   ; arg 0
     struct.get 67 0   ; std_task$Fork__i32__.entry
@@ -2812,8 +2812,8 @@ fn 83 std_task$finish_fork__i32__ (ref) -> ref
   i64.const 0
   i64.eq
   if $L1 void
-    call.import 7   ; std_core$Scheduler$current_thread
-    call.import 6   ; std_core$Scheduler$cancel_thread
+    call.import 8   ; std_core$Scheduler$current_thread
+    call.import 7   ; std_core$Scheduler$cancel_thread
   end $L1
   local.get 0   ; arg 0
   struct.get 67 4   ; std_task$Fork__i32__.result
@@ -2826,7 +2826,7 @@ fn 84 std_task$finish_fork__i64 (ref) -> i64
   local.get 0   ; arg 0
   struct.get 36 1   ; std_task$Fork__i64.thread
   ref.cast 3   ; i64
-  call.import 1   ; std_core$Scheduler$take_back
+  call.import 2   ; std_core$Scheduler$take_back
   if $L0 void
     local.get 0   ; arg 0
     struct.get 36 0   ; std_task$Fork__i64.entry
@@ -2841,8 +2841,8 @@ fn 84 std_task$finish_fork__i64 (ref) -> i64
   i64.const 0
   i64.eq
   if $L1 void
-    call.import 7   ; std_core$Scheduler$current_thread
-    call.import 6   ; std_core$Scheduler$cancel_thread
+    call.import 8   ; std_core$Scheduler$current_thread
+    call.import 7   ; std_core$Scheduler$cancel_thread
   end $L1
   local.get 0   ; arg 0
   struct.get 36 4   ; std_task$Fork__i64.result
@@ -2855,7 +2855,7 @@ fn 85 std_task$finish_fork__i64__ (ref) -> ref
   local.get 0   ; arg 0
   struct.get 69 1   ; std_task$Fork__i64__.thread
   ref.cast 3   ; i64
-  call.import 1   ; std_core$Scheduler$take_back
+  call.import 2   ; std_core$Scheduler$take_back
   if $L0 void
     local.get 0   ; arg 0
     struct.get 69 0   ; std_task$Fork__i64__.entry
@@ -2870,8 +2870,8 @@ fn 85 std_task$finish_fork__i64__ (ref) -> ref
   i64.const 0
   i64.eq
   if $L1 void
-    call.import 7   ; std_core$Scheduler$current_thread
-    call.import 6   ; std_core$Scheduler$cancel_thread
+    call.import 8   ; std_core$Scheduler$current_thread
+    call.import 7   ; std_core$Scheduler$cancel_thread
   end $L1
   local.get 0   ; arg 0
   struct.get 69 4   ; std_task$Fork__i64__.result
@@ -2884,7 +2884,7 @@ fn 86 std_task$finish_fork__std_task_Folded_bool___null___ (ref) -> ref
   local.get 0   ; arg 0
   struct.get 71 1   ; std_task$Fork__std_task_Folded_bool___null___.thread
   ref.cast 3   ; i64
-  call.import 1   ; std_core$Scheduler$take_back
+  call.import 2   ; std_core$Scheduler$take_back
   if $L0 void
     local.get 0   ; arg 0
     struct.get 71 0   ; std_task$Fork__std_task_Folded_bool___null___.entry
@@ -2899,8 +2899,8 @@ fn 86 std_task$finish_fork__std_task_Folded_bool___null___ (ref) -> ref
   i64.const 0
   i64.eq
   if $L1 void
-    call.import 7   ; std_core$Scheduler$current_thread
-    call.import 6   ; std_core$Scheduler$cancel_thread
+    call.import 8   ; std_core$Scheduler$current_thread
+    call.import 7   ; std_core$Scheduler$cancel_thread
   end $L1
   local.get 0   ; arg 0
   struct.get 71 4   ; std_task$Fork__std_task_Folded_bool___null___.result
@@ -2913,7 +2913,7 @@ fn 87 std_task$finish_fork__std_task_Folded_i32_____ (ref) -> ref
   local.get 0   ; arg 0
   struct.get 75 1   ; std_task$Fork__std_task_Folded_i32_____.thread
   ref.cast 3   ; i64
-  call.import 1   ; std_core$Scheduler$take_back
+  call.import 2   ; std_core$Scheduler$take_back
   if $L0 void
     local.get 0   ; arg 0
     struct.get 75 0   ; std_task$Fork__std_task_Folded_i32_____.entry
@@ -2928,8 +2928,8 @@ fn 87 std_task$finish_fork__std_task_Folded_i32_____ (ref) -> ref
   i64.const 0
   i64.eq
   if $L1 void
-    call.import 7   ; std_core$Scheduler$current_thread
-    call.import 6   ; std_core$Scheduler$cancel_thread
+    call.import 8   ; std_core$Scheduler$current_thread
+    call.import 7   ; std_core$Scheduler$cancel_thread
   end $L1
   local.get 0   ; arg 0
   struct.get 75 4   ; std_task$Fork__std_task_Folded_i32_____.result
@@ -2942,7 +2942,7 @@ fn 88 std_task$finish_fork__std_task_Folded_i64___ (ref) -> ref
   local.get 0   ; arg 0
   struct.get 79 1   ; std_task$Fork__std_task_Folded_i64___.thread
   ref.cast 3   ; i64
-  call.import 1   ; std_core$Scheduler$take_back
+  call.import 2   ; std_core$Scheduler$take_back
   if $L0 void
     local.get 0   ; arg 0
     struct.get 79 0   ; std_task$Fork__std_task_Folded_i64___.entry
@@ -2957,8 +2957,8 @@ fn 88 std_task$finish_fork__std_task_Folded_i64___ (ref) -> ref
   i64.const 0
   i64.eq
   if $L1 void
-    call.import 7   ; std_core$Scheduler$current_thread
-    call.import 6   ; std_core$Scheduler$cancel_thread
+    call.import 8   ; std_core$Scheduler$current_thread
+    call.import 7   ; std_core$Scheduler$cancel_thread
   end $L1
   local.get 0   ; arg 0
   struct.get 79 4   ; std_task$Fork__std_task_Folded_i64___.result
@@ -2971,7 +2971,7 @@ fn 89 std_task$finish_fork__std_task_Folded_i64_____ (ref) -> ref
   local.get 0   ; arg 0
   struct.get 83 1   ; std_task$Fork__std_task_Folded_i64_____.thread
   ref.cast 3   ; i64
-  call.import 1   ; std_core$Scheduler$take_back
+  call.import 2   ; std_core$Scheduler$take_back
   if $L0 void
     local.get 0   ; arg 0
     struct.get 83 0   ; std_task$Fork__std_task_Folded_i64_____.entry
@@ -2986,8 +2986,8 @@ fn 89 std_task$finish_fork__std_task_Folded_i64_____ (ref) -> ref
   i64.const 0
   i64.eq
   if $L1 void
-    call.import 7   ; std_core$Scheduler$current_thread
-    call.import 6   ; std_core$Scheduler$cancel_thread
+    call.import 8   ; std_core$Scheduler$current_thread
+    call.import 7   ; std_core$Scheduler$cancel_thread
   end $L1
   local.get 0   ; arg 0
   struct.get 83 4   ; std_task$Fork__std_task_Folded_i64_____.result
@@ -3000,7 +3000,7 @@ fn 90 std_task$finish_fork__std_task_Folded_std_task_Keyed_string__i64____null__
   local.get 0   ; arg 0
   struct.get 42 1   ; std_task$Fork__std_task_Folded_std_task_Keyed_string__i64____null___.thread
   ref.cast 3   ; i64
-  call.import 1   ; std_core$Scheduler$take_back
+  call.import 2   ; std_core$Scheduler$take_back
   if $L0 void
     local.get 0   ; arg 0
     struct.get 42 0   ; std_task$Fork__std_task_Folded_std_task_Keyed_string__i64____null___.entry
@@ -3015,8 +3015,8 @@ fn 90 std_task$finish_fork__std_task_Folded_std_task_Keyed_string__i64____null__
   i64.const 0
   i64.eq
   if $L1 void
-    call.import 7   ; std_core$Scheduler$current_thread
-    call.import 6   ; std_core$Scheduler$cancel_thread
+    call.import 8   ; std_core$Scheduler$current_thread
+    call.import 7   ; std_core$Scheduler$cancel_thread
   end $L1
   local.get 0   ; arg 0
   struct.get 42 4   ; std_task$Fork__std_task_Folded_std_task_Keyed_string__i64____null___.result
@@ -3029,7 +3029,7 @@ fn 91 std_task$finish_fork__std_task_Folded_string_____ (ref) -> ref
   local.get 0   ; arg 0
   struct.get 48 1   ; std_task$Fork__std_task_Folded_string_____.thread
   ref.cast 3   ; i64
-  call.import 1   ; std_core$Scheduler$take_back
+  call.import 2   ; std_core$Scheduler$take_back
   if $L0 void
     local.get 0   ; arg 0
     struct.get 48 0   ; std_task$Fork__std_task_Folded_string_____.entry
@@ -3044,8 +3044,8 @@ fn 91 std_task$finish_fork__std_task_Folded_string_____ (ref) -> ref
   i64.const 0
   i64.eq
   if $L1 void
-    call.import 7   ; std_core$Scheduler$current_thread
-    call.import 6   ; std_core$Scheduler$cancel_thread
+    call.import 8   ; std_core$Scheduler$current_thread
+    call.import 7   ; std_core$Scheduler$cancel_thread
   end $L1
   local.get 0   ; arg 0
   struct.get 48 4   ; std_task$Fork__std_task_Folded_string_____.result
@@ -3058,7 +3058,7 @@ fn 92 std_task$finish_fork__std_task_Keyed_string__i64____null (ref) -> ref
   local.get 0   ; arg 0
   struct.get 52 1   ; std_task$Fork__std_task_Keyed_string__i64____null.thread
   ref.cast 3   ; i64
-  call.import 1   ; std_core$Scheduler$take_back
+  call.import 2   ; std_core$Scheduler$take_back
   if $L0 void
     local.get 0   ; arg 0
     struct.get 52 0   ; std_task$Fork__std_task_Keyed_string__i64____null.entry
@@ -3073,8 +3073,8 @@ fn 92 std_task$finish_fork__std_task_Keyed_string__i64____null (ref) -> ref
   i64.const 0
   i64.eq
   if $L1 void
-    call.import 7   ; std_core$Scheduler$current_thread
-    call.import 6   ; std_core$Scheduler$cancel_thread
+    call.import 8   ; std_core$Scheduler$current_thread
+    call.import 7   ; std_core$Scheduler$cancel_thread
   end $L1
   local.get 0   ; arg 0
   struct.get 52 4   ; std_task$Fork__std_task_Keyed_string__i64____null.result
@@ -3087,7 +3087,7 @@ fn 93 std_task$finish_fork__string__ (ref) -> ref
   local.get 0   ; arg 0
   struct.get 56 1   ; std_task$Fork__string__.thread
   ref.cast 3   ; i64
-  call.import 1   ; std_core$Scheduler$take_back
+  call.import 2   ; std_core$Scheduler$take_back
   if $L0 void
     local.get 0   ; arg 0
     struct.get 56 0   ; std_task$Fork__string__.entry
@@ -3102,8 +3102,8 @@ fn 93 std_task$finish_fork__string__ (ref) -> ref
   i64.const 0
   i64.eq
   if $L1 void
-    call.import 7   ; std_core$Scheduler$current_thread
-    call.import 6   ; std_core$Scheduler$cancel_thread
+    call.import 8   ; std_core$Scheduler$current_thread
+    call.import 7   ; std_core$Scheduler$cancel_thread
   end $L1
   local.get 0   ; arg 0
   struct.get 56 4   ; std_task$Fork__string__.result
@@ -3116,12 +3116,12 @@ fn 94 std_task$wait_for_fork__AnyObject (ref) -> void
   local $call_4 i64
   local.get 0   ; arg 0
   struct.get 29 2   ; std_task$Fork__AnyObject.mutex
-  call.import 10   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
+  call.import 11   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
   local.get 0   ; arg 0
   struct.new 87   ; __defer_env_std_task_164
   make_closure 95 21   ; __defer_std_task_163 fn
   defer.push
-  call.import 7   ; std_core$Scheduler$current_thread
+  call.import 8   ; std_core$Scheduler$current_thread
   local.set 1   ; $call_4
   local.get 0   ; arg 0
   local.get 1   ; $call_4
@@ -3134,7 +3134,7 @@ fn 94 std_task$wait_for_fork__AnyObject (ref) -> void
     else
       local.get 0   ; arg 0
       struct.get 29 2   ; std_task$Fork__AnyObject.mutex
-      call.import 12   ; std_core$Scheduler$mutex_wait__std_runtime_scheduler_Mutex
+      call.import 13   ; std_core$Scheduler$mutex_wait__std_runtime_scheduler_Mutex
       br $L0
     end $L1
   end $L0
@@ -3146,7 +3146,7 @@ fn 95 __defer_std_task_163 (ref) -> void
   local.get 0   ; arg 0
   struct.get 87 0   ; __defer_env_std_task_164.cap_0
   struct.get 29 2   ; std_task$Fork__AnyObject.mutex
-  call.import 11   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
+  call.import 12   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
   return
 end
 
@@ -3154,12 +3154,12 @@ fn 96 std_task$wait_for_fork__bool___null (ref) -> void
   local $call_4 i64
   local.get 0   ; arg 0
   struct.get 33 2   ; std_task$Fork__Any.mutex
-  call.import 10   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
+  call.import 11   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
   local.get 0   ; arg 0
   struct.new 88   ; __defer_env_std_task_214
   make_closure 97 21   ; __defer_std_task_213 fn
   defer.push
-  call.import 7   ; std_core$Scheduler$current_thread
+  call.import 8   ; std_core$Scheduler$current_thread
   local.set 1   ; $call_4
   local.get 0   ; arg 0
   local.get 1   ; $call_4
@@ -3172,7 +3172,7 @@ fn 96 std_task$wait_for_fork__bool___null (ref) -> void
     else
       local.get 0   ; arg 0
       struct.get 33 2   ; std_task$Fork__Any.mutex
-      call.import 12   ; std_core$Scheduler$mutex_wait__std_runtime_scheduler_Mutex
+      call.import 13   ; std_core$Scheduler$mutex_wait__std_runtime_scheduler_Mutex
       br $L0
     end $L1
   end $L0
@@ -3184,7 +3184,7 @@ fn 97 __defer_std_task_213 (ref) -> void
   local.get 0   ; arg 0
   struct.get 88 0   ; __defer_env_std_task_214.cap_0
   struct.get 33 2   ; std_task$Fork__Any.mutex
-  call.import 11   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
+  call.import 12   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
   return
 end
 
@@ -3192,12 +3192,12 @@ fn 98 std_task$wait_for_fork__i64 (ref) -> void
   local $call_4 i64
   local.get 0   ; arg 0
   struct.get 36 2   ; std_task$Fork__i64.mutex
-  call.import 10   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
+  call.import 11   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
   local.get 0   ; arg 0
   struct.new 89   ; __defer_env_std_task_186
   make_closure 99 21   ; __defer_std_task_185 fn
   defer.push
-  call.import 7   ; std_core$Scheduler$current_thread
+  call.import 8   ; std_core$Scheduler$current_thread
   local.set 1   ; $call_4
   local.get 0   ; arg 0
   local.get 1   ; $call_4
@@ -3210,7 +3210,7 @@ fn 98 std_task$wait_for_fork__i64 (ref) -> void
     else
       local.get 0   ; arg 0
       struct.get 36 2   ; std_task$Fork__i64.mutex
-      call.import 12   ; std_core$Scheduler$mutex_wait__std_runtime_scheduler_Mutex
+      call.import 13   ; std_core$Scheduler$mutex_wait__std_runtime_scheduler_Mutex
       br $L0
     end $L1
   end $L0
@@ -3222,7 +3222,7 @@ fn 99 __defer_std_task_185 (ref) -> void
   local.get 0   ; arg 0
   struct.get 89 0   ; __defer_env_std_task_186.cap_0
   struct.get 36 2   ; std_task$Fork__i64.mutex
-  call.import 11   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
+  call.import 12   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
   return
 end
 
@@ -3230,12 +3230,12 @@ fn 100 std_task$wait_for_fork__std_task_Folded_std_task_Keyed_string__i64____nul
   local $call_4 i64
   local.get 0   ; arg 0
   struct.get 42 2   ; std_task$Fork__std_task_Folded_std_task_Keyed_string__i64____null___.mutex
-  call.import 10   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
+  call.import 11   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
   local.get 0   ; arg 0
   struct.new 90   ; __defer_env_std_task_218
   make_closure 101 21   ; __defer_std_task_217 fn
   defer.push
-  call.import 7   ; std_core$Scheduler$current_thread
+  call.import 8   ; std_core$Scheduler$current_thread
   local.set 1   ; $call_4
   local.get 0   ; arg 0
   local.get 1   ; $call_4
@@ -3248,7 +3248,7 @@ fn 100 std_task$wait_for_fork__std_task_Folded_std_task_Keyed_string__i64____nul
     else
       local.get 0   ; arg 0
       struct.get 42 2   ; std_task$Fork__std_task_Folded_std_task_Keyed_string__i64____null___.mutex
-      call.import 12   ; std_core$Scheduler$mutex_wait__std_runtime_scheduler_Mutex
+      call.import 13   ; std_core$Scheduler$mutex_wait__std_runtime_scheduler_Mutex
       br $L0
     end $L1
   end $L0
@@ -3260,7 +3260,7 @@ fn 101 __defer_std_task_217 (ref) -> void
   local.get 0   ; arg 0
   struct.get 90 0   ; __defer_env_std_task_218.cap_0
   struct.get 42 2   ; std_task$Fork__std_task_Folded_std_task_Keyed_string__i64____null___.mutex
-  call.import 11   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
+  call.import 12   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
   return
 end
 
@@ -3268,12 +3268,12 @@ fn 102 std_task$wait_for_fork__std_task_Folded_string_____ (ref) -> void
   local $call_4 i64
   local.get 0   ; arg 0
   struct.get 48 2   ; std_task$Fork__std_task_Folded_string_____.mutex
-  call.import 10   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
+  call.import 11   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
   local.get 0   ; arg 0
   struct.new 91   ; __defer_env_std_task_200
   make_closure 103 21   ; __defer_std_task_199 fn
   defer.push
-  call.import 7   ; std_core$Scheduler$current_thread
+  call.import 8   ; std_core$Scheduler$current_thread
   local.set 1   ; $call_4
   local.get 0   ; arg 0
   local.get 1   ; $call_4
@@ -3286,7 +3286,7 @@ fn 102 std_task$wait_for_fork__std_task_Folded_string_____ (ref) -> void
     else
       local.get 0   ; arg 0
       struct.get 48 2   ; std_task$Fork__std_task_Folded_string_____.mutex
-      call.import 12   ; std_core$Scheduler$mutex_wait__std_runtime_scheduler_Mutex
+      call.import 13   ; std_core$Scheduler$mutex_wait__std_runtime_scheduler_Mutex
       br $L0
     end $L1
   end $L0
@@ -3298,7 +3298,7 @@ fn 103 __defer_std_task_199 (ref) -> void
   local.get 0   ; arg 0
   struct.get 91 0   ; __defer_env_std_task_200.cap_0
   struct.get 48 2   ; std_task$Fork__std_task_Folded_string_____.mutex
-  call.import 11   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
+  call.import 12   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
   return
 end
 
@@ -3306,12 +3306,12 @@ fn 104 std_task$wait_for_fork__std_task_Keyed_string__i64____null (ref) -> void
   local $call_4 i64
   local.get 0   ; arg 0
   struct.get 52 2   ; std_task$Fork__std_task_Keyed_string__i64____null.mutex
-  call.import 10   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
+  call.import 11   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
   local.get 0   ; arg 0
   struct.new 92   ; __defer_env_std_task_208
   make_closure 105 21   ; __defer_std_task_207 fn
   defer.push
-  call.import 7   ; std_core$Scheduler$current_thread
+  call.import 8   ; std_core$Scheduler$current_thread
   local.set 1   ; $call_4
   local.get 0   ; arg 0
   local.get 1   ; $call_4
@@ -3324,7 +3324,7 @@ fn 104 std_task$wait_for_fork__std_task_Keyed_string__i64____null (ref) -> void
     else
       local.get 0   ; arg 0
       struct.get 52 2   ; std_task$Fork__std_task_Keyed_string__i64____null.mutex
-      call.import 12   ; std_core$Scheduler$mutex_wait__std_runtime_scheduler_Mutex
+      call.import 13   ; std_core$Scheduler$mutex_wait__std_runtime_scheduler_Mutex
       br $L0
     end $L1
   end $L0
@@ -3336,7 +3336,7 @@ fn 105 __defer_std_task_207 (ref) -> void
   local.get 0   ; arg 0
   struct.get 92 0   ; __defer_env_std_task_208.cap_0
   struct.get 52 2   ; std_task$Fork__std_task_Keyed_string__i64____null.mutex
-  call.import 11   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
+  call.import 12   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
   return
 end
 
@@ -3344,12 +3344,12 @@ fn 106 std_task$wait_for_fork__string__ (ref) -> void
   local $call_4 i64
   local.get 0   ; arg 0
   struct.get 56 2   ; std_task$Fork__string__.mutex
-  call.import 10   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
+  call.import 11   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
   local.get 0   ; arg 0
   struct.new 93   ; __defer_env_std_task_172
   make_closure 107 21   ; __defer_std_task_171 fn
   defer.push
-  call.import 7   ; std_core$Scheduler$current_thread
+  call.import 8   ; std_core$Scheduler$current_thread
   local.set 1   ; $call_4
   local.get 0   ; arg 0
   local.get 1   ; $call_4
@@ -3362,7 +3362,7 @@ fn 106 std_task$wait_for_fork__string__ (ref) -> void
     else
       local.get 0   ; arg 0
       struct.get 56 2   ; std_task$Fork__string__.mutex
-      call.import 12   ; std_core$Scheduler$mutex_wait__std_runtime_scheduler_Mutex
+      call.import 13   ; std_core$Scheduler$mutex_wait__std_runtime_scheduler_Mutex
       br $L0
     end $L1
   end $L0
@@ -3374,7 +3374,7 @@ fn 107 __defer_std_task_171 (ref) -> void
   local.get 0   ; arg 0
   struct.get 93 0   ; __defer_env_std_task_172.cap_0
   struct.get 56 2   ; std_task$Fork__string__.mutex
-  call.import 11   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
+  call.import 12   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
   return
 end
 
@@ -3539,7 +3539,9 @@ fn 115 __lambda_std_task_37 (ref,i64) -> void
     call.indirect 105   ; fn
     return
   end $L1
-  unreachable "value out of range: not in `i32`"
+  string.const 16   ; "value out of range: not in `i32`"
+  call.import 0   ; std_core$Runtime$panic
+  unreachable "a no-return call returned"
 end
 
 fn 116 __lambda_std_task_35 (ref,ref) -> ref
@@ -3682,7 +3684,7 @@ fn 124 std_task$take__i64 (ref,i64,i64) -> ref
   local $call_35 ref
   local.get 0   ; arg 0
   struct.get 111 1   ; std_task$Stream__i64.guard
-  call.import 13   ; std_core$Scheduler$parking_lock__std_runtime_scheduler_ParkingLock
+  call.import 14   ; std_core$Scheduler$parking_lock__std_runtime_scheduler_ParkingLock
   local.get 0   ; arg 0
   struct.new 112   ; __defer_env_std_task_92
   make_closure 125 21   ; __defer_std_task_91 fn
@@ -3693,7 +3695,7 @@ fn 124 std_task$take__i64 (ref,i64,i64) -> ref
   local.set 3   ; most
   array.new 18 0   ; i64[]
   local.set 4   ; elements
-  call.import 3   ; std_core$Scheduler$park_count
+  call.import 4   ; std_core$Scheduler$park_count
   local.set 5   ; parks
   block $L0 void
     loop $L1 void
@@ -3710,7 +3712,7 @@ fn 124 std_task$take__i64 (ref,i64,i64) -> ref
         else
           br $L0
         end $L3
-        call.import 3   ; std_core$Scheduler$park_count
+        call.import 4   ; std_core$Scheduler$park_count
         local.get 5   ; parks
         i64.eq
         if $L4 void
@@ -3797,7 +3799,7 @@ fn 125 __defer_std_task_91 (ref) -> void
   local.get 0   ; arg 0
   struct.get 112 0   ; __defer_env_std_task_92.cap_0
   struct.get 111 1   ; std_task$Stream__i64.guard
-  call.import 14   ; std_core$Scheduler$parking_unlock__std_runtime_scheduler_ParkingLock
+  call.import 15   ; std_core$Scheduler$parking_unlock__std_runtime_scheduler_ParkingLock
   return
 end
 
@@ -3809,7 +3811,7 @@ fn 126 std_task$take_from__bool (ref,ref,i64,i64) -> ref
   local __result_1 ref
   local.get 0   ; arg 0
   struct.get 113 0   ; std_task$Cursor.guard
-  call.import 13   ; std_core$Scheduler$parking_lock__std_runtime_scheduler_ParkingLock
+  call.import 14   ; std_core$Scheduler$parking_lock__std_runtime_scheduler_ParkingLock
   local.get 0   ; arg 0
   struct.new 117   ; __defer_env_std_task_192
   make_closure 127 21   ; __defer_std_task_191 fn
@@ -3880,7 +3882,7 @@ fn 127 __defer_std_task_191 (ref) -> void
   local.get 0   ; arg 0
   struct.get 117 0   ; __defer_env_std_task_192.cap_0
   struct.get 113 0   ; std_task$Cursor.guard
-  call.import 14   ; std_core$Scheduler$parking_unlock__std_runtime_scheduler_ParkingLock
+  call.import 15   ; std_core$Scheduler$parking_unlock__std_runtime_scheduler_ParkingLock
   return
 end
 
@@ -3892,7 +3894,7 @@ fn 128 std_task$take_from__i32 (ref,ref,i64,i64) -> ref
   local __result_1 ref
   local.get 0   ; arg 0
   struct.get 113 0   ; std_task$Cursor.guard
-  call.import 13   ; std_core$Scheduler$parking_lock__std_runtime_scheduler_ParkingLock
+  call.import 14   ; std_core$Scheduler$parking_lock__std_runtime_scheduler_ParkingLock
   local.get 0   ; arg 0
   struct.new 120   ; __defer_env_std_task_152
   make_closure 129 21   ; __defer_std_task_151 fn
@@ -3963,7 +3965,7 @@ fn 129 __defer_std_task_151 (ref) -> void
   local.get 0   ; arg 0
   struct.get 120 0   ; __defer_env_std_task_152.cap_0
   struct.get 113 0   ; std_task$Cursor.guard
-  call.import 14   ; std_core$Scheduler$parking_unlock__std_runtime_scheduler_ParkingLock
+  call.import 15   ; std_core$Scheduler$parking_unlock__std_runtime_scheduler_ParkingLock
   return
 end
 
@@ -3975,7 +3977,7 @@ fn 130 std_task$take_from__i64 (ref,ref,i64,i64) -> ref
   local __result_1 ref
   local.get 0   ; arg 0
   struct.get 113 0   ; std_task$Cursor.guard
-  call.import 13   ; std_core$Scheduler$parking_lock__std_runtime_scheduler_ParkingLock
+  call.import 14   ; std_core$Scheduler$parking_lock__std_runtime_scheduler_ParkingLock
   local.get 0   ; arg 0
   struct.new 121   ; __defer_env_std_task_126
   make_closure 131 21   ; __defer_std_task_125 fn
@@ -4046,7 +4048,7 @@ fn 131 __defer_std_task_125 (ref) -> void
   local.get 0   ; arg 0
   struct.get 121 0   ; __defer_env_std_task_126.cap_0
   struct.get 113 0   ; std_task$Cursor.guard
-  call.import 14   ; std_core$Scheduler$parking_unlock__std_runtime_scheduler_ParkingLock
+  call.import 15   ; std_core$Scheduler$parking_unlock__std_runtime_scheduler_ParkingLock
   return
 end
 
@@ -4058,7 +4060,7 @@ fn 132 std_task$take_from__std_task_Keyed_string__i64_ (ref,ref,i64,i64) -> ref
   local __result_1 ref
   local.get 0   ; arg 0
   struct.get 113 0   ; std_task$Cursor.guard
-  call.import 13   ; std_core$Scheduler$parking_lock__std_runtime_scheduler_ParkingLock
+  call.import 14   ; std_core$Scheduler$parking_lock__std_runtime_scheduler_ParkingLock
   local.get 0   ; arg 0
   struct.new 125   ; __defer_env_std_task_176
   make_closure 133 21   ; __defer_std_task_175 fn
@@ -4129,7 +4131,7 @@ fn 133 __defer_std_task_175 (ref) -> void
   local.get 0   ; arg 0
   struct.get 125 0   ; __defer_env_std_task_176.cap_0
   struct.get 113 0   ; std_task$Cursor.guard
-  call.import 14   ; std_core$Scheduler$parking_unlock__std_runtime_scheduler_ParkingLock
+  call.import 15   ; std_core$Scheduler$parking_unlock__std_runtime_scheduler_ParkingLock
   return
 end
 
@@ -4141,7 +4143,7 @@ fn 134 std_task$take_from__string (ref,ref,i64,i64) -> ref
   local __result_1 ref
   local.get 0   ; arg 0
   struct.get 113 0   ; std_task$Cursor.guard
-  call.import 13   ; std_core$Scheduler$parking_lock__std_runtime_scheduler_ParkingLock
+  call.import 14   ; std_core$Scheduler$parking_lock__std_runtime_scheduler_ParkingLock
   local.get 0   ; arg 0
   struct.new 128   ; __defer_env_std_task_134
   make_closure 135 21   ; __defer_std_task_133 fn
@@ -4212,7 +4214,7 @@ fn 135 __defer_std_task_133 (ref) -> void
   local.get 0   ; arg 0
   struct.get 128 0   ; __defer_env_std_task_134.cap_0
   struct.get 113 0   ; std_task$Cursor.guard
-  call.import 14   ; std_core$Scheduler$parking_unlock__std_runtime_scheduler_ParkingLock
+  call.import 15   ; std_core$Scheduler$parking_unlock__std_runtime_scheduler_ParkingLock
   return
 end
 
@@ -4223,7 +4225,7 @@ fn 136 std_task$packet_most__i64 (ref,i64) -> i64
   struct.get 111 3   ; std_task$Stream__i64.given
   ref.cast 3   ; i64
   local.set 2   ; $field_2
-  call.import 2   ; std_core$Scheduler$worker_count
+  call.import 3   ; std_core$Scheduler$worker_count
   local.set 3   ; $call_3
   local.get 2   ; $field_2
   local.get 3   ; $call_3
@@ -5865,7 +5867,7 @@ fn 215 std_task$gather__bool__bool___null (ref,ref) -> any
   local $call_6 i64
   local $call_23 ref
   local $field_25 i64
-  call.import 2   ; std_core$Scheduler$worker_count
+  call.import 3   ; std_core$Scheduler$worker_count
   local.set 2   ; workers
   local.get 0   ; arg 0
   struct.get 114 2   ; std_task$Parallel__bool.pull
@@ -5938,7 +5940,7 @@ fn 216 std_task$gather__i32__i32__ (ref,ref) -> ref
   local $call_6 i64
   local $call_23 ref
   local $field_25 i64
-  call.import 2   ; std_core$Scheduler$worker_count
+  call.import 3   ; std_core$Scheduler$worker_count
   local.set 2   ; workers
   local.get 0   ; arg 0
   struct.get 102 2   ; std_task$Parallel__i32.pull
@@ -6011,7 +6013,7 @@ fn 217 std_task$gather__i64__i64 (ref,ref) -> i64
   local $call_6 i64
   local $call_23 ref
   local $field_25 i64
-  call.import 2   ; std_core$Scheduler$worker_count
+  call.import 3   ; std_core$Scheduler$worker_count
   local.set 2   ; workers
   local.get 0   ; arg 0
   struct.get 94 2   ; std_task$Parallel__i64.pull
@@ -6084,7 +6086,7 @@ fn 218 std_task$gather__i64__i64__ (ref,ref) -> ref
   local $call_6 i64
   local $call_23 ref
   local $field_25 i64
-  call.import 2   ; std_core$Scheduler$worker_count
+  call.import 3   ; std_core$Scheduler$worker_count
   local.set 2   ; workers
   local.get 0   ; arg 0
   struct.get 94 2   ; std_task$Parallel__i64.pull
@@ -6157,7 +6159,7 @@ fn 219 std_task$gather__std_task_Keyed_string__i64___std_task_Keyed_string__i64_
   local $call_6 i64
   local $call_23 ref
   local $field_25 i64
-  call.import 2   ; std_core$Scheduler$worker_count
+  call.import 3   ; std_core$Scheduler$worker_count
   local.set 2   ; workers
   local.get 0   ; arg 0
   struct.get 122 2   ; std_task$Parallel__std_task_Keyed_string__i64_.pull
@@ -6230,7 +6232,7 @@ fn 220 std_task$gather__string__string__ (ref,ref) -> ref
   local $call_6 i64
   local $call_23 ref
   local $field_25 i64
-  call.import 2   ; std_core$Scheduler$worker_count
+  call.import 3   ; std_core$Scheduler$worker_count
   local.set 2   ; workers
   local.get 0   ; arg 0
   struct.get 98 2   ; std_task$Parallel__string.pull
@@ -8618,7 +8620,7 @@ fn 272 std_task$lane__bool__bool___null (ref) -> ref
         br_if $L1
         local.get 5   ; __fallback_1
         local.set 4   ; pulled
-        call.import 3   ; std_core$Scheduler$park_count
+        call.import 4   ; std_core$Scheduler$park_count
         local.set 6   ; parks
         local.get 0   ; arg 0
         local.set 8   ; __spread_2
@@ -8664,7 +8666,7 @@ fn 272 std_task$lane__bool__bool___null (ref) -> ref
         local.get 0   ; arg 0
         call 302   ; std_task$is_full__bool__Any
         if $L4 void
-          call.import 3   ; std_core$Scheduler$park_count
+          call.import 4   ; std_core$Scheduler$park_count
           local.get 6   ; parks
           i64.ne
           local.set 17   ; and_res
@@ -8743,7 +8745,7 @@ fn 273 std_task$lane__i32__i32__ (ref) -> ref
         br_if $L1
         local.get 5   ; __fallback_1
         local.set 4   ; pulled
-        call.import 3   ; std_core$Scheduler$park_count
+        call.import 4   ; std_core$Scheduler$park_count
         local.set 6   ; parks
         local.get 0   ; arg 0
         local.set 8   ; __spread_2
@@ -8789,7 +8791,7 @@ fn 273 std_task$lane__i32__i32__ (ref) -> ref
         local.get 0   ; arg 0
         call 303   ; std_task$is_full__i32__AnyObject
         if $L4 void
-          call.import 3   ; std_core$Scheduler$park_count
+          call.import 4   ; std_core$Scheduler$park_count
           local.get 6   ; parks
           i64.ne
           local.set 17   ; and_res
@@ -8868,7 +8870,7 @@ fn 274 std_task$lane__i64__i64 (ref) -> ref
         br_if $L1
         local.get 5   ; __fallback_1
         local.set 4   ; pulled
-        call.import 3   ; std_core$Scheduler$park_count
+        call.import 4   ; std_core$Scheduler$park_count
         local.set 6   ; parks
         local.get 0   ; arg 0
         local.set 8   ; __spread_2
@@ -8914,7 +8916,7 @@ fn 274 std_task$lane__i64__i64 (ref) -> ref
         local.get 0   ; arg 0
         call 305   ; std_task$is_full__i64__i64
         if $L4 void
-          call.import 3   ; std_core$Scheduler$park_count
+          call.import 4   ; std_core$Scheduler$park_count
           local.get 6   ; parks
           i64.ne
           local.set 17   ; and_res
@@ -8993,7 +8995,7 @@ fn 275 std_task$lane__i64__i64__ (ref) -> ref
         br_if $L1
         local.get 5   ; __fallback_1
         local.set 4   ; pulled
-        call.import 3   ; std_core$Scheduler$park_count
+        call.import 4   ; std_core$Scheduler$park_count
         local.set 6   ; parks
         local.get 0   ; arg 0
         local.set 8   ; __spread_2
@@ -9039,7 +9041,7 @@ fn 275 std_task$lane__i64__i64__ (ref) -> ref
         local.get 0   ; arg 0
         call 304   ; std_task$is_full__i64__AnyObject
         if $L4 void
-          call.import 3   ; std_core$Scheduler$park_count
+          call.import 4   ; std_core$Scheduler$park_count
           local.get 6   ; parks
           i64.ne
           local.set 17   ; and_res
@@ -9118,7 +9120,7 @@ fn 276 std_task$lane__std_task_Keyed_string__i64___std_task_Keyed_string__i64___
         br_if $L1
         local.get 5   ; __fallback_1
         local.set 4   ; pulled
-        call.import 3   ; std_core$Scheduler$park_count
+        call.import 4   ; std_core$Scheduler$park_count
         local.set 6   ; parks
         local.get 0   ; arg 0
         local.set 8   ; __spread_2
@@ -9164,7 +9166,7 @@ fn 276 std_task$lane__std_task_Keyed_string__i64___std_task_Keyed_string__i64___
         local.get 0   ; arg 0
         call 306   ; std_task$is_full__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null
         if $L4 void
-          call.import 3   ; std_core$Scheduler$park_count
+          call.import 4   ; std_core$Scheduler$park_count
           local.get 6   ; parks
           i64.ne
           local.set 17   ; and_res
@@ -9243,7 +9245,7 @@ fn 277 std_task$lane__string__string__ (ref) -> ref
         br_if $L1
         local.get 5   ; __fallback_1
         local.set 4   ; pulled
-        call.import 3   ; std_core$Scheduler$park_count
+        call.import 4   ; std_core$Scheduler$park_count
         local.set 6   ; parks
         local.get 0   ; arg 0
         local.set 8   ; __spread_2
@@ -9289,7 +9291,7 @@ fn 277 std_task$lane__string__string__ (ref) -> ref
         local.get 0   ; arg 0
         call 307   ; std_task$is_full__string__string__
         if $L4 void
-          call.import 3   ; std_core$Scheduler$park_count
+          call.import 4   ; std_core$Scheduler$park_count
           local.get 6   ; parks
           i64.ne
           local.set 17   ; and_res
@@ -9351,7 +9353,7 @@ fn 278 std_task$part__bool__bool___null (ref,i64,i64,bool) -> any
   struct.get 202 1   ; std_task$Run__bool__bool___null.fold
   struct.get 182 3   ; std_task$Fold__bool__bool___null.stop
   local.set 6   ; stop
-  call.import 3   ; std_core$Scheduler$park_count
+  call.import 4   ; std_core$Scheduler$park_count
   local.set 7   ; parks
   local.get 1   ; arg 1
   local.set 8   ; i
@@ -9376,7 +9378,7 @@ fn 278 std_task$part__bool__bool___null (ref,i64,i64,bool) -> any
           local.get 2   ; arg 2
           i64.lt
           if $L4 void
-            call.import 3   ; std_core$Scheduler$park_count
+            call.import 4   ; std_core$Scheduler$park_count
             local.get 7   ; parks
             i64.ne
             if $L5 void
@@ -9474,7 +9476,7 @@ fn 280 std_task$part__i32__i32__ (ref,i64,i64,bool) -> ref
   struct.get 204 1   ; std_task$Run__i32__i32__.fold
   struct.get 183 3   ; std_task$Fold__i32__i32__.stop
   local.set 6   ; stop
-  call.import 3   ; std_core$Scheduler$park_count
+  call.import 4   ; std_core$Scheduler$park_count
   local.set 7   ; parks
   local.get 1   ; arg 1
   local.set 8   ; i
@@ -9499,7 +9501,7 @@ fn 280 std_task$part__i32__i32__ (ref,i64,i64,bool) -> ref
           local.get 2   ; arg 2
           i64.lt
           if $L4 void
-            call.import 3   ; std_core$Scheduler$park_count
+            call.import 4   ; std_core$Scheduler$park_count
             local.get 7   ; parks
             i64.ne
             if $L5 void
@@ -9596,7 +9598,7 @@ fn 282 std_task$part__i64__i64 (ref,i64,i64,bool) -> i64
   struct.get 194 1   ; std_task$Run__i64__i64.fold
   struct.get 184 3   ; std_task$Fold__i64__i64.stop
   local.set 6   ; stop
-  call.import 3   ; std_core$Scheduler$park_count
+  call.import 4   ; std_core$Scheduler$park_count
   local.set 7   ; parks
   local.get 1   ; arg 1
   local.set 8   ; i
@@ -9621,7 +9623,7 @@ fn 282 std_task$part__i64__i64 (ref,i64,i64,bool) -> i64
           local.get 2   ; arg 2
           i64.lt
           if $L4 void
-            call.import 3   ; std_core$Scheduler$park_count
+            call.import 4   ; std_core$Scheduler$park_count
             local.get 7   ; parks
             i64.ne
             if $L5 void
@@ -9722,7 +9724,7 @@ fn 284 std_task$part__i64__i64__ (ref,i64,i64,bool) -> ref
   struct.get 207 1   ; std_task$Run__i64__i64__.fold
   struct.get 185 3   ; std_task$Fold__i64__i64__.stop
   local.set 6   ; stop
-  call.import 3   ; std_core$Scheduler$park_count
+  call.import 4   ; std_core$Scheduler$park_count
   local.set 7   ; parks
   local.get 1   ; arg 1
   local.set 8   ; i
@@ -9747,7 +9749,7 @@ fn 284 std_task$part__i64__i64__ (ref,i64,i64,bool) -> ref
           local.get 2   ; arg 2
           i64.lt
           if $L4 void
-            call.import 3   ; std_core$Scheduler$park_count
+            call.import 4   ; std_core$Scheduler$park_count
             local.get 7   ; parks
             i64.ne
             if $L5 void
@@ -9844,7 +9846,7 @@ fn 286 std_task$part__std_task_Keyed_string__i64___std_task_Keyed_string__i64___
   struct.get 195 1   ; std_task$Run__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null.fold
   struct.get 186 3   ; std_task$Fold__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null.stop
   local.set 6   ; stop
-  call.import 3   ; std_core$Scheduler$park_count
+  call.import 4   ; std_core$Scheduler$park_count
   local.set 7   ; parks
   local.get 1   ; arg 1
   local.set 8   ; i
@@ -9869,7 +9871,7 @@ fn 286 std_task$part__std_task_Keyed_string__i64___std_task_Keyed_string__i64___
           local.get 2   ; arg 2
           i64.lt
           if $L4 void
-            call.import 3   ; std_core$Scheduler$park_count
+            call.import 4   ; std_core$Scheduler$park_count
             local.get 7   ; parks
             i64.ne
             if $L5 void
@@ -9965,7 +9967,7 @@ fn 288 std_task$part__string__string__ (ref,i64,i64,bool) -> ref
   struct.get 196 1   ; std_task$Run__string__string__.fold
   struct.get 187 3   ; std_task$Fold__string__string__.stop
   local.set 6   ; stop
-  call.import 3   ; std_core$Scheduler$park_count
+  call.import 4   ; std_core$Scheduler$park_count
   local.set 7   ; parks
   local.get 1   ; arg 1
   local.set 8   ; i
@@ -9990,7 +9992,7 @@ fn 288 std_task$part__string__string__ (ref,i64,i64,bool) -> ref
           local.get 2   ; arg 2
           i64.lt
           if $L4 void
-            call.import 3   ; std_core$Scheduler$park_count
+            call.import 4   ; std_core$Scheduler$park_count
             local.get 7   ; parks
             i64.ne
             if $L5 void
@@ -10621,7 +10623,7 @@ fn 302 std_task$is_full__bool__Any (ref) -> bool
   if $L0 void
     local.get 0   ; arg 0
     struct.get 189 2   ; std_task$Run__bool__Any.left
-    call.import 16   ; std_core$Runtime$atomic_load__std_task_AtomicInt
+    call.import 17   ; std_core$Runtime$atomic_load__std_task_AtomicInt
     i64.const 0
     i64.le
     return
@@ -10640,7 +10642,7 @@ fn 303 std_task$is_full__i32__AnyObject (ref) -> bool
   if $L0 void
     local.get 0   ; arg 0
     struct.get 191 2   ; std_task$Run__i32__AnyObject.left
-    call.import 16   ; std_core$Runtime$atomic_load__std_task_AtomicInt
+    call.import 17   ; std_core$Runtime$atomic_load__std_task_AtomicInt
     i64.const 0
     i64.le
     return
@@ -10659,7 +10661,7 @@ fn 304 std_task$is_full__i64__AnyObject (ref) -> bool
   if $L0 void
     local.get 0   ; arg 0
     struct.get 193 2   ; std_task$Run__i64__AnyObject.left
-    call.import 16   ; std_core$Runtime$atomic_load__std_task_AtomicInt
+    call.import 17   ; std_core$Runtime$atomic_load__std_task_AtomicInt
     i64.const 0
     i64.le
     return
@@ -10678,7 +10680,7 @@ fn 305 std_task$is_full__i64__i64 (ref) -> bool
   if $L0 void
     local.get 0   ; arg 0
     struct.get 194 2   ; std_task$Run__i64__i64.left
-    call.import 16   ; std_core$Runtime$atomic_load__std_task_AtomicInt
+    call.import 17   ; std_core$Runtime$atomic_load__std_task_AtomicInt
     i64.const 0
     i64.le
     return
@@ -10697,7 +10699,7 @@ fn 306 std_task$is_full__std_task_Keyed_string__i64___std_task_Keyed_string__i64
   if $L0 void
     local.get 0   ; arg 0
     struct.get 195 2   ; std_task$Run__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null.left
-    call.import 16   ; std_core$Runtime$atomic_load__std_task_AtomicInt
+    call.import 17   ; std_core$Runtime$atomic_load__std_task_AtomicInt
     i64.const 0
     i64.le
     return
@@ -10716,7 +10718,7 @@ fn 307 std_task$is_full__string__string__ (ref) -> bool
   if $L0 void
     local.get 0   ; arg 0
     struct.get 196 2   ; std_task$Run__string__string__.left
-    call.import 16   ; std_core$Runtime$atomic_load__std_task_AtomicInt
+    call.import 17   ; std_core$Runtime$atomic_load__std_task_AtomicInt
     i64.const 0
     i64.le
     return
@@ -10745,7 +10747,7 @@ fn 308 std_task$take_fork__bool__bool___null (ref) -> bool
   local.get 0   ; arg 0
   struct.get 202 2   ; std_task$Run__bool__bool___null.left
   i64.const -1
-  call.import 19   ; std_core$Runtime$atomic_add__std_task_AtomicInt
+  call.import 20   ; std_core$Runtime$atomic_add__std_task_AtomicInt
   i64.const 0
   i64.gt
   if $L2 void
@@ -10753,7 +10755,7 @@ fn 308 std_task$take_fork__bool__bool___null (ref) -> bool
     local.get 0   ; arg 0
     struct.get 202 2   ; std_task$Run__bool__bool___null.left
     i64.const 1
-    call.import 19   ; std_core$Runtime$atomic_add__std_task_AtomicInt
+    call.import 20   ; std_core$Runtime$atomic_add__std_task_AtomicInt
     drop
     bool.const false
     return
@@ -10782,7 +10784,7 @@ fn 309 std_task$take_fork__i32__i32__ (ref) -> bool
   local.get 0   ; arg 0
   struct.get 204 2   ; std_task$Run__i32__i32__.left
   i64.const -1
-  call.import 19   ; std_core$Runtime$atomic_add__std_task_AtomicInt
+  call.import 20   ; std_core$Runtime$atomic_add__std_task_AtomicInt
   i64.const 0
   i64.gt
   if $L2 void
@@ -10790,7 +10792,7 @@ fn 309 std_task$take_fork__i32__i32__ (ref) -> bool
     local.get 0   ; arg 0
     struct.get 204 2   ; std_task$Run__i32__i32__.left
     i64.const 1
-    call.import 19   ; std_core$Runtime$atomic_add__std_task_AtomicInt
+    call.import 20   ; std_core$Runtime$atomic_add__std_task_AtomicInt
     drop
     bool.const false
     return
@@ -10819,7 +10821,7 @@ fn 310 std_task$take_fork__i64__i64 (ref) -> bool
   local.get 0   ; arg 0
   struct.get 194 2   ; std_task$Run__i64__i64.left
   i64.const -1
-  call.import 19   ; std_core$Runtime$atomic_add__std_task_AtomicInt
+  call.import 20   ; std_core$Runtime$atomic_add__std_task_AtomicInt
   i64.const 0
   i64.gt
   if $L2 void
@@ -10827,7 +10829,7 @@ fn 310 std_task$take_fork__i64__i64 (ref) -> bool
     local.get 0   ; arg 0
     struct.get 194 2   ; std_task$Run__i64__i64.left
     i64.const 1
-    call.import 19   ; std_core$Runtime$atomic_add__std_task_AtomicInt
+    call.import 20   ; std_core$Runtime$atomic_add__std_task_AtomicInt
     drop
     bool.const false
     return
@@ -10856,7 +10858,7 @@ fn 311 std_task$take_fork__i64__i64__ (ref) -> bool
   local.get 0   ; arg 0
   struct.get 207 2   ; std_task$Run__i64__i64__.left
   i64.const -1
-  call.import 19   ; std_core$Runtime$atomic_add__std_task_AtomicInt
+  call.import 20   ; std_core$Runtime$atomic_add__std_task_AtomicInt
   i64.const 0
   i64.gt
   if $L2 void
@@ -10864,7 +10866,7 @@ fn 311 std_task$take_fork__i64__i64__ (ref) -> bool
     local.get 0   ; arg 0
     struct.get 207 2   ; std_task$Run__i64__i64__.left
     i64.const 1
-    call.import 19   ; std_core$Runtime$atomic_add__std_task_AtomicInt
+    call.import 20   ; std_core$Runtime$atomic_add__std_task_AtomicInt
     drop
     bool.const false
     return
@@ -10893,7 +10895,7 @@ fn 312 std_task$take_fork__std_task_Keyed_string__i64___std_task_Keyed_string__i
   local.get 0   ; arg 0
   struct.get 195 2   ; std_task$Run__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null.left
   i64.const -1
-  call.import 19   ; std_core$Runtime$atomic_add__std_task_AtomicInt
+  call.import 20   ; std_core$Runtime$atomic_add__std_task_AtomicInt
   i64.const 0
   i64.gt
   if $L2 void
@@ -10901,7 +10903,7 @@ fn 312 std_task$take_fork__std_task_Keyed_string__i64___std_task_Keyed_string__i
     local.get 0   ; arg 0
     struct.get 195 2   ; std_task$Run__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null.left
     i64.const 1
-    call.import 19   ; std_core$Runtime$atomic_add__std_task_AtomicInt
+    call.import 20   ; std_core$Runtime$atomic_add__std_task_AtomicInt
     drop
     bool.const false
     return
@@ -10930,7 +10932,7 @@ fn 313 std_task$take_fork__string__string__ (ref) -> bool
   local.get 0   ; arg 0
   struct.get 196 2   ; std_task$Run__string__string__.left
   i64.const -1
-  call.import 19   ; std_core$Runtime$atomic_add__std_task_AtomicInt
+  call.import 20   ; std_core$Runtime$atomic_add__std_task_AtomicInt
   i64.const 0
   i64.gt
   if $L2 void
@@ -10938,7 +10940,7 @@ fn 313 std_task$take_fork__string__string__ (ref) -> bool
     local.get 0   ; arg 0
     struct.get 196 2   ; std_task$Run__string__string__.left
     i64.const 1
-    call.import 19   ; std_core$Runtime$atomic_add__std_task_AtomicInt
+    call.import 20   ; std_core$Runtime$atomic_add__std_task_AtomicInt
     drop
     bool.const false
     return
@@ -10958,7 +10960,7 @@ fn 314 std_task$give_fork__bool__Any (ref) -> void
     local.get 0   ; arg 0
     struct.get 189 2   ; std_task$Run__bool__Any.left
     i64.const 1
-    call.import 19   ; std_core$Runtime$atomic_add__std_task_AtomicInt
+    call.import 20   ; std_core$Runtime$atomic_add__std_task_AtomicInt
     drop
     return
   end $L0
@@ -10976,7 +10978,7 @@ fn 315 std_task$give_fork__i32__AnyObject (ref) -> void
     local.get 0   ; arg 0
     struct.get 191 2   ; std_task$Run__i32__AnyObject.left
     i64.const 1
-    call.import 19   ; std_core$Runtime$atomic_add__std_task_AtomicInt
+    call.import 20   ; std_core$Runtime$atomic_add__std_task_AtomicInt
     drop
     return
   end $L0
@@ -10994,7 +10996,7 @@ fn 316 std_task$give_fork__i64__AnyObject (ref) -> void
     local.get 0   ; arg 0
     struct.get 193 2   ; std_task$Run__i64__AnyObject.left
     i64.const 1
-    call.import 19   ; std_core$Runtime$atomic_add__std_task_AtomicInt
+    call.import 20   ; std_core$Runtime$atomic_add__std_task_AtomicInt
     drop
     return
   end $L0
@@ -11012,7 +11014,7 @@ fn 317 std_task$give_fork__i64__i64 (ref) -> void
     local.get 0   ; arg 0
     struct.get 194 2   ; std_task$Run__i64__i64.left
     i64.const 1
-    call.import 19   ; std_core$Runtime$atomic_add__std_task_AtomicInt
+    call.import 20   ; std_core$Runtime$atomic_add__std_task_AtomicInt
     drop
     return
   end $L0
@@ -11030,7 +11032,7 @@ fn 318 std_task$give_fork__std_task_Keyed_string__i64___std_task_Keyed_string__i
     local.get 0   ; arg 0
     struct.get 195 2   ; std_task$Run__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null.left
     i64.const 1
-    call.import 19   ; std_core$Runtime$atomic_add__std_task_AtomicInt
+    call.import 20   ; std_core$Runtime$atomic_add__std_task_AtomicInt
     drop
     return
   end $L0
@@ -11048,7 +11050,7 @@ fn 319 std_task$give_fork__string__string__ (ref) -> void
     local.get 0   ; arg 0
     struct.get 196 2   ; std_task$Run__string__string__.left
     i64.const 1
-    call.import 19   ; std_core$Runtime$atomic_add__std_task_AtomicInt
+    call.import 20   ; std_core$Runtime$atomic_add__std_task_AtomicInt
     drop
     return
   end $L0
@@ -11071,6 +11073,6 @@ fn 321 system_posix$write (i32,ref) -> i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   local.get 2   ; $cast_3
-  call.import 21   ; system_posix$write$extern_import
+  call.import 22   ; system_posix$write$extern_import
   return
 end

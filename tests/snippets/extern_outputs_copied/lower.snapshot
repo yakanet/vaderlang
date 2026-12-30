@@ -12,7 +12,7 @@
           written: CPointer | null = out1[i64(0)]
           {
               if written is null {
-                  @unreachable("`make_name` wrote NULL to `name`, which its declaration does not allow")
+                  std_core$Runtime$panic("`make_name` wrote NULL to `name`, which its declaration does not allow")
               }
               copied: string = __c_string_at(i64(CPointer(written)))
               snippet.release(CPointer(written))
@@ -40,7 +40,7 @@
           written: CPointer | null = out1[i64(0)]
           {
               if written is null {
-                  @unreachable("`lookup_label` wrote NULL to `label`, which its declaration does not allow")
+                  std_core$Runtime$panic("`lookup_label` wrote NULL to `label`, which its declaration does not allow")
               }
               copied: string = __c_string_at(i64(CPointer(written)))
               copied
@@ -57,12 +57,12 @@
               count: i64 = i64(out2[i64(0)])
               if written is null {
                   if count != i64(0) {
-                      @unreachable("`list_values` wrote NULL to `items`, which its declaration does not allow")
+                      std_core$Runtime$panic("`list_values` wrote NULL to `items`, which its declaration does not allow")
                   }
                   [] :f64[*]
               } else {
                   if count < i64(0) {
-                      @unreachable("`list_values`: `count` is negative")
+                      std_core$Runtime$panic("`list_values`: `count` is negative")
                   }
                   copied: f64[*] = __c_elements_at_f64__(i64(CPointer(written)), count)
                   snippet.release(CPointer(written))
@@ -83,7 +83,7 @@
                   null
               } else {
                   if count < i64(0) {
-                      @unreachable("`maybe_values`: `count` is negative")
+                      std_core$Runtime$panic("`maybe_values`: `count` is negative")
                   }
                   copied: f64[*] = __c_elements_at_f64__(i64(CPointer(written)), count)
                   snippet.release(CPointer(written))
@@ -101,7 +101,7 @@
               count: i64 = 4
               if written is null {
                   if count != i64(0) {
-                      @unreachable("`digits` wrote NULL to `out`, which its declaration does not allow")
+                      std_core$Runtime$panic("`digits` wrote NULL to `out`, which its declaration does not allow")
                   }
                   [] :u8[*]
               } else {
@@ -181,6 +181,7 @@
   snippet$maybe_values$extern_import :: fn(want: i32, items: (CPointer | null)[], count: u64[]) -> i32
   snippet$digits$extern_import :: fn(out: (CPointer | null)[]) -> void
   __c_string_at :: fn(address: i64) -> string
+  std_core$Runtime$panic :: fn(msg: string) -> void
   __c_elements_at_f64__ :: fn(address: i64, count: i64) -> f64[*]
   __c_elements_at_u8__ :: fn(address: i64, count: i64) -> u8[*]
   concat_2 :: fn(p0: string, p1: string) -> string {

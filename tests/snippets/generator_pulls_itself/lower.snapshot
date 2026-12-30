@@ -1,0 +1,167 @@
+# Lower
+
+## snippet
+  snippet.Relay :: struct { source: Iterator<i32> | null }  // snippet$Relay
+  snippet.shown :: fn(step: i32 | Stop) -> string {  // snippet$shown
+      if step is i32 {
+          return {
+              __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+              __off_1: i64 = 0
+              __off_1 = std.core.write_int(__buf_0, __off_1, i32(step))
+              std.core.finish_buffer(__buf_0, __off_1)
+          } :string
+      }
+      return "stop"
+  }
+  snippet.countdown :: fn(from: i32) -> Iterator<i32> {  // snippet$countdown
+      return $genstate_countdown {
+          .s0 = from,
+          .s1 = 0,
+          .state = 4,
+      }
+  }
+  snippet.pulled :: fn(relay: Relay) -> i32 {  // snippet$pulled
+      source: Iterator<i32> = {
+          __fallback_0: Iterator<i32> | null = relay.source
+          if __fallback_0 is null {
+              return 0
+              @unreachable("an `else` clause leaves")
+          } else {
+              Iterator<i32>(__fallback_0)
+          } :Iterator<i32>
+      }
+      step: i32 | Stop = @vcall(std.core.Iterator.next, source)
+      return if step is i32 { i32(step) } else { -1 } :i32
+  }
+  snippet.relayed :: fn(relay: Relay) -> Iterator<i32> {  // snippet$relayed
+      return $genstate_relayed { .s0 = relay, .state = 2 }
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      steps: Iterator<i32> = snippet.countdown(2)
+      std.console.println<string>(concat_3(snippet.shown(@vcall(std.core.Iterator.next, steps)), " ", snippet.shown(@vcall(std.core.Iterator.next, steps))))
+      std.console.println<string>(concat_3(snippet.shown(@vcall(std.core.Iterator.next, steps)), " ", snippet.shown(@vcall(std.core.Iterator.next, steps))))
+      relay: Relay = Relay { .source = null }
+      looped: Iterator<i32> = snippet.relayed(relay)
+      std.console.println<string>(snippet.shown(@vcall(std.core.Iterator.next, looped)))
+      relay.source = looped
+      std.console.println<string>(snippet.shown(@vcall(std.core.Iterator.next, looped)))
+      return 0
+  }
+  snippet$$genstate_countdown :: struct { s0: i32, s1: i32, state: i32 }
+  snippet$$genstate_countdown$Iterator$next :: fn(self: $genstate_countdown) -> i32 | Stop {
+      __state_1: i32 = __self_0.state
+      if __state_1 == -2 {
+          std_core$Runtime$panic("generator already executing")
+      }
+      __self_0.state = -2
+      dispatch$: for {
+          if __state_1 == 0 {
+              __state_1 = -1
+          } else if __state_1 == 1 {
+              if __self_0.s1 > 0 {
+                  __state_1 = 3
+              } else {
+                  __state_1 = 0
+              }
+          } else if __state_1 == 2 {
+              __self_0.s1 = __self_0.s1 - 1
+              __state_1 = 1
+          } else if __state_1 == 3 {
+              __yielded_2: i32 = __self_0.s1
+              __self_0.state = 2
+              return __yielded_2
+          } else if __state_1 == 4 {
+              __self_0.s1 = __self_0.s0
+              __state_1 = 1
+          } else {
+              __self_0.state = -1
+              return Stop {}
+          }
+      }
+  }
+  snippet$$genstate_relayed :: struct { s0: Relay, state: i32 }
+  snippet$$genstate_relayed$Iterator$next :: fn(self: $genstate_relayed) -> i32 | Stop {
+      __state_1: i32 = __self_0.state
+      if __state_1 == -2 {
+          std_core$Runtime$panic("generator already executing")
+      }
+      __self_0.state = -2
+      dispatch$: for {
+          if __state_1 == 0 {
+              __state_1 = -1
+          } else if __state_1 == 1 {
+              __yielded_2: i32 = snippet.pulled(__self_0.s0) + 2
+              __self_0.state = 0
+              return __yielded_2
+          } else if __state_1 == 2 {
+              __yielded_3: i32 = snippet.pulled(__self_0.s0) + 1
+              __self_0.state = 1
+              return __yielded_3
+          } else {
+              __self_0.state = -1
+              return Stop {}
+          }
+      }
+  }
+  std_core$Runtime$panic :: fn(msg: string) -> void
+  concat_3 :: fn(p0: string, p1: string, p2: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c2)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_intern_string(buf, c2)
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  vtable std.core.Iterator.next for $genstate_countdown  snippet$$genstate_countdown$Iterator$next
+  vtable std.core.Iterator.next for $genstate_relayed  snippet$$genstate_relayed$Iterator$next
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+    struct std.core.Stop  // std_core$Stop
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec

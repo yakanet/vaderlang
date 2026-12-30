@@ -287,6 +287,7 @@
       std_core$Intrinsic$buffer_write_string(buf, c3, p4)
       std_core$Intrinsic$buffer_intern_string(buf, c4)
   }
+  std_core$Runtime$panic :: fn(msg: string) -> void
   vtable snippet.Describe.describe (and snippet$Describe__i32) for Vec2  snippet$Vec2$Describe$describe
   vtable snippet.Describe.describe (and snippet$Describe__string) for Vec2  snippet$Vec2$Describe$describe$1
   vtable snippet.Describe.tag (and snippet$Describe__i32) for Vec2  snippet$Vec2$Describe$tag

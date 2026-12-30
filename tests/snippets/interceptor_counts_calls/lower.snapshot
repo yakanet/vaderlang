@@ -27,7 +27,7 @@
           return @global(1)
       }
       if @global(0) == 1 {
-          @unreachable("singleton `fib\$\$layer` called while it initialises")
+          std_core$Runtime$panic("singleton `fib\$\$layer` called while it initialises")
       }
       @global(0) = 1
       @global(1) = snippet$fib$$layer$singleton()
@@ -44,7 +44,7 @@
           return @global(3)
       }
       if @global(2) == 1 {
-          @unreachable("singleton `add\$\$layer` called while it initialises")
+          std_core$Runtime$panic("singleton `add\$\$layer` called while it initialises")
       }
       @global(2) = 1
       @global(3) = snippet$add$$layer$singleton()
@@ -123,6 +123,7 @@
   }
   snippet.Log<[Any, Any], i32> :: struct {}  // snippet$Log___Any__Any___i32
   snippet.Log<AnyObject, i32> :: struct {}  // snippet$Log__AnyObject__i32
+  std_core$Runtime$panic :: fn(msg: string) -> void
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

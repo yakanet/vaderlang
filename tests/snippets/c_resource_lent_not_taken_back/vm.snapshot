@@ -2,6 +2,6 @@
 owned: 1
 shared: 100, 101
 # stderr
-vader: trap: reached unreachable: `counter_close`: `counter`, a `Counter`, was only lent by C, which takes it back itself
+vader: panic: `counter_close`: `counter`, a `Counter`, was only lent by C, which takes it back itself
 # exit
 134

@@ -15,26 +15,30 @@ type 12 scalar u8
 type 13 array 12
 type 14 scalar bool
 type 15 scalar u64
-string 0 "none, error "
-string 1 "slot "
-string 2 ", "
-string 3 "full: "
-string 4 "refused: "
-string 5 "into "
-string 6 ": "
-string 7 "into a full pool: "
-string 8 "\n"
-string 9 ""
-string 10 "helper.h"
+string 0 "`slot_number`: `slot`, a `Slot`, was freed already"
+string 1 "none, error "
+string 2 "slot "
+string 3 ", "
+string 4 "full: "
+string 5 "refused: "
+string 6 "into "
+string 7 ": "
+string 8 "into a full pool: "
+string 9 "`slot_give`: `slot`, a `Slot`, was freed already"
+string 10 "`slot_give`: `slot`, a `Slot`, was only lent by C, which takes it back itself"
+string 11 "\n"
+string 12 ""
+string 13 "helper.h"
 import 0 extern :slot_last_error snippet$slot_last_error result_type=2 library_headers=helper.h () -> i32
 import 1 extern :slot_take snippet$slot_take$extern_import result_type=7 param_types=2 param_c_out= param_by_address= library_headers=helper.h (i32) -> any
 import 2 extern :slot_take_into snippet$slot_take_into$extern_import result_type=2 param_types=2,9 param_c_out=0,1 param_by_address= library_headers=helper.h (i32,ref) -> i32
 import 3 extern :slot_number snippet$slot_number$extern_import result_type=2 param_types=7 param_c_out= param_by_address= library_headers=helper.h (any) -> i32
-import 4 bytes std_core$Runtime$bytes service=bytes result_type=13 param_types=6 param_c_out= param_by_address= (string) -> ref
-import 5 extern :slot_give snippet_pool$slot_give$extern_import result_type=1 param_types=7 param_c_out= param_by_address= library_headers=helper.h (any) -> void
-import 6 extern :write system_posix$write$extern_import result_type=11 param_types=2,13,15 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
-import 7 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
-import 8 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
+import 4 std_core$Runtime$panic std_core$Runtime$panic service=panic result_type=1 param_types=6 param_c_out= param_by_address= (string) -> void
+import 5 bytes std_core$Runtime$bytes service=bytes result_type=13 param_types=6 param_c_out= param_by_address= (string) -> ref
+import 6 extern :slot_give snippet_pool$slot_give$extern_import result_type=1 param_types=7 param_c_out= param_by_address= library_headers=helper.h (any) -> void
+import 7 extern :write system_posix$write$extern_import result_type=11 param_types=2,13,15 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 8 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
+import 9 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 4 std_core$Equals
 impl 10 std_core$ByteAccess
 export main 4
@@ -128,7 +132,9 @@ fn 2 snippet$slot_number (ref) -> i32
     call.import 3   ; snippet$slot_number$extern_import
     return
   end $L0
-  unreachable "`slot_number`: `slot`, a `Slot`, was freed already"
+  string.const 0   ; "`slot_number`: `slot`, a `Slot`, was freed already"
+  call.import 4   ; std_core$Runtime$panic
+  unreachable "a no-return call returned"
 end
 
 fn 3 snippet$shown (ref) -> string
@@ -146,7 +152,7 @@ fn 3 snippet$shown (ref) -> string
     local.set 2   ; __off_1
     local.get 1   ; __buf_0
     local.get 2   ; __off_1
-    string.const 1   ; "slot "
+    string.const 2   ; "slot "
     call 8   ; std_core$write_string_at
     local.set 2   ; __off_1
     local.get 0   ; arg 0
@@ -170,7 +176,7 @@ fn 3 snippet$shown (ref) -> string
   local.set 2   ; __off_1
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
-  string.const 0   ; "none, error "
+  string.const 1   ; "none, error "
   call 8   ; std_core$write_string_at
   local.set 2   ; __off_1
   call.import 0   ; snippet$slot_last_error
@@ -208,7 +214,7 @@ fn 4 snippet$main () -> i32
   call 3   ; snippet$shown
   local.set 3   ; $call_8
   local.get 2   ; $call_6
-  string.const 2   ; ", "
+  string.const 3   ; ", "
   local.get 3   ; $call_8
   call 5   ; concat_3
   call 14   ; std_console$println__string
@@ -216,7 +222,7 @@ fn 4 snippet$main () -> i32
   call 0   ; snippet$slot_take
   call 3   ; snippet$shown
   local.set 2   ; $call_6
-  string.const 3   ; "full: "
+  string.const 4   ; "full: "
   local.get 2   ; $call_6
   call 6   ; concat_2
   call 14   ; std_console$println__string
@@ -224,7 +230,7 @@ fn 4 snippet$main () -> i32
   call 0   ; snippet$slot_take
   call 3   ; snippet$shown
   local.set 2   ; $call_6
-  string.const 4   ; "refused: "
+  string.const 5   ; "refused: "
   local.get 2   ; $call_6
   call 6   ; concat_2
   call 14   ; std_console$println__string
@@ -256,7 +262,7 @@ fn 4 snippet$main () -> i32
   local.set 5   ; $call_32
   local.get 0   ; first
   local.get 5   ; $call_32
-  string.const 5   ; "into "
+  string.const 6   ; "into "
   call 8   ; std_core$write_string_at
   local.set 5   ; $call_32
   local.get 4   ; asked
@@ -269,7 +275,7 @@ fn 4 snippet$main () -> i32
   local.set 5   ; $call_32
   local.get 0   ; first
   local.get 5   ; $call_32
-  string.const 6   ; ": "
+  string.const 7   ; ": "
   call 8   ; std_core$write_string_at
   local.set 5   ; $call_32
   local.get 0   ; first
@@ -286,7 +292,7 @@ fn 4 snippet$main () -> i32
   struct.get 5 1   ; __Tuple_2_7e830bb4b8075dbf._1
   call 3   ; snippet$shown
   local.set 2   ; $call_6
-  string.const 7   ; "into a full pool: "
+  string.const 8   ; "into a full pool: "
   local.get 2   ; $call_6
   call 6   ; concat_2
   call 14   ; std_console$println__string
@@ -505,7 +511,9 @@ fn 10 snippet_pool$slot_give (ref) -> void
   struct.get 4 1   ; std_core$CResource.freed
   ref.cast 14   ; bool
   if $L0 void
-    unreachable "`slot_give`: `slot`, a `Slot`, was freed already"
+    string.const 9   ; "`slot_give`: `slot`, a `Slot`, was freed already"
+    call.import 4   ; std_core$Runtime$panic
+    unreachable "a no-return call returned"
   else
     local.get 0   ; arg 0
     struct.get 4 2   ; std_core$CResource.lent
@@ -514,13 +522,15 @@ fn 10 snippet_pool$slot_give (ref) -> void
     else
       local.get 0   ; arg 0
       struct.get 4 0   ; std_core$CResource.address
-      call.import 5   ; snippet_pool$slot_give$extern_import
+      call.import 6   ; snippet_pool$slot_give$extern_import
       local.get 0   ; arg 0
       bool.const true
       struct.set 4 1   ; std_core$CResource.freed
       return
     end $L1
-    unreachable "`slot_give`: `slot`, a `Slot`, was only lent by C, which takes it back itself"
+    string.const 10   ; "`slot_give`: `slot`, a `Slot`, was only lent by C, which takes it back itself"
+    call.import 4   ; std_core$Runtime$panic
+    unreachable "a no-return call returned"
   end $L0
 end
 
@@ -539,7 +549,7 @@ fn 11 std_console$write (u8,string) -> void
     return
   end $L0
   local.get 1   ; arg 1
-  call.import 4   ; std_core$Runtime$bytes
+  call.import 5   ; std_core$Runtime$bytes
   local.set 2   ; buf
   i64.const 0
   local.set 3   ; sent
@@ -607,11 +617,11 @@ fn 13 std_console$write_bytes (u8,ref) -> i32
   i64.const 0
   i64.lt
   if $L1 void
-    call.import 7   ; system_runtime$vader_last_errno
+    call.import 8   ; system_runtime$vader_last_errno
     i32.const 32
     i32.eq
     if $L2 void
-      call.import 8   ; system_runtime$vader_end_on_broken_pipe
+      call.import 9   ; system_runtime$vader_end_on_broken_pipe
       local.get 3   ; written
       i64.to_i32
       return
@@ -628,7 +638,7 @@ end
 fn 14 std_console$println__string (string) -> void
   local $call_3 string
   local.get 0   ; arg 0
-  string.const 8   ; "\n"
+  string.const 11   ; "\n"
   call 6   ; concat_2
   local.set 1   ; $call_3
   i32.const 0
@@ -646,6 +656,6 @@ fn 15 system_posix$write (i32,ref) -> i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   local.get 2   ; $cast_3
-  call.import 6   ; system_posix$write$extern_import
+  call.import 7   ; system_posix$write$extern_import
   return
 end

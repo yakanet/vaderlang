@@ -107,6 +107,7 @@
       std_core$Intrinsic$buffer_write_string(buf, c1, p2)
       std_core$Intrinsic$buffer_intern_string(buf, c2)
   }
+  std_core$Runtime$panic :: fn(msg: string) -> void
 
 ## lowered in dependencies
   std/console

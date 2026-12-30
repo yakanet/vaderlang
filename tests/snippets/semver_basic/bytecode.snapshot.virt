@@ -50,54 +50,56 @@ string 5 "1.5.0 in ^1.0.0"
 string 6 "range err: "
 string 7 "err: "
 string 8 ""
-string 9 "empty version string"
-string 10 "||"
-string 11 "+"
-string 12 "."
-string 13 "version core must be M.N.P"
-string 14 "version core: "
-string 15 "empty clause"
-string 16 "-"
-string 17 "hyphen lower: "
-string 18 "hyphen upper: "
-string 19 "clause produced no terms"
-string 20 "empty numeric identifier"
-string 21 "non-digit in numeric identifier"
-string 22 "leading zero in numeric identifier"
-string 23 "numeric identifier overflow"
-string 24 "empty prerelease identifier"
-string 25 "invalid character in prerelease identifier"
-string 26 "leading zero in numeric prerelease identifier"
-string 27 "empty build identifier"
-string 28 "invalid character in build identifier"
-string 29 "<>=~^"
-string 30 "empty range token"
-string 31 ">="
-string 32 "<="
-string 33 "caret: "
-string 34 "tilde: "
-string 35 "bare: "
-string 36 "empty version expression"
-string 37 "version expression has wrong number of components"
-string 38 "major: "
-string 39 "minor: "
-string 40 "patch: "
-string 41 "x"
-string 42 "X"
-string 43 "*"
-string 44 "primitive comparator missing version"
-string 45 "comparator: "
-string 46 "0"
-string 47 "parse_int: empty string"
-string 48 "parse_int: no digits"
-string 49 "parse_int: invalid digit"
-string 50 "parse_int: overflow"
-string 51 "\n"
-import 0 bytes std_core$Runtime$bytes service=bytes result_type=12 param_types=3 param_c_out= param_by_address= (string) -> ref
-import 1 bytes_to_string std_core$Runtime$bytes_to_string service=bytes_to_string result_type=3 param_types=12 param_c_out= param_by_address= (ref) -> string
-import 2 extern :write system_posix$write$extern_import result_type=6 param_types=2,12,40 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
-import 3 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
-import 4 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
+string 9 "value out of range: no Unicode scalar value"
+string 10 "empty version string"
+string 11 "||"
+string 12 "+"
+string 13 "."
+string 14 "version core must be M.N.P"
+string 15 "version core: "
+string 16 "empty clause"
+string 17 "-"
+string 18 "hyphen lower: "
+string 19 "hyphen upper: "
+string 20 "clause produced no terms"
+string 21 "empty numeric identifier"
+string 22 "non-digit in numeric identifier"
+string 23 "leading zero in numeric identifier"
+string 24 "numeric identifier overflow"
+string 25 "empty prerelease identifier"
+string 26 "invalid character in prerelease identifier"
+string 27 "leading zero in numeric prerelease identifier"
+string 28 "empty build identifier"
+string 29 "invalid character in build identifier"
+string 30 "<>=~^"
+string 31 "empty range token"
+string 32 ">="
+string 33 "<="
+string 34 "caret: "
+string 35 "tilde: "
+string 36 "bare: "
+string 37 "empty version expression"
+string 38 "version expression has wrong number of components"
+string 39 "major: "
+string 40 "minor: "
+string 41 "patch: "
+string 42 "x"
+string 43 "X"
+string 44 "*"
+string 45 "primitive comparator missing version"
+string 46 "comparator: "
+string 47 "0"
+string 48 "parse_int: empty string"
+string 49 "parse_int: no digits"
+string 50 "parse_int: invalid digit"
+string 51 "parse_int: overflow"
+string 52 "\n"
+import 0 std_core$Runtime$panic std_core$Runtime$panic service=panic result_type=1 param_types=3 param_c_out= param_by_address= (string) -> void
+import 1 bytes std_core$Runtime$bytes service=bytes result_type=12 param_types=3 param_c_out= param_by_address= (string) -> ref
+import 2 bytes_to_string std_core$Runtime$bytes_to_string service=bytes_to_string result_type=3 param_types=12 param_c_out= param_by_address= (ref) -> string
+import 3 extern :write system_posix$write$extern_import result_type=6 param_types=2,12,40 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 4 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
+import 5 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 4 std_core$Display
 impl 4 std_core$Comparable
 impl 17 std_core$Contains
@@ -295,7 +297,9 @@ fn 4 std_core$codepoint_at_byte (string,i64) -> (char,i64)
     end $L2
     local.get 5   ; or_res
     if $L3 void
-      unreachable "value out of range: no Unicode scalar value"
+      string.const 9   ; "value out of range: no Unicode scalar value"
+      call.import 0   ; std_core$Runtime$panic
+      unreachable "a no-return call returned"
     else
       local.get 3   ; code
       u32.to_char
@@ -1054,7 +1058,7 @@ fn 13 semver$parse (string) -> ref
   local.get 0   ; arg 0
   call 3   ; std_core$is_empty_1
   if $L0 void
-    string.const 9   ; "empty version string"
+    string.const 10   ; "empty version string"
     struct.new 15   ; std_string$ParseError
     return
   end $L0
@@ -1153,7 +1157,7 @@ fn 14 semver$parse_range (string) -> ref
   array.new 32 0   ; semver$RangeClause[]
   local.set 2   ; out_clauses
   local.get 1   ; trimmed
-  string.const 10   ; "||"
+  string.const 11   ; "||"
   call 52   ; std_string$split
   local.tee 3   ; __for_arr_0
   array.len
@@ -1209,7 +1213,7 @@ fn 15 semver$sections_of (string) -> ref
   local $call_21 string
   local $call_24 i64
   local.get 0   ; arg 0
-  string.const 11   ; "+"
+  string.const 12   ; "+"
   call 53   ; std_string$split_last
   local.tee 1   ; halves
   type_check 0   ; null
@@ -1283,14 +1287,14 @@ fn 16 semver$parse_core (string) -> ref
   local value any
   local $call_26 string
   local.get 0   ; arg 0
-  string.const 12   ; "."
+  string.const 13   ; "."
   call 52   ; std_string$split
   local.tee 1   ; pieces
   array.len
   i64.const 3
   i64.ne
   if $L0 void
-    string.const 13   ; "version core must be M.N.P"
+    string.const 14   ; "version core must be M.N.P"
     struct.new 15   ; std_string$ParseError
     return
   end $L0
@@ -1320,7 +1324,7 @@ fn 16 semver$parse_core (string) -> ref
         ref.cast 15   ; std_string$ParseError
         call 61   ; std_string$ParseError$std_core$Error$message
         local.set 8   ; $call_26
-        string.const 14   ; "version core: "
+        string.const 15   ; "version core: "
         local.get 8   ; $call_26
         call 2   ; concat_2
         struct.new 15   ; std_string$ParseError
@@ -1463,7 +1467,7 @@ fn 19 semver$parse_clause (string) -> ref
   i64.const 0
   i64.eq
   if $L0 void
-    string.const 15   ; "empty clause"
+    string.const 16   ; "empty clause"
     struct.new 15   ; std_string$ParseError
     return
   end $L0
@@ -1499,7 +1503,7 @@ fn 19 semver$parse_clause (string) -> ref
           local.get 5   ; $add_checked_22
           array.get 34   ; string[*]
           ref.cast 3   ; string
-          string.const 16   ; "-"
+          string.const 17   ; "-"
           string.ne
           if $L5 void
             local.get 1   ; $fn_ref_1
@@ -1555,7 +1559,7 @@ fn 19 semver$parse_clause (string) -> ref
         local.get 12   ; $add_checked_44
         array.get 34   ; string[*]
         ref.cast 3   ; string
-        string.const 16   ; "-"
+        string.const 17   ; "-"
         string.eq
         if $L8 void
           local.get 1   ; $fn_ref_1
@@ -1571,7 +1575,7 @@ fn 19 semver$parse_clause (string) -> ref
             local.get 15   ; lo_part
             call 61   ; std_string$ParseError$std_core$Error$message
             local.set 16   ; $call_56
-            string.const 17   ; "hyphen lower: "
+            string.const 18   ; "hyphen lower: "
             local.get 16   ; $call_56
             call 2   ; concat_2
             struct.new 15   ; std_string$ParseError
@@ -1596,7 +1600,7 @@ fn 19 semver$parse_clause (string) -> ref
             local.get 20   ; hi_part
             call 61   ; std_string$ParseError$std_core$Error$message
             local.set 21   ; $call_70
-            string.const 18   ; "hyphen upper: "
+            string.const 19   ; "hyphen upper: "
             local.get 21   ; $call_70
             call 2   ; concat_2
             struct.new 15   ; std_string$ParseError
@@ -1653,7 +1657,7 @@ fn 19 semver$parse_clause (string) -> ref
     struct.new 21   ; semver$RangeClause
     return
   end $L12
-  string.const 19   ; "clause produced no terms"
+  string.const 20   ; "clause produced no terms"
   struct.new 15   ; std_string$ParseError
   return
 end
@@ -1703,7 +1707,7 @@ fn 21 semver$parse_numeric_id (string) -> any
   local.get 0   ; arg 0
   call 3   ; std_core$is_empty_1
   if $L0 void
-    string.const 20   ; "empty numeric identifier"
+    string.const 21   ; "empty numeric identifier"
     struct.new 15   ; std_string$ParseError
     return
   end $L0
@@ -1711,7 +1715,7 @@ fn 21 semver$parse_numeric_id (string) -> any
   call 29   ; semver$is_all_digits
   if $L1 void
   else
-    string.const 21   ; "non-digit in numeric identifier"
+    string.const 22   ; "non-digit in numeric identifier"
     struct.new 15   ; std_string$ParseError
     return
   end $L1
@@ -1726,7 +1730,7 @@ fn 21 semver$parse_numeric_id (string) -> any
     i32.const 48
     i32.eq
     if $L3 void
-      string.const 22   ; "leading zero in numeric identifier"
+      string.const 23   ; "leading zero in numeric identifier"
       struct.new 15   ; std_string$ParseError
       return
     end $L3
@@ -1736,7 +1740,7 @@ fn 21 semver$parse_numeric_id (string) -> any
   local.tee 1   ; __fallback_0
   type_check 15   ; std_string$ParseError
   if $L4 void
-    string.const 23   ; "numeric identifier overflow"
+    string.const 24   ; "numeric identifier overflow"
     struct.new 15   ; std_string$ParseError
     return
   end $L4
@@ -1753,7 +1757,7 @@ fn 22 semver$validate_identifiers (string,ref) -> any
   local __fallback_3 any
   local error any
   local.get 0   ; arg 0
-  string.const 12   ; "."
+  string.const 13   ; "."
   call 52   ; std_string$split
   local.tee 2   ; __for_arr_0
   array.len
@@ -1796,7 +1800,7 @@ fn 23 semver$validate_prerelease_id (string) -> any
   local.get 0   ; arg 0
   call 3   ; std_core$is_empty_1
   if $L0 void
-    string.const 24   ; "empty prerelease identifier"
+    string.const 25   ; "empty prerelease identifier"
     struct.new 15   ; std_string$ParseError
     return
   end $L0
@@ -1804,7 +1808,7 @@ fn 23 semver$validate_prerelease_id (string) -> any
   call 30   ; semver$is_identifier_text
   if $L1 void
   else
-    string.const 25   ; "invalid character in prerelease identifier"
+    string.const 26   ; "invalid character in prerelease identifier"
     struct.new 15   ; std_string$ParseError
     return
   end $L1
@@ -1822,7 +1826,7 @@ fn 23 semver$validate_prerelease_id (string) -> any
       local.get 0   ; arg 0
       call 29   ; semver$is_all_digits
       if $L4 void
-        string.const 26   ; "leading zero in numeric prerelease identifier"
+        string.const 27   ; "leading zero in numeric prerelease identifier"
         struct.new 15   ; std_string$ParseError
         return
       end $L4
@@ -1840,7 +1844,7 @@ fn 24 semver$validate_build_id (string) -> any
   local.get 0   ; arg 0
   call 3   ; std_core$is_empty_1
   if $L0 void
-    string.const 27   ; "empty build identifier"
+    string.const 28   ; "empty build identifier"
     struct.new 15   ; std_string$ParseError
     return
   end $L0
@@ -1848,7 +1852,7 @@ fn 24 semver$validate_build_id (string) -> any
   call 30   ; semver$is_identifier_text
   if $L1 void
   else
-    string.const 28   ; "invalid character in build identifier"
+    string.const 29   ; "invalid character in build identifier"
     struct.new 15   ; std_string$ParseError
     return
   end $L1
@@ -1866,7 +1870,7 @@ fn 25 semver$is_bare_operator (string) -> bool
   local width i64
   local c char
   local or_res bool
-  local $call_elem_41 i64
+  local $call_elem_42 i64
   local.get 0   ; arg 0
   call 3   ; std_core$is_empty_1
   if $L0 void
@@ -1899,7 +1903,7 @@ fn 25 semver$is_bare_operator (string) -> bool
         local.get 4   ; b
         u8.to_char
         local.set 5   ; c
-        string.const 29   ; "<>=~^"
+        string.const 30   ; "<>=~^"
         local.get 5   ; c
         call 58   ; std_string$contains_char
         if $L4 void
@@ -1913,9 +1917,9 @@ fn 25 semver$is_bare_operator (string) -> bool
       local.get 4   ; b
       local.get 2   ; i
       call 7   ; std_core$decode_tail
-      local.set 10   ; $call_elem_41
+      local.set 10   ; $call_elem_42
       local.set 6   ; code
-      local.get 10   ; $call_elem_41
+      local.get 10   ; $call_elem_42
       local.set 7   ; width
       local.get 2   ; i
       local.get 7   ; width
@@ -1939,13 +1943,15 @@ fn 25 semver$is_bare_operator (string) -> bool
         end $L6
         local.get 9   ; or_res
         if $L7 void
-          unreachable "value out of range: no Unicode scalar value"
+          string.const 9   ; "value out of range: no Unicode scalar value"
+          call.import 0   ; std_core$Runtime$panic
+          unreachable "a no-return call returned"
         end $L7
       end $L5
       local.get 6   ; code
       u32.to_char
       local.set 8   ; c
-      string.const 29   ; "<>=~^"
+      string.const 30   ; "<>=~^"
       local.get 8   ; c
       call 58   ; std_string$contains_char
       if $L8 void
@@ -1973,7 +1979,7 @@ fn 26 semver$parse_token (string) -> ref
   local.get 0   ; arg 0
   call 3   ; std_core$is_empty_1
   if $L0 void
-    string.const 30   ; "empty range token"
+    string.const 31   ; "empty range token"
     struct.new 15   ; std_string$ParseError
     return
   end $L0
@@ -1990,11 +1996,11 @@ fn 26 semver$parse_token (string) -> ref
     return
   end $L1
   local.get 0   ; arg 0
-  string.const 31   ; ">="
+  string.const 32   ; ">="
   call 59   ; std_string$starts_with
   if $L2 void
     local.get 0   ; arg 0
-    string.const 31   ; ">="
+    string.const 32   ; ">="
     call 60   ; std_string$trim_prefix
     local.set 1   ; $call_16
     i32.const 4
@@ -2003,11 +2009,11 @@ fn 26 semver$parse_token (string) -> ref
     return
   end $L2
   local.get 0   ; arg 0
-  string.const 32   ; "<="
+  string.const 33   ; "<="
   call 59   ; std_string$starts_with
   if $L3 void
     local.get 0   ; arg 0
-    string.const 32   ; "<="
+    string.const 33   ; "<="
     call 60   ; std_string$trim_prefix
     local.set 1   ; $call_16
     i32.const 2
@@ -2068,7 +2074,7 @@ fn 26 semver$parse_token (string) -> ref
       local.get 5   ; p
       call 61   ; std_string$ParseError$std_core$Error$message
       local.set 6   ; $call_52
-      string.const 33   ; "caret: "
+      string.const 34   ; "caret: "
       local.get 6   ; $call_52
       call 2   ; concat_2
       struct.new 15   ; std_string$ParseError
@@ -2092,7 +2098,7 @@ fn 26 semver$parse_token (string) -> ref
       local.get 5   ; p
       call 61   ; std_string$ParseError$std_core$Error$message
       local.set 1   ; $call_16
-      string.const 34   ; "tilde: "
+      string.const 35   ; "tilde: "
       local.get 1   ; $call_16
       call 2   ; concat_2
       struct.new 15   ; std_string$ParseError
@@ -2112,7 +2118,7 @@ fn 26 semver$parse_token (string) -> ref
     local.get 7   ; p
     call 61   ; std_string$ParseError$std_core$Error$message
     local.set 1   ; $call_16
-    string.const 35   ; "bare: "
+    string.const 36   ; "bare: "
     local.get 1   ; $call_16
     call 2   ; concat_2
     struct.new 15   ; std_string$ParseError
@@ -2194,7 +2200,7 @@ fn 27 semver$parse_partial (string) -> ref
   local.get 0   ; arg 0
   call 3   ; std_core$is_empty_1
   if $L0 void
-    string.const 36   ; "empty version expression"
+    string.const 37   ; "empty version expression"
     struct.new 15   ; std_string$ParseError
     return
   end $L0
@@ -2214,14 +2220,14 @@ fn 27 semver$parse_partial (string) -> ref
   local.tee 1   ; sections
   struct.get 18 0   ; semver$VersionSections.core
   ref.cast 3   ; string
-  string.const 12   ; "."
+  string.const 13   ; "."
   call 52   ; std_string$split
   local.tee 2   ; parts
   array.len
   i64.const 3
   i64.gt
   if $L2 void
-    string.const 37   ; "version expression has wrong number of components"
+    string.const 38   ; "version expression has wrong number of components"
     struct.new 15   ; std_string$ParseError
     return
   end $L2
@@ -2253,7 +2259,7 @@ fn 27 semver$parse_partial (string) -> ref
       ref.cast 15   ; std_string$ParseError
       call 61   ; std_string$ParseError$std_core$Error$message
       local.set 7   ; $call_41
-      string.const 38   ; "major: "
+      string.const 39   ; "major: "
       local.get 7   ; $call_41
       call 2   ; concat_2
       struct.new 15   ; std_string$ParseError
@@ -2292,7 +2298,7 @@ fn 27 semver$parse_partial (string) -> ref
         ref.cast 15   ; std_string$ParseError
         call 61   ; std_string$ParseError$std_core$Error$message
         local.set 7   ; $call_41
-        string.const 39   ; "minor: "
+        string.const 40   ; "minor: "
         local.get 7   ; $call_41
         call 2   ; concat_2
         struct.new 15   ; std_string$ParseError
@@ -2332,7 +2338,7 @@ fn 27 semver$parse_partial (string) -> ref
         ref.cast 15   ; std_string$ParseError
         call 61   ; std_string$ParseError$std_core$Error$message
         local.set 7   ; $call_41
-        string.const 40   ; "patch: "
+        string.const 41   ; "patch: "
         local.get 7   ; $call_41
         call 2   ; concat_2
         struct.new 15   ; std_string$ParseError
@@ -2509,7 +2515,7 @@ fn 29 semver$is_all_digits (string) -> bool
   local code u32
   local width i64
   local or_res bool
-  local $call_elem_39 i64
+  local $call_elem_40 i64
   local.get 0   ; arg 0
   call 3   ; std_core$is_empty_1
   if $L0 void
@@ -2553,9 +2559,9 @@ fn 29 semver$is_all_digits (string) -> bool
       local.get 4   ; b
       local.get 2   ; i
       call 7   ; std_core$decode_tail
-      local.set 8   ; $call_elem_39
+      local.set 8   ; $call_elem_40
       local.set 5   ; code
-      local.get 8   ; $call_elem_39
+      local.get 8   ; $call_elem_40
       local.set 6   ; width
       local.get 2   ; i
       local.get 6   ; width
@@ -2579,7 +2585,9 @@ fn 29 semver$is_all_digits (string) -> bool
         end $L6
         local.get 7   ; or_res
         if $L7 void
-          unreachable "value out of range: no Unicode scalar value"
+          string.const 9   ; "value out of range: no Unicode scalar value"
+          call.import 0   ; std_core$Runtime$panic
+          unreachable "a no-return call returned"
         end $L7
       end $L5
       local.get 5   ; code
@@ -2607,7 +2615,7 @@ fn 30 semver$is_identifier_text (string) -> bool
   local width i64
   local c char
   local or_res bool
-  local $call_elem_41 i64
+  local $call_elem_42 i64
   local.get 0   ; arg 0
   local.set 1   ; self
   i64.const 0
@@ -2651,9 +2659,9 @@ fn 30 semver$is_identifier_text (string) -> bool
       local.get 4   ; b
       local.get 2   ; i
       call 7   ; std_core$decode_tail
-      local.set 10   ; $call_elem_41
+      local.set 10   ; $call_elem_42
       local.set 6   ; code
-      local.get 10   ; $call_elem_41
+      local.get 10   ; $call_elem_42
       local.set 7   ; width
       local.get 2   ; i
       local.get 7   ; width
@@ -2677,7 +2685,9 @@ fn 30 semver$is_identifier_text (string) -> bool
         end $L6
         local.get 9   ; or_res
         if $L7 void
-          unreachable "value out of range: no Unicode scalar value"
+          string.const 9   ; "value out of range: no Unicode scalar value"
+          call.import 0   ; std_core$Runtime$panic
+          unreachable "a no-return call returned"
         end $L7
       end $L5
       local.get 6   ; code
@@ -2704,14 +2714,14 @@ end
 fn 31 semver$is_x_token (string) -> bool
   local or_res bool
   local.get 0   ; arg 0
-  string.const 41   ; "x"
+  string.const 42   ; "x"
   string.eq
   if $L0 void
     bool.const true
     local.set 1   ; or_res
   else
     local.get 0   ; arg 0
-    string.const 42   ; "X"
+    string.const 43   ; "X"
     string.eq
     local.set 1   ; or_res
   end $L0
@@ -2721,7 +2731,7 @@ fn 31 semver$is_x_token (string) -> bool
     return
   end $L1
   local.get 0   ; arg 0
-  string.const 43   ; "*"
+  string.const 44   ; "*"
   string.eq
   return
 end
@@ -2787,7 +2797,7 @@ fn 33 semver$parse_comparator_token (u8,string) -> ref
   local.get 1   ; arg 1
   call 3   ; std_core$is_empty_1
   if $L0 void
-    string.const 44   ; "primitive comparator missing version"
+    string.const 45   ; "primitive comparator missing version"
     struct.new 15   ; std_string$ParseError
     return
   end $L0
@@ -2801,7 +2811,7 @@ fn 33 semver$parse_comparator_token (u8,string) -> ref
     local.get 3   ; v
     call 61   ; std_string$ParseError$std_core$Error$message
     local.set 4   ; $call_12
-    string.const 45   ; "comparator: "
+    string.const 46   ; "comparator: "
     local.get 4   ; $call_12
     call 2   ; concat_2
     struct.new 15   ; std_string$ParseError
@@ -3081,7 +3091,7 @@ fn 41 semver$zero_pre (i64,i64,i64) -> ref
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   local.get 2   ; arg 2
-  string.const 46   ; "0"
+  string.const 47   ; "0"
   string.const 8   ; ""
   struct.new 4   ; semver$Version
   return
@@ -3132,7 +3142,7 @@ fn 43 semver$Version$std_core$Display$to_string (ref) -> string
   local.set 3   ; __off_1
   local.get 2   ; __buf_0
   local.get 3   ; __off_1
-  string.const 12   ; "."
+  string.const 13   ; "."
   call 11   ; std_core$write_string_at
   local.set 3   ; __off_1
   local.get 0   ; arg 0
@@ -3146,7 +3156,7 @@ fn 43 semver$Version$std_core$Display$to_string (ref) -> string
   local.set 3   ; __off_1
   local.get 2   ; __buf_0
   local.get 3   ; __off_1
-  string.const 12   ; "."
+  string.const 13   ; "."
   call 11   ; std_core$write_string_at
   local.set 3   ; __off_1
   local.get 0   ; arg 0
@@ -3172,7 +3182,7 @@ fn 43 semver$Version$std_core$Display$to_string (ref) -> string
   if $L0 void
   else
     local.get 1   ; sb
-    string.const 16   ; "-"
+    string.const 17   ; "-"
     call 73   ; std_string__builder$append
     local.get 0   ; arg 0
     struct.get 4 3   ; semver$Version.prerelease
@@ -3192,7 +3202,7 @@ fn 43 semver$Version$std_core$Display$to_string (ref) -> string
     return
   end $L1
   local.get 1   ; sb
-  string.const 11   ; "+"
+  string.const 12   ; "+"
   call 73   ; std_string__builder$append
   local.get 0   ; arg 0
   struct.get 4 4   ; semver$Version.build
@@ -3534,11 +3544,11 @@ fn 48 semver$compare_prerelease (string,string) -> i32
   local $idx_18 string
   local cmp i32
   local.get 0   ; arg 0
-  string.const 12   ; "."
+  string.const 13   ; "."
   call 52   ; std_string$split
   local.set 2   ; a_ids
   local.get 1   ; arg 1
-  string.const 12   ; "."
+  string.const 13   ; "."
   call 52   ; std_string$split
   local.set 3   ; b_ids
   local.get 2   ; a_ids
@@ -4028,8 +4038,8 @@ fn 54 std_string$split_where (string,ref) -> ref
   local width i64
   local c char
   local or_res bool
-  local $call_46 string
-  local $call_elem_53 i64
+  local $call_47 string
+  local $call_elem_54 i64
   array.new 35 0   ; string[]
   local.set 2   ; out
   array.new 35 0   ; string[]
@@ -4094,9 +4104,9 @@ fn 54 std_string$split_where (string,ref) -> ref
       local.get 8   ; b
       local.get 6   ; i
       call 7   ; std_core$decode_tail
-      local.set 16   ; $call_elem_53
+      local.set 16   ; $call_elem_54
       local.set 11   ; code
-      local.get 16   ; $call_elem_53
+      local.get 16   ; $call_elem_54
       local.set 12   ; width
       local.get 6   ; i
       local.get 12   ; width
@@ -4120,7 +4130,9 @@ fn 54 std_string$split_where (string,ref) -> ref
         end $L6
         local.get 14   ; or_res
         if $L7 void
-          unreachable "value out of range: no Unicode scalar value"
+          string.const 9   ; "value out of range: no Unicode scalar value"
+          call.import 0   ; std_core$Runtime$panic
+          unreachable "a no-return call returned"
         end $L7
       end $L5
       local.get 11   ; code
@@ -4134,9 +4146,9 @@ fn 54 std_string$split_where (string,ref) -> ref
         if $L9 void
           local.get 3   ; sb
           call 72   ; std_string__builder$StringBuilder$std_core$Display$to_string
-          local.set 15   ; $call_46
+          local.set 15   ; $call_47
           local.get 2   ; out
-          local.get 15   ; $call_46
+          local.get 15   ; $call_47
           array.push 3   ; string
           array.new 35 0   ; string[]
           struct.new 39   ; std_string__builder$StringBuilder
@@ -4270,7 +4282,7 @@ fn 57 std_string$parse_int (string) -> any
   i64.const 0
   i64.eq
   if $L0 void
-    string.const 47   ; "parse_int: empty string"
+    string.const 48   ; "parse_int: empty string"
     struct.new 15   ; std_string$ParseError
     return
   end $L0
@@ -4291,7 +4303,7 @@ fn 57 std_string$parse_int (string) -> any
   local.get 1   ; n
   i64.ge
   if $L2 void
-    string.const 48   ; "parse_int: no digits"
+    string.const 49   ; "parse_int: no digits"
     struct.new 15   ; std_string$ParseError
     return
   end $L2
@@ -4319,7 +4331,7 @@ fn 57 std_string$parse_int (string) -> any
       end $L5
       local.get 6   ; or_res
       if $L6 void
-        string.const 49   ; "parse_int: invalid digit"
+        string.const 50   ; "parse_int: invalid digit"
         struct.new 15   ; std_string$ParseError
         return
       end $L6
@@ -4338,7 +4350,7 @@ fn 57 std_string$parse_int (string) -> any
       local.get 8   ; $div_38
       i64.lt
       if $L7 void
-        string.const 50   ; "parse_int: overflow"
+        string.const 51   ; "parse_int: overflow"
         struct.new 15   ; std_string$ParseError
         return
       end $L7
@@ -4371,7 +4383,7 @@ fn 57 std_string$parse_int (string) -> any
     retag 6   ; i64
     return
   end $L9
-  string.const 50   ; "parse_int: overflow"
+  string.const 51   ; "parse_int: overflow"
   struct.new 15   ; std_string$ParseError
   return
 end
@@ -4440,7 +4452,7 @@ fn 62 std_console$write (u8,string) -> void
     return
   end $L0
   local.get 1   ; arg 1
-  call.import 0   ; std_core$Runtime$bytes
+  call.import 1   ; std_core$Runtime$bytes
   local.set 2   ; buf
   i64.const 0
   local.set 3   ; sent
@@ -4508,11 +4520,11 @@ fn 64 std_console$write_bytes (u8,ref) -> i32
   i64.const 0
   i64.lt
   if $L1 void
-    call.import 3   ; system_runtime$vader_last_errno
+    call.import 4   ; system_runtime$vader_last_errno
     i32.const 32
     i32.eq
     if $L2 void
-      call.import 4   ; system_runtime$vader_end_on_broken_pipe
+      call.import 5   ; system_runtime$vader_end_on_broken_pipe
       local.get 3   ; written
       i64.to_i32
       return
@@ -4529,7 +4541,7 @@ end
 fn 65 std_console$println__string (string) -> void
   local $call_3 string
   local.get 0   ; arg 0
-  string.const 51   ; "\n"
+  string.const 52   ; "\n"
   call 2   ; concat_2
   local.set 1   ; $call_3
   i32.const 0
@@ -4541,7 +4553,7 @@ end
 fn 66 std_console$eprintln__string (string) -> void
   local $call_3 string
   local.get 0   ; arg 0
-  string.const 51   ; "\n"
+  string.const 52   ; "\n"
   call 2   ; concat_2
   local.set 1   ; $call_3
   i32.const 1
@@ -4654,7 +4666,7 @@ fn 71 std_string__builder$append_char (ref,char) -> void
   local.set 2   ; $field_2
   local.get 1   ; arg 1
   call 9   ; std_core$utf8_encode
-  call.import 1   ; std_core$Runtime$bytes_to_string
+  call.import 2   ; std_core$Runtime$bytes_to_string
   local.set 3   ; $call_4
   local.get 2   ; $field_2
   local.get 3   ; $call_4
@@ -4833,6 +4845,6 @@ fn 76 system_posix$write (i32,ref) -> i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   local.get 2   ; $cast_3
-  call.import 2   ; system_posix$write$extern_import
+  call.import 3   ; system_posix$write$extern_import
   return
 end

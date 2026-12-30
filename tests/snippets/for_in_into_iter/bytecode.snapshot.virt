@@ -25,12 +25,14 @@ string 2 "b"
 string 3 "map="
 string 4 "set="
 string 5 "héllo 世界"
-string 6 "chars="
-string 7 "\n"
-import 0 bytes std_core$Runtime$bytes service=bytes result_type=10 param_types=3 param_c_out= param_by_address= (string) -> ref
-import 1 extern :write system_posix$write$extern_import result_type=5 param_types=2,10,9 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
-import 2 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
-import 3 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
+string 6 "value out of range: no Unicode scalar value"
+string 7 "chars="
+string 8 "\n"
+import 0 std_core$Runtime$panic std_core$Runtime$panic service=panic result_type=1 param_types=3 param_c_out= param_by_address= (string) -> void
+import 1 bytes std_core$Runtime$bytes service=bytes result_type=10 param_types=3 param_c_out= param_by_address= (string) -> ref
+import 2 extern :write system_posix$write$extern_import result_type=5 param_types=2,10,9 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 3 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
+import 4 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 11 std_core$IndexSet
 impl 4 std_core$ByteAccess
 impl 11 std_core$Index
@@ -57,7 +59,7 @@ fn 0 snippet$main () -> i32
   local code u32
   local width i64
   local or_res bool
-  local $call_elem_163 i64
+  local $call_elem_164 i64
   i32.const 10
   i32.const 20
   i32.const 30
@@ -309,9 +311,9 @@ fn 0 snippet$main () -> i32
       local.get 8   ; b
       local.get 2   ; __for_len_1
       call 5   ; std_core$decode_tail
-      local.set 12   ; $call_elem_163
+      local.set 12   ; $call_elem_164
       local.set 9   ; code
-      local.get 12   ; $call_elem_163
+      local.get 12   ; $call_elem_164
       local.set 10   ; width
       local.get 2   ; __for_len_1
       local.get 10   ; width
@@ -335,7 +337,9 @@ fn 0 snippet$main () -> i32
         end $L10
         local.get 11   ; or_res
         if $L11 void
-          unreachable "value out of range: no Unicode scalar value"
+          string.const 6   ; "value out of range: no Unicode scalar value"
+          call.import 0   ; std_core$Runtime$panic
+          unreachable "a no-return call returned"
         end $L11
       end $L9
       local.get 0   ; arr_total
@@ -352,7 +356,7 @@ fn 0 snippet$main () -> i32
   local.set 2   ; __for_len_1
   local.get 1   ; __for_arr_0
   local.get 2   ; __for_len_1
-  string.const 6   ; "chars="
+  string.const 7   ; "chars="
   call 3   ; std_core$write_string_at
   local.set 2   ; __for_len_1
   local.get 0   ; arr_total
@@ -850,7 +854,7 @@ fn 8 std_console$write (u8,string) -> void
     return
   end $L0
   local.get 1   ; arg 1
-  call.import 0   ; std_core$Runtime$bytes
+  call.import 1   ; std_core$Runtime$bytes
   local.set 2   ; buf
   i64.const 0
   local.set 3   ; sent
@@ -918,11 +922,11 @@ fn 10 std_console$write_bytes (u8,ref) -> i32
   i64.const 0
   i64.lt
   if $L1 void
-    call.import 2   ; system_runtime$vader_last_errno
+    call.import 3   ; system_runtime$vader_last_errno
     i32.const 32
     i32.eq
     if $L2 void
-      call.import 3   ; system_runtime$vader_end_on_broken_pipe
+      call.import 4   ; system_runtime$vader_end_on_broken_pipe
       local.get 3   ; written
       i64.to_i32
       return
@@ -939,7 +943,7 @@ end
 fn 11 std_console$println__string (string) -> void
   local $call_3 string
   local.get 0   ; arg 0
-  string.const 7   ; "\n"
+  string.const 8   ; "\n"
   call 1   ; concat_2
   local.set 1   ; $call_3
   i32.const 0
@@ -1699,6 +1703,6 @@ fn 22 system_posix$write (i32,ref) -> i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   local.get 2   ; $cast_3
-  call.import 1   ; system_posix$write$extern_import
+  call.import 2   ; system_posix$write$extern_import
   return
 end

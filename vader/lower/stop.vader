@@ -1,0 +1,71 @@
+// vader/lower/stop: the stops the lowering writes, for a value or a state a program can
+// reach and must not go past.
+//
+// Each calls `Runtime.panic`, as `std/abort` does: the report, the defers and the trace
+// are those of a `panic` the program writes. A path no program reaches, or that an
+// `@unreachable match` says none does, is a `LoweredUnreachable` instead.
+
+module "vader/lower"
+
+import "toolchain/span"
+Bc :: import "vader/core/bytecode"
+import "vader/core/mangle"
+import "vader/core/mono"
+import "vader/core/symbol"
+import "vader/core/types"
+import "vader/lower/ir"
+
+/// `if stop { panic(reason) }`, in every build.
+///
+/// @param stop    the condition the program stops on.
+/// @param reason  what the stop reports.
+/// @param span    the construct it guards.
+stop_if :: fn(
+    project_ctx: LowerProjectCtx, stop: LoweredExpr, reason: string, span: Span,
+) -> LoweredStmt =
+    if_then(stop, [stop_with(project_ctx, project_ctx.entry_decls, reason, span)], span)
+
+/// `panic(reason)`.
+///
+/// @param decls   takes the declaration of `Runtime.panic` when the program has none:
+///                `LowerProjectCtx.entry_decls`, or the declarations a pass that runs once
+///                those are placed adds to its module.
+/// @param reason  what the stop reports.
+/// @param span    the construct it guards.
+stop_with :: fn(
+    project_ctx: LowerProjectCtx, decls: LoweredDecl[*], reason: string, span: Span,
+) -> LoweredStmt {
+    message :: LoweredStringLit { .span, .type = TY_STRING, .value = reason }
+    panic_fn :: panic_function(project_ctx, decls)
+    return LoweredExprStmt { .span, .expr = mk_lowered_call(panic_fn, [message], TY_NEVER, span) }
+}
+
+// `Runtime.panic`, under the name a call the program writes gives it: whichever comes
+// first declares it (`surface_intrinsic_members`).
+panic_function :: fn(project_ctx: LowerProjectCtx, decls: LoweredDecl[*]) -> Symbol {
+    member :: Bc.service_member(.AbortPanic)
+    mangled :: trait_member_mangle(CORE_MODULE, TRAIT_RUNTIME, member)
+    if claim_impl_member(project_ctx, mangled) {
+        symbol :: synthetic_symbol(next_project_synthetic_id(project_ctx), .Fn, mangled)
+        message :: synthetic_symbol(next_project_synthetic_id(project_ctx), .Param, "msg")
+        decls.push(LoweredFnDecl {
+            .mangled,
+            .params = [LoweredParam { .name = message.name, .symbol = message, .type = TY_STRING }],
+            .return_type = TY_VOID,
+            .body = null,
+            .origin = MonoEntry {
+                .id = mint_mono_entry_id(project_ctx),
+                .is_main = false,
+                .mangled,
+                .decl = stub_decl_for(symbol),
+                .symbol,
+                .subst = new_substitution(),
+                .type_arguments = [],
+                .module = CORE_MODULE,
+            },
+            .intrinsic = member,
+        })
+    }
+    // Every call resolves it by its name.
+    return synthetic_symbol(0, .Fn, mangled)
+}

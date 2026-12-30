@@ -21,10 +21,10 @@
       {
           snippet$release$extern_import({
               if block.freed {
-                  @unreachable("`free`: `block`, a `Block`, was freed already")
+                  std_core$Runtime$panic("`free`: `block`, a `Block`, was freed already")
               }
               if block.lent {
-                  @unreachable("`free`: `block`, a `Block`, was only lent by C, which takes it back itself")
+                  std_core$Runtime$panic("`free`: `block`, a `Block`, was only lent by C, which takes it back itself")
               }
               block.address
           } :CPointer | null)
@@ -34,7 +34,7 @@
   snippet.clear :: fn(block: Block, value: i32, size: u64) -> CPointer {  // snippet$clear
       snippet$clear$extern_import({
           if block.freed {
-              @unreachable("`memset`: `block`, a `Block`, was freed already")
+              std_core$Runtime$panic("`memset`: `block`, a `Block`, was freed already")
           }
           block.address
       } :CPointer | null, value, size)
@@ -60,6 +60,7 @@
   snippet$allocate$extern_import :: fn(size: u64) -> CPointer | null
   snippet$release$extern_import :: fn(block: CPointer | null) -> void
   snippet$clear$extern_import :: fn(block: CPointer | null, value: i32, size: u64) -> CPointer
+  std_core$Runtime$panic :: fn(msg: string) -> void
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

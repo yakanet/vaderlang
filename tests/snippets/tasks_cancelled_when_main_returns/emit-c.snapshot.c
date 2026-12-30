@@ -199,6 +199,7 @@ static const char vader_atom_blob[] =
 	", in `" "\0"
 	"`" "\0"
 	"\n" "\0"
+	"singleton `started` called while it initialises" "\0"
 	"send: a channel holds at least one message, its capacity is " "\0"
 	"send: the channel is closed" "\0";
 
@@ -209,10 +210,11 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	VADER_STATIC_ATOM(&vader_atom_blob[106], 12u), VADER_STATIC_ATOM(&vader_atom_blob[119], 13u),
 	VADER_STATIC_ATOM(&vader_atom_blob[133], 1u), VADER_STATIC_ATOM(&vader_atom_blob[135], 6u),
 	VADER_STATIC_ATOM(&vader_atom_blob[142], 1u), VADER_STATIC_ATOM(&vader_atom_blob[144], 1u),
-	VADER_STATIC_ATOM(&vader_atom_blob[146], 60u), VADER_STATIC_ATOM(&vader_atom_blob[207], 27u),
+	VADER_STATIC_ATOM(&vader_atom_blob[146], 47u), VADER_STATIC_ATOM(&vader_atom_blob[194], 60u),
+	VADER_STATIC_ATOM(&vader_atom_blob[255], 27u),
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 14u
+#define VADER_COMPTIME_ATOM_COUNT 15u
 
 /* Comptime data pool: read-only arrays in `.rodata`.
  * Out-of-arena pointers are immortal to the GC (it never copies /
@@ -685,6 +687,10 @@ _Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(typ
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
+static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
+	vader_panic(a0);
+}
+
 static int64_t vader_host_std_core$Scheduler$spawn_thread(void* a0, int64_t a1, vader_string_t a2, bool a3) {
 	return vader_scheduler_spawn_thread(a0, a1, a2, a3);
 }
@@ -747,10 +753,6 @@ static void vader_host_std_core$Runtime$channel_taken__std_task_Channel_i32_(voi
 
 static int64_t vader_host_std_core$Runtime$atomic_add__std_task_AtomicInt(void* a0, int64_t a1) {
 	return vader_atomic_add(a0, a1);
-}
-
-static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
-	vader_panic(a0);
 }
 
 static int64_t vader_host_system_posix$write$extern_import(int32_t a0, void* a1, uint64_t a2) {
@@ -1292,7 +1294,8 @@ static void* std_task$started(void) {
 	l1 = (void*) &vader_fn_static_std_task$started$keep;
 	t3 = std_runtime_scheduler$run_gated(l0, l1);
 	if (!(t3)) {
-		vader_unreachable("singleton `started` called while it initialises");
+		vader_host_std_core$Runtime$panic(13u);
+		vader_unreachable("a no-return call returned");
 	}
 	std_runtime_scheduler$leave_gate(l0);
 	t1 = vader_global$std_task$started$instance;
@@ -1342,7 +1345,7 @@ static void std_task$send__i32(void* l0, int32_t l1) {
 	if ((t0 < INT64_C(1))) {
 		l2 = (void*) vader_buffer_new((size_t) INT64_C(80));
 		l3 = INT64_C(0);
-		l3 = std_core$write_string_at(l2, l3, 13u);
+		l3 = std_core$write_string_at(l2, l3, 14u);
 		l4 = ((vader_struct_std_task$Channel__i32_t*) l0)->f_capacity;
 		l3 = std_core$write_int(l2, l3, l4);
 		t1 = std_core$finish_buffer(l2, l3);
@@ -1354,7 +1357,7 @@ static void std_task$send__i32(void* l0, int32_t l1) {
 			std_task$put__i32(l0, l3, l1);
 			{ vader_gc_top = gc_frame.prev; return; }
 		}
-		vader_host_std_core$Runtime$panic(14u);
+		vader_host_std_core$Runtime$panic(15u);
 		vader_unreachable("a no-return call returned");
 	}
 	vader_gc_top = gc_frame.prev;

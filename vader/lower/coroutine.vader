@@ -20,16 +20,22 @@ import "vader/lower/ir"
 /// if-chain's trailing `else` catches it.
 DONE_STATE :: -1
 
+/// What `self.state` holds while `next()` runs: a call that finds it there comes from
+/// the generator's own body, and stops the program.
+RUNNING_STATE :: -2
+
 // ---- builder --------------------------------------------------------------
 
 // Mutable state-machine builder threaded through the block-split.
 GenBuild :: struct {
     self_sym: Symbol
+    /// The local of `next()` that names the state to run.
+    state_sym: Symbol
     state_ty: Type            // the `g$State` StructType (self's type)
     /// How this generator's `next` hands a step back.
     step: StepShape
     span:     Span
-    /// Finalized states: `states[k]` is the if-arm body for `self.state == k`.
+    /// Finalized states: `states[k]` is the if-arm body for `state == k`.
     states:   LoweredStmt[*][*]
     /// Spilled symbol id -> its `g$State` field name (params + all locals).
     field_map: Map<i32, string>
@@ -106,20 +112,31 @@ gb_self_read :: fn(gb: GenBuild) -> LoweredExpr =
 gb_field :: fn(gb: GenBuild, name: string, ty: Type) -> LoweredExpr =
     LoweredFieldAccess { .span = gb.span, .type = ty, .target = gb_self_read(gb), .field = name }
 
-// `self.state = n`.
-gb_set_state :: fn(gb: GenBuild, n: i64) -> LoweredStmt =
+// `self.state = n`: where the next `next()` starts, or that one runs.
+gb_keep_state :: fn(gb: GenBuild, n: i64) -> LoweredStmt =
     LoweredAssign {
         .span = gb.span,
         .target = gb_field(gb, "state", TY_I32),
-        .value = LoweredIntLit { .span = gb.span, .type = TY_I32, .value = n },
+        .value = state_value(gb.span, n),
     }
 
-// `self.state == n` (bool).
+// `state`, the local.
+gb_state_read :: fn(gb: GenBuild) -> LoweredExpr = synth_ident(gb.state_sym, TY_I32, gb.span)
+
+// `state = n`: the state the dispatch loop runs next.
+gb_go_to :: fn(gb: GenBuild, n: i64) -> LoweredStmt =
+    LoweredAssign {
+        .span = gb.span,
+        .target = gb_state_read(gb),
+        .value = state_value(gb.span, n),
+    }
+
+// `state == n` (bool).
 gb_state_eq :: fn(gb: GenBuild, n: i64) -> LoweredExpr =
     LoweredBinary {
         .span = gb.span, .type = TY_BOOL, .op = .Eq,
-        .left = gb_field(gb, "state", TY_I32),
-        .right = LoweredIntLit { .span = gb.span, .type = TY_I32, .value = n },
+        .left = gb_state_read(gb),
+        .right = state_value(gb.span, n),
     }
 
 // `return <done step>`.
@@ -176,7 +193,7 @@ gb_compile_seq :: fn(gb: GenBuild, stmts: LoweredStmt[], cont: i64) -> i64 {
     }
     if i >= stmts.len() {
         // All leaves: one state running them then falling through to `cont`.
-        leaves.push(gb_set_state(gb, cont))
+        leaves.push(gb_go_to(gb, cont))
         return gb_new_state(gb, leaves)
     }
     // Compile the rest after the control stmt, then the control stmt itself.
@@ -186,7 +203,7 @@ gb_compile_seq :: fn(gb: GenBuild, stmts: LoweredStmt[], cont: i64) -> i64 {
     ctrl_entry :: gb_compile_ctrl(gb, stmts[i], rest_entry)
     if leaves.len() == 0 { return ctrl_entry }
     // A state running the leading leaves, then falling through to the control.
-    leaves.push(gb_set_state(gb, ctrl_entry))
+    leaves.push(gb_go_to(gb, ctrl_entry))
     return gb_new_state(gb, leaves)
 }
 
@@ -198,10 +215,19 @@ gb_compile_block :: fn(gb: GenBuild, block: LoweredBlock, cont: i64) -> i64 =
 gb_compile_ctrl :: fn(gb: GenBuild, s: LoweredStmt, cont: i64) -> i64 {
     if s is LoweredYield {
         // Reaching the yield: record the resume state (`cont`), return the value,
-        // which is its own iterator step.
+        // which is its own iterator step. The value comes first: what computes it
+        // still runs in this `next()`.
+        value :: fresh_synthetic_symbol(gb.fn_ctx, "yielded")
         return gb_new_state(gb, [
-            gb_set_state(gb, cont),
-            LoweredReturn { .span = gb.span, .value = gb_retarget_expr(gb, s.value) },
+            LoweredLet {
+                .span = gb.span,
+                .name = value.name,
+                .symbol = value,
+                .type = s.value.type,
+                .value = gb_retarget_expr(gb, s.value),
+            },
+            gb_keep_state(gb, cont),
+            LoweredReturn { .span = gb.span, .value = synth_ident(value, s.value.type, gb.span) },
         ])
     }
     if s is LoweredReturn {
@@ -215,8 +241,8 @@ gb_compile_ctrl :: fn(gb: GenBuild, s: LoweredStmt, cont: i64) -> i64 {
             // A dispatch state: `if cond { state = then } else { state = else }`.
             branch :: LoweredIf {
                 .span = gb.span, .type = TY_VOID, .cond = gb_retarget_expr(gb, expr.cond),
-                .then_block = gb_block(gb, [gb_set_state(gb, then_entry)]),
-                .else_block = gb_block(gb, [gb_set_state(gb, else_entry)]),
+                .then_block = gb_block(gb, [gb_go_to(gb, then_entry)]),
+                .else_block = gb_block(gb, [gb_go_to(gb, else_entry)]),
             }
             return gb_new_state(gb, [LoweredExprStmt { .span = gb.span, .expr = branch }])
         }
@@ -236,13 +262,13 @@ gb_compile_ctrl :: fn(gb: GenBuild, s: LoweredStmt, cont: i64) -> i64 {
         gb.loop_stack.remove_last()
         if s.cond == null {
             // Infinite loop (for-in shape): header just enters the body.
-            gb_fill(gb, header, [gb_set_state(gb, body_entry)])
+            gb_fill(gb, header, [gb_go_to(gb, body_entry)])
         } else {
             // `while cond`: header tests the condition.
             hdr_if :: LoweredIf {
                 .span = gb.span, .type = TY_VOID, .cond = gb_retarget_expr(gb, s.cond),
-                .then_block = gb_block(gb, [gb_set_state(gb, body_entry)]),
-                .else_block = gb_block(gb, [gb_set_state(gb, cont)]),
+                .then_block = gb_block(gb, [gb_go_to(gb, body_entry)]),
+                .else_block = gb_block(gb, [gb_go_to(gb, cont)]),
             }
             gb_fill(gb, header, [LoweredExprStmt { .span = gb.span, .expr = hdr_if }])
         }
@@ -284,13 +310,13 @@ gb_wrap :: fn(gb: GenBuild, e: LoweredExpr) -> LoweredBlock =
 gb_block :: fn(gb: GenBuild, stmts: LoweredStmt[*]) -> LoweredBlock =
     mk_void_block(stmts, gb.span)
 
-// Build `if state==i { states[i] } else if state==i+1 { ... } else { return null }`.
+// Build `if state == i { states[i] } else if state == i + 1 { ... } else { <complete> }`.
 gb_dispatch :: fn(gb: GenBuild, i: i64) -> LoweredExpr {
     then_block :: gb_block(gb, gb.states[i])
     else_block: LoweredBlock: if i + 1 < gb.states.len() {
         gb_wrap(gb, gb_dispatch(gb, i + 1))
     } else {
-        gb_block(gb, [gb_done_return(gb)])
+        gb_block(gb, gb_complete(gb))
     }
     return LoweredIf {
         .span = gb.span, .type = TY_VOID,
@@ -299,7 +325,12 @@ gb_dispatch :: fn(gb: GenBuild, i: i64) -> LoweredExpr {
     }
 }
 
-// The `next()` body: `loop { <dispatch> }`.
+// The `next()` body:
+//
+//     state := self.state
+//     if state == RUNNING_STATE { panic }
+//     self.state = RUNNING_STATE
+//     loop { <dispatch> }
 gb_next_body :: fn(gb: GenBuild) -> LoweredBlock {
     dispatch :: gb_dispatch(gb, 0)
     loop :: LoweredLoop {
@@ -309,7 +340,20 @@ gb_next_body :: fn(gb: GenBuild) -> LoweredBlock {
         .body = gb_wrap(gb, dispatch),
         .step = [],
     }
-    return gb_block(gb, [loop])
+    resumed :: LoweredLet {
+        .span = gb.span,
+        .name = gb.state_sym.name,
+        .symbol = gb.state_sym,
+        .type = TY_I32,
+        .value = gb_field(gb, "state", TY_I32),
+    }
+    reentered :: gb_state_eq(gb, i64(RUNNING_STATE))
+    return gb_block(gb, [
+        resumed,
+        stop_if(gb.fn_ctx.project, reentered, "generator already executing", gb.span),
+        gb_keep_state(gb, i64(RUNNING_STATE)),
+        loop,
+    ])
 }
 
 // ---- captured-symbol (heap cell) spilling ---------------------------------

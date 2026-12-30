@@ -37,6 +37,7 @@ RESOURCE_LENT :: "lent"
 /// @param frees  whether the parameter is `.Frees`.
 /// @param span   the declaration's span.
 resource_address :: fn(
+    ctx: FnLowerCtx,
     named: string,
     arg: LoweredExpr,
     kind: DistinctType,
@@ -45,11 +46,11 @@ resource_address :: fn(
 ) -> LoweredExpr {
     resource :: narrowed_resource(arg, kind, span)
     stops: LoweredStmt[*]: [
-        stop_if(resource_field(resource, RESOURCE_FREED, TY_BOOL, span), "${named}, was freed already", span),
+        stop_if(ctx.project, resource_field(resource, RESOURCE_FREED, TY_BOOL, span), "${named}, was freed already", span),
     ]
     if frees {
         lent :: resource_field(resource, RESOURCE_LENT, TY_BOOL, span)
-        stops.push(stop_if(lent, "${named}, was only lent by C, which takes it back itself", span))
+        stops.push(stop_if(ctx.project, lent, "${named}, was only lent by C, which takes it back itself", span))
     }
     checked :: LoweredBlock {
         .span,
@@ -114,11 +115,11 @@ cross_resource_fields :: fn(
             .field = field.name,
         }
         if !written {
-            prelude.push(LoweredExprStmt { .span, .expr = resource_address(named, slot, field.kind, false, span) })
+            prelude.push(LoweredExprStmt { .span, .expr = resource_address(ctx, named, slot, field.kind, false, span) })
             continue
         }
         kept :: bind_to_local(ctx, slot, field.type, "kept", span, prelude)
-        address :: resource_address(named, kept, field.kind, false, span)
+        address :: resource_address(ctx, named, kept, field.kind, false, span)
         lent :: bind_to_local(ctx, address, address.type, "lent", span, prelude)
         stand_in :: build_core_struct_lit(
             ctx,
@@ -245,7 +246,7 @@ resource_of :: fn(
         return LoweredBlock {
             .span,
             .type = kind,
-            .stmts = [bound, stop_if(absent, refused_for(refused, invalid), span)],
+            .stmts = [bound, stop_if(ctx.project, absent, refused_for(refused, invalid), span)],
             .trailing = made,
         }
     }

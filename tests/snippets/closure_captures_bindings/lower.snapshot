@@ -274,30 +274,37 @@
   }
   snippet$$genstate_offset :: struct { s0: i32, s1: fn(i32) -> i32, s2: i32, state: i32 }
   snippet$$genstate_offset$Iterator$next :: fn(self: $genstate_offset) -> i32 | Stop {
+      __state_2: i32 = __self_1.state
+      if __state_2 == -2 {
+          std_core$Runtime$panic("generator already executing")
+      }
+      __self_1.state = -2
       dispatch$: for {
-          if __self_1.state == 0 {
-              __self_1.state = -1
-          } else if __self_1.state == 1 {
-              __self_1.state = 0
-          } else if __self_1.state == 2 {
+          if __state_2 == 0 {
+              __state_2 = -1
+          } else if __state_2 == 1 {
+              __state_2 = 0
+          } else if __state_2 == 2 {
               if __self_1.s2 < 3 {
-                  __self_1.state = 4
+                  __state_2 = 4
               } else {
-                  __self_1.state = 1
+                  __state_2 = 1
               }
-          } else if __self_1.state == 3 {
+          } else if __state_2 == 3 {
               __self_1.s2 = __self_1.s2 +% 1
-              __self_1.state = 2
-          } else if __self_1.state == 4 {
+              __state_2 = 2
+          } else if __state_2 == 4 {
+              __yielded_3: i32 = __self_1.s1(__self_1.s2)
               __self_1.state = 3
-              return __self_1.s1(__self_1.s2)
-          } else if __self_1.state == 5 {
+              return __yielded_3
+          } else if __state_2 == 5 {
               __self_1.s2 = 0
-              __self_1.state = 2
-          } else if __self_1.state == 6 {
+              __state_2 = 2
+          } else if __state_2 == 6 {
               __self_1.s1 = @closure(__lambda_snippet_14, __lambda_env_snippet_15 { .cap_0 = __self_1.s0 })
-              __self_1.state = 5
+              __state_2 = 5
           } else {
+              __self_1.state = -1
               return Stop {}
           }
       }
@@ -312,43 +319,50 @@
   }
   snippet$$genstate_scaled :: struct { s0: Iterator<i32>, s1: i32, s2: fn(i32) -> i32, s3: Iterator<i32>, s4: i32 | Stop, s5: i32, state: i32 }
   snippet$$genstate_scaled$Iterator$next :: fn(self: $genstate_scaled) -> i32 | Stop {
+      __state_4: i32 = __self_3.state
+      if __state_4 == -2 {
+          std_core$Runtime$panic("generator already executing")
+      }
+      __self_3.state = -2
       dispatch$: for {
-          if __self_3.state == 0 {
-              __self_3.state = -1
-          } else if __self_3.state == 1 {
-              __self_3.state = 0
-          } else if __self_3.state == 2 {
-              __self_3.state = 10
-          } else if __self_3.state == 3 {
-              __self_3.state = 2
-          } else if __self_3.state == 4 {
-              __self_3.state = 3
-          } else if __self_3.state == 5 {
-              __self_3.state = 1
-          } else if __self_3.state == 6 {
-              __self_3.state = 3
-          } else if __self_3.state == 7 {
+          if __state_4 == 0 {
+              __state_4 = -1
+          } else if __state_4 == 1 {
+              __state_4 = 0
+          } else if __state_4 == 2 {
+              __state_4 = 10
+          } else if __state_4 == 3 {
+              __state_4 = 2
+          } else if __state_4 == 4 {
+              __state_4 = 3
+          } else if __state_4 == 5 {
+              __state_4 = 1
+          } else if __state_4 == 6 {
+              __state_4 = 3
+          } else if __state_4 == 7 {
+              __yielded_5: i32 = __self_3.s2(__self_3.s5)
               __self_3.state = 6
-              return __self_3.s2(__self_3.s5)
-          } else if __self_3.state == 8 {
+              return __yielded_5
+          } else if __state_4 == 8 {
               __self_3.s5 = i32(__self_3.s4)
-              __self_3.state = 7
-          } else if __self_3.state == 9 {
+              __state_4 = 7
+          } else if __state_4 == 9 {
               if __self_3.s4 is Stop {
-                  __self_3.state = 5
+                  __state_4 = 5
               } else {
-                  __self_3.state = 8
+                  __state_4 = 8
               }
-          } else if __self_3.state == 10 {
+          } else if __state_4 == 10 {
               __self_3.s4 = @vcall(std.core.Iterator.next, __self_3.s3)
-              __self_3.state = 9
-          } else if __self_3.state == 11 {
+              __state_4 = 9
+          } else if __state_4 == 11 {
               __self_3.s3 = __self_3.s0
-              __self_3.state = 2
-          } else if __self_3.state == 12 {
+              __state_4 = 2
+          } else if __state_4 == 12 {
               __self_3.s2 = @closure(__lambda_snippet_18, __lambda_env_snippet_19 { .cap_0 = __self_3.s1 })
-              __self_3.state = 11
+              __state_4 = 11
           } else {
+              __self_3.state = -1
               return Stop {}
           }
       }
@@ -361,6 +375,7 @@
   __lambda_snippet_22 :: fn(__env_4: __lambda_env_snippet_23) -> i32 {
       __env_4.cap_0 * i32(__env_4.cap_1)
   }
+  std_core$Runtime$panic :: fn(msg: string) -> void
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

@@ -12,6 +12,9 @@ struct vader_struct_std_core$Buffer_t {
 
 /* Compile-time atom table. */
 static const char vader_atom_blob[] =
+	"`sum`: `values` holds fewer elements than `count` says, or `count` is negative" "\0"
+	"`fill`: `out` holds fewer elements than `count` says, or `count` is negative" "\0"
+	"`sum_of_three`: `values` holds fewer than 3 elements" "\0"
 	"sum of 4: " "\0"
 	"sum of 2: " "\0"
 	"sum of 0: " "\0"
@@ -26,15 +29,17 @@ static const char vader_atom_blob[] =
 	"helper.h" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	VADER_STATIC_ATOM(&vader_atom_blob[0], 10u), VADER_STATIC_ATOM(&vader_atom_blob[11], 10u),
-	VADER_STATIC_ATOM(&vader_atom_blob[22], 10u), VADER_STATIC_ATOM(&vader_atom_blob[33], 7u),
-	VADER_STATIC_ATOM(&vader_atom_blob[41], 14u), VADER_STATIC_ATOM(&vader_atom_blob[56], 12u),
-	VADER_STATIC_ATOM(&vader_atom_blob[69], 1u), VADER_STATIC_ATOM(&vader_atom_blob[71], 2u),
-	VADER_STATIC_ATOM(&vader_atom_blob[74], 1u), VADER_STATIC_ATOM(&vader_atom_blob[76], 1u),
-	VADER_STATIC_ATOM(&vader_atom_blob[78], 1u), VADER_STATIC_ATOM(&vader_atom_blob[80], 8u),
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 78u), VADER_STATIC_ATOM(&vader_atom_blob[79], 76u),
+	VADER_STATIC_ATOM(&vader_atom_blob[156], 52u), VADER_STATIC_ATOM(&vader_atom_blob[209], 10u),
+	VADER_STATIC_ATOM(&vader_atom_blob[220], 10u), VADER_STATIC_ATOM(&vader_atom_blob[231], 10u),
+	VADER_STATIC_ATOM(&vader_atom_blob[242], 7u), VADER_STATIC_ATOM(&vader_atom_blob[250], 14u),
+	VADER_STATIC_ATOM(&vader_atom_blob[265], 12u), VADER_STATIC_ATOM(&vader_atom_blob[278], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[280], 2u), VADER_STATIC_ATOM(&vader_atom_blob[283], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[285], 1u), VADER_STATIC_ATOM(&vader_atom_blob[287], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[289], 8u),
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 12u
+#define VADER_COMPTIME_ATOM_COUNT 15u
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static void snippet$fill(void* l0, uint64_t l1, int32_t l2);
@@ -124,6 +129,10 @@ static int32_t vader_host_snippet$sum_of_three$extern_import(void* a0) {
 	return r;
 }
 
+static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
+	vader_panic(a0);
+}
+
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
 	return (void*) vader_string_bytes(a0, 9u);
 }
@@ -170,7 +179,8 @@ static int32_t snippet$sum(void* l0, int64_t l1) {
 		t1 = vader_host_snippet$sum$extern_import(l0, l1);
 		{ int32_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_unreachable("`sum`: `values` holds fewer elements than `count` says, or `count` is negative");
+	vader_host_std_core$Runtime$panic(1u);
+	vader_unreachable("a no-return call returned");
 	vader_gc_top = gc_frame.prev;
 }
 
@@ -192,7 +202,8 @@ static void snippet$fill(void* l0, uint64_t l1, int32_t l2) {
 		vader_host_snippet$fill$extern_import(l0, l1, l2);
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
-	vader_unreachable("`fill`: `out` holds fewer elements than `count` says, or `count` is negative");
+	vader_host_std_core$Runtime$panic(2u);
+	vader_unreachable("a no-return call returned");
 	vader_gc_top = gc_frame.prev;
 }
 
@@ -208,7 +219,8 @@ static int32_t snippet$sum_of_three(void* l0) {
 		t1 = vader_host_snippet$sum_of_three$extern_import(l0);
 		{ int32_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_unreachable("`sum_of_three`: `values` holds fewer than 3 elements");
+	vader_host_std_core$Runtime$panic(3u);
+	vader_unreachable("a no-return call returned");
 	vader_gc_top = gc_frame.prev;
 }
 
@@ -232,7 +244,7 @@ static int32_t snippet$main(void) {
 	l0 = (void*) _a0_arr;
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(30));
 	l2 = INT64_C(0);
-	l2 = std_core$write_string_at(l1, l2, 1u);
+	l2 = std_core$write_string_at(l1, l2, 4u);
 	t0 = snippet$sum(l0, INT64_C(4));
 	l3 = ((int64_t) (int32_t) t0);
 	l2 = std_core$write_int(l1, l2, l3);
@@ -240,7 +252,7 @@ static int32_t snippet$main(void) {
 	std_console$println__string(t1);
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(30));
 	l2 = INT64_C(0);
-	l2 = std_core$write_string_at(l1, l2, 2u);
+	l2 = std_core$write_string_at(l1, l2, 5u);
 	t0 = snippet$sum(l0, INT64_C(2));
 	l3 = ((int64_t) (int32_t) t0);
 	l2 = std_core$write_int(l1, l2, l3);
@@ -248,7 +260,7 @@ static int32_t snippet$main(void) {
 	std_console$println__string(t1);
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(30));
 	l2 = INT64_C(0);
-	l2 = std_core$write_string_at(l1, l2, 3u);
+	l2 = std_core$write_string_at(l1, l2, 6u);
 	vader_array_t* _a1_arr = vader_array_new(2u, 0u, VADER_ARRAY_KIND_I32, 3u);
 	t2 = (void*) _a1_arr;
 	t0 = snippet$sum(t2, INT64_C(0));
@@ -263,17 +275,17 @@ static int32_t snippet$main(void) {
 	l1 = (void*) _a2_arr;
 	snippet$fill(l1, (uint64_t) 3, INT32_C(7));
 	l4 = std_core$$array$Display$to_string__i32(l1);
-	t1 = concat_2(4u, l4);
+	t1 = concat_2(7u, l4);
 	std_console$println__string(t1);
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(34));
 	l2 = INT64_C(0);
-	l2 = std_core$write_string_at(l1, l2, 5u);
+	l2 = std_core$write_string_at(l1, l2, 8u);
 	t0 = snippet$sum_of_three(l0);
 	l3 = ((int64_t) (int32_t) t0);
 	l2 = std_core$write_int(l1, l2, l3);
 	t1 = std_core$finish_buffer(l1, l2);
 	std_console$println__string(t1);
-	std_console$println__string(6u);
+	std_console$println__string(9u);
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(20));
 	l2 = INT64_C(0);
 	t0 = snippet$sum(l0, INT64_C(5));
@@ -408,12 +420,12 @@ static vader_string_t std_core$$array$Display$to_string__i32(void* l0) {
 		l2 = vader_chk_add(i64, l2, l4);
 	}
 	l3 = (void*) vader_buffer_new((size_t) l2);
-	l2 = std_core$write_string_at(l3, INT64_C(0), 7u);
+	l2 = std_core$write_string_at(l3, INT64_C(0), 10u);
 	l4 = INT64_C(0);
 	l5 = vader_array_length(((vader_array_t*) l1));
 	while ((l4 < l5)) {
 		if ((l4 > INT64_C(0))) {
-			l2 = std_core$write_string_at(l3, l2, 8u);
+			l2 = std_core$write_string_at(l3, l2, 11u);
 		}
 		vader_array_t* _a2_slotarr = ((vader_array_t*) l1);
 		VADER_ARRAY_RESOLVE_BUF(_a2_slotarr)
@@ -423,7 +435,7 @@ static vader_string_t std_core$$array$Display$to_string__i32(void* l0) {
 		l2 = std_core$write_string_at(l3, l2, l6);
 		l4 = (l4 + INT64_C(1));
 	}
-	l2 = std_core$write_string_at(l3, l2, 9u);
+	l2 = std_core$write_string_at(l3, l2, 12u);
 	t3 = std_core$finish_buffer(l3, l2);
 	{ vader_string_t __vret = t3; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -451,7 +463,7 @@ static vader_string_t std_core$format_signed(int64_t l0) {
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if (l0 == INT64_C(0)) {
-		{ vader_gc_top = gc_frame.prev; return 10u; }
+		{ vader_gc_top = gc_frame.prev; return 13u; }
 	}
 	l1 = (l0 < INT64_C(0));
 	if ((l0 > INT64_C(0))) {
@@ -561,7 +573,7 @@ static void std_console$println__string(vader_string_t l0) {
 	void* gc_roots[2] = { &l0, &l1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	l1 = concat_2(l0, 11u);
+	l1 = concat_2(l0, 14u);
 	std_console$write((uint8_t) 0, l1);
 	{ vader_gc_top = gc_frame.prev; return; }
 }

@@ -14,15 +14,18 @@ type 11 scalar u64
 string 0 " C"
 string 1 "<"
 string 2 ">"
-string 3 "from a file"
-string 4 "\n"
-string 5 "path contains a NUL byte"
+string 3 "constant `ROOM` read while its value is computed"
+string 4 "constant `NOTE` read while its value is computed"
+string 5 "from a file"
+string 6 "\n"
+string 7 "path contains a NUL byte"
 global 0 5 snippet ROOM.state
 global 1 5 snippet NOTE.state
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=9 param_types=4 param_c_out= param_by_address= (string) -> ref
-import 1 extern :write system_posix$write$extern_import result_type=7 param_types=5,9,11 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
-import 2 extern :vader_last_errno system_runtime$vader_last_errno result_type=5 result_c_type=int32_t library_headers=vader.h () -> i32
-import 3 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
+import 1 panic std_core$Runtime$panic service=panic result_type=1 param_types=4 param_c_out= param_by_address= (string) -> void
+import 2 extern :write system_posix$write$extern_import result_type=7 param_types=5,9,11 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 3 extern :vader_last_errno system_runtime$vader_last_errno result_type=5 result_c_type=int32_t library_headers=vader.h () -> i32
+import 4 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 2 std_core$Into
 impl 2 std_core$Into__snippet_Label
 impl 6 std_core$ByteAccess
@@ -86,7 +89,9 @@ fn 2 __const_snippet$ROOM () -> ref
     local.get 0   ; value
     return
   end $L0
-  unreachable "constant `ROOM` read while its value is computed"
+  string.const 3   ; "constant `ROOM` read while its value is computed"
+  call.import 1   ; std_core$Runtime$panic
+  unreachable "a no-return call returned"
 end
 
 fn 3 __const_snippet$NOTE () -> ref
@@ -98,7 +103,7 @@ fn 3 __const_snippet$NOTE () -> ref
   else
     i32.const 1
     global.set 1   ; NOTE.state
-    string.const 3   ; "from a file"
+    string.const 5   ; "from a file"
     call 1   ; snippet$string$std_core$Into$into
     local.set 0   ; value
     i32.const 0
@@ -106,7 +111,9 @@ fn 3 __const_snippet$NOTE () -> ref
     local.get 0   ; value
     return
   end $L0
-  unreachable "constant `NOTE` read while its value is computed"
+  string.const 4   ; "constant `NOTE` read while its value is computed"
+  call.import 1   ; std_core$Runtime$panic
+  unreachable "a no-return call returned"
 end
 
 fn 4 snippet$main () -> i32
@@ -411,11 +418,11 @@ fn 12 std_console$write_bytes (u8,ref) -> i32
   i64.const 0
   i64.lt
   if $L1 void
-    call.import 2   ; system_runtime$vader_last_errno
+    call.import 3   ; system_runtime$vader_last_errno
     i32.const 32
     i32.eq
     if $L2 void
-      call.import 3   ; system_runtime$vader_end_on_broken_pipe
+      call.import 4   ; system_runtime$vader_end_on_broken_pipe
       local.get 3   ; written
       i64.to_i32
       return
@@ -432,7 +439,7 @@ end
 fn 13 std_console$println__string (string) -> void
   local $call_3 string
   local.get 0   ; arg 0
-  string.const 4   ; "\n"
+  string.const 6   ; "\n"
   call 6   ; concat_2
   local.set 1   ; $call_3
   i32.const 0
@@ -450,6 +457,6 @@ fn 14 system_posix$write (i32,ref) -> i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   local.get 2   ; $cast_3
-  call.import 1   ; system_posix$write$extern_import
+  call.import 2   ; system_posix$write$extern_import
   return
 end

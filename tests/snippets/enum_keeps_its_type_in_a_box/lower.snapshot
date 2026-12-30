@@ -108,16 +108,24 @@
   }
   snippet$$genstate_colors :: struct { state: i32 }
   snippet$$genstate_colors$Iterator$next :: fn(self: $genstate_colors) -> Color | Stop | string {
+      __state_1: i32 = __self_0.state
+      if __state_1 == -2 {
+          std_core$Runtime$panic("generator already executing")
+      }
+      __self_0.state = -2
       dispatch$: for {
-          if __self_0.state == 0 {
-              __self_0.state = -1
-          } else if __self_0.state == 1 {
+          if __state_1 == 0 {
+              __state_1 = -1
+          } else if __state_1 == 1 {
+              __yielded_2: string = "leaf"
               __self_0.state = 0
-              return "leaf"
-          } else if __self_0.state == 2 {
+              return __yielded_2
+          } else if __state_1 == 2 {
+              __yielded_3: Color = 1
               __self_0.state = 1
-              return Color(1)
+              return __yielded_3
           } else {
+              __self_0.state = -1
               return Stop {}
           }
       }
@@ -134,6 +142,7 @@
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_intern_string(buf, c1)
   }
+  std_core$Runtime$panic :: fn(msg: string) -> void
   concat_3 :: fn(p0: string, p1: string, p2: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

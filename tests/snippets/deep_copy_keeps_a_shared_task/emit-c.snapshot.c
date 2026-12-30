@@ -132,7 +132,8 @@ static const char vader_atom_blob[] =
 	"-0.0" "\0"
 	"0.0" "\0"
 	"\n" "\0"
-	"task #" "\0";
+	"task #" "\0"
+	"singleton `started` called while it initialises" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	VADER_STATIC_ATOM(&vader_atom_blob[0], 4u), VADER_STATIC_ATOM(&vader_atom_blob[5], 7u),
@@ -145,10 +146,10 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	VADER_STATIC_ATOM(&vader_atom_blob[123], 3u), VADER_STATIC_ATOM(&vader_atom_blob[127], 4u),
 	VADER_STATIC_ATOM(&vader_atom_blob[132], 3u), VADER_STATIC_ATOM(&vader_atom_blob[136], 4u),
 	VADER_STATIC_ATOM(&vader_atom_blob[141], 3u), VADER_STATIC_ATOM(&vader_atom_blob[145], 1u),
-	VADER_STATIC_ATOM(&vader_atom_blob[147], 6u),
+	VADER_STATIC_ATOM(&vader_atom_blob[147], 6u), VADER_STATIC_ATOM(&vader_atom_blob[154], 47u),
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 21u
+#define VADER_COMPTIME_ATOM_COUNT 22u
 
 /* Comptime data pool: read-only arrays in `.rodata`.
  * Out-of-arena pointers are immortal to the GC (it never copies /
@@ -1175,6 +1176,10 @@ _Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(typ
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+
+static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
+	vader_panic(a0);
+}
 
 static int64_t vader_host_std_core$Scheduler$spawn_thread(void* a0, int64_t a1, vader_string_t a2, bool a3) {
 	return vader_scheduler_spawn_thread(a0, a1, a2, a3);
@@ -2689,7 +2694,8 @@ static void* std_task$started(void) {
 	l1 = (void*) &vader_fn_static_std_task$started$keep;
 	t3 = std_runtime_scheduler$run_gated(l0, l1);
 	if (!(t3)) {
-		vader_unreachable("singleton `started` called while it initialises");
+		vader_host_std_core$Runtime$panic(22u);
+		vader_unreachable("a no-return call returned");
 	}
 	std_runtime_scheduler$leave_gate(l0);
 	t1 = vader_global$std_task$started$instance;

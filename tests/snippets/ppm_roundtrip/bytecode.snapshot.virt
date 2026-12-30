@@ -107,11 +107,12 @@ string 59 "address not available"
 string 60 "not connected"
 string 61 "timed out"
 string 62 "too many open files"
-string 63 "/"
-string 64 "path contains a NUL byte"
-string 65 "file is closed"
-data 0 structs 19 3 1 strref 64 u8 0a i32 00000000
-data 1 structs 19 3 1 strref 65 u8 0c i32 00000000
+string 63 "`WriteFile`: `h_file`, a `Handle`, was freed already"
+string 64 "/"
+string 65 "path contains a NUL byte"
+string 66 "file is closed"
+data 0 structs 19 3 1 strref 65 u8 0a i32 00000000
+data 1 structs 19 3 1 strref 66 u8 0c i32 00000000
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=8 param_types=3 param_c_out= param_by_address= (string) -> ref
 import 1 current_os std_core$Runtime$current_os service=current_os result_type=9 () -> u8
 import 2 comptime_working_directory std_core$Runtime$comptime_working_directory service=comptime_working_directory result_type=11 () -> any
@@ -3093,7 +3094,7 @@ end
 fn 60 std_path$to_path (string) -> string
   local $call_4 u8
   local.get 0   ; arg 0
-  string.const 63   ; "/"
+  string.const 64   ; "/"
   call 69   ; std_string$ends_with
   if $L0 void
   else
@@ -3239,7 +3240,7 @@ fn 63 std_path$join_on (string,string,u8) -> string
     return
   end $L2
   local.get 1   ; arg 1
-  string.const 63   ; "/"
+  string.const 64   ; "/"
   call 70   ; std_string$starts_with
   if $L3 void
     local.get 0   ; arg 0
@@ -3257,7 +3258,7 @@ fn 63 std_path$join_on (string,string,u8) -> string
     return
   end $L3
   local.get 0   ; arg 0
-  string.const 63   ; "/"
+  string.const 64   ; "/"
   call 69   ; std_string$ends_with
   if $L4 void
     bool.const true
@@ -3287,7 +3288,7 @@ fn 63 std_path$join_on (string,string,u8) -> string
     call 61   ; std_path$without_trailing_separators
     return
   end $L5
-  string.const 63   ; "/"
+  string.const 64   ; "/"
   local.set 6   ; separator
   local.get 0   ; arg 0
   local.get 6   ; separator
@@ -3497,7 +3498,7 @@ fn 68 std_path$is_anchored (string,u8) -> bool
   call 62   ; std_path$root_length
   local.set 2   ; root
   local.get 0   ; arg 0
-  string.const 63   ; "/"
+  string.const 64   ; "/"
   call 70   ; std_string$starts_with
   if $L0 void
     bool.const true

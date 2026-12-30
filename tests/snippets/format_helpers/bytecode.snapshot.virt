@@ -31,12 +31,14 @@ string 11 "true"
 string 12 "false"
 string 13 "\n"
 string 14 "0"
-string 15 ""
-import 0 bytes std_core$Runtime$bytes service=bytes result_type=11 param_types=3 param_c_out= param_by_address= (string) -> ref
-import 1 bytes_to_string std_core$Runtime$bytes_to_string service=bytes_to_string result_type=3 param_types=11 param_c_out= param_by_address= (ref) -> string
-import 2 extern :write system_posix$write$extern_import result_type=5 param_types=2,11,12 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
-import 3 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
-import 4 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
+string 15 "value out of range: no Unicode scalar value"
+string 16 ""
+import 0 std_core$Runtime$panic std_core$Runtime$panic service=panic result_type=1 param_types=3 param_c_out= param_by_address= (string) -> void
+import 1 bytes std_core$Runtime$bytes service=bytes result_type=11 param_types=3 param_c_out= param_by_address= (string) -> ref
+import 2 bytes_to_string std_core$Runtime$bytes_to_string service=bytes_to_string result_type=3 param_types=11 param_c_out= param_by_address= (ref) -> string
+import 3 extern :write system_posix$write$extern_import result_type=5 param_types=2,11,12 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 4 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
+import 5 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 13 std_core$Display
 impl 4 std_core$ByteAccess
 export main 0
@@ -891,7 +893,7 @@ fn 11 std_console$write (u8,string) -> void
     return
   end $L0
   local.get 1   ; arg 1
-  call.import 0   ; std_core$Runtime$bytes
+  call.import 1   ; std_core$Runtime$bytes
   local.set 2   ; buf
   i64.const 0
   local.set 3   ; sent
@@ -959,11 +961,11 @@ fn 13 std_console$write_bytes (u8,ref) -> i32
   i64.const 0
   i64.lt
   if $L1 void
-    call.import 3   ; system_runtime$vader_last_errno
+    call.import 4   ; system_runtime$vader_last_errno
     i32.const 32
     i32.eq
     if $L2 void
-      call.import 4   ; system_runtime$vader_end_on_broken_pipe
+      call.import 5   ; system_runtime$vader_end_on_broken_pipe
       local.get 3   ; written
       i64.to_i32
       return
@@ -1228,7 +1230,9 @@ fn 21 std_numbers$digit_char (u64,bool) -> char
         end $L3
         local.get 3   ; or_res
         if $L4 void
-          unreachable "value out of range: no Unicode scalar value"
+          string.const 15   ; "value out of range: no Unicode scalar value"
+          call.import 0   ; std_core$Runtime$panic
+          unreachable "a no-return call returned"
         else
           local.get 2   ; $cast_5
           u32.to_char
@@ -1282,7 +1286,9 @@ fn 22 std_numbers$hex_digit (u64) -> char
       end $L2
       local.get 2   ; or_res
       if $L3 void
-        unreachable "value out of range: no Unicode scalar value"
+        string.const 15   ; "value out of range: no Unicode scalar value"
+        call.import 0   ; std_core$Runtime$panic
+        unreachable "a no-return call returned"
       else
         local.get 1   ; $cast_4
         u32.to_char
@@ -1320,7 +1326,9 @@ fn 22 std_numbers$hex_digit (u64) -> char
       end $L5
       local.get 2   ; or_res
       if $L6 void
-        unreachable "value out of range: no Unicode scalar value"
+        string.const 15   ; "value out of range: no Unicode scalar value"
+        call.import 0   ; std_core$Runtime$panic
+        unreachable "a no-return call returned"
       else
         local.get 1   ; $cast_4
         u32.to_char
@@ -1343,7 +1351,7 @@ fn 23 system_posix$write (i32,ref) -> i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   local.get 2   ; $cast_3
-  call.import 2   ; system_posix$write$extern_import
+  call.import 3   ; system_posix$write$extern_import
   return
 end
 
@@ -1355,7 +1363,7 @@ fn 24 std_string__builder$append_char (ref,char) -> void
   local.set 2   ; $field_2
   local.get 1   ; arg 1
   call 9   ; std_core$utf8_encode
-  call.import 1   ; std_core$Runtime$bytes_to_string
+  call.import 2   ; std_core$Runtime$bytes_to_string
   local.set 3   ; $call_4
   local.get 2   ; $field_2
   local.get 3   ; $call_4
@@ -1387,7 +1395,7 @@ fn 26 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> stri
   i64.const 0
   i64.eq
   if $L0 void
-    string.const 15   ; ""
+    string.const 16   ; ""
     return
   end $L0
   local.get 1   ; n

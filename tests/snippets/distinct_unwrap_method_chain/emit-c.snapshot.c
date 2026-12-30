@@ -33,7 +33,8 @@ static const char vader_atom_blob[] =
 	"true" "\0"
 	"false" "\0"
 	"0" "\0"
-	"\n" "\0";
+	"\n" "\0"
+	"value out of range: no Unicode scalar value" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	VADER_STATIC_ATOM(&vader_atom_blob[0], 1u), VADER_STATIC_ATOM(&vader_atom_blob[2], 7u),
@@ -44,10 +45,10 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	VADER_STATIC_ATOM(&vader_atom_blob[70], 6u), VADER_STATIC_ATOM(&vader_atom_blob[77], 4u),
 	VADER_STATIC_ATOM(&vader_atom_blob[82], 5u), VADER_STATIC_ATOM(&vader_atom_blob[88], 4u),
 	VADER_STATIC_ATOM(&vader_atom_blob[93], 5u), VADER_STATIC_ATOM(&vader_atom_blob[99], 1u),
-	VADER_STATIC_ATOM(&vader_atom_blob[101], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[101], 1u), VADER_STATIC_ATOM(&vader_atom_blob[103], 43u),
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 17u
+#define VADER_COMPTIME_ATOM_COUNT 18u
 
 static bool __lambda_snippet_0(uint32_t l0);
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
@@ -144,6 +145,10 @@ _Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(typ
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+
+static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
+	vader_panic(a0);
+}
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
 	return (void*) vader_string_bytes(a0, 10u);
@@ -694,7 +699,8 @@ static vader_string_t std_string$replace_chars_where(vader_string_t l0, void* l1
 					l12 = (l9 > INT32_C(1114111));
 				}
 				if (l12) {
-					vader_unreachable("value out of range: no Unicode scalar value");
+					vader_host_std_core$Runtime$panic(18u);
+					vader_unreachable("a no-return call returned");
 				}
 			}
 			l11 = ((uint32_t) (uint32_t) l9);

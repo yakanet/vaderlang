@@ -35,16 +35,20 @@ type 32 array 13
 type 33 array 19
 type 34 array 20
 type 35 array 24
-string 0 "fib"
-string 1 "snippet"
-string 2 "tests/snippets/interceptors_nest_in_written_order/_main.vader"
-string 3 "add"
-string 4 "traced: enter "
-string 5 "traced: leave "
-string 6 " -> "
-string 7 "counted: call "
-string 8 " of "
-string 9 "\n"
+string 0 "singleton `fib$$layer` called while it initialises"
+string 1 "singleton `fib$$layer2` called while it initialises"
+string 2 "singleton `add$$layer` called while it initialises"
+string 3 "singleton `add$$layer2` called while it initialises"
+string 4 "fib"
+string 5 "snippet"
+string 6 "tests/snippets/interceptors_nest_in_written_order/_main.vader"
+string 7 "add"
+string 8 "traced: enter "
+string 9 "traced: leave "
+string 10 " -> "
+string 11 "counted: call "
+string 12 " of "
+string 13 "\n"
 data 0 structs 13 0 1
 data 1 structs 19 0 1
 data 2 structs 20 0 1
@@ -57,10 +61,11 @@ global 4 3 snippet add$$layer.state
 global 5 6 snippet add$$layer.instance
 global 6 3 snippet add$$layer2.state
 global 7 7 snippet add$$layer2.instance
-import 0 bytes std_core$Runtime$bytes service=bytes result_type=27 param_types=18 param_c_out= param_by_address= (string) -> ref
-import 1 extern :write system_posix$write$extern_import result_type=2 param_types=3,27,30 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
-import 2 extern :vader_last_errno system_runtime$vader_last_errno result_type=3 result_c_type=int32_t library_headers=vader.h () -> i32
-import 3 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
+import 0 std_core$Runtime$panic std_core$Runtime$panic service=panic result_type=1 param_types=18 param_c_out= param_by_address= (string) -> void
+import 1 bytes std_core$Runtime$bytes service=bytes result_type=27 param_types=18 param_c_out= param_by_address= (string) -> ref
+import 2 extern :write system_posix$write$extern_import result_type=2 param_types=3,27,30 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 3 extern :vader_last_errno system_runtime$vader_last_errno result_type=3 result_c_type=int32_t library_headers=vader.h () -> i32
+import 4 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 25 std_core$ByteAccess
 export main 1
 
@@ -125,7 +130,9 @@ fn 2 snippet$fib$$layer () -> ref
     global.get 1   ; fib$$layer.instance
     return
   end $L1
-  unreachable "singleton `fib$$layer` called while it initialises"
+  string.const 0   ; "singleton `fib$$layer` called while it initialises"
+  call.import 0   ; std_core$Runtime$panic
+  unreachable "a no-return call returned"
 end
 
 fn 3 snippet$fib (i64) -> i64
@@ -180,7 +187,9 @@ fn 4 snippet$fib$$layer2 () -> ref
     global.get 3   ; fib$$layer2.instance
     return
   end $L1
-  unreachable "singleton `fib$$layer2` called while it initialises"
+  string.const 1   ; "singleton `fib$$layer2` called while it initialises"
+  call.import 0   ; std_core$Runtime$panic
+  unreachable "a no-return call returned"
 end
 
 fn 5 snippet$fib$$proceed2 (i64) -> i64
@@ -235,7 +244,9 @@ fn 6 snippet$add$$layer () -> ref
     global.get 5   ; add$$layer.instance
     return
   end $L1
-  unreachable "singleton `add$$layer` called while it initialises"
+  string.const 2   ; "singleton `add$$layer` called while it initialises"
+  call.import 0   ; std_core$Runtime$panic
+  unreachable "a no-return call returned"
 end
 
 fn 7 snippet$add (i32,i32) -> i32
@@ -295,7 +306,9 @@ fn 8 snippet$add$$layer2 () -> ref
     global.get 7   ; add$$layer2.instance
     return
   end $L1
-  unreachable "singleton `add$$layer2` called while it initialises"
+  string.const 3   ; "singleton `add$$layer2` called while it initialises"
+  call.import 0   ; std_core$Runtime$panic
+  unreachable "a no-return call returned"
 end
 
 fn 9 snippet$add$$proceed2 (i32,i32) -> i32
@@ -344,9 +357,9 @@ fn 10 snippet$fib$$layer$singleton () -> ref
   i64.const 0
   array.get 33 safe   ; snippet$Traced[]
   local.set 1   ; $idx_10
-  string.const 0   ; "fib"
-  string.const 1   ; "snippet"
-  string.const 2   ; "tests/snippets/interceptors_nest_in_written_order/_main.vader"
+  string.const 4   ; "fib"
+  string.const 5   ; "snippet"
+  string.const 6   ; "tests/snippets/interceptors_nest_in_written_order/_main.vader"
   i32.const 45
   i32.const 1
   local.get 1   ; $idx_10
@@ -374,9 +387,9 @@ fn 12 snippet$fib$$layer2$singleton () -> ref
   i64.const 0
   array.get 34 safe   ; snippet$Counted[]
   local.set 1   ; $idx_9
-  string.const 0   ; "fib"
-  string.const 1   ; "snippet"
-  string.const 2   ; "tests/snippets/interceptors_nest_in_written_order/_main.vader"
+  string.const 4   ; "fib"
+  string.const 5   ; "snippet"
+  string.const 6   ; "tests/snippets/interceptors_nest_in_written_order/_main.vader"
   i32.const 45
   i32.const 1
   local.get 1   ; $idx_9
@@ -404,9 +417,9 @@ fn 14 snippet$add$$layer$singleton () -> ref
   i64.const 0
   array.get 34 safe   ; snippet$Counted[]
   local.set 1   ; $idx_9
-  string.const 3   ; "add"
-  string.const 1   ; "snippet"
-  string.const 2   ; "tests/snippets/interceptors_nest_in_written_order/_main.vader"
+  string.const 7   ; "add"
+  string.const 5   ; "snippet"
+  string.const 6   ; "tests/snippets/interceptors_nest_in_written_order/_main.vader"
   i32.const 54
   i32.const 1
   local.get 1   ; $idx_9
@@ -446,9 +459,9 @@ fn 16 snippet$add$$layer2$singleton () -> ref
   i64.const 0
   array.get 33 safe   ; snippet$Traced[]
   local.set 1   ; $idx_10
-  string.const 3   ; "add"
-  string.const 1   ; "snippet"
-  string.const 2   ; "tests/snippets/interceptors_nest_in_written_order/_main.vader"
+  string.const 7   ; "add"
+  string.const 5   ; "snippet"
+  string.const 6   ; "tests/snippets/interceptors_nest_in_written_order/_main.vader"
   i32.const 54
   i32.const 1
   local.get 1   ; $idx_10
@@ -487,7 +500,7 @@ fn 18 snippet$traced__AnyObject__i32 (ref,ref,ref,ref) -> i32
   struct.get 10 0   ; std_core$Site__snippet_Traced.function
   ref.cast 18   ; string
   local.set 4   ; $field_5
-  string.const 4   ; "traced: enter "
+  string.const 8   ; "traced: enter "
   local.get 4   ; $field_5
   call 22   ; concat_2
   call 31   ; std_console$println__string
@@ -510,7 +523,7 @@ fn 18 snippet$traced__AnyObject__i32 (ref,ref,ref,ref) -> i32
   local.set 6   ; $call_12
   local.get 7   ; __buf_1
   local.get 6   ; $call_12
-  string.const 5   ; "traced: leave "
+  string.const 9   ; "traced: leave "
   call 24   ; std_core$write_string_at
   local.set 6   ; $call_12
   local.get 7   ; __buf_1
@@ -520,7 +533,7 @@ fn 18 snippet$traced__AnyObject__i32 (ref,ref,ref,ref) -> i32
   local.set 6   ; $call_12
   local.get 7   ; __buf_1
   local.get 6   ; $call_12
-  string.const 6   ; " -> "
+  string.const 10   ; " -> "
   call 24   ; std_core$write_string_at
   local.set 6   ; $call_12
   local.get 5   ; result
@@ -548,7 +561,7 @@ fn 19 snippet$traced__i64__i64 (ref,ref,i64,ref) -> i64
   struct.get 10 0   ; std_core$Site__snippet_Traced.function
   ref.cast 18   ; string
   local.set 4   ; $field_5
-  string.const 4   ; "traced: enter "
+  string.const 8   ; "traced: enter "
   local.get 4   ; $field_5
   call 22   ; concat_2
   call 31   ; std_console$println__string
@@ -572,7 +585,7 @@ fn 19 snippet$traced__i64__i64 (ref,ref,i64,ref) -> i64
   local.set 6   ; $call_12
   local.get 7   ; __buf_1
   local.get 6   ; $call_12
-  string.const 5   ; "traced: leave "
+  string.const 9   ; "traced: leave "
   call 24   ; std_core$write_string_at
   local.set 6   ; $call_12
   local.get 7   ; __buf_1
@@ -582,7 +595,7 @@ fn 19 snippet$traced__i64__i64 (ref,ref,i64,ref) -> i64
   local.set 6   ; $call_12
   local.get 7   ; __buf_1
   local.get 6   ; $call_12
-  string.const 6   ; " -> "
+  string.const 10   ; " -> "
   call 24   ; std_core$write_string_at
   local.set 6   ; $call_12
   local.get 7   ; __buf_1
@@ -631,7 +644,7 @@ fn 20 snippet$counted__AnyObject__i32 (ref,ref,ref,ref) -> i32
   local.set 6   ; $call_12
   local.get 7   ; __buf_2
   local.get 6   ; $call_12
-  string.const 7   ; "counted: call "
+  string.const 11   ; "counted: call "
   call 24   ; std_core$write_string_at
   local.set 6   ; $call_12
   local.get 7   ; __buf_2
@@ -641,7 +654,7 @@ fn 20 snippet$counted__AnyObject__i32 (ref,ref,ref,ref) -> i32
   local.set 6   ; $call_12
   local.get 7   ; __buf_2
   local.get 6   ; $call_12
-  string.const 8   ; " of "
+  string.const 12   ; " of "
   call 24   ; std_core$write_string_at
   local.set 6   ; $call_12
   local.get 7   ; __buf_2
@@ -692,7 +705,7 @@ fn 21 snippet$counted__i64__i64 (ref,ref,i64,ref) -> i64
   local.set 6   ; $call_12
   local.get 7   ; __buf_2
   local.get 6   ; $call_12
-  string.const 7   ; "counted: call "
+  string.const 11   ; "counted: call "
   call 24   ; std_core$write_string_at
   local.set 6   ; $call_12
   local.get 7   ; __buf_2
@@ -702,7 +715,7 @@ fn 21 snippet$counted__i64__i64 (ref,ref,i64,ref) -> i64
   local.set 6   ; $call_12
   local.get 7   ; __buf_2
   local.get 6   ; $call_12
-  string.const 8   ; " of "
+  string.const 12   ; " of "
   call 24   ; std_core$write_string_at
   local.set 6   ; $call_12
   local.get 7   ; __buf_2
@@ -901,7 +914,7 @@ fn 26 std_console$write (u8,string) -> void
     return
   end $L0
   local.get 1   ; arg 1
-  call.import 0   ; std_core$Runtime$bytes
+  call.import 1   ; std_core$Runtime$bytes
   local.set 2   ; buf
   i64.const 0
   local.set 3   ; sent
@@ -969,11 +982,11 @@ fn 28 std_console$write_bytes (u8,ref) -> i32
   i64.const 0
   i64.lt
   if $L1 void
-    call.import 2   ; system_runtime$vader_last_errno
+    call.import 3   ; system_runtime$vader_last_errno
     i32.const 32
     i32.eq
     if $L2 void
-      call.import 3   ; system_runtime$vader_end_on_broken_pipe
+      call.import 4   ; system_runtime$vader_end_on_broken_pipe
       local.get 3   ; written
       i64.to_i32
       return
@@ -1007,7 +1020,7 @@ fn 29 std_console$println__i32 (i32) -> void
   local.set 2   ; __off_1
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
-  string.const 9   ; "\n"
+  string.const 13   ; "\n"
   call 24   ; std_core$write_string_at
   local.set 2   ; __off_1
   local.get 1   ; __buf_0
@@ -1036,7 +1049,7 @@ fn 30 std_console$println__i64 (i64) -> void
   local.set 2   ; __off_1
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
-  string.const 9   ; "\n"
+  string.const 13   ; "\n"
   call 24   ; std_core$write_string_at
   local.set 2   ; __off_1
   local.get 1   ; __buf_0
@@ -1052,7 +1065,7 @@ end
 fn 31 std_console$println__string (string) -> void
   local $call_3 string
   local.get 0   ; arg 0
-  string.const 9   ; "\n"
+  string.const 13   ; "\n"
   call 22   ; concat_2
   local.set 1   ; $call_3
   i32.const 0
@@ -1070,6 +1083,6 @@ fn 32 system_posix$write (i32,ref) -> i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   local.get 2   ; $cast_3
-  call.import 1   ; system_posix$write$extern_import
+  call.import 2   ; system_posix$write$extern_import
   return
 end

@@ -17,6 +17,12 @@ struct vader_struct_std_core$Buffer_t {
 
 /* Compile-time atom table. */
 static const char vader_atom_blob[] =
+	"singleton `counter` called while it initialises" "\0"
+	"singleton `log` called while it initialises" "\0"
+	"singleton `start` called while it initialises" "\0"
+	"singleton `greeting` called while it initialises" "\0"
+	"singleton `probed` called while it initialises" "\0"
+	"singleton `announce` called while it initialises" "\0"
 	"bump " "\0"
 	" " "\0"
 	"counter built" "\0"
@@ -28,14 +34,17 @@ static const char vader_atom_blob[] =
 	"\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	VADER_STATIC_ATOM(&vader_atom_blob[0], 5u), VADER_STATIC_ATOM(&vader_atom_blob[6], 1u),
-	VADER_STATIC_ATOM(&vader_atom_blob[8], 13u), VADER_STATIC_ATOM(&vader_atom_blob[22], 15u),
-	VADER_STATIC_ATOM(&vader_atom_blob[38], 6u), VADER_STATIC_ATOM(&vader_atom_blob[45], 9u),
-	VADER_STATIC_ATOM(&vader_atom_blob[55], 4u), VADER_STATIC_ATOM(&vader_atom_blob[60], 5u),
-	VADER_STATIC_ATOM(&vader_atom_blob[66], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 47u), VADER_STATIC_ATOM(&vader_atom_blob[48], 43u),
+	VADER_STATIC_ATOM(&vader_atom_blob[92], 45u), VADER_STATIC_ATOM(&vader_atom_blob[138], 48u),
+	VADER_STATIC_ATOM(&vader_atom_blob[187], 46u), VADER_STATIC_ATOM(&vader_atom_blob[234], 48u),
+	VADER_STATIC_ATOM(&vader_atom_blob[283], 5u), VADER_STATIC_ATOM(&vader_atom_blob[289], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[291], 13u), VADER_STATIC_ATOM(&vader_atom_blob[305], 15u),
+	VADER_STATIC_ATOM(&vader_atom_blob[321], 6u), VADER_STATIC_ATOM(&vader_atom_blob[328], 9u),
+	VADER_STATIC_ATOM(&vader_atom_blob[338], 4u), VADER_STATIC_ATOM(&vader_atom_blob[343], 5u),
+	VADER_STATIC_ATOM(&vader_atom_blob[349], 1u),
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 9u
+#define VADER_COMPTIME_ATOM_COUNT 15u
 
 /* Comptime data pool: read-only arrays in `.rodata`.
  * Out-of-arena pointers are immortal to the GC (it never copies /
@@ -149,6 +158,10 @@ static void* vader_host___copy__snippet_Counter(void* a0) {
 	return vader_deep_copy_ref(a0);
 }
 
+static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
+	vader_panic(a0);
+}
+
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
 	return (void*) vader_string_bytes(a0, 11u);
 }
@@ -198,7 +211,8 @@ static void* snippet$counter(void) {
 		t1 = vader_global$snippet$counter$instance;
 		{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_unreachable("singleton `counter` called while it initialises");
+	vader_host_std_core$Runtime$panic(1u);
+	vader_unreachable("a no-return call returned");
 	vader_gc_top = gc_frame.prev;
 }
 
@@ -223,7 +237,8 @@ static void* snippet$log(void) {
 		t1 = vader_global$snippet$log$instance;
 		{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_unreachable("singleton `log` called while it initialises");
+	vader_host_std_core$Runtime$panic(2u);
+	vader_unreachable("a no-return call returned");
 	vader_gc_top = gc_frame.prev;
 }
 
@@ -248,7 +263,8 @@ static void* snippet$start(void) {
 		t1 = vader_global$snippet$start$instance;
 		{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_unreachable("singleton `start` called while it initialises");
+	vader_host_std_core$Runtime$panic(3u);
+	vader_unreachable("a no-return call returned");
 	vader_gc_top = gc_frame.prev;
 }
 
@@ -269,7 +285,8 @@ static vader_string_t snippet$greeting(void) {
 		t1 = vader_global$snippet$greeting$instance;
 		return t1;
 	}
-	vader_unreachable("singleton `greeting` called while it initialises");
+	vader_host_std_core$Runtime$panic(4u);
+	vader_unreachable("a no-return call returned");
 }
 
 static bool snippet$probed(void) {
@@ -292,7 +309,8 @@ static bool snippet$probed(void) {
 		t1 = vader_global$snippet$probed$instance;
 		{ bool __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_unreachable("singleton `probed` called while it initialises");
+	vader_host_std_core$Runtime$panic(5u);
+	vader_unreachable("a no-return call returned");
 	vader_gc_top = gc_frame.prev;
 }
 
@@ -312,7 +330,8 @@ static void snippet$announce(void) {
 		vader_global$snippet$announce$state = INT32_C(2);
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
-	vader_unreachable("singleton `announce` called while it initialises");
+	vader_host_std_core$Runtime$panic(6u);
+	vader_unreachable("a no-return call returned");
 	vader_gc_top = gc_frame.prev;
 }
 
@@ -345,7 +364,7 @@ static void snippet$bump(void) {
 	}
 	l2 = (void*) vader_buffer_new((size_t) INT64_C(25));
 	l3 = INT64_C(0);
-	l3 = std_core$write_string_at(l2, l3, 1u);
+	l3 = std_core$write_string_at(l2, l3, 7u);
 	t0 = vader_global$snippet$counter$state;
 	if (t0 == INT32_C(2)) {
 		l4 = vader_global$snippet$counter$instance;
@@ -385,7 +404,7 @@ static int32_t snippet$main(void) {
 		l2 = snippet$probed();
 	}
 	l1 = std_core$write_bool(l0, l1, l2);
-	l1 = std_core$write_string_at(l0, l1, 2u);
+	l1 = std_core$write_string_at(l0, l1, 8u);
 	t0 = vader_global$snippet$probed$state;
 	if (t0 == INT32_C(2)) {
 		l2 = vader_global$snippet$probed$instance;
@@ -436,9 +455,9 @@ static int32_t snippet$main(void) {
 	l5 = INT64_C(0);
 	l6 = ((int64_t) (int32_t) l3);
 	l5 = std_core$write_int(l0, l5, l6);
-	l5 = std_core$write_string_at(l0, l5, 2u);
+	l5 = std_core$write_string_at(l0, l5, 8u);
 	l5 = std_core$write_int(l0, l5, l1);
-	l5 = std_core$write_string_at(l0, l5, 2u);
+	l5 = std_core$write_string_at(l0, l5, 8u);
 	l5 = std_core$write_string_at(l0, l5, l4);
 	t1 = std_core$finish_buffer(l0, l5);
 	std_console$println__string(t1);
@@ -453,7 +472,7 @@ static int32_t snippet$main(void) {
 	t0 = ((vader_struct_snippet$Counter_t*) l7)->f_n;
 	l5 = ((int64_t) (int32_t) t0);
 	l1 = std_core$write_int(l0, l1, l5);
-	l1 = std_core$write_string_at(l0, l1, 2u);
+	l1 = std_core$write_string_at(l0, l1, 8u);
 	l1 = std_core$write_int(l0, l1, INT64_C(10));
 	t1 = std_core$finish_buffer(l0, l1);
 	std_console$println__string(t1);
@@ -474,7 +493,7 @@ static void* snippet$counter$singleton(void) {
 	void* gc_roots[1] = { &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	std_console$println__string(3u);
+	std_console$println__string(9u);
 	vader_struct_snippet$Counter_t* _a0_obj = (vader_struct_snippet$Counter_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Counter_t));
 	vader_obj_header_init(_a0_obj, 2u);
 	_a0_obj->f_n = INT32_C(0);
@@ -509,16 +528,16 @@ static void* snippet$start$singleton(void) {
 }
 
 static vader_string_t snippet$greeting$singleton(void) {
-	return 4u;
+	return 10u;
 }
 
 static bool snippet$probed$singleton(void) {
-	std_console$println__string(5u);
+	std_console$println__string(11u);
 	return true;
 }
 
 static void snippet$announce$singleton(void) {
-	std_console$println__string(6u);
+	std_console$println__string(12u);
 	return;
 }
 
@@ -609,10 +628,10 @@ static int64_t std_core$write_int(void* l0, int64_t l1, int64_t l2) {
 static int64_t std_core$write_bool(void* l0, int64_t l1, bool l2) {
 	int64_t t0;
 	if (!(l2)) {
-		t0 = std_core$write_string_at(l0, l1, 8u);
+		t0 = std_core$write_string_at(l0, l1, 14u);
 		return t0;
 	}
-	t0 = std_core$write_string_at(l0, l1, 7u);
+	t0 = std_core$write_string_at(l0, l1, 13u);
 	return t0;
 }
 
@@ -687,7 +706,7 @@ static void std_console$println__string(vader_string_t l0) {
 	void* gc_roots[2] = { &l0, &l1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	l1 = concat_2(l0, 9u);
+	l1 = concat_2(l0, 15u);
 	std_console$write((uint8_t) 0, l1);
 	{ vader_gc_top = gc_frame.prev; return; }
 }

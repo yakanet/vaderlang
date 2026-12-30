@@ -36,7 +36,7 @@
   snippet.counter_next :: fn(counter: Counter) -> i32 {  // snippet$counter_next
       snippet$counter_next$extern_import({
           if counter.freed {
-              @unreachable("`counter_next`: `counter`, a `Counter`, was freed already")
+              std_core$Runtime$panic("`counter_next`: `counter`, a `Counter`, was freed already")
           }
           counter.address
       } :CPointer | null)
@@ -48,10 +48,10 @@
           } else {
               {
                   if Counter(counter).freed {
-                      @unreachable("`counter_close`: `counter`, a `Counter`, was freed already")
+                      std_core$Runtime$panic("`counter_close`: `counter`, a `Counter`, was freed already")
                   }
                   if Counter(counter).lent {
-                      @unreachable("`counter_close`: `counter`, a `Counter`, was only lent by C, which takes it back itself")
+                      std_core$Runtime$panic("`counter_close`: `counter`, a `Counter`, was only lent by C, which takes it back itself")
                   }
                   Counter(counter).address
               } :CPointer | null
@@ -126,6 +126,7 @@
   snippet$counter_open$extern_import :: fn(start: i32, counter: (CPointer | null)[]) -> i32
   snippet$counter_next$extern_import :: fn(counter: CPointer | null) -> i32
   snippet$counter_close$extern_import :: fn(counter: CPointer | null) -> void
+  std_core$Runtime$panic :: fn(msg: string) -> void
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

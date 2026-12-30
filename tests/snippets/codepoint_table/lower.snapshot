@@ -31,7 +31,7 @@
       {
           if n > u32(55295) {
               if (n < u32(57344)) || (n > u32(1114111)) {
-                  @unreachable("value out of range: no Unicode scalar value")
+                  std_core$Runtime$panic("value out of range: no Unicode scalar value")
               }
           }
           char(n)
@@ -76,7 +76,7 @@
           __in_range_5: u32 = code + u32(0)
           if __in_range_5 > u32(55295) {
               if (__in_range_5 < u32(57344)) || (__in_range_5 > u32(1114111)) {
-                  @unreachable("value out of range: no Unicode scalar value")
+                  std_core$Runtime$panic("value out of range: no Unicode scalar value")
               }
           }
           char(__in_range_5)
@@ -86,7 +86,7 @@
           __p_6: string = std.core.char.to_string({
               if code > u32(55295) {
                   if (code < u32(57344)) || (code > u32(1114111)) {
-                      @unreachable("value out of range: no Unicode scalar value")
+                      std_core$Runtime$panic("value out of range: no Unicode scalar value")
                   }
               }
               char(code)
@@ -207,6 +207,7 @@
   __lambda_snippet_0 :: fn(c: char) -> u32 {
       u32(c)
   }
+  std_core$Runtime$panic :: fn(msg: string) -> void
   concat_3 :: fn(p0: string, p1: string, p2: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

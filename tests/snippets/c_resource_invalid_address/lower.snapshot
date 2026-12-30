@@ -36,7 +36,7 @@
   snippet.slot_number :: fn(slot: Slot) -> i32 {  // snippet$slot_number
       snippet$slot_number$extern_import({
           if slot.freed {
-              @unreachable("`slot_number`: `slot`, a `Slot`, was freed already")
+              std_core$Runtime$panic("`slot_number`: `slot`, a `Slot`, was freed already")
           }
           slot.address
       } :CPointer | null)
@@ -90,6 +90,7 @@
   snippet$slot_take$extern_import :: fn(number: i32) -> CPointer | null
   snippet$slot_take_into$extern_import :: fn(number: i32, slot: (CPointer | null)[]) -> i32
   snippet$slot_number$extern_import :: fn(slot: CPointer | null) -> i32
+  std_core$Runtime$panic :: fn(msg: string) -> void
   concat_3 :: fn(p0: string, p1: string, p2: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
@@ -115,10 +116,10 @@
       {
           snippet_pool$slot_give$extern_import({
               if slot.freed {
-                  @unreachable("`slot_give`: `slot`, a `Slot`, was freed already")
+                  std_core$Runtime$panic("`slot_give`: `slot`, a `Slot`, was freed already")
               }
               if slot.lent {
-                  @unreachable("`slot_give`: `slot`, a `Slot`, was only lent by C, which takes it back itself")
+                  std_core$Runtime$panic("`slot_give`: `slot`, a `Slot`, was only lent by C, which takes it back itself")
               }
               slot.address
           } :CPointer | null)

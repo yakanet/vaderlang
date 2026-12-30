@@ -89,7 +89,7 @@
       {
           __in_range_0: i64 = (((x - Hour(0)) + i64(1)) % ((Hour(23) - Hour(0)) + i64(1))) + Hour(0)
           if (__in_range_0 < i64(0)) || (__in_range_0 > i64(23)) {
-              @unreachable("value out of range: not in `Hour` (0..=23)")
+              std_core$Runtime$panic("value out of range: not in `Hour` (0..=23)")
           }
           __in_range_0
       } :Hour
@@ -98,7 +98,7 @@
       {
           __in_range_0: i64 = (((x - Month(1)) + i64(1)) % ((Month(12) - Month(1)) + i64(1))) + Month(1)
           if (__in_range_0 < i64(1)) || (__in_range_0 > i64(12)) {
-              @unreachable("value out of range: not in `Month` (1..=12)")
+              std_core$Runtime$panic("value out of range: not in `Month` (1..=12)")
           }
           __in_range_0
       } :Month
@@ -107,7 +107,7 @@
       {
           __in_range_0: i64 = (((x - u8(0)) + i64(1)) % ((u8(255) - u8(0)) + i64(1))) + u8(0)
           if (__in_range_0 < i64(0)) || (__in_range_0 > i64(255)) {
-              @unreachable("value out of range: not in `u8`")
+              std_core$Runtime$panic("value out of range: not in `u8`")
           }
           __in_range_0
       } :u8
@@ -147,7 +147,7 @@
   snippet.exactly<Month> :: fn(n: i64) -> Month {  // snippet$exactly__Int_in_1___12
       {
           if (n < i64(1)) || (n > i64(12)) {
-              @unreachable("value out of range: not in `Month` (1..=12)")
+              std_core$Runtime$panic("value out of range: not in `Month` (1..=12)")
           }
           Month(n)
       } :Month
@@ -160,6 +160,7 @@
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_intern_string(buf, c1)
   }
+  std_core$Runtime$panic :: fn(msg: string) -> void
 
 ## lowered in dependencies
   std/console

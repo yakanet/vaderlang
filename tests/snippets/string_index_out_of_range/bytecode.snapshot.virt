@@ -12,11 +12,13 @@ type 9 scalar bool
 type 10 array 7
 type 11 scalar u64
 string 0 "abc"
-string 1 "\n"
-import 0 bytes std_core$Runtime$bytes service=bytes result_type=10 param_types=3 param_c_out= param_by_address= (string) -> ref
-import 1 extern :write system_posix$write$extern_import result_type=5 param_types=2,10,11 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
-import 2 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
-import 3 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
+string 1 "value out of range: no Unicode scalar value"
+string 2 "\n"
+import 0 std_core$Runtime$panic std_core$Runtime$panic service=panic result_type=1 param_types=3 param_c_out= param_by_address= (string) -> void
+import 1 bytes std_core$Runtime$bytes service=bytes result_type=10 param_types=3 param_c_out= param_by_address= (string) -> ref
+import 2 extern :write system_posix$write$extern_import result_type=5 param_types=2,10,11 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 3 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
+import 4 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 4 std_core$ByteAccess
 export main 0
 
@@ -330,7 +332,9 @@ fn 6 std_core$codepoint_at_byte (string,i64) -> (char,i64)
     end $L2
     local.get 5   ; or_res
     if $L3 void
-      unreachable "value out of range: no Unicode scalar value"
+      string.const 1   ; "value out of range: no Unicode scalar value"
+      call.import 0   ; std_core$Runtime$panic
+      unreachable "a no-return call returned"
     else
       local.get 3   ; code
       u32.to_char
@@ -653,7 +657,7 @@ fn 9 std_console$write (u8,string) -> void
     return
   end $L0
   local.get 1   ; arg 1
-  call.import 0   ; std_core$Runtime$bytes
+  call.import 1   ; std_core$Runtime$bytes
   local.set 2   ; buf
   i64.const 0
   local.set 3   ; sent
@@ -721,11 +725,11 @@ fn 11 std_console$write_bytes (u8,ref) -> i32
   i64.const 0
   i64.lt
   if $L1 void
-    call.import 2   ; system_runtime$vader_last_errno
+    call.import 3   ; system_runtime$vader_last_errno
     i32.const 32
     i32.eq
     if $L2 void
-      call.import 3   ; system_runtime$vader_end_on_broken_pipe
+      call.import 4   ; system_runtime$vader_end_on_broken_pipe
       local.get 3   ; written
       i64.to_i32
       return
@@ -742,7 +746,7 @@ end
 fn 12 std_console$println__string (string) -> void
   local $call_3 string
   local.get 0   ; arg 0
-  string.const 1   ; "\n"
+  string.const 2   ; "\n"
   call 1   ; concat_2
   local.set 1   ; $call_3
   i32.const 0
@@ -760,6 +764,6 @@ fn 13 system_posix$write (i32,ref) -> i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   local.get 2   ; $cast_3
-  call.import 1   ; system_posix$write$extern_import
+  call.import 2   ; system_posix$write$extern_import
   return
 end

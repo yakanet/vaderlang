@@ -21,7 +21,7 @@
           return @global(1)
       }
       if @global(0) == 1 {
-          @unreachable("singleton `counter` called while it initialises")
+          std_core$Runtime$panic("singleton `counter` called while it initialises")
       }
       @global(0) = 1
       @global(1) = snippet$counter$singleton()
@@ -33,7 +33,7 @@
           return @global(3)
       }
       if @global(2) == 1 {
-          @unreachable("singleton `log` called while it initialises")
+          std_core$Runtime$panic("singleton `log` called while it initialises")
       }
       @global(2) = 1
       @global(3) = snippet$log$singleton()
@@ -45,7 +45,7 @@
           return @global(5)
       }
       if @global(4) == 1 {
-          @unreachable("singleton `start` called while it initialises")
+          std_core$Runtime$panic("singleton `start` called while it initialises")
       }
       @global(4) = 1
       @global(5) = snippet$start$singleton()
@@ -57,7 +57,7 @@
           return @global(7)
       }
       if @global(6) == 1 {
-          @unreachable("singleton `greeting` called while it initialises")
+          std_core$Runtime$panic("singleton `greeting` called while it initialises")
       }
       @global(6) = 1
       @global(7) = snippet$greeting$singleton()
@@ -69,7 +69,7 @@
           return @global(9)
       }
       if @global(8) == 1 {
-          @unreachable("singleton `probed` called while it initialises")
+          std_core$Runtime$panic("singleton `probed` called while it initialises")
       }
       @global(8) = 1
       @global(9) = snippet$probed$singleton()
@@ -81,7 +81,7 @@
           return
       }
       if @global(10) == 1 {
-          @unreachable("singleton `announce` called while it initialises")
+          std_core$Runtime$panic("singleton `announce` called while it initialises")
       }
       @global(10) = 1
       snippet$announce$singleton()
@@ -162,6 +162,7 @@
   snippet$announce$singleton :: fn() -> void {
       std.console.println<string>("announced")
   }
+  std_core$Runtime$panic :: fn(msg: string) -> void
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

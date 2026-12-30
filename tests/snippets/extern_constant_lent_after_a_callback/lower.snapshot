@@ -6,7 +6,7 @@
     const PROCESS: CLibrary  data pool #0, element 0
   snippet.count_matching :: fn(items: i32[], count: i64, keep: CPointer) -> i32 {  // snippet$count_matching
       if (count < i64(0)) || (@array.len(items) < count) {
-          @unreachable("`count_matching`: `items` holds fewer elements than `count` says, or `count` is negative")
+          std_core$Runtime$panic("`count_matching`: `items` holds fewer elements than `count` says, or `count` is negative")
       }
       snippet$count_matching$extern_import(items, count, keep)
   }
@@ -31,6 +31,7 @@
       return 0
   }
   snippet$count_matching$extern_import :: fn(items: i32[], count: i64, keep: fn(i32) -> i32) -> i32
+  std_core$Runtime$panic :: fn(msg: string) -> void
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

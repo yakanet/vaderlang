@@ -44,7 +44,7 @@
           __p_4: bool = ((rate == i64(0)) || (rate == i64(50))) || (rate == i64(100))
           __p_5: string = snippet.Discount.to_string({
               if !(((rate == i64(0)) || (rate == i64(50))) || (rate == i64(100))) {
-                  @unreachable("value out of range: no value of `Discount`")
+                  std_core$Runtime$panic("value out of range: no value of `Discount`")
               }
               Discount(rate)
           } :Discount)
@@ -153,6 +153,7 @@
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_intern_string(buf, c1)
   }
+  std_core$Runtime$panic :: fn(msg: string) -> void
   snippet$Weekday$Equals$equals :: fn(self: Weekday, other: Weekday) -> bool {
       self == other
   }

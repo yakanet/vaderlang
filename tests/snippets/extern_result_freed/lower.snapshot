@@ -9,7 +9,7 @@
       returned: CPointer | null = snippet$make_greeting$extern_import(name)
       {
           if returned is null {
-              @unreachable("`make_greeting` returned NULL, which its declaration does not allow")
+              std_core$Runtime$panic("`make_greeting` returned NULL, which its declaration does not allow")
           }
           copied: string = __c_string_at(i64(CPointer(returned)))
           snippet.release(CPointer(returned))
@@ -30,7 +30,7 @@
       returned: CPointer | null = snippet$name_of$extern_import(key)
       {
           if returned is null {
-              @unreachable("`lookup_name` returned NULL, which its declaration does not allow")
+              std_core$Runtime$panic("`lookup_name` returned NULL, which its declaration does not allow")
           }
           copied: string = __c_string_at(i64(CPointer(returned)))
           snippet.release(CPointer(returned))
@@ -69,6 +69,7 @@
   snippet$maybe_name$extern_import :: fn(key: i32) -> CPointer | null
   snippet$name_of$extern_import :: fn(key: i32) -> CPointer | null
   __c_string_at :: fn(address: i64) -> string
+  std_core$Runtime$panic :: fn(msg: string) -> void
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

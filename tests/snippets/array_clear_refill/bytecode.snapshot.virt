@@ -12,23 +12,25 @@ type 9 array 8
 type 10 scalar bool
 type 11 scalar u64
 type 12 array 5
-string 0 "local="
-string 1 "step "
-string 2 "module="
-string 3 "x"
-string 4 "y"
-string 5 "<null>"
-string 6 "popped="
-string 7 " left="
-string 8 "view="
-string 9 " src="
-string 10 "\n"
+string 0 "singleton `seen` called while it initialises"
+string 1 "local="
+string 2 "step "
+string 3 "module="
+string 4 "x"
+string 5 "y"
+string 6 "<null>"
+string 7 "popped="
+string 8 " left="
+string 9 "view="
+string 10 " src="
+string 11 "\n"
 global 0 5 snippet seen.state
 global 1 2 snippet seen.instance
-import 0 bytes std_core$Runtime$bytes service=bytes result_type=9 param_types=4 param_c_out= param_by_address= (string) -> ref
-import 1 extern :write system_posix$write$extern_import result_type=7 param_types=5,9,11 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
-import 2 extern :vader_last_errno system_runtime$vader_last_errno result_type=5 result_c_type=int32_t library_headers=vader.h () -> i32
-import 3 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
+import 0 std_core$Runtime$panic std_core$Runtime$panic service=panic result_type=1 param_types=4 param_c_out= param_by_address= (string) -> void
+import 1 bytes std_core$Runtime$bytes service=bytes result_type=9 param_types=4 param_c_out= param_by_address= (string) -> ref
+import 2 extern :write system_posix$write$extern_import result_type=7 param_types=5,9,11 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 3 extern :vader_last_errno system_runtime$vader_last_errno result_type=5 result_c_type=int32_t library_headers=vader.h () -> i32
+import 4 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 6 std_core$ByteAccess
 export main 1
 
@@ -54,7 +56,9 @@ fn 0 snippet$seen () -> ref
     global.get 1   ; seen.instance
     return
   end $L1
-  unreachable "singleton `seen` called while it initialises"
+  string.const 0   ; "singleton `seen` called while it initialises"
+  call.import 0   ; std_core$Runtime$panic
+  unreachable "a no-return call returned"
 end
 
 fn 1 snippet$main () -> i32
@@ -102,7 +106,7 @@ fn 1 snippet$main () -> i32
   local.set 3   ; __off_1
   local.get 2   ; __buf_0
   local.get 3   ; __off_1
-  string.const 0   ; "local="
+  string.const 1   ; "local="
   call 5   ; std_core$write_string_at
   local.set 3   ; __off_1
   local.get 0   ; local
@@ -141,7 +145,7 @@ fn 1 snippet$main () -> i32
       local.set 3   ; __off_1
       local.get 2   ; __buf_0
       local.get 3   ; __off_1
-      string.const 1   ; "step "
+      string.const 2   ; "step "
       call 5   ; std_core$write_string_at
       local.set 3   ; __off_1
       local.get 1   ; i
@@ -201,7 +205,7 @@ fn 1 snippet$main () -> i32
   local.set 3   ; __off_1
   local.get 0   ; local
   local.get 3   ; __off_1
-  string.const 2   ; "module="
+  string.const 3   ; "module="
   call 5   ; std_core$write_string_at
   local.set 3   ; __off_1
   global.get 0   ; seen.state
@@ -237,7 +241,7 @@ fn 1 snippet$main () -> i32
     local.set 0   ; local
   end $L10
   local.get 0   ; local
-  string.const 3   ; "x"
+  string.const 4   ; "x"
   array.push 4   ; string
   global.get 0   ; seen.state
   i32.const 2
@@ -250,7 +254,7 @@ fn 1 snippet$main () -> i32
     local.set 0   ; local
   end $L11
   local.get 0   ; local
-  string.const 4   ; "y"
+  string.const 5   ; "y"
   array.push 4   ; string
   global.get 0   ; seen.state
   i32.const 2
@@ -267,7 +271,7 @@ fn 1 snippet$main () -> i32
   local.tee 8   ; __fallback_6
   type_check 0   ; null
   if $L13 void
-    string.const 5   ; "<null>"
+    string.const 6   ; "<null>"
     local.set 5   ; $call_41
   else
     local.get 8   ; __fallback_6
@@ -286,7 +290,7 @@ fn 1 snippet$main () -> i32
   local.set 3   ; __off_1
   local.get 0   ; local
   local.get 3   ; __off_1
-  string.const 6   ; "popped="
+  string.const 7   ; "popped="
   call 5   ; std_core$write_string_at
   local.set 3   ; __off_1
   local.get 0   ; local
@@ -296,7 +300,7 @@ fn 1 snippet$main () -> i32
   local.set 3   ; __off_1
   local.get 0   ; local
   local.get 3   ; __off_1
-  string.const 7   ; " left="
+  string.const 8   ; " left="
   call 5   ; std_core$write_string_at
   local.set 3   ; __off_1
   global.get 0   ; seen.state
@@ -341,7 +345,7 @@ fn 1 snippet$main () -> i32
   local.set 3   ; __off_1
   local.get 6   ; if_res
   local.get 3   ; __off_1
-  string.const 8   ; "view="
+  string.const 9   ; "view="
   call 5   ; std_core$write_string_at
   local.set 3   ; __off_1
   local.get 2   ; __buf_0
@@ -354,7 +358,7 @@ fn 1 snippet$main () -> i32
   local.set 3   ; __off_1
   local.get 6   ; if_res
   local.get 3   ; __off_1
-  string.const 9   ; " src="
+  string.const 10   ; " src="
   call 5   ; std_core$write_string_at
   local.set 3   ; __off_1
   local.get 0   ; local
@@ -558,7 +562,7 @@ fn 7 std_console$write (u8,string) -> void
     return
   end $L0
   local.get 1   ; arg 1
-  call.import 0   ; std_core$Runtime$bytes
+  call.import 1   ; std_core$Runtime$bytes
   local.set 2   ; buf
   i64.const 0
   local.set 3   ; sent
@@ -626,11 +630,11 @@ fn 9 std_console$write_bytes (u8,ref) -> i32
   i64.const 0
   i64.lt
   if $L1 void
-    call.import 2   ; system_runtime$vader_last_errno
+    call.import 3   ; system_runtime$vader_last_errno
     i32.const 32
     i32.eq
     if $L2 void
-      call.import 3   ; system_runtime$vader_end_on_broken_pipe
+      call.import 4   ; system_runtime$vader_end_on_broken_pipe
       local.get 3   ; written
       i64.to_i32
       return
@@ -647,7 +651,7 @@ end
 fn 10 std_console$println__string (string) -> void
   local $call_3 string
   local.get 0   ; arg 0
-  string.const 10   ; "\n"
+  string.const 11   ; "\n"
   call 3   ; concat_2
   local.set 1   ; $call_3
   i32.const 0
@@ -665,6 +669,6 @@ fn 11 system_posix$write (i32,ref) -> i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   local.get 2   ; $cast_3
-  call.import 1   ; system_posix$write$extern_import
+  call.import 2   ; system_posix$write$extern_import
   return
 end

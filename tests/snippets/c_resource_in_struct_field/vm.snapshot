@@ -6,6 +6,6 @@ equal: true, false
 empty: -1, made none
 given back
 # stderr
-vader: trap: reached unreachable: `slot_give`: `slot`, a `Slot`, was freed already
+vader: panic: `slot_give`: `slot`, a `Slot`, was freed already
 # exit
 134

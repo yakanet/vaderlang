@@ -17,14 +17,18 @@ struct vader_struct_std_core$Buffer_t {
 };
 
 /* Compile-time atom table. */
-static const char vader_atom_blob[] = "found at " "\0" ", " "\0" "\n" "\0";
+static const char vader_atom_blob[] =
+	"constant `FOUND` read while its value is computed" "\0"
+	"found at " "\0"
+	", " "\0"
+	"\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	VADER_STATIC_ATOM(&vader_atom_blob[0], 9u), VADER_STATIC_ATOM(&vader_atom_blob[10], 2u),
-	VADER_STATIC_ATOM(&vader_atom_blob[13], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 49u), VADER_STATIC_ATOM(&vader_atom_blob[50], 9u),
+	VADER_STATIC_ATOM(&vader_atom_blob[60], 2u), VADER_STATIC_ATOM(&vader_atom_blob[63], 1u),
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 3u
+#define VADER_COMPTIME_ATOM_COUNT 4u
 
 /* Comptime data pool: read-only arrays in `.rodata`.
  * Out-of-arena pointers are immortal to the GC (it never copies /
@@ -85,6 +89,10 @@ _Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(typ
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
+static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
+	vader_panic(a0);
+}
+
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
 	return (void*) vader_string_bytes(a0, 9u);
 }
@@ -137,7 +145,8 @@ static void* __const_snippet$FOUND(void) {
 	vader_gc_top = &gc_frame;
 	t0 = vader_global$snippet$FOUND$state;
 	if (t0 == INT32_C(1)) {
-		vader_unreachable("constant `FOUND` read while its value is computed");
+		vader_host_std_core$Runtime$panic(1u);
+		vader_unreachable("a no-return call returned");
 	} else {
 		vader_global$snippet$FOUND$state = INT32_C(1);
 		snippet$first_on_diagonal(&t0, &t1, &t2);
@@ -174,12 +183,12 @@ static int32_t snippet$main(void) {
 	}
 	l0 = (void*) vader_buffer_new((size_t) INT64_C(51));
 	l1 = INT64_C(0);
-	l1 = std_core$write_string_at(l0, l1, 1u);
+	l1 = std_core$write_string_at(l0, l1, 2u);
 	t0 = __const_snippet$FOUND();
 	t1 = ((vader_struct_snippet$Point_t*) t0)->f_x;
 	l2 = ((int64_t) (int32_t) t1);
 	l1 = std_core$write_int(l0, l1, l2);
-	l1 = std_core$write_string_at(l0, l1, 2u);
+	l1 = std_core$write_string_at(l0, l1, 3u);
 	t0 = __const_snippet$FOUND();
 	t1 = ((vader_struct_snippet$Point_t*) t0)->f_y;
 	l2 = ((int64_t) (int32_t) t1);
@@ -344,7 +353,7 @@ static void std_console$println__string(vader_string_t l0) {
 	void* gc_roots[2] = { &l0, &l1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	l1 = concat_2(l0, 3u);
+	l1 = concat_2(l0, 4u);
 	std_console$write((uint8_t) 0, l1);
 	{ vader_gc_top = gc_frame.prev; return; }
 }

@@ -19,12 +19,14 @@ string 0 ""
 string 1 " "
 string 2 "countdown(3):"
 string 3 " |"
-string 4 "\n"
+string 4 "generator already executing"
+string 5 "\n"
 data 0 structs 6 0 1
-import 0 bytes std_core$Runtime$bytes service=bytes result_type=11 param_types=7 param_c_out= param_by_address= (string) -> ref
-import 1 extern :write system_posix$write$extern_import result_type=9 param_types=2,11,13 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
-import 2 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
-import 3 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
+import 0 std_core$Runtime$panic std_core$Runtime$panic service=panic result_type=1 param_types=7 param_c_out= param_by_address= (string) -> void
+import 1 bytes std_core$Runtime$bytes service=bytes result_type=11 param_types=7 param_c_out= param_by_address= (string) -> ref
+import 2 extern :write system_posix$write$extern_import result_type=9 param_types=2,11,13 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 3 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
+import 4 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 4 std_core$Iterator
 impl 8 std_core$ByteAccess
 vtable std_core$Iterator.next 4 2
@@ -194,329 +196,294 @@ fn 1 snippet$main () -> i32
 end
 
 fn 2 snippet$$genstate_countdown$Iterator$next (ref) -> any
-  local $cast_50 i32
-  local $field_51 i32
-  local $vcall_64 any
-  local $call_72 ref
-  local $field_82 i32
-  local $sub_checked_97 i32
-  loop $L0 void
+  local __state_1 i32
+  local __yielded_2 i32
+  local $cast_45 i32
+  local $field_46 i32
+  local $vcall_57 any
+  local $call_64 ref
+  local __yielded_3 i32
+  local $field_73 i32
+  local $sub_checked_86 i32
+  local __yielded_4 i32
+  local.get 0   ; arg 0
+  struct.get 4 6   ; snippet$$genstate_countdown.state
+  ref.cast 2   ; i32
+  local.tee 1   ; __state_1
+  i32.const -2
+  i32.eq
+  if $L0 void
+    string.const 4   ; "generator already executing"
+    call.import 0   ; std_core$Runtime$panic
+    unreachable "a no-return call returned"
+  else
     local.get 0   ; arg 0
-    struct.get 4 6   ; snippet$$genstate_countdown.state
-    ref.cast 2   ; i32
-    i32.const 0
-    i32.eq
-    if $L1 void
-      local.get 0   ; arg 0
-      i32.const -1
-      struct.set 4 6   ; snippet$$genstate_countdown.state
-      br $L0
-    end $L1
-    local.get 0   ; arg 0
-    struct.get 4 6   ; snippet$$genstate_countdown.state
-    ref.cast 2   ; i32
-    i32.const 1
-    i32.eq
-    if $L2 void
-      local.get 0   ; arg 0
+    i32.const -2
+    struct.set 4 6   ; snippet$$genstate_countdown.state
+    loop $L1 void
+      local.get 1   ; __state_1
       i32.const 0
-      struct.set 4 6   ; snippet$$genstate_countdown.state
-    else
-      local.get 0   ; arg 0
-      struct.get 4 6   ; snippet$$genstate_countdown.state
-      ref.cast 2   ; i32
-      i32.const 2
+      i32.eq
+      if $L2 void
+        i32.const -1
+        local.set 1   ; __state_1
+        br $L1
+      end $L2
+      local.get 1   ; __state_1
+      i32.const 1
       i32.eq
       if $L3 void
-        local.get 0   ; arg 0
-        i32.const 1
-        struct.set 4 6   ; snippet$$genstate_countdown.state
+        i32.const 0
+        local.set 1   ; __state_1
       else
-        local.get 0   ; arg 0
-        struct.get 4 6   ; snippet$$genstate_countdown.state
-        ref.cast 2   ; i32
-        i32.const 3
+        local.get 1   ; __state_1
+        i32.const 2
         i32.eq
         if $L4 void
-          local.get 0   ; arg 0
-          i32.const 2
-          struct.set 4 6   ; snippet$$genstate_countdown.state
+          i32.const 1
+          local.set 1   ; __state_1
         else
-          local.get 0   ; arg 0
-          struct.get 4 6   ; snippet$$genstate_countdown.state
-          ref.cast 2   ; i32
-          i32.const 4
+          local.get 1   ; __state_1
+          i32.const 3
           i32.eq
           if $L5 void
-            local.get 0   ; arg 0
-            i32.const 3
-            struct.set 4 6   ; snippet$$genstate_countdown.state
+            i32.const 2
+            local.set 1   ; __state_1
           else
-            local.get 0   ; arg 0
-            struct.get 4 6   ; snippet$$genstate_countdown.state
-            ref.cast 2   ; i32
-            i32.const 5
+            local.get 1   ; __state_1
+            i32.const 4
             i32.eq
             if $L6 void
-              local.get 0   ; arg 0
-              i32.const 13
-              struct.set 4 6   ; snippet$$genstate_countdown.state
+              i32.const 3
+              local.set 1   ; __state_1
             else
-              local.get 0   ; arg 0
-              struct.get 4 6   ; snippet$$genstate_countdown.state
-              ref.cast 2   ; i32
-              i32.const 6
+              local.get 1   ; __state_1
+              i32.const 5
               i32.eq
               if $L7 void
-                local.get 0   ; arg 0
-                i32.const 5
-                struct.set 4 6   ; snippet$$genstate_countdown.state
+                i32.const 13
+                local.set 1   ; __state_1
               else
-                local.get 0   ; arg 0
-                struct.get 4 6   ; snippet$$genstate_countdown.state
-                ref.cast 2   ; i32
-                i32.const 7
+                local.get 1   ; __state_1
+                i32.const 6
                 i32.eq
                 if $L8 void
-                  local.get 0   ; arg 0
-                  i32.const 6
-                  struct.set 4 6   ; snippet$$genstate_countdown.state
+                  i32.const 5
+                  local.set 1   ; __state_1
                 else
-                  local.get 0   ; arg 0
-                  struct.get 4 6   ; snippet$$genstate_countdown.state
-                  ref.cast 2   ; i32
-                  i32.const 8
+                  local.get 1   ; __state_1
+                  i32.const 7
                   i32.eq
                   if $L9 void
-                    local.get 0   ; arg 0
-                    i32.const 4
-                    struct.set 4 6   ; snippet$$genstate_countdown.state
+                    i32.const 6
+                    local.set 1   ; __state_1
                   else
-                    local.get 0   ; arg 0
-                    struct.get 4 6   ; snippet$$genstate_countdown.state
-                    ref.cast 2   ; i32
-                    i32.const 9
+                    local.get 1   ; __state_1
+                    i32.const 8
                     i32.eq
                     if $L10 void
-                      local.get 0   ; arg 0
-                      i32.const 6
-                      struct.set 4 6   ; snippet$$genstate_countdown.state
+                      i32.const 4
+                      local.set 1   ; __state_1
                     else
-                      local.get 0   ; arg 0
-                      struct.get 4 6   ; snippet$$genstate_countdown.state
-                      ref.cast 2   ; i32
-                      i32.const 10
+                      local.get 1   ; __state_1
+                      i32.const 9
                       i32.eq
                       if $L11 void
-                        local.get 0   ; arg 0
-                        i32.const 9
-                        struct.set 4 6   ; snippet$$genstate_countdown.state
-                        local.get 0   ; arg 0
-                        struct.get 4 2   ; snippet$$genstate_countdown.s2
-                        ref.cast 2   ; i32
-                        retag 2   ; i32
-                        return
-                      end $L11
-                      local.get 0   ; arg 0
-                      struct.get 4 6   ; snippet$$genstate_countdown.state
-                      ref.cast 2   ; i32
-                      i32.const 11
-                      i32.eq
-                      if $L12 void
-                        local.get 0   ; arg 0
-                        struct.get 4 4   ; snippet$$genstate_countdown.s4
-                        ref.cast 2   ; i32
-                        local.set 1   ; $cast_50
-                        local.get 0   ; arg 0
-                        local.get 1   ; $cast_50
-                        struct.set 4 5   ; snippet$$genstate_countdown.s5
-                        local.get 0   ; arg 0
-                        struct.get 4 5   ; snippet$$genstate_countdown.s5
-                        ref.cast 2   ; i32
-                        local.set 2   ; $field_51
-                        local.get 0   ; arg 0
-                        local.get 2   ; $field_51
-                        struct.set 4 2   ; snippet$$genstate_countdown.s2
-                        local.get 0   ; arg 0
-                        i32.const 10
-                        struct.set 4 6   ; snippet$$genstate_countdown.state
+                        i32.const 6
+                        local.set 1   ; __state_1
                       else
-                        local.get 0   ; arg 0
-                        struct.get 4 6   ; snippet$$genstate_countdown.state
-                        ref.cast 2   ; i32
-                        i32.const 12
+                        local.get 1   ; __state_1
+                        i32.const 10
+                        i32.eq
+                        if $L12 void
+                          local.get 0   ; arg 0
+                          struct.get 4 2   ; snippet$$genstate_countdown.s2
+                          ref.cast 2   ; i32
+                          local.set 2   ; __yielded_2
+                          local.get 0   ; arg 0
+                          i32.const 9
+                          struct.set 4 6   ; snippet$$genstate_countdown.state
+                          local.get 2   ; __yielded_2
+                          retag 2   ; i32
+                          return
+                        end $L12
+                        local.get 1   ; __state_1
+                        i32.const 11
                         i32.eq
                         if $L13 void
                           local.get 0   ; arg 0
                           struct.get 4 4   ; snippet$$genstate_countdown.s4
-                          type_check 6   ; std_core$Stop
+                          ref.cast 2   ; i32
+                          local.set 3   ; $cast_45
+                          local.get 0   ; arg 0
+                          local.get 3   ; $cast_45
+                          struct.set 4 5   ; snippet$$genstate_countdown.s5
+                          local.get 0   ; arg 0
+                          struct.get 4 5   ; snippet$$genstate_countdown.s5
+                          ref.cast 2   ; i32
+                          local.set 4   ; $field_46
+                          local.get 0   ; arg 0
+                          local.get 4   ; $field_46
+                          struct.set 4 2   ; snippet$$genstate_countdown.s2
+                          i32.const 10
+                          local.set 1   ; __state_1
+                        else
+                          local.get 1   ; __state_1
+                          i32.const 12
+                          i32.eq
                           if $L14 void
                             local.get 0   ; arg 0
-                            i32.const 8
-                            struct.set 4 6   ; snippet$$genstate_countdown.state
+                            struct.get 4 4   ; snippet$$genstate_countdown.s4
+                            type_check 6   ; std_core$Stop
+                            if $L15 void
+                              i32.const 8
+                              local.set 1   ; __state_1
+                            else
+                              i32.const 11
+                              local.set 1   ; __state_1
+                            end $L15
                           else
-                            local.get 0   ; arg 0
-                            i32.const 11
-                            struct.set 4 6   ; snippet$$genstate_countdown.state
-                          end $L14
-                        else
-                          local.get 0   ; arg 0
-                          struct.get 4 6   ; snippet$$genstate_countdown.state
-                          ref.cast 2   ; i32
-                          i32.const 13
-                          i32.eq
-                          if $L15 void
-                            local.get 0   ; arg 0
-                            struct.get 4 3   ; snippet$$genstate_countdown.s3
-                            virtual.call 1 std_core$Iterator.next -> any
-                            local.set 3   ; $vcall_64
-                            local.get 0   ; arg 0
-                            local.get 3   ; $vcall_64
-                            struct.set 4 4   ; snippet$$genstate_countdown.s4
-                            local.get 0   ; arg 0
-                            i32.const 12
-                            struct.set 4 6   ; snippet$$genstate_countdown.state
-                          else
-                            local.get 0   ; arg 0
-                            struct.get 4 6   ; snippet$$genstate_countdown.state
-                            ref.cast 2   ; i32
-                            i32.const 14
+                            local.get 1   ; __state_1
+                            i32.const 13
                             i32.eq
                             if $L16 void
                               local.get 0   ; arg 0
-                              struct.get 4 1   ; snippet$$genstate_countdown.s1
-                              ref.cast 2   ; i32
-                              i32.const 1
-                              i32.checked_sub
-                              call 0   ; snippet$countdown
-                              local.set 4   ; $call_72
+                              struct.get 4 3   ; snippet$$genstate_countdown.s3
+                              virtual.call 1 std_core$Iterator.next -> any
+                              local.set 5   ; $vcall_57
                               local.get 0   ; arg 0
-                              local.get 4   ; $call_72
-                              struct.set 4 3   ; snippet$$genstate_countdown.s3
-                              local.get 0   ; arg 0
-                              i32.const 5
-                              struct.set 4 6   ; snippet$$genstate_countdown.state
+                              local.get 5   ; $vcall_57
+                              struct.set 4 4   ; snippet$$genstate_countdown.s4
+                              i32.const 12
+                              local.set 1   ; __state_1
                             else
-                              local.get 0   ; arg 0
-                              struct.get 4 6   ; snippet$$genstate_countdown.state
-                              ref.cast 2   ; i32
-                              i32.const 15
+                              local.get 1   ; __state_1
+                              i32.const 14
                               i32.eq
                               if $L17 void
                                 local.get 0   ; arg 0
-                                i32.const 14
-                                struct.set 4 6   ; snippet$$genstate_countdown.state
-                                local.get 0   ; arg 0
-                                struct.get 4 2   ; snippet$$genstate_countdown.s2
-                                ref.cast 2   ; i32
-                                retag 2   ; i32
-                                return
-                              end $L17
-                              local.get 0   ; arg 0
-                              struct.get 4 6   ; snippet$$genstate_countdown.state
-                              ref.cast 2   ; i32
-                              i32.const 16
-                              i32.eq
-                              if $L18 void
-                                local.get 0   ; arg 0
                                 struct.get 4 1   ; snippet$$genstate_countdown.s1
                                 ref.cast 2   ; i32
-                                local.set 5   ; $field_82
+                                i32.const 1
+                                i32.checked_sub
+                                call 0   ; snippet$countdown
+                                local.set 6   ; $call_64
                                 local.get 0   ; arg 0
-                                local.get 5   ; $field_82
-                                struct.set 4 2   ; snippet$$genstate_countdown.s2
-                                local.get 0   ; arg 0
-                                i32.const 15
-                                struct.set 4 6   ; snippet$$genstate_countdown.state
+                                local.get 6   ; $call_64
+                                struct.set 4 3   ; snippet$$genstate_countdown.s3
+                                i32.const 5
+                                local.set 1   ; __state_1
                               else
-                                local.get 0   ; arg 0
-                                struct.get 4 6   ; snippet$$genstate_countdown.state
-                                ref.cast 2   ; i32
-                                i32.const 17
+                                local.get 1   ; __state_1
+                                i32.const 15
+                                i32.eq
+                                if $L18 void
+                                  local.get 0   ; arg 0
+                                  struct.get 4 2   ; snippet$$genstate_countdown.s2
+                                  ref.cast 2   ; i32
+                                  local.set 7   ; __yielded_3
+                                  local.get 0   ; arg 0
+                                  i32.const 14
+                                  struct.set 4 6   ; snippet$$genstate_countdown.state
+                                  local.get 7   ; __yielded_3
+                                  retag 2   ; i32
+                                  return
+                                end $L18
+                                local.get 1   ; __state_1
+                                i32.const 16
                                 i32.eq
                                 if $L19 void
                                   local.get 0   ; arg 0
                                   struct.get 4 1   ; snippet$$genstate_countdown.s1
                                   ref.cast 2   ; i32
-                                  i32.const 0
-                                  i32.gt
+                                  local.set 8   ; $field_73
+                                  local.get 0   ; arg 0
+                                  local.get 8   ; $field_73
+                                  struct.set 4 2   ; snippet$$genstate_countdown.s2
+                                  i32.const 15
+                                  local.set 1   ; __state_1
+                                else
+                                  local.get 1   ; __state_1
+                                  i32.const 17
+                                  i32.eq
                                   if $L20 void
                                     local.get 0   ; arg 0
-                                    i32.const 16
-                                    struct.set 4 6   ; snippet$$genstate_countdown.state
-                                  else
-                                    local.get 0   ; arg 0
-                                    i32.const 2
-                                    struct.set 4 6   ; snippet$$genstate_countdown.state
-                                  end $L20
-                                else
-                                  local.get 0   ; arg 0
-                                  struct.get 4 6   ; snippet$$genstate_countdown.state
-                                  ref.cast 2   ; i32
-                                  i32.const 18
-                                  i32.eq
-                                  if $L21 void
-                                    local.get 0   ; arg 0
-                                    struct.get 4 0   ; snippet$$genstate_countdown.s0
-                                    ref.cast 2   ; i32
-                                    i32.const 1
-                                    i32.checked_sub
-                                    local.set 6   ; $sub_checked_97
-                                    local.get 0   ; arg 0
-                                    local.get 6   ; $sub_checked_97
-                                    struct.set 4 1   ; snippet$$genstate_countdown.s1
-                                    local.get 0   ; arg 0
-                                    i32.const 17
-                                    struct.set 4 6   ; snippet$$genstate_countdown.state
-                                  else
-                                    local.get 0   ; arg 0
-                                    struct.get 4 6   ; snippet$$genstate_countdown.state
-                                    ref.cast 2   ; i32
-                                    i32.const 19
-                                    i32.eq
-                                    if $L22 void
-                                      local.get 0   ; arg 0
-                                      i32.const 18
-                                      struct.set 4 6   ; snippet$$genstate_countdown.state
-                                      local.get 0   ; arg 0
-                                      struct.get 4 0   ; snippet$$genstate_countdown.s0
-                                      ref.cast 2   ; i32
-                                      retag 2   ; i32
-                                      return
-                                    end $L22
-                                    local.get 0   ; arg 0
-                                    struct.get 4 6   ; snippet$$genstate_countdown.state
-                                    ref.cast 2   ; i32
-                                    i32.const 20
-                                    i32.eq
-                                    if $L23 void
-                                    else
-                                      data.const 0 15   ; pool[0] std_core$Stop[]
-                                      i64.const 0
-                                      array.get 15 safe   ; std_core$Stop[]
-                                      return
-                                    end $L23
-                                    local.get 0   ; arg 0
-                                    struct.get 4 0   ; snippet$$genstate_countdown.s0
+                                    struct.get 4 1   ; snippet$$genstate_countdown.s1
                                     ref.cast 2   ; i32
                                     i32.const 0
                                     i32.gt
-                                    if $L24 void
-                                      local.get 0   ; arg 0
-                                      i32.const 19
-                                      struct.set 4 6   ; snippet$$genstate_countdown.state
+                                    if $L21 void
+                                      i32.const 16
+                                      local.set 1   ; __state_1
                                     else
+                                      i32.const 2
+                                      local.set 1   ; __state_1
+                                    end $L21
+                                  else
+                                    local.get 1   ; __state_1
+                                    i32.const 18
+                                    i32.eq
+                                    if $L22 void
                                       local.get 0   ; arg 0
+                                      struct.get 4 0   ; snippet$$genstate_countdown.s0
+                                      ref.cast 2   ; i32
+                                      i32.const 1
+                                      i32.checked_sub
+                                      local.set 9   ; $sub_checked_86
+                                      local.get 0   ; arg 0
+                                      local.get 9   ; $sub_checked_86
+                                      struct.set 4 1   ; snippet$$genstate_countdown.s1
+                                      i32.const 17
+                                      local.set 1   ; __state_1
+                                    else
+                                      local.get 1   ; __state_1
+                                      i32.const 19
+                                      i32.eq
+                                      if $L23 void
+                                        local.get 0   ; arg 0
+                                        struct.get 4 0   ; snippet$$genstate_countdown.s0
+                                        ref.cast 2   ; i32
+                                        local.set 10   ; __yielded_4
+                                        local.get 0   ; arg 0
+                                        i32.const 18
+                                        struct.set 4 6   ; snippet$$genstate_countdown.state
+                                        local.get 10   ; __yielded_4
+                                        retag 2   ; i32
+                                        return
+                                      end $L23
+                                      local.get 1   ; __state_1
+                                      i32.const 20
+                                      i32.eq
+                                      if $L24 void
+                                      else
+                                        local.get 0   ; arg 0
+                                        i32.const -1
+                                        struct.set 4 6   ; snippet$$genstate_countdown.state
+                                        data.const 0 15   ; pool[0] std_core$Stop[]
+                                        i64.const 0
+                                        array.get 15 safe   ; std_core$Stop[]
+                                        return
+                                      end $L24
+                                      local.get 0   ; arg 0
+                                      struct.get 4 0   ; snippet$$genstate_countdown.s0
+                                      ref.cast 2   ; i32
                                       i32.const 0
-                                      struct.set 4 6   ; snippet$$genstate_countdown.state
-                                    end $L24
-                                  end $L21
+                                      i32.gt
+                                      if $L25 void
+                                        i32.const 19
+                                        local.set 1   ; __state_1
+                                      else
+                                        i32.const 0
+                                        local.set 1   ; __state_1
+                                      end $L25
+                                    end $L22
+                                  end $L20
                                 end $L19
-                              end $L18
+                              end $L17
                             end $L16
-                          end $L15
+                          end $L14
                         end $L13
-                      end $L12
+                      end $L11
                     end $L10
                   end $L9
                 end $L8
@@ -525,8 +492,8 @@ fn 2 snippet$$genstate_countdown$Iterator$next (ref) -> any
           end $L5
         end $L4
       end $L3
-    end $L2
-    br $L0
+      br $L1
+    end $L1
   end $L0
 end
 
@@ -763,7 +730,7 @@ fn 8 std_console$write (u8,string) -> void
     return
   end $L0
   local.get 1   ; arg 1
-  call.import 0   ; std_core$Runtime$bytes
+  call.import 1   ; std_core$Runtime$bytes
   local.set 2   ; buf
   i64.const 0
   local.set 3   ; sent
@@ -831,11 +798,11 @@ fn 10 std_console$write_bytes (u8,ref) -> i32
   i64.const 0
   i64.lt
   if $L1 void
-    call.import 2   ; system_runtime$vader_last_errno
+    call.import 3   ; system_runtime$vader_last_errno
     i32.const 32
     i32.eq
     if $L2 void
-      call.import 3   ; system_runtime$vader_end_on_broken_pipe
+      call.import 4   ; system_runtime$vader_end_on_broken_pipe
       local.get 3   ; written
       i64.to_i32
       return
@@ -852,7 +819,7 @@ end
 fn 11 std_console$println__string (string) -> void
   local $call_3 string
   local.get 0   ; arg 0
-  string.const 4   ; "\n"
+  string.const 5   ; "\n"
   call 3   ; concat_2
   local.set 1   ; $call_3
   i32.const 0
@@ -870,6 +837,6 @@ fn 12 system_posix$write (i32,ref) -> i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   local.get 2   ; $cast_3
-  call.import 1   ; system_posix$write$extern_import
+  call.import 2   ; system_posix$write$extern_import
   return
 end

@@ -72,29 +72,41 @@
   }
   snippet$$genstate_maybe :: struct { state: i32 }
   snippet$$genstate_maybe$Iterator$next :: fn(self: $genstate_maybe) -> i32 | null | Stop {
+      __state_1: i32 = __self_0.state
+      if __state_1 == -2 {
+          std_core$Runtime$panic("generator already executing")
+      }
+      __self_0.state = -2
       dispatch$: for {
-          if __self_0.state == 0 {
-              __self_0.state = -1
-          } else if __self_0.state == 1 {
+          if __state_1 == 0 {
+              __state_1 = -1
+          } else if __state_1 == 1 {
+              __yielded_2: i32 = 5
               __self_0.state = 0
-              return 5
-          } else if __self_0.state == 2 {
+              return __yielded_2
+          } else if __state_1 == 2 {
+              __yielded_3: null = null
               __self_0.state = 1
-              return null
-          } else if __self_0.state == 3 {
+              return __yielded_3
+          } else if __state_1 == 3 {
+              __yielded_4: i32 = 3
               __self_0.state = 2
-              return 3
-          } else if __self_0.state == 4 {
+              return __yielded_4
+          } else if __state_1 == 4 {
+              __yielded_5: null = null
               __self_0.state = 3
-              return null
-          } else if __self_0.state == 5 {
+              return __yielded_5
+          } else if __state_1 == 5 {
+              __yielded_6: i32 = 1
               __self_0.state = 4
-              return 1
+              return __yielded_6
           } else {
+              __self_0.state = -1
               return Stop {}
           }
       }
   }
+  std_core$Runtime$panic :: fn(msg: string) -> void
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

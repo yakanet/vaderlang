@@ -64,11 +64,11 @@
   snippet.to_chr :: fn(x: i32) -> char {  // snippet$to_chr
       {
           if x < 0 {
-              @unreachable("value out of range: no Unicode scalar value")
+              std_core$Runtime$panic("value out of range: no Unicode scalar value")
           }
           if x > 55295 {
               if (x < 57344) || (x > 1114111) {
-                  @unreachable("value out of range: no Unicode scalar value")
+                  std_core$Runtime$panic("value out of range: no Unicode scalar value")
               }
           }
           char(x)
@@ -180,6 +180,7 @@
       } :string)
       return 0
   }
+  std_core$Runtime$panic :: fn(msg: string) -> void
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

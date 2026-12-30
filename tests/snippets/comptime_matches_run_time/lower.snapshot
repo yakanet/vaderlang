@@ -36,9 +36,10 @@
       snippet.name_of<i32>(1)
   }
   snippet.NAMED: string: "i32"  // snippet$NAMED
+  std_core$Runtime$panic :: fn(msg: string) -> void
   __const_snippet$NAMED_PLAIN :: fn() -> string {
       if @global(0) == 1 {
-          @unreachable("constant `NAMED_PLAIN` read while its value is computed")
+          std_core$Runtime$panic("constant `NAMED_PLAIN` read while its value is computed")
       }
       @global(0) = 1
       value: string = snippet.name_of<i32>(1)

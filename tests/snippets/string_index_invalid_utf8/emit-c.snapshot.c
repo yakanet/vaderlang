@@ -20,13 +20,13 @@ struct vader_struct_std_core$Range__i64_t {
 };
 
 /* Compile-time atom table. */
-static const char vader_atom_blob[] = "\n" "\0";
+static const char vader_atom_blob[] = "value out of range: no Unicode scalar value" "\0" "\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	VADER_STATIC_ATOM(&vader_atom_blob[0], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 43u), VADER_STATIC_ATOM(&vader_atom_blob[44], 1u),
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 1u
+#define VADER_COMPTIME_ATOM_COUNT 2u
 
 static int32_t snippet$main(void);
 static void std_console$println__i64(int64_t l0);
@@ -88,6 +88,10 @@ _Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(typ
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+
+static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
+	vader_panic(a0);
+}
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
 	return (void*) vader_string_bytes(a0, 12u);
@@ -182,7 +186,8 @@ static int32_t snippet$main(void) {
 					l8 = (l6 > INT32_C(1114111));
 				}
 				if (l8) {
-					vader_unreachable("value out of range: no Unicode scalar value");
+					vader_host_std_core$Runtime$panic(1u);
+					vader_unreachable("a no-return call returned");
 				}
 			}
 			l1 = vader_chk_add(i64, l1, INT64_C(1));
@@ -577,7 +582,8 @@ static void std_core$codepoint_at_byte(vader_string_t l0, int64_t l1, uint32_t* 
 			l5 = (l3 > INT32_C(1114111));
 		}
 		if (l5) {
-			vader_unreachable("value out of range: no Unicode scalar value");
+			vader_host_std_core$Runtime$panic(1u);
+			vader_unreachable("a no-return call returned");
 		} else {
 			*__o1 = l4; *__o0 = ((uint32_t) (uint32_t) l3); return;
 		}
@@ -680,7 +686,7 @@ static void std_console$println__i64(int64_t l0) {
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(21));
 	l2 = INT64_C(0);
 	l2 = std_core$write_int(l1, l2, l0);
-	l2 = std_core$write_string_at(l1, l2, 1u);
+	l2 = std_core$write_string_at(l1, l2, 2u);
 	l3 = std_core$finish_buffer(l1, l2);
 	std_console$write((uint8_t) 0, l3);
 	{ vader_gc_top = gc_frame.prev; return; }
@@ -701,7 +707,7 @@ static void std_console$println__u32(uint32_t l0) {
 	t0 = ((int64_t) (uint32_t) l0);
 	l3 = (uint64_t) (int64_t) t0;
 	l2 = std_core$write_unsigned(l1, l2, l3);
-	l2 = std_core$write_string_at(l1, l2, 1u);
+	l2 = std_core$write_string_at(l1, l2, 2u);
 	l4 = std_core$finish_buffer(l1, l2);
 	std_console$write((uint8_t) 0, l4);
 	{ vader_gc_top = gc_frame.prev; return; }
