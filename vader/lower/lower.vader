@@ -57,8 +57,9 @@ export Lowering :: struct {
 /// @param evaluated  the comptime engine's output.
 /// @param diags        diagnostics emitted by the lowerer (M5xxx codes).
 /// @param keep_frames  lower a call to a function that only forwards to a primitive
-///                     operation as a call, not as the operation : a debugged
-///                     program keeps every frame its source writes.
+///                     operation as a call, not as the operation, and a
+///                     closure as a closure : a debugged program keeps every
+///                     frame and closure its source writes.
 /// @param roots        functions of a module lowered lazily that the compiler
 ///                     calls by itself, lowered though nothing reaches them.
 /// @param component    the program becomes a WASM component: a member of
@@ -103,6 +104,7 @@ begin_lowering_of :: fn(
     // skipped since the comptime callee closure (bigint kernels) needs none.
     is_staging :: eager_modules.len() > 0
     project_ctx :: new_lower_project_ctx(evaluated, loaded, typed)
+    project_ctx.keep_frames = keep_frames
     if !keep_frames {
         find_forwarders(project_ctx)
     }
@@ -336,7 +338,9 @@ export finish_lowering :: fn(lowering: Lowering, diags: Diagnostic[*]) -> Lowere
     // direct calls to the concrete fn: kills the erased-fn-value indirect+boxed
     // dispatch (the `.map(f).filter(p)` iterator-fusion regression). The direct
     // calls it produces are what `push_cache_tag` needs to see a pure callback.
-    devirtualize_fn_refs(project)
+    if !project_ctx.keep_frames {
+        devirtualize_fn_refs(project)
+    }
     // Route const decls to their read sites : the data pool, a synthetic
     // `__const_<name>` accessor fn (resolved by a `call` in `build_ident`), or
     // an inline rebuild (`inline_consts`). Runs

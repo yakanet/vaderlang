@@ -145,6 +145,10 @@ reserve_cfg_struct :: fn(s: CFGStructDecl, ctx: EmitterCtx) -> void {
             .shared = is_task_shared(sym, struct_decl_of(s.origin)),
             .c_resource = struct_type is StructType && is_core_struct(struct_type, STRUCT_C_RESOURCE),
         }
+        debug_tables :: ctx.debug_tables
+        if debug_tables != null {
+            debug_tables.fields[idx] = s.fields.map((f) -> f.type).collect()
+        }
         return
     }
     // Origin sans symbol (synth env structs, lifted closures) keys on
@@ -371,6 +375,7 @@ export emit_bytecode_from_cfg :: fn(cfg: CFGProject, module_name: string, opts: 
     ctx :: new_emitter_ctx()
     // Before any type is interned: a trait value's type reads it.
     ctx.dispatched_instances = cfg.dispatched_instances
+    ctx.debug_tables = opts.debug_tables
     // Pass 1: reserve CFG fns / externs / structs.
     for [_, m] in cfg.modules {
         for f in m.functions { reserve_cfg_function(f, ctx) }
@@ -468,6 +473,10 @@ export emit_bytecode_from_cfg :: fn(cfg: CFGProject, module_name: string, opts: 
     for imp in ctx.imports {
         assert_import_wired(imp)
     }
+    debug_tables :: ctx.debug_tables
+    if debug_tables != null {
+        debug_tables.rows = ctx.type_by_slot
+    }
     return BytecodeModule {
         .name       = module_name,
         .types      = ctx.types,
@@ -479,6 +488,7 @@ export emit_bytecode_from_cfg :: fn(cfg: CFGProject, module_name: string, opts: 
         .impl_table = build_impl_table_from_vtable(cfg.vtable_entries, cfg.trait_membership, ctx),
         .vtables    = build_vtables_from_entries(cfg.vtable_entries, ctx),
         .globals    = ctx.globals,
+        .debug_tables,
     }
 }
 
@@ -786,8 +796,12 @@ emit_cfg_function_body :: fn(cfg_fn: CFGFunction, fn_idx: i32, ctx: EmitterCtx, 
             local_to_slot.push(slot_idx)
         }
     }
+    debug_tables :: ctx.debug_tables
+    if debug_tables != null {
+        debug_tables.slots[cfg_fn.mangled] = names_of_slots(cfg_fn, debug_tables)
+    }
     threaded :: skip_forwarding_blocks(cfg_fn)
-    hints :: schedule_stack(threaded)
+    hints :: schedule_stack(threaded, debug_tables != null)
     fn_ctx :: FnEmitCfg {
         .fn_ = threaded,
         .pinned_types_bucket = pins_bucket,
@@ -802,6 +816,17 @@ emit_cfg_function_body :: fn(cfg_fn: CFGFunction, fn_idx: i32, ctx: EmitterCtx, 
     }
     structure_function(fn_ctx)
     ctx.functions[fn_idx] = drop_unbranched_blocks(ctx.functions[fn_idx])
+}
+
+// The name of the source each slot of `cfg_fn` holds.
+names_of_slots :: fn(cfg_fn: CFGFunction, tables: DebugTables) -> (DebugName | null)[*] {
+    names :: tables.names[cfg_fn.mangled] else return []
+    out: (DebugName | null)[*]: []
+    for local in cfg_fn.locals {
+        symbol :: local.symbol
+        out.push(if symbol != null { names[symbol.id] } else { null })
+    }
+    return out
 }
 
 /// Drop every `block` no branch leaves through, with its `end`.

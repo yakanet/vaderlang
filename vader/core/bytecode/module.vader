@@ -90,10 +90,8 @@ export BcSignature :: struct {
     param_types: i32[*]               // parallel to params, length identical
     /// `BcType` indices, parallel to `results`.
     result_types: i32[*]
-    /// Source parameter names, parallel to `params`: populated by the CFG
-    /// emitter for the debugger's Variables view. Empty (not per-index) on
-    /// paths that don't carry names (imports, synth wrappers, `.virt` reload) ;
-    /// consumers fall back to `arg<i>`.
+    /// Source parameter names, parallel to `params`. Empty (not per-index) on
+    /// paths that don't carry names (imports, synth wrappers, `.virt` reload).
     param_names: string[*]
     /// Per-parameter `@c(.Writes)`, parallel to `params`: C writes through the
     /// parameter. Empty when none. Read by the `@extern` shim, which must know
@@ -418,6 +416,8 @@ export BytecodeModule :: struct {
     impl_table: ImplEntry[*]
     vtables: VtableRow[*]
     globals: BcGlobal[*] = []
+    /// What a debugger reads of the source ; null in a module no debugger runs.
+    debug_tables: DebugTables | null = null
 }
 
 /// Find the function a program starts at.

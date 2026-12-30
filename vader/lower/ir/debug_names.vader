@@ -1,0 +1,84 @@
+// vader/lower/ir/debug_names: the names of the source, where a debugger shows them.
+//
+// Read on the lowered program, the last form that holds blocks: a name is in scope from the
+// end of its declaration to the end of its block.
+
+module "vader/lower/ir"
+
+import "std/collections"
+import "std/iter"
+import "toolchain/span"
+import "vader/core/bytecode"
+
+/// The names and the captures of every function of `project` (`DebugTables.names`,
+/// `DebugTables.captures`), and where each is written ; the emission fills the rest.
+///
+/// @param project  the program about to be emitted.
+export debug_names :: fn(project: LoweredProject) -> DebugTables {
+    tables :: DebugTables {}
+    for [_, module] in project.modules {
+        for decl in module.decls.filter_is<LoweredFnDecl>() {
+            names :: Map<i32, DebugName> {}
+            for param in decl.params {
+                if param.symbol.kind != .Synthetic {
+                    names[param.symbol.id] = DebugName { .name = param.name, .type = param.type }
+                }
+            }
+            for_each_lowered_node(decl, fn(_) {}, (e) -> note_names(e, names, tables))
+            tables.names[decl.mangled] = names
+            body :: decl.body
+            if body != null {
+                tables.bodies.push(body.span)
+            }
+        }
+    }
+    return tables
+}
+
+note_names :: fn(e: LoweredExpr, names: Map<i32, DebugName>, tables: DebugTables) -> void {
+    if e is LoweredBlock {
+        for let in e.stmts.filter_is<LoweredLet>() {
+            if let.symbol.kind != .Synthetic {
+                names[let.symbol.id] = declared_name(let, e.span)
+            }
+        }
+    } else if e is LoweredMakeClosure {
+        env :: e.env
+        if env is LoweredStructLit {
+            tables.captures[e.fn_symbol.name] = env.fields
+                .map((field) -> captured_name(field.value, names))
+                .collect()
+        }
+    }
+}
+
+// The name `let` declares in a block written at `block`.
+declared_name :: fn(let: LoweredLet, block: Span) -> DebugName {
+    value :: let.value
+    held :: if value is LoweredCellNew { value.value_type } else { let.type }
+    return DebugName {
+        .name = let.name,
+        .type = held,
+        .in_cell = value is LoweredCellNew,
+        .scope = Span { .start = scope_start(let.span, block), .end = block.end },
+    }
+}
+
+// Where a name declared at `let` begins to be in scope in the block written at `block`: past
+// its declaration, unless that covers the block, as the variable of a loop does.
+scope_start :: fn(let: Span, block: Span) -> Position {
+    if let.end.offset < block.end.offset {
+        return let.end
+    }
+    return block.start
+}
+
+// The name a closure captures as `value`, the read of a local ; null for a value the source
+// does not name.
+captured_name :: fn(value: LoweredExpr, names: Map<i32, DebugName>) -> DebugName | null {
+    if value !is LoweredIdent {
+        return null
+    }
+    known :: names[value.symbol.id] else return null
+    return DebugName { ...known, .scope = null }
+}

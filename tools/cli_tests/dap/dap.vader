@@ -170,7 +170,7 @@ HELLO_SECOND_PRINT :: 7
 test_a_session_runs_the_program_to_its_end_its_output_on_events :: fn() -> void {
     // An editor sends its breakpoints between `initialized` and
     // `configurationDone`, and runs the program only once each is answered.
-    // Line 1 holds no code: the breakpoint is answered, never hit.
+    // Line 1 is in no function: the breakpoint is refused.
     frames :: debug("proof", HELLO, [1], [])
     initialized :: response_to(frames, "initialize")
     assert(accepted(initialized), "initialize")
@@ -182,7 +182,7 @@ test_a_session_runs_the_program_to_its_end_its_output_on_events :: fn() -> void 
     assert(accepted(placed), "setBreakpoints")
     breakpoints :: array_at(placed, ["body", "breakpoints"])
     assert_eq(breakpoints.len(), 1)
-    assert_eq(json_at(breakpoints[0], ["verified"]), "true")
+    assert_eq(json_at(breakpoints[0], ["verified"]), "false")
     for name in ["initialized", "exited", "terminated"] {
         assert(events_named(frames, name).len() == 1, name)
     }
@@ -321,8 +321,8 @@ test_a_step_over_moves_to_the_next_line_and_the_variables_show_the_source_locals
     // The blank line and the comment hold no code.
     assert_eq(int_at(stack_of(traces[1])[0], ["line"]), SLICES_ARRAY + 3)
     listed :: responses_to(frames, "variables")
-    // Before its line runs, `arr` is in scope and holds nothing yet; after, the
-    // array, and the locals declared later are not in scope yet.
+    // A local is in scope once its declaration has run.
+    assert_eq(variables_in(listed[0]).len(), 0)
     stepped :: variables_in(listed[1])
     assert_eq(names_of(stepped).join(" "), "arr")
     assert("10" in value_of(stepped, "arr"), value_of(stepped, "arr"))
@@ -337,6 +337,196 @@ test_a_step_over_moves_to_the_next_line_and_the_variables_show_the_source_locals
     assert(accepted(hovers[0]), "the hover over `arr`")
     assert("10" in body_text(hovers[0], "result"), body_text(hovers[0], "result"))
     assert(!accepted(hovers[1]), "the hover over an unknown name")
+}
+
+// A program with a comment and a blank line in `main`, and a function it never calls.
+GAPS :: r"""
+    module "snippet"
+
+    import "std/console"
+
+    unused :: fn() -> void {
+        println("never")
+    }
+
+    main :: fn() -> i32 {
+        // a comment
+
+        println("hello")
+        return 0
+    }
+    """
+
+@test
+test_a_breakpoint_moves_to_the_next_line_with_code_of_its_function :: fn() -> void {
+    frames :: debug(
+        "gaps",
+        GAPS,
+        [10, 6, 14],
+        [["stackTrace", on_thread(1)], ["continue", on_thread(1)]],
+    )
+    answered :: array_at(response_to(frames, "setBreakpoints"), ["body", "breakpoints"])
+        .map((b) -> "${json_at(b, ["verified"])}@${json_at(b, ["line"])}")
+        .collect()
+    // Neither the function the program never calls nor the end of `main` holds code.
+    assert_eq(answered.join(" "), "true@12 false@null false@null")
+    assert_eq(int_at(stack_of(response_to(frames, "stackTrace"))[0], ["line"]), 12)
+}
+
+// ---- values ---------------------------------------------------------------
+
+// What the first stop at `line` of `source` shows of the variables of its innermost frame,
+// one `name = value: type` per line, then what it answers to `hovers`.
+shown_at :: fn(name: string, source: string, line: i64, hovers: string[] = []) -> string {
+    during: [string, string][*]: [["stackTrace", on_thread(1)], ["variables", variables_of(1)]]
+    for expression in hovers {
+        during.push(["evaluate", hover(expression, 1)])
+    }
+    during.push(["continue", on_thread(1)])
+    frames :: debug(name, source, [line], during)
+    out: string[*]: []
+    for v in variables_in(response_to(frames, "variables")) {
+        out.push("${name_of(v)} = ${string_member(v, "value")}: ${string_member(v, "type")}")
+    }
+    for hovered in responses_to(frames, "evaluate") {
+        out.push(if accepted(hovered) {
+            body_text(hovered, "result")
+        } else {
+            "refused"
+        })
+    }
+    return out.join("\n")
+}
+
+@test
+test_a_value_shows_as_its_source_writes_it :: fn() -> void {
+    source :: r"""
+        module "snippet"
+
+        import "std/console"
+
+        Color :: enum { Red, Green }
+        Meters :: f64
+        Point :: struct { x: i64, y: f64 }
+        Person :: struct { name: string, color: Color, home: Point }
+
+        main :: fn() -> i32 {
+            text :: "one\ntwo"
+            letter :: 'x'
+            color: Color: .Green
+            far :: Meters(2.5)
+            big: u64: 18446744073709551615
+            someone :: Person { .name = "Ada", .color = .Red, .home = Point { .x = 1, .y = 2.0 } }
+            either: Point | string | null: "text"
+            pair :: [4, "four"]
+            double :: (n: i64) -> n * 2
+            println("${text} ${letter} ${color == .Red} ${f64(far)} ${big} ${someone.name}")
+            println("${either is string} ${pair.0} ${double(2)}")
+            return 0
+        }
+        """
+    shown :: shown_at(
+        "values",
+        source,
+        20,
+        ["someone.home.x", "someone.color", "pair", "someone.age", "big + 1"],
+    )
+    expected :: [
+        r"""text = "one\ntwo": string""",
+        "letter = 'x': char",
+        "color = .Green: Color",
+        "far = Meters(2.5): Meters",
+        "big = 18446744073709551615: u64",
+        r"""someone = Person { .name = "Ada", .color = .Red, .home = Point { .x = 1, .y = 2.0 } }: Person""",
+        r"""either = "text": null | Point | string""",
+        r"""pair = [4, "four"]: [i32, string]""",
+        "double = fn(i64) -> i64: fn(i64) -> i64",
+        "1",
+        ".Red",
+        r"""[4, "four"]""",
+        "refused",
+        "refused",
+    ].join("\n")
+    assert_eq(shown, expected)
+}
+
+@test
+test_a_name_shows_in_its_scope_and_over_the_one_it_hides :: fn() -> void {
+    source :: r"""
+        module "snippet"
+
+        import "std/console"
+
+        main :: fn() -> i32 {
+            level :: 1
+            for i in 0..<1 {
+                level :: "inner"
+                println("${level} ${i}")
+            }
+            println("${level}")
+            later :: 2
+            return later
+        }
+        """
+    assert_eq(shown_at("scope_inner", source, 9), "level = \"inner\": string\ni = 0: i32")
+    assert_eq(shown_at("scope_outer", source, 11), "level = 1: i32")
+}
+
+@test
+test_a_lambda_shows_what_it_captures :: fn() -> void {
+    source :: r"""
+        module "snippet"
+
+        import "std/console"
+
+        main :: fn() -> i32 {
+            counter := 4
+            label :: "seen"
+            bump :: (by: i32) -> {
+                counter += by
+                println("${label} ${counter}")
+            }
+            bump(3)
+            return counter
+        }
+        """
+    captured :: "counter = 7: i32\nlabel = \"seen\": string"
+    assert_eq(shown_at("captures", source, 10), "${captured}\nby = 3: i32")
+    assert_eq(
+        shown_at("captured", source, 13),
+        "${captured}\nbump = fn(i32) -> void: fn(i32) -> void",
+    )
+}
+
+@test
+test_a_value_that_holds_itself_and_a_long_array_are_cut_short :: fn() -> void {
+    source :: r"""
+        module "snippet"
+
+        import "std/console"
+
+        Node :: struct { value: i64, next: Node | null = null }
+
+        main :: fn() -> i32 {
+            loop: Node: Node { .value = 1 }
+            loop.next = loop
+            long: i64[*]: []
+            for i in 0..<1234 {
+                long.push(i * 2)
+            }
+            println("${loop.value} ${long.len()}")
+            return 0
+        }
+        """
+    shown :: shown_at("cut", source, 14, ["loop.next.next.next.value", "long[1200]", "long[1234]"])
+    expected :: [
+        "loop = Node { .value = 1, .next = Node { .value = 1, .next = Node { ... } } }: Node",
+        "long = [0, 2, 4, 6, 8, 10, 12, 14, ... (1234)]: i64[*]",
+        "1",
+        "2400",
+        "refused",
+    ].join("\n")
+    assert_eq(shown, expected)
 }
 
 @test

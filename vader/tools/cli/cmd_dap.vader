@@ -16,6 +16,7 @@ import "vader/front/resolver"
 import "vader/vm"
 import "vader/tools/dap"
 import "vader/lower/dce"
+import "vader/lower/ir"
 
 // `vader dap` : Debug Adapter Protocol server on stdio (VSCode F5). Drives the
 // bytecode VM. The compile step is injected as a callback so `vader/tools/dap` stays
@@ -37,6 +38,8 @@ cmd_dap :: fn(args: string[]) -> i32 {
 //                        1:1 to source locals (accurate Variables view) and
 //                        lines stay monotone (clean stepping). A one-off
 //                        debuggee doesn't need the optimiser.
+//   debug_tables       : each name of the source keeps a slot, and its type and
+//                        scope reach the VM, which shows it as the source writes it.
 compile_for_dap :: fn(program: string) -> DapProgram {
     // The DAP layer hands over a raw string (it is compiler internals, outside
     // this refactor); wrap once here so the body speaks `Path` like the rest.
@@ -61,7 +64,12 @@ compile_for_dap :: fn(program: string) -> DapProgram {
     le :: lower_to_entry_with(path, [], project_root, keep_frames = true)
     pruned :: prune_unreachable_fns(le.lowered)
     cfg_diags: Diagnostic[*]: []
-    opts :: EmitOptions { .optimize = false, .keep_mangles = [], .want_debug = true }
+    opts :: EmitOptions {
+        .optimize = false,
+        .keep_mangles = [],
+        .want_debug = true,
+        .debug_tables = debug_names(pruned),
+    }
     module :: cfg_to_bytecode(pruned, module_name_from_file(path), opts, cfg_diags)
     diags :: [...le.pre_diags, ...le.lower_diags, ...cfg_diags]
     if any_error_diag(diags) {

@@ -40,6 +40,9 @@ export CfgPassOptions :: struct {
     /// where a multi-value return cannot land (the reason `main` is exempt from
     /// them in every build).
     plain_returns: bool = false
+    /// Keep a slot to every name of the source, for a debugger: skip the passes that
+    /// replace a tuple by its fields, or a copy by what it copies.
+    keep_names: bool = false
     /// The functions code outside the program calls (`CFGProject.called_by_host`).
     called_by_host: string[*] = []
 }
@@ -71,7 +74,7 @@ export build_optimised_cfg :: fn(
     // would leave the allocation and the passes would buy nothing.
     unrebuilt :: through_value_returns(opts, cfg, diags)
     measure_begin(opts, .CfgDce)
-    dced :: eliminate_dead_cfg(unrebuilt)
+    dced :: if opts.keep_names { unrebuilt } else { eliminate_dead_cfg(unrebuilt) }
     measure_end(opts, .CfgDce)
     verify_after(opts, dced, "eliminate_dead_cfg", diags)
     measure_begin(opts, .Escape)
@@ -113,7 +116,7 @@ through_value_returns :: fn(
     cfg: CFGProject,
     diags: Diagnostic[*],
 ) -> CFGProject {
-    if opts.plain_returns {
+    if opts.plain_returns || opts.keep_names {
         return cfg
     }
     measure_begin(opts, .ValueReturn)

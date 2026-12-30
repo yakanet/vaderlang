@@ -15,6 +15,9 @@
 module "vader/vm"
 
 import "std/collections"
+import "std/iter"
+import "toolchain/span"
+bc :: import "vader/core/bytecode"
 
 /// How execution should resume after a pause: the value the DAP layer returns
 /// from `on_pause`, which the VM applies against the frame depth to decide the
@@ -29,15 +32,25 @@ export StepMode :: enum(u8) {
 }
 
 /// One variable of a paused frame: a local, a param, or (recursively) a field
-/// / element of an aggregate. Rendered to a display string by the VM
-/// (`display_value`) so the DAP layer needn't touch runtime `Value`s ;
-/// `children` holds the projected fields (struct) / elements (array) for the
-/// expandable Variables view, empty for a leaf. The VM bounds the projection by
-/// depth (also the cycle guard) and per-array element count.
+/// / element of an aggregate, rendered by the VM (`debug_values.vader`) so the DAP
+/// layer needn't touch runtime `Value`s.
 export PauseVar :: struct {
     name:     string
+    /// The value as the source writes it, cut short past a few fields and elements.
     value:    string
-    children: PauseVar[*]
+    /// Its type in the source, `""` when unknown.
+    type:     string = ""
+    /// Read its fields or elements ; null for a leaf. Read on demand, since a value may
+    /// hold itself: the VM runs nothing while a stop lasts.
+    children: (fn() -> PauseVar[*]) | null = null
+    /// For a range of the elements of a long array, listed as one variable: the elements
+    /// `[first, past)`. Null for any other.
+    elements: ElementRange | null = null
+}
+
+export ElementRange :: struct {
+    first: i64
+    past:  i64
 }
 
 /// One frame of the paused call stack, projected to plain data by the VM
@@ -51,11 +64,10 @@ export PauseFrame :: struct {
     file:          string
     /// 1-based source line ; `0` when the op has no source position.
     line:          i32
-    /// Params then declared locals, in slot order, rendered for the Variables
-    /// view (each possibly expandable via `PauseVar.children`). Accurate only
-    /// when the target is compiled `optimize = false` (no slot coalescing),
-    /// which the DAP compile does.
-    locals:        PauseVar[*]
+    /// Read the params, what a lambda captures, then the locals in scope, in slot order.
+    /// Accurate only when the target is compiled `optimize = false` (no slot
+    /// coalescing), which the DAP compile does.
+    locals:        fn() -> PauseVar[*]
 }
 
 /// The id a debugger knows the entry's thread by.
@@ -150,20 +162,40 @@ export line_has_breakpoint :: fn(controller: DebugController, file: string, line
     return lines.contains(line)
 }
 
-/// Whether a bytecode local is a user-visible source variable (worth showing in
-/// the Variables view) rather than a compiler-synthesised temporary. Filters
-/// midir temps (`$...` : `$k_0`, `$call_14`, `$cast_8`) and lowering synthetics
-/// (`__...` : `__buf_0`, `__for_i_4`) plus the `if_res` match/if result slot.
-/// Uses byte comparison: a `"$"` string literal would open interpolation.
+/// Where a breakpoint asked on each of `lines` stops: that line when it holds code, else the
+/// next one that does in the same function. Null when there is none.
 ///
-/// @param name  the `BcLocal.name`.
-/// @return      `true` iff `name` is a real source identifier.
-export is_source_local :: fn(name: string) -> bool {
-    if name.byte_len() == 0 { return false }
-    if name.byte_at(0) == '$' { return false }
-    if name.byte_len() >= 2 && name.byte_at(0) == '_' && name.byte_at(1) == '_' { return false }
-    if name == "if_res" { return false }
-    return true
+/// @param module  the debugged program, emitted with its debug tables.
+/// @param file    the source file, an absolute path with forward slashes.
+/// @param lines   the 1-based lines asked for.
+/// @return        one answer per line, in order.
+export breakpoint_lines :: fn(
+    module: bc.BytecodeModule, file: string, lines: i32[],
+) -> (i32 | null)[*] {
+    tables :: module.debug_tables else return [null] * lines.len()
+    with_code :: Set<i32> {}
+    for function in module.functions {
+        for position in function.debug {
+            if position != null && position.file == file {
+                with_code.add(position.line)
+            }
+        }
+    }
+    bodies :: tables.bodies.filter((body) -> body.start.file == file).collect()
+    return lines.map((line) -> next_line_with_code(with_code, bodies, line)).collect()
+}
+
+next_line_with_code :: fn(with_code: Set<i32>, bodies: Span[], line: i32) -> i32 | null {
+    for body in bodies {
+        if line in body.start.line..=body.end.line {
+            for candidate in line..=body.end.line {
+                if with_code.contains(candidate) {
+                    return candidate
+                }
+            }
+        }
+    }
+    return null
 }
 
 /// Whether a step should stop at a new source line, given the active mode and

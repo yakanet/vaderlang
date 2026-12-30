@@ -63,13 +63,7 @@ export run_dap_server :: fn(compile: fn(string) -> DapProgram) -> i32 {
     // closures so response / event / program-output frames all draw from one
     // counter.
     seq_cell: i32[]: [0]
-    // Breakpoints : absolute file -> set of 1-based lines. Populated by
-    // `setBreakpoints` BEFORE `configurationDone`, then handed to the VM inside
-    // the `DebugController` (shared by reference, so mid-pause `setBreakpoints`
-    // reaches the VM too).
-    bps :: Map<string, Set<i32>> {}
-    // Set by `launch`, consumed by `configurationDone`.
-    prog: DapProgram | null = null
+    bps :: Breakpoints {}
     argv: string[] = []
     running := true
     for running {
@@ -82,25 +76,20 @@ export run_dap_server :: fn(compile: fn(string) -> DapProgram) -> i32 {
 
         if command == "initialize" {
             respond(seq_cell, request_seq, command, true, capabilities())
-            // Tell the client we're ready for breakpoints / configurationDone.
-            emit_event(seq_cell, "initialized", empty_body())
         } else if command == "launch" {
             args :: get_field(msg, "arguments")
             program :: get_string(args, "program")
-            prog = compile(program)
+            bps.program = compile(program)
             argv = [program, ...strings_member(args, "args")]
             respond(seq_cell, request_seq, command, true, empty_body())
+            // Asks for the breakpoints, which only the compiled program can place.
+            emit_event(seq_cell, "initialized", empty_body())
         } else if command == "configurationDone" {
             respond(seq_cell, request_seq, command, true, empty_body())
-            run_program(prog, argv, seq_cell, bps)
+            run_program(argv, seq_cell, bps)
         } else if command == "setBreakpoints" {
-            // Record the breakpoints for the VM, then echo them back. VSCode
-            // gates `configurationDone` (the run trigger) on a well-formed
-            // response: one breakpoint object per requested line. They're
-            // reported `verified: true` since the line table backs them.
-            args :: get_field(msg, "arguments")
-            store_breakpoints(bps, args)
-            respond(seq_cell, request_seq, command, true, breakpoints_body(args))
+            placed :: place_breakpoints(bps, get_field(msg, "arguments"))
+            respond(seq_cell, request_seq, command, true, placed)
         } else if command == "threads" {
             respond(seq_cell, request_seq, command, true, threads_body(idle_threads()))
         } else if command == "disconnect" {
@@ -116,21 +105,54 @@ export run_dap_server :: fn(compile: fn(string) -> DapProgram) -> i32 {
     return 0
 }
 
-// Replace the breakpoints for one source file with the requested lines. VSCode
-// sends the FULL set per file on each `setBreakpoints`, so the file's old set
-// is dropped. Keyed by the source path normalised to forward slashes via
-// `to_posix`: the module loader records `DebugPos.file` that way, so a Windows
-// client that sends a backslash path (`C:\dir\f.vader`) still matches the VM's
-// lookup key (`C:/dir/f.vader`). Without this the breakpoint never binds on
-// Windows and the program runs straight past it.
-store_breakpoints :: fn(bps: Map<string, Set<i32>>, args: JsonValue) -> void {
+// The breakpoints of a session. The VM reads `lines` as it runs, so that a request made
+// during a stop reaches it.
+Breakpoints :: struct {
+    /// The lines to stop at, by absolute source file.
+    lines: Map<string, Set<i32>> = Map<string, Set<i32>> {}
+    /// The program launched, which says where there is code ; null before the launch.
+    program: DapProgram | null = null
+}
+
+// Set the breakpoints of one source file, which the client sends in full each time, and
+// answer where each one stops: one object per requested line, which the client waits for
+// before `configurationDone`. The path is normalised to forward slashes, as the positions of
+// the bytecode are.
+place_breakpoints :: fn(bps: Breakpoints, args: JsonValue) -> JsonValue {
     path :: to_posix(get_string(get_field(args, "source"), "path"))
-    lines :: Set<i32> {}
-    requested :: get_field(args, "breakpoints")
-    if requested is JsonArray {
-        for item in requested.items { lines.add(get_number(item, "line")) }
+    requested :: items_at(args, ["breakpoints"]) else []
+    asked :: requested.map((b) -> get_number(b, "line")).collect()
+    set :: Set<i32> {}
+    answers: JsonValue[*]: []
+    for line in stopping_lines(bps.program, path, asked) {
+        if line != null {
+            set.add(line)
+        }
+        answers.push(breakpoint_body(line))
     }
-    bps[path] = lines
+    bps.lines[path] = set
+    body :: Map<string, JsonValue> {}
+    body["breakpoints"] = JsonArray { .items = answers }
+    return JsonObject { .entries = body }
+}
+
+// Where the breakpoints asked on `lines` stop, nowhere in a program that does not compile.
+stopping_lines :: fn(program: DapProgram | null, path: string, lines: i32[]) -> (i32 | null)[*] {
+    launched :: program else return [null] * lines.len()
+    state :: launched.state else return [null] * lines.len()
+    return breakpoint_lines(state.bc, path, lines)
+}
+
+// A breakpoint that stops at `line`, or one that never does.
+breakpoint_body :: fn(line: i32 | null) -> JsonValue {
+    body :: Map<string, JsonValue> {}
+    body["verified"] = JsonBool(line != null)
+    if line != null {
+        body["line"] = JsonNumber(f64(line))
+    } else {
+        body["message"] = JsonString("no code to stop at here")
+    }
+    return JsonObject { .entries = body }
 }
 
 // ---- run --------------------------------------------------------------------
@@ -139,10 +161,8 @@ store_breakpoints :: fn(bps: Map<string, Set<i32>>, args: JsonValue) -> void {
 // routing its output to DAP `output` events and its breakpoint stops to a nested DAP
 // conversation, then emit `exited` + `terminated` when it finishes. A `null` / failed
 // program reports the compile error and terminates without running.
-run_program :: fn(
-    prog: DapProgram | null, argv: string[], seq_cell: i32[], bps: Map<string, Set<i32>>,
-) -> void {
-    if prog == null {
+run_program :: fn(argv: string[], seq_cell: i32[], bps: Breakpoints) -> void {
+    prog :: bps.program else {
         emit_event(seq_cell, "terminated", empty_body())
         return
     }
@@ -173,7 +193,7 @@ run_program :: fn(
         answer_until_disconnect(seq_cell)
     }
     controller :: DebugController {
-        .breakpoints   = bps,
+        .breakpoints   = bps.lines,
         .on_pause      = pause,
         .on_fatal_trap = fatal_trap,
     }
@@ -192,7 +212,7 @@ run_program :: fn(
 
 // Pause on a crash so VSCode shows "Paused on exception" with the trap message,
 // letting the user read it before the session ends.
-stop_on_trap :: fn(ctx: PauseCtx, seq_cell: i32[], bps: Map<string, Set<i32>>) -> void {
+stop_on_trap :: fn(ctx: PauseCtx, seq_cell: i32[], bps: Breakpoints) -> void {
     emit_output(seq_cell, "stderr", "${stop_report(Trap { .message = ctx.text })}\n")
     run_pause_loop(ctx, seq_cell, bps)
 }
@@ -227,7 +247,7 @@ answer_until_disconnect :: fn(seq_cell: i32[]) -> void {
 // the `StepMode` the resume command maps to (`continue` -> Continue, `next` ->
 // StepOver, `stepIn` -> StepInto, `stepOut` -> StepOut ; `disconnect` / EOF ->
 // Continue so the program runs to its end).
-run_pause_loop :: fn(ctx: PauseCtx, seq_cell: i32[], bps: Map<string, Set<i32>>) -> StepMode {
+run_pause_loop :: fn(ctx: PauseCtx, seq_cell: i32[], bps: Breakpoints) -> StepMode {
     emit_stopped(seq_cell, ctx)
     view :: PauseView { .threads = ctx.threads }
     show_stack(view, ctx.thread_id, ctx.frames)
@@ -248,23 +268,21 @@ run_pause_loop :: fn(ctx: PauseCtx, seq_cell: i32[], bps: Map<string, Set<i32>>)
             reference :: get_number(get_field(msg, "arguments"), "variablesReference")
             respond(seq_cell, request_seq, command, true, variables_body(view, reference))
         } else if command == "evaluate" {
-            // Hover / Watch / REPL : resolve a bare identifier against the named
-            // frame's locals. Unknown expression -> `success: false` so the editor
-            // shows nothing rather than a bogus value.
+            // Hover, watch and console. An expression `evaluate_find` does not read is
+            // refused, so that the editor shows nothing.
             args :: get_field(msg, "arguments")
             frame_id :: get_number(args, "frameId")
             found :: evaluate_find(view, frame_id, get_string(args, "expression"))
             if found == null {
                 respond(seq_cell, request_seq, command, false, empty_body())
             } else {
-                respond(seq_cell, request_seq, command, true, evaluate_result(found))
+                respond(seq_cell, request_seq, command, true, variable_body(view, found, "result"))
             }
         } else if command == "threads" {
             respond(seq_cell, request_seq, command, true, threads_body(view.threads))
         } else if command == "setBreakpoints" {
-            args :: get_field(msg, "arguments")
-            store_breakpoints(bps, args)
-            respond(seq_cell, request_seq, command, true, breakpoints_body(args))
+            placed :: place_breakpoints(bps, get_field(msg, "arguments"))
+            respond(seq_cell, request_seq, command, true, placed)
         } else if command == "continue" {
             respond(seq_cell, request_seq, command, true, empty_body())
             return .Continue
@@ -294,7 +312,7 @@ PauseView :: struct {
     stacks: Map<i32, ShownFrame[*]> = Map<i32, ShownFrame[*]> {}
     /// Variables-view expansion registry: `variablesReference` -> the vars to
     /// return, a frame's locals or the children of an aggregate once expanded.
-    var_refs: Map<i32, PauseVar[*]> = Map<i32, PauseVar[*]> {}
+    var_refs: Map<i32, fn() -> PauseVar[*]> = Map<i32, fn() -> PauseVar[*]> {}
     next_ref: i32 = 1
 }
 
@@ -304,8 +322,8 @@ ShownFrame :: struct {
     frame: PauseFrame
 }
 
-// Register `vars` under a new reference.
-mint_reference :: fn(view: PauseView, vars: PauseVar[*]) -> i32 {
+// Register `vars`, read when the client asks for them, under a new reference.
+mint_reference :: fn(view: PauseView, vars: fn() -> PauseVar[*]) -> i32 {
     reference :: view.next_ref
     view.next_ref += 1
     view.var_refs[reference] = vars
@@ -391,27 +409,6 @@ capabilities :: fn() -> JsonValue {
     return JsonObject { .entries = m }
 }
 
-// The `setBreakpoints` response body : one `{ verified, line }` per requested
-// breakpoint. `verified: true`: the per-op line table backs them ; the VM
-// stops at the first op of the line. (A breakpoint on a line with no op, a
-// blank / comment, simply never fires ; refining `verified` to reflect that
-// is a later nicety.)
-breakpoints_body :: fn(args: JsonValue) -> JsonValue {
-    result: JsonValue[*]: []
-    requested :: get_field(args, "breakpoints")
-    if requested is JsonArray {
-        for item in requested.items {
-            bp :: Map<string, JsonValue> {}
-            bp["verified"] = JsonBool(true)
-            bp["line"]     = JsonNumber(f64(get_number(item, "line")))
-            result.push(JsonObject { .entries = bp })
-        }
-    }
-    body :: Map<string, JsonValue> {}
-    body["breakpoints"] = JsonArray { .items = result }
-    return JsonObject { .entries = body }
-}
-
 // What there is outside a stop, or once the program has ended: the entry's thread,
 // with no stack.
 idle_threads :: fn() -> PauseThread[*] = [main_thread(() -> [])]
@@ -476,16 +473,8 @@ variables_body :: fn(view: PauseView, reference: i32) -> JsonValue {
     vars: JsonValue[*]: []
     entries :: view.var_refs[reference]
     if entries != null {
-        for pv in entries {
-            child_ref := 0
-            if pv.children.len() > 0 {
-                child_ref = mint_reference(view, pv.children)
-            }
-            v :: Map<string, JsonValue> {}
-            v["name"]               = JsonString(pv.name)
-            v["value"]              = JsonString(pv.value)
-            v["variablesReference"] = JsonNumber(f64(child_ref))
-            vars.push(JsonObject { .entries = v })
+        for shown in entries() {
+            vars.push(variable_body(view, shown, "value"))
         }
     }
     body :: Map<string, JsonValue> {}
@@ -493,22 +482,63 @@ variables_body :: fn(view: PauseView, reference: i32) -> JsonValue {
     return JsonObject { .entries = body }
 }
 
-// Resolve a bare identifier against a frame's locals for `evaluate`. Returns the
-// rendered value, or `null` when no such local is in scope (the frame id is the
-// `id` from `stackTrace`).
-evaluate_find :: fn(view: PauseView, frame_id: i32, expression: string) -> string | null {
+// `shown` as the client lists it, its value under `value_key`.
+variable_body :: fn(view: PauseView, shown: PauseVar, value_key: string) -> JsonValue {
+    body :: Map<string, JsonValue> {}
+    body["name"]    = JsonString(shown.name)
+    body[value_key] = JsonString(shown.value)
+    if shown.type != "" {
+        body["type"] = JsonString(shown.type)
+    }
+    children :: shown.children
+    reference :: if children != null { mint_reference(view, children) } else { 0 }
+    body["variablesReference"] = JsonNumber(f64(reference))
+    return JsonObject { .entries = body }
+}
+
+// What `expression` names in the frame `frame_id`: a variable, then fields and elements of
+// it (`someone.home.x`, `rows[2].name`). Null for any other expression.
+evaluate_find :: fn(view: PauseView, frame_id: i32, expression: string) -> PauseVar | null {
     locals :: view.var_refs[frame_id] else return null
-    for local in locals {
-        if local.name == expression { return local.value }
+    among := locals()
+    found: PauseVar | null = null
+    for step in access_steps(expression) {
+        if found != null {
+            children :: found.children else return null
+            among = children()
+        }
+        found = named(among, step) else return null
+    }
+    return found
+}
+
+// The names `expression` reads one after the other, an element as `[2]`.
+access_steps :: fn(expression: string) -> string[*] {
+    spaced :: expression.trim().replace_all("[", ".[")
+    return spaced.split(".").map(trim).collect()
+}
+
+// The variable `name` of `among`, an element being looked for in the range that lists it.
+named :: fn(among: PauseVar[], name: string) -> PauseVar | null {
+    index :: element_index(name)
+    for candidate in among {
+        if candidate.name == name {
+            return candidate
+        }
+        range :: candidate.elements else continue
+        children :: candidate.children else continue
+        if index != null && index in range.first..<range.past {
+            return named(children(), name)
+        }
     }
     return null
 }
 
-// The `evaluate` response body : the rendered value as a leaf (no children).
-evaluate_result :: fn(value: string) -> JsonValue {
-    body :: Map<string, JsonValue> {}
-    body["result"]             = JsonString(value)
-    body["variablesReference"] = JsonNumber(0.0)
-    return JsonObject { .entries = body }
+// The index the step `[2]` reads.
+element_index :: fn(step: string) -> i64 | null {
+    if !step.starts_with("[") || !step.ends_with("]") {
+        return null
+    }
+    return parse_int(step[1..<step.len() - 1]) else null
 }
 

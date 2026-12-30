@@ -34,8 +34,16 @@ ScheduleHints :: struct {
     skip_terminator_get: Set<BlockId> = Set<BlockId> {}
 }
 
-schedule_stack :: fn(fn_: CFGFunction) -> ScheduleHints {
+schedule_stack :: fn(fn_: CFGFunction, keep_names: bool) -> ScheduleHints {
     use_count :: count_uses(fn_)
+    if keep_names {
+        for i in 0..<fn_.locals.len() {
+            // The debugger is one more reader.
+            if fn_.locals[i].symbol != null {
+                use_count[i] += 1
+            }
+        }
+    }
     hints :: ScheduleHints {}
     for b in fn_.blocks {
         for i in 0..<b.instructions.len() {

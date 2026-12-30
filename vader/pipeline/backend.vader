@@ -158,7 +158,8 @@ export print_diagnostics :: fn(diagnostics: Diagnostic[]) -> void {
 ///
 /// @param pruned  lowered project, already pruned of unreachable fns.
 /// @param name    bytecode module name (see `module_name_from_file`).
-/// @param opts    emit options: `want_debug` gates the per-op debug table.
+/// @param opts    emit options: `want_debug` gates the per-op debug table, and
+///                `debug_tables` keeps a slot to every name (`keep_names`).
 /// @param diags   accumulator for what the CFG build reports (an identifier it
 ///                cannot place, M5007) and, under `passes.verify`, the verifier
 ///                findings. Required: a caller that dropped it would run a
@@ -171,7 +172,8 @@ export cfg_to_bytecode :: fn(
     diags: Diagnostic[*],
     passes: CfgPassOptions = CfgPassOptions {},
 ) -> BytecodeModule {
-    forwarded :: build_optimised_cfg(pruned, passes, diags)
+    kept :: CfgPassOptions { ...passes, .keep_names = opts.debug_tables != null }
+    forwarded :: build_optimised_cfg(pruned, kept, diags)
     Prof.prof_begin(.Bytecode)
     module :: emit_bytecode_from_cfg(forwarded, name, opts)
     Prof.prof_end(.Bytecode)

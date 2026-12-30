@@ -20,7 +20,6 @@ module "vader/vm"
 
 bc :: import "vader/core/bytecode"
 
-import "std/math"
 import "std/string"
 
 // Maximum frame depth: guards against runaway recursion (the
@@ -238,105 +237,8 @@ pause_frame :: fn(bc_mod: bc.BytecodeModule, fn_body: bc.BcFunction, slots: Valu
         .function_name = fn_body.name,
         .file          = position.file,
         .line          = position.line,
-        .locals        = project_locals(slots, at_pc, fn_body, bc_mod),
+        .locals        = () -> shown_locals(bc_mod, fn_body.name, slots, position),
     }
-}
-
-// Max nesting the Variables projection descends (also the cycle guard) and max
-// array elements projected per level: bounds the eager snapshot.
-DEBUG_MAX_DEPTH: i32: 5
-DEBUG_MAX_ELEMS: i64: 64
-
-// Render a frame's params + declared locals for the Variables view. Slots
-// `[0..params)` are params (no source names in `BcSignature` -> `arg0`, `arg1`,
-// ...) ; `locals[k]` lives at slot `params + k`. Accurate when the target is
-// compiled `optimize = false` (no slot coalescing): the DAP compile's mode.
-project_locals :: fn(slots: Value[], at_pc: i32, fn_body: bc.BcFunction, bc_mod: bc.BytecodeModule) -> PauseVar[*] {
-    param_count :: fn_body.signature.params.len()
-    total_slots :: param_count + fn_body.locals.len()
-    // Per-slot [first, last] touch pc: a slot's live window. A local shows only
-    // when the current pc is inside it (`optimize = false` gives each source
-    // local its own slot, so the window ≈ its lexical scope). This hides
-    // not-yet-declared locals and the `v` of already-finished sibling loops.
-    first: i32[]: [-1] * total_slots
-    last:  i32[]: [-1] * total_slots
-    for pc in 0..<fn_body.body.len() {
-        s :: bc.slot_touched(fn_body.body[pc])
-        if s >= 0 && i64(s) < total_slots {
-            if first[s] < 0 { first[s] = i32(pc) }
-            last[s] = i32(pc)
-        }
-    }
-
-    out: PauseVar[*]: []
-    // Params live the whole frame: always shown, named from the signature
-    // (`param_names`, empty on name-less paths -> `arg<i>`).
-    for p in 0..<param_count {
-        if p < slots.len() {
-            out.push(project_var(param_display_name(fn_body.signature, p), slots[p], bc_mod, 0))
-        }
-    }
-    for k in 0..<fn_body.locals.len() {
-        name :: fn_body.locals[k].name
-        slot :: param_count + k
-        // Hide compiler-synthesised temps (`$...` / `__...` / `if_res`) and locals
-        // outside their live window at the current pc.
-        if slot < slots.len() && is_source_local(name) && slot_in_scope(first, last, slot, at_pc) {
-            out.push(project_var(name, slots[slot], bc_mod, 0))
-        }
-    }
-    return out
-}
-
-// True when `slot`'s live window (`[first, last]` touch pc) contains `pc`.
-slot_in_scope :: fn(first: i32[], last: i32[], slot: i64, pc: i32) -> bool {
-    if first[slot] < 0 { return false }
-    return first[slot] <= pc && pc <= last[slot]
-}
-
-// Source parameter name for slot `p`, or `arg<p>` when the signature carries no
-// names (imports / synth wrappers / `.virt` reload).
-param_display_name :: fn(sig: bc.BcSignature, p: i64) -> string {
-    if p < sig.param_names.len() && sig.param_names[p] != "" { return sig.param_names[p] }
-    return "arg${p}"
-}
-
-// Project a `Value` to a (possibly nested) `PauseVar` : its display string plus,
-// for an array / struct within the depth budget, its elements / fields as
-// children. Depth-bounded (which also breaks cycles) ; arrays cap at
-// `DEBUG_MAX_ELEMS`.
-project_var :: fn(name: string, v: Value, bc_mod: bc.BytecodeModule, depth: i32) -> PauseVar {
-    children: PauseVar[*] = []
-    if depth < DEBUG_MAX_DEPTH {
-        if v is AnyArray {
-            shown :: min(element_count(v), DEBUG_MAX_ELEMS)
-            for i in 0..<shown {
-                children.push(project_var("[${i}]", element_at(v, i), bc_mod, depth + 1))
-            }
-        } else if v is StructVal {
-            children = project_struct_fields(v, bc_mod, depth)
-        }
-    }
-    return PauseVar { .name, .value = display_value(v), .children }
-}
-
-// Project a struct's fields, naming each from the module type table's
-// `BcStruct.fields` (falling back to `field<i>` if the entry isn't a struct or
-// is shorter than the value's field list).
-project_struct_fields :: fn(s: StructVal, bc_mod: bc.BytecodeModule, depth: i32) -> PauseVar[*] {
-    out: PauseVar[*]: []
-    names: string[*]: []
-    if in_range(s.type_id, bc_mod.types.len()) {
-        entry :: bc_mod.types[s.type_id]
-        if entry is bc.BcStruct {
-            for fld in entry.fields { names.push(fld.name) }
-        }
-    }
-    for i in 0..<s.fields.len() {
-        fname :: if i < names.len() { names[i] } else { "field${i}" }
-        out.push(project_var(fname, s.fields[i], bc_mod, depth + 1))
-    }
-    return out
 }
 
 /// Bounds-check a `function_index` against `functions`, for an index that comes

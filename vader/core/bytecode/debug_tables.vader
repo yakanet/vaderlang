@@ -1,0 +1,38 @@
+// vader/core/bytecode/debug_tables: what a debugger needs of the source, beside the bytecode.
+//
+// The bytecode holds an enum as an integer, a `u64` as an `i64`, and forgets where a name is in
+// scope. These tables keep it for a run a debugger drives, and for no other: a module emitted
+// without them is the one every other run and build takes.
+
+module "vader/core/bytecode"
+
+import "std/collections"
+import "toolchain/span"
+import "vader/core/types"
+
+/// A name of the source a function holds in one of its slots, or reads in its closure.
+export DebugName :: struct {
+    name: string
+    type: Type
+    /// The value lives in a closure's cell, which the slot points to.
+    in_cell: bool = false
+    /// Where the name is in scope ; null for the whole function.
+    scope: Span | null = null
+}
+
+/// The source types and names of a program, functions keyed by mangled name.
+export DebugTables :: struct {
+    /// The names each function declares, by symbol id: the emission reads them to fill `slots`.
+    names: Map<string, Map<i32, DebugName>> = Map<string, Map<i32, DebugName>> {}
+    /// What each function made from a lambda captures, in the order of the fields of its
+    /// environment, the function's first parameter ; null for what the source does not name.
+    captures: Map<string, (DebugName | null)[*]> = Map<string, (DebugName | null)[*]> {}
+    /// The name each slot of a function holds, parameters first ; null for a temporary.
+    slots: Map<string, (DebugName | null)[*]> = Map<string, (DebugName | null)[*]> {}
+    /// Where the body of each function is written.
+    bodies: Span[*] = []
+    /// The source type of each row of `BytecodeModule.types`.
+    rows: Type[*] = []
+    /// The source types of the fields of a struct, by the index of its row.
+    fields: Map<i32, Type[*]> = Map<i32, Type[*]> {}
+}

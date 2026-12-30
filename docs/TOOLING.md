@@ -375,7 +375,11 @@ vader test --watch lib/std
 
 ## Debugging
 
-`vader dap` runs a Debug Adapter Protocol server on the VM, over standard input and output. It launches a `.vader` file with the arguments of `args`, in the folder and the environment of the adapter, stops at breakpoints, steps in, over and out, shows the stack, scopes and variables with Vader names and values, evaluates hover expressions, and forwards the program's output as `output` events. VS Code starts it directly, IntelliJ through LSP4IJ.
+`vader dap` runs a Debug Adapter Protocol server on the VM, over standard input and output. It launches a `.vader` file with the arguments of `args`, in the folder and the environment of the adapter, stops at breakpoints, steps in, over and out, shows the stack and the variables, and forwards the program's output as `output` events. VS Code starts it directly, IntelliJ through LSP4IJ.
+
+A variable shows as the source writes it, `Person { .name = "Ada", .color = .Red }`, with its type, from its declaration to the end of its block. Its fields and elements are read when it is opened; a long array opens by ranges of 100. A hover or a watch reads a variable, a field or an element (`someone.home.x`, `rows[2]`), and no other expression.
+
+A breakpoint on a line without code moves to the next one that has some in the same function. Outside a function the program runs, it is refused.
 
 Each task is a thread of the session, named `task #N` after `main`. Everything stops together, each thread shows its stack, and stepping moves only the thread that stopped: another one mid-step stops at its next line when it runs again. A trap in a task stops on the exception, then ends the session.
 
