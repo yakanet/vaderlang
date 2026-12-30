@@ -134,6 +134,15 @@ test_run_and_build_refuse_a_module_with_no_main :: fn() -> void {
 }
 
 @test
+test_a_dump_without_main_does_not_build :: fn() -> void {
+    dump :: "${scratch_dir("dump_no_main")}/no_main.virt"
+    assert_succeeds(write_file(dump, "module main\n"))
+    built :: run_vader(["build", "--emit=c", dump]) else panic(built.message())
+    assert_eq(built.exit, 1)
+    assert("declares no `main`" in built.stderr, built.stderr)
+}
+
+@test
 test_a_program_printing_past_its_reader_stops_once_it_has_gone :: fn() -> void {
     // The pipeline is a `sh` one.
     if current_os() == .Windows {

@@ -384,6 +384,9 @@ build_virt :: fn(file: Path, stem: Path, request: BuildRequest) -> i32 {
         .in_scope_files = [],
         .module,
     }
+    if !ready_to_emit(b, "build", file, request.emit) {
+        return 1
+    }
     return emit_program(b, file, stem, BuildRequest { ...request, .no_split = true })
 }
 
