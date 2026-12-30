@@ -50,6 +50,7 @@ lower_intrinsic :: fn(ctx: FnLowerCtx, intrinsic: IntrinsicCallExpr, type: Type)
     }
     // Static-arg intrinsics fold at lower time when the typer recorded
     // the arg's underlying Type.
+    refuse_erased_reflection(ctx, intrinsic)
     folded :: try_fold_static_intrinsic(ctx, intrinsic, type)
     if folded != null { return folded }
     // The variable of a `@comptime for` holds its type only once the copy is lowered.
@@ -64,6 +65,61 @@ lower_intrinsic :: fn(ctx: FnLowerCtx, intrinsic: IntrinsicCallExpr, type: Type)
     }
     return stub(intrinsic.span, type,
         "`@${intrinsic_name(intrinsic.intrinsic)}` of a type the instance leaves open")
+}
+
+// M5012 on a reflection that would answer for `Any` : the members of an impl share one
+// body between the arguments no instance keeps (`kept_argument`). The erased type keeps
+// the width and the alignment, and a struct over one, its fields.
+refuse_erased_reflection :: fn(ctx: FnLowerCtx, intrinsic: IntrinsicCallExpr) -> void {
+    depth :: identity_read_by(intrinsic.intrinsic)
+    if depth == .Nothing || is_empty_substitution(ctx.subst) {
+        return
+    }
+    reflected :: resolve_intrinsic_type_arg(ctx, intrinsic.args[0]) else return
+    if reflected is AnyType || depth == .Arguments && holds_an_erased(reflected) {
+        report_erased(ctx, "`@${intrinsic_name(intrinsic.intrinsic)}`", intrinsic.args[0].span)
+    }
+}
+
+/// How much of the type it is given an intrinsic answers from.
+IdentityRead :: enum {
+    /// Its representation alone.
+    Nothing,
+    /// The type, whatever its arguments are.
+    Head,
+    /// The type and its arguments.
+    Arguments,
+}
+
+identity_read_by :: fn(intrinsic: CompilerIntrinsic) -> IdentityRead = match intrinsic {
+    .TypeName | .TypeArgs | .Satisfies                             -> .Arguments
+    .TypeKind | .FieldCount | .VariantCount | .FieldIndex | .Fields -> .Head
+    .SizeOf | .AlignOf | .Min | .Max | .TypeOf | .Field | .Decorator | .CallSite
+        | .CLength                                                 -> .Nothing
+}
+
+holds_an_erased :: fn(t: Type) -> bool = any_type(t, (u) -> u is AnyType)
+
+/// Refuse a comparison of `left` and `right`, two types in this instance, when one is
+/// erased and may be the other. An erased argument is no type an instance keeps.
+///
+/// @param span  the comparison.
+refuse_erased_comparison :: fn(ctx: FnLowerCtx, left: Type, right: Type, span: Span) -> void {
+    if !holds_an_erased(left) && !holds_an_erased(right) {
+        return
+    }
+    impls :: ctx.project.impls
+    told_apart :: left is AnyType && impls.kept_argument(right) != null
+        || right is AnyType && impls.kept_argument(left) != null
+    if !told_apart {
+        report_erased(ctx, "this comparison", span)
+    }
+}
+
+report_erased :: fn(ctx: FnLowerCtx, reader: string, span: Span) -> void {
+    ctx.project.diags.push(lower_error(.InstanceErasesReflected, span,
+        "${reader} reads a parameter bound to a struct, an array or a union, which the members "
+            + "of an impl share a body for ; reflect on it in a function called outside the impl"))
 }
 
 /// Fold an intrinsic call to a literal when its arguments are known at lower

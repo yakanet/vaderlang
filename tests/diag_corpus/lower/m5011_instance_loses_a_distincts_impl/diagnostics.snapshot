@@ -1,6 +1,7 @@
-[27:25] error[M5011] a generic instance would dispatch a value as its representation: a `Display` holds a `ByX` as its representation, whose impl would run ; call the member on the value itself
-[44:12] error[M5011] a generic instance would dispatch a value as its representation: a `Code[] | string` holds a `Code` as its representation, whose impl would run ; call the member on the value itself
-[48:20] error[M5011] a generic instance would dispatch a value as its representation: a `Render` holds a `Code[1]` as its representation, whose impl would run ; call the member on the value itself
-[55:27] error[M5011] a generic instance would dispatch a value as its representation: a `Display` holds a `ByX` as its representation, whose impl would run ; call the member on the value itself
-[61:12] error[M5011] a generic instance would dispatch a value as its representation: a `ByX | string` holds a `ByX` as its representation, whose impl would run ; call the member on the value itself
-[66:16] error[M5011] a generic instance would dispatch a value as its representation: a `Render` holds a `ByX` as its representation, whose impl would run ; call the member on the value itself
+[28:25] error[M5011] a generic instance would dispatch a value as its representation: a `Display` holds a `ByX` as its representation, whose impl would run ; call the member on the value itself
+[45:12] error[M5011] a generic instance would dispatch a value as its representation: a `Code[] | string` holds a `Code` as its representation, whose impl would run ; call the member on the value itself
+[49:20] error[M5011] a generic instance would dispatch a value as its representation: a `Render` holds a `Code[1]` as its representation, whose impl would run ; call the member on the value itself
+[56:27] error[M5011] a generic instance would dispatch a value as its representation: a `Display` holds a `ByX` as its representation, whose impl would run ; call the member on the value itself
+[62:12] error[M5011] a generic instance would dispatch a value as its representation: a `ByX | string` holds a `ByX` as its representation, whose impl would run ; call the member on the value itself
+[67:16] error[M5011] a generic instance would dispatch a value as its representation: a `Render` holds a `ByX` as its representation, whose impl would run ; call the member on the value itself
+[74:16] error[M5011] a generic instance would dispatch a value as its representation: a `Render` holds a `ByX` as its representation, whose impl would run ; call the member on the value itself

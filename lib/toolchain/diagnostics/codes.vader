@@ -299,6 +299,7 @@ export LowerCode :: enum(CodeInfo) {
     FieldLacksTrait          { .id = "M5008", .message = "a field lacks a trait `@fields` asks for" },
     ComptimeForNotUnrollable { .id = "M5010", .message = "`@comptime for` cannot be unrolled" },
     InstanceLosesImpl        { .id = "M5011", .message = "a generic instance would dispatch a value as its representation" },
+    InstanceErasesReflected  { .id = "M5012", .message = "a generic instance does not keep the type it reflects on" },
 }
 
 // `WARNING`: non-fatal diagnostics.

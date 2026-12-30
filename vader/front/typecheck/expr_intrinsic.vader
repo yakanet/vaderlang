@@ -159,7 +159,7 @@ check_intrinsic_value :: fn(
 // instance binds it to, as `x is U` does: the fn keeps concrete instances, or an
 // erased one answers for `Any`. An impl member is left alone: it keeps no body per
 // instance, so a parameter of the impl reads right only when its argument stays
-// concrete (a primitive, an enum), and refusing it would refuse those too.
+// concrete (a primitive, an enum), and only the lowering knows it (M5012).
 observe_reflected_type :: fn(t: Type | null, typed: TypedProgram) -> void {
     if t != null && typed.enclosing_impl == 0 && type_contains_type_param(t) {
         observe_type_params(typed)

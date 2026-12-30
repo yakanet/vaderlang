@@ -306,6 +306,9 @@ lower_type_equality :: fn(ctx: FnLowerCtx, binary: BinaryExpr) -> LoweredExpr {
     observe_no_call(ctx, binary, .Operator, "types")
     left :: lower_type_operand(ctx, binary.left)
     right :: lower_type_operand(ctx, binary.right)
+    if left is LoweredTypeConst && right is LoweredTypeConst {
+        refuse_erased_comparison(ctx, left.value, right.value, binary.span)
+    }
     return settled_equality(binary, left, right)
         else stub(binary.span, TY_BOOL, "a comparison of types the instance leaves open")
 }

@@ -185,9 +185,11 @@ keep_concrete_or_erase :: fn(impls: ImplRegistry, t: Type) -> Type =
 // it to `Any` : what `kept_type_argument` keeps, and an argument an impl on one
 // instance is built from (`is_specialized_arg`), so that instance gets its own tag
 // and reaches its own impl. A range is kept as itself, for its instance checks
-// what it gets back against its bounds (`bound_range`).
+// what it gets back against its bounds (`bound_range`) ; so is a union with a distinct
+// over an object, for its instance to refuse what dispatches the distinct as its backing
+// (`refuse_lost_impl`).
 kept_argument :: fn(impls: ImplRegistry, t: Type) -> Type | null {
-    if is_refinement(t) {
+    if is_refinement(t) || t is UnionType && t.variants.any_match(boxes_as_representation) {
         return t
     }
     kept :: kept_type_argument(t)

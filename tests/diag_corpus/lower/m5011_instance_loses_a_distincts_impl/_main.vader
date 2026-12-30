@@ -3,7 +3,8 @@
 // which would run the impl of its backing. An instance at any other type is not
 // refused, nor is a call on the value itself (`named`). An array of distincts in a union
 // or a trait value shares the entries of its backing's array, so it is refused too
-// (`first`, `listed_alone`), as is a read a test narrows to the trait (`tested`).
+// (`first`, `listed_alone`), as is a read a test narrows to the trait (`tested`), and
+// where `T` is a union holding the distinct (`tested_either`).
 module "snippet"
 
 import "std/console"
@@ -68,6 +69,15 @@ tested :: fn<T>(value: T) -> string {
     return "none"
 }
 
+tested_either :: fn<T>(value: T) -> string {
+    if value is Render {
+        return value.render()
+    }
+    return "none"
+}
+
+pick :: fn(point: Point) -> ByX | bool = if point.x > 0 { ByX(point) } else { false }
+
 main :: fn() -> i32 {
     point :: Point { .x = 1 }
     println("${named(ByX(point))} ${listed(point)} ${rendered(3)}")
@@ -75,5 +85,6 @@ main :: fn() -> i32 {
     println("${first(3)} ${first(Code(3))}")
     println("${listed_alone(3)} ${listed_alone(Code(3))}")
     println("${tested(3)} ${tested(ByX(point))}")
+    println(tested_either(pick(point)))
     return 0
 }

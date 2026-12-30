@@ -33,4 +33,5 @@ let in what T3118 keeps out of a slot of the trait.
 ## Consequences
 
 - A type parameter bound to a whole union (`f<ByX | Node>`) is erased before its instance
-  is lowered: a trait test on it still runs the backing's impl.
+  is lowered: a trait test on it still ran the backing's impl, until such a union became a
+  kept argument (2026-12-30), refused like the distinct alone.

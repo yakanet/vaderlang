@@ -21,7 +21,8 @@ are written. Two ways around them ran the wrong impl in silence:
   rule sits where every bound is judged, so a call, a literal and an impl agree.
 - **The lowering refuses what only an instance shows** (M5011), as M5008 does for the
   fields of a type parameter. A value entering a slot goes through `enter_slot`, a call
-  on a union through `virtual_call`: each reads the types of the instance.
+  on a union through `virtual_call`: each reads the types of the instance. A union holding
+  a distinct over an object is a kept type argument, so its instance shows it.
 
 ## Alternatives
 

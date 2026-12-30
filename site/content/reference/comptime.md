@@ -61,6 +61,8 @@ A **reflection intrinsic** `@name(args)` is an expression answered from the type
 
 An argument `T: type` is a type written out or a type parameter. `@size_of` also takes the type another reflection gives: `@size_of(@type_of(x))`, `@size_of(f.type)`. A wrong argument count or unknown name is an error.
 
+In a member of a generic impl, a parameter of the impl bound to a struct, an array or a union has only its size and alignment: the members share one body for all of these. Asking which type it is, by its name, its fields, the traits it implements or a comparison (`f.type == Point`), is an error. Call a generic function from outside the impl instead.
+
 | Signature | Result |
 |-----------|--------|
 | `@size_of(T: type) -> i64`, `@align_of(T: type) -> i64` | Width and alignment in bytes of a slot holding a `T`. |
