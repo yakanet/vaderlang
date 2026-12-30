@@ -50,7 +50,7 @@ infer_binary :: fn(
     left := check_expr(e.left, left_slot, typed, diags)
     if e.op == .Is {
         rhs_ty :: type_operand(e.right, typed, diags)
-        check_is_overlap(e.right.span, left, rhs_ty, diags)
+        check_is_overlap(e.right.span, left, rhs_ty, typed, diags)
         check_is_test_target(left, rhs_ty, e.right.span, typed, diags)
         return TY_BOOL
     }
@@ -294,7 +294,8 @@ handled_by_clause :: fn(
         tested :: type_operand(test, typed, diags)
         check_is_test_target(remaining, tested, test.span, typed, diags)
         if remaining !is UnresolvedType
-            && equals_type(subtract_type_with_impls(remaining, tested, typed), remaining) {
+            && equals_type(subtract_type_with_impls(remaining, tested, typed), remaining)
+            && !may_overlap(remaining, tested, typed) {
             diags.push(
                 typecheck_error(
                     .ClauseHandlesNothing,
@@ -955,12 +956,12 @@ check_equality :: fn(
     // operand so a free-literal compare like `x == 0` (FreeInt vs i32, which
     // don't structurally overlap) is not flagged.
     if is_null_type(right) {
-        check_is_overlap(e.right.span, left, right, diags)
+        check_is_overlap(e.right.span, left, right, typed, diags)
         record_site(typed, e, .Operator, BUILTIN_CALLEE)
         return TY_BOOL
     }
     if is_null_type(left) {
-        check_is_overlap(e.right.span, right, left, diags)
+        check_is_overlap(e.right.span, right, left, typed, diags)
         record_site(typed, e, .Operator, BUILTIN_CALLEE)
         return TY_BOOL
     }
@@ -1361,12 +1362,13 @@ check_is_overlap :: fn(
     span: Span,
     scrut: Type,
     tested: Type,
+    typed: TypedProgram,
     diags: Diagnostic[*],
     context: string = "",
 ) -> void {
     if !is_overlap_checkable(scrut)  { return }
     if !is_overlap_checkable(tested) { return }
-    if may_overlap(scrut, tested)    { return }
+    if may_overlap(scrut, tested, typed) { return }
     diags.push(
         typecheck_error(
             .UnreachableIsTest,
@@ -1376,18 +1378,30 @@ check_is_overlap :: fn(
     )
 }
 
-// Whether a value of `scrut` may be a `tested` : they share a variant, or `tested`
-// names a type parameter that some binding turns into one of `scrut`'s variants
-// (`Box<T>` meets `Box<i32>`).
-may_overlap :: fn(scrut: Type, tested: Type) -> bool {
+// Whether a value of `scrut` may be a `tested` : they share a variant, a trait among
+// `scrut`'s variants holds one, or `tested` names a type parameter that some binding
+// turns into one of them (`Box<T>` meets `Box<i32>`).
+may_overlap :: fn(scrut: Type, tested: Type, typed: TypedProgram) -> bool {
     if types_overlap(scrut, tested) {
         return true
     }
-    if !type_contains_type_param(tested) {
-        return false
-    }
+    abstract :: type_contains_type_param(tested)
     for variant in union_variants(scrut) else [scrut] {
-        if may_coincide(tested, variant) {
+        if variant is TraitType && trait_may_hold(variant, tested, typed) {
+            return true
+        }
+        if abstract && may_coincide(tested, variant) {
+            return true
+        }
+    }
+    return false
+}
+
+// Whether a value of the trait `held` may be a `tested`, a variant of it for a union.
+// A type parameter may be bound to anything.
+trait_may_hold :: fn(held: TraitType, tested: Type, typed: TypedProgram) -> bool {
+    for t in union_variants(tested) else [tested] {
+        if !is_overlap_checkable(t) || trait_test_admits(t, held, typed) {
             return true
         }
     }

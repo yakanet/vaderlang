@@ -77,7 +77,7 @@ check_type_param_tests :: fn(
         sites :: typed.call_sites
         for table in instantiating_tables(sites) {
             for [site, callee] in table {
-                check_instance(callee, sites.instantiation_spans[site], tests_of, diags)
+                check_instance(callee, sites.instantiation_spans[site], tests_of, typed, diags)
             }
         }
     }
@@ -171,6 +171,7 @@ check_instance :: fn(
     callee: Callee,
     span: Span | null,
     tests_of: Map<i64, TypeParamTest[*]>,
+    typed: TypedProgram,
     diags: Diagnostic[*],
 ) -> void {
     if callee !is DirectFn || span == null {
@@ -187,7 +188,7 @@ check_instance :: fn(
         context :: ", in ${described_test(test, callee.decl.name)}"
         if !shares_tag(union_of([scrutinee, tested]), span, diags, context)
             && type_contains_type_param(test.tested) {
-            check_is_overlap(span, scrutinee, tested, diags, context)
+            check_is_overlap(span, scrutinee, tested, typed, diags, context)
         }
     }
 }

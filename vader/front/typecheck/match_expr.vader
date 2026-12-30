@@ -333,7 +333,7 @@ cover_pattern :: fn(
         is AST.IsPattern          -> {
             matched :: pattern_type_of(pattern.ty, typed, scratch_diags())
             check_is_test_target(scrut, matched, pattern.span, typed, diags)
-            check_is_overlap(pattern.span, scrut, matched, diags)
+            check_is_overlap(pattern.span, scrut, matched, typed, diags)
             if !guarded {
                 cover_type(coverage, matched, pattern.span, typed, diags)
             }

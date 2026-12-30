@@ -1,0 +1,159 @@
+# Lower
+
+## snippet
+  snippet.MyErr :: struct { m: string }  // snippet$MyErr
+  snippet.Other :: struct { n: i32 }  // snippet$Other
+  snippet.MyErr.why :: fn(self: MyErr) -> string {  // snippet$MyErr$Err$why
+      self.m
+  }
+  snippet.Other.why :: fn(self: Other) -> string {  // snippet$Other$Err$why
+      "other"
+  }
+  snippet.describe :: fn(x: Err | i32 | string) -> string {  // snippet$describe
+      if (x is Err) || (x is string) {
+          if x is MyErr {
+              return concat_2("mine ", MyErr(x).m)
+          }
+          if x is Err {
+              return @vcall(snippet.Err.why, Err(x))
+          }
+          return concat_2("text ", string(x))
+      }
+      return "int"
+  }
+  snippet.arm :: fn(x: Err | null | string) -> string {  // snippet$arm
+      {
+          if x is MyErr {
+              concat_2("mine ", MyErr(x).m)
+          } else if x is Err {
+              @vcall(snippet.Err.why, Err(x))
+          } else if x is string {
+              string(x)
+          } else if x is null {
+              "null"
+          } else {
+              @unreachable("non-exhaustive match (T3013 should have caught this)")
+          } :string
+      } :string
+  }
+  snippet.found :: fn(n: i32) -> Err | null {  // snippet$found
+      if n == 0 {
+          return MyErr { .m = "a" }
+      }
+      if n == 1 {
+          return Other { .n = 1 }
+      }
+      return null
+  }
+  snippet.handled :: fn(n: i32) -> string {  // snippet$handled
+      x: Err = {
+          __fallback_0: Err | null = snippet.found(n)
+          x: Err | null = __fallback_0
+          if __fallback_0 is MyErr {
+              {
+                  return concat_2("mine ", MyErr(x).m)
+              }
+          } else if __fallback_0 is null {
+              {
+                  return "none"
+              }
+          } else {
+              Err(__fallback_0)
+          } :Err
+      }
+      return @vcall(snippet.Err.why, x)
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      std.console.println<string>(concat_3(snippet.describe(MyErr { .m = "a" }), ", ", snippet.describe(Other { .n = 1 })))
+      std.console.println<string>(concat_3(snippet.describe("s"), ", ", snippet.describe(3)))
+      std.console.println<string>(concat_7(snippet.arm(MyErr { .m = "a" }), ", ", snippet.arm(Other { .n = 1 }), ", ", snippet.arm("s"), ", ", snippet.arm(null)))
+      std.console.println<string>(concat_5(snippet.handled(0), ", ", snippet.handled(1), ", ", snippet.handled(2)))
+      return 0
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  concat_3 :: fn(p0: string, p1: string, p2: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c2)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_intern_string(buf, c2)
+  }
+  concat_7 :: fn(p0: string, p1: string, p2: string, p3: string, p4: string, p5: string, p6: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      c3: i64 = c2 +% std_core$Intrinsic$byte_len(p3)
+      c4: i64 = c3 +% std_core$Intrinsic$byte_len(p4)
+      c5: i64 = c4 +% std_core$Intrinsic$byte_len(p5)
+      c6: i64 = c5 +% std_core$Intrinsic$byte_len(p6)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c6)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_write_string(buf, c2, p3)
+      std_core$Intrinsic$buffer_write_string(buf, c3, p4)
+      std_core$Intrinsic$buffer_write_string(buf, c4, p5)
+      std_core$Intrinsic$buffer_write_string(buf, c5, p6)
+      std_core$Intrinsic$buffer_intern_string(buf, c6)
+  }
+  concat_5 :: fn(p0: string, p1: string, p2: string, p3: string, p4: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      c3: i64 = c2 +% std_core$Intrinsic$byte_len(p3)
+      c4: i64 = c3 +% std_core$Intrinsic$byte_len(p4)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c4)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_write_string(buf, c2, p3)
+      std_core$Intrinsic$buffer_write_string(buf, c3, p4)
+      std_core$Intrinsic$buffer_intern_string(buf, c4)
+  }
+  vtable snippet.Err.why for MyErr  snippet.MyErr.why  // snippet$MyErr$Err$why
+  vtable snippet.Err.why for Other  snippet.Other.why  // snippet$Other$Err$why
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec

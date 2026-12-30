@@ -1,0 +1,621 @@
+module _main
+type 0 scalar null
+type 1 scalar void
+type 2 struct snippet$MyErr { m:3 }
+type 3 scalar string
+type 4 struct snippet$Other { n:7 }
+type 5 union any 6,7,3
+type 6 ref snippet$Err
+type 7 scalar i32
+type 8 union any 6,0,3
+type 9 union any 6,0
+type 10 scalar i64
+type 11 struct std_core$Buffer {  }
+type 12 array 13
+type 13 scalar u8
+type 14 scalar bool
+type 15 scalar u64
+string 0 "other"
+string 1 "mine "
+string 2 "text "
+string 3 "int"
+string 4 "null"
+string 5 "a"
+string 6 "none"
+string 7 ", "
+string 8 "s"
+string 9 "\n"
+import 0 bytes std_core$Runtime$bytes service=bytes result_type=12 param_types=3 param_c_out= param_by_address= (string) -> ref
+import 1 extern :write system_posix$write$extern_import result_type=10 param_types=7,12,15 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 2 extern :vader_last_errno system_runtime$vader_last_errno result_type=7 result_c_type=int32_t library_headers=vader.h () -> i32
+import 3 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
+impl 2 snippet$Err
+impl 4 snippet$Err
+impl 11 std_core$ByteAccess
+vtable snippet$Err.why 2 0
+vtable snippet$Err.why 4 1
+export main 6
+
+fn 0 snippet$MyErr$Err$why (ref) -> string
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$MyErr.m
+  ref.cast 3   ; string
+  return
+end
+
+fn 1 snippet$Other$Err$why (ref) -> string
+  string.const 0   ; "other"
+  return
+end
+
+fn 2 snippet$describe (any) -> string
+  local or_res bool
+  local $field_8 string
+  local.get 0   ; arg 0
+  type_check 6   ; ref snippet$Err
+  if $L0 void
+    bool.const true
+    local.set 1   ; or_res
+  else
+    local.get 0   ; arg 0
+    type_check 3   ; string
+    local.set 1   ; or_res
+  end $L0
+  local.get 1   ; or_res
+  if $L1 void
+  else
+    string.const 3   ; "int"
+    return
+  end $L1
+  local.get 0   ; arg 0
+  type_check 2   ; snippet$MyErr
+  if $L2 void
+    local.get 0   ; arg 0
+    ref.cast 2   ; snippet$MyErr
+    struct.get 2 0   ; snippet$MyErr.m
+    ref.cast 3   ; string
+    local.set 2   ; $field_8
+    string.const 1   ; "mine "
+    local.get 2   ; $field_8
+    call 7   ; concat_2
+    return
+  end $L2
+  local.get 0   ; arg 0
+  type_check 6   ; ref snippet$Err
+  if $L3 void
+  else
+    local.get 0   ; arg 0
+    ref.cast 3   ; string
+    local.set 2   ; $field_8
+    string.const 2   ; "text "
+    local.get 2   ; $field_8
+    call 7   ; concat_2
+    return
+  end $L3
+  local.get 0   ; arg 0
+  virtual.call 1 snippet$Err.why -> string
+  return
+end
+
+fn 3 snippet$arm (any) -> string
+  local if_res string
+  local.get 0   ; arg 0
+  type_check 2   ; snippet$MyErr
+  if $L0 void
+    local.get 0   ; arg 0
+    ref.cast 2   ; snippet$MyErr
+    struct.get 2 0   ; snippet$MyErr.m
+    ref.cast 3   ; string
+    local.set 1   ; if_res
+    string.const 1   ; "mine "
+    local.get 1   ; if_res
+    call 7   ; concat_2
+    local.tee 1   ; if_res
+    return
+  end $L0
+  local.get 0   ; arg 0
+  type_check 6   ; ref snippet$Err
+  if $L1 void
+    local.get 0   ; arg 0
+    virtual.call 1 snippet$Err.why -> string
+    local.set 1   ; if_res
+  else
+    local.get 0   ; arg 0
+    type_check 3   ; string
+    if $L2 void
+      local.get 0   ; arg 0
+      ref.cast 3   ; string
+      local.set 1   ; if_res
+    else
+      local.get 0   ; arg 0
+      type_check 0   ; null
+      if $L3 void
+      else
+        unreachable "non-exhaustive match (T3013 should have caught this)"
+      end $L3
+      string.const 4   ; "null"
+      local.set 1   ; if_res
+    end $L2
+  end $L1
+  local.get 1   ; if_res
+  return
+end
+
+fn 4 snippet$found (i32) -> any
+  local.get 0   ; arg 0
+  i32.const 0
+  i32.eq
+  if $L0 void
+    string.const 5   ; "a"
+    struct.new 2   ; snippet$MyErr
+    return
+  end $L0
+  local.get 0   ; arg 0
+  i32.const 1
+  i32.eq
+  if $L1 void
+  else
+    null.const
+    return
+  end $L1
+  i32.const 1
+  struct.new 4   ; snippet$Other
+  return
+end
+
+fn 5 snippet$handled (i32) -> string
+  local __fallback_0 any
+  local x any
+  local $field_8 string
+  local.get 0   ; arg 0
+  call 4   ; snippet$found
+  local.tee 1   ; __fallback_0
+  local.set 2   ; x
+  local.get 1   ; __fallback_0
+  type_check 2   ; snippet$MyErr
+  if $L0 void
+    local.get 2   ; x
+    ref.cast 2   ; snippet$MyErr
+    struct.get 2 0   ; snippet$MyErr.m
+    ref.cast 3   ; string
+    local.set 3   ; $field_8
+    string.const 1   ; "mine "
+    local.get 3   ; $field_8
+    call 7   ; concat_2
+    return
+  end $L0
+  local.get 1   ; __fallback_0
+  type_check 0   ; null
+  if $L1 void
+    string.const 6   ; "none"
+    return
+  end $L1
+  local.get 1   ; __fallback_0
+  virtual.call 1 snippet$Err.why -> string
+  return
+end
+
+fn 6 snippet$main () -> i32
+  local $call_2 string
+  local $call_6 string
+  local $call_23 string
+  local $call_26 string
+  string.const 5   ; "a"
+  struct.new 2   ; snippet$MyErr
+  call 2   ; snippet$describe
+  local.set 0   ; $call_2
+  i32.const 1
+  struct.new 4   ; snippet$Other
+  call 2   ; snippet$describe
+  local.set 1   ; $call_6
+  local.get 0   ; $call_2
+  string.const 7   ; ", "
+  local.get 1   ; $call_6
+  call 8   ; concat_3
+  call 14   ; std_console$println__string
+  string.const 8   ; "s"
+  retag 3   ; string
+  call 2   ; snippet$describe
+  local.set 0   ; $call_2
+  i32.const 3
+  retag 7   ; i32
+  call 2   ; snippet$describe
+  local.set 1   ; $call_6
+  local.get 0   ; $call_2
+  string.const 7   ; ", "
+  local.get 1   ; $call_6
+  call 8   ; concat_3
+  call 14   ; std_console$println__string
+  string.const 5   ; "a"
+  struct.new 2   ; snippet$MyErr
+  call 3   ; snippet$arm
+  local.set 0   ; $call_2
+  i32.const 1
+  struct.new 4   ; snippet$Other
+  call 3   ; snippet$arm
+  local.set 1   ; $call_6
+  string.const 8   ; "s"
+  retag 3   ; string
+  call 3   ; snippet$arm
+  local.set 2   ; $call_23
+  null.const
+  call 3   ; snippet$arm
+  local.set 3   ; $call_26
+  local.get 0   ; $call_2
+  string.const 7   ; ", "
+  local.get 1   ; $call_6
+  string.const 7   ; ", "
+  local.get 2   ; $call_23
+  string.const 7   ; ", "
+  local.get 3   ; $call_26
+  call 9   ; concat_7
+  call 14   ; std_console$println__string
+  i32.const 0
+  call 5   ; snippet$handled
+  local.set 0   ; $call_2
+  i32.const 1
+  call 5   ; snippet$handled
+  local.set 1   ; $call_6
+  i32.const 2
+  call 5   ; snippet$handled
+  local.set 2   ; $call_23
+  local.get 0   ; $call_2
+  string.const 7   ; ", "
+  local.get 1   ; $call_6
+  string.const 7   ; ", "
+  local.get 2   ; $call_23
+  call 10   ; concat_5
+  call 14   ; std_console$println__string
+  i32.const 0
+  return
+end
+
+fn 7 concat_2 (string,string) -> string
+  local c0 i64
+  local $call_4 i64
+  local buf ref
+  local.get 0   ; arg 0
+  string.byte_len
+  local.set 2   ; c0
+  local.get 1   ; arg 1
+  string.byte_len
+  local.set 3   ; $call_4
+  local.get 2   ; c0
+  local.get 3   ; $call_4
+  i64.add
+  local.tee 3   ; $call_4
+  buffer.new
+  local.tee 4   ; buf
+  i64.const 0
+  local.get 0   ; arg 0
+  buffer_write_string
+  local.get 4   ; buf
+  local.get 2   ; c0
+  local.get 1   ; arg 1
+  buffer_write_string
+  local.get 4   ; buf
+  local.get 3   ; $call_4
+  buffer_to_string
+  return
+end
+
+fn 8 concat_3 (string,string,string) -> string
+  local c0 i64
+  local $call_5 i64
+  local $call_8 i64
+  local buf ref
+  local.get 0   ; arg 0
+  string.byte_len
+  local.set 3   ; c0
+  local.get 1   ; arg 1
+  string.byte_len
+  local.set 4   ; $call_5
+  local.get 3   ; c0
+  local.get 4   ; $call_5
+  i64.add
+  local.set 4   ; $call_5
+  local.get 2   ; arg 2
+  string.byte_len
+  local.set 5   ; $call_8
+  local.get 4   ; $call_5
+  local.get 5   ; $call_8
+  i64.add
+  local.tee 5   ; $call_8
+  buffer.new
+  local.tee 6   ; buf
+  i64.const 0
+  local.get 0   ; arg 0
+  buffer_write_string
+  local.get 6   ; buf
+  local.get 3   ; c0
+  local.get 1   ; arg 1
+  buffer_write_string
+  local.get 6   ; buf
+  local.get 4   ; $call_5
+  local.get 2   ; arg 2
+  buffer_write_string
+  local.get 6   ; buf
+  local.get 5   ; $call_8
+  buffer_to_string
+  return
+end
+
+fn 9 concat_7 (string,string,string,string,string,string,string) -> string
+  local c0 i64
+  local $call_9 i64
+  local $call_12 i64
+  local $call_15 i64
+  local $call_18 i64
+  local $call_21 i64
+  local $call_24 i64
+  local buf ref
+  local.get 0   ; arg 0
+  string.byte_len
+  local.set 7   ; c0
+  local.get 1   ; arg 1
+  string.byte_len
+  local.set 8   ; $call_9
+  local.get 7   ; c0
+  local.get 8   ; $call_9
+  i64.add
+  local.set 8   ; $call_9
+  local.get 2   ; arg 2
+  string.byte_len
+  local.set 9   ; $call_12
+  local.get 8   ; $call_9
+  local.get 9   ; $call_12
+  i64.add
+  local.set 9   ; $call_12
+  local.get 3   ; arg 3
+  string.byte_len
+  local.set 10   ; $call_15
+  local.get 9   ; $call_12
+  local.get 10   ; $call_15
+  i64.add
+  local.set 10   ; $call_15
+  local.get 4   ; arg 4
+  string.byte_len
+  local.set 11   ; $call_18
+  local.get 10   ; $call_15
+  local.get 11   ; $call_18
+  i64.add
+  local.set 11   ; $call_18
+  local.get 5   ; arg 5
+  string.byte_len
+  local.set 12   ; $call_21
+  local.get 11   ; $call_18
+  local.get 12   ; $call_21
+  i64.add
+  local.set 12   ; $call_21
+  local.get 6   ; arg 6
+  string.byte_len
+  local.set 13   ; $call_24
+  local.get 12   ; $call_21
+  local.get 13   ; $call_24
+  i64.add
+  local.tee 13   ; $call_24
+  buffer.new
+  local.tee 14   ; buf
+  i64.const 0
+  local.get 0   ; arg 0
+  buffer_write_string
+  local.get 14   ; buf
+  local.get 7   ; c0
+  local.get 1   ; arg 1
+  buffer_write_string
+  local.get 14   ; buf
+  local.get 8   ; $call_9
+  local.get 2   ; arg 2
+  buffer_write_string
+  local.get 14   ; buf
+  local.get 9   ; $call_12
+  local.get 3   ; arg 3
+  buffer_write_string
+  local.get 14   ; buf
+  local.get 10   ; $call_15
+  local.get 4   ; arg 4
+  buffer_write_string
+  local.get 14   ; buf
+  local.get 11   ; $call_18
+  local.get 5   ; arg 5
+  buffer_write_string
+  local.get 14   ; buf
+  local.get 12   ; $call_21
+  local.get 6   ; arg 6
+  buffer_write_string
+  local.get 14   ; buf
+  local.get 13   ; $call_24
+  buffer_to_string
+  return
+end
+
+fn 10 concat_5 (string,string,string,string,string) -> string
+  local c0 i64
+  local $call_7 i64
+  local $call_10 i64
+  local $call_13 i64
+  local $call_16 i64
+  local buf ref
+  local.get 0   ; arg 0
+  string.byte_len
+  local.set 5   ; c0
+  local.get 1   ; arg 1
+  string.byte_len
+  local.set 6   ; $call_7
+  local.get 5   ; c0
+  local.get 6   ; $call_7
+  i64.add
+  local.set 6   ; $call_7
+  local.get 2   ; arg 2
+  string.byte_len
+  local.set 7   ; $call_10
+  local.get 6   ; $call_7
+  local.get 7   ; $call_10
+  i64.add
+  local.set 7   ; $call_10
+  local.get 3   ; arg 3
+  string.byte_len
+  local.set 8   ; $call_13
+  local.get 7   ; $call_10
+  local.get 8   ; $call_13
+  i64.add
+  local.set 8   ; $call_13
+  local.get 4   ; arg 4
+  string.byte_len
+  local.set 9   ; $call_16
+  local.get 8   ; $call_13
+  local.get 9   ; $call_16
+  i64.add
+  local.tee 9   ; $call_16
+  buffer.new
+  local.tee 10   ; buf
+  i64.const 0
+  local.get 0   ; arg 0
+  buffer_write_string
+  local.get 10   ; buf
+  local.get 5   ; c0
+  local.get 1   ; arg 1
+  buffer_write_string
+  local.get 10   ; buf
+  local.get 6   ; $call_7
+  local.get 2   ; arg 2
+  buffer_write_string
+  local.get 10   ; buf
+  local.get 7   ; $call_10
+  local.get 3   ; arg 3
+  buffer_write_string
+  local.get 10   ; buf
+  local.get 8   ; $call_13
+  local.get 4   ; arg 4
+  buffer_write_string
+  local.get 10   ; buf
+  local.get 9   ; $call_16
+  buffer_to_string
+  return
+end
+
+fn 11 std_console$write (u8,string) -> void
+  local buf ref
+  local sent i64
+  local $len_7 i64
+  local $len_9 i64
+  local chunk ref
+  local n i32
+  local $cast_16 i64
+  local.get 0   ; arg 0
+  local.get 1   ; arg 1
+  call 12   ; std_console$write_text
+  if $L0 void
+    return
+  end $L0
+  local.get 1   ; arg 1
+  call.import 0   ; std_core$Runtime$bytes
+  local.set 2   ; buf
+  i64.const 0
+  local.set 3   ; sent
+  loop $L1 void
+    local.get 2   ; buf
+    array.len
+    local.set 4   ; $len_7
+    local.get 3   ; sent
+    local.get 4   ; $len_7
+    i64.ge
+    if $L2 void
+    else
+      local.get 2   ; buf
+      array.len
+      local.set 5   ; $len_9
+      local.get 2   ; buf
+      local.get 3   ; sent
+      local.get 5   ; $len_9
+      array.slice 12   ; u8[]
+      local.set 6   ; chunk
+      local.get 0   ; arg 0
+      local.get 6   ; chunk
+      call 13   ; std_console$write_bytes
+      local.tee 7   ; n
+      i32.const 0
+      i32.le
+      if $L3 void
+        return
+      end $L3
+      local.get 7   ; n
+      i32.to_i64
+      local.set 8   ; $cast_16
+      local.get 3   ; sent
+      local.get 8   ; $cast_16
+      i64.checked_add
+      local.set 3   ; sent
+      br $L1
+    end $L2
+  end $L1
+  return
+end
+
+fn 12 std_console$write_text (u8,string) -> bool
+  bool.const false
+  return
+end
+
+fn 13 std_console$write_bytes (u8,ref) -> i32
+  local fd i32
+  local written i64
+  local.get 0   ; arg 0
+  i32.const 0
+  i32.eq
+  if $L0 void
+    i32.const 1
+    local.set 2   ; fd
+  else
+    i32.const 2
+    local.set 2   ; fd
+  end $L0
+  local.get 2   ; fd
+  local.get 1   ; arg 1
+  call 15   ; system_posix$write
+  local.tee 3   ; written
+  i64.const 0
+  i64.lt
+  if $L1 void
+    call.import 2   ; system_runtime$vader_last_errno
+    i32.const 32
+    i32.eq
+    if $L2 void
+      call.import 3   ; system_runtime$vader_end_on_broken_pipe
+      local.get 3   ; written
+      i64.to_i32
+      return
+    end $L2
+    local.get 3   ; written
+    i64.to_i32
+    return
+  end $L1
+  local.get 3   ; written
+  i64.to_i32
+  return
+end
+
+fn 14 std_console$println__string (string) -> void
+  local $call_3 string
+  local.get 0   ; arg 0
+  string.const 9   ; "\n"
+  call 7   ; concat_2
+  local.set 1   ; $call_3
+  i32.const 0
+  local.get 1   ; $call_3
+  call 11   ; std_console$write
+  return
+end
+
+fn 15 system_posix$write (i32,ref) -> i64
+  local $cast_3 u64
+  local.get 1   ; arg 1
+  array.len
+  i64.to_i64
+  local.set 2   ; $cast_3
+  local.get 0   ; arg 0
+  local.get 1   ; arg 1
+  local.get 2   ; $cast_3
+  call.import 1   ; system_posix$write$extern_import
+  return
+end

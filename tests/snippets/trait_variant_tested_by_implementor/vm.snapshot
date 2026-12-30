@@ -1,0 +1,7 @@
+# stdout
+mine a, other
+text s, int
+mine a, other, s, null
+mine a, other, none
+# exit
+0

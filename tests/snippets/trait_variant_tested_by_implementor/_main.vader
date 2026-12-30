@@ -1,0 +1,69 @@
+// A union holding a trait, whether written or given by a `||` of tests: a later test
+// against an implementor of the trait may match, an `else is` included, and narrows
+// to it.
+//
+// Expected, one line each: "mine a, other", "text s, int", "mine a, other, s, null",
+// "mine a, other, none".
+
+module "snippet"
+
+import "std/console"
+
+Err :: trait {
+    why :: fn(self) -> string
+}
+MyErr :: struct { m: string }
+Other :: struct { n: i32 }
+MyErr implements Err {
+    why :: fn(self) -> string = self.m
+}
+Other implements Err {
+    why :: fn(self) -> string = "other"
+}
+
+describe :: fn(x: Err | string | i32) -> string {
+    if x is Err || x is string {
+        if x is MyErr {
+            return "mine ${x.m}"
+        }
+        if x is Err {
+            return x.why()
+        }
+        return "text ${x}"
+    }
+    return "int"
+}
+
+arm :: fn(x: Err | string | null) -> string = match x {
+    is MyErr  -> "mine ${x.m}"
+    is Err    -> x.why()
+    is string -> x
+    is null   -> "null"
+}
+
+found :: fn(n: i32) -> Err | null {
+    if n == 0 {
+        return MyErr { "a" }
+    }
+    if n == 1 {
+        return Other { 1 }
+    }
+    return null
+}
+
+handled :: fn(n: i32) -> string {
+    x :: found(n) else is MyErr {
+        return "mine ${x.m}"
+    } else {
+        return "none"
+    }
+    return x.why()
+}
+
+main :: fn() -> i32 {
+    println("${describe(MyErr { "a" })}, ${describe(Other { 1 })}")
+    println("${describe("s")}, ${describe(3)}")
+    println("${arm(MyErr { "a" })}, ${arm(Other { 1 })}, ${arm("s")}, ${arm(null)}")
+    println("${handled(0)}, ${handled(1)}, ${handled(2)}")
+    return 0
+}
