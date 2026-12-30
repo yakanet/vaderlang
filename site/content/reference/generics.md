@@ -33,7 +33,7 @@ A call writes explicit type arguments after the callee's name, in any call form 
 
 ## Bounds
 
-A bound follows the parameter after `:` and names traits, or `Int` (§*Range types*), joined by `&` and all required. Any other type is an error: `fn<N: i32>`. A union is an error as a bound, as in a trait's composition: `null` goes where the parameter is used, `fn<T: Bump>(x: T | null)`, never `fn<T: Bump | null>(x: T)`.
+A bound follows the parameter after `:` and names traits, or `Int` (§*Range types*), joined by `&` and all required. Any other type is an error: `fn<N: i32>`, or `fn<T: type>`, a type parameter being always a type (`fn<T>`). A union is an error as a bound, as in a trait's composition: `null` goes where the parameter is used, `fn<T: Bump>(x: T | null)`, never `fn<T: Bump | null>(x: T)`.
 
 A type parameter written beside `null` in a signature cannot be bound to a type that can hold `null`. There, the `null` says a value is absent, and a `T` holding one would read the same:
 

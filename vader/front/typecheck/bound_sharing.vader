@@ -3,6 +3,7 @@
 module "vader/front/typecheck"
 
 import "std/collections"
+import "std/iter"
 AST :: import "toolchain/ast"
 import "toolchain/diagnostics"
 import "vader/core/types"
@@ -168,9 +169,12 @@ export bound_traits :: fn(bound: AST.Expr, resolved: ResolvedModule) -> TraitTyp
 }
 
 // Report what is wrong with the traits the bounds of the module `resolved` name. The
-// readers of a bound resolve it again, each in silence.
+// readers of a bound resolve it again, each in silence. `@fields(T, Bound)` judges its own.
 check_bounds :: fn(resolved: ResolvedModule, diags: Diagnostic[*]) -> void {
-    for [_, declared] in resolved.type_param_bounds {
+    for [id, declared] in resolved.type_param_bounds {
+        if resolved.field_loops.values().any_match((l) -> l.field_type.id == id) {
+            continue
+        }
         collect_bound_trait_types(declared.bound, resolved, [], diags)
     }
 }
@@ -190,6 +194,11 @@ collect_bound_trait_types :: fn(
     bound_type :: type_from_expr(bound, resolved, diags)
     if bound_type is TraitType {
         out.push(bound_type)
+        return
+    }
+    if bound_type is TypeMetaType {
+        diags.push(typecheck_error(.TypeMismatch, bound.span,
+            "a type parameter is always a type: write `<T>`, with no `type` in its bound"))
         return
     }
     // A union written in the bound is the resolver's to report (R2042).

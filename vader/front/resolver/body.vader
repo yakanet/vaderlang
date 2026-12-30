@@ -327,12 +327,10 @@ walk_decl :: fn(self: ResolveState, d: AST.Decl) -> void {
         is AST.ImplDecl      -> { self.walk_impl_decl(d) }
         is AST.TypeAliasDecl -> {
             self.scope.push()
-            // An alias's bounds are checked, not recorded : nothing enforces them.
+            // Each bound names traits (`check_bounds`), but nothing holds an argument of the
+            // alias to it.
             for tp in d.type_params {
-                self.bind_type_param(tp)
-                if tp.bound !is null {
-                    self.checked_bound(tp, tp.bound)
-                }
+                self.declare_type_param(tp)
             }
             self.walk_opt_expr(d.aliased)
             self.scope.pop()
@@ -361,19 +359,13 @@ walk_enum_decl :: fn(self: ResolveState, d: AST.EnumDecl) -> void {
 // type of the scope (`<Step = i32>`) or an earlier parameter. Its declaration site is
 // recorded in `idents` : the typecheck reads every declared type parameter's symbol
 // from there (`record_type_param_symbols`), and so do explicit type arguments and
-// bounds.
-bind_type_param :: fn(self: ResolveState, tp: AST.TypeParam) -> Symbol {
+// bounds. The bound is recorded for the typecheck to hold `tp` to.
+declare_type_param :: fn(self: ResolveState, tp: AST.TypeParam) -> Symbol {
     sym :: self.mint_local(.TypeParam, tp.name, tp.span)
     self.idents[tp.span.hash()] = sym
     self.scope.bind(tp.name, sym)
     self.walk_opt_expr(tp.bound)
     self.walk_opt_expr(tp.default)
-    return sym
-}
-
-// `bind_type_param`, then record the bound the typecheck holds `tp` to.
-declare_type_param :: fn(self: ResolveState, tp: AST.TypeParam) -> Symbol {
-    sym :: self.bind_type_param(tp)
     bound :: tp.bound else return sym
     self.bound_by(sym, self.checked_bound(tp, bound))
     return sym

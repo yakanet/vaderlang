@@ -1,5 +1,6 @@
 // A bound names traits, or `Int`: a primitive, a struct or a union under a name bounds
-// nothing, so each is T3001, on a function, a struct, an impl and a composed trait.
+// nothing, so each is T3001, on a function, a struct, an impl, a composed trait and an
+// alias. `type` bounds nothing either : a parameter is always a type.
 module "snippet"
 
 Point :: struct {
@@ -25,6 +26,10 @@ T[] implements<T: Point> Size -> i32(self.len())
 Ranked :: trait : i32 {
     rank :: fn(self) -> i32
 }
+
+Several<T: Point> :: T[] | T
+
+known :: fn<T: type & Display>(x: T) -> T = x
 
 whole :: fn<N: Int>(n: N) -> i64 = n
 sized :: fn<S: Size & Display>(s: S) -> i32 = s.size()

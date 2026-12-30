@@ -50,7 +50,19 @@ A type may stand where an expression does. Its type is the **metatype**, `type`,
 - what a local or a constant names (`word :: u16`);
 - an element of the list a `@comptime for` walks (`@fields(T)`, `@type_args(T)`).
 
-Anywhere else it is an error: an argument, a field, an element of an array, a result, the value an `if` picks in a body. A function takes a type as a type parameter: `width<u16>(x)`.
+Anywhere else it is an error: an argument, a field, an element of an array, the value an `if` picks in a body. A function takes a type as a type parameter: `width<u16>(x)`.
+
+A function may return a `type`, for a `@comptime` constant only. The constant is compared and measured, but does not name the type of a value yet:
+
+```vader
+pick :: fn(wide: bool) -> type = if wide { u64 } else { u16 }
+
+Word :: @comptime pick(true)
+Word == u64                      // true
+@size_of(Word)                   // 8
+w: Word: 3                       // error: Word is not written out
+pick(true) == u64                // error: pick runs for a constant only
+```
 
 ## Default integer
 

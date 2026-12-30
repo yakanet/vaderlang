@@ -1,14 +1,18 @@
-[11:17] error[T3001] type mismatch: a bound names traits, joined by `&`, got `i32`
-[11:1] warning[W0007] declaration is never used in its module: `number` is never used
-[12:1] warning[W0007] declaration is never used in its module: `point` is never used
-[12:29] error[T3001] type mismatch: a bound names traits, joined by `&`, got `Point`
-[13:16] error[T3001] type mismatch: a bound names traits, joined by `&`, got `null | Point`
-[13:1] warning[W0007] declaration is never used in its module: `maybe` is never used
-[15:1] warning[W0007] declaration is never used in its module: `Holder` is never used
-[15:21] error[T3001] type mismatch: a bound names traits, joined by `&`, got `string`
-[23:19] error[T3001] type mismatch: a bound names traits, joined by `&`, got `Point`
-[25:19] error[T3001] type mismatch: a bound names traits, joined by `&`, got `i32`
-[25:1] warning[W0007] declaration is never used in its module: `Ranked` is never used
-[29:1] warning[W0007] declaration is never used in its module: `whole` is never used
-[30:1] warning[W0007] declaration is never used in its module: `sized` is never used
-[9:1] warning[W0007] declaration is never used in its module: `Maybe` is never used
+[10:1] warning[W0007] declaration is never used in its module: `Maybe` is never used
+[12:17] error[T3001] type mismatch: a bound names traits, joined by `&`, got `i32`
+[12:1] warning[W0007] declaration is never used in its module: `number` is never used
+[13:1] warning[W0007] declaration is never used in its module: `point` is never used
+[13:29] error[T3001] type mismatch: a bound names traits, joined by `&`, got `Point`
+[14:16] error[T3001] type mismatch: a bound names traits, joined by `&`, got `null | Point`
+[14:1] warning[W0007] declaration is never used in its module: `maybe` is never used
+[16:1] warning[W0007] declaration is never used in its module: `Holder` is never used
+[16:21] error[T3001] type mismatch: a bound names traits, joined by `&`, got `string`
+[24:19] error[T3001] type mismatch: a bound names traits, joined by `&`, got `Point`
+[26:19] error[T3001] type mismatch: a bound names traits, joined by `&`, got `i32`
+[26:1] warning[W0007] declaration is never used in its module: `Ranked` is never used
+[30:12] error[T3001] type mismatch: a bound names traits, joined by `&`, got `Point`
+[30:1] warning[W0007] declaration is never used in its module: `Several` is never used
+[32:16] error[T3001] type mismatch: a type parameter is always a type: write `<T>`, with no `type` in its bound
+[32:1] warning[W0007] declaration is never used in its module: `known` is never used
+[34:1] warning[W0007] declaration is never used in its module: `whole` is never used
+[35:1] warning[W0007] declaration is never used in its module: `sized` is never used

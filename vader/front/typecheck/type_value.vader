@@ -73,7 +73,8 @@ compared_type :: fn(side: AST.Expr, typed: TypedProgram) -> Type | null {
 TypeValueWalk :: struct {
     typed: TypedProgram
     diags: Diagnostic[*]
-    /// The nodes the compiler reads a type at, marked as the walk enters their parent.
+    /// The nodes the compiler reads a type at : those of the bounds, then each marked as the
+    /// walk enters its parent.
     read_by_compiler: Set<i64> = Set<i64> {}
     /// The variables of the `@comptime for` loops entered, which hold a type unrefused.
     loop_variables: Set<i32> = Set<i32> {}
@@ -89,6 +90,9 @@ reject_run_time_types :: fn(decls: AST.Decl[], typed: TypedProgram, diags: Diagn
         return
     }
     walk :: TypeValueWalk { .typed, .diags }
+    for [_, declared] in typed.resolved.type_param_bounds {
+        walk.note_bound(declared.bound)
+    }
     for decl in decls {
         AST.inspect(decl, (n) -> walk.enter(n))
     }
@@ -121,6 +125,15 @@ enter :: fn(walk: TypeValueWalk, n: AST.Node) -> AST.Walk {
     }
     walk.note_places_read(n)
     return .Descend
+}
+
+// Mark the names `bound` joins : `check_bounds` reports the ones that are no trait.
+note_bound :: fn(walk: TypeValueWalk, bound: AST.Expr) -> void {
+    walk.read_by_compiler.add(bound.id)
+    if bound is AST.BinaryExpr && bound.op == .BitAnd {
+        walk.note_bound(bound.left)
+        walk.note_bound(bound.right)
+    }
 }
 
 refuse :: fn(walk: TypeValueWalk, e: AST.Expr, advice: string) -> void {
