@@ -950,11 +950,10 @@ test_a_breakpoint_in_a_task_stops_that_thread_and_each_thread_shows_its_stack ::
     assert_eq(json_at(stopped, ["body", "allThreadsStopped"]), "true")
     named :: threads_in(frames).map((t) -> "${int_at(t, ["id"])} ${name_of(t)}").collect()
     assert_eq(named.len(), 2)
-    assert_eq(named[0], "1 main")
+    assert_eq(named[0], r"""1 main, in join(Task "#1")""")
     // A debug run names a task after the place of its launch.
     launched :: named[1]
-    assert(launched.starts_with("2 task #1 (launched at "), launched)
-    assert(launched.ends_with("main.vader:14:10, in `main`)"), launched)
+    assert_eq(launched, "2 task #1 (launched at main.vader:14:10, in `main`)")
     traces :: responses_to(frames, "stackTrace")
     task :: stack_of(traces[0])
     assert_eq(name_of(task[0]), "work")
@@ -998,6 +997,43 @@ test_the_frames_of_a_thread_that_did_not_stop_have_scopes_variables_and_hovers :
     assert("done" in body_text(hovers[0], "result"), body_text(hovers[0], "result"))
     // `answer` is a local of the task, not of main.
     assert(!accepted(hovers[1]), "the hover over a local of another thread")
+}
+
+@test
+test_a_thread_is_named_after_the_call_it_waits_in :: fn() -> void {
+    source :: r"""
+        module "snippet"
+
+        import "std/console"
+        import "std/task"
+        import "std/time"
+
+        main :: fn() -> i32 {
+            jobs :: Channel<string> { .capacity = 1 }
+            reader :: launch(() -> jobs.receive())
+            joiner :: launch(() -> reader.join())
+            sleep(1.millis())
+            late :: launch(() -> 3)
+            println("stop here")
+            jobs.send("done")
+            _ :: joiner.join()
+            _ :: late.join()
+            return 0
+        }
+        """
+    frames :: debug(
+        "waits",
+        source,
+        [13],
+        [["threads", "{}"], ["continue", on_thread(1)]],
+    )
+    expected :: [
+        "main",
+        "task #1, in receive(Channel(0) []) (launched at main.vader:9:15, in `main`)",
+        r"""task #2, in join(Task "#1") (launched at main.vader:10:15, in `main`)""",
+        "task #3, not started (launched at main.vader:12:13, in `main`)",
+    ].join("\n")
+    assert_eq(threads_in(frames).map(name_of).join("\n"), expected)
 }
 
 @test

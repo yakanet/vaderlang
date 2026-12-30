@@ -47,6 +47,10 @@ export DapProgram :: struct {
     entry_index: i32
     /// Human-readable diagnostics rendered on a compile failure ; `""` on success.
     error:       string
+    /// The folder of the program, or of its project.
+    root:        Path = Path("")
+    /// The folders it imports libraries from: the code of any other file is its own.
+    libraries:   Path[] = []
 }
 
 // ---- server ----------------------------------------------------------------
@@ -92,7 +96,8 @@ export run_dap_server :: fn(compile: fn(string) -> DapProgram) -> i32 {
             placed :: place_breakpoints(bps, get_field(msg, "arguments"))
             respond(seq_cell, request_seq, command, true, placed)
         } else if command == "threads" {
-            respond(seq_cell, request_seq, command, true, threads_body(idle_threads()))
+            listed :: threads_body(idle_threads(), (t) -> t.name)
+            respond(seq_cell, request_seq, command, true, listed)
         } else if command == "disconnect" {
             respond(seq_cell, request_seq, command, true, empty_body())
             running = false
@@ -269,7 +274,11 @@ answer_until_disconnect :: fn(seq_cell: i32[]) -> void {
 // Continue so the program runs to its end).
 run_pause_loop :: fn(ctx: PauseCtx, seq_cell: i32[], bps: Breakpoints) -> StepMode {
     emit_stopped(seq_cell, ctx)
-    view :: PauseView { .threads = ctx.threads }
+    view :: PauseView {
+        .threads = ctx.threads,
+        .stopped = ctx.thread_id,
+        .program = bps.program,
+    }
     show_stack(view, ctx.thread_id, ctx.frames)
     for {
         frame :: read_frame() else return .Continue
@@ -298,7 +307,8 @@ run_pause_loop :: fn(ctx: PauseCtx, seq_cell: i32[], bps: Breakpoints) -> StepMo
                 respond(seq_cell, request_seq, command, true, variable_body(view, found, "result"))
             }
         } else if command == "threads" {
-            respond(seq_cell, request_seq, command, true, threads_body(view.threads))
+            listed :: threads_body(view.threads, (t) -> view.thread_label(t))
+            respond(seq_cell, request_seq, command, true, listed)
         } else if command == "setBreakpoints" {
             placed :: place_breakpoints(bps, get_field(msg, "arguments"))
             respond(seq_cell, request_seq, command, true, placed)
@@ -327,6 +337,10 @@ run_pause_loop :: fn(ctx: PauseCtx, seq_cell: i32[], bps: Breakpoints) -> StepMo
 // is the reference of its locals, and neither outlives the stop.
 PauseView :: struct {
     threads: PauseThread[*]
+    /// The id of the thread that stopped.
+    stopped: i32
+    /// The program that runs.
+    program: DapProgram | null
     /// The frames shown so far, by their id.
     frames: Map<i32, PauseFrame> = Map<i32, PauseFrame> {}
     /// The same, by the id of their thread.
@@ -366,13 +380,12 @@ show_stack :: fn(view: PauseView, thread_id: i32, frames: PauseFrame[]) -> Shown
 // The stack of `thread_id`, read the first time the client asks for it and kept for
 // the stop, during which the VM runs nothing.
 stack_of :: fn(view: PauseView, thread_id: i32) -> ShownFrame[*] {
-    known :: view.stacks[thread_id]
-    if known != null {
-        return known
-    }
     thread :: view.threads.find((t) -> t.id == thread_id) else return []
-    return show_stack(view, thread_id, thread.stack())
+    return stack_of_thread(view, thread)
 }
+
+stack_of_thread :: fn(view: PauseView, thread: PauseThread) -> ShownFrame[*] =
+    view.stacks[thread.id] else show_stack(view, thread.id, thread.stack())
 
 // Emit a `stopped` event : the client then requests the stack + scopes. A
 // non-empty `text` (the trap message on an exception stop) surfaces in VSCode's
@@ -437,18 +450,58 @@ capabilities :: fn() -> JsonValue {
 // with no stack.
 idle_threads :: fn() -> PauseThread[*] = [main_thread(() -> [])]
 
-// The body of `threads`.
-threads_body :: fn(threads: PauseThread[]) -> JsonValue {
+// The body of `threads`, each under the name `label` gives it.
+threads_body :: fn(threads: PauseThread[], label: fn(PauseThread) -> string) -> JsonValue {
     listed: JsonValue[*]: []
     for thread in threads {
         t :: Map<string, JsonValue> {}
         t["id"]   = JsonNumber(f64(thread.id))
-        t["name"] = JsonString(thread.name)
+        t["name"] = JsonString(label(thread))
         listed.push(JsonObject { .entries = t })
     }
     body :: Map<string, JsonValue> {}
     body["threads"] = JsonArray { .items = listed }
     return JsonObject { .entries = body }
+}
+
+// `task #3, in join(Task "#1") (launched at src/main.vader:12:5, in `main`)`, the place from
+// the folder of the program.
+thread_label :: fn(view: PauseView, thread: PauseThread) -> string {
+    doing :: view.doing(thread)
+    named :: if doing == "" { thread.name } else { "${thread.name}, ${doing}" }
+    if thread.site == "" {
+        return named
+    }
+    program :: view.program
+    root :: if program == null { "" } else { "${program.root}/" }
+    return "${named} (launched at ${thread.site.trim_prefix(root)})"
+}
+
+// What a thread that did not stop is at: the call its own code made, into a library, which
+// names what it waits for better than the primitive under it. "" for the one that stopped.
+doing :: fn(view: PauseView, thread: PauseThread) -> string {
+    if thread.id == view.stopped {
+        return ""
+    }
+    stack :: view.stack_of_thread(thread)
+    if stack.is_empty() {
+        return if thread.id == MAIN_THREAD_ID { "" } else { "not started" }
+    }
+    called := 0
+    for called < stack.len() && view.is_library(stack[called].frame) {
+        called += 1
+    }
+    // The program's own code parks through a library ; a task of a library alone is named
+    // after what it stands in.
+    alone :: called == 0 || called == stack.len()
+    call :: stack[if alone { 0 } else { called - 1 }].frame
+    return "in ${function_label(call.function_name)}(${call.arguments()})"
+}
+
+is_library :: fn(view: PauseView, frame: PauseFrame) -> bool {
+    program :: view.program else return false
+    file :: to_path(frame.file)
+    return program.libraries.any_match((folder) -> file.starts_with(folder))
 }
 
 // The `stackTrace` body of a thread: one frame per `PauseFrame`, innermost first,

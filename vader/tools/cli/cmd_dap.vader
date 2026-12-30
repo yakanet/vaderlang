@@ -8,6 +8,7 @@
 
 module "vader/tools/cli"
 
+import "std/iter"
 import "std/path"
 import "vader/emit/bytecode"
 import "vader/pipeline"
@@ -83,5 +84,13 @@ compile_for_dap :: fn(program: string) -> DapProgram {
         return DapProgram { .state = null, .entry_index = -1, .error = attached.message }
     }
     entry :: entry_index_for_file(module, le.lowered, path, state.main_index)
-    return DapProgram { .state, .entry_index = entry, .error = "" }
+    folder :: project_root else string(path.containing_folder())
+    return DapProgram {
+        .state,
+        .entry_index = entry,
+        .error = "",
+        .root = to_path(absolute_path(folder)),
+        // As the loader writes them, which the positions of the bytecode start with.
+        .libraries = library_roots(project_root, []).map((root) -> to_path(root.dir)).collect(),
+    }
 }

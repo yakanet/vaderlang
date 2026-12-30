@@ -521,6 +521,25 @@ shown_locals :: fn(scope: FrameScope) -> PauseVar[*] =
         .map((entry) -> shown_var(scope.view, entry.0, entry.1.value, entry.1.type))
         .collect()
 
+/// The arguments of a frame of `function`, as a call writes them.
+shown_arguments :: fn(
+    module: bc.BytecodeModule,
+    function: bc.BcFunction,
+    slots: Value[],
+) -> string {
+    tables :: module.debug_tables else return ""
+    names :: tables.slots[function.name] else return ""
+    view :: ValueView { .types = module.types, .tables }
+    count :: min(function.signature.params.len(), min(names.len(), slots.len()))
+    shown: string[*]: []
+    for i in 0..<count {
+        name :: names[i] else continue
+        held :: held_by(name, slots[i])
+        shown.push(shown_value(view, held.value, held.type, SHOWN_DEPTH))
+    }
+    return shown.join(", ")
+}
+
 /// What the expression `e` holds in `scope`.
 shown_expression :: fn(scope: FrameScope, e: Expr) -> PauseVar | EvaluationError {
     found :: scope.evaluated(e) else return found

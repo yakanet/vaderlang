@@ -332,7 +332,8 @@ debugged_threads :: fn(state: VmState) -> PauseThread[*] {
         machine :: guest.machine
         listed.push(PauseThread {
             .id    = guest.id,
-            .name  = thread_name(guest.number, guest.site, guest.fork),
+            .name  = thread_name(guest.number, "", guest.fork),
+            .site  = guest.site,
             .stack = () -> parked_stack(state, machine),
         })
     }

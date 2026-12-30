@@ -35,6 +35,7 @@ import "std/time"
 /// Two tasks are equal when they are the same task. A task shows as `task #N`,
 /// its number in the order the program started them.
 @task_shared
+@debug_view(text = t -> "#${t.number}")
 export Task :: struct<T> {
     @internal
     number: i64

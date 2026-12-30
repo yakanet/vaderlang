@@ -31,6 +31,10 @@ import "std/runtime/scheduler"
 /// that never makes a sender wait takes `UNBOUNDED`. A channel iterates over the
 /// messages it receives until it is closed and drained: `for job in jobs { ... }`.
 @task_shared
+@debug_view(
+    count = c -> c.count,
+    value = (c, i) -> c.items[(c.head + i) % c.items.len()],
+)
 export Channel :: struct<T> {
     // The fields keep this order, which `runtime/c/rt/channel.c` mirrors and
     // `vader/vm/guest_threads.vader` numbers: change the three together.

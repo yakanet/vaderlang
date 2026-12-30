@@ -61,6 +61,8 @@ export PauseFrame :: struct {
     /// Accurate only when the target is compiled `optimize = false` (no slot
     /// coalescing), which the DAP compile does.
     locals:        fn() -> PauseVar[*]
+    /// Its arguments as a call writes them, each cut short: `Task "#1", 3`.
+    arguments:     fn() -> string
     /// What an expression holds in the frame (`debug_eval.vader`).
     evaluate:      fn(Expr) -> PauseVar | EvaluationError
     /// Whether an expression holds there ; an error when it is no `bool`.
@@ -76,6 +78,8 @@ export PauseThread :: struct {
     id:    i32
     /// `main` or `task #N`.
     name:  string
+    /// Where the task was launched, "" for `main` or when the program keeps no place.
+    site:  string = ""
     /// Read its call stack, innermost frame first: empty for a task that has not
     /// begun. A stop only projects the stack of the thread that stopped.
     stack: fn() -> PauseFrame[*]
@@ -258,6 +262,7 @@ frame_of_names :: fn() -> PauseFrame = PauseFrame {
     .file = "/tmp/a.vader",
     .line = 13,
     .locals = () -> [],
+    .arguments = () -> "",
     .evaluate = (_) -> EvaluationError { .message = "unused" },
     .holds = (e) -> {
         name :: if e is IdentExpr { e.name } else { "" }

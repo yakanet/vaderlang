@@ -239,6 +239,7 @@ pause_frame :: fn(bc_mod: bc.BytecodeModule, fn_body: bc.BcFunction, slots: Valu
         .file          = position.file,
         .line          = position.line,
         .locals        = () -> shown_locals(scope()),
+        .arguments     = () -> shown_arguments(bc_mod, fn_body, slots),
         .evaluate      = (e) -> shown_expression(scope(), e),
         .holds         = (e) -> scope().condition_holds(e),
     }

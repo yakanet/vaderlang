@@ -50,4 +50,4 @@
   expr 42:13    StringLitExpr  :: string
   expr 42:5     CallExpr       :: void
   expr 42:5     IdentExpr      :: fn(T) -> void
-  expr 87:49    IntrinsicCallExpr :: null | SourceLocation
+  expr 88:49    IntrinsicCallExpr :: null | SourceLocation

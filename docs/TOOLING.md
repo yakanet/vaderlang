@@ -392,7 +392,15 @@ They run nothing of the program: any other call, or an operator a type declares,
 
 A breakpoint on a line without code moves to the next one that has some in the same function. Outside a function the program runs, it is refused.
 
-Each task is a thread of the session, named `task #N` after `main`. Everything stops together, each thread shows its stack, and stepping moves only the thread that stopped: another one mid-step stops at its next line when it runs again. A trap in a task stops on the exception, then ends the session.
+Each task is a thread of the session, after `main`. Those that did not stop are named with the call their own code waits in, and with the place they were launched at:
+
+```
+main, in join(Task "#2")
+task #1, in receive(Channel(0) []) (launched at src/main.vader:9:15, in `main`)
+task #3, not started (launched at src/main.vader:12:13, in `main`)
+```
+
+Everything stops together, each thread shows its stack, and stepping moves only the thread that stopped: another one mid-step stops at its next line when it runs again. A trap in a task stops on the exception, then ends the session.
 
 The debugger finds and reads a file's project as the language server does (*The project of a file*), and prepares a driven one as `vader run` does.
 
