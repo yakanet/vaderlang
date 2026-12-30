@@ -76,7 +76,7 @@ static const char vader_atom_blob[] =
 	"(from " "\0"
 	"(to " "\0"
 	" m" "\0"
-	"ada" "\0"
+	"vader" "\0"
 	"name" "\0"
 	" " "\0"
 	"pos" "\0"
@@ -114,22 +114,22 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	VADER_STATIC_ATOM(&vader_atom_blob[24], 1u), VADER_STATIC_ATOM(&vader_atom_blob[26], 3u),
 	VADER_STATIC_ATOM(&vader_atom_blob[30], 1u), VADER_STATIC_ATOM(&vader_atom_blob[32], 3u),
 	VADER_STATIC_ATOM(&vader_atom_blob[36], 6u), VADER_STATIC_ATOM(&vader_atom_blob[43], 4u),
-	VADER_STATIC_ATOM(&vader_atom_blob[48], 2u), VADER_STATIC_ATOM(&vader_atom_blob[51], 3u),
-	VADER_STATIC_ATOM(&vader_atom_blob[55], 4u), VADER_STATIC_ATOM(&vader_atom_blob[60], 1u),
-	VADER_STATIC_ATOM(&vader_atom_blob[62], 3u), VADER_STATIC_ATOM(&vader_atom_blob[66], 5u),
-	VADER_STATIC_ATOM(&vader_atom_blob[72], 4u), VADER_STATIC_ATOM(&vader_atom_blob[77], 1u),
-	VADER_STATIC_ATOM(&vader_atom_blob[79], 1u), VADER_STATIC_ATOM(&vader_atom_blob[81], 6u),
-	VADER_STATIC_ATOM(&vader_atom_blob[88], 1u), VADER_STATIC_ATOM(&vader_atom_blob[90], 7u),
-	VADER_STATIC_ATOM(&vader_atom_blob[98], 5u), VADER_STATIC_ATOM(&vader_atom_blob[104], 1u),
-	VADER_STATIC_ATOM(&vader_atom_blob[106], 5u), VADER_STATIC_ATOM(&vader_atom_blob[112], 5u),
-	VADER_STATIC_ATOM(&vader_atom_blob[118], 1u), VADER_STATIC_ATOM(&vader_atom_blob[120], 1u),
-	VADER_STATIC_ATOM(&vader_atom_blob[122], 5u), VADER_STATIC_ATOM(&vader_atom_blob[128], 7u),
-	VADER_STATIC_ATOM(&vader_atom_blob[136], 6u), VADER_STATIC_ATOM(&vader_atom_blob[143], 5u),
-	VADER_STATIC_ATOM(&vader_atom_blob[149], 7u), VADER_STATIC_ATOM(&vader_atom_blob[157], 6u),
-	VADER_STATIC_ATOM(&vader_atom_blob[164], 2u), VADER_STATIC_ATOM(&vader_atom_blob[167], 4u),
-	VADER_STATIC_ATOM(&vader_atom_blob[172], 5u), VADER_STATIC_ATOM(&vader_atom_blob[178], 8u),
-	VADER_STATIC_ATOM(&vader_atom_blob[187], 9u), VADER_STATIC_ATOM(&vader_atom_blob[197], 4u),
-	VADER_STATIC_ATOM(&vader_atom_blob[202], 5u), VADER_STATIC_ATOM(&vader_atom_blob[208], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[48], 2u), VADER_STATIC_ATOM(&vader_atom_blob[51], 5u),
+	VADER_STATIC_ATOM(&vader_atom_blob[57], 4u), VADER_STATIC_ATOM(&vader_atom_blob[62], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[64], 3u), VADER_STATIC_ATOM(&vader_atom_blob[68], 5u),
+	VADER_STATIC_ATOM(&vader_atom_blob[74], 4u), VADER_STATIC_ATOM(&vader_atom_blob[79], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[81], 1u), VADER_STATIC_ATOM(&vader_atom_blob[83], 6u),
+	VADER_STATIC_ATOM(&vader_atom_blob[90], 1u), VADER_STATIC_ATOM(&vader_atom_blob[92], 7u),
+	VADER_STATIC_ATOM(&vader_atom_blob[100], 5u), VADER_STATIC_ATOM(&vader_atom_blob[106], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[108], 5u), VADER_STATIC_ATOM(&vader_atom_blob[114], 5u),
+	VADER_STATIC_ATOM(&vader_atom_blob[120], 1u), VADER_STATIC_ATOM(&vader_atom_blob[122], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[124], 5u), VADER_STATIC_ATOM(&vader_atom_blob[130], 7u),
+	VADER_STATIC_ATOM(&vader_atom_blob[138], 6u), VADER_STATIC_ATOM(&vader_atom_blob[145], 5u),
+	VADER_STATIC_ATOM(&vader_atom_blob[151], 7u), VADER_STATIC_ATOM(&vader_atom_blob[159], 6u),
+	VADER_STATIC_ATOM(&vader_atom_blob[166], 2u), VADER_STATIC_ATOM(&vader_atom_blob[169], 4u),
+	VADER_STATIC_ATOM(&vader_atom_blob[174], 5u), VADER_STATIC_ATOM(&vader_atom_blob[180], 8u),
+	VADER_STATIC_ATOM(&vader_atom_blob[189], 9u), VADER_STATIC_ATOM(&vader_atom_blob[199], 4u),
+	VADER_STATIC_ATOM(&vader_atom_blob[204], 5u), VADER_STATIC_ATOM(&vader_atom_blob[210], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 42u

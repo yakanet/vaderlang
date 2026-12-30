@@ -213,7 +213,7 @@ Login :: struct {
     session: Socket
 }
 
-Login { .user = "ada", .session = socket }.log_line()    // "login=ada "
+Login { .user = "vader", .session = socket }.log_line()    // "login=vader "
 ```
 
 - A field left out by an `if @decorator(f, D) != null { continue }` that the body starts with need not implement the traits given to `@fields`: here `Socket` has no `Display`. The body may start with several of them, one per decorator. The same `if` further down, or another condition, skips the field too, but the field has to implement the traits.

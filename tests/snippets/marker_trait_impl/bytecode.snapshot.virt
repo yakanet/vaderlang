@@ -14,7 +14,7 @@ type 11 scalar bool
 type 12 scalar u64
 type 13 array 6
 string 0 "?"
-string 1 "ada"
+string 1 "vader"
 string 2 " "
 string 3 "\n"
 data 0 structs 6 0 1
@@ -45,7 +45,7 @@ end
 fn 1 snippet$main () -> i32
   local $call_2 string
   local $call_7 string
-  string.const 1   ; "ada"
+  string.const 1   ; "vader"
   struct.new 5   ; snippet$User
   call 0   ; snippet$name_of
   local.set 0   ; $call_2

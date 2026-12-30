@@ -37,8 +37,8 @@
   snippet.main :: fn() -> i32 {  // snippet$main
       std.console.println<string>(snippet.describe(3, true))
       std.console.println<string>(snippet.describe(4, false))
-      std.console.println<string>(snippet.lookup(["ada", "bob"] :string[], i64(1)))
-      std.console.println<string>(snippet.lookup(["ada"] :string[], i64(5)))
+      std.console.println<string>(snippet.lookup(["vader", "bob"] :string[], i64(1)))
+      std.console.println<string>(snippet.lookup(["vader"] :string[], i64(5)))
       total: i32 = (2 * 3) + (4 % 3)
       std.console.println<i32>(total)
       std.console.println<bool>(snippet.in_range(5))

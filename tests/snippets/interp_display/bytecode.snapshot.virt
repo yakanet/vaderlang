@@ -14,7 +14,7 @@ string 0 " years"
 string 1 "Hello, "
 string 2 "! You are "
 string 3 " old."
-string 4 "Ada"
+string 4 "Vader"
 string 5 "\n"
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=8 param_types=3 param_c_out= param_by_address= (string) -> ref
 import 1 extern :write system_posix$write$extern_import result_type=6 param_types=4,8,10 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
@@ -73,7 +73,7 @@ fn 2 snippet$main () -> i32
   i32.const 36
   struct.new 2   ; snippet$Age
   local.set 0   ; $struct_2
-  string.const 4   ; "Ada"
+  string.const 4   ; "Vader"
   local.get 0   ; $struct_2
   call 1   ; snippet$greet
   call 11   ; std_console$println__string

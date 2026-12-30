@@ -24,7 +24,7 @@ User :: struct {
 }
 
 main :: fn() -> i32 {
-    u :: User { .id = 7, .name = "ada" }
+    u :: User { .id = 7, .name = "vader" }
     println("${u.id} ${u.name} ${u.password.byte_len()}")
     return 0
 }

@@ -523,7 +523,7 @@ test_a_value_shows_as_its_source_writes_it :: fn() -> void {
             color: Color: .Green
             far :: Meters(2.5)
             big: u64: 18446744073709551615
-            someone :: Person { .name = "Ada", .color = .Red, .home = Point { .x = 1, .y = 2.0 } }
+            someone :: Person { .name = "Vader", .color = .Red, .home = Point { .x = 1, .y = 2.0 } }
             either: Point | string | null: "text"
             pair :: [4, "four"]
             double :: (n: i64) -> n * 2
@@ -544,7 +544,7 @@ test_a_value_shows_as_its_source_writes_it :: fn() -> void {
         "color = .Green: Color",
         "far = Meters(2.5): Meters",
         "big = 18446744073709551615: u64",
-        r"""someone = Person { .name = "Ada", .color = .Red, .home = Point { .x = 1, .y = 2.0 } }: Person""",
+        r"""someone = Person { .name = "Vader", .color = .Red, .home = Point { .x = 1, .y = 2.0 } }: Person""",
         r"""either = "text": null | Point | string""",
         r"""pair = [4, "four"]: [i32, string]""",
         "double = fn(i64) -> i64: fn(i64) -> i64",
@@ -597,7 +597,7 @@ test_an_expression_compares_what_the_program_holds :: fn() -> void {
         Person :: struct { name: string, color: Color }
 
         main :: fn() -> i32 {
-            someone :: Person { .name = "Ada", .color = .Green }
+            someone :: Person { .name = "Vader", .color = .Green }
             big: u64: 18446744073709551615
             low: i8: -3
             letter :: 'x'
@@ -608,7 +608,7 @@ test_an_expression_compares_what_the_program_holds :: fn() -> void {
         }
         """
     asked: string[]: [
-        "someone.name == \"Ada\"",
+        "someone.name == \"Vader\"",
         "someone.color == Color.Green",
         "someone.color == .Blue",
         "big == 18446744073709551615",
@@ -699,7 +699,7 @@ test_a_collection_shows_the_elements_its_view_lists :: fn() -> void {
 
         main :: fn() -> i32 {
             ages :: Map<string, i64> {}
-            ages["Ada"] = 36
+            ages["Vader"] = 36
             ages["Bob"] = 41
             seen :: Set<i32> {}
             seen.add(3)
@@ -720,7 +720,7 @@ test_a_collection_shows_the_elements_its_view_lists :: fn() -> void {
         }
         """
     expected :: [
-        r"""ages = Map(2) ["Ada": 36, "Bob": 41]: Map<string, i64>""",
+        r"""ages = Map(2) ["Vader": 36, "Bob": 41]: Map<string, i64>""",
         "seen = Set(1) [3]: Set<i32>",
         "queue = Queue(4) [1, 2, 3, 4]: Queue<i32>",
         "heap = PriorityQueue(2) [2, 5]: PriorityQueue<i32>",

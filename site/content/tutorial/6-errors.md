@@ -14,13 +14,13 @@ NotFound :: struct { name: string }
 NotFound implements Error -> "no user named ${self.name}"
 
 age_of :: fn(name: string) -> i32 | NotFound {
-    if name == "ada" {
+    if name == "vader" {
         return 36
     }
     return NotFound { .name }
 }
 # main :: fn() -> i32 {
-#     for name in ["ada", "linus"] {
+#     for name in ["vader", "linus"] {
 #         result :: age_of(name)
 #         if result is NotFound {
 #             println(result.message())
@@ -33,7 +33,7 @@ age_of :: fn(name: string) -> i32 | NotFound {
 ```
 
 ```text
-ada is 36
+vader is 36
 no user named linus
 ```
 

@@ -99,7 +99,7 @@ print_first_difference :: fn<T>(a: T, b: T) -> void {
 
 main :: fn() -> i32 {
     player :: Player {
-        .name = "ada",
+        .name = "vader",
         .pos = Point { .x = 1, .y = 2 },
         .alive = true,
         .goal = Point { .x = 5, .y = 6 },

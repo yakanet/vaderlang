@@ -205,7 +205,7 @@ test_to_json_of_a_map_takes_the_text_of_its_keys :: fn() -> void {
 @test
 test_to_json_of_a_nullable_a_union_and_a_spread :: fn() -> void {
     person :: Person {
-        .name = "Ada",
+        .name = "Vader",
         .active = true,
         .home = null,
         .contact = 7,
@@ -214,13 +214,13 @@ test_to_json_of_a_nullable_a_union_and_a_spread :: fn() -> void {
     }
     assert_eq(
         person.to_json(),
-        r"""{"name":"Ada","active":true,"home":null,"contact":7,"city":"Lyon","postal_code":1}""",
+        r"""{"name":"Vader","active":true,"home":null,"contact":7,"city":"Lyon","postal_code":1}""",
     )
     person.home = Address { .city = "Nice", .zip = 2 }
-    person.contact = "ada"
+    person.contact = "vader"
     assert_eq(
         person.to_json(),
-        r"""{"name":"Ada","active":true,"home":{"city":"Nice","postal_code":2},"contact":"ada","city":"Lyon","postal_code":1}""",
+        r"""{"name":"Vader","active":true,"home":{"city":"Nice","postal_code":2},"contact":"vader","city":"Lyon","postal_code":1}""",
     )
 }
 

@@ -45,7 +45,7 @@
   expr 36:13    IdentExpr      :: fn(string[], i64) -> string
   expr 36:20    SeqLitExpr     :: string[]
   expr 36:21    StringLitExpr  :: string
-  expr 36:28    StringLitExpr  :: string
+  expr 36:30    StringLitExpr  :: string
   expr 36:5     CallExpr       :: void
   expr 36:5     IdentExpr      :: fn(T) -> void
   expr 37:13    CallExpr       :: string

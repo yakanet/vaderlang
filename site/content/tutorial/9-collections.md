@@ -137,7 +137,7 @@ youngest_first :: fn(people: Person[]) -> Person[*] = people.sort((a, b) -> a.ag
 # main :: fn() -> i32 {
 #     people :: [
 #         Person { .name = "grace", .age = 85 },
-#         Person { .name = "ada", .age = 36 },
+#         Person { .name = "vader", .age = 36 },
 #         Person { .name = "linus", .age = 55 },
 #     ]
 #     for p in youngest_first(people) {
@@ -148,7 +148,7 @@ youngest_first :: fn(people: Person[]) -> Person[*] = people.sort((a, b) -> a.ag
 ```
 
 ```text
-ada 36
+vader 36
 linus 55
 grace 85
 ```

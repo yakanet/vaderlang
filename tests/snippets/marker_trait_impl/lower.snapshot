@@ -10,7 +10,7 @@
       return "?"
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      std.console.println<string>(concat_3(snippet.name_of(User { .name = "ada" }), " ", snippet.name_of(Empty {})))
+      std.console.println<string>(concat_3(snippet.name_of(User { .name = "vader" }), " ", snippet.name_of(Empty {})))
       return 0
   }
   concat_3 :: fn(p0: string, p1: string, p2: string) -> string {

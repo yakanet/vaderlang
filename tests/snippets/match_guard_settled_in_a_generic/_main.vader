@@ -51,7 +51,7 @@ settled_true :: fn<T>(p: Point, v: T) -> string = match p {
 
 main :: fn() -> i32 {
     p :: Point { .x = 1 }
-    named :: Named { .name = "ada", .rank = 4 }
+    named :: Named { .name = "vader", .rank = 4 }
     println(describe(p, named))
     println(describe(p, 1.5))
     println(describe(p, [i64(8)]))

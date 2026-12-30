@@ -21,13 +21,13 @@ static const char vader_atom_blob[] =
 	"Hello, " "\0"
 	"! You are " "\0"
 	" old." "\0"
-	"Ada" "\0"
+	"Vader" "\0"
 	"\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	VADER_STATIC_ATOM(&vader_atom_blob[0], 6u), VADER_STATIC_ATOM(&vader_atom_blob[7], 7u),
 	VADER_STATIC_ATOM(&vader_atom_blob[15], 10u), VADER_STATIC_ATOM(&vader_atom_blob[26], 5u),
-	VADER_STATIC_ATOM(&vader_atom_blob[32], 3u), VADER_STATIC_ATOM(&vader_atom_blob[36], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[32], 5u), VADER_STATIC_ATOM(&vader_atom_blob[38], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 6u

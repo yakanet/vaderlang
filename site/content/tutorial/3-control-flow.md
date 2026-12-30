@@ -136,10 +136,10 @@ The rules: §*Type tests* and §*Pattern matching > Guards*.
     for i in 1..=3 {
         println("${i}")
     }
-    for name in ["ada", "grace"] {
+    for name in ["vader", "grace"] {
         println(name)
     }
-    people: [string, i32][]: [["ada", 36], ["grace", 85]]
+    people: [string, i32][]: [["vader", 36], ["grace", 85]]
     for [name, age] in people {
         println("${name} is ${age}")
     }
@@ -151,9 +151,9 @@ The rules: §*Type tests* and §*Pattern matching > Guards*.
 1
 2
 3
-ada
+vader
 grace
-ada is 36
+vader is 36
 grace is 85
 ```
 

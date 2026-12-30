@@ -45,7 +45,7 @@ Route :: decorator(.Function, repeatable = true) {
 
 @Route("/users")
 @Route("/people", method = .Post)
-list_users :: fn() -> string = "ada, grace"
+list_users :: fn() -> string = "vader, grace"
 
 main :: fn() -> i32 {
     println(list_users())
@@ -54,7 +54,7 @@ main :: fn() -> i32 {
 ```
 
 ```text
-ada, grace
+vader, grace
 ```
 
 `repeatable = true` lets `@Route` be written twice. The compiler checks the place, the arguments and their types of each. The rules: §*Declaring a decorator*, §*Writing a declared decorator*.

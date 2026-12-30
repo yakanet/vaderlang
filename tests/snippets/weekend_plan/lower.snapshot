@@ -101,7 +101,7 @@
           __off_8 = std.core.write_int(__buf_7, __off_8, snippet.effort(Swim { .laps = 12 }))
           std.core.finish_buffer(__buf_7, __off_8)
       } :string)
-      std.console.println<string>(concat_3(snippet.greet("Ada"), " ", snippet.greet(null)))
+      std.console.println<string>(concat_3(snippet.greet("Vader"), " ", snippet.greet(null)))
       return 0
   }
   concat_3 :: fn(p0: string, p1: string, p2: string) -> string {

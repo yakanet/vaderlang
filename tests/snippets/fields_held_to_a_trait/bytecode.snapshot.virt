@@ -32,7 +32,7 @@ string 8 "(y "
 string 9 "(from "
 string 10 "(to "
 string 11 " m"
-string 12 "ada"
+string 12 "vader"
 string 13 "name"
 string 14 " "
 string 15 "pos"
@@ -312,7 +312,7 @@ fn 8 snippet$main () -> i32
   i64.const 6
   struct.new 5   ; snippet$Point
   local.set 1   ; $struct_7
-  string.const 12   ; "ada"
+  string.const 12   ; "vader"
   local.get 0   ; $struct_3
   bool.const true
   local.get 1   ; $struct_7

@@ -26,7 +26,7 @@ shown :: fn(k: i32 = "def") -> i32 = k
 
 picked :: fn<T>(value: T, n: i32 = true) -> i32 = n
 
-greeted :: fn(name: string = Named { .text = "Ada" }) -> string = name
+greeted :: fn(name: string = Named { .text = "Vader" }) -> string = name
 
 widened :: fn(n: i64 = 3, rest: i32 | null = null) -> i64 = n
 

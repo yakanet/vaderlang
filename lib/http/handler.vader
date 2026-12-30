@@ -123,8 +123,8 @@ export Extensions :: struct {
 ///   # User :: struct { name: string }
 ///   # User implements Extension {}
 ///   request :: Request { .method = .Get, .target = "/" }
-///   request.put_extension(User { .name = "ada" })
-///   extension<User>(request)?.name   // "ada"
+///   request.put_extension(User { .name = "vader" })
+///   extension<User>(request)?.name   // "vader"
 export put_extension :: fn<T: Extension>(request: Request, value: T) -> void {
     values :: request.extensions.values
     for i in 0..<values.len() {
@@ -289,8 +289,8 @@ test_a_middleware_answers_an_error_of_the_handler :: fn() -> void {
 
 @test
 test_an_extension_reaches_the_handler :: fn() -> void {
-    chained :: with_middlewares(Greeting {}, [Authenticating { .name = "ada" }])
-    assert_eq(asked(chained, "/a"), "200 hello ada")
+    chained :: with_middlewares(Greeting {}, [Authenticating { .name = "vader" }])
+    assert_eq(asked(chained, "/a"), "200 hello vader")
     assert_eq(asked(Greeting {}, "/a"), "401 ")
 }
 
@@ -298,7 +298,7 @@ test_an_extension_reaches_the_handler :: fn() -> void {
 test_an_extension_takes_the_place_of_one_of_its_type :: fn() -> void {
     chained :: with_middlewares(
         Greeting {},
-        [Authenticating { .name = "ada" }, Authenticating { .name = "grace" }],
+        [Authenticating { .name = "vader" }, Authenticating { .name = "grace" }],
     )
     assert_eq(asked(chained, "/a"), "200 hello grace")
 }

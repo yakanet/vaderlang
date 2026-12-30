@@ -35,7 +35,7 @@ show :: fn<T: Display>(x: T) -> string = "${x}"
 
 main :: fn() -> i32 {
     users :: Map<UserId, string> {}
-    users[UserId(3)] = "ada"
+    users[UserId(3)] = "vader"
     println("${users[UserId(13)] else "none"} ${users[UserId(4)] else "none"}")
     println("${same(UserId(3), UserId(13))} ${same(i64(3), i64(13))}")
     seats :: Map<Seat, string> {}

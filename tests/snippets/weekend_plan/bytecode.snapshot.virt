@@ -20,7 +20,7 @@ string 2 "apart"
 string 3 " "
 string 4 "hello"
 string 5 "hello "
-string 6 "Ada"
+string 6 "Vader"
 string 7 "true"
 string 8 "false"
 string 9 "\n"
@@ -385,7 +385,7 @@ fn 13 snippet$main () -> i32
   local.get 7   ; $call_32
   call 17   ; std_core$finish_buffer
   call 25   ; std_console$println__string
-  string.const 6   ; "Ada"
+  string.const 6   ; "Vader"
   retag 3   ; string
   call 12   ; snippet$greet
   local.set 0   ; $call_1

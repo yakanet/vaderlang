@@ -93,16 +93,16 @@ describe('what a page calls of a program', () => {
 			'Green 2.5 nothing é7 3 a+b'
 		],
 		['a record of another module', "app.older({ name: 'Zoé', age: 40 }, 2)", { name: 'Zoé', age: 42 }],
-		['a list of records', "app.eldest([{ name: 'Ada', age: 36 }, { name: 'Zoé', age: 40 }])", 'Zoé'],
+		['a list of records', "app.eldest([{ name: 'Vader', age: 36 }, { name: 'Zoé', age: 40 }])", 'Zoé'],
 		['an enum it returns', "app.opposite('Red')", 'Blue'],
 		[
 			'a record of scalars',
 			"app.limits({ signed: -9n, small: 0.5, letter: 'é', on: true }).then((l) => ({ ...l, signed: String(l.signed) }))",
 			{ signed: '-10', small: 0.5, letter: 'é', on: false }
 		],
-		['a list of records it returns', "app.between([{ name: 'Ada', age: 36 }, { name: 'Zoé', age: 40 }], 37, null)", [{ name: 'Zoé', age: 40 }]],
+		['a list of records it returns', "app.between([{ name: 'Vader', age: 36 }, { name: 'Zoé', age: 40 }], 37, null)", [{ name: 'Zoé', age: 40 }]],
 		['an empty list', 'app.between([], 0, 9)', []],
-		['a record or `null`', "Promise.all([app.named([{ name: 'Ada', age: 36 }], 'Ada'), app.named([], 'Ada')])", [{ name: 'Ada', age: 36 }, null]],
+		['a record or `null`', "Promise.all([app.named([{ name: 'Vader', age: 36 }], 'Vader'), app.named([], 'Vader')])", [{ name: 'Vader', age: 36 }, null]],
 		['a number or `null`', 'Promise.all([app.half(5), app.half(0)])', [2.5, null]],
 		['a list of tuples', "app.measured('un été').then((words) => words.map(([word, length]) => word + length))", ['un2', 'été5']],
 		['bytes it returns', 'app.doubled(new Uint8Array(70000).fill(7)).then((b) => [b instanceof Uint8Array, b.length, b[139999]])', [true, 140000, 7]],
@@ -178,7 +178,7 @@ describe('the example that waits for clicks', () => {
 		await page.until(`/^open for \\d+ s$/.test(${text('clock')})`);
 		const opened = await page.evaluate(text('clock'));
 		await page.evaluate("document.getElementById('greet').click()");
-		await page.until(`${text('greeting')} === 'Hello, Ada! (1)'`);
+		await page.until(`${text('greeting')} === 'Hello, Vader! (1)'`);
 		await page.until(`${text('clock')} !== '${opened}'`);
 		await page.evaluate("document.getElementById('name').value = 'Zoé'; document.getElementById('greet').click()");
 		await page.until(`${text('greeting')} === 'Hello, Zoé! (2)'`);

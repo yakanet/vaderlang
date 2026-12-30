@@ -13,7 +13,7 @@ type 10 scalar u64
 string 0 "value "
 string 1 " units"
 string 2 "none"
-string 3 "ada"
+string 3 "vader"
 string 4 "bob"
 string 5 "true"
 string 6 "false"
@@ -130,13 +130,13 @@ fn 3 snippet$main () -> i32
   bool.const false
   call 0   ; snippet$describe
   call 15   ; std_console$println__string
-  string.const 3   ; "ada"
+  string.const 3   ; "vader"
   string.const 4   ; "bob"
   array.new 5 2   ; string[]
   i64.const 1
   call 1   ; snippet$lookup
   call 15   ; std_console$println__string
-  string.const 3   ; "ada"
+  string.const 3   ; "vader"
   array.new 5 1   ; string[]
   i64.const 5
   call 1   ; snippet$lookup

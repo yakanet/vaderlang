@@ -106,13 +106,13 @@ User :: struct {
 }
 #
 # main :: fn() -> i32 {
-#     println(User { .id = 7, .name = "Ada", .password = "secret" }.to_json())
+#     println(User { .id = 7, .name = "Vader", .password = "secret" }.to_json())
 #     return 0
 # }
 ```
 
 ```text
-{"user_id":7,"name":"Ada"}
+{"user_id":7,"name":"Vader"}
 ```
 
 ## Do the work before the program starts

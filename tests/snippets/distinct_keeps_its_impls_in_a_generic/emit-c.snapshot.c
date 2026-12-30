@@ -76,7 +76,7 @@ struct vader_struct_std_collections$Set__snippet_Seat_t {
 /* Compile-time atom table. */
 static const char vader_atom_blob[] =
 	" m" "\0"
-	"ada" "\0"
+	"vader" "\0"
 	"none" "\0"
 	" " "\0"
 	"aisle" "\0"
@@ -96,16 +96,16 @@ static const char vader_atom_blob[] =
 	"\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	VADER_STATIC_ATOM(&vader_atom_blob[0], 2u), VADER_STATIC_ATOM(&vader_atom_blob[3], 3u),
-	VADER_STATIC_ATOM(&vader_atom_blob[7], 4u), VADER_STATIC_ATOM(&vader_atom_blob[12], 1u),
-	VADER_STATIC_ATOM(&vader_atom_blob[14], 5u), VADER_STATIC_ATOM(&vader_atom_blob[20], 1u),
-	VADER_STATIC_ATOM(&vader_atom_blob[22], 1u), VADER_STATIC_ATOM(&vader_atom_blob[24], 4u),
-	VADER_STATIC_ATOM(&vader_atom_blob[29], 1u), VADER_STATIC_ATOM(&vader_atom_blob[31], 4u),
-	VADER_STATIC_ATOM(&vader_atom_blob[36], 5u), VADER_STATIC_ATOM(&vader_atom_blob[42], 4u),
-	VADER_STATIC_ATOM(&vader_atom_blob[47], 1u), VADER_STATIC_ATOM(&vader_atom_blob[49], 3u),
-	VADER_STATIC_ATOM(&vader_atom_blob[53], 4u), VADER_STATIC_ATOM(&vader_atom_blob[58], 3u),
-	VADER_STATIC_ATOM(&vader_atom_blob[62], 4u), VADER_STATIC_ATOM(&vader_atom_blob[67], 3u),
-	VADER_STATIC_ATOM(&vader_atom_blob[71], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 2u), VADER_STATIC_ATOM(&vader_atom_blob[3], 5u),
+	VADER_STATIC_ATOM(&vader_atom_blob[9], 4u), VADER_STATIC_ATOM(&vader_atom_blob[14], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[16], 5u), VADER_STATIC_ATOM(&vader_atom_blob[22], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[24], 1u), VADER_STATIC_ATOM(&vader_atom_blob[26], 4u),
+	VADER_STATIC_ATOM(&vader_atom_blob[31], 1u), VADER_STATIC_ATOM(&vader_atom_blob[33], 4u),
+	VADER_STATIC_ATOM(&vader_atom_blob[38], 5u), VADER_STATIC_ATOM(&vader_atom_blob[44], 4u),
+	VADER_STATIC_ATOM(&vader_atom_blob[49], 1u), VADER_STATIC_ATOM(&vader_atom_blob[51], 3u),
+	VADER_STATIC_ATOM(&vader_atom_blob[55], 4u), VADER_STATIC_ATOM(&vader_atom_blob[60], 3u),
+	VADER_STATIC_ATOM(&vader_atom_blob[64], 4u), VADER_STATIC_ATOM(&vader_atom_blob[69], 3u),
+	VADER_STATIC_ATOM(&vader_atom_blob[73], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 19u

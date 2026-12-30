@@ -18,7 +18,7 @@ Person :: struct {
 }
 
 main :: fn() -> i32 {
-    println(greet(Person { .name = "Ada" }))
+    println(greet(Person { .name = "Vader" }))
     return 0
 }
 
@@ -28,5 +28,5 @@ import "std/testing"
 
 @test
 test_greet_is_what_the_stages_wrote :: fn() -> void {
-    assert_eq(greet(Person { .name = "Ada" }), "hello Ada")
+    assert_eq(greet(Person { .name = "Vader" }), "hello Vader")
 }

@@ -63,7 +63,7 @@ export extern :: decorator(.Function) {
 }
 
 /// Lets the host of the program call the function: in a web page,
-/// `await app.greet("Ada")` calls a published `greet`, and `greet("Ada")` does in a C
+/// `await app.greet("Vader")` calls a published `greet`, and `greet("Vader")` does in a C
 /// program linked with the library `vader build --emit=library` makes.
 ///
 /// `main` returns before the first call. In a page, each call runs on a task of its own. The function belongs to

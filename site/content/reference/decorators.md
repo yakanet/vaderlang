@@ -238,7 +238,7 @@ A debugger shows a struct as its fields. `@debug_view` makes it a list of elemen
 Queue :: struct<T> { ... }            // Queue(2) [4, 5]
 
 @debug_view(count = m -> m.size, key = (m, i) -> m.keys[i], value = (m, i) -> m.values[i])
-Table :: struct<K, V> { ... }         // Table(2) ["Ada": 36, "Bob": 41]
+Table :: struct<K, V> { ... }         // Table(2) ["Vader": 36, "Bob": 41]
 
 @debug_view(text = a -> "${a.host}:${a.port}")
 Address :: struct { ... }             // Address "localhost:8080"

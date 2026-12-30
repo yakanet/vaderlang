@@ -45,7 +45,7 @@ A parameter with a default may be left out: the default is evaluated at each cal
 greet :: fn(name: string, greeting: string = "Hello", mark: string = "!") -> string =
     "${greeting}, ${name}${mark}"
 # main :: fn() -> i32 {
-#     println(greet("Ada"))
+#     println(greet("Vader"))
 #     println(greet("Grace", "Hi"))
 #     println(greet("Barbara", mark = "."))
 #     return 0
@@ -53,7 +53,7 @@ greet :: fn(name: string, greeting: string = "Hello", mark: string = "!") -> str
 ```
 
 ```text
-Hello, Ada!
+Hello, Vader!
 Hi, Grace!
 Hello, Barbara.
 ```

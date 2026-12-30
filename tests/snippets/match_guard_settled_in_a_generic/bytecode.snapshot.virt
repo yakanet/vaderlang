@@ -18,7 +18,7 @@ type 15 array 2
 type 16 array[1] 2 15
 type 17 array 12
 string 0 "noisy "
-string 1 "ada"
+string 1 "vader"
 string 2 ", "
 string 3 " "
 string 4 "array "
@@ -88,7 +88,7 @@ fn 2 snippet$main () -> i32
   i64.const 1
   struct.new 7   ; snippet$Point
   local.set 0   ; p
-  string.const 1   ; "ada"
+  string.const 1   ; "vader"
   i64.const 4
   struct.new 4   ; snippet$Named
   local.set 1   ; named

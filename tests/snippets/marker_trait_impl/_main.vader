@@ -25,6 +25,6 @@ name_of :: fn(marked: Marker) -> string {
 }
 
 main :: fn() -> i32 {
-    println("${name_of(User { .name = "ada" })} ${name_of(Empty {})}")
+    println("${name_of(User { .name = "vader" })} ${name_of(Empty {})}")
     return 0
 }

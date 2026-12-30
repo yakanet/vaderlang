@@ -217,13 +217,13 @@ test('a program reads the lines typed, until the end of the input', async () => 
         println("\${line.byte_len()}")
     }
     println("end")`));
-	await send_line('Ada');
-	await page.until(`${PART('output')}.textContent === 'name? Ada\\nhello Ada\\n'`);
+	await send_line('Vader');
+	await page.until(`${PART('output')}.textContent === 'name? Vader\\nhello Vader\\n'`);
 	await send_line('é');
 	await page.until(`!${PART('input')}.hidden && ${PART('output')}.textContent.endsWith('2\\n')`);
 	await page.evaluate(`${PART('end-input')}.click()`);
 	const { status, stdout } = await shown();
-	assert.equal(stdout, 'name? hello Ada\n2\nend\n');
+	assert.equal(stdout, 'name? hello Vader\n2\nend\n');
 	assert.match(status, /^Done/);
 	assert.equal(await page.evaluate(`${PART('input')}.hidden`), true);
 });

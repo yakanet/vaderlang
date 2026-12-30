@@ -38,7 +38,7 @@ type 35 array* 4 36
 type 36 array 4
 type 37 array 3
 string 0 " m"
-string 1 "ada"
+string 1 "vader"
 string 2 "none"
 string 3 " "
 string 4 "aisle"
@@ -161,7 +161,7 @@ fn 3 snippet$main () -> i32
   struct.new 24   ; std_collections$Map__snippet_UserId__string
   local.tee 0   ; $arr_0
   i64.const 3
-  string.const 1   ; "ada"
+  string.const 1   ; "vader"
   call 68   ; std_collections$Map$std_core$IndexSet$set_at__snippet_UserId__string
   local.get 0   ; $arr_0
   i64.const 13

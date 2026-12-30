@@ -15,7 +15,7 @@
       return concat_5("Hello, ", name, "! You are ", snippet.Age.to_string(age), " old.")
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      std.console.println<string>(snippet.greet("Ada", Age { .years = 36 }))
+      std.console.println<string>(snippet.greet("Vader", Age { .years = 36 }))
       return 0
   }
   concat_5 :: fn(p0: string, p1: string, p2: string, p3: string, p4: string) -> string {

@@ -41,12 +41,12 @@ greeting :: fn(name: string) -> string = "Hello, ${name}!"
 
 @test
 test_greeting :: fn() -> void {
-    assert_eq(greeting("Ada"), "Hello, Ada.")
+    assert_eq(greeting("Vader"), "Hello, Vader.")
 }
 
 @test
 test_length :: fn() -> void {
-    assert_eq(greeting("Ada").len(), 11)
+    assert_eq(greeting("Vader").len(), 13)
 }
 ```
 
@@ -54,9 +54,9 @@ test_length :: fn() -> void {
 main.vader
   FAIL test_greeting
     panic: assert_eq failed (- expected, + got)
-    - Hello, Ada.
-    + Hello, Ada!
-                ^
+    - Hello, Vader.
+    + Hello, Vader!
+                  ^
   ok test_length
 
 2 tests | 1 pass | 1 fail

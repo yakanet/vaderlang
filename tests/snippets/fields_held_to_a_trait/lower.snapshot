@@ -72,7 +72,7 @@
   snippet.Trip :: struct { length: Meters, weather: Weather, start: Hour }  // snippet$Trip
   snippet.main :: fn() -> i32 {  // snippet$main
       player: Player = Player {
-          .name = "ada",
+          .name = "vader",
           .pos = Point { .x = i64(1), .y = i64(2) },
           .alive = true,
           .goal = Point { .x = i64(5), .y = i64(6) },

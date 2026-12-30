@@ -595,7 +595,7 @@ test_the_compiler_built_for_wasi_runs_a_program :: fn() -> void {
             quick :: launch(() -> println("quick"))
             names :: Channel<string> { .capacity = 1 }
             sender :: launch(fn() {
-                for name in ["ada", "alan", "grace"] {
+                for name in ["vader", "alan", "grace"] {
                     names.send(name)
                 }
                 names.close()
@@ -642,7 +642,7 @@ test_the_compiler_built_for_wasi_runs_a_program :: fn() -> void {
         false
         one two true
         quick
-        ada
+        vader
         alan
         grace
         slow

@@ -1,20 +1,20 @@
 # stdout
-ada 8 1
+vader 8 1
 float 3.0 1
 array 8 1
 other
 no point
 noisy 1
-ada
+vader
 noisy 1
 other
 no point
 noisy 1
-ada
+vader
 noisy 1
 other
 noisy 1
-ada
+vader
 noisy 1
 one
 noisy -1

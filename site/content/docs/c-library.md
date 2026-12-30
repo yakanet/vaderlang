@@ -49,8 +49,8 @@ Point middle_of(Point a, Point b);
 int main(void) {
     if (app_start() != 0) return 1;
 
-    const char* text = greet("Ada");
-    puts(text);                       // Hello, Ada!
+    const char* text = greet("Vader");
+    puts(text);                       // Hello, Vader!
     app_free(text);
 
     Point p = middle_of((Point) { 0, 0 }, (Point) { 4, 2 });

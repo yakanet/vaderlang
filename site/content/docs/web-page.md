@@ -86,7 +86,7 @@ main :: fn() -> i32 {
 And the page writes the functions, under the names of the `.wit`:
 
 ```html
-<input id="name" value="Ada" />
+<input id="name" value="Vader" />
 <button id="greet">Greet</button>
 <p id="greeting"></p>
 
@@ -133,7 +133,7 @@ count_words :: fn(text: string) -> i32 = i32(text.split(" ").len())
 ```js
 const app = await start({});
 
-await app.greet({ name: 'Ada', visits: 2 });   // "Hello, Ada! (2)"
+await app.greet({ name: 'Vader', visits: 2 });   // "Hello, Vader! (2)"
 await app.words('one two three');              // 3
 ```
 

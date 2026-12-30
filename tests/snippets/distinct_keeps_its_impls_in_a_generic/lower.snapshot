@@ -20,7 +20,7 @@
           .size = i64(0),
           .tombs = i64(0),
       }
-      std.collections.Map<UserId, string>.set_at(users, UserId(i64(3)), "ada")
+      std.collections.Map<UserId, string>.set_at(users, UserId(i64(3)), "vader")
       std.console.println<string>(concat_3({
           __fallback_0: null | string = std.collections.Map<UserId, string>.at(users, UserId(i64(13)))
           if __fallback_0 is null { "none" } else { string(__fallback_0) } :string

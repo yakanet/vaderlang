@@ -219,7 +219,7 @@ versioned :: fn(path: string) -> string = "/v1${path}"
 
 @Route(@comptime versioned("/users"))
 @Logged
-list_users :: fn() -> string = "ada, grace"
+list_users :: fn() -> string = "vader, grace"
 
 @Route("/health")
 health :: fn() -> string = "ok"
@@ -234,7 +234,7 @@ main :: fn() -> i32 {
 
 ```text
 log: list_users
-ada, grace
+vader, grace
 ok
 404
 ```

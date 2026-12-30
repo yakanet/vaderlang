@@ -8,7 +8,7 @@ Accepted (2026-12-30).
 
 The virtual machine holds an enum as an integer, a `u64` as an `i64`, a struct as the index of a
 type and the fields of a closure as `cap_0`, `cap_1`. The debugger showed them that way:
-`Person { .name = "Ada", .color = .Red }` read `8{ Ada, 0 }`. A local was listed from its first use
+`Person { .name = "Vader", .color = .Red }` read `8{ Vader, 0 }`. A local was listed from its first use
 to its last one, not over its scope, and some never were, having no slot of their own.
 
 ## Decision

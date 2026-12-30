@@ -14,12 +14,12 @@
   expr 19:29    CallExpr       :: string
   expr 19:29    IdentExpr      :: fn(string, string) -> string
   expr 19:35    StringLitExpr  :: string
-  expr 19:45    CallExpr       :: string
-  expr 19:45    IdentExpr      :: fn(string, string) -> string
+  expr 19:47    CallExpr       :: string
+  expr 19:47    IdentExpr      :: fn(string, string) -> string
   expr 19:5     CallExpr       :: void
   expr 19:5     IdentExpr      :: fn(T) -> void
-  expr 19:51    StringLitExpr  :: string
-  expr 19:58    StringLitExpr  :: string
+  expr 19:53    StringLitExpr  :: string
+  expr 19:62    StringLitExpr  :: string
   expr 5:12     StructLitExpr  :: CLibrary
   expr 5:34     SeqLitExpr     :: string[*]
   expr 5:35     StringLitExpr  :: string

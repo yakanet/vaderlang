@@ -17,7 +17,7 @@ last :: fn<T>(items: T[], fallback: T) -> T {
 }
 # main :: fn() -> i32 {
 #     println("${last([1, 2, 3], 0)}")
-#     println(last(["ada", "grace"], "nobody"))
+#     println(last(["vader", "grace"], "nobody"))
 #     println(last([], "nobody"))
 #     return 0
 # }

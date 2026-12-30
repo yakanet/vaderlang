@@ -15,7 +15,7 @@ static const char vader_atom_blob[] =
 	"value " "\0"
 	" units" "\0"
 	"none" "\0"
-	"ada" "\0"
+	"vader" "\0"
 	"bob" "\0"
 	"true" "\0"
 	"false" "\0"
@@ -23,9 +23,9 @@ static const char vader_atom_blob[] =
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	VADER_STATIC_ATOM(&vader_atom_blob[0], 6u), VADER_STATIC_ATOM(&vader_atom_blob[7], 6u),
-	VADER_STATIC_ATOM(&vader_atom_blob[14], 4u), VADER_STATIC_ATOM(&vader_atom_blob[19], 3u),
-	VADER_STATIC_ATOM(&vader_atom_blob[23], 3u), VADER_STATIC_ATOM(&vader_atom_blob[27], 4u),
-	VADER_STATIC_ATOM(&vader_atom_blob[32], 5u), VADER_STATIC_ATOM(&vader_atom_blob[38], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[14], 4u), VADER_STATIC_ATOM(&vader_atom_blob[19], 5u),
+	VADER_STATIC_ATOM(&vader_atom_blob[25], 3u), VADER_STATIC_ATOM(&vader_atom_blob[29], 4u),
+	VADER_STATIC_ATOM(&vader_atom_blob[34], 5u), VADER_STATIC_ATOM(&vader_atom_blob[40], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 8u

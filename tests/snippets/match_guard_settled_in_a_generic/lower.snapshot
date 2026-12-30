@@ -18,7 +18,7 @@
   }
   snippet.main :: fn() -> i32 {  // snippet$main
       p: Point = Point { .x = i64(1) }
-      named: Named = Named { .name = "ada", .rank = i64(4) }
+      named: Named = Named { .name = "vader", .rank = i64(4) }
       std.console.println<string>(snippet.describe<Named>(p, named))
       std.console.println<string>(snippet.describe<f64>(p, 1.5))
       std.console.println<string>(snippet.describe<Named>(p, [i64(8)] :i64[1]))

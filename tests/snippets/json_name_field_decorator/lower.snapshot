@@ -7,7 +7,7 @@
   snippet.main :: fn() -> i32 {  // snippet$main
       u: User = User {
           .id = 7,
-          .name = "ada",
+          .name = "vader",
           .password = "",
       }
       std.console.println<string>({

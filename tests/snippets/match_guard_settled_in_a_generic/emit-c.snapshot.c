@@ -24,7 +24,7 @@ struct vader_struct_std_core$Buffer_t {
 /* Compile-time atom table. */
 static const char vader_atom_blob[] =
 	"noisy " "\0"
-	"ada" "\0"
+	"vader" "\0"
 	", " "\0"
 	" " "\0"
 	"array " "\0"
@@ -42,15 +42,15 @@ static const char vader_atom_blob[] =
 	"\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	VADER_STATIC_ATOM(&vader_atom_blob[0], 6u), VADER_STATIC_ATOM(&vader_atom_blob[7], 3u),
-	VADER_STATIC_ATOM(&vader_atom_blob[11], 2u), VADER_STATIC_ATOM(&vader_atom_blob[14], 1u),
-	VADER_STATIC_ATOM(&vader_atom_blob[16], 6u), VADER_STATIC_ATOM(&vader_atom_blob[23], 5u),
-	VADER_STATIC_ATOM(&vader_atom_blob[29], 8u), VADER_STATIC_ATOM(&vader_atom_blob[38], 6u),
-	VADER_STATIC_ATOM(&vader_atom_blob[45], 3u), VADER_STATIC_ATOM(&vader_atom_blob[49], 7u),
-	VADER_STATIC_ATOM(&vader_atom_blob[57], 6u), VADER_STATIC_ATOM(&vader_atom_blob[64], 3u),
-	VADER_STATIC_ATOM(&vader_atom_blob[68], 4u), VADER_STATIC_ATOM(&vader_atom_blob[73], 3u),
-	VADER_STATIC_ATOM(&vader_atom_blob[77], 4u), VADER_STATIC_ATOM(&vader_atom_blob[82], 3u),
-	VADER_STATIC_ATOM(&vader_atom_blob[86], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 6u), VADER_STATIC_ATOM(&vader_atom_blob[7], 5u),
+	VADER_STATIC_ATOM(&vader_atom_blob[13], 2u), VADER_STATIC_ATOM(&vader_atom_blob[16], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[18], 6u), VADER_STATIC_ATOM(&vader_atom_blob[25], 5u),
+	VADER_STATIC_ATOM(&vader_atom_blob[31], 8u), VADER_STATIC_ATOM(&vader_atom_blob[40], 6u),
+	VADER_STATIC_ATOM(&vader_atom_blob[47], 3u), VADER_STATIC_ATOM(&vader_atom_blob[51], 7u),
+	VADER_STATIC_ATOM(&vader_atom_blob[59], 6u), VADER_STATIC_ATOM(&vader_atom_blob[66], 3u),
+	VADER_STATIC_ATOM(&vader_atom_blob[70], 4u), VADER_STATIC_ATOM(&vader_atom_blob[75], 3u),
+	VADER_STATIC_ATOM(&vader_atom_blob[79], 4u), VADER_STATIC_ATOM(&vader_atom_blob[84], 3u),
+	VADER_STATIC_ATOM(&vader_atom_blob[88], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 17u

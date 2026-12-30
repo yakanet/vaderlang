@@ -83,7 +83,7 @@ find :: fn(names: string[], wanted: string) -> i32 | null {
     return null
 }
 # main :: fn() -> i32 {
-#     names :: ["ada", "grace", "barbara"]
+#     names :: ["vader", "grace", "barbara"]
 #     println("${find(names, "grace") else -1}")
 #     println("${find(names, "linus") else -1}")
 #     return 0

@@ -5,7 +5,7 @@ module "snippet"
 import "std/task"
 
 main :: fn() -> i32 {
-    names :: shared(["ada"])
+    names :: shared(["vader"])
     all :: names.locked((held) -> held)
     return i32(all.len()) - 1
 }

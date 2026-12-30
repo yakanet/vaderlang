@@ -39,7 +39,7 @@ list_users :: fn() -> void {
 
 main :: fn() -> i32 {
     list_users()
-    user :: User { .id = 1, .name = "ada" }
+    user :: User { .id = 1, .name = "vader" }
     println(user.name)
     return 0
 }

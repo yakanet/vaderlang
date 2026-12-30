@@ -15,6 +15,6 @@ export greet :: fn(name: string, age: Age) -> string {
 }
 
 main :: fn() -> i32 {
-    println(greet("Ada", Age { .years = 36 }))
+    println(greet("Vader", Age { .years = 36 }))
     return 0
 }

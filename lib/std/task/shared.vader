@@ -42,7 +42,7 @@ export shared :: fn<T>(value: T) -> Shared<T> = Shared<T> { .value }
 /// @param body  what to do with the value.
 /// @return      what `body` returns.
 /// @example
-///   names :: shared(["ada"])
+///   names :: shared(["vader"])
 ///   names.locked((all) -> all.len())   // 1
 @task_primitive(exclusive = "body", guards = "value", parks = true)
 export locked :: fn<T, R>(cell: Shared<T>, body: fn(T) -> R) -> R {
@@ -169,7 +169,7 @@ import "std/testing"
 
 @test
 test_locked_hands_back_what_its_body_returns :: fn() -> void {
-    names :: shared(["ada", "alan"])
+    names :: shared(["vader", "alan"])
     assert_eq(names.locked((all) -> all.len()), 2)
 }
 

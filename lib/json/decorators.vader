@@ -26,5 +26,5 @@ export json_name :: decorator(.Field) {
 ///       @json_skip
 ///       token: string
 ///   }
-///   Session { .user = "ada", .token = "x" }.to_json()   // "{\"user\":\"ada\"}"
+///   Session { .user = "vader", .token = "x" }.to_json()   // "{\"user\":\"vader\"}"
 export json_skip :: decorator(.Field) {}

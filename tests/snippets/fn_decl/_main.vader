@@ -16,6 +16,6 @@ export greet :: fn(name: string, prefix: string = "Hello") -> string {
 export host_log :: fn(level: i32, msg: string) -> void
 
 main :: fn() -> i32 {
-    println("${add(2, 3)} ${greet("Ada")} ${greet("Ada", "Hi")}")
+    println("${add(2, 3)} ${greet("Vader")} ${greet("Vader", "Hi")}")
     return 0
 }

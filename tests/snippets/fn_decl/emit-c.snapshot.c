@@ -12,7 +12,7 @@ struct vader_struct_std_core$Buffer_t {
 
 /* Compile-time atom table. */
 static const char vader_atom_blob[] =
-	"Ada" "\0"
+	"Vader" "\0"
 	"Hello" "\0"
 	"Hi" "\0"
 	" " "\0"
@@ -20,9 +20,9 @@ static const char vader_atom_blob[] =
 	"<stdlib.h>" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	VADER_STATIC_ATOM(&vader_atom_blob[0], 3u), VADER_STATIC_ATOM(&vader_atom_blob[4], 5u),
-	VADER_STATIC_ATOM(&vader_atom_blob[10], 2u), VADER_STATIC_ATOM(&vader_atom_blob[13], 1u),
-	VADER_STATIC_ATOM(&vader_atom_blob[15], 1u), VADER_STATIC_ATOM(&vader_atom_blob[17], 10u),
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 5u), VADER_STATIC_ATOM(&vader_atom_blob[6], 5u),
+	VADER_STATIC_ATOM(&vader_atom_blob[12], 2u), VADER_STATIC_ATOM(&vader_atom_blob[15], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[17], 1u), VADER_STATIC_ATOM(&vader_atom_blob[19], 10u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 6u
