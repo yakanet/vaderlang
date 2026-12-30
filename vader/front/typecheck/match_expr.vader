@@ -184,8 +184,9 @@ check_arm_pattern :: fn(
 }
 
 // Type the guard and the body of `arm`, `slot` narrowed to `narrowed` meanwhile, as far as
-// `guards`, those of the arms above, left it alone ; the type of the body. The effects of
-// its own guard join `guards`.
+// `guards`, those of the arms above, left it alone ; the type of the body, which also reads
+// what the guard proves, as the body of an `if` does. The effects of its own guard join
+// `guards`.
 check_arm_body :: fn(
     arm: AST.MatchArm,
     slot: ScrutineeSlot | null,
@@ -220,6 +221,7 @@ check_arm_body :: fn(
                 ),
             )
         }
+        push_cond_narrows_into(guard, true, typed, diags, pushed)
     }
     arm_type :: check_branch_body(arm.body, expected, typed, diags)
     pop_narrows(pushed, typed)

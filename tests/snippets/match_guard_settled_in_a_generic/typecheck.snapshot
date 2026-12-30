@@ -1,0 +1,187 @@
+# Typecheck
+
+## tests/snippets/match_guard_settled_in_a_generic
+  FnDecl         after_a_call         :: fn(null | Point, T) -> string
+  FnDecl         always_a_point       :: fn(Point, T) -> string
+  FnDecl         describe             :: fn(null | Point, T) -> string
+  FnDecl         double_rank          :: fn(Named) -> i64
+  FnDecl         main                 :: fn() -> i32
+  StructDecl     Named                :: Named
+  FnDecl         no_pattern           :: fn(i64, T) -> string
+  FnDecl         noisy                :: fn(i64) -> bool
+  StructDecl     Point                :: Point
+  FnDecl         settled_true         :: fn(Point, T) -> string
+  expr 13:13    StringLitExpr  :: string
+  expr 13:22    IdentExpr      :: i64
+  expr 13:5     CallExpr       :: void
+  expr 13:5     IdentExpr      :: fn(T) -> void
+  expr 14:12    BinaryExpr     :: bool
+  expr 14:12    IdentExpr      :: i64
+  expr 17:38    BinaryExpr     :: i64
+  expr 17:38    FieldExpr      :: i64
+  expr 17:38    IdentExpr      :: Named
+  expr 19:54    MatchExpr      :: string
+  expr 19:60    IdentExpr      :: null | Point
+  expr 20:23    BinaryExpr     :: bool
+  expr 20:23    IdentExpr      :: T
+  expr 20:28    IdentExpr      :: Named
+  expr 20:38    StringLitExpr  :: string
+  expr 20:41    FieldExpr      :: string
+  expr 20:41    IdentExpr      :: Named
+  expr 20:51    CallExpr       :: i64
+  expr 20:51    IdentExpr      :: fn(Named) -> i64
+  expr 20:63    IdentExpr      :: Named
+  expr 20:69    IdentExpr      :: i64
+  expr 20:8     IdentExpr      :: Point
+  expr 21:23    BinaryExpr     :: bool
+  expr 21:23    IdentExpr      :: T
+  expr 21:28    IdentExpr      :: f64
+  expr 21:38    StringLitExpr  :: string
+  expr 21:47    BinaryExpr     :: f64
+  expr 21:47    IdentExpr      :: f64
+  expr 21:58    IdentExpr      :: i64
+  expr 21:8     IdentExpr      :: Point
+  expr 22:23    BinaryExpr     :: bool
+  expr 22:23    IdentExpr      :: T
+  expr 22:28    ArrayTypeExpr  :: i64[*]
+  expr 22:38    StringLitExpr  :: string
+  expr 22:47    IdentExpr      :: i64[*]
+  expr 22:47    IndexExpr      :: i64
+  expr 22:55    IdentExpr      :: i64
+  expr 22:8     IdentExpr      :: Point
+  expr 23:38    StringLitExpr  :: string
+  expr 23:8     IdentExpr      :: Point
+  expr 24:38    StringLitExpr  :: string
+  expr 24:8     IdentExpr      :: null
+  expr 28:58    MatchExpr      :: string
+  expr 28:64    IdentExpr      :: null | Point
+  expr 29:23    BinaryExpr     :: bool
+  expr 29:23    CallExpr       :: bool
+  expr 29:23    IdentExpr      :: fn(i64) -> bool
+  expr 29:29    IdentExpr      :: i64
+  expr 29:35    BinaryExpr     :: bool
+  expr 29:35    IdentExpr      :: T
+  expr 29:40    IdentExpr      :: Named
+  expr 29:49    FieldExpr      :: string
+  expr 29:49    IdentExpr      :: Named
+  expr 29:8     IdentExpr      :: Point
+  expr 30:49    StringLitExpr  :: string
+  expr 30:8     IdentExpr      :: Point
+  expr 31:49    StringLitExpr  :: string
+  expr 31:8     IdentExpr      :: null
+  expr 35:53    MatchExpr      :: string
+  expr 35:59    IdentExpr      :: Point
+  expr 36:23    BinaryExpr     :: bool
+  expr 36:23    CallExpr       :: bool
+  expr 36:23    IdentExpr      :: fn(i64) -> bool
+  expr 36:29    IdentExpr      :: i64
+  expr 36:35    BinaryExpr     :: bool
+  expr 36:35    IdentExpr      :: T
+  expr 36:40    IdentExpr      :: Named
+  expr 36:49    FieldExpr      :: string
+  expr 36:49    IdentExpr      :: Named
+  expr 36:8     IdentExpr      :: Point
+  expr 37:49    StringLitExpr  :: string
+  expr 40:47    MatchExpr      :: string
+  expr 40:53    IdentExpr      :: i64
+  expr 41:10    BinaryExpr     :: bool
+  expr 41:10    CallExpr       :: bool
+  expr 41:10    IdentExpr      :: fn(i64) -> bool
+  expr 41:16    IdentExpr      :: i64
+  expr 41:22    BinaryExpr     :: bool
+  expr 41:22    IdentExpr      :: T
+  expr 41:27    IdentExpr      :: Named
+  expr 41:36    FieldExpr      :: string
+  expr 41:36    IdentExpr      :: Named
+  expr 42:36    StringLitExpr  :: string
+  expr 43:36    StringLitExpr  :: string
+  expr 47:51    MatchExpr      :: string
+  expr 47:57    IdentExpr      :: Point
+  expr 48:10    BinaryExpr     :: bool
+  expr 48:10    IdentExpr      :: T
+  expr 48:12    UnaryExpr      :: bool
+  expr 48:16    IdentExpr      :: Named
+  expr 48:25    StringLitExpr  :: string
+  expr 49:25    StringLitExpr  :: string
+  expr 53:10    StructLitExpr  :: Point
+  expr 54:14    StructLitExpr  :: Named
+  expr 54:30    StringLitExpr  :: string
+  expr 55:13    CallExpr       :: string
+  expr 55:13    IdentExpr      :: fn(null | Point, T) -> string
+  expr 55:22    IdentExpr      :: Point
+  expr 55:25    IdentExpr      :: Named
+  expr 55:5     CallExpr       :: void
+  expr 55:5     IdentExpr      :: fn(T) -> void
+  expr 56:13    CallExpr       :: string
+  expr 56:13    IdentExpr      :: fn(null | Point, T) -> string
+  expr 56:22    IdentExpr      :: Point
+  expr 56:5     CallExpr       :: void
+  expr 56:5     IdentExpr      :: fn(T) -> void
+  expr 57:13    CallExpr       :: string
+  expr 57:13    IdentExpr      :: fn(null | Point, T) -> string
+  expr 57:22    IdentExpr      :: Point
+  expr 57:25    SeqLitExpr     :: i64[1]
+  expr 57:26    CallExpr       :: i64
+  expr 57:26    IdentExpr      :: type
+  expr 57:5     CallExpr       :: void
+  expr 57:5     IdentExpr      :: fn(T) -> void
+  expr 58:13    CallExpr       :: string
+  expr 58:13    IdentExpr      :: fn(null | Point, T) -> string
+  expr 58:22    IdentExpr      :: Point
+  expr 58:5     CallExpr       :: void
+  expr 58:5     IdentExpr      :: fn(T) -> void
+  expr 59:13    CallExpr       :: string
+  expr 59:13    IdentExpr      :: fn(null | Point, T) -> string
+  expr 59:28    IdentExpr      :: Named
+  expr 59:5     CallExpr       :: void
+  expr 59:5     IdentExpr      :: fn(T) -> void
+  expr 60:13    CallExpr       :: string
+  expr 60:13    IdentExpr      :: fn(null | Point, T) -> string
+  expr 60:26    IdentExpr      :: Point
+  expr 60:29    IdentExpr      :: Named
+  expr 60:5     CallExpr       :: void
+  expr 60:5     IdentExpr      :: fn(T) -> void
+  expr 61:13    CallExpr       :: string
+  expr 61:13    IdentExpr      :: fn(null | Point, T) -> string
+  expr 61:26    IdentExpr      :: Point
+  expr 61:5     CallExpr       :: void
+  expr 61:5     IdentExpr      :: fn(T) -> void
+  expr 62:13    CallExpr       :: string
+  expr 62:13    IdentExpr      :: fn(null | Point, T) -> string
+  expr 62:5     CallExpr       :: void
+  expr 62:5     IdentExpr      :: fn(T) -> void
+  expr 63:13    CallExpr       :: string
+  expr 63:13    IdentExpr      :: fn(Point, T) -> string
+  expr 63:28    IdentExpr      :: Point
+  expr 63:31    IdentExpr      :: Named
+  expr 63:5     CallExpr       :: void
+  expr 63:5     IdentExpr      :: fn(T) -> void
+  expr 64:13    CallExpr       :: string
+  expr 64:13    IdentExpr      :: fn(Point, T) -> string
+  expr 64:28    IdentExpr      :: Point
+  expr 64:5     CallExpr       :: void
+  expr 64:5     IdentExpr      :: fn(T) -> void
+  expr 65:13    CallExpr       :: string
+  expr 65:13    IdentExpr      :: fn(i64, T) -> string
+  expr 65:27    IdentExpr      :: Named
+  expr 65:5     CallExpr       :: void
+  expr 65:5     IdentExpr      :: fn(T) -> void
+  expr 66:13    CallExpr       :: string
+  expr 66:13    IdentExpr      :: fn(i64, T) -> string
+  expr 66:5     CallExpr       :: void
+  expr 66:5     IdentExpr      :: fn(T) -> void
+  expr 67:13    CallExpr       :: string
+  expr 67:13    IdentExpr      :: fn(i64, T) -> string
+  expr 67:28    IdentExpr      :: Named
+  expr 67:5     CallExpr       :: void
+  expr 67:5     IdentExpr      :: fn(T) -> void
+  expr 68:13    StringLitExpr  :: string
+  expr 68:16    CallExpr       :: string
+  expr 68:16    IdentExpr      :: fn(Point, T) -> string
+  expr 68:29    IdentExpr      :: Point
+  expr 68:32    IdentExpr      :: Named
+  expr 68:43    CallExpr       :: string
+  expr 68:43    IdentExpr      :: fn(Point, T) -> string
+  expr 68:5     CallExpr       :: void
+  expr 68:5     IdentExpr      :: fn(T) -> void
+  expr 68:56    IdentExpr      :: Point

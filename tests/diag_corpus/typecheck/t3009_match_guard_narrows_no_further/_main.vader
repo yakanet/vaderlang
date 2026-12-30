@@ -1,0 +1,44 @@
+// The guard of a match arm narrows the body of its own arm, and only by what it proves:
+// not the arm below, not after an `||` that proves nothing, not a name or a field that the
+// rest of the guard may have written.
+module "t3009_match_guard_narrows_no_further"
+
+Box :: struct { label: string | null }
+
+clear :: fn(b: Box) -> bool {
+    b.label = null
+    return true
+}
+
+arm_below :: fn(s: string | null) -> i64 = @partial match s {
+    _ if s != null -> 1
+    _              -> s.byte_len()
+}
+
+either :: fn(s: string | null, known: bool) -> i64 = @partial match s {
+    _ if s != null || known -> s.byte_len()
+    _                       -> 0
+}
+
+called_after :: fn(b: Box) -> i64 = @partial match b.label {
+    _ if b.label != null && clear(b) -> b.label.byte_len()
+    _                                -> 0
+}
+
+written_after :: fn(given: string | null) -> i64 {
+    s: string | null = given
+    return @partial match given {
+        _ if s != null && {
+            s = null
+            true
+        } -> s.byte_len()
+        _                                           -> 0
+    }
+}
+
+main :: fn() -> i32 {
+    label :: "a"
+    return i32(
+        arm_below(label) + either(label, true) + called_after(Box { .label }) + written_after(label),
+    )
+}

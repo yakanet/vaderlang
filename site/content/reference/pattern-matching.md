@@ -149,6 +149,14 @@ Only the fields of a struct pattern bind names. The following are errors:
 
 `if cond` after a pattern is a guard: the arm matches only when it holds. It may read the pattern's bindings and the header's name.
 
+```vader
+match n {                                  // n: i64, s: string | null
+    1 if s != null -> s.byte_len()         // s: string
+    _              -> 0                    // s: string | null
+}
+```
+
+- The guard narrows the body of its arm as the condition of an `if` narrows its block (§*Type tests and narrowing*). The arms below learn nothing from it.
 - At the guard's own level, `->` belongs to the arm: a bare lambda (`x -> ...`, `(x) -> ...`) is parsed only inside a bracket (`xs.any_match(x -> x > 0)`), its own parentheses included.
 - A struct literal can appear in a guard.
 

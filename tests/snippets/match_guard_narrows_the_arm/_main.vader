@@ -1,0 +1,90 @@
+// The guard of a match arm narrows the body of the arm, as the condition of an `if`
+// narrows its block: the scrutinee, a name the pattern binds, or any other name.
+// Expected: prints the lines of `main` in order, exits 0.
+module "snippet"
+
+import "std/console"
+
+Circle :: struct { radius: i64 }
+Square :: struct { side: i64 }
+
+Box :: struct { label: string | null, shape: Circle | Square }
+
+scrutinee :: fn(s: string | null) -> i64 = @partial match s {
+    _ if s != null -> s.byte_len()
+    _              -> 0
+}
+
+header :: fn(b: Box) -> i64 = @partial match label :: b.label {
+    _ if label != null && label.byte_len() > 2 -> label.byte_len()
+    _ if label == null                         -> -1
+    _                                          -> 0
+}
+
+field :: fn(b: Box) -> i64 = @partial match b.label {
+    _ if b.label != null -> b.label.byte_len()
+    _                    -> 0
+}
+
+bound_by_the_pattern :: fn(v: Box | null) -> string = match v {
+    is Box { label } if label != null   -> label
+    is Box { shape } if shape is Circle -> "circle ${shape.radius}"
+    is Box                              -> "square"
+    is null                             -> "none"
+}
+
+another_name :: fn(n: i64, s: string | null) -> i64 = match n {
+    1 if s != null -> s.byte_len()
+    _              -> n
+}
+
+after_the_pattern :: fn(v: Circle | Square | null) -> i64 = match v {
+    is Circle | Square if v is Circle -> v.radius
+    is Circle | Square                -> 0
+    is null                           -> -1
+}
+
+digit :: fn(n: 0..=99) -> 0..=9 = match n {
+    _ if n <= 9 -> n
+    _           -> 0
+}
+
+is_present :: fn(s: string | null) -> bool = s != null
+
+by_a_guard_function :: fn(s: string | null) -> i64 = @partial match s {
+    _ if is_present(s) -> s.byte_len()
+    _                  -> 0
+}
+
+// The arm writes the name its guard narrowed.
+statement :: fn(given: string | null) -> string {
+    s: string | null = given
+    @partial match s {
+        _ if s != null -> {
+            println(s.byte_len())
+            s = null
+        }
+        _              -> s = "was null"
+    }
+    return s else "now null"
+}
+
+main :: fn() -> i32 {
+    circle :: Box { .label = null, .shape = Circle { .radius = 3 } }
+    square :: Box { .label = null, .shape = Square { .side = 3 } }
+    named :: Box { .label = "four", .shape = Circle { .radius = 3 } }
+    println("${scrutinee("abc")} ${scrutinee(null)}")
+    println("${header(named)} ${header(circle)} ${header(Box { ...square, .label = "a" })}")
+    println("${field(named)} ${field(circle)}")
+    println("${bound_by_the_pattern(named)} ${bound_by_the_pattern(circle)}")
+    println("${bound_by_the_pattern(square)} ${bound_by_the_pattern(null)}")
+    println("${another_name(1, "ab")} ${another_name(1, null)} ${another_name(5, "ab")}")
+    println(
+        "${after_the_pattern(Circle { .radius = 7 })} ${after_the_pattern(Square { .side = 7 })}",
+    )
+    println("${digit(7)} ${digit(70)}")
+    println("${by_a_guard_function("ab")} ${by_a_guard_function(null)}")
+    println(statement("ab"))
+    println(statement(null))
+    return 0
+}

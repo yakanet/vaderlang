@@ -1,0 +1,70 @@
+// In a generic function, the guard of a match arm may test a type its instance never has.
+// The body of that arm, which reads the value at that type, is left out ; the calls of the
+// guard still run, once the pattern matched.
+// Expected: prints the lines of `main` in order, exits 0.
+module "snippet"
+
+import "std/console"
+
+Point :: struct { x: i64 }
+Named :: struct { name: string, rank: i64 }
+
+noisy :: fn(x: i64) -> bool {
+    println("noisy ${x}")
+    return x > 0
+}
+
+double_rank :: fn(n: Named) -> i64 = n.rank * 2
+
+describe :: fn<T>(p: Point | null, v: T) -> string = match p {
+    is Point { x } if v is Named  -> "${v.name} ${double_rank(v)} ${x}"
+    is Point { x } if v is f64    -> "float ${v * 2.0} ${x}"
+    is Point { x } if v is i64[*] -> "array ${v[0]} ${x}"
+    is Point                      -> "other"
+    is null                       -> "no point"
+}
+
+// The guard runs a call before the test that settles it.
+after_a_call :: fn<T>(p: Point | null, v: T) -> string = match p {
+    is Point { x } if noisy(x) && v is Named -> v.name
+    is Point                                 -> "other"
+    is null                                  -> "no point"
+}
+
+// The pattern always matches: only the guard decides.
+always_a_point :: fn<T>(p: Point, v: T) -> string = match p {
+    is Point { x } if noisy(x) && v is Named -> v.name
+    _                                        -> "other"
+}
+
+no_pattern :: fn<T>(n: i64, v: T) -> string = match n {
+    _ if noisy(n) && v is Named -> v.name
+    1                           -> "one"
+    _                           -> "other"
+}
+
+// Settled true: the arms below never run.
+settled_true :: fn<T>(p: Point, v: T) -> string = match p {
+    _ if v !is Named -> "no name"
+    _                -> "a name"
+}
+
+main :: fn() -> i32 {
+    p :: Point { .x = 1 }
+    named :: Named { .name = "ada", .rank = 4 }
+    println(describe(p, named))
+    println(describe(p, 1.5))
+    println(describe(p, [i64(8)]))
+    println(describe(p, true))
+    println(describe(null, named))
+    println(after_a_call(p, named))
+    println(after_a_call(p, 5))
+    println(after_a_call(null, 5))
+    println(always_a_point(p, named))
+    println(always_a_point(p, 5))
+    println(no_pattern(1, named))
+    println(no_pattern(1, 5))
+    println(no_pattern(-1, named))
+    println("${settled_true(p, named)}, ${settled_true(p, 5)}")
+    return 0
+}

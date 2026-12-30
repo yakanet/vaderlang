@@ -1,0 +1,214 @@
+# Typecheck
+
+## tests/snippets/match_guard_narrows_the_arm
+  FnDecl         after_the_pattern    :: fn(Circle | null | Square) -> i64
+  FnDecl         another_name         :: fn(i64, null | string) -> i64
+  FnDecl         bound_by_the_pattern :: fn(Box | null) -> string
+  StructDecl     Box                  :: Box
+  FnDecl         by_a_guard_function  :: fn(null | string) -> i64
+  StructDecl     Circle               :: Circle
+  FnDecl         digit                :: fn(0..=99) -> 0..=9
+  FnDecl         field                :: fn(Box) -> i64
+  FnDecl         header               :: fn(Box) -> i64
+  FnDecl         is_present           :: fn(null | string) -> bool
+  FnDecl         main                 :: fn() -> i32
+  FnDecl         scrutinee            :: fn(null | string) -> i64
+  StructDecl     Square               :: Square
+  FnDecl         statement            :: fn(null | string) -> string
+  expr 13:44    MatchExpr      :: i64
+  expr 13:59    IdentExpr      :: null | string
+  expr 14:10    BinaryExpr     :: bool
+  expr 14:10    IdentExpr      :: null | string
+  expr 14:23    CallExpr       :: i64
+  expr 14:23    FieldExpr      :: fn() -> i64
+  expr 14:23    IdentExpr      :: string
+  expr 18:31    MatchExpr      :: i64
+  expr 18:55    FieldExpr      :: null | string
+  expr 18:55    IdentExpr      :: Box
+  expr 19:10    BinaryExpr     :: bool
+  expr 19:10    BinaryExpr     :: bool
+  expr 19:10    IdentExpr      :: null | string
+  expr 19:27    BinaryExpr     :: bool
+  expr 19:27    CallExpr       :: i64
+  expr 19:27    FieldExpr      :: fn() -> i64
+  expr 19:27    IdentExpr      :: string
+  expr 19:51    CallExpr       :: i64
+  expr 19:51    FieldExpr      :: fn() -> i64
+  expr 19:51    IdentExpr      :: string
+  expr 20:10    BinaryExpr     :: bool
+  expr 20:10    IdentExpr      :: null | string
+  expr 24:30    MatchExpr      :: i64
+  expr 24:45    FieldExpr      :: null | string
+  expr 24:45    IdentExpr      :: Box
+  expr 25:10    BinaryExpr     :: bool
+  expr 25:10    FieldExpr      :: null | string
+  expr 25:10    IdentExpr      :: Box
+  expr 25:29    CallExpr       :: i64
+  expr 25:29    FieldExpr      :: fn() -> i64
+  expr 25:29    FieldExpr      :: string
+  expr 25:29    IdentExpr      :: Box
+  expr 29:55    MatchExpr      :: string
+  expr 29:61    IdentExpr      :: Box | null
+  expr 30:25    BinaryExpr     :: bool
+  expr 30:25    IdentExpr      :: null | string
+  expr 30:44    IdentExpr      :: string
+  expr 30:8     IdentExpr      :: Box
+  expr 31:25    BinaryExpr     :: bool
+  expr 31:25    IdentExpr      :: Circle | Square
+  expr 31:34    IdentExpr      :: Circle
+  expr 31:44    StringLitExpr  :: string
+  expr 31:54    FieldExpr      :: i64
+  expr 31:54    IdentExpr      :: Circle
+  expr 31:8     IdentExpr      :: Box
+  expr 32:44    StringLitExpr  :: string
+  expr 32:8     IdentExpr      :: Box
+  expr 33:44    StringLitExpr  :: string
+  expr 33:8     IdentExpr      :: null
+  expr 36:55    MatchExpr      :: i64
+  expr 36:61    IdentExpr      :: i64
+  expr 37:10    BinaryExpr     :: bool
+  expr 37:10    IdentExpr      :: null | string
+  expr 37:23    CallExpr       :: i64
+  expr 37:23    FieldExpr      :: fn() -> i64
+  expr 37:23    IdentExpr      :: string
+  expr 38:23    IdentExpr      :: i64
+  expr 41:61    MatchExpr      :: i64
+  expr 41:67    IdentExpr      :: Circle | null | Square
+  expr 42:27    BinaryExpr     :: bool
+  expr 42:27    IdentExpr      :: Circle | Square
+  expr 42:32    IdentExpr      :: Circle
+  expr 42:42    FieldExpr      :: i64
+  expr 42:42    IdentExpr      :: Circle
+  expr 42:8     BinaryExpr     :: Circle | Square
+  expr 43:8     BinaryExpr     :: Circle | Square
+  expr 44:8     IdentExpr      :: null
+  expr 47:35    MatchExpr      :: 0..=9
+  expr 47:41    IdentExpr      :: 0..=99
+  expr 48:10    BinaryExpr     :: bool
+  expr 48:10    IdentExpr      :: 0..=99
+  expr 48:20    IdentExpr      :: 0..=9
+  expr 52:46    BinaryExpr     :: bool
+  expr 52:46    IdentExpr      :: null | string
+  expr 54:54    MatchExpr      :: i64
+  expr 54:69    IdentExpr      :: null | string
+  expr 55:10    CallExpr       :: bool
+  expr 55:10    IdentExpr      :: fn(null | string) -> bool
+  expr 55:21    IdentExpr      :: null | string
+  expr 55:27    CallExpr       :: i64
+  expr 55:27    FieldExpr      :: fn() -> i64
+  expr 55:27    IdentExpr      :: string
+  expr 61:24    IdentExpr      :: null | string
+  expr 62:20    IdentExpr      :: null | string
+  expr 62:5     MatchExpr      :: void
+  expr 63:14    BinaryExpr     :: bool
+  expr 63:14    IdentExpr      :: null | string
+  expr 64:13    CallExpr       :: void
+  expr 64:13    IdentExpr      :: fn(T) -> void
+  expr 64:21    CallExpr       :: i64
+  expr 64:21    FieldExpr      :: fn() -> i64
+  expr 64:21    IdentExpr      :: string
+  expr 65:13    IdentExpr      :: string
+  expr 67:27    IdentExpr      :: null | string
+  expr 67:31    StringLitExpr  :: string
+  expr 69:12    FallbackExpr   :: string
+  expr 69:12    IdentExpr      :: null | string
+  expr 69:19    StringLitExpr  :: string
+  expr 73:15    StructLitExpr  :: Box
+  expr 73:45    StructLitExpr  :: Circle
+  expr 74:15    StructLitExpr  :: Box
+  expr 74:45    StructLitExpr  :: Square
+  expr 75:14    StructLitExpr  :: Box
+  expr 75:29    StringLitExpr  :: string
+  expr 75:46    StructLitExpr  :: Circle
+  expr 76:13    StringLitExpr  :: string
+  expr 76:16    CallExpr       :: i64
+  expr 76:16    IdentExpr      :: fn(null | string) -> i64
+  expr 76:26    StringLitExpr  :: string
+  expr 76:36    CallExpr       :: i64
+  expr 76:36    IdentExpr      :: fn(null | string) -> i64
+  expr 76:5     CallExpr       :: void
+  expr 76:5     IdentExpr      :: fn(T) -> void
+  expr 77:13    StringLitExpr  :: string
+  expr 77:16    CallExpr       :: i64
+  expr 77:16    IdentExpr      :: fn(Box) -> i64
+  expr 77:23    IdentExpr      :: Box
+  expr 77:33    CallExpr       :: i64
+  expr 77:33    IdentExpr      :: fn(Box) -> i64
+  expr 77:40    IdentExpr      :: Box
+  expr 77:5     CallExpr       :: void
+  expr 77:5     IdentExpr      :: fn(T) -> void
+  expr 77:51    CallExpr       :: i64
+  expr 77:51    IdentExpr      :: fn(Box) -> i64
+  expr 77:58    StructLitExpr  :: Box
+  expr 77:67    IdentExpr      :: Box
+  expr 77:84    StringLitExpr  :: string
+  expr 78:13    StringLitExpr  :: string
+  expr 78:16    CallExpr       :: i64
+  expr 78:16    IdentExpr      :: fn(Box) -> i64
+  expr 78:22    IdentExpr      :: Box
+  expr 78:32    CallExpr       :: i64
+  expr 78:32    IdentExpr      :: fn(Box) -> i64
+  expr 78:38    IdentExpr      :: Box
+  expr 78:5     CallExpr       :: void
+  expr 78:5     IdentExpr      :: fn(T) -> void
+  expr 79:13    StringLitExpr  :: string
+  expr 79:16    CallExpr       :: string
+  expr 79:16    IdentExpr      :: fn(Box | null) -> string
+  expr 79:37    IdentExpr      :: Box
+  expr 79:47    CallExpr       :: string
+  expr 79:47    IdentExpr      :: fn(Box | null) -> string
+  expr 79:5     CallExpr       :: void
+  expr 79:5     IdentExpr      :: fn(T) -> void
+  expr 79:68    IdentExpr      :: Box
+  expr 80:13    StringLitExpr  :: string
+  expr 80:16    CallExpr       :: string
+  expr 80:16    IdentExpr      :: fn(Box | null) -> string
+  expr 80:37    IdentExpr      :: Box
+  expr 80:48    CallExpr       :: string
+  expr 80:48    IdentExpr      :: fn(Box | null) -> string
+  expr 80:5     CallExpr       :: void
+  expr 80:5     IdentExpr      :: fn(T) -> void
+  expr 81:13    StringLitExpr  :: string
+  expr 81:16    CallExpr       :: i64
+  expr 81:16    IdentExpr      :: fn(i64, null | string) -> i64
+  expr 81:32    StringLitExpr  :: string
+  expr 81:41    CallExpr       :: i64
+  expr 81:41    IdentExpr      :: fn(i64, null | string) -> i64
+  expr 81:5     CallExpr       :: void
+  expr 81:5     IdentExpr      :: fn(T) -> void
+  expr 81:66    CallExpr       :: i64
+  expr 81:66    IdentExpr      :: fn(i64, null | string) -> i64
+  expr 81:82    StringLitExpr  :: string
+  expr 82:5     CallExpr       :: void
+  expr 82:5     IdentExpr      :: fn(T) -> void
+  expr 83:12    CallExpr       :: i64
+  expr 83:12    IdentExpr      :: fn(Circle | null | Square) -> i64
+  expr 83:30    StructLitExpr  :: Circle
+  expr 83:57    CallExpr       :: i64
+  expr 83:57    IdentExpr      :: fn(Circle | null | Square) -> i64
+  expr 83:75    StructLitExpr  :: Square
+  expr 83:9     StringLitExpr  :: string
+  expr 85:13    StringLitExpr  :: string
+  expr 85:16    CallExpr       :: 0..=9
+  expr 85:16    IdentExpr      :: fn(0..=99) -> 0..=9
+  expr 85:28    CallExpr       :: 0..=9
+  expr 85:28    IdentExpr      :: fn(0..=99) -> 0..=9
+  expr 85:5     CallExpr       :: void
+  expr 85:5     IdentExpr      :: fn(T) -> void
+  expr 86:13    StringLitExpr  :: string
+  expr 86:16    CallExpr       :: i64
+  expr 86:16    IdentExpr      :: fn(null | string) -> i64
+  expr 86:36    StringLitExpr  :: string
+  expr 86:45    CallExpr       :: i64
+  expr 86:45    IdentExpr      :: fn(null | string) -> i64
+  expr 86:5     CallExpr       :: void
+  expr 86:5     IdentExpr      :: fn(T) -> void
+  expr 87:13    CallExpr       :: string
+  expr 87:13    IdentExpr      :: fn(null | string) -> string
+  expr 87:23    StringLitExpr  :: string
+  expr 87:5     CallExpr       :: void
+  expr 87:5     IdentExpr      :: fn(T) -> void
+  expr 88:13    CallExpr       :: string
+  expr 88:13    IdentExpr      :: fn(null | string) -> string
+  expr 88:5     CallExpr       :: void
+  expr 88:5     IdentExpr      :: fn(T) -> void

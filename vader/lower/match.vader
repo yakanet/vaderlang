@@ -107,17 +107,21 @@ lower_match :: fn(ctx: FnLowerCtx, expr: MatchExpr, result_type: Type) -> Lowere
     for cursor > 0 {
         cursor = cursor - 1
         arm :: expr.arms[cursor]
+        // An arm that tests nothing (`_`) always matches.
         predicate :: arm_predicate(ctx, arm, scrut_symbol, scrut_type, tested)
+            else LoweredBoolLit { .span = arm.span, .type = TY_BOOL, .value = true }
+        // A settled test still runs the calls of its guard.
+        known :: settled_bool(predicate)
         // An arm whose test is settled false is not lowered : its body reads the
-        // scrutinee at a type it never has.
-        if predicate != null && is_false_literal(predicate) {
+        // scrutinee, or a name its guard narrowed, at a type it never has.
+        if known == false {
+            chain = prepend_stmts_to_block(effects_of(predicate), chain)
             continue
         }
         arm_block :: lower_arm(ctx, arm, scrut_symbol, scrut_type)
-        // An arm that tests nothing (`_`), or whose test is settled true : the arms
-        // after it never run.
-        if predicate == null || is_true_literal(predicate) {
-            chain = arm_block
+        // The arms after one whose test is settled true never run.
+        if known == true {
+            chain = prepend_stmts_to_block(effects_of(predicate), arm_block)
         } else {
             if_node :: LoweredIf {
                 .span = arm.span,
@@ -186,7 +190,8 @@ statement_arm_type :: fn(body: ReturnStmt | BreakStmt | ContinueStmt | AssignStm
     if body is AssignStmt { TY_VOID } else { TY_NEVER }
 
 // The test of `arm` on the scrutinee: `tested` when the match reads a constant,
-// its slot otherwise.
+// its slot otherwise. A guard settled false settles it (`settled_bool`), whatever the
+// pattern matches.
 arm_predicate :: fn(
     ctx: FnLowerCtx, arm: MatchArm, scrut_symbol: Symbol, scrut_type: Type,
     tested: LoweredExpr | null,
@@ -200,6 +205,14 @@ arm_predicate :: fn(
     if core != null && is_false_literal(core) {
         return core
     }
+    guard := lower_expr(ctx, arm_guard)
+    known :: settled_bool(guard)
+    if known != null && effects_of(guard).len() == 0 {
+        if known {
+            return core
+        }
+        return guard
+    }
     // The guard may read the pattern's bindings (`is P { x } if x > 0`),
     // which `lower_arm` only introduces inside the arm body: evaluated
     // AFTER the predicate. Materialise the bindings in a block wrapping
@@ -210,15 +223,14 @@ arm_predicate :: fn(
     // to the same slots is idempotent.)
     binding_stmts: LoweredStmt[*]: []
     introduce_pattern_bindings(ctx, arm.pattern, scrut_symbol, scrut_type, binding_stmts, arm.span)
-    guard := lower_expr(ctx, arm_guard)
-    if binding_stmts.len() > 0 {
-        guard = LoweredBlock {
-            .span = arm_guard.span, .type = TY_BOOL,
-            .stmts = binding_stmts, .trailing = guard,
-        }
+    guard = with_prelude(binding_stmts, guard, arm_guard.span)
+    whole :: if core == null { guard } else { and_all(arm.span, [core, guard]) }
+    if known == false {
+        // The calls of the guard run once the pattern matched.
+        run :: LoweredExprStmt { .span = arm.span, .expr = whole }
+        return settled_as(mk_void_block([run], arm.span), false)
     }
-    if core == null { return guard }
-    return and_all(arm.span, [core, guard])
+    return whole
 }
 
 pattern_predicate :: fn(
