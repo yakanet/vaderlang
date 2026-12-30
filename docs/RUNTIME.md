@@ -411,7 +411,8 @@ rarely
 ([ADR 0007](adr/0007-generational-gc-copying-young-non-moving-old.md)). The sizes
 below are the defaults of `runtime/c/rt/internal.h`.
 
-- **Young** is a budget of 64 MB for the whole program, what the workers
+- **Young** is a budget of 16 MB for the whole program
+  ([ADR 0300](adr/0300-the-young-generation-is-16-mb.md)): what the workers
   allocate together between two minors, which runs when it is used up. Each
   worker reserves a pair of semi-spaces of that size, where allocation bumps a
   pointer, and fills its from-space a piece of the budget at a time: a
@@ -446,12 +447,12 @@ room for an allocation; and when `std/runtime.collect()` asks. It starts with a
 minor. Its mark visits every live object once and marks the atoms each one names
 on the way, then it sweeps the atoms
 ([ADR 0200](adr/0200-the-mark-of-a-major-marks-the-atoms-of-the-objects-it-scans.md)).
-In a program whose code the compiler emitted with the barrier, the threshold
-starts a cycle instead: a stop marks the roots, the workers mark between their
-threads and at the slow path of their allocations while they run, and a second
-stop, once nothing is left to mark or the old generation reaches twice the
-threshold, finishes the mark and sweeps the atoms. While a mark runs, a store
-into an old object first shades the value it overwrites
+Past the threshold, the world does not stop for the whole of it: a first stop
+marks the roots, the workers mark between their threads and at the slow path of
+their allocations while they run, and a second stop, once nothing is left to mark
+or the old generation reaches twice the threshold, finishes the mark and sweeps
+the atoms. While a mark runs, a store into an old object first shades the value
+it overwrites
 ([ADR 0254](adr/0254-the-major-marks-while-the-workers-run.md)). The workers
 then sweep the regions as they allocate, before they rest, and before a minor;
 the next cycle finishes what is left

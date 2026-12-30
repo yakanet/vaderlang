@@ -6,7 +6,8 @@ Accepted (2026-11-21). Supersedes the adaptive young sizing of 2026-06-20
 (`docs/HISTORY.md`).
 
 Amended by [0244](0244-the-young-generation-is-a-budget-of-the-program.md): what
-`VADER_GC_YOUNG_BYTES` sizes is the budget of the program.
+`VADER_GC_YOUNG_BYTES` sizes is the budget of the program. Amended by
+[0300](0300-the-young-generation-is-16-mb.md): it is 16 MB.
 
 ## Context
 

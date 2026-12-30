@@ -5,6 +5,8 @@
 Accepted (2026-12-21). Amends 0167 on what `VADER_GC_YOUNG_BYTES` sizes, and
 0227 on what starts a minor.
 
+Amended by [0300](0300-the-young-generation-is-16-mb.md): the budget is 16 MB.
+
 ## Context
 
 Each worker had a young generation of its own, two semi-spaces of 64 MB

@@ -60,9 +60,10 @@ static void vader_run_pending_defers(void);
  *   clamp(RAM * VADER_GC_RAM_PERCENT% - 2 * VADER_GC_YOUNG_BYTES,
  *         VADER_GC_OLD_CAP_MIN, VADER_GC_OLD_MAX)
  *
- * A young semi-space keeps `VADER_GC_YOUNG_BYTES` whatever the RAM (ADR 0167). */
+ * A young semi-space keeps `VADER_GC_YOUNG_BYTES` whatever the RAM (ADR 0167),
+ * a size chosen for the length of a stop (ADR 0300). */
 #ifndef VADER_GC_YOUNG_BYTES
-#define VADER_GC_YOUNG_BYTES (64u * 1024u * 1024u)
+#define VADER_GC_YOUNG_BYTES (16u * 1024u * 1024u)
 #endif
 #ifndef VADER_GC_RAM_PERCENT
 #define VADER_GC_RAM_PERCENT     50u
