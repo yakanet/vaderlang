@@ -104,6 +104,12 @@ check_struct_items :: fn(
     typed: TypedProgram,
     diags: Diagnostic[*],
 ) -> Type {
+    if !name_positional_values(items, span, st, typed, diags) {
+        for item in items {
+            check_item_no_expected(item, typed, diags)
+        }
+        return st
+    }
     decl :: typed.struct_decls[st.symbol.id]
     provided: string[*]: []
     // The fields the spreads of a base give, made at the first one.
@@ -135,6 +141,57 @@ check_struct_items :: fn(
         settle_literal_defaults(st.symbol.id, filled, span, typed)
     }
     return st
+}
+
+/// Give each value `items` writes by position the name of the field declared at its
+/// rank: whatever reads the literal next sees named fields. Entries that are all named
+/// stay as they are.
+///
+/// @param items  the literal's entries.
+/// @param span   where T3161 points.
+/// @param st     the struct the items build.
+/// @return       false when the values name no fields: too few or too many (T3161), or
+///               mixed with named ones, which the parser reported.
+/// @error        T3162 on a value that is the bare name of another field:
+///               `Point { y, x }`.
+name_positional_values :: fn(
+    items: AST.StructLitItem[],
+    span: Span,
+    st: StructType,
+    typed: TypedProgram,
+    diags: Diagnostic[*],
+) -> bool {
+    if !items.any_match(AST.is_positional) {
+        return true
+    }
+    if !items.all_match(AST.is_positional) {
+        return false
+    }
+    fields :: typed.struct_fields[st.symbol.id] else return false
+    names :: fields.keys().collect()
+    if items.len() != names.len() {
+        listed :: names.map((name) -> "`${name}`").join(", ")
+        diags.push(typecheck_error(.PositionalValueCount, span,
+            "expected ${names.len()} (${listed}), got ${items.len()}"))
+        return false
+    }
+    for i in 0..<items.len() {
+        item :: items[i]
+        if item !is AST.StructLitField {
+            continue
+        }
+        item.name = names[i]
+        value :: item.value
+        if value is AST.IdentExpr
+            && !value.implicit_dot
+            && value.name != item.name
+            && value.name in fields {
+            written :: "`.${item.name} = ${value.name}`"
+            diags.push(typecheck_error(.PositionalValueNamesOther, value.span,
+                "`${value.name}` would fill `${item.name}` ; name the fields: ${written}"))
+        }
+    }
+    return true
 }
 
 // The fields a literal fills : those it names, and those its spreads of a base give.
@@ -202,7 +259,7 @@ check_field :: fn(
         check_internal_field(field, f.name_span, typed, diags)
         expected = substitute_struct_args(field.ty, st, typed)
     }
-    got :: check_expr(f.value, expected, typed, diags)
+    got :: check_field_value(f, expected, typed, diags)
     if expected is null {
         missing :: typecheck_error(.MemberDoesNotExist, f.name_span,
             "`${f.name}` on ${display_type(st)}")
@@ -221,6 +278,18 @@ check_field :: fn(
     if !flows_into(got, expected, f.value, typed) {
         diags.push(mismatch_diagnostic(got, expected, f.value.span, .TypeMismatch, typed))
     }
+}
+
+check_field_value :: fn(
+    f: AST.StructLitField, expected: Type | null, typed: TypedProgram, diags: Diagnostic[*],
+) -> Type {
+    if f.form != .Positional || f.value !is AST.FieldExpr {
+        return check_expr(f.value, expected, typed, diags)
+    }
+    typed.enum_name_needed_depth += 1
+    got :: check_expr(f.value, expected, typed, diags)
+    typed.enum_name_needed_depth -= 1
+    return got
 }
 
 check_missing_fields :: fn(

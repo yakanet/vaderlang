@@ -1,0 +1,21 @@
+// tests/fixtures/format/struct_literal_by_position: the values of a literal that names
+// no field are laid out as those of a call, and one that opens on a dot keeps the
+// parentheses without which it would name a field.
+
+module "struct_literal_by_position"
+
+RED :: Color { 255, 0, 0, 1 }
+
+KEPT :: Color {
+    255,
+    0,
+    0,
+    1,
+}
+
+TOKEN :: Token { (.Ident), "name" }
+
+WIDE :: Pair {
+    "a value long enough to push the literal",
+    "past the hundred columns a line may hold",
+}

@@ -33,7 +33,7 @@ has_field_reading_its_name :: fn(node: AST.Expr, _ctx: ActionCtx) -> bool {
 // Whether `field` is written out with the field's name alone as its value.
 reads_its_name :: fn(field: AST.StructLitField) -> bool {
     value :: field.value
-    if field.shorthand || value !is AST.IdentExpr {
+    if field.form != .Named || value !is AST.IdentExpr {
         return false
     }
     return !value.implicit_dot && value.name == field.name

@@ -1,0 +1,3 @@
+[15:5] error[T3161] a struct literal without field names gives a value to every field: expected 4 (`red`, `green`, `blue`, `alpha`), got 3
+[19:14] error[T3161] a struct literal without field names gives a value to every field: expected 4 (`red`, `green`, `blue`, `alpha`), got 3
+[20:13] error[T3161] a struct literal without field names gives a value to every field: expected 4 (`red`, `green`, `blue`, `alpha`), got 5

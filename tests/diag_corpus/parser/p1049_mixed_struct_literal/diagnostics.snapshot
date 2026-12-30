@@ -1,0 +1,5 @@
+[16:34] error[P1049] a struct literal mixes values given by position with other entries: name every field, `.x = 1`, or none
+[17:23] error[P1049] a struct literal mixes values given by position with other entries: name every field, `.x = 1`, or none
+[18:22] error[P1049] a struct literal mixes values given by position with other entries: name every field, `.x = 1`, or none ; `.Ident` names a field, so an enum variant takes its enum before the dot
+[18:23] error[R2006] unresolved identifier: `Ident`
+[20:23] error[P1002] expected token: expected `.` before struct literal field name (got `kind`)

@@ -558,7 +558,11 @@ add_field_access :: fn(index: IndexBuilder, typed: TypedProgram, e: AST.FieldExp
 add_literal_fields :: fn(index: IndexBuilder, typed: TypedProgram, e: AST.StructLitExpr) -> void {
     literal :: typed.expr_types[e.id] else return
     for item in e.items.filter_is<AST.StructLitField>() {
-        add_field_site(index, typed, literal, item.name, item.name_span, joint_when(item.shorthand, " = "))
+        // A value given by position writes no field name: a rename leaves it alone.
+        if item.form != .Positional {
+            joint :: joint_when(item.form == .Alone, " = ")
+            add_field_site(index, typed, literal, item.name, item.name_span, joint)
+        }
     }
 }
 

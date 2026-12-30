@@ -2938,9 +2938,13 @@ emit_struct_lit :: fn(self: Printer, x: p.StructLitExpr) -> void {
 emit_struct_lit_item :: fn(self: Printer, it: p.StructLitField | p.StructLitSpread) -> void {
     match it {
         is p.StructLitField -> {
+            if it.form == .Positional {
+                self.emit_positional_value(it.value)
+                return
+            }
             self.write(".")
             self.write(it.name)
-            if !it.shorthand {
+            if it.form == .Named {
                 self.write(" = ")
                 self.emit_expr(it.value)
             }
@@ -2950,6 +2954,18 @@ emit_struct_lit_item :: fn(self: Printer, it: p.StructLitField | p.StructLitSpre
             self.emit_expr(it.expr)
         }
     }
+}
+
+// A value a struct literal gives by position. One that opens on a `.`, which would
+// read as a field's name, keeps its parentheses: `Token { (.Ident), 3 }`.
+emit_positional_value :: fn(self: Printer, value: p.Expr) -> void {
+    if self.source.byte_at(value.span.start.offset) != '.' {
+        self.emit_expr(value)
+        return
+    }
+    self.write("(")
+    self.emit_expr(value)
+    self.write(")")
 }
 
 // A printer holding the single-line (flat) rendering of an expression, for the

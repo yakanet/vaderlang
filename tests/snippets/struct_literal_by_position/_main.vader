@@ -1,0 +1,95 @@
+// A struct literal that names no field gives its values in the order the struct
+// declares them: through a distinct type, a spread base, a type argument, the data of
+// an enum variant and a constant computed at build time.
+
+module "snippet"
+
+import "std/console"
+
+Point :: struct {
+    x: i32
+    y: i32
+}
+
+Color :: struct {
+    red:   u8
+    green: u8
+    blue:  u8
+    alpha: u8 = 255
+}
+
+Tint :: Color
+
+Named :: struct {
+    ...Point
+    name: string
+}
+
+Pair :: struct<A, B> {
+    first:  A
+    second: B
+}
+
+Kind :: enum { Ident, Number }
+
+Token :: struct {
+    kind: Kind
+    text: string
+}
+
+Status :: struct {
+    code:   i32
+    reason: string
+}
+
+HttpStatus :: enum(Status) {
+    Ok       { 200, "OK" },
+    NotFound { .code = 404, .reason = "Not Found" },
+}
+
+Shape :: struct {
+    origin: Point = Point { 7, 8 }
+}
+
+CORNER :: Point { 3, 4 }
+WHITE :: @comptime Color { 255, 255, 255, 255 }
+
+say :: fn(n: i32) -> i32 {
+    println("say ${n}")
+    return n
+}
+
+beside :: fn<T>(value: T) -> Pair<T, i32> = Pair<T, i32> { value, 2 }
+
+main :: fn() -> i32 {
+    red :: Color { 255, 0, 0, 1 }
+    tint :: Tint { 1, 2, 3, 4 }
+    println("${red.red} ${red.alpha} ${tint.blue}")
+
+    // A name may stand for the field of the same name.
+    x :: 5
+    y :: 6
+    p :: Point { x, y }
+    q :: Point { say(1), say(2) }
+    println("${p.x},${p.y} ${q.x},${q.y}")
+
+    // `.Ident` would name a field: the enum comes before the dot, or parentheses
+    // around the variant.
+    written :: Token { Kind.Number, "3" }
+    wrapped :: Token { (.Ident), "name" }
+    println("${written.kind == .Number} ${wrapped.kind == .Ident}")
+
+    named :: Named { 1, 2, "here" }
+    pair :: beside("a")
+    println("${named.y} ${named.name} ${pair.first}${pair.second}")
+
+    line :: [Point { 1, 2 }, Point { 3, 4 }]
+    make :: () -> Point { 10, 11 }
+    println("${line[1].x} ${make().y} ${Shape {}.origin.y}")
+    if (Point { 1, 0 }).x == 1 {
+        println("in a condition")
+    }
+
+    println("${HttpStatus.Ok.code} ${HttpStatus.NotFound.reason} ${CORNER.y} ${WHITE.green}")
+    return 0
+}

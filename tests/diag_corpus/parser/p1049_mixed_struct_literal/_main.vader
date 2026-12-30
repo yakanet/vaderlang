@@ -1,0 +1,22 @@
+// A struct literal names every field or none: a value by position does not stand
+// beside a named one, a field written alone or a spread. A leading dot names a field,
+// so an enum variant takes its enum before it.
+
+module "snippet"
+
+Kind :: enum { Ident, Number }
+
+Token :: struct {
+    kind: Kind
+    size: i32
+}
+
+main :: fn() -> i32 {
+    size :: 2
+    first :: Token { Kind.Ident, .size = 1 }
+    second :: Token { ...first, 1 }
+    third :: Token { .Ident, size }
+    // The dot is missing, not the name.
+    fourth :: Token { kind = .Ident, .size }
+    return first.size + second.size + third.size + fourth.size
+}

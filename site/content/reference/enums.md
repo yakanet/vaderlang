@@ -167,7 +167,7 @@ info :: StatusInfo(s)                       // a copy of the whole value
 
 A lone header argument is the width when it is an integer type or a distinct type over one, and the data when it is a struct. Any other argument is an error: `enum(string)`, `enum(string, i32)`.
 
-- Each block is checked as a literal of the data struct, its errors reported on the variant. A variant may omit its block when every field has a default. A block on an enum without data is an error.
+- Each block is checked as a literal of the data struct, its errors reported on the variant. It may give its values by position, `Ok { 200, "OK", false }` (§*Values by position*). A variant may omit its block when every field has a default. A block on an enum without data is an error.
 - The data holds only scalars, strings and enums; a field that holds a reference (a struct, an array) is an error.
 - Every value in the data must be computable at compile time.
 - Each variant also has an integer value, written after its block (`Ok { ... } = 200`) and numbered as in any enum (§*Values*). A written width bounds the values.

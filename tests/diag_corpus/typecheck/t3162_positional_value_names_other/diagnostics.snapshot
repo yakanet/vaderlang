@@ -1,0 +1,3 @@
+[14:24] error[T3162] a value given by position has the name of another field: `y` would fill `x` ; name the fields: `.x = y`
+[14:27] error[T3162] a value given by position has the name of another field: `x` would fill `y` ; name the fields: `.y = x`
+[15:21] error[T3162] a value given by position has the name of another field: `y` would fill `x` ; name the fields: `.x = y`

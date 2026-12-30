@@ -3637,7 +3637,7 @@ parse_postfix :: fn(p: Parser, left: Expr, t: Token) -> Expr {
         // prefix time ; the qualified form lands here because `module` was
         // already consumed as the prefix expression and `.Type` is a
         // postfix `dot`. Same struct-lit gate as the bare path.
-        if p.allows_struct_lit() && p.check(.LBrace) && looks_like_struct_lit_body(p.tokens, p.pos) {
+        if p.allows_struct_lit() && p.check(.LBrace) {
             p.advance()
             fields :: p.parse_struct_lit_fields()
             rb :: p.expect(.RBrace, "`}` to close struct literal")
@@ -3793,7 +3793,7 @@ parse_ident_or_struct_lit :: fn(p: Parser) -> Expr {
         return p.parse_generic_use(ident_expr(t.span, t.text))
     }
 
-    if p.allows_struct_lit() && p.check(.LBrace) && looks_like_struct_lit_body(p.tokens, p.pos) {
+    if p.allows_struct_lit() && p.check(.LBrace) {
         p.advance()
         fields :: p.parse_struct_lit_fields()
         rb :: p.expect(.RBrace, "`}` to close struct literal")
@@ -3941,20 +3941,6 @@ is_angle_scan_bailout :: fn(k: TokenKind) -> bool {
     return false
 }
 
-looks_like_struct_lit_body :: fn(tokens: Token[], pos_at_lbrace: i32) -> bool {
-    n :: i32(tokens.len())
-    i := pos_at_lbrace + 1
-    for i < n {
-        t :: tokens[i]
-        if t.kind == .Newline {
-            i = i + 1
-            continue
-        }
-        return t.kind == .Dot || t.kind == .DotDotDot || t.kind == .RBrace
-    }
-    return false
-}
-
 parse_struct_lit_fields :: fn(p: Parser) -> CommaList<StructLitField | StructLitSpread> {
     out: (StructLitField | StructLitSpread)[*]: []
     trailing := false
@@ -3967,6 +3953,15 @@ parse_struct_lit_fields :: fn(p: Parser) -> CommaList<StructLitField | StructLit
                 .span = p.span_of(start, p.peek_at(-1)),
                 .expr = spread_expr,
             })
+        } else if !p.check(.Dot) && !(p.check(.Ident) && p.check_at(.Assign, 1)) {
+            value :: p.parse_expr(0)
+            out.push(StructLitField {
+                .span = value.span,
+                .name = "",
+                .name_span = value.span,
+                .value,
+                .form = .Positional,
+            })
         } else {
             dotted :: p.check(.Dot)
             p.expect(.Dot, "`.` before struct literal field name")
@@ -3978,14 +3973,14 @@ parse_struct_lit_fields :: fn(p: Parser) -> CommaList<StructLitField | StructLit
                 break
             }
             name :: p.expect(.Ident, "struct literal field name")
-            shorthand :: !p.check(.Assign)
-            value :: field_value(p, name, shorthand)
+            alone :: !p.check(.Assign)
+            value :: field_value(p, name, alone)
             out.push(StructLitField {
                 .span      = p.span_of(start, p.peek_at(-1)),
                 .name      = name.text,
                 .name_span = name.span,
                 .value,
-                .shorthand,
+                .form = if alone { .Alone } else { .Named },
             })
         }
         p.skip_newlines()
@@ -3994,13 +3989,28 @@ parse_struct_lit_fields :: fn(p: Parser) -> CommaList<StructLitField | StructLit
         trailing = p.check(.RBrace)   // comma consumed ; a `}` next means it was trailing
     }
     p.skip_newlines()
+    p.reject_mixed_entries(out)
     return CommaList<StructLitField | StructLitSpread> { .items = out, .trailing_comma = trailing }
+}
+
+// P1049: a literal gives its values by position, or names its fields and spreads.
+reject_mixed_entries :: fn(p: Parser, items: StructLitItem[]) -> void {
+    if !items.any_match(is_positional) {
+        return
+    }
+    named :: items.find((item) -> !is_positional(item)) else return
+    detail := "name every field, `.x = 1`, or none"
+    if named is StructLitField && named.form == .Alone {
+        reading :: "`.${named.name}` names a field"
+        detail = "${detail} ; ${reading}, so an enum variant takes its enum before the dot"
+    }
+    p.errors.push(parser_error(.MixedStructLitEntries, named.span, detail))
 }
 
 // The value of the struct literal field `name`: what follows its `=`, or, for a
 // field written `.name` alone, the name in scope read at the field's name.
-field_value :: fn(p: Parser, name: Token, shorthand: bool) -> Expr {
-    if shorthand {
+field_value :: fn(p: Parser, name: Token, alone: bool) -> Expr {
+    if alone {
         return ident_expr(name.span, name.text)
     }
     p.expect(.Assign, "`=` after struct literal field name")
@@ -5182,9 +5192,9 @@ test_a_field_written_alone_reads_the_name_in_scope :: fn() -> void {
     }
     first :: decl.value.items[0]
     second :: decl.value.items[1]
-    assert(first is StructLitField && first.shorthand, "`.x` is written alone")
+    assert(first is StructLitField && first.form == .Alone, "`.x` is written alone")
     assert(first is StructLitField && first.value is IdentExpr && first.value.name == "x", "`.x` reads `x`")
-    assert(second is StructLitField && !second.shorthand, "`.y = 2` is written out")
+    assert(second is StructLitField && second.form == .Named, "`.y = 2` is written out")
 }
 
 @test

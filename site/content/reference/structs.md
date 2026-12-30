@@ -25,6 +25,30 @@ p :: Point { .x, .y }            // Point { .x = x, .y = y }
 q :: Point { .x, .y = y + 1 }
 ```
 
+### Values by position
+
+A literal may also give its values alone, in the order the struct declares its fields:
+
+```vader
+Color :: struct {
+    red:   u8
+    green: u8
+    blue:  u8
+    alpha: u8 = 255
+}
+
+red :: Color { 255, 0, 0, 255 }
+origin :: Point { 0, 0 }
+```
+
+- Every field takes a value, one with a default included. Adding a field to the struct is then an error at each of these literals.
+- Values by position do not mix with `.x = 1`, `.x` or a spread.
+- A value that is the bare name of another field is an error: `Point { y, x }`. `Point { x, y }` is allowed.
+- A leading dot names a field, so an enum variant is written with its enum, `Token { Kind.Ident, 3 }`, or in parentheses, `(.Ident)`.
+- A field marked `@internal` is out of reach of another module, as in any literal.
+
+Swapping two fields of one type in the struct changes what such a literal means, and nothing reports it. Name the fields when their order is not obvious.
+
 ## Field defaults
 
 A field declaration may give a default value, used when a literal omits the field:

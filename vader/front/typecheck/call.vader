@@ -1099,11 +1099,11 @@ type_call :: fn(
         returned :: type_generic_call(c, callee_ty, expected, n, typed, diags)
         return call_result(c, returned, diverges, typed)
     }
-    // See `TypedProgram.overloaded_arg_depth`. Raised around the ARGUMENTS only:
+    // See `TypedProgram.enum_name_needed_depth`. Raised around the ARGUMENTS only:
     // the callee was typed above, and the loop below has no early return.
     overloaded :: candidates != null
     if overloaded {
-        typed.overloaded_arg_depth = typed.overloaded_arg_depth + 1
+        typed.enum_name_needed_depth = typed.enum_name_needed_depth + 1
     }
     for i in 0..<n {
         param_ty :: callee_ty.params[i]
@@ -1112,7 +1112,7 @@ type_call :: fn(
         reject_unfit_argument(c.args[i].value, arg_ty, param_ty, at, typed, diags)
     }
     if overloaded {
-        typed.overloaded_arg_depth = typed.overloaded_arg_depth - 1
+        typed.enum_name_needed_depth = typed.enum_name_needed_depth - 1
     }
     reject_indirect_callbacks(c, callee_ty, typed, diags)
     return call_result(c, callee_ty.return_type, diverges, typed)

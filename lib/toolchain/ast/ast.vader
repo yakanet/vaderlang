@@ -1677,18 +1677,34 @@ export StructLitExpr :: struct {
 /// One entry of a struct literal: a field, or a spread.
 export StructLitItem :: StructLitField | StructLitSpread
 
-/// A `.name = value` entry of a struct literal, or `.name` alone, which takes the
-/// name in scope as its value.
+/// How the source writes an entry of a struct literal that gives one field its value.
+export StructLitForm :: enum {
+    /// `.name = value`.
+    Named,
+    /// `.name`, which takes the name in scope as its value.
+    Alone,
+    /// `value`, which fills the field declared at its rank.
+    Positional,
+}
+
+/// An entry of a struct literal that gives one field its value.
 export StructLitField :: struct {
     span:      Span
     id:        i64 = UNASSIGNED_NODE_ID
+    /// Empty for a positional entry until the type check, which knows the struct.
     name:      string
+    /// The span of the value for a positional entry.
     name_span: Span
-    /// An `IdentExpr` at `name_span` when `shorthand` holds.
+    /// An `IdentExpr` at `name_span` for a field written alone.
     value:     Expr
-    /// True when the source wrote `.name` alone, with no `= value`.
-    shorthand: bool = false
+    form:      StructLitForm = .Named
 }
+
+/// Whether `item` gives its value by position.
+///
+/// @param item  an entry of a struct literal.
+export is_positional :: fn(item: StructLitItem) -> bool =
+    item is StructLitField && item.form == .Positional
 
 /// A `...expr` entry of a struct literal.
 export StructLitSpread :: struct {

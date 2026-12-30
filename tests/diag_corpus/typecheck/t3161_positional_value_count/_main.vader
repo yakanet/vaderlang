@@ -1,0 +1,22 @@
+// A struct literal that names no field gives every one a value, those with a default
+// included: a field added to the struct is then an error at each such literal.
+
+module "snippet"
+
+Color :: struct {
+    red:   u8
+    green: u8
+    blue:  u8
+    alpha: u8 = 255
+}
+
+Shade :: enum(Color) {
+    Black { 0, 0, 0, 255 },
+    White { 255, 255, 255 },
+}
+
+main :: fn() -> i32 {
+    short :: Color { 255, 0, 0 }
+    long :: Color { 255, 0, 0, 1, 2 }
+    return i32(short.red) + i32(long.red) + i32(Shade.White.red) + i32(Shade.Black.red)
+}

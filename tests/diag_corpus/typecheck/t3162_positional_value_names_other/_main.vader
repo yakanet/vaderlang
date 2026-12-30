@@ -1,0 +1,20 @@
+// A bare name that is the name of another field than the one it would fill is an error:
+// `Point { y, x }` reads as `y` into `y`, and would do the reverse.
+
+module "snippet"
+
+Point :: struct {
+    x: i32
+    y: i32
+}
+
+main :: fn() -> i32 {
+    x :: 1
+    y :: 2
+    swapped :: Point { y, x }
+    half :: Point { y, 0 }
+    // The value is no bare name, or fills the field of its own name.
+    computed :: Point { y + 0, 0 }
+    right :: Point { x, y }
+    return swapped.x + half.x + computed.x + right.x
+}

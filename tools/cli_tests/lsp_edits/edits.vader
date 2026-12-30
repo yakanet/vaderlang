@@ -508,6 +508,38 @@ test_rename_writes_out_a_field_written_alone :: fn() -> void {
     assert_eq(array_at(results[2], []).len(), 3)
 }
 
+BY_POSITION_SOURCE :: r"""
+    module "lsptest"
+
+    Point :: struct { x: i32, y: i32 }
+
+    main :: fn() -> i32 {
+        x :: 1
+        p :: Point { x, 2 }
+        return p.x + x
+    }
+    """
+
+// A value given by position names no field: renaming the field leaves it alone, and
+// renaming the local it reads renames it there.
+@test
+test_rename_leaves_a_value_given_by_position :: fn() -> void {
+    src :: BY_POSITION_SOURCE
+    results :: drive(
+        "rename_by_position",
+        src,
+        [
+            ask_at("textDocument/rename", position_of(src, "x :: 1")),
+            ask_at("textDocument/rename", position_of(src, "x: i32")),
+        ],
+    )
+    local_renamed :: with_edits(src, sole_file_edits(results[0]))
+    assert("Point { renamed, 2 }" in local_renamed, local_renamed)
+    field_renamed :: with_edits(src, sole_file_edits(results[1]))
+    assert("Point { x, 2 }" in field_renamed, field_renamed)
+    assert("p.renamed + x" in field_renamed, field_renamed)
+}
+
 PATTERN_SHORTHAND_SOURCE :: r"""
     module "lsptest"
 

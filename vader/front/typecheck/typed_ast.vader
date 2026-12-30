@@ -818,11 +818,11 @@ export TypedProgram :: struct {
     /// variable (or label) is `<name>`: innermost-first. Its `.len()` is also
     /// the loop-nesting depth, if ever needed.
     loop_stack: EnclosingLoop[*] = []
-    /// Non-zero while the arguments of an OVERLOADED call are being checked.
-    /// W0016 reads it: at such an argument the enum prefix is what picked the
-    /// candidate, so `expected` already reflects it and advising the bare form
-    /// would silently reach another overload.
-    overloaded_arg_depth: i32 = 0
+    /// Non-zero where W0016 must not advise the bare `.Variant`: in the arguments of
+    /// an OVERLOADED call, whose candidate the enum prefix picked, so the bare form
+    /// would silently reach another one; and for a value a struct literal gives by
+    /// position, where a leading dot names a field.
+    enum_name_needed_depth: i32 = 0
 
     /// Resolution result for var-targeted loop jumps : `ForStmt.id` -> the
     /// iteration-variable name a `break <var>` / `continue <var>` targeted it by.

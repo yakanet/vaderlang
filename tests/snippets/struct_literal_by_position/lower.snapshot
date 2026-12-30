@@ -1,0 +1,200 @@
+# Lower
+
+## snippet
+  storage
+    const CORNER: Point  data pool #0, element 0
+    const HttpStatus$data: Status[]  data pool #2
+    const WHITE: Color  data pool #1, element 0
+  snippet.Point :: struct { x: i32, y: i32 }  // snippet$Point
+  snippet.Color :: struct { red: u8, green: u8, blue: u8, alpha: u8 }  // snippet$Color
+  snippet.Named :: struct { x: i32, y: i32, name: string }  // snippet$Named
+  snippet.Token :: struct { kind: Kind, text: string }  // snippet$Token
+  snippet.Status :: struct { code: i32, reason: string }  // snippet$Status
+  snippet.Shape :: struct { origin: Point }  // snippet$Shape
+  snippet.__comptime_WHITE :: fn() -> Color {  // snippet$__comptime_WHITE
+      Color {
+          .red = u8(255),
+          .green = u8(255),
+          .blue = u8(255),
+          .alpha = u8(255),
+      }
+  }
+  snippet.say :: fn(n: i32) -> i32 {  // snippet$say
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(24))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "say ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, n)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      return n
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      red: Color = Color {
+          .red = u8(255),
+          .green = u8(0),
+          .blue = u8(0),
+          .alpha = u8(1),
+      }
+      tint: Tint = Tint {
+          .red = u8(1),
+          .green = u8(2),
+          .blue = u8(3),
+          .alpha = u8(4),
+      }
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(62))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_unsigned(__buf_0, __off_1, red.red)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_unsigned(__buf_0, __off_1, red.alpha)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_unsigned(__buf_0, __off_1, tint.blue)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      x: i32 = 5
+      y: i32 = 6
+      p: Point = Point { .x = x, .y = y }
+      q: Point = Point { .x = snippet.say(1), .y = snippet.say(2) }
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(83))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_int(__buf_2, __off_3, p.x)
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, ",")
+          __off_3 = std.core.write_int(__buf_2, __off_3, p.y)
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, q.x)
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, ",")
+          __off_3 = std.core.write_int(__buf_2, __off_3, q.y)
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      written: Token = Token { .kind = Kind(1), .text = "3" }
+      wrapped: Token = Token { .kind = Kind(0), .text = "name" }
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(11))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_bool(__buf_4, __off_5, written.kind == Kind(1))
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, " ")
+          __off_5 = std.core.write_bool(__buf_4, __off_5, wrapped.kind == Kind(0))
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+      named: Named = Named {
+          .x = 1,
+          .y = 2,
+          .name = "here",
+      }
+      pair: Pair<string, i32> = snippet.beside<string>("a")
+      std.console.println<string>({
+          __p_6: i32 = named.y
+          __p_7: string = named.name
+          __p_8: string = pair.first
+          __buf_9: Buffer = std_core$Intrinsic$new_byte_buffer(i64(42) +% (std_core$Intrinsic$byte_len(__p_7) +% std_core$Intrinsic$byte_len(__p_8)))
+          __off_10: i64 = 0
+          __off_10 = std.core.write_int(__buf_9, __off_10, __p_6)
+          __off_10 = std.core.write_string_at(__buf_9, __off_10, " ")
+          __off_10 = std.core.write_string_at(__buf_9, __off_10, __p_7)
+          __off_10 = std.core.write_string_at(__buf_9, __off_10, " ")
+          __off_10 = std.core.write_string_at(__buf_9, __off_10, __p_8)
+          __off_10 = std.core.write_int(__buf_9, __off_10, pair.second)
+          std.core.finish_buffer(__buf_9, __off_10)
+      } :string)
+      line: Point[2] = [Point { .x = 1, .y = 2 }, Point { .x = 3, .y = 4 }] :Point[2]
+      make: fn() -> Point = __lambda_snippet_0
+      std.console.println<string>({
+          __buf_11: Buffer = std_core$Intrinsic$new_byte_buffer(i64(62))
+          __off_12: i64 = 0
+          __off_12 = std.core.write_int(__buf_11, __off_12, line[1].x)
+          __off_12 = std.core.write_string_at(__buf_11, __off_12, " ")
+          __off_12 = std.core.write_int(__buf_11, __off_12, __lambda_snippet_0().y)
+          __off_12 = std.core.write_string_at(__buf_11, __off_12, " ")
+          __off_12 = std.core.write_int(__buf_11, __off_12, 8)
+          std.core.finish_buffer(__buf_11, __off_12)
+      } :string)
+      {
+          std.console.println<string>("in a condition")
+      }
+      std.console.println<string>({
+          __p_13: i32 = snippet.HttpStatus$data[i64(HttpStatus(0))].code
+          __p_14: string = snippet.HttpStatus$data[i64(HttpStatus(1))].reason
+          __buf_15: Buffer = std_core$Intrinsic$new_byte_buffer(i64(63) +% std_core$Intrinsic$byte_len(__p_14))
+          __off_16: i64 = 0
+          __off_16 = std.core.write_int(__buf_15, __off_16, __p_13)
+          __off_16 = std.core.write_string_at(__buf_15, __off_16, " ")
+          __off_16 = std.core.write_string_at(__buf_15, __off_16, __p_14)
+          __off_16 = std.core.write_string_at(__buf_15, __off_16, " ")
+          __off_16 = std.core.write_int(__buf_15, __off_16, 4)
+          __off_16 = std.core.write_string_at(__buf_15, __off_16, " ")
+          __off_16 = std.core.write_unsigned(__buf_15, __off_16, u8(255))
+          std.core.finish_buffer(__buf_15, __off_16)
+      } :string)
+      return 0
+  }
+  __lambda_snippet_0 :: fn() -> Point {
+      Point { .x = 10, .y = 11 }
+  }
+  snippet.Pair<string, i32> :: struct { first: string, second: i32 }  // snippet$Pair__string__i32
+  snippet.beside<string> :: fn(value: string) -> Pair<string, i32> {  // snippet$beside__string
+      Pair<string, i32> { .first = value, .second = 2 }
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  snippet$Kind$Equals$equals :: fn(self: Kind, other: Kind) -> bool {
+      self == other
+  }
+  snippet$HttpStatus$Equals$equals :: fn(self: HttpStatus, other: HttpStatus) -> bool {
+      self == other
+  }
+  snippet$Kind$Equals$equals$guard :: fn(self: Kind, other: Any) -> bool {
+      (other is Kind) && snippet$Kind$Equals$equals(self, Kind(other))
+  }
+  snippet$HttpStatus$Equals$equals$guard :: fn(self: HttpStatus, other: Any) -> bool {
+      (other is HttpStatus) && snippet$HttpStatus$Equals$equals(self, HttpStatus(other))
+  }
+  vtable std.core.Equals.equals for HttpStatus  snippet$HttpStatus$Equals$equals$guard
+  vtable std.core.Equals.equals for Kind  snippet$Kind$Equals$equals$guard
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec

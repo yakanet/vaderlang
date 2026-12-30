@@ -903,7 +903,7 @@ try_enum_variant_dispatch :: fn(
     // weight. `inferred` is null where the bare form would be an error, as in a slot
     // whose union carries two enums sharing this variant name.
     inferred :: enum_for_bare_variant(expected, e.field, typed)
-    if inferred !is null && typed.overloaded_arg_depth == 0 && equals_type(inferred, target_ty) {
+    if inferred !is null && typed.enum_name_needed_depth == 0 && equals_type(inferred, target_ty) {
         needless :: warning(.NeedlessEnumTypePrefix, e.span, "write `.${e.field}`")
         bare :: Edit { .span = e.span, .new_text = ".${e.field}" }
         diags.push(needless.with_fix(Fix { .title = "drop the enum name", .edits = [bare] }))

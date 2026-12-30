@@ -109,7 +109,7 @@ WalkPosition :: struct {
     enclosing_impl: u64
     enclosing_impl_params: Set<i32>
     /// How deep in an overloaded call's arguments the walk is.
-    overloaded_arg_depth: i32
+    enum_name_needed_depth: i32
     /// The loops around the walk.
     loop_stack: EnclosingLoop[*]
     /// The narrowings in force.
@@ -128,7 +128,7 @@ set_walk_aside :: fn(typed: TypedProgram) -> WalkPosition {
         .callee_call = typed.callee_call,
         .enclosing_impl = typed.enclosing_impl,
         .enclosing_impl_params = typed.enclosing_impl_params,
-        .overloaded_arg_depth = typed.overloaded_arg_depth,
+        .enum_name_needed_depth = typed.enum_name_needed_depth,
         .loop_stack = typed.loop_stack,
         .narrow = typed.narrow,
         .default_body_params = typed.default_body_params,
@@ -137,7 +137,7 @@ set_walk_aside :: fn(typed: TypedProgram) -> WalkPosition {
     typed.callee_call = null
     typed.enclosing_impl = 0
     typed.enclosing_impl_params = Set<i32> {}
-    typed.overloaded_arg_depth = 0
+    typed.enum_name_needed_depth = 0
     typed.loop_stack = []
     typed.narrow = NarrowState {}
     typed.default_body_params = Set<i32> {}
@@ -152,7 +152,7 @@ resume_walk :: fn(typed: TypedProgram, position: WalkPosition) -> void {
     typed.callee_call = position.callee_call
     typed.enclosing_impl = position.enclosing_impl
     typed.enclosing_impl_params = position.enclosing_impl_params
-    typed.overloaded_arg_depth = position.overloaded_arg_depth
+    typed.enum_name_needed_depth = position.enum_name_needed_depth
     typed.loop_stack = position.loop_stack
     typed.narrow = position.narrow
     typed.default_body_params = position.default_body_params

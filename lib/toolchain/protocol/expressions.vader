@@ -193,11 +193,17 @@ write_struct_item :: fn(w: DeclWriter, item: AST.StructLitItem) -> void {
         w.out.write_field(item.name)
         w.write_span(item.name_span)
         w.write_expr(item.value)
-        w.out.write_flag(item.shorthand)
+        w.out.write_field(struct_lit_form_tag(item.form))
     } else {
         w.write_form("spread", item.span)
         w.write_expr(item.expr)
     }
+}
+
+struct_lit_form_tag :: fn(form: AST.StructLitForm) -> string = match form {
+    .Named      -> "named"
+    .Alone      -> "alone"
+    .Positional -> "positional"
 }
 
 write_sequence_item :: fn(w: DeclWriter, item: AST.SeqLitItem) -> void {
@@ -430,13 +436,19 @@ read_struct_item :: fn(d: DeclReader) -> AST.StructLitItem | ProtocolError {
     name :: d.fields.read_field() else return name
     name_span :: d.read_span() else return name_span
     value :: d.read_expr() else return value
-    shorthand :: d.fields.read_flag() else return shorthand
+    form_name :: d.fields.read_field() else return form_name
+    written: AST.StructLitForm: match form_name {
+        "named"      -> .Named
+        "alone"      -> .Alone
+        "positional" -> .Positional
+        _            -> return ProtocolError { .msg = "`${form_name}` is no form of a field" }
+    }
     return AST.StructLitField {
         .span,
         .name,
         .name_span,
         .value,
-        .shorthand,
+        .form = written,
     }
 }
 
@@ -551,6 +563,7 @@ array_kind_tag :: fn(kind: AST.ArrayTypeKind) -> string = match kind {
 // ---- tests ----------------------------------------------------------------
 
 import "std/abort"
+import "std/iter"
 import "std/testing"
 import "toolchain/parser"
 
@@ -577,6 +590,7 @@ EXPRESSIONS :: r"""
     SECOND :: ([_, b]: [i64, i64]) -> b
     POINT :: Point { .x = 1, ...ORIGIN }
     SHORT :: Point { .x, .y = 1 }
+    PLACED :: Point { 1, 0 }
     SPAN :: 0..<10
     WIDE :: i64(INT)
     HOOKS :: Map<string, fn(i32) -> bool> {}
@@ -619,8 +633,19 @@ test_a_field_written_alone_crosses_as_written :: fn() -> void {
     }
     first :: short.items[0]
     second :: short.items[1]
-    assert(first is AST.StructLitField && first.shorthand, "`.x` keeps its form")
-    assert(second is AST.StructLitField && !second.shorthand, "`.y = 1` keeps its form")
+    assert(first is AST.StructLitField && first.form == .Alone, "`.x` keeps its form")
+    assert(second is AST.StructLitField && second.form == .Named, "`.y = 1` keeps its form")
+}
+
+@test
+test_a_value_given_by_position_crosses_as_written :: fn() -> void {
+    placed :: crossed_value("PLACED")
+    if placed !is AST.StructLitExpr {
+        assert(false, "`PLACED` is a struct literal")
+        return
+    }
+    assert_eq(placed.items.len(), 2)
+    assert(placed.items.all_match(AST.is_positional), "`1` and `0` keep their form")
 }
 
 @test

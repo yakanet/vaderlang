@@ -183,6 +183,8 @@ export TypecheckCode :: enum(CodeInfo) {
     InvalidPublished                { .id = "T3158", .message = "a function cannot be published" },
     ImplOnTrait                     { .id = "T3159", .message = "an impl is written on a trait" },
     InvalidDebugView                { .id = "T3160", .message = "invalid `@debug_view`" },
+    PositionalValueCount            { .id = "T3161", .message = "a struct literal without field names gives a value to every field" },
+    PositionalValueNamesOther       { .id = "T3162", .message = "a value given by position has the name of another field" },
 }
 
 // Parser-pass codes.
@@ -220,6 +222,7 @@ export ParserCode :: enum(CodeInfo) {
     TraitMemberDefault         { .id = "P1046", .message = "a member of a trait takes no default" },
     DestructuredNamedParameter { .id = "P1047", .message = "a parameter of a named function does not destructure" },
     ArmStatementNeedsBraces    { .id = "P1048", .message = "a match arm takes this statement in braces only" },
+    MixedStructLitEntries      { .id = "P1049", .message = "a struct literal mixes values given by position with other entries" },
 }
 
 // R-codes belong to the resolver pass (name-binding).

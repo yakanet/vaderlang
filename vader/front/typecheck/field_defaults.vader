@@ -137,9 +137,12 @@ literal_struct :: fn(lit: AST.StructLitExpr, typed: TypedProgram) -> StructType 
     struct_backing(type_from_expr(lit.type_name, typed.resolved, diag_sink()))
 
 // The fields `lit`, a literal of `st`, writes or takes from a spread of a base ; null when
-// a spread writes them all, or its source has no type yet.
+// a spread writes them all, its source has no type yet, or its values name no fields.
 written_fields :: fn(lit: AST.StructLitExpr, st: StructType, typed: TypedProgram) -> string[*] | null {
     out: string[*]: []
+    if !name_positional_values(lit.items, lit.span, st, typed, diag_sink()) {
+        return null
+    }
     for item in lit.items {
         if item is AST.StructLitSpread {
             got :: typed.expr_types[item.expr.id] else return null
