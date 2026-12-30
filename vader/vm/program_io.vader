@@ -46,8 +46,9 @@ STDERR_DESCRIPTOR: i64: 2
 /// @param stack     the operand stack.
 /// @param arg_base  index of the first argument.
 /// @param at_pc     program counter, for trap messages.
-/// @return          the call's result, or null for a call that reaches no standard
-///                  stream, which the system serves.
+/// @return          the call's result, or null for a call the VM does not serve: it
+///                  reaches no standard stream, or a library of the program's
+///                  own has a function of that name.
 serve_program_stream :: fn(
     io: ProgramIo,
     info: bc.BcImport,
@@ -55,6 +56,9 @@ serve_program_stream :: fn(
     arg_base: i64,
     at_pc: i32,
 ) -> HostCallResult | null {
+    if !is_system_call(info) {
+        return null
+    }
     symbol :: info.extern_name
     if symbol == "GetStdHandle" {
         which :: read_i64(stack[arg_base], at_pc, "GetStdHandle which") else return which
@@ -82,6 +86,17 @@ serve_program_stream :: fn(
 /// @param state  the program, whose `io` says whether the VM serves its streams.
 /// @param fd     the descriptor waited on.
 serves_stdin :: fn(state: VmState, fd: i64) -> bool = state.io != null && fd == STDIN_DESCRIPTOR
+
+// Whether `info` is a function of the system: of the running process, where the C
+// library is, or of `kernel32`. An empty name is not enough: a library made of
+// archives or of frameworks alone has none.
+is_system_call :: fn(info: bc.BcImport) -> bool {
+    library :: info.library else return true
+    if library.name == "kernel32" {
+        return true
+    }
+    return names_running_process(info) && library.archives.is_empty() && library.system.is_empty()
+}
 
 // The descriptor `GetStdHandle` answers for the standard stream `which` selects.
 // The selector is a `u32` the VM carries in an `i32`, so it reaches here
@@ -167,3 +182,17 @@ test_a_sign_extended_std_handle_is_its_descriptor :: fn() -> void {
     assert_eq(std_descriptor(i64(i32(STD_INPUT_HANDLE))), STDIN_DESCRIPTOR)
     assert_eq(std_descriptor(i64(i32(STD_ERROR_HANDLE))), STDERR_DESCRIPTOR)
 }
+
+@test
+test_a_write_of_another_library_is_not_the_systems :: fn() -> void {
+    write :: bc.BcImport { ...extern_of([], []), .extern_name = "write" }
+    assert(is_system_call(write), "the running process")
+    assert(is_system_call(from_library(write, CLibrary { .headers = ["<unistd.h>"] })), "headers alone")
+    assert(is_system_call(from_library(write, CLibrary { .name = "kernel32" })), "`kernel32`")
+    assert(!is_system_call(from_library(write, CLibrary { .name = "journal" })), "a shared library")
+    assert(!is_system_call(from_library(write, CLibrary { .archives = ["libj.a"] })), "an archive")
+}
+
+// `info`, declared by `library`.
+from_library :: fn(info: bc.BcImport, library: CLibrary) -> bc.BcImport =
+    bc.BcImport { ...info, .library }
