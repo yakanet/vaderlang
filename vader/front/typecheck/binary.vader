@@ -29,6 +29,12 @@ infer_binary :: fn(
     typed: TypedProgram,
     diags: Diagnostic[*],
 ) -> Type {
+    if classify(e.op) == .Equality {
+        between_types :: check_type_equality(e, typed, diags)
+        if between_types != null {
+            return between_types
+        }
+    }
     // `[lhs] * n` array-repeat : when an array result is expected, thread the
     // expectation into the LHS so an empty `[]` (or a `[lit]` whose element is a
     // free literal) recovers its element type from the slot: extends `[]`'s
@@ -1314,10 +1320,7 @@ observe_type_param_test :: fn(
         if tested is TypeParamType && tested.symbol.id !in typed.enclosing_impl_params {
             return
         }
-        diags.push(typecheck_error(
-            .IsTestOnSharedInstance, span,
-            "`${display_type(tested)}` names a type parameter, and an impl member keeps "
-                + "no body per instance ; dispatch through a trait instead"))
+        diags.push(impl_param_diagnostic(tested, span))
         return
     }
     observe_type_params(typed)
@@ -1325,6 +1328,12 @@ observe_type_param_test :: fn(
         note_type_param_test(typed, scrutinee, tested, span)
     }
 }
+
+// T3087 on `tested`, read in an impl member : one body serves every instance.
+impl_param_diagnostic :: fn(tested: Type, span: Span) = typecheck_error(
+    .IsTestOnSharedInstance, span,
+    "`${display_type(tested)}` names a type parameter, and an impl member keeps "
+        + "no body per instance ; dispatch through a trait instead")
 
 // Keep the instances of the fn whose body is being checked concrete, as one that
 // observes its type parameters, and those of the fns handing it theirs.

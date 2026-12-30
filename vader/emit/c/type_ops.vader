@@ -1,4 +1,4 @@
-// vader/emit/c/type_ops: type constants, type tests and `defer`.
+// vader/emit/c/type_ops: type tests and `defer`.
 
 module "vader/emit/c"
 
@@ -7,28 +7,6 @@ import "vader/emit/c/ast"
 // The opcode union pulls in ~120 names ; the namespace form keeps the
 // import to one line and tags every op site as `Bc.<Op>` at the match.
 Bc :: import "vader/core/bytecode"
-
-/// `type.const`: box `type_id` into the payload pointer via `(uintptr_t)` so
-/// `@size_of` can recover the BcType slot at runtime (decoded by
-/// `emit_size_of_type`). Tagged `null` keeps GC + display off the synthetic
-/// pointer. A pure literal: push as a lit so a direct `size_of.type` reader
-/// inlines it.
-emit_type_const :: fn(s: FnState, op: Bc.TypeConst) -> void = push_lit(
-    s,
-    .Any,
-    verbatim("vader_box_obj(${s.ctx.null_tag}u, (void*)(uintptr_t)${op.type_id}u)"),
-)
-
-/// `size_of.type`: decode the `type.const` payload back to a BcType slot and
-/// read its `slot_size` in `vader_type_info_table` (`emit_type_info_table`).
-emit_size_of_type :: fn(s: FnState) -> void {
-    tv :: pop(s)
-    push_into_temporary(
-        s,
-        around("(int64_t)vader_type_info_table[(int32_t)(uintptr_t)", payload(expression_of(tv), "obj"), "].slot_size"),
-        .I64,
-    )
-}
 
 /// `type_check`: runtime `x is T`. A boxed value compares its tag, a value held
 /// as a ref its pointer to `NULL` then its header (a trait ref expands to a

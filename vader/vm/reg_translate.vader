@@ -506,10 +506,10 @@ is_boxed :: fn(op: bc.Op) = op is bc.FnRef | bc.MakeClosure | bc.StructNew | bc.
     | bc.ArrayReserve | bc.ArrayRepeat | bc.ArrayPushAll | bc.ArrayCopy | bc.ArrayRemoveLast
     | bc.ArrayClear | bc.DataConst
     | bc.GlobalGet | bc.GlobalSet
-    | bc.Convert | bc.SizeOfType | bc.I32Eq | bc.I32Ne | bc.BoolEq | bc.BoolNe
+    | bc.Convert | bc.I32Eq | bc.I32Ne | bc.BoolEq | bc.BoolNe
     | bc.BoolNot | bc.StringEq | bc.StringNe | bc.StringCompare
     | bc.RefEq
-    | bc.RefNe | bc.TypeCheck | bc.TypeConst | bc.BufferNew | bc.LoadU8
+    | bc.RefNe | bc.TypeCheck | bc.BufferNew | bc.LoadU8
     | bc.StoreU8 | bc.MemoryCopy
     | bc.BufferToString | bc.BufferWriteString | bc.F64ToBits | bc.BitsToF64 | bc.F32ToBits | bc.BitsToF32
 

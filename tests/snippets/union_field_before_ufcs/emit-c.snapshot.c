@@ -76,48 +76,35 @@ static const uint16_t vader_fn_ref_offsets[] = { offsetof(vader_fn_t, env) };
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
 const vader_type_info_t vader_type_info_table[17] = {
-	[2] = { .slot_size = 8 },
 	[3] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Circle_t),
-		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Circle_t, f_name) },
 		.string_count = 1,
 	},
 	[4] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Square_t),
-		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Square_t, f_name) },
 		.string_count = 1,
 	},
-	[5] = { .slot_size = 4 },
-	[6] = { .slot_size = 4 },
 	[7] = {
-		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Pick_t), .slot_size = 8,
+		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Pick_t),
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Pick_t, f_pick) },
 		.ref_count = 1,
 	},
 	[8] = {
-		.kind = VADER_TYPE_KIND_FN, .size = sizeof(vader_fn_t), .slot_size = 8,
-		.ref_offsets = vader_fn_ref_offsets, .ref_count = 1,
+		.kind = VADER_TYPE_KIND_FN, .size = sizeof(vader_fn_t), .ref_offsets = vader_fn_ref_offsets,
+		.ref_count = 1,
 	},
 	[9] = {
-		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Pass_t), .slot_size = 8,
+		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Pass_t),
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Pass_t, f_pick) },
 		.ref_count = 1,
 	},
-	[10] = { .slot_size = 8 },
-	[11] = {
-		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t),
-		.slot_size = 8,
-	},
+	[11] = { .kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t) },
 	[12] = {
-		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t),
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 13u,
 	},
-	[13] = { .slot_size = 1 },
-	[14] = { .slot_size = 1 },
-	[15] = { .slot_size = 8 },
-	[16] = { .slot_size = 8 },
 };
 const size_t vader_type_info_count = 17;
 

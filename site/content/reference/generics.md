@@ -21,13 +21,14 @@ A type parameter may declare a **default** after its bound: `<Rhs: Numeric = Sel
 
 ## Explicit type arguments
 
-In expression position, after a name (`f`, or the member in `x.f`, `M.f`), a `<` opens a type argument list when a matching `>` on the line is followed by `(`, `{`, `.name` (`Bag<f64>.make(1)`), or what ends a value: a `,`, a closing bracket, the end of the line (`f :: id<i32>`, `apply(name_of<i32>, 5)`). Otherwise the `<` is a comparison (`assert(v < 20, "msg")`). In `Box<Box<T>>`, `>>` closes both levels.
+In expression position, after a name (`f`, or the member in `x.f`, `M.f`), a `<` opens a type argument list when a matching `>` on the line is followed by `(`, `{`, `.name` (`Bag<f64>.make(1)`), `==`, `!=`, `&&`, `||`, or what ends a value: a `,`, a closing bracket, the end of the line (`f :: id<i32>`, `apply(name_of<i32>, 5)`). Otherwise the `<` is a comparison (`assert(v < 20, "msg")`). In `Box<Box<T>>`, `>>` closes both levels.
 
 A call writes explicit type arguments after the callee's name, in any call form (`f<i64>(x)`, `x.f<i64>(y)`, `M.f<i64>(y)`), and they fix the callee's parameters in declaration order.
 
 - Fewer than declared leaves the rest inferred (`pair<i64>(5, "x")` fixes `A` and infers `B`); more, or any on a function that takes none, is an error.
 - A static member takes its type's arguments on the type and its own after its name: `Bag<f64>.make<i64>(1)`, or `Bag.make<i64>(1)` with those of `Bag` inferred.
-- A generic type written with type arguments in a struct literal, as the owner of a static member or as a conversion target (`Box<i64>(x)`) writes all of them: with `Pair :: struct<A, B>`, `Pair<i32> { ... }` and `Pair<f64>.make(1)` are errors.
+- A generic type written with type arguments as the owner of a static member or as a conversion target (`Box<i64>(x)`) writes all of them: with `Pair :: struct<A, B>`, `Pair<f64>.make(1)` is an error.
+- A struct literal always writes them, since its fields fix none: `Pair { ... }` and `Pair<i32> { ... }` are errors. So does the header of an enum that names its data (`enum(Pair<i32, string>)`). An alias takes its own parameters: `Tagged<string> { ... }` with `Tagged<B> :: Pair<i32, B>`.
 - A type written with more arguments than it declares is an error wherever it stands, the trait of an impl and a bound included (`File implements Own<i32>`, where `Own` takes none).
 
 ## Bounds
@@ -96,7 +97,7 @@ A generic recursion may not grow its type argument. On a cycle of calls, passing
 
 ## Matching an argument
 
-An argument is matched against a signature's free type parameters when choosing an overload or the UFCS function for a receiver (`Iterator<i32>` fits `self: Iterator<T>`). A free literal binds no type parameter: write `Box<i32> { .value = 0 }`, not `Box { .value = 0 }`.
+An argument is matched against a signature's free type parameters when choosing an overload or the UFCS function for a receiver (`Iterator<i32>` fits `self: Iterator<T>`). A free literal binds no type parameter.
 
 A static function belongs to a trait (§*Static members*), never to a type alone: there are no inherent associated functions. A factory outside a trait is a free function (`new_rng(42)` in `random`); a struct is built by its literal (`Map<K, V> {}`).
 

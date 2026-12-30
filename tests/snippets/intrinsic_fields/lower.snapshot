@@ -4,43 +4,55 @@
   snippet.Point :: struct { x: i32, y: i32, label: string }  // snippet$Point
   snippet.main :: fn() -> i32 {  // snippet$main
       {
-          __for_arr_0: Field[*] = [Field { .name = "x", .type = @type(i32) }, Field { .name = "y", .type = @type(i32) }, Field { .name = "label", .type = @type(string) }] :Field[*]
-          __for_len_1: i64 = @array.len(__for_arr_0)
-          __for_i_2: i64 = 0
-          for __for_i_2 < __for_len_1 {
-              f: Field = __for_arr_0[__for_i_2]
-              std.console.println<string>({
-                  __p_3: string = f.name
-                  __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(26) +% std_core$Intrinsic$byte_len(__p_3))
-                  __off_5: i64 = 0
-                  __off_5 = std.core.write_string_at(__buf_4, __off_5, __p_3)
-                  __off_5 = std.core.write_string_at(__buf_4, __off_5, " size=")
-                  __off_5 = std.core.write_int(__buf_4, __off_5, @size_of.type(f.type))
-                  std.core.finish_buffer(__buf_4, __off_5)
-              } :string)
-          } @step {
-              __for_i_2 = __for_i_2 +% i64(1)
-          }
+          std.console.println<string>({
+              __p_0: string = "x"
+              __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(26) +% std_core$Intrinsic$byte_len(__p_0))
+              __off_2: i64 = 0
+              __off_2 = std.core.write_string_at(__buf_1, __off_2, __p_0)
+              __off_2 = std.core.write_string_at(__buf_1, __off_2, " size=")
+              __off_2 = std.core.write_int(__buf_1, __off_2, i64(4))
+              std.core.finish_buffer(__buf_1, __off_2)
+          } :string)
+          std.console.println<string>({
+              __p_3: string = "y"
+              __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(26) +% std_core$Intrinsic$byte_len(__p_3))
+              __off_5: i64 = 0
+              __off_5 = std.core.write_string_at(__buf_4, __off_5, __p_3)
+              __off_5 = std.core.write_string_at(__buf_4, __off_5, " size=")
+              __off_5 = std.core.write_int(__buf_4, __off_5, i64(4))
+              std.core.finish_buffer(__buf_4, __off_5)
+          } :string)
+          std.console.println<string>({
+              __p_6: string = "label"
+              __buf_7: Buffer = std_core$Intrinsic$new_byte_buffer(i64(26) +% std_core$Intrinsic$byte_len(__p_6))
+              __off_8: i64 = 0
+              __off_8 = std.core.write_string_at(__buf_7, __off_8, __p_6)
+              __off_8 = std.core.write_string_at(__buf_7, __off_8, " size=")
+              __off_8 = std.core.write_int(__buf_7, __off_8, i64(4))
+              std.core.finish_buffer(__buf_7, __off_8)
+          } :string)
       }
       {
-          __for_arr_6: Field[*] = [Field { .name = "key", .type = @type(string) }, Field { .name = "value", .type = @type(i64) }] :Field[*]
-          __for_len_7: i64 = @array.len(__for_arr_6)
-          __for_i_8: i64 = 0
-          for __for_i_8 < __for_len_7 {
-              f: Field = __for_arr_6[__for_i_8]
-              std.console.println<string>({
-                  __p_9: string = f.name
-                  __buf_10: Buffer = std_core$Intrinsic$new_byte_buffer(i64(31) +% std_core$Intrinsic$byte_len(__p_9))
-                  __off_11: i64 = 0
-                  __off_11 = std.core.write_string_at(__buf_10, __off_11, "pair.")
-                  __off_11 = std.core.write_string_at(__buf_10, __off_11, __p_9)
-                  __off_11 = std.core.write_string_at(__buf_10, __off_11, " size=")
-                  __off_11 = std.core.write_int(__buf_10, __off_11, @size_of.type(f.type))
-                  std.core.finish_buffer(__buf_10, __off_11)
-              } :string)
-          } @step {
-              __for_i_8 = __for_i_8 +% i64(1)
-          }
+          std.console.println<string>({
+              __p_9: string = "key"
+              __buf_10: Buffer = std_core$Intrinsic$new_byte_buffer(i64(31) +% std_core$Intrinsic$byte_len(__p_9))
+              __off_11: i64 = 0
+              __off_11 = std.core.write_string_at(__buf_10, __off_11, "pair.")
+              __off_11 = std.core.write_string_at(__buf_10, __off_11, __p_9)
+              __off_11 = std.core.write_string_at(__buf_10, __off_11, " size=")
+              __off_11 = std.core.write_int(__buf_10, __off_11, i64(4))
+              std.core.finish_buffer(__buf_10, __off_11)
+          } :string)
+          std.console.println<string>({
+              __p_12: string = "value"
+              __buf_13: Buffer = std_core$Intrinsic$new_byte_buffer(i64(31) +% std_core$Intrinsic$byte_len(__p_12))
+              __off_14: i64 = 0
+              __off_14 = std.core.write_string_at(__buf_13, __off_14, "pair.")
+              __off_14 = std.core.write_string_at(__buf_13, __off_14, __p_12)
+              __off_14 = std.core.write_string_at(__buf_13, __off_14, " size=")
+              __off_14 = std.core.write_int(__buf_13, __off_14, i64(8))
+              std.core.finish_buffer(__buf_13, __off_14)
+          } :string)
       }
       return 0
   }
@@ -76,7 +88,6 @@
     fn std_core$Readiness$Equals$equals
     fn std_core$Readiness$Equals$equals$guard
     struct std.core.Buffer  // std_core$Buffer
-    struct std.core.Field  // std_core$Field
   std/io
     fn std_io$IOErrorKind$Equals$equals
     fn std_io$IOErrorKind$Equals$equals$guard

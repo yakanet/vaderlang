@@ -484,6 +484,11 @@ export TypedProgram :: struct {
     /// module's structs, and only `declare_module` may write it.
     struct_decls: Map<i32, AST.StructDecl>
 
+    /// How many expressions were typed as a type or as a list of types, the callee of a
+    /// conversion (`u64(x)`) left out. A module with none, and no `type` written, hands no
+    /// type to the running program (`reject_run_time_types`).
+    types_as_values: i64 = 0
+
     /// The structs with no field that some `===` or `!==` of this module compares,
     /// by symbol id. Every other literal of a struct with no field is one shared
     /// object (`vader/midir/build.vader`), which only identity could tell apart.

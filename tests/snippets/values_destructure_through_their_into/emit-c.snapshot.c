@@ -859,103 +859,79 @@ typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
 const vader_type_info_t vader_type_info_table[28] = {
-	[2] = {
-		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Span_t), .slot_size = 8,
-	},
-	[3] = { .slot_size = 4 },
+	[2] = { .kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Span_t) },
 	[4] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Price_t),
-		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Price_t, f_currency) },
 		.string_count = 1,
 	},
-	[5] = { .slot_size = 8 },
 	[6] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Reading_t),
-		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Reading_t, f_value) },
 		.ptr_count = 1,
 	},
 	[7] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
-		.size = sizeof(vader_struct___Tuple_i64_Union_i32_null__83781423_t), .slot_size = 8,
+		.size = sizeof(vader_struct___Tuple_i64_Union_i32_null__83781423_t),
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct___Tuple_i64_Union_i32_null__83781423_t, f__1) },
 		.ptr_count = 1,
 	},
-	[8] = { .slot_size = 16 },
-	[9] = { .slot_size = 1 },
 	[10] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct___Tuple_i32_string_d0b3dcb6_t),
-		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct___Tuple_i32_string_d0b3dcb6_t, f__1) },
 		.string_count = 1,
 	},
-	[11] = { .slot_size = 4 },
 	[12] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Pair__i32__string_t),
-		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Pair__i32__string_t, f_b) },
 		.string_count = 1,
 	},
 	[13] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct___Tuple_string_i32_4ccf6d4f_t),
-		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct___Tuple_string_i32_4ccf6d4f_t, f__0) },
 		.string_count = 1,
 	},
 	[14] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Pair__f64__bool_t),
-		.slot_size = 8,
 	},
 	[15] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct___Tuple_string_f64_ff51064e_t),
-		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct___Tuple_string_f64_ff51064e_t, f__0) },
 		.string_count = 1,
 	},
-	[16] = { .slot_size = 8 },
 	[17] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Pair__i32__bool_t),
-		.slot_size = 8,
 	},
 	[18] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Pair__string__bool_t),
-		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Pair__string__bool_t, f_a) },
 		.string_count = 1,
 	},
-	[19] = { .slot_size = 1 },
 	[20] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Pair__i32__i32_t),
-		.slot_size = 8,
 	},
 	[21] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Labelled_t),
-		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Labelled_t, f_label) },
 		.string_count = 1,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Labelled_t, f_pair) },
 		.ref_count = 1,
 	},
-	[22] = {
-		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t),
-		.slot_size = 8,
-	},
-	[23] = { .slot_size = 8 },
+	[22] = { .kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t) },
 	[24] = {
-		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t),
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 9u,
 	},
 	[25] = {
-		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t),
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2u,
 	},
 	[26] = {
-		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t),
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2u,
 	},
 	[27] = {
-		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t),
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 23u,
 	},
 };

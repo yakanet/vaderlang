@@ -76,7 +76,6 @@ export assert_import_wired :: fn(imp: BcImport) -> void {
 ///
 /// @param name  the intrinsic's canonical name (`InstrIntrinsic.name`).
 export intrinsic_op_for_name :: fn(name: string) -> Op | null {
-    if name == "size_of.type"      { return SizeOfType {} }
     if name == "array.reserve"     { return ArrayReserve { .type_id = -1 } }
     if name == "array.repeat"      { return ArrayRepeat {} }
     if name == "array.push_all"    { return ArrayPushAll {} }

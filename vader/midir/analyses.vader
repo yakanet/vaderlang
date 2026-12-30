@@ -60,7 +60,7 @@ export instruction_runs_code :: fn(ins: Instruction) -> bool = match ins {
     is InstrFieldSet | InstrArrayGet | InstrArraySet | InstrArrayLen | InstrArrayPush -> false
     is InstrUnionFieldGet | InstrUnionFieldSet -> false
     is InstrArraySlice | InstrStructNew | InstrArrayNew | InstrDataConst -> false
-    is InstrTypeCheck | InstrTypeConst | InstrCast | InstrCellNew | InstrCellGet -> false
+    is InstrTypeCheck | InstrCast | InstrCellNew | InstrCellGet -> false
     is InstrCellSet | InstrMakeClosure | InstrMove | InstrDeferPush -> false
     is InstrGlobalGet | InstrGlobalSet -> false
 }
@@ -81,7 +81,7 @@ export instruction_may_trap :: fn(ins: Instruction) -> bool = match ins {
     is InstrArraySlice -> false
     is InstrConst | InstrFnRef | InstrFnAddr | InstrFieldGet | InstrFieldSet -> false
     is InstrArrayLen | InstrArrayPush | InstrUnionFieldGet | InstrUnionFieldSet -> false
-    is InstrStructNew | InstrArrayNew | InstrDataConst | InstrTypeCheck | InstrTypeConst -> false
+    is InstrStructNew | InstrArrayNew | InstrDataConst | InstrTypeCheck -> false
     is InstrCast | InstrCellNew | InstrCellGet | InstrCellSet | InstrMakeClosure -> false
     is InstrMove | InstrDeferPush | InstrGlobalGet | InstrGlobalSet -> false
 }
@@ -145,7 +145,6 @@ export for_each_read_local :: fn(ins: Instruction, visit: fn(LocalId) -> void) -
         is InstrStructNew -> { for f in ins.fields { visit(f) } }
         is InstrArrayNew  -> { for e in ins.elements { visit(e) } }
         is InstrTypeCheck -> { visit(ins.value) }
-        is InstrTypeConst -> {}
         is InstrDataConst -> {}
         is InstrGlobalGet -> {}
         is InstrGlobalSet -> { visit(ins.value) }
@@ -387,7 +386,6 @@ export dst_of :: fn(ins: Instruction) -> LocalId | null {
         is InstrStructNew         -> return ins.dst
         is InstrArrayNew          -> return ins.dst
         is InstrTypeCheck         -> return ins.dst
-        is InstrTypeConst         -> return ins.dst
         is InstrCast              -> return ins.dst
         is InstrCellNew           -> return ins.dst
         is InstrCellGet           -> return ins.dst

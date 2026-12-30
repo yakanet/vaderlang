@@ -505,7 +505,7 @@ try_static_member :: fn(
     // Written with its arguments (`Bag<f64>.make`), the owner binds the type's
     // parameters, all of them ; written bare, the call infers them.
     if e.target is AST.GenericInstExpr && owner is StructType {
-        reject_partial_type_args(e.target, owner, typed, diags)
+        rejects_missing_type_args(e.target, owner, typed, diags)
         return substitute_struct_args(member.ty, owner, typed)
     }
     return member.ty

@@ -38,23 +38,11 @@ typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
 const vader_type_info_t vader_type_info_table[13] = {
-	[2] = { .slot_size = 1 },
-	[3] = { .slot_size = 16 },
-	[4] = { .slot_size = 1 },
-	[5] = { .slot_size = 16 },
-	[6] = { .slot_size = 4 },
-	[7] = { .slot_size = 4 },
-	[8] = {
-		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t),
-		.slot_size = 8,
-	},
-	[9] = { .slot_size = 8 },
-	[10] = { .slot_size = 1 },
+	[8] = { .kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t) },
 	[11] = {
-		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t),
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 10u,
 	},
-	[12] = { .slot_size = 8 },
 };
 const size_t vader_type_info_count = 13;
 

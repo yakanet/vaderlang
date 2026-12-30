@@ -101,7 +101,6 @@ dump_instr :: fn(ins: Instruction) -> string = match ins {
     is InstrArrayNew -> "%${ins.dst} = array_new ${display_type(ins.type)}[${ins.length}](${dump_args(ins.elements)})"
     is InstrDataConst    -> "%${ins.dst} = data_const ${ins.pool_index} :${display_type(ins.type)}"
     is InstrTypeCheck    -> "%${ins.dst} = type_check %${ins.value} is ${display_type(ins.check_type)}"
-    is InstrTypeConst    -> "%${ins.dst} = type_const ${display_type(ins.value_type)}"
     is InstrCast         -> "%${ins.dst} = cast %${ins.value} :${display_type(ins.type)}"
     is InstrCellNew      -> "%${ins.dst} = cell_new %${ins.value} :${display_type(ins.value_type)}"
     is InstrCellGet      -> "%${ins.dst} = cell_get %${ins.cell} :${display_type(ins.value_type)}"

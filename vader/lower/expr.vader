@@ -205,9 +205,7 @@ lower_ident :: fn(ctx: FnLowerCtx, ident: IdentExpr, type: Type) -> LoweredExpr 
                 reference :: recorded_fn_reference(ctx, ident, type)
                 if reference != null { return reference }
             }
-            // TypeMeta-typed ident in value position: reify the
-            // underlying Type so the bytecode emit can lower it to
-            // `type.const N`.
+            // A name of a type, for the `==` or the intrinsic that reads it.
             if type is TypeMetaType {
                 meta :: resolve_type_meta_symbol(ctx, symbol)
                 if !(meta is null) {

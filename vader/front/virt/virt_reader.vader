@@ -332,10 +332,6 @@ parse_op_line :: fn(cleaned: string, head: string) -> Op | null {
     if head == "global.set"       { return parse_global_set(cleaned) }
     if head == "ref.cast"         { return parse_ref_cast(cleaned) }
     if head == "retag"            { return parse_retag(cleaned) }
-    if head == "intrinsic" {
-        if cleaned == "intrinsic size_of.type"            { return SizeOfType {} }
-        return null
-    }
     if head == "null.const"     { return NullConst {} }
     if head == "void.const"     { return VoidConst {} }
     if head == "bool.const"     { return parse_bool_const(cleaned) }
@@ -357,7 +353,6 @@ parse_op_line :: fn(cleaned: string, head: string) -> Op | null {
     if head == "ref.ne"         { return RefNe {} }
     if head == "drop"           { return Drop {} }
     if head == "type_check"     { return parse_type_check(cleaned) }
-    if head == "type.const"     { return parse_type_const(cleaned) }
     if head == "defer.push"     { return DeferPush {} }
     if head == "defer.pop_exec" { return parse_defer_pop_exec(cleaned) }
     if head == "block"          { return Block {} }
@@ -712,11 +707,6 @@ parse_retag :: fn(line: string) -> Op | null {
     return Retag { .type_id = parsed }
 }
 
-parse_type_const :: fn(line: string) -> Op | null {
-    parsed :: parse_int_after_prefix(line, "type.const ") else return null
-    return TypeConst { .type_id = parsed }
-}
-
 parse_defer_pop_exec :: fn(line: string) -> Op | null {
     parsed :: parse_int_after_prefix(line, "defer.pop_exec ") else return null
     return DeferPopExec { .count = parsed }
@@ -912,10 +902,8 @@ one_of_each_op :: fn() -> Op[*] = [
     Retag { .type_id = 25 },
     Convert { .from_name = "u8", .target = .I64 },
     TypeCheck { .type_id = 26 },
-    TypeConst { .type_id = 27 },
     DeferPush {},
     DeferPopExec { .count = 2 },
-    SizeOfType {},
     I32Add {},
     I32Sub {},
     I32Mul {},

@@ -1,0 +1,48 @@
+// No program holds a type : T3035 on a parameter, a field and the element of an array that
+// would, on a type handed to a function, returned by a lambda or put in a list, on a plain
+// `for` over the fields of a struct, and on a type computed where the program runs. A
+// `Field` holds one, and a function returning one is not emitted : T3035 on a parameter
+// written `Field`, on the variable of a loop handed to a function, and on the function read
+// as a value. An operand of `==`, the argument of an intrinsic and the list of a
+// `@comptime for` are read by the compiler.
+
+module "snippet"
+
+import "std/console"
+
+Point :: struct {
+    x: i32
+    y: i32
+}
+
+Holder :: struct {
+    held: type
+}
+
+width :: fn(t: type) -> i64 = 0
+
+describe :: fn(f: Field) -> string = f.name
+
+keep :: fn<T>(value: T) -> T = value
+
+pick :: fn(wide: bool) -> type = if wide { u64 } else { u16 }
+
+PICKED :: @comptime pick(true)
+
+main :: fn() -> i32 {
+    kept :: keep(u64)
+    give :: () -> u8
+    several: type[]: [i32, u8]
+    for f in @fields(Point) {
+        println(f.name)
+    }
+    here :: @size_of(pick(false))
+    chosen :: keep(pick)
+    @comptime for f in @fields(Point) {
+        println(describe(f))
+    }
+    @comptime for f in @fields(Point) {
+        println("${f.name} ${f.type == i32} ${@size_of(f.type)}")
+    }
+    return i32(@size_of(PICKED) + @fields(Point).len())
+}

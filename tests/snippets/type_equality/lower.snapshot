@@ -1,49 +1,222 @@
 # Lower
 
 ## snippet
-  snippet.__comptime_WIDE :: fn() -> type {  // snippet$__comptime_WIDE
-      @type(u64)
+  snippet.Point :: struct { x: i32 }  // snippet$Point
+  snippet.Size :: struct { x: i32 }  // snippet$Size
+  snippet.u8.is_byte :: fn(self: u8) -> bool {  // snippet$u8$Named$is_byte
+      true
   }
-  snippet.same :: fn(a: type, b: type) -> bool {  // snippet$same
-      a == b
+  snippet.i32.is_byte :: fn(self: i32) -> bool {  // snippet$i32$Named$is_byte
+      false
   }
   snippet.main :: fn() -> i32 {  // snippet$main
       x: u64 = 3
+      far: Meters = Meters(u64(3))
+      byte: u8 = 1
+      noon: Hour = 12
+      point: Point = Point { .x = 1 }
+      size: Size = Size { .x = 1 }
       std.console.println<string>({
-          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(23))
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(34))
           __off_1: i64 = 0
-          __off_1 = std.core.write_bool(__buf_0, __off_1, @type(u64) == @type(u64))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "written  : ")
+          __off_1 = std.core.write_bool(__buf_0, __off_1, true)
           __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
-          __off_1 = std.core.write_bool(__buf_0, __off_1, @type(u64) == @type(i64))
+          __off_1 = std.core.write_bool(__buf_0, __off_1, false)
           __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
-          __off_1 = std.core.write_bool(__buf_0, __off_1, @type(u32) == @type(i32))
+          __off_1 = std.core.write_bool(__buf_0, __off_1, true)
           __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
-          __off_1 = std.core.write_bool(__buf_0, __off_1, @type(string) == @type(string))
+          __off_1 = std.core.write_bool(__buf_0, __off_1, true)
           std.core.finish_buffer(__buf_0, __off_1)
       } :string)
       std.console.println<string>({
-          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(23))
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(34))
           __off_3: i64 = 0
-          __off_3 = std.core.write_bool(__buf_2, __off_3, @type(u64) == @type(u64))
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, "alias    : ")
+          __off_3 = std.core.write_bool(__buf_2, __off_3, true)
           __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
-          __off_3 = std.core.write_bool(__buf_2, __off_3, @type(u64) == @type(u64))
+          __off_3 = std.core.write_bool(__buf_2, __off_3, true)
           __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
-          __off_3 = std.core.write_bool(__buf_2, __off_3, snippet.same(@type(u64), @type(u64)))
+          __off_3 = std.core.write_bool(__buf_2, __off_3, true)
           __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
-          __off_3 = std.core.write_bool(__buf_2, __off_3, snippet.same(@type(u64), @type(i64)))
+          __off_3 = std.core.write_bool(__buf_2, __off_3, false)
           std.core.finish_buffer(__buf_2, __off_3)
       } :string)
       std.console.println<string>({
-          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(32))
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(28))
           __off_5: i64 = 0
-          __off_5 = std.core.write_bool(__buf_4, __off_5, @type(u64) == @type(u64))
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, "distinct : ")
+          __off_5 = std.core.write_bool(__buf_4, __off_5, false)
           __off_5 = std.core.write_string_at(__buf_4, __off_5, " ")
-          __off_5 = std.core.write_bool(__buf_4, __off_5, @type(u64) == @type(i64))
+          __off_5 = std.core.write_bool(__buf_4, __off_5, true)
           __off_5 = std.core.write_string_at(__buf_4, __off_5, " ")
-          __off_5 = std.core.write_int(__buf_4, __off_5, i64(8))
+          __off_5 = std.core.write_bool(__buf_4, __off_5, snippet.alike<Meters, u64>(far, x))
           std.core.finish_buffer(__buf_4, __off_5)
       } :string)
+      std.console.println<string>({
+          __buf_6: Buffer = std_core$Intrinsic$new_byte_buffer(i64(28))
+          __off_7: i64 = 0
+          __off_7 = std.core.write_string_at(__buf_6, __off_7, "enum     : ")
+          __off_7 = std.core.write_bool(__buf_6, __off_7, false)
+          __off_7 = std.core.write_string_at(__buf_6, __off_7, " ")
+          __off_7 = std.core.write_bool(__buf_6, __off_7, snippet.alike<Color, u8>(Color(0), byte))
+          __off_7 = std.core.write_string_at(__buf_6, __off_7, " ")
+          __off_7 = std.core.write_bool(__buf_6, __off_7, true)
+          std.core.finish_buffer(__buf_6, __off_7)
+      } :string)
+      std.console.println<string>({
+          __buf_8: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22))
+          __off_9: i64 = 0
+          __off_9 = std.core.write_string_at(__buf_8, __off_9, "range    : ")
+          __off_9 = std.core.write_bool(__buf_8, __off_9, false)
+          __off_9 = std.core.write_string_at(__buf_8, __off_9, " ")
+          __off_9 = std.core.write_bool(__buf_8, __off_9, true)
+          std.core.finish_buffer(__buf_8, __off_9)
+      } :string)
+      std.console.println<string>({
+          __buf_10: Buffer = std_core$Intrinsic$new_byte_buffer(i64(28))
+          __off_11: i64 = 0
+          __off_11 = std.core.write_string_at(__buf_10, __off_11, "struct   : ")
+          __off_11 = std.core.write_bool(__buf_10, __off_11, snippet.alike<Point, Size>(point, size))
+          __off_11 = std.core.write_string_at(__buf_10, __off_11, " ")
+          __off_11 = std.core.write_bool(__buf_10, __off_11, snippet.alike<Point, Point>(point, point))
+          __off_11 = std.core.write_string_at(__buf_10, __off_11, " ")
+          __off_11 = std.core.write_bool(__buf_10, __off_11, snippet.relayed<Point, Size>(point, size))
+          std.core.finish_buffer(__buf_10, __off_11)
+      } :string)
+      std.console.println<string>({
+          __buf_12: Buffer = std_core$Intrinsic$new_byte_buffer(i64(28))
+          __off_13: i64 = 0
+          __off_13 = std.core.write_string_at(__buf_12, __off_13, "array    : ")
+          __off_13 = std.core.write_bool(__buf_12, __off_13, snippet.alike<Meters[1], u64[1]>([far] :Meters[1], [x] :u64[1]))
+          __off_13 = std.core.write_string_at(__buf_12, __off_13, " ")
+          __off_13 = std.core.write_bool(__buf_12, __off_13, true)
+          __off_13 = std.core.write_string_at(__buf_12, __off_13, " ")
+          __off_13 = std.core.write_bool(__buf_12, __off_13, false)
+          std.core.finish_buffer(__buf_12, __off_13)
+      } :string)
+      std.console.println<string>({
+          __buf_14: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22))
+          __off_15: i64 = 0
+          __off_15 = std.core.write_string_at(__buf_14, __off_15, "union    : ")
+          __off_15 = std.core.write_bool(__buf_14, __off_15, true)
+          __off_15 = std.core.write_string_at(__buf_14, __off_15, " ")
+          __off_15 = std.core.write_bool(__buf_14, __off_15, snippet.same<i32 | null, i32>())
+          std.core.finish_buffer(__buf_14, __off_15)
+      } :string)
+      std.console.println<string>({
+          __buf_16: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22))
+          __off_17: i64 = 0
+          __off_17 = std.core.write_string_at(__buf_16, __off_17, "function : ")
+          __off_17 = std.core.write_bool(__buf_16, __off_17, snippet.same<fn(i32) -> i32, fn(i32) -> i32>())
+          __off_17 = std.core.write_string_at(__buf_16, __off_17, " ")
+          __off_17 = std.core.write_bool(__buf_16, __off_17, snippet.same<fn(i32) -> i32, fn() -> i32>())
+          std.core.finish_buffer(__buf_16, __off_17)
+      } :string)
+      std.console.println<string>({
+          __buf_18: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22))
+          __off_19: i64 = 0
+          __off_19 = std.core.write_string_at(__buf_18, __off_19, "generic  : ")
+          __off_19 = std.core.write_bool(__buf_18, __off_19, snippet.holds<Box<Point>, Point>())
+          __off_19 = std.core.write_string_at(__buf_18, __off_19, " ")
+          __off_19 = std.core.write_bool(__buf_18, __off_19, snippet.holds<Box<Point>, Size>())
+          std.core.finish_buffer(__buf_18, __off_19)
+      } :string)
+      std.console.println<string>({
+          __buf_20: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22))
+          __off_21: i64 = 0
+          __off_21 = std.core.write_string_at(__buf_20, __off_21, "null     : ")
+          __off_21 = std.core.write_bool(__buf_20, __off_21, true)
+          __off_21 = std.core.write_string_at(__buf_20, __off_21, " ")
+          __off_21 = std.core.write_bool(__buf_20, __off_21, false)
+          std.core.finish_buffer(__buf_20, __off_21)
+      } :string)
+      std.console.println<string>(concat_8("branches : ", snippet.describe<Point>(point), ", ", snippet.describe<u8>(byte), ", ", snippet.describe<Meters>(far), ", ", snippet.describe<Size>(size)))
+      std.console.println<string>({
+          __buf_22: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22))
+          __off_23: i64 = 0
+          __off_23 = std.core.write_string_at(__buf_22, __off_23, "default  : ")
+          __off_23 = std.core.write_bool(__buf_22, __off_23, snippet.u8.is_byte(byte))
+          __off_23 = std.core.write_string_at(__buf_22, __off_23, " ")
+          __off_23 = std.core.write_bool(__buf_22, __off_23, snippet.i32.is_byte(3))
+          std.core.finish_buffer(__buf_22, __off_23)
+      } :string)
       return 0
+  }
+  snippet.same<fn(i32) -> i32, fn() -> i32> :: fn() -> bool {  // snippet$same__fn_i32_____i32__fn______i32
+      false
+  }
+  snippet.same<fn(i32) -> i32, fn(i32) -> i32> :: fn() -> bool {  // snippet$same__fn_i32_____i32__fn_i32_____i32
+      true
+  }
+  snippet.same<i32 | null, i32> :: fn() -> bool {  // snippet$same__i32___null__i32
+      false
+  }
+  snippet.alike<Meters, u64> :: fn(a: Meters, b: u64) -> bool {  // snippet$alike__snippet$Meters__u64
+      false
+  }
+  snippet.alike<Color, u8> :: fn(a: Color, b: u8) -> bool {  // snippet$alike__snippet_Color__u8
+      false
+  }
+  snippet.alike<Meters[1], u64[1]> :: fn(a: Meters[1], b: u64[1]) -> bool {  // snippet$alike__snippet_Meters____u64__
+      false
+  }
+  snippet.alike<Point, Point> :: fn(a: Point, b: Point) -> bool {  // snippet$alike__snippet_Point__snippet_Point
+      true
+  }
+  snippet.alike<Point, Size> :: fn(a: Point, b: Size) -> bool {  // snippet$alike__snippet_Point__snippet_Size
+      false
+  }
+  snippet.relayed<Point, Size> :: fn(a: Point, b: Size) -> bool {  // snippet$relayed__snippet_Point__snippet_Size
+      snippet.alike<Point, Size>(a, b)
+  }
+  snippet.holds<Box<Point>, Point> :: fn() -> bool {  // snippet$holds__snippet_Box_snippet_Point___snippet_Point
+      true
+  }
+  snippet.holds<Box<Point>, Size> :: fn() -> bool {  // snippet$holds__snippet_Box_snippet_Point___snippet_Size
+      false
+  }
+  snippet.describe<Meters> :: fn(value: Meters) -> string {  // snippet$describe__snippet$Meters
+      {}
+      {
+          return "a byte or a distance"
+      }
+  }
+  snippet.describe<Point> :: fn(value: Point) -> string {  // snippet$describe__snippet_Point
+      {
+          return "a point"
+      }
+  }
+  snippet.describe<Size> :: fn(value: Size) -> string {  // snippet$describe__snippet_Size
+      {}
+      {}
+      return "something else"
+  }
+  snippet.describe<u8> :: fn(value: u8) -> string {  // snippet$describe__u8
+      {}
+      {
+          return "a byte or a distance"
+      }
+  }
+  concat_8 :: fn(p0: string, p1: string, p2: string, p3: string, p4: string, p5: string, p6: string, p7: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      c3: i64 = c2 +% std_core$Intrinsic$byte_len(p3)
+      c4: i64 = c3 +% std_core$Intrinsic$byte_len(p4)
+      c5: i64 = c4 +% std_core$Intrinsic$byte_len(p5)
+      c6: i64 = c5 +% std_core$Intrinsic$byte_len(p6)
+      c7: i64 = c6 +% std_core$Intrinsic$byte_len(p7)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c7)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_write_string(buf, c2, p3)
+      std_core$Intrinsic$buffer_write_string(buf, c3, p4)
+      std_core$Intrinsic$buffer_write_string(buf, c4, p5)
+      std_core$Intrinsic$buffer_write_string(buf, c5, p6)
+      std_core$Intrinsic$buffer_write_string(buf, c6, p7)
+      std_core$Intrinsic$buffer_intern_string(buf, c7)
   }
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
@@ -53,6 +226,22 @@
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_intern_string(buf, c1)
   }
+  snippet$Color$Equals$equals :: fn(self: Color, other: Color) -> bool {
+      self == other
+  }
+  snippet$Meters$Equals$equals :: fn(self: Meters, other: Meters) -> bool {
+      self == other
+  }
+  snippet$Color$Equals$equals$guard :: fn(self: Color, other: Any) -> bool {
+      (other is Color) && snippet$Color$Equals$equals(self, Color(other))
+  }
+  snippet$Meters$Equals$equals$guard :: fn(self: Meters, other: Any) -> bool {
+      (other is Meters) && snippet$Meters$Equals$equals(self, Meters(other))
+  }
+  vtable snippet.Named.is_byte for i32  snippet.i32.is_byte  // snippet$i32$Named$is_byte
+  vtable snippet.Named.is_byte for u8  snippet.u8.is_byte  // snippet$u8$Named$is_byte
+  vtable std.core.Equals.equals for Color  snippet$Color$Equals$equals$guard
+  vtable std.core.Equals.equals for Meters  snippet$Meters$Equals$equals$guard
 
 ## lowered in dependencies
   std/console

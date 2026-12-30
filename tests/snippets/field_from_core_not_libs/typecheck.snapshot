@@ -1,16 +1,14 @@
 # Typecheck
 
 ## tests/snippets/field_from_core_not_libs
-  FnDecl         count_fields         :: fn(Field[]) -> i32
   FnDecl         main                 :: fn() -> i32
-  expr 10:42    CallExpr       :: i32
-  expr 10:42    IdentExpr      :: type
-  expr 10:46    CallExpr       :: i64
-  expr 10:46    FieldExpr      :: fn() -> i64
-  expr 10:46    IdentExpr      :: Field[]
-  expr 12:23    CallExpr       :: i32
-  expr 12:23    IdentExpr      :: fn(Field[]) -> i32
-  expr 12:36    SeqLitExpr     :: Field[]
+  ConstDecl      TYPE_INDEX           :: i64
+  expr 11:15    IntrinsicCallExpr :: i64
+  expr 11:35    StringLitExpr  :: string
+  expr 13:23    BinaryExpr     :: i32
+  expr 13:23    CallExpr       :: i32
+  expr 13:23    IdentExpr      :: type
+  expr 13:27    IdentExpr      :: i64
 
 ## tests/snippets/field_from_core_not_libs/db
   StructDecl     Field                :: Field

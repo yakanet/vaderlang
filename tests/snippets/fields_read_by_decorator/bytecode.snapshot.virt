@@ -11,42 +11,37 @@ type 8 struct std_core$Buffer {  }
 type 9 scalar i64
 type 10 scalar u8
 type 11 array 10
-type 12 struct std_core$Field { name:4,type:13 }
-type 13 ref _
-type 14 struct snippet_marks$label { text:4,rank:2,tags:15 }
-type 15 array* 4 16
-type 16 array 4
-type 17 scalar bool
-type 18 scalar u64
-type 19 array 12
+type 12 struct snippet_marks$label { text:4,rank:2,tags:13 }
+type 13 array* 4 14
+type 14 array 4
+type 15 scalar bool
+type 16 scalar u64
 string 0 "intro"
 string 1 "seen"
-string 2 "id"
-string 3 "handle"
-string 4 "title"
-string 5 "lines"
-string 6 " fields"
-string 7 ""
-string 8 "id_header"
-string 9 "key"
-string 10 "index"
-string 11 "["
-string 12 " "
-string 13 "]"
-string 14 "="
-string 15 ";"
-string 16 "title="
-string 17 "n"
-string 18 "it"
-string 19 "item"
-string 20 "text="
-string 21 "id -> "
-string 22 "handle -> "
-string 23 "title -> "
-string 24 "lines -> "
-string 25 "\n"
+string 2 " fields"
+string 3 ""
+string 4 "id_header"
+string 5 "key"
+string 6 "index"
+string 7 "["
+string 8 " "
+string 9 "]"
+string 10 "id"
+string 11 "="
+string 12 ";"
+string 13 "title="
+string 14 "n"
+string 15 "lines"
+string 16 "it"
+string 17 "item"
+string 18 "text="
+string 19 "id -> "
+string 20 "handle -> "
+string 21 "title -> "
+string 22 "lines -> "
+string 23 "\n"
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=11 param_types=4 param_c_out= param_by_address= (string) -> ref
-import 1 extern :write system_posix$write$extern_import result_type=9 param_types=2,11,18 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 1 extern :write system_posix$write$extern_import result_type=9 param_types=2,11,16 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
 import 2 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
 import 3 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 3 snippet_records$Record
@@ -58,11 +53,6 @@ fn 0 snippet$main () -> i32
   local handle ref
   local page ref
   local __off_1 i64
-  local $type_const_23 any
-  local $struct_27 ref
-  local $struct_30 ref
-  local $struct_33 ref
-  local $len_35 i64
   i32.const 3
   struct.new 7   ; snippet_shapes$Handle
   local.set 0   ; handle
@@ -93,45 +83,14 @@ fn 0 snippet$main () -> i32
   local.set 0   ; handle
   i64.const 0
   local.set 2   ; __off_1
-  type.const 2   ; i32
-  local.set 3   ; $type_const_23
-  string.const 2   ; "id"
-  local.get 3   ; $type_const_23
-  struct.new_stack 12   ; std_core$Field
-  local.set 1   ; page
-  type.const 7   ; snippet_shapes$Handle
-  local.set 3   ; $type_const_23
-  string.const 3   ; "handle"
-  local.get 3   ; $type_const_23
-  struct.new_stack 12   ; std_core$Field
-  local.set 4   ; $struct_27
-  type.const 4   ; string
-  local.set 3   ; $type_const_23
-  string.const 4   ; "title"
-  local.get 3   ; $type_const_23
-  struct.new_stack 12   ; std_core$Field
-  local.set 5   ; $struct_30
-  type.const 2   ; i32
-  local.set 3   ; $type_const_23
-  string.const 5   ; "lines"
-  local.get 3   ; $type_const_23
-  struct.new_stack 12   ; std_core$Field
-  local.set 6   ; $struct_33
-  local.get 1   ; page
-  local.get 4   ; $struct_27
-  local.get 5   ; $struct_30
-  local.get 6   ; $struct_33
-  array.new 19 4   ; std_core$Field[]
-  array.len
-  local.set 7   ; $len_35
   local.get 0   ; handle
   local.get 2   ; __off_1
-  local.get 7   ; $len_35
+  i64.const 4
   call 9   ; std_core$write_int
   local.set 2   ; __off_1
   local.get 0   ; handle
   local.get 2   ; __off_1
-  string.const 6   ; " fields"
+  string.const 2   ; " fields"
   call 8   ; std_core$write_string_at
   local.set 2   ; __off_1
   local.get 0   ; handle
@@ -149,25 +108,25 @@ fn 1 snippet$Page$snippet_records$Record$record (ref) -> string
   local $call_17 i64
   local __buf_1 ref
   local $cast_30 i64
-  string.const 7   ; ""
+  string.const 3   ; ""
   local.set 1   ; out
   null.const
   type_check 0   ; null
   if $L0 void
-    string.const 9   ; "key"
-    string.const 10   ; "index"
-    array.new 16 2   ; string[]
+    string.const 5   ; "key"
+    string.const 6   ; "index"
+    array.new 14 2   ; string[]
     local.set 2   ; $arr_9
-    string.const 8   ; "id_header"
+    string.const 4   ; "id_header"
     i32.const 7
     local.get 2   ; $arr_9
-    struct.new_stack 14   ; snippet_marks$label
+    struct.new_stack 12   ; snippet_marks$label
     local.tee 2   ; $arr_9
     type_check 0   ; null
     if $L1 void
     else
       local.get 2   ; $arr_9
-      struct.get 14 0   ; snippet_marks$label.text
+      struct.get 12 0   ; snippet_marks$label.text
       ref.cast 4   ; string
       local.tee 3   ; __p_0
       string.byte_len
@@ -181,7 +140,7 @@ fn 1 snippet$Page$snippet_records$Record$record (ref) -> string
       local.set 4   ; $call_17
       local.get 5   ; __buf_1
       local.get 4   ; $call_17
-      string.const 11   ; "["
+      string.const 7   ; "["
       call 8   ; std_core$write_string_at
       local.set 4   ; $call_17
       local.get 5   ; __buf_1
@@ -191,11 +150,11 @@ fn 1 snippet$Page$snippet_records$Record$record (ref) -> string
       local.set 4   ; $call_17
       local.get 5   ; __buf_1
       local.get 4   ; $call_17
-      string.const 12   ; " "
+      string.const 8   ; " "
       call 8   ; std_core$write_string_at
       local.set 4   ; $call_17
       local.get 2   ; $arr_9
-      struct.get 14 1   ; snippet_marks$label.rank
+      struct.get 12 1   ; snippet_marks$label.rank
       ref.cast 2   ; i32
       i32.to_i64
       local.set 6   ; $cast_30
@@ -206,11 +165,11 @@ fn 1 snippet$Page$snippet_records$Record$record (ref) -> string
       local.set 4   ; $call_17
       local.get 5   ; __buf_1
       local.get 4   ; $call_17
-      string.const 12   ; " "
+      string.const 8   ; " "
       call 8   ; std_core$write_string_at
       local.set 4   ; $call_17
       local.get 2   ; $arr_9
-      struct.get 14 2   ; snippet_marks$label.tags
+      struct.get 12 2   ; snippet_marks$label.tags
       array.len
       local.set 6   ; $cast_30
       local.get 5   ; __buf_1
@@ -220,7 +179,7 @@ fn 1 snippet$Page$snippet_records$Record$record (ref) -> string
       local.set 4   ; $call_17
       local.get 5   ; __buf_1
       local.get 4   ; $call_17
-      string.const 13   ; "]"
+      string.const 9   ; "]"
       call 8   ; std_core$write_string_at
       local.set 4   ; $call_17
       local.get 5   ; __buf_1
@@ -232,7 +191,7 @@ fn 1 snippet$Page$snippet_records$Record$record (ref) -> string
       call 5   ; concat_2
       local.set 1   ; out
     end $L1
-    string.const 2   ; "id"
+    string.const 10   ; "id"
     local.tee 3   ; __p_0
     string.byte_len
     local.set 4   ; $call_17
@@ -250,7 +209,7 @@ fn 1 snippet$Page$snippet_records$Record$record (ref) -> string
     local.set 4   ; $call_17
     local.get 2   ; $arr_9
     local.get 4   ; $call_17
-    string.const 14   ; "="
+    string.const 11   ; "="
     call 8   ; std_core$write_string_at
     local.set 4   ; $call_17
     local.get 0   ; arg 0
@@ -265,7 +224,7 @@ fn 1 snippet$Page$snippet_records$Record$record (ref) -> string
     local.set 4   ; $call_17
     local.get 2   ; $arr_9
     local.get 4   ; $call_17
-    string.const 15   ; ";"
+    string.const 12   ; ";"
     call 8   ; std_core$write_string_at
     local.set 4   ; $call_17
     local.get 2   ; $arr_9
@@ -286,7 +245,7 @@ fn 1 snippet$Page$snippet_records$Record$record (ref) -> string
     if $L3 void
     else
       local.get 2   ; $arr_9
-      struct.get 14 0   ; snippet_marks$label.text
+      struct.get 12 0   ; snippet_marks$label.text
       ref.cast 4   ; string
       local.tee 3   ; __p_0
       string.byte_len
@@ -300,7 +259,7 @@ fn 1 snippet$Page$snippet_records$Record$record (ref) -> string
       local.set 4   ; $call_17
       local.get 5   ; __buf_1
       local.get 4   ; $call_17
-      string.const 11   ; "["
+      string.const 7   ; "["
       call 8   ; std_core$write_string_at
       local.set 4   ; $call_17
       local.get 5   ; __buf_1
@@ -310,11 +269,11 @@ fn 1 snippet$Page$snippet_records$Record$record (ref) -> string
       local.set 4   ; $call_17
       local.get 5   ; __buf_1
       local.get 4   ; $call_17
-      string.const 12   ; " "
+      string.const 8   ; " "
       call 8   ; std_core$write_string_at
       local.set 4   ; $call_17
       local.get 2   ; $arr_9
-      struct.get 14 1   ; snippet_marks$label.rank
+      struct.get 12 1   ; snippet_marks$label.rank
       ref.cast 2   ; i32
       i32.to_i64
       local.set 6   ; $cast_30
@@ -325,11 +284,11 @@ fn 1 snippet$Page$snippet_records$Record$record (ref) -> string
       local.set 4   ; $call_17
       local.get 5   ; __buf_1
       local.get 4   ; $call_17
-      string.const 12   ; " "
+      string.const 8   ; " "
       call 8   ; std_core$write_string_at
       local.set 4   ; $call_17
       local.get 2   ; $arr_9
-      struct.get 14 2   ; snippet_marks$label.tags
+      struct.get 12 2   ; snippet_marks$label.tags
       array.len
       local.set 6   ; $cast_30
       local.get 5   ; __buf_1
@@ -339,7 +298,7 @@ fn 1 snippet$Page$snippet_records$Record$record (ref) -> string
       local.set 4   ; $call_17
       local.get 5   ; __buf_1
       local.get 4   ; $call_17
-      string.const 13   ; "]"
+      string.const 9   ; "]"
       call 8   ; std_core$write_string_at
       local.set 4   ; $call_17
       local.get 5   ; __buf_1
@@ -355,9 +314,9 @@ fn 1 snippet$Page$snippet_records$Record$record (ref) -> string
     struct.get 3 2   ; snippet$Page.title
     ref.cast 4   ; string
     local.set 3   ; __p_0
-    string.const 16   ; "title="
+    string.const 13   ; "title="
     local.get 3   ; __p_0
-    string.const 15   ; ";"
+    string.const 12   ; ";"
     call 6   ; concat_3
     local.set 3   ; __p_0
     local.get 1   ; out
@@ -368,18 +327,18 @@ fn 1 snippet$Page$snippet_records$Record$record (ref) -> string
   null.const
   type_check 0   ; null
   if $L4 void
-    array.new 16 0   ; string[]
+    array.new 14 0   ; string[]
     local.set 2   ; $arr_9
-    string.const 17   ; "n"
+    string.const 14   ; "n"
     i32.const 2
     local.get 2   ; $arr_9
-    struct.new_stack 14   ; snippet_marks$label
+    struct.new_stack 12   ; snippet_marks$label
     local.tee 2   ; $arr_9
     type_check 0   ; null
     if $L5 void
     else
       local.get 2   ; $arr_9
-      struct.get 14 0   ; snippet_marks$label.text
+      struct.get 12 0   ; snippet_marks$label.text
       ref.cast 4   ; string
       local.tee 3   ; __p_0
       string.byte_len
@@ -393,7 +352,7 @@ fn 1 snippet$Page$snippet_records$Record$record (ref) -> string
       local.set 4   ; $call_17
       local.get 5   ; __buf_1
       local.get 4   ; $call_17
-      string.const 11   ; "["
+      string.const 7   ; "["
       call 8   ; std_core$write_string_at
       local.set 4   ; $call_17
       local.get 5   ; __buf_1
@@ -403,11 +362,11 @@ fn 1 snippet$Page$snippet_records$Record$record (ref) -> string
       local.set 4   ; $call_17
       local.get 5   ; __buf_1
       local.get 4   ; $call_17
-      string.const 12   ; " "
+      string.const 8   ; " "
       call 8   ; std_core$write_string_at
       local.set 4   ; $call_17
       local.get 2   ; $arr_9
-      struct.get 14 1   ; snippet_marks$label.rank
+      struct.get 12 1   ; snippet_marks$label.rank
       ref.cast 2   ; i32
       i32.to_i64
       local.set 6   ; $cast_30
@@ -418,11 +377,11 @@ fn 1 snippet$Page$snippet_records$Record$record (ref) -> string
       local.set 4   ; $call_17
       local.get 5   ; __buf_1
       local.get 4   ; $call_17
-      string.const 12   ; " "
+      string.const 8   ; " "
       call 8   ; std_core$write_string_at
       local.set 4   ; $call_17
       local.get 2   ; $arr_9
-      struct.get 14 2   ; snippet_marks$label.tags
+      struct.get 12 2   ; snippet_marks$label.tags
       array.len
       local.set 6   ; $cast_30
       local.get 5   ; __buf_1
@@ -432,7 +391,7 @@ fn 1 snippet$Page$snippet_records$Record$record (ref) -> string
       local.set 4   ; $call_17
       local.get 5   ; __buf_1
       local.get 4   ; $call_17
-      string.const 13   ; "]"
+      string.const 9   ; "]"
       call 8   ; std_core$write_string_at
       local.set 4   ; $call_17
       local.get 5   ; __buf_1
@@ -444,7 +403,7 @@ fn 1 snippet$Page$snippet_records$Record$record (ref) -> string
       call 5   ; concat_2
       local.set 1   ; out
     end $L5
-    string.const 5   ; "lines"
+    string.const 15   ; "lines"
     local.tee 3   ; __p_0
     string.byte_len
     local.set 4   ; $call_17
@@ -462,7 +421,7 @@ fn 1 snippet$Page$snippet_records$Record$record (ref) -> string
     local.set 4   ; $call_17
     local.get 2   ; $arr_9
     local.get 4   ; $call_17
-    string.const 14   ; "="
+    string.const 11   ; "="
     call 8   ; std_core$write_string_at
     local.set 4   ; $call_17
     local.get 0   ; arg 0
@@ -477,7 +436,7 @@ fn 1 snippet$Page$snippet_records$Record$record (ref) -> string
     local.set 4   ; $call_17
     local.get 2   ; $arr_9
     local.get 4   ; $call_17
-    string.const 15   ; ";"
+    string.const 12   ; ";"
     call 8   ; std_core$write_string_at
     local.set 4   ; $call_17
     local.get 2   ; $arr_9
@@ -501,23 +460,23 @@ fn 2 snippet$Box$snippet_records$Record$record__i32 (ref) -> string
   local $call_15 i64
   local __buf_1 ref
   local $cast_28 i64
-  string.const 7   ; ""
+  string.const 3   ; ""
   local.set 1   ; out
   null.const
   type_check 0   ; null
   if $L0 void
-    array.new 16 0   ; string[]
+    array.new 14 0   ; string[]
     local.set 2   ; $arr_7
-    string.const 18   ; "it"
+    string.const 16   ; "it"
     i32.const 7
     local.get 2   ; $arr_7
-    struct.new_stack 14   ; snippet_marks$label
+    struct.new_stack 12   ; snippet_marks$label
     local.tee 2   ; $arr_7
     type_check 0   ; null
     if $L1 void
     else
       local.get 2   ; $arr_7
-      struct.get 14 0   ; snippet_marks$label.text
+      struct.get 12 0   ; snippet_marks$label.text
       ref.cast 4   ; string
       local.tee 3   ; __p_0
       string.byte_len
@@ -531,7 +490,7 @@ fn 2 snippet$Box$snippet_records$Record$record__i32 (ref) -> string
       local.set 4   ; $call_15
       local.get 5   ; __buf_1
       local.get 4   ; $call_15
-      string.const 11   ; "["
+      string.const 7   ; "["
       call 8   ; std_core$write_string_at
       local.set 4   ; $call_15
       local.get 5   ; __buf_1
@@ -541,11 +500,11 @@ fn 2 snippet$Box$snippet_records$Record$record__i32 (ref) -> string
       local.set 4   ; $call_15
       local.get 5   ; __buf_1
       local.get 4   ; $call_15
-      string.const 12   ; " "
+      string.const 8   ; " "
       call 8   ; std_core$write_string_at
       local.set 4   ; $call_15
       local.get 2   ; $arr_7
-      struct.get 14 1   ; snippet_marks$label.rank
+      struct.get 12 1   ; snippet_marks$label.rank
       ref.cast 2   ; i32
       i32.to_i64
       local.set 6   ; $cast_28
@@ -556,11 +515,11 @@ fn 2 snippet$Box$snippet_records$Record$record__i32 (ref) -> string
       local.set 4   ; $call_15
       local.get 5   ; __buf_1
       local.get 4   ; $call_15
-      string.const 12   ; " "
+      string.const 8   ; " "
       call 8   ; std_core$write_string_at
       local.set 4   ; $call_15
       local.get 2   ; $arr_7
-      struct.get 14 2   ; snippet_marks$label.tags
+      struct.get 12 2   ; snippet_marks$label.tags
       array.len
       local.set 6   ; $cast_28
       local.get 5   ; __buf_1
@@ -570,7 +529,7 @@ fn 2 snippet$Box$snippet_records$Record$record__i32 (ref) -> string
       local.set 4   ; $call_15
       local.get 5   ; __buf_1
       local.get 4   ; $call_15
-      string.const 13   ; "]"
+      string.const 9   ; "]"
       call 8   ; std_core$write_string_at
       local.set 4   ; $call_15
       local.get 5   ; __buf_1
@@ -582,7 +541,7 @@ fn 2 snippet$Box$snippet_records$Record$record__i32 (ref) -> string
       call 5   ; concat_2
       local.set 1   ; out
     end $L1
-    string.const 19   ; "item"
+    string.const 17   ; "item"
     local.tee 3   ; __p_0
     string.byte_len
     local.set 4   ; $call_15
@@ -600,7 +559,7 @@ fn 2 snippet$Box$snippet_records$Record$record__i32 (ref) -> string
     local.set 4   ; $call_15
     local.get 2   ; $arr_7
     local.get 4   ; $call_15
-    string.const 14   ; "="
+    string.const 11   ; "="
     call 8   ; std_core$write_string_at
     local.set 4   ; $call_15
     local.get 0   ; arg 0
@@ -615,7 +574,7 @@ fn 2 snippet$Box$snippet_records$Record$record__i32 (ref) -> string
     local.set 4   ; $call_15
     local.get 2   ; $arr_7
     local.get 4   ; $call_15
-    string.const 15   ; ";"
+    string.const 12   ; ";"
     call 8   ; std_core$write_string_at
     local.set 4   ; $call_15
     local.get 2   ; $arr_7
@@ -635,7 +594,7 @@ end
 fn 3 snippet$shown__snippet_Note (ref) -> string
   local out string
   local $field_8 string
-  string.const 7   ; ""
+  string.const 3   ; ""
   local.set 1   ; out
   null.const
   type_check 0   ; null
@@ -647,9 +606,9 @@ fn 3 snippet$shown__snippet_Note (ref) -> string
       struct.get 6 0   ; snippet$Note.text
       ref.cast 4   ; string
       local.set 2   ; $field_8
-      string.const 20   ; "text="
+      string.const 18   ; "text="
       local.get 2   ; $field_8
-      string.const 15   ; ";"
+      string.const 12   ; ";"
       call 6   ; concat_3
       local.set 2   ; $field_8
       local.get 1   ; out
@@ -669,27 +628,27 @@ fn 4 snippet$renamed__snippet_Page (ref) -> string
   local out string
   local $arr_8 ref
   local $field_14 string
-  string.const 7   ; ""
+  string.const 3   ; ""
   local.set 1   ; out
-  string.const 9   ; "key"
-  string.const 10   ; "index"
-  array.new 16 2   ; string[]
+  string.const 5   ; "key"
+  string.const 6   ; "index"
+  array.new 14 2   ; string[]
   local.set 2   ; $arr_8
-  string.const 8   ; "id_header"
+  string.const 4   ; "id_header"
   i32.const 7
   local.get 2   ; $arr_8
-  struct.new_stack 14   ; snippet_marks$label
+  struct.new_stack 12   ; snippet_marks$label
   local.tee 2   ; $arr_8
   type_check 0   ; null
   if $L0 void
   else
     local.get 2   ; $arr_8
-    struct.get 14 0   ; snippet_marks$label.text
+    struct.get 12 0   ; snippet_marks$label.text
     ref.cast 4   ; string
     local.set 3   ; $field_14
-    string.const 21   ; "id -> "
+    string.const 19   ; "id -> "
     local.get 3   ; $field_14
-    string.const 15   ; ";"
+    string.const 12   ; ";"
     call 6   ; concat_3
     local.set 3   ; $field_14
     local.get 1   ; out
@@ -703,12 +662,12 @@ fn 4 snippet$renamed__snippet_Page (ref) -> string
   if $L1 void
   else
     local.get 2   ; $arr_8
-    struct.get 14 0   ; snippet_marks$label.text
+    struct.get 12 0   ; snippet_marks$label.text
     ref.cast 4   ; string
     local.set 3   ; $field_14
-    string.const 22   ; "handle -> "
+    string.const 20   ; "handle -> "
     local.get 3   ; $field_14
-    string.const 15   ; ";"
+    string.const 12   ; ";"
     call 6   ; concat_3
     local.set 3   ; $field_14
     local.get 1   ; out
@@ -722,12 +681,12 @@ fn 4 snippet$renamed__snippet_Page (ref) -> string
   if $L2 void
   else
     local.get 2   ; $arr_8
-    struct.get 14 0   ; snippet_marks$label.text
+    struct.get 12 0   ; snippet_marks$label.text
     ref.cast 4   ; string
     local.set 3   ; $field_14
-    string.const 23   ; "title -> "
+    string.const 21   ; "title -> "
     local.get 3   ; $field_14
-    string.const 15   ; ";"
+    string.const 12   ; ";"
     call 6   ; concat_3
     local.set 3   ; $field_14
     local.get 1   ; out
@@ -735,12 +694,12 @@ fn 4 snippet$renamed__snippet_Page (ref) -> string
     call 5   ; concat_2
     local.set 1   ; out
   end $L2
-  array.new 16 0   ; string[]
+  array.new 14 0   ; string[]
   local.set 2   ; $arr_8
-  string.const 17   ; "n"
+  string.const 14   ; "n"
   i32.const 2
   local.get 2   ; $arr_8
-  struct.new_stack 14   ; snippet_marks$label
+  struct.new_stack 12   ; snippet_marks$label
   local.tee 2   ; $arr_8
   type_check 0   ; null
   if $L3 void
@@ -748,12 +707,12 @@ fn 4 snippet$renamed__snippet_Page (ref) -> string
     return
   end $L3
   local.get 2   ; $arr_8
-  struct.get 14 0   ; snippet_marks$label.text
+  struct.get 12 0   ; snippet_marks$label.text
   ref.cast 4   ; string
   local.set 3   ; $field_14
-  string.const 24   ; "lines -> "
+  string.const 22   ; "lines -> "
   local.get 3   ; $field_14
-  string.const 15   ; ";"
+  string.const 12   ; ";"
   call 6   ; concat_3
   local.set 3   ; $field_14
   local.get 1   ; out
@@ -1073,7 +1032,7 @@ end
 fn 13 std_console$println__string (string) -> void
   local $call_3 string
   local.get 0   ; arg 0
-  string.const 25   ; "\n"
+  string.const 23   ; "\n"
   call 5   ; concat_2
   local.set 1   ; $call_3
   i32.const 0

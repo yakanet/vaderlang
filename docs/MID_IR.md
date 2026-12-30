@@ -106,12 +106,6 @@ narrows a union to the variant a `type_check` has established.
 
 Reads entry `n` of the data pool (*Model*).
 
-```
-%d = type_const T
-```
-
-Makes the type `T` a value.
-
 ### Arithmetic
 
 ```
@@ -174,7 +168,7 @@ that type's vtable. `%r` is passed as the first argument.
 ```
 
 Runs an operation of the compiler or the runtime that has no call form in Vader, such
-as `size_of.type` behind `@size_of(T)`.
+as `array.reserve` behind `[] * n`.
 
 ### Function values
 

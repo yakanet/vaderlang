@@ -1792,9 +1792,7 @@ typedef struct {
     const uint16_t*     ptr_offsets;   /* byte offsets of vader_box_t fields */
     uint16_t            ptr_count;
     uint16_t            string_count;  /* byte offsets count of raw vader_string_t fields */
-    /* Width of the SLOT that carries a value of this type (a field, a local, an
-     * argument) not of the object a reference points at : what `@size_of`
-     * answers at run time. Sits in padding, so it costs no space. */
+    /* Read by nothing, but the committed seed (`bootstrap/`) names it in its rows. */
     uint8_t             slot_size;
     uint8_t             flags;         /* VADER_TYPE_FLAG_*, in padding too */
     const uint16_t*     string_offsets;/* byte offsets of raw vader_string_t fields */

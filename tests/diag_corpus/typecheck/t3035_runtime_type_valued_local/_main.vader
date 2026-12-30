@@ -1,11 +1,17 @@
-// A `type`-valued local whose value is chosen at run time is rejected at
-// typecheck (T3035): no type value reaches the VM. The immutable form with a
-// constant type, `t: type: i32`, is an in-fn alias and is accepted.
+// A type is known at compile time only, so a local holds one as a name for a type written
+// out (`word`), never as a value : the one a branch picks, the result of a function that
+// computes a type, a list of types. T3035 three times, once per local, whatever reads it.
 
 module "snippet"
 
+Point :: struct { x: i32 }
+
+pick :: fn(wide: bool) -> type = if wide { u64 } else { u16 }
+
 main :: fn() -> i32 {
-    t: type: i32
-    runtime_typed: type: if 1 == 1 { i32 } else { i64 }
-    return 0
+    word :: u16
+    picked :: if 1 == 1 { i32 } else { i64 }
+    computed :: pick(true)
+    fields :: @fields(Point)
+    return i32(@size_of(word) + @size_of(picked) + @size_of(computed) + fields.len())
 }

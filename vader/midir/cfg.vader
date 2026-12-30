@@ -241,7 +241,6 @@ export Instruction ::
     | InstrGlobalGet
     | InstrGlobalSet
     | InstrTypeCheck
-    | InstrTypeConst
     | InstrCast
     | InstrCellNew
     | InstrCellGet
@@ -510,16 +509,6 @@ export InstrTypeCheck :: struct {
     check_type: Type
 }
 
-/// Reify a type as a runtime value. `value_type` is the concrete Type
-/// the alias resolves to ; the bytecode emit interns it via the
-/// module's type table and emits `type.const N`. `type` is TypeMeta.
-export InstrTypeConst :: struct {
-    span:       Span
-    dst:        LocalId
-    type:       Type
-    value_type: Type
-}
-
 /// Static type cast: same as LoweredCast ; emits a tag re-stamp or
 /// no-op depending on source/target representation.
 export InstrCast :: struct {
@@ -560,7 +549,7 @@ export InstrMakeClosure :: struct {
     type:      Type
 }
 
-/// Compiler/runtime intrinsic call (`size_of.type`). `name` is the
+/// Compiler/runtime intrinsic call (`array.reserve`). `name` is the
 /// verbatim intrinsic name.
 export InstrIntrinsic :: struct {
     span:        Span

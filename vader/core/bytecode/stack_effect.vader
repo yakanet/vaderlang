@@ -67,7 +67,6 @@ export stack_effect :: fn(module: BytecodeModule, f: BcFunction, op: Op) -> Stac
         is MakeClosure -> indexed_effect(op.function_index, module.functions.len(), 1, 1)
         is StructNew -> struct_new_effect(module, op.type_id)
         is ArrayNew -> if op.length >= 0 { effect(i64(op.length), 1) } else { null }
-        is TypeConst -> indexed_effect(op.type_id, module.types.len(), 0, 1)
         is ArrayReserve -> indexed_effect(op.type_id, module.types.len(), 1, 1)
         is TypeCheck -> indexed_effect(op.type_id, module.types.len(), 1, 1)
         is CheckedArith -> if is_integer_val(op.kind) { effect(2, 1) } else { null }
@@ -75,7 +74,7 @@ export stack_effect :: fn(module: BytecodeModule, f: BcFunction, op: Op) -> Stac
         is I32Const | NullConst | VoidConst | BoolConst | CharConst | F64Const
             | I64Const -> effect(0, 1)
         is StructGet | UnionFieldGet | ArrayLen | RefCast | Retag | Convert
-            | SizeOfType | ArrayRemoveLast | BufferNew | I32Neg | I32BitNot
+            | ArrayRemoveLast | BufferNew | I32Neg | I32BitNot
             | I64Neg | I64BitNot | F64Neg | BoolNot | F64ToBits | BitsToF64
             | F32ToBits | BitsToF32 | StringByteLen | StringIsAscii | StringHash -> effect(1, 1)
         is I32Add | I32Sub | I32Mul | I32Div | I32Mod | I32Eq | I32Ne

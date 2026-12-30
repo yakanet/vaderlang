@@ -203,7 +203,7 @@ A bounded impl holds only for the arguments its bounds admit. With `Box<T> imple
 
 A struct's bounds hold at its literal. With `Wrapper :: struct<T: Bump>`, `Wrapper<X> { ... }` is an error when `X` does not meet the bound; a type written elsewhere (`w: Wrapper<Plain>`) is not checked. An impl over the struct (`Wrapper<T> implements<T> Poke`) holds only for what the struct admits: its `T` takes the struct's bound.
 
-A generic function states the bounds it relies on: `fn<K>(m: Map<K, V>)` indexing `m` is an error without `K: Hash & Equals`. A generic struct literal without type arguments (`Box { .value = p }`) is typed `Box`, and its bounds are not checked.
+A generic function states the bounds it relies on: `fn<K>(m: Map<K, V>)` indexing `m` is an error without `K: Hash & Equals`.
 
 ## Trait composition
 

@@ -59,7 +59,7 @@ A `@comptime` value cannot:
 
 A **reflection intrinsic** `@name(args)` is an expression answered from the types of the program, a constant once its type arguments are known, except `@field`.
 
-An argument `T: type` is a type, a value of the metatype `type` (§*Numbers and primitive types*), fixed at the call site; only `@size_of` also accepts one known at run time, such as a parameter `t: type`. A wrong argument count or unknown name is an error.
+An argument `T: type` is a type written out or a type parameter. `@size_of` also takes the type another reflection gives: `@size_of(@type_of(x))`, `@size_of(f.type)`. A wrong argument count or unknown name is an error.
 
 | Signature | Result |
 |-----------|--------|
@@ -144,7 +144,7 @@ main :: fn() -> i32 {
 
 `@fields` and `@field_index` take a struct; a `T` known to be another type is an error.
 
-- `@fields(T)` gives a `Field[*]` (`std/core`), each with a `name: string` and a `type: type`.
+- `@fields(T)` lists the fields as a `Field[*]` (`std/core`), each with its `name`, a `string`, and its `type`. A type being known at compile time only, the list is walked by a `@comptime for` or counted by `.len()`; so is that of `@type_args`. A `Field` holds a type, so no parameter, field or local has it for a type.
 - `@fields(T, Bound)` gives the same array, and a field of `T` that does not implement every trait of `Bound` is an error. `Bound` is written as the bound of a type parameter is: `Display`, `Equals & Display`.
 - `@field_index(T, "name")` counts from 0, and `name` is a string literal naming a field of `T`.
 - `@field(x, "name")` reads `x.name`, under the same type, `@internal` and narrowing rules; `name` is a string literal, or `f.name` in `@comptime for f in @fields(T)`.

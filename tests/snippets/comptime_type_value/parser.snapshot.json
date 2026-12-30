@@ -31,6 +31,165 @@
         ]
       },
       {
+        "kind": "ConstDecl",
+        "name": "BIG",
+        "visibility": "private",
+        "type": null,
+        "value": {
+          "kind": "BoolLitExpr",
+          "value": true
+        },
+        "decorators": []
+      },
+      {
+        "kind": "FnDecl",
+        "name": "pick",
+        "visibility": "private",
+        "typeParams": [],
+        "params": [
+          {
+            "name": "big",
+            "type": {
+              "kind": "IdentExpr",
+              "name": "bool"
+            },
+            "defaultValue": null,
+            "variadic": false
+          }
+        ],
+        "returnType": {
+          "kind": "IdentExpr",
+          "name": "type"
+        },
+        "body": {
+          "kind": "BlockExpr",
+          "stmts": [],
+          "trailing": {
+            "kind": "IfExpr",
+            "cond": {
+              "kind": "IdentExpr",
+              "name": "big"
+            },
+            "then": {
+              "kind": "BlockExpr",
+              "stmts": [],
+              "trailing": {
+                "kind": "IdentExpr",
+                "name": "u64"
+              }
+            },
+            "else": {
+              "kind": "BlockExpr",
+              "stmts": [],
+              "trailing": {
+                "kind": "IdentExpr",
+                "name": "u8"
+              }
+            }
+          }
+        },
+        "decorators": [],
+        "isExpressionBodied": true
+      },
+      {
+        "kind": "FnDecl",
+        "name": "__comptime_PICKED",
+        "visibility": "private",
+        "typeParams": [],
+        "params": [],
+        "returnType": null,
+        "body": {
+          "kind": "BlockExpr",
+          "stmts": [],
+          "trailing": {
+            "kind": "CallExpr",
+            "callee": {
+              "kind": "IdentExpr",
+              "name": "pick"
+            },
+            "args": [
+              {
+                "name": null,
+                "value": {
+                  "kind": "IdentExpr",
+                  "name": "BIG"
+                },
+                "spread": false
+              }
+            ]
+          }
+        },
+        "decorators": [],
+        "isExpressionBodied": true
+      },
+      {
+        "kind": "ConstDecl",
+        "name": "PICKED",
+        "visibility": "private",
+        "type": null,
+        "value": {
+          "kind": "CallExpr",
+          "callee": {
+            "kind": "IdentExpr",
+            "name": "__comptime_PICKED"
+          },
+          "args": []
+        },
+        "decorators": []
+      },
+      {
+        "kind": "FnDecl",
+        "name": "__comptime_CHOSEN",
+        "visibility": "private",
+        "typeParams": [],
+        "params": [],
+        "returnType": null,
+        "body": {
+          "kind": "BlockExpr",
+          "stmts": [],
+          "trailing": {
+            "kind": "IfExpr",
+            "cond": {
+              "kind": "IdentExpr",
+              "name": "BIG"
+            },
+            "then": {
+              "kind": "BlockExpr",
+              "stmts": [],
+              "trailing": {
+                "kind": "IdentExpr",
+                "name": "i16"
+              }
+            },
+            "else": {
+              "kind": "BlockExpr",
+              "stmts": [],
+              "trailing": {
+                "kind": "IdentExpr",
+                "name": "i8"
+              }
+            }
+          }
+        },
+        "decorators": [],
+        "isExpressionBodied": true
+      },
+      {
+        "kind": "ConstDecl",
+        "name": "CHOSEN",
+        "visibility": "private",
+        "type": null,
+        "value": {
+          "kind": "CallExpr",
+          "callee": {
+            "kind": "IdentExpr",
+            "name": "__comptime_CHOSEN"
+          },
+          "args": []
+        },
+        "decorators": []
+      },
+      {
         "kind": "FnDecl",
         "name": "main",
         "visibility": "private",
@@ -49,89 +208,64 @@
                 "kind": "CallExpr",
                 "callee": {
                   "kind": "IdentExpr",
-                  "name": "accept_type"
+                  "name": "println"
                 },
                 "args": [
                   {
                     "name": null,
                     "value": {
-                      "kind": "IdentExpr",
-                      "name": "alias_int"
-                    },
-                    "spread": false
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "ExprStmt",
-              "expr": {
-                "kind": "CallExpr",
-                "callee": {
-                  "kind": "IdentExpr",
-                  "name": "accept_type"
-                },
-                "args": [
-                  {
-                    "name": null,
-                    "value": {
-                      "kind": "IdentExpr",
-                      "name": "i64"
-                    },
-                    "spread": false
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "ExprStmt",
-              "expr": {
-                "kind": "CallExpr",
-                "callee": {
-                  "kind": "IdentExpr",
-                  "name": "accept_type"
-                },
-                "args": [
-                  {
-                    "name": null,
-                    "value": {
-                      "kind": "IntrinsicCallExpr",
-                      "name": "type_of",
-                      "args": [
+                      "kind": "StringLitExpr",
+                      "parts": [
                         {
-                          "kind": "IntLitExpr",
-                          "value": "42n"
-                        }
-                      ]
-                    },
-                    "spread": false
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "ExprStmt",
-              "expr": {
-                "kind": "CallExpr",
-                "callee": {
-                  "kind": "IdentExpr",
-                  "name": "accept_type"
-                },
-                "args": [
-                  {
-                    "name": null,
-                    "value": {
-                      "kind": "IntrinsicCallExpr",
-                      "name": "type_of",
-                      "args": [
+                          "kind": "interpolation",
+                          "expr": {
+                            "kind": "IntrinsicCallExpr",
+                            "name": "size_of",
+                            "args": [
+                              {
+                                "kind": "IdentExpr",
+                                "name": "PICKED"
+                              }
+                            ]
+                          }
+                        },
                         {
-                          "kind": "StringLitExpr",
-                          "parts": [
-                            {
-                              "kind": "text",
-                              "value": "hello"
+                          "kind": "text",
+                          "value": " "
+                        },
+                        {
+                          "kind": "interpolation",
+                          "expr": {
+                            "kind": "BinaryExpr",
+                            "op": "eq",
+                            "left": {
+                              "kind": "IdentExpr",
+                              "name": "PICKED"
+                            },
+                            "right": {
+                              "kind": "IdentExpr",
+                              "name": "u64"
                             }
-                          ]
+                          }
+                        },
+                        {
+                          "kind": "text",
+                          "value": " "
+                        },
+                        {
+                          "kind": "interpolation",
+                          "expr": {
+                            "kind": "BinaryExpr",
+                            "op": "eq",
+                            "left": {
+                              "kind": "IdentExpr",
+                              "name": "PICKED"
+                            },
+                            "right": {
+                              "kind": "IdentExpr",
+                              "name": "u8"
+                            }
+                          }
                         }
                       ]
                     },
@@ -155,8 +289,127 @@
                       "kind": "StringLitExpr",
                       "parts": [
                         {
+                          "kind": "interpolation",
+                          "expr": {
+                            "kind": "IntrinsicCallExpr",
+                            "name": "size_of",
+                            "args": [
+                              {
+                                "kind": "IdentExpr",
+                                "name": "CHOSEN"
+                              }
+                            ]
+                          }
+                        },
+                        {
                           "kind": "text",
-                          "value": "ok"
+                          "value": " "
+                        },
+                        {
+                          "kind": "interpolation",
+                          "expr": {
+                            "kind": "BinaryExpr",
+                            "op": "eq",
+                            "left": {
+                              "kind": "IdentExpr",
+                              "name": "CHOSEN"
+                            },
+                            "right": {
+                              "kind": "IdentExpr",
+                              "name": "i16"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "spread": false
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "ExprStmt",
+              "expr": {
+                "kind": "CallExpr",
+                "callee": {
+                  "kind": "IdentExpr",
+                  "name": "println"
+                },
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "StringLitExpr",
+                      "parts": [
+                        {
+                          "kind": "interpolation",
+                          "expr": {
+                            "kind": "BinaryExpr",
+                            "op": "eq",
+                            "left": {
+                              "kind": "IdentExpr",
+                              "name": "alias_int"
+                            },
+                            "right": {
+                              "kind": "IdentExpr",
+                              "name": "i32"
+                            }
+                          }
+                        },
+                        {
+                          "kind": "text",
+                          "value": " "
+                        },
+                        {
+                          "kind": "interpolation",
+                          "expr": {
+                            "kind": "BinaryExpr",
+                            "op": "eq",
+                            "left": {
+                              "kind": "IntrinsicCallExpr",
+                              "name": "type_of",
+                              "args": [
+                                {
+                                  "kind": "IntLitExpr",
+                                  "value": "42n"
+                                }
+                              ]
+                            },
+                            "right": {
+                              "kind": "IdentExpr",
+                              "name": "alias_int"
+                            }
+                          }
+                        },
+                        {
+                          "kind": "text",
+                          "value": " "
+                        },
+                        {
+                          "kind": "interpolation",
+                          "expr": {
+                            "kind": "BinaryExpr",
+                            "op": "eq",
+                            "left": {
+                              "kind": "IntrinsicCallExpr",
+                              "name": "type_of",
+                              "args": [
+                                {
+                                  "kind": "StringLitExpr",
+                                  "parts": [
+                                    {
+                                      "kind": "text",
+                                      "value": "hello"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            "right": {
+                              "kind": "IdentExpr",
+                              "name": "string"
+                            }
+                          }
                         }
                       ]
                     },
@@ -173,33 +426,6 @@
               }
             }
           ],
-          "trailing": null
-        },
-        "decorators": []
-      },
-      {
-        "kind": "FnDecl",
-        "name": "accept_type",
-        "visibility": "private",
-        "typeParams": [],
-        "params": [
-          {
-            "name": "t",
-            "type": {
-              "kind": "IdentExpr",
-              "name": "type"
-            },
-            "defaultValue": null,
-            "variadic": false
-          }
-        ],
-        "returnType": {
-          "kind": "IdentExpr",
-          "name": "void"
-        },
-        "body": {
-          "kind": "BlockExpr",
-          "stmts": [],
           "trailing": null
         },
         "decorators": []

@@ -1344,7 +1344,7 @@ emit_type_info_table :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
     printer.print_section(CSection { .items = shared })
 
     // Per-type info initialiser rows: struct / fn / array carry a full row ;
-    // primitives / unions / refs only set `slot_size` and keep the zero-init
+    // primitives / unions / refs have none and keep the zero-init
     // `VADER_TYPE_KIND_NONE` (so the GC scanner short-circuits without reading
     // the payload).
     rows: CExpression[*]: []
@@ -1358,7 +1358,6 @@ emit_type_info_table :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
                     j,
                     "FN",
                     "vader_fn_t",
-                    size_of_bc_type(entry),
                     "vader_fn_ref_offsets",
                     [],
                 ),
@@ -1368,7 +1367,6 @@ emit_type_info_table :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
                     j,
                     "ARRAY",
                     "vader_array_t",
-                    size_of_bc_type(entry),
                     "vader_array_ref_offsets",
                     [designated(".element_tag", verbatim("${entry.element}u"))],
                 ),
@@ -1376,14 +1374,13 @@ emit_type_info_table :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
             // Primitives / unions / refs: every other `BcType`. MUST stay a
             // `_` arm, not `@partial` : those slots are reachable (e.g. an
             // enum/distinct interning under its backing primitive's key), and a
-            // trapping fallback would abort. `null` is 0 wide and keeps no row.
-            _           -> {
-                size :: size_of_bc_type(entry)
-                if size > 0 {
-                    rows.push(info_row(j, [designated(".slot_size", number(i64(size)))]))
-                }
-            }
+            // trapping fallback would abort.
+            _           -> {}
         }
+    }
+    // An initialiser holds at least one member before C23.
+    if rows.is_empty() {
+        rows.push(number(0))
     }
     table :: CGlobal {
         .constant = true,
@@ -1422,14 +1419,12 @@ single_reference_row :: fn(
     index: i64,
     kind: string,
     type: string,
-    slot_size: i32,
     offsets: string,
     more: CExpression[],
 ) -> CExpression {
     members: CExpression[*]: [
         designated(".kind", verbatim("VADER_TYPE_KIND_${kind}")),
         designated(".size", verbatim("sizeof(${type})")),
-        designated(".slot_size", number(i64(slot_size))),
         designated(".ref_offsets", verbatim(offsets)),
         designated(".ref_count", number(1)),
     ]
@@ -1510,7 +1505,6 @@ struct_info_row :: fn(
     members: CExpression[*]: [
         designated(".kind", verbatim("VADER_TYPE_KIND_STRUCT")),
         designated(".size", verbatim("sizeof(${ctx.struct_c_names[type_index]})")),
-        designated(".slot_size", number(i64(size_of_bc_type(s)))),
     ]
     if s.shared {
         members.push(designated(".flags", verbatim("VADER_TYPE_FLAG_SHARED")))

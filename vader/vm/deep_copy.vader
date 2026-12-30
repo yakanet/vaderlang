@@ -81,7 +81,7 @@ copy_inside :: fn(walk: CopyWalk, copy: Value) -> void | Trap = match copy {
     is AnyArray -> walk.copy_each(elements_of(copy))
     is ObjVal -> walk.copy_each(copy.slots)
     is FnVal | I32Val | I64Val | F64Val | StringVal | NullVal | VoidVal | BoolVal | CharVal
-     | TypeVal | NominalVal -> {}
+     | NominalVal -> {}
 }
 
 // Replace each of `values`, held by a copy, by its copy.
@@ -101,7 +101,7 @@ copy_of :: fn(walk: CopyWalk, v: Value) -> Value | Trap = match v {
     is FnVal -> Trap {
         .message = "deep_copy: a function value cannot be copied at pc=${walk.at_pc}",
     }
-    is I32Val | I64Val | F64Val | StringVal | NullVal | VoidVal | BoolVal | CharVal | TypeVal
+    is I32Val | I64Val | F64Val | StringVal | NullVal | VoidVal | BoolVal | CharVal
      | NominalVal -> v
 }
 

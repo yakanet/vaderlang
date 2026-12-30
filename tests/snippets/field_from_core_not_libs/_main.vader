@@ -7,6 +7,7 @@ module "snippet"
 import "snippet/forms"
 import "snippet/db"
 
-count_fields :: fn(fs: Field[]) -> i32 = i32(fs.len())
+// Only the `Field` of `std/core` has a `type`, after its `name`.
+TYPE_INDEX :: @field_index(Field, "type")
 
-main :: fn() -> i32 = count_fields([])
+main :: fn() -> i32 = i32(TYPE_INDEX) - 1

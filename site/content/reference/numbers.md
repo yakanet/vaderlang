@@ -33,16 +33,24 @@ count: int: 0                    // error: there is no type `int`
 - A length, an index and a size are an `i64` on every target: `len()`, `byte_len()`, `@size_of(T)`.
 
 ```vader
-width :: fn<T: type>(x: T) -> i64 = @size_of(T)
+width :: fn<T>(x: T) -> i64 = @size_of(T)
 
-width(byte)                      // 1: T is u8, a value of type `type`
-word :: u16                      // a local alias of a type written out
+width(byte)                      // 1: T is u8
+word :: u16                      // a local name for a type
 @size_of(word)                   // 2
 @size_of(@type_of(offset))       // 8: the static type of offset, unevaluated
-picked :: if flag { u8 } else { u16 }   // error: a local of type `type` is only a type written out
+@type_of(offset) == i64          // true: two types compare (§*Equality > Two types*)
+picked :: if flag { u8 } else { u16 }   // error: a type chosen while the program runs
 ```
 
-`type` is the **metatype**, whose values are Vader types, known only at compile time: in a generic head `<T: type>` and as the result of a reflection intrinsic such as `@type_of(x)`. A local of type `type` must be an alias of a type written out (`name :: <type-expr>`).
+A type may stand where an expression does. Its type is the **metatype**, `type`, and its value is known at compile time only: a program holds none. So a type written as an expression, or given by `@type_of(x)`, is:
+
+- an operand of `==` or `!=`;
+- the argument of an intrinsic (§*Reflection / comptime intrinsics*);
+- what a local or a constant names (`word :: u16`);
+- an element of the list a `@comptime for` walks (`@fields(T)`, `@type_args(T)`).
+
+Anywhere else it is an error: an argument, a field, an element of an array, a result, the value an `if` picks in a body. A function takes a type as a type parameter: `width<u16>(x)`.
 
 ## Default integer
 

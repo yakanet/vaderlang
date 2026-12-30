@@ -1405,12 +1405,6 @@ emit_instr :: fn(ctx: FnEmitCfg, ins: Instruction, pos: i64) -> void {
         emit_result(ctx, pos, ins.dst, ins.span)
         return
     }
-    if ins is InstrTypeConst {
-        type_index :: intern_type(ins.value_type, ctx.project)
-        push_emit(ctx, TypeConst { .type_id = type_index }, ins.span)
-        emit_result(ctx, pos, ins.dst, ins.span)
-        return
-    }
     if ins is InstrCast {
         emit_first_get(ctx, pos, ins.value, ins.span)
         from_type :: ctx.fn_.locals[i64(ins.value)].type

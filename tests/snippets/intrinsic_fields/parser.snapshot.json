@@ -170,7 +170,7 @@
                   ]
                 }
               },
-              "isComptime": false
+              "isComptime": true
             },
             {
               "kind": "ForStmt",
@@ -260,7 +260,7 @@
                   ]
                 }
               },
-              "isComptime": false
+              "isComptime": true
             },
             {
               "kind": "ReturnStmt",

@@ -14,10 +14,7 @@ static int32_t snippet$read_after_join(int32_t l0, bool l1);
 
 typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 
-const vader_type_info_t vader_type_info_table[4] = {
-	[2] = { .slot_size = 4 },
-	[3] = { .slot_size = 1 },
-};
+const vader_type_info_t vader_type_info_table[4] = { 0 };
 const size_t vader_type_info_count = 4;
 
 static void snippet$mk(int32_t l0, int32_t* __o0, int32_t* __o1) {

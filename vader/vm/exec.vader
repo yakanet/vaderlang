@@ -1014,20 +1014,6 @@ apply_boxed :: fn(
             }
             frame.pc = frame.pc + 1
         }
-        is bc.SizeOfType -> {
-            top_val :: peek_val(frame, frame.sp - 1)
-            if !(top_val is TypeVal) {
-                return Trap { .message = "intrinsic size_of.type: expected type value, got ${describe_value_tag(top_val)} at pc=${frame.pc}" }
-            }
-            type_id :: top_val.type_id
-            if type_id < 0 || i64(type_id) >= state.bc.types.len() {
-                return Trap { .message = "intrinsic size_of.type: type ${type_id} out of range at pc=${frame.pc}" }
-            }
-            size :: bc.size_of_bc_type(state.bc.types[type_id])
-            frame.payload[frame.sp - 1] = i64(size)
-            frame.tag[frame.sp - 1] = .I64
-            frame.pc = frame.pc + 1
-        }
         is bc.I32Eq -> {
             outcome :: apply_eq_binop(frame, "i32.eq", false) else return outcome
         }
@@ -1098,11 +1084,6 @@ apply_boxed :: fn(
             matched :: type_matches(state, peek_val(frame, frame.sp - 1), instr.type_id)
             frame.payload[frame.sp - 1] = if matched { 1 } else { 0 }
             frame.tag[frame.sp - 1] = .Bool
-            frame.pc = frame.pc + 1
-        }
-        is bc.TypeConst -> {
-            push_val(frame, frame.sp, TypeVal { .type_id = instr.type_id })
-            frame.sp = frame.sp + 1
             frame.pc = frame.pc + 1
         }
         is bc.BufferNew -> {

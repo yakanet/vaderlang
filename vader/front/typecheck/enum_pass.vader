@@ -76,6 +76,7 @@ find_owner :: fn(out: Map<string, i64>, target: i64) -> string {
 ///
 /// @param decl  the enum declaration.
 /// @error       T3085 for a block on an enum whose header declares no data ;
+///              T3105 for a header that leaves out type arguments ;
 ///              T3037 for a variant, with or without a block, that leaves a
 ///              required field unset.
 check_variant_data :: fn(decl: EnumDecl, typed: TypedProgram, diags: Diagnostic[*]) -> void {
@@ -85,6 +86,9 @@ check_variant_data :: fn(decl: EnumDecl, typed: TypedProgram, diags: Diagnostic[
                 diags.push(typecheck_error(.VariantDataWithoutEnumData, v.span, "`${v.name}`"))
             }
         }
+        return
+    }
+    if rejects_missing_type_args(decl.header[0], data, typed, diags) {
         return
     }
     for v in decl.variants {

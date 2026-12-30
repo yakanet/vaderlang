@@ -9,7 +9,7 @@ import "std/console"
 Point :: struct { x: i32, y: i32 }
 Point implements Display -> "(${self.x}, ${self.y})"
 
-Box :: struct<T> { value: T }
+Box :: struct<T> { value: T[] }
 Box<T> implements<T: Display> Display -> "Box ${self.value}"
 
 show :: fn<T: Display>(value: T) -> string = "<${value}>"
@@ -21,7 +21,7 @@ main :: fn() -> i32 {
     println("${[1, 2, 3]} ${["a", "b"]} ${[true]} ${empty}")
     println("${[Point { .x = 1, .y = 2 }]} ${[[1], [2, 3]]}")
     println("${listed([1.5, 2.0])} ${listed(["x"])}")
-    println("${Box { .value = [4, 5] }} ${show(Box { .value = [6] })}")
+    println("${Box<i32> { .value = [4, 5] }} ${show(Box<i32> { .value = [6] })}")
     println("${null} ${[null]}")
     return 0
 }

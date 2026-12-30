@@ -390,6 +390,11 @@ compare :: fn(
                 return ok(bool_value(int_compare(order, 0, op)))
             }
         }
+        is TypeValue -> {
+            if right is TypeValue {
+                return bool_equality_only(expr, equals_type(left.value, right.value), op)
+            }
+        }
         is EnumValue -> {
             if right is EnumValue {
                 return variant_equality(expr, left.value == right.value, op)

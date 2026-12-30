@@ -3894,8 +3894,9 @@ scan_angle_generic :: fn(p: Parser, lt_pos: i32) -> bool {
 }
 
 // Whether the `>` at `close` ends a generic argument list : a call `(`, a struct
-// literal `{`, a member `.name` of the instance, or the end of a value (`id<i32>`
-// passed on, bound or returned) follows it.
+// literal `{`, a member `.name` of the instance, an operator that takes no comparison
+// on its left (`Box<T> == U`), or the end of a value (`id<i32>` passed on, bound or
+// returned) follows it.
 generic_use_follows :: fn(p: Parser, close: i32) -> bool {
     n :: i32(p.tokens.len())
     if close + 1 >= n {
@@ -3903,6 +3904,9 @@ generic_use_follows :: fn(p: Parser, close: i32) -> bool {
     }
     next :: p.tokens[close + 1].kind
     if next == .LParen || next == .LBrace || ends_a_value(next) || ends_its_line(p, close) {
+        return true
+    }
+    if next == .Eq || next == .Neq || next == .AndAnd || next == .OrOr {
         return true
     }
     return next == .Dot && close + 2 < n && p.tokens[close + 2].kind == .Ident

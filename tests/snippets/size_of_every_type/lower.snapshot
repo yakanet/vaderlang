@@ -255,23 +255,231 @@
           std.core.finish_buffer(__buf_54, __off_55)
       } :string)
       {
-          __for_arr_56: Field[*] = [Field { .name = "f_i8", .type = @type(i8) }, Field { .name = "f_i16", .type = @type(i16) }, Field { .name = "f_i32", .type = @type(i32) }, Field { .name = "f_i64", .type = @type(i64) }, Field { .name = "f_u8", .type = @type(u8) }, Field { .name = "f_u16", .type = @type(u16) }, Field { .name = "f_u32", .type = @type(u32) }, Field { .name = "f_u64", .type = @type(u64) }, Field { .name = "f_f32", .type = @type(f32) }, Field { .name = "f_f64", .type = @type(f64) }, Field { .name = "f_bool", .type = @type(bool) }, Field { .name = "f_char", .type = @type(char) }, Field { .name = "f_string", .type = @type(string) }, Field { .name = "f_pointer", .type = @type(CPointer | null) }, Field { .name = "f_hour", .type = @type(Hour) }, Field { .name = "f_color", .type = @type(Color) }, Field { .name = "f_wide", .type = @type(Wide) }, Field { .name = "f_meters", .type = @type(Meters) }, Field { .name = "f_point", .type = @type(Point) }, Field { .name = "f_array", .type = @type(i32[*]) }, Field { .name = "f_pair", .type = @type(Pair) }, Field { .name = "f_fn", .type = @type(fn(i32) -> i32) }, Field { .name = "f_either", .type = @type(i32 | string) }, Field { .name = "f_maybe", .type = @type(null | Point) }, Field { .name = "f_display", .type = @type(Display) }] :Field[*]
-          __for_len_57: i64 = @array.len(__for_arr_56)
-          __for_i_58: i64 = 0
-          for __for_i_58 < __for_len_57 {
-              f: Field = __for_arr_56[__for_i_58]
-              std.console.println<string>({
-                  __p_59: string = f.name
-                  __buf_60: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_59))
-                  __off_61: i64 = 0
-                  __off_61 = std.core.write_string_at(__buf_60, __off_61, __p_59)
-                  __off_61 = std.core.write_string_at(__buf_60, __off_61, " ")
-                  __off_61 = std.core.write_int(__buf_60, __off_61, @size_of.type(f.type))
-                  std.core.finish_buffer(__buf_60, __off_61)
-              } :string)
-          } @step {
-              __for_i_58 = __for_i_58 +% i64(1)
-          }
+          std.console.println<string>({
+              __p_56: string = "f_i8"
+              __buf_57: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_56))
+              __off_58: i64 = 0
+              __off_58 = std.core.write_string_at(__buf_57, __off_58, __p_56)
+              __off_58 = std.core.write_string_at(__buf_57, __off_58, " ")
+              __off_58 = std.core.write_int(__buf_57, __off_58, i64(1))
+              std.core.finish_buffer(__buf_57, __off_58)
+          } :string)
+          std.console.println<string>({
+              __p_59: string = "f_i16"
+              __buf_60: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_59))
+              __off_61: i64 = 0
+              __off_61 = std.core.write_string_at(__buf_60, __off_61, __p_59)
+              __off_61 = std.core.write_string_at(__buf_60, __off_61, " ")
+              __off_61 = std.core.write_int(__buf_60, __off_61, i64(2))
+              std.core.finish_buffer(__buf_60, __off_61)
+          } :string)
+          std.console.println<string>({
+              __p_62: string = "f_i32"
+              __buf_63: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_62))
+              __off_64: i64 = 0
+              __off_64 = std.core.write_string_at(__buf_63, __off_64, __p_62)
+              __off_64 = std.core.write_string_at(__buf_63, __off_64, " ")
+              __off_64 = std.core.write_int(__buf_63, __off_64, i64(4))
+              std.core.finish_buffer(__buf_63, __off_64)
+          } :string)
+          std.console.println<string>({
+              __p_65: string = "f_i64"
+              __buf_66: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_65))
+              __off_67: i64 = 0
+              __off_67 = std.core.write_string_at(__buf_66, __off_67, __p_65)
+              __off_67 = std.core.write_string_at(__buf_66, __off_67, " ")
+              __off_67 = std.core.write_int(__buf_66, __off_67, i64(8))
+              std.core.finish_buffer(__buf_66, __off_67)
+          } :string)
+          std.console.println<string>({
+              __p_68: string = "f_u8"
+              __buf_69: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_68))
+              __off_70: i64 = 0
+              __off_70 = std.core.write_string_at(__buf_69, __off_70, __p_68)
+              __off_70 = std.core.write_string_at(__buf_69, __off_70, " ")
+              __off_70 = std.core.write_int(__buf_69, __off_70, i64(1))
+              std.core.finish_buffer(__buf_69, __off_70)
+          } :string)
+          std.console.println<string>({
+              __p_71: string = "f_u16"
+              __buf_72: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_71))
+              __off_73: i64 = 0
+              __off_73 = std.core.write_string_at(__buf_72, __off_73, __p_71)
+              __off_73 = std.core.write_string_at(__buf_72, __off_73, " ")
+              __off_73 = std.core.write_int(__buf_72, __off_73, i64(2))
+              std.core.finish_buffer(__buf_72, __off_73)
+          } :string)
+          std.console.println<string>({
+              __p_74: string = "f_u32"
+              __buf_75: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_74))
+              __off_76: i64 = 0
+              __off_76 = std.core.write_string_at(__buf_75, __off_76, __p_74)
+              __off_76 = std.core.write_string_at(__buf_75, __off_76, " ")
+              __off_76 = std.core.write_int(__buf_75, __off_76, i64(4))
+              std.core.finish_buffer(__buf_75, __off_76)
+          } :string)
+          std.console.println<string>({
+              __p_77: string = "f_u64"
+              __buf_78: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_77))
+              __off_79: i64 = 0
+              __off_79 = std.core.write_string_at(__buf_78, __off_79, __p_77)
+              __off_79 = std.core.write_string_at(__buf_78, __off_79, " ")
+              __off_79 = std.core.write_int(__buf_78, __off_79, i64(8))
+              std.core.finish_buffer(__buf_78, __off_79)
+          } :string)
+          std.console.println<string>({
+              __p_80: string = "f_f32"
+              __buf_81: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_80))
+              __off_82: i64 = 0
+              __off_82 = std.core.write_string_at(__buf_81, __off_82, __p_80)
+              __off_82 = std.core.write_string_at(__buf_81, __off_82, " ")
+              __off_82 = std.core.write_int(__buf_81, __off_82, i64(4))
+              std.core.finish_buffer(__buf_81, __off_82)
+          } :string)
+          std.console.println<string>({
+              __p_83: string = "f_f64"
+              __buf_84: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_83))
+              __off_85: i64 = 0
+              __off_85 = std.core.write_string_at(__buf_84, __off_85, __p_83)
+              __off_85 = std.core.write_string_at(__buf_84, __off_85, " ")
+              __off_85 = std.core.write_int(__buf_84, __off_85, i64(8))
+              std.core.finish_buffer(__buf_84, __off_85)
+          } :string)
+          std.console.println<string>({
+              __p_86: string = "f_bool"
+              __buf_87: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_86))
+              __off_88: i64 = 0
+              __off_88 = std.core.write_string_at(__buf_87, __off_88, __p_86)
+              __off_88 = std.core.write_string_at(__buf_87, __off_88, " ")
+              __off_88 = std.core.write_int(__buf_87, __off_88, i64(1))
+              std.core.finish_buffer(__buf_87, __off_88)
+          } :string)
+          std.console.println<string>({
+              __p_89: string = "f_char"
+              __buf_90: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_89))
+              __off_91: i64 = 0
+              __off_91 = std.core.write_string_at(__buf_90, __off_91, __p_89)
+              __off_91 = std.core.write_string_at(__buf_90, __off_91, " ")
+              __off_91 = std.core.write_int(__buf_90, __off_91, i64(4))
+              std.core.finish_buffer(__buf_90, __off_91)
+          } :string)
+          std.console.println<string>({
+              __p_92: string = "f_string"
+              __buf_93: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_92))
+              __off_94: i64 = 0
+              __off_94 = std.core.write_string_at(__buf_93, __off_94, __p_92)
+              __off_94 = std.core.write_string_at(__buf_93, __off_94, " ")
+              __off_94 = std.core.write_int(__buf_93, __off_94, i64(4))
+              std.core.finish_buffer(__buf_93, __off_94)
+          } :string)
+          std.console.println<string>({
+              __p_95: string = "f_pointer"
+              __buf_96: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_95))
+              __off_97: i64 = 0
+              __off_97 = std.core.write_string_at(__buf_96, __off_97, __p_95)
+              __off_97 = std.core.write_string_at(__buf_96, __off_97, " ")
+              __off_97 = std.core.write_int(__buf_96, __off_97, i64(16))
+              std.core.finish_buffer(__buf_96, __off_97)
+          } :string)
+          std.console.println<string>({
+              __p_98: string = "f_hour"
+              __buf_99: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_98))
+              __off_100: i64 = 0
+              __off_100 = std.core.write_string_at(__buf_99, __off_100, __p_98)
+              __off_100 = std.core.write_string_at(__buf_99, __off_100, " ")
+              __off_100 = std.core.write_int(__buf_99, __off_100, i64(1))
+              std.core.finish_buffer(__buf_99, __off_100)
+          } :string)
+          std.console.println<string>({
+              __p_101: string = "f_color"
+              __buf_102: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_101))
+              __off_103: i64 = 0
+              __off_103 = std.core.write_string_at(__buf_102, __off_103, __p_101)
+              __off_103 = std.core.write_string_at(__buf_102, __off_103, " ")
+              __off_103 = std.core.write_int(__buf_102, __off_103, i64(1))
+              std.core.finish_buffer(__buf_102, __off_103)
+          } :string)
+          std.console.println<string>({
+              __p_104: string = "f_wide"
+              __buf_105: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_104))
+              __off_106: i64 = 0
+              __off_106 = std.core.write_string_at(__buf_105, __off_106, __p_104)
+              __off_106 = std.core.write_string_at(__buf_105, __off_106, " ")
+              __off_106 = std.core.write_int(__buf_105, __off_106, i64(2))
+              std.core.finish_buffer(__buf_105, __off_106)
+          } :string)
+          std.console.println<string>({
+              __p_107: string = "f_meters"
+              __buf_108: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_107))
+              __off_109: i64 = 0
+              __off_109 = std.core.write_string_at(__buf_108, __off_109, __p_107)
+              __off_109 = std.core.write_string_at(__buf_108, __off_109, " ")
+              __off_109 = std.core.write_int(__buf_108, __off_109, i64(8))
+              std.core.finish_buffer(__buf_108, __off_109)
+          } :string)
+          std.console.println<string>({
+              __p_110: string = "f_point"
+              __buf_111: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_110))
+              __off_112: i64 = 0
+              __off_112 = std.core.write_string_at(__buf_111, __off_112, __p_110)
+              __off_112 = std.core.write_string_at(__buf_111, __off_112, " ")
+              __off_112 = std.core.write_int(__buf_111, __off_112, i64(8))
+              std.core.finish_buffer(__buf_111, __off_112)
+          } :string)
+          std.console.println<string>({
+              __p_113: string = "f_array"
+              __buf_114: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_113))
+              __off_115: i64 = 0
+              __off_115 = std.core.write_string_at(__buf_114, __off_115, __p_113)
+              __off_115 = std.core.write_string_at(__buf_114, __off_115, " ")
+              __off_115 = std.core.write_int(__buf_114, __off_115, i64(8))
+              std.core.finish_buffer(__buf_114, __off_115)
+          } :string)
+          std.console.println<string>({
+              __p_116: string = "f_pair"
+              __buf_117: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_116))
+              __off_118: i64 = 0
+              __off_118 = std.core.write_string_at(__buf_117, __off_118, __p_116)
+              __off_118 = std.core.write_string_at(__buf_117, __off_118, " ")
+              __off_118 = std.core.write_int(__buf_117, __off_118, i64(8))
+              std.core.finish_buffer(__buf_117, __off_118)
+          } :string)
+          std.console.println<string>({
+              __p_119: string = "f_fn"
+              __buf_120: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_119))
+              __off_121: i64 = 0
+              __off_121 = std.core.write_string_at(__buf_120, __off_121, __p_119)
+              __off_121 = std.core.write_string_at(__buf_120, __off_121, " ")
+              __off_121 = std.core.write_int(__buf_120, __off_121, i64(8))
+              std.core.finish_buffer(__buf_120, __off_121)
+          } :string)
+          std.console.println<string>({
+              __p_122: string = "f_either"
+              __buf_123: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_122))
+              __off_124: i64 = 0
+              __off_124 = std.core.write_string_at(__buf_123, __off_124, __p_122)
+              __off_124 = std.core.write_string_at(__buf_123, __off_124, " ")
+              __off_124 = std.core.write_int(__buf_123, __off_124, i64(16))
+              std.core.finish_buffer(__buf_123, __off_124)
+          } :string)
+          std.console.println<string>({
+              __p_125: string = "f_maybe"
+              __buf_126: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_125))
+              __off_127: i64 = 0
+              __off_127 = std.core.write_string_at(__buf_126, __off_127, __p_125)
+              __off_127 = std.core.write_string_at(__buf_126, __off_127, " ")
+              __off_127 = std.core.write_int(__buf_126, __off_127, i64(8))
+              std.core.finish_buffer(__buf_126, __off_127)
+          } :string)
+          std.console.println<string>({
+              __p_128: string = "f_display"
+              __buf_129: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_128))
+              __off_130: i64 = 0
+              __off_130 = std.core.write_string_at(__buf_129, __off_130, __p_128)
+              __off_130 = std.core.write_string_at(__buf_129, __off_130, " ")
+              __off_130 = std.core.write_int(__buf_129, __off_130, i64(16))
+              std.core.finish_buffer(__buf_129, __off_130)
+          } :string)
       }
       every: Every = Every {
           .f_i8 = i8(1),
@@ -301,13 +509,13 @@
           .f_display = 15,
       }
       std.console.println<string>({
-          __buf_62: Buffer = std_core$Intrinsic$new_byte_buffer(i64(47))
-          __off_63: i64 = 0
-          __off_63 = std.core.write_string_at(__buf_62, __off_63, "built ")
-          __off_63 = std.core.write_int(__buf_62, __off_63, every.f_i8)
-          __off_63 = std.core.write_string_at(__buf_62, __off_63, " ")
-          __off_63 = std.core.write_int(__buf_62, __off_63, every.f_fn(every.f_point.x))
-          std.core.finish_buffer(__buf_62, __off_63)
+          __buf_131: Buffer = std_core$Intrinsic$new_byte_buffer(i64(47))
+          __off_132: i64 = 0
+          __off_132 = std.core.write_string_at(__buf_131, __off_132, "built ")
+          __off_132 = std.core.write_int(__buf_131, __off_132, every.f_i8)
+          __off_132 = std.core.write_string_at(__buf_131, __off_132, " ")
+          __off_132 = std.core.write_int(__buf_131, __off_132, every.f_fn(every.f_point.x))
+          std.core.finish_buffer(__buf_131, __off_132)
       } :string)
       return 0
   }
@@ -367,7 +575,6 @@
     fn std_core$Readiness$Equals$equals
     fn std_core$Readiness$Equals$equals$guard
     struct std.core.Buffer  // std_core$Buffer
-    struct std.core.Field  // std_core$Field
   std/io
     fn std_io$IOErrorKind$Equals$equals
     fn std_io$IOErrorKind$Equals$equals$guard

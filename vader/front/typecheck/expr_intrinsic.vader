@@ -50,6 +50,9 @@ infer_intrinsic :: fn(e: AST.IntrinsicCallExpr, typed: TypedProgram, diags: Diag
             "`@${info.name}` expected ${expected}, got ${e.args.len()}"))
         return type_for_result(info.result, typed)
     }
+    if e.intrinsic == .Fields || e.intrinsic == .TypeArgs {
+        typed.types_as_values += 1
+    }
     return match e.intrinsic {
         .Fields     -> {
             check_fields_call(e, typed, diags)
@@ -164,7 +167,7 @@ observe_reflected_type :: fn(t: Type | null, typed: TypedProgram) -> void {
 }
 
 // A `.TypeValue` argument must be a `type`: `@size_of(h)` on an `i64` has no width
-// to read, and both backends would stop on it at run time.
+// to read.
 check_type_value :: fn(arg: AST.Expr, got: Type, diags: Diagnostic[*]) -> void {
     if got is TypeMetaType | UnresolvedType {
         return

@@ -77,7 +77,7 @@ main :: fn() -> i32 {
     LocalMaybe :: null | Point
     println("Point | null ${@size_of(Point | null)} LocalMaybe ${@size_of(LocalMaybe)}")
     println("PointAlias | null ${@size_of(PointAlias | null)}")
-    for f in @fields(Every) {
+    @comptime for f in @fields(Every) {
         println("${f.name} ${@size_of(f.type)}")
     }
     every :: Every {

@@ -20,14 +20,7 @@ static int32_t snippet$points(int32_t l0);
 
 typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 
-const vader_type_info_t vader_type_info_table[8] = {
-	[2] = { .slot_size = 1 },
-	[3] = { .slot_size = 1 },
-	[4] = { .slot_size = 4 },
-	[5] = { .slot_size = 16 },
-	[6] = { .slot_size = 4 },
-	[7] = { .slot_size = 16 },
-};
+const vader_type_info_t vader_type_info_table[8] = { 0 };
 const size_t vader_type_info_count = 8;
 
 static bool snippet$can_go(uint8_t l0) {

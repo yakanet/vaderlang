@@ -204,7 +204,7 @@ transfer :: fn(ctx: RangeContext, s: RangeState, ins: Instruction) -> void {
         is InstrCall | InstrCallIndirect | InstrVirtualCall | InstrIntrinsic | InstrDeferPopExec
             | InstrFnRef | InstrFnAddr | InstrFieldGet | InstrFieldSet | InstrUnionFieldGet
             | InstrUnionFieldSet | InstrArrayPush | InstrArraySlice | InstrStructNew
-            | InstrArrayNew | InstrDataConst | InstrTypeCheck | InstrTypeConst | InstrCellNew
+            | InstrArrayNew | InstrDataConst | InstrTypeCheck | InstrCellNew
             | InstrCellGet | InstrCellSet | InstrMakeClosure | InstrDeferPush | InstrGlobalGet
             | InstrGlobalSet -> {
             forget_written(s, ins)

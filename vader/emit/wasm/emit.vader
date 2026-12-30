@@ -737,8 +737,6 @@ push_op :: fn(
         }
         is Bc.CheckedNeg -> { out.push(Call { .function_index = ctx.checked_neg_helper(op.kind) }) }
         is Bc.NullConst -> { out.push(RefNull {}) }
-        is Bc.TypeConst -> { out.push(Call { .function_index = ctx.type_constant(op.type_id) }) }
-        is Bc.SizeOfType -> { out.push(Call { .function_index = ctx.size_of_type() }) }
         is Bc.VoidConst -> { out.push(StructNew { .type_index = ctx.gc.void_box }) }
         is Bc.StructNew -> {
             t :: struct_type(ctx, op.type_id, function) else return t
@@ -1361,22 +1359,6 @@ test_an_any_stored_to_a_scalar_local_is_unboxed :: fn() -> void {
     store :: wasm.functions[0].body
     assert(store[1] is RefCast && store[2] is StructGet, "the box is read before the store")
     assert(store[3] is LocalSet, "then the local takes the `i32`")
-}
-
-// Two values of one type are one reference, made once.
-@test
-test_a_type_value_is_made_once :: fn() -> void {
-    body: Bc.Op[*]: [
-        Bc.TypeConst { .type_id = 0 },
-        Bc.TypeConst { .type_id = 0 },
-        Bc.RefEq {},
-        Bc.Return {},
-    ]
-    program :: straight(body)
-    program.types = [Bc.BcScalar { .val = .I32 }]
-    wasm :: wasm_module_of(program, "") else panic(wasm.reason)
-    calls :: wasm.functions[0].body.filter_is<Call>().collect()
-    assert(calls[0].function_index == calls[1].function_index, "both read one cached value")
 }
 
 // A float becomes an `i32` through a saturated `i64`, as the VM converts it.

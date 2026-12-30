@@ -414,12 +414,6 @@ remap_instr :: fn(ins: Instruction, m: i32[]) -> Instruction = match ins {
         .value = remap_local(m, ins.value),
         .check_type = ins.check_type,
     }
-    is InstrTypeConst     -> InstrTypeConst {
-        .span = ins.span,
-        .dst = remap_local(m, ins.dst),
-        .value_type = ins.value_type,
-        .type = ins.type,
-    }
     is InstrCast          -> InstrCast {
         .span = ins.span,
         .dst = remap_local(m, ins.dst),
@@ -502,7 +496,6 @@ with_dst :: fn(ins: Instruction, new_dst: LocalId) -> Instruction = match ins {
     is InstrDataConst       -> InstrDataConst { ...ins, .dst = new_dst }
     is InstrGlobalGet       -> InstrGlobalGet { ...ins, .dst = new_dst }
     is InstrTypeCheck       -> InstrTypeCheck { ...ins, .dst = new_dst }
-    is InstrTypeConst       -> InstrTypeConst { ...ins, .dst = new_dst }
     is InstrCast            -> InstrCast { ...ins, .dst = new_dst }
     is InstrCellNew         -> InstrCellNew { ...ins, .dst = new_dst }
     is InstrCellGet         -> InstrCellGet { ...ins, .dst = new_dst }

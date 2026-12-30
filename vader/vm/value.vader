@@ -106,7 +106,6 @@ export describe_value_tag :: fn(v: Value) -> string = match v {
     is VoidVal    -> "void"
     is BoolVal    -> "bool"
     is CharVal    -> "char"
-    is TypeVal    -> "type"
     is ObjVal     -> "object"
     is NominalVal -> describe_value_tag(v.inner)
 }
@@ -307,9 +306,7 @@ export read_string :: fn(v: Value, at_pc: i32, label: string) -> StringVal | Tra
 
 /// `ref.eq` / `ref.ne`: value equality for null and the scalars the VM boxes,
 /// identity for a heap value: what a pointer compare answers natively, and what
-/// `===` asks. A baked const is one shared object on both backends. A type
-/// compares its index in the type table, which the native payload holds in
-/// place of a pointer: each `type.const` boxes a new `TypeVal`.
+/// `===` asks. A baked const is one shared object on both backends.
 export value_ref_eq :: fn(a: Value, b: Value) -> bool = match a {
     is NullVal   -> b is NullVal
     is VoidVal   -> b is VoidVal
@@ -321,7 +318,6 @@ export value_ref_eq :: fn(a: Value, b: Value) -> bool = match a {
     // A boxed float compares its bits, as the native payload compare does.
     is F64Val    -> b is F64Val && f64(a).to_bits() == f64(b).to_bits()
     is HeapVal   -> b is HeapVal && a === b
-    is TypeVal   -> b is TypeVal && a.type_id == b.type_id
     // Two enums of one type holding the same integer.
     is NominalVal -> b is NominalVal && a.type_id == b.type_id && value_ref_eq(a.inner, b.inner)
 }
@@ -547,7 +543,6 @@ export Value :: I32Val
        | VoidVal
        | BoolVal
        | CharVal
-       | TypeVal
        | ObjVal
        | NominalVal
 
@@ -670,10 +665,6 @@ export NullVal :: struct {}
 /// the success of a result typed `void | E`. Distinct from `NullVal`.
 export VoidVal :: struct {}
 
-/// Runtime reification of a `type` value: pushed by `type.const N`,
-/// `type_id` keys `Module.types`.
-export TypeVal :: struct { type_id: i32 }
-
 /// An enum value in a box (a union, a trait value, an erased slot): the integer it
 /// rides and the `BcNominal` row of its type, set by `retag`, which tests,
 /// comparisons and dispatch read. Unwrapped when a cast narrows it back to its
@@ -746,10 +737,6 @@ CharVal implements Display {
     to_string :: fn(self) -> string = "${char(self)}"
 }
 
-TypeVal implements Display {
-    to_string :: fn(self) -> string = "<type ${self.type_id}>"
-}
-
 ObjVal implements Display {
     to_string :: fn(self) -> string = describe_obj(self)
 }
@@ -803,7 +790,6 @@ export display_value :: fn(v: Value) -> string = match v {
     is VoidVal -> v.to_string()
     is BoolVal -> v.to_string()
     is CharVal -> v.to_string()
-    is TypeVal -> v.to_string()
     is ObjVal -> v.to_string()
     is NominalVal -> display_value(v.inner)
 }

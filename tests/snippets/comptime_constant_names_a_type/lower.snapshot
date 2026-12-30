@@ -1,12 +1,6 @@
 # Lower
 
 ## snippet
-  snippet.__comptime_BYTE :: fn() -> type {  // snippet$__comptime_BYTE
-      @type(u8)
-  }
-  snippet.__comptime_WORD :: fn() -> type {  // snippet$__comptime_WORD
-      @type(u16)
-  }
   snippet.main :: fn() -> i32 {  // snippet$main
       std.console.println<string>({
           __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))

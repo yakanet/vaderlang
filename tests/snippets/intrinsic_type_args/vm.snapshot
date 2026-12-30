@@ -1,6 +1,6 @@
 # stdout
 pair-arg size=4
 pair-arg size=8
-wrapper-arg count=0
+counts 0 2
 # exit
 0

@@ -73,7 +73,7 @@ export TypecheckCode :: enum(CodeInfo) {
     AmbiguousOverload               { .id = "T3032", .message = "ambiguous overload resolution" },
     InvalidMainSignature            { .id = "T3033", .message = "invalid `main` signature" },
     RecursiveExprBodiedFn           { .id = "T3034", .message = "recursive expression-bodied function requires an explicit `-> Type` annotation" },
-    TypeValuedSlotNotYetSupported   { .id = "T3035", .message = "type-valued slot is not yet supported in this position" },
+    TypeValueAtRunTime              { .id = "T3035", .message = "a type is known at compile time only" },
     ImplMissingRequiredMethod       { .id = "T3036", .message = "impl block missing required trait method" },
     MissingRequiredFieldInStructLit { .id = "T3037", .message = "missing required field in struct literal" },
     FieldAlreadyProvided            { .id = "T3038", .message = "field already provided in struct literal" },

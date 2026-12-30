@@ -853,6 +853,9 @@ type_call :: fn(
     }
     initial_callee_ty :: named_through_trait(c, typed, diags)
         else check_keeping_quantifier(c.callee, typed, diags)
+    if initial_callee_ty is TypeMetaType {
+        typed.types_as_values -= 1
+    }
     // Overload dispatch : when the callee is a bare ident whose name
     // has multiple fn overloads (`describe :: fn(Box) -> ... ;
     // describe :: fn(Bag) -> ...`), pre-walk the args and pick the
@@ -1088,7 +1091,7 @@ cast_target_type :: fn(c: AST.CallExpr, typed: TypedProgram, diags: Diagnostic[*
     target :: type_from_expr(written, typed.resolved, diags)
     st :: struct_backing(target)
     if st != null {
-        reject_partial_type_args(written, st, typed, diags)
+        rejects_missing_type_args(written, st, typed, diags)
     }
     return target
 }

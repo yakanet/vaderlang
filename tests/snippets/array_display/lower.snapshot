@@ -19,15 +19,15 @@
       std.console.println<string>(concat_7(std.core.i32[].to_string([1, 2, 3] :i32[3]), " ", std.core.string[].to_string(["a", "b"] :string[2]), " ", std.core.bool[].to_string([true] :bool[1]), " ", std.core.i32[].to_string(empty)))
       std.console.println<string>(concat_3(std.core.Point[].to_string([Point { .x = 1, .y = 2 }] :Point[1]), " ", std.core.i32[][].to_string([[1] :i32[1], [2, 3] :i32[2]] :i32[][2])))
       std.console.println<string>(concat_3(snippet.listed<f64>([1.5, 2.0] :f64[]), " ", snippet.listed<string>(["x"] :string[])))
-      std.console.println<string>(concat_3(snippet.Box.to_string(Box { .value = [4, 5] :i32[2] }), " ", snippet.show<Box>(Box { .value = [6] :i32[1] })))
+      std.console.println<string>(concat_3(snippet.Box<i32>.to_string(Box<i32> { .value = [4, 5] :i32[] }), " ", snippet.show<Box<i32>>(Box<i32> { .value = [6] :i32[] })))
       std.console.println<string>(concat_3(std.core.null.to_string(null), " ", std.core.null[].to_string([null] :null[1])))
       return 0
   }
-  snippet.Box :: struct { value: T }  // snippet$Box
-  snippet.Box.to_string :: fn(self: Box) -> string {  // snippet$Box$std_core$Display$to_string
-      concat_2("Box ", @vcall(std.core.Display.to_string, self.value))
+  snippet.Box<i32> :: struct { value: i32[] }  // snippet$Box__i32
+  snippet.Box<i32>.to_string :: fn(self: Box<i32>) -> string {  // snippet$Box$std_core$Display$to_string__i32
+      concat_2("Box ", std.core.i32[].to_string(self.value))
   }
-  snippet.show<Box> :: fn(value: AnyObject) -> string {  // snippet$show__AnyObject
+  snippet.show<Box<i32>> :: fn(value: AnyObject) -> string {  // snippet$show__AnyObject
       concat_3("<", @vcall(std.core.Display.to_string, value), ">")
   }
   snippet.listed<f64> :: fn(values: f64[]) -> string {  // snippet$listed__f64
@@ -54,7 +54,6 @@
           std.core.finish_buffer(__buf_2, __off_3)
       } :string
   }
-  snippet.Box<Any> :: struct { value: Any }  // snippet$Box__Any
   concat_7 :: fn(p0: string, p1: string, p2: string, p3: string, p4: string, p5: string, p6: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
@@ -91,7 +90,7 @@
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_intern_string(buf, c1)
   }
-  vtable std.core.Display.to_string for Box  snippet.Box.to_string  // snippet$Box$std_core$Display$to_string
+  vtable std.core.Display.to_string for Box<i32>  snippet.Box<i32>.to_string  // snippet$Box$std_core$Display$to_string__i32
   vtable std.core.Display.to_string for Point  snippet.Point.to_string  // snippet$Point$std_core$Display$to_string
 
 ## lowered in dependencies

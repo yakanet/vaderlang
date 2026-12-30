@@ -156,7 +156,7 @@ synth_impl_entry :: fn(
 lower_fn_decl :: fn(
     fn_decl: FnDecl, typed: TypedProgram, project_ctx: LowerProjectCtx, diags: Diagnostic[],
 ) -> LoweredDecl | null {
-    if fn_decl.type_params.len() > 0 { return null }
+    if fn_decl.type_params.len() > 0 || returns_a_type(fn_decl, typed) { return null }
     subst :: new_substitution()
     types :: make_entry_types(typed, subst)
     params: LoweredParam[*]: []

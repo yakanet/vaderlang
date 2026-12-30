@@ -1,1 +1,3 @@
-[9:5] error[T3035] type-valued slot is not yet supported in this position: a local can hold only a type written out, as an alias: `name :: <type-expr>`
+[13:15] error[T3035] a type is known at compile time only: a local can hold only a type written out, as an alias: `name :: <type-expr>`
+[14:17] error[T3035] a type is known at compile time only: a local can hold only a type written out, as an alias: `name :: <type-expr>`
+[15:15] error[T3035] a type is known at compile time only: walk the list with `@comptime for`, or count it with `.len()`

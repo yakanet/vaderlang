@@ -794,14 +794,10 @@ build_expr :: fn(fn_ctx: FnCtx, e: LoweredExpr) -> LocalId | null {
         is LoweredMakeClosure   -> return build_make_closure(fn_ctx, e)
         is LoweredDataConst     -> return build_data_const(fn_ctx, e)
         is LoweredGlobalGet     -> return build_global_get(fn_ctx, e)
-        is LoweredTypeConst     -> return build_type_const(fn_ctx, e)
+        is LoweredTypeConst     -> {
+            panic("midir: `${display_type(e.value)}` reaches the running program as a value")
+        }
     }
-}
-
-build_type_const :: fn(fn_ctx: FnCtx, e: LoweredTypeConst) -> LocalId | null {
-    dst :: fresh_tmp(fn_ctx, "type_const", e.type)
-    emit(fn_ctx, InstrTypeConst { .dst, .type = e.type, .value_type = e.value, .span = e.span })
-    return dst
 }
 
 // The value `e` reads, as it is stored : its local's slot, or what

@@ -217,6 +217,9 @@ lower_binary :: fn(ctx: FnLowerCtx, binary: BinaryExpr, type: Type) -> LoweredEx
     // The C/VM emit can't compare two `vader_box_t` directly anyway and
     // the type-check is the operation we actually want.
     if binary.op == .Eq || binary.op == .Neq {
+        if compares_types(ctx, binary) {
+            return lower_type_equality(ctx, binary)
+        }
         null_rewrite :: try_lower_null_eq(ctx, binary)
         if null_rewrite != null {
             observe_no_call(ctx, binary, .Operator, "tag test")
@@ -298,8 +301,34 @@ settled_equality :: fn(
     }
 }
 
+// `==` / `!=` between two types, each known in this instance of the body.
+lower_type_equality :: fn(ctx: FnLowerCtx, binary: BinaryExpr) -> LoweredExpr {
+    observe_no_call(ctx, binary, .Operator, "types")
+    left :: lower_type_operand(ctx, binary.left)
+    right :: lower_type_operand(ctx, binary.right)
+    return settled_equality(binary, left, right)
+        else stub(binary.span, TY_BOOL, "a comparison of types the instance leaves open")
+}
+
+// The typecheck gives both sides `type` or neither.
+compares_types :: fn(ctx: FnLowerCtx, binary: BinaryExpr) -> bool =
+    ctx.types.raw_expr_type(binary.left) is TypeMetaType
+
+// The type `operand` names, `null` among them, or the one its reflection folds to.
+lower_type_operand :: fn(ctx: FnLowerCtx, operand: Expr) -> LoweredExpr {
+    named :: if operand is NullLitExpr { TY_NULL } else { ctx.types.type_expr_type(operand) }
+    if named is UnresolvedType {
+        return lower_expr(ctx, operand)
+    }
+    return LoweredTypeConst {
+        .span = operand.span,
+        .type = TY_TYPE,
+        .value = named,
+    }
+}
+
 // Whether two literals of one kind are equal ; null unless both are integer
-// (enum variants included), `bool` or `char` literals.
+// (enum variants included), `bool` or `char` literals, or types.
 literals_equal :: fn(left: LoweredExpr, right: LoweredExpr) -> bool | null {
     if left is LoweredIntLit && right is LoweredIntLit {
         return left.value == right.value
@@ -309,6 +338,9 @@ literals_equal :: fn(left: LoweredExpr, right: LoweredExpr) -> bool | null {
     }
     if left is LoweredCharLit && right is LoweredCharLit {
         return left.value == right.value
+    }
+    if left is LoweredTypeConst && right is LoweredTypeConst {
+        return equals_type(left.value, right.value)
     }
     return null
 }

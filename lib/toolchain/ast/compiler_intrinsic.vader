@@ -15,8 +15,8 @@ export IntrinsicArgKind :: enum(u8) {
     Type,
     /// A value, run as any argument is.
     Value,
-    /// A value that must be a `type`, run: a `type` parameter, `@type_of(x)`, a
-    /// `Field.type`.
+    /// A type, written out or given by another reflection: `@type_of(x)`, the
+    /// `Field.type` of a loop over `@fields`.
     TypeValue,
     /// A value whose static type is read and which never runs.
     Unevaluated,
@@ -29,8 +29,8 @@ export IntrinsicArgKind :: enum(u8) {
 
 /// Whether an argument of `kind` runs, so that what it lends or writes counts.
 export is_evaluated :: fn(kind: IntrinsicArgKind) -> bool = match kind {
-    .Value | .TypeValue                        -> true
-    .Type | .Unevaluated | .Parameter | .Bound -> false
+    .Value                                                  -> true
+    .Type | .TypeValue | .Unevaluated | .Parameter | .Bound -> false
 }
 
 /// What the compiler knows of an intrinsic: the data each `CompilerIntrinsic` carries.
@@ -53,13 +53,11 @@ export IntrinsicInfo :: struct {
 /// Every intrinsic the compiler knows, with its spelling, its arguments and its
 /// documentation.
 export CompilerIntrinsic :: enum(IntrinsicInfo) {
-    // `@size_of(t)`: the lowerer folds a written type to a literal and routes a
-    // run-time `type` value through the `size_of.type` intrinsic.
     SizeOf {
         .name      = "size_of",
         .result    = "i64",
         .signature = "@size_of(T: type) -> i64",
-        .doc       = "Width in bytes of the slot that carries a `T` (a field, a local, a parameter), not of the object a reference points at. The only intrinsic that also takes a run-time `type` value.",
+        .doc       = "Width in bytes of the slot that carries a `T` (a field, a local, a parameter), not of the object a reference points at.",
     },
     AlignOf {
         .name      = "align_of",

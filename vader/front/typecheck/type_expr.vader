@@ -208,10 +208,19 @@ lower_ident :: fn(e: AST.IdentExpr, resolved: ResolvedModule) -> Type {
     // ident (e.g. user-shadowed `string` would still resolve to the primitive).
     builtin :: primitive_from_name(e.name)
     if builtin !is null {
+        if builtin is TypeMetaType {
+            resolved.writes_metatype = true
+        }
         return builtin
     }
-    if !(bound is null) { return resolve_named_type(bound, resolved) }
-    return TY_UNRESOLVED
+    if bound == null {
+        return TY_UNRESOLVED
+    }
+    named :: resolve_named_type(bound, resolved)
+    if named is StructType && is_core_struct(named, STRUCT_FIELD) {
+        resolved.writes_metatype = true
+    }
+    return named
 }
 
 /// Map a symbol to its value-as-type form : follow ImportBinding

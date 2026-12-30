@@ -1,0 +1,278 @@
+// vader/front/typecheck/type_value: a type written as a value.
+//
+// The value of `u64`, `@type_of(x)`, `f.type` in a loop over `@fields` or
+// `@type_args(T)` is known once the generic instance is, and never by the running
+// program: no backend holds a `type`. So it may stand only where the compiler reads it
+// (an operand of `==`, the argument of an intrinsic, what a `@comptime for` walks, an
+// alias), and T3035 refuses it anywhere else. The lowering folds every such place.
+
+module "vader/front/typecheck"
+
+import "std/collections"
+import "std/iter"
+import "toolchain/diagnostics"
+import "toolchain/span"
+import "vader/core/symbol"
+import "vader/core/types"
+import "vader/front/resolver"
+AST :: import "toolchain/ast"
+
+// ---- equality of two types ------------------------------------------------
+
+/// Type-check `a == b` when a side names a type, a struct, an enum or a type parameter
+/// included. Null when neither does: two values compare (`check_equality`), two calls of
+/// `@type_of` among them.
+///
+/// @param e  an `==` or a `!=`.
+/// @error    T3001 when one side is a type and the other a value.
+/// @error    T3087 in an impl member, when a side holds a parameter of the impl.
+check_type_equality :: fn(
+    e: AST.BinaryExpr, typed: TypedProgram, diags: Diagnostic[*],
+) -> Type | null {
+    if !is_type_expr(e.left, typed.resolved) && !is_type_expr(e.right, typed.resolved) {
+        return null
+    }
+    for side in [e.left, e.right] {
+        check_intrinsic_value(side, .TypeValue, typed, diags)
+        typed.expr_types[side.id] = TY_TYPE
+    }
+    record_site(typed, e, .Operator, BUILTIN_CALLEE)
+    reject_compared_impl_param(e, typed, diags)
+    return TY_BOOL
+}
+
+// T3087 on a comparison of types in an impl member that reads a parameter of the impl :
+// the member keeps no body per instance, so nothing there tells the parameter's type.
+reject_compared_impl_param :: fn(
+    e: AST.BinaryExpr, typed: TypedProgram, diags: Diagnostic[*],
+) -> void {
+    if typed.enclosing_impl == 0 {
+        return
+    }
+    for side in [e.left, e.right] {
+        compared :: compared_type(side, typed) else continue
+        if any_type(compared, (t) -> t is TypeParamType && t.symbol.id in typed.enclosing_impl_params) {
+            diags.push(impl_param_diagnostic(compared, side.span))
+            return
+        }
+    }
+}
+
+// The type a side of a comparison of types stands for, as far as the body tells : the one
+// it names, or that of the `x` of `@type_of(x)`.
+compared_type :: fn(side: AST.Expr, typed: TypedProgram) -> Type | null {
+    if side is AST.IntrinsicCallExpr && side.intrinsic == .TypeOf && side.args.len() == 1 {
+        return typed.expr_types[side.args[0].id]
+    }
+    return typed.type_expr_types[side.span.hash()]
+}
+
+// ---- where a type may stand -----------------------------------------------
+
+// The walk of `reject_run_time_types` over one module.
+TypeValueWalk :: struct {
+    typed: TypedProgram
+    diags: Diagnostic[*]
+    /// The nodes the compiler reads a type at, marked as the walk enters their parent.
+    read_by_compiler: Set<i64> = Set<i64> {}
+    /// The variables of the `@comptime for` loops entered, which hold a type unrefused.
+    loop_variables: Set<i32> = Set<i32> {}
+}
+
+/// T3035 on every type that `decls` would hand to the running program: a `type` written
+/// for a parameter, a result or a field, and a value holding one outside the places the
+/// compiler reads.
+///
+/// @param decls  the declarations of a module whose bodies are typed.
+reject_run_time_types :: fn(decls: AST.Decl[], typed: TypedProgram, diags: Diagnostic[*]) -> void {
+    if typed.types_as_values == 0 && !typed.resolved.writes_metatype {
+        return
+    }
+    walk :: TypeValueWalk { .typed, .diags }
+    for decl in decls {
+        AST.inspect(decl, (n) -> walk.enter(n))
+    }
+}
+
+enter :: fn(walk: TypeValueWalk, n: AST.Node) -> AST.Walk {
+    typed :: walk.typed
+    if n is AST.StructDecl && is_reflected_field(n, typed) || computes_a_type(n, typed) {
+        return .Skip
+    }
+    // A name that stands for a type holds nothing ; a local that would is refused whole.
+    if n is AST.LetStmt {
+        held :: typed.expr_types[n.value.id] else TY_UNRESOLVED
+        if holds_a_type(held) {
+            if held !is TypeMetaType || !names_a_local_type(n, typed) {
+                walk.refuse(n.value, local_type_advice(n.value, typed))
+            }
+            return .Skip
+        }
+    }
+    if n is AST.Expr && walk.hands_over_a_type(n) {
+        // The value of a call is computed for a constant only.
+        if n.id !in walk.read_by_compiler || n is AST.CallExpr {
+            walk.refuse(n, run_time_type_advice(n, typed))
+            return .Skip
+        }
+        if is_type_expr(n, typed.resolved) {
+            return .Skip
+        }
+    }
+    walk.note_places_read(n)
+    return .Descend
+}
+
+refuse :: fn(walk: TypeValueWalk, e: AST.Expr, advice: string) -> void {
+    walk.diags.push(typecheck_error(.TypeValueAtRunTime, e.span, advice))
+}
+
+// Mark the children of `n` the compiler reads a type at.
+note_places_read :: fn(walk: TypeValueWalk, n: AST.Node) -> void {
+    // @partial: only these nodes have such a child.
+    @partial match n {
+        is AST.IntrinsicCallExpr -> {
+            for arg in n.args {
+                walk.read_by_compiler.add(arg.id)
+            }
+        }
+        is AST.BinaryExpr -> {
+            if n.op == .Eq || n.op == .Neq {
+                walk.read_by_compiler.add(n.left.id)
+                walk.read_by_compiler.add(n.right.id)
+            }
+        }
+        // A conversion, `Alias(x)`.
+        is AST.CallExpr -> walk.read_by_compiler.add(n.callee.id)
+        is AST.FieldExpr -> {
+            if reads_through_a_type(n, walk.typed) {
+                walk.read_by_compiler.add(n.target.id)
+            }
+        }
+        is AST.ForStmt -> {
+            form :: n.form
+            if n.is_comptime && form is AST.InFor {
+                walk.read_by_compiler.add(form.iter.id)
+                walk.note_loop_variable(form.loop_var)
+            }
+        }
+        _ -> {}
+    }
+}
+
+note_loop_variable :: fn(walk: TypeValueWalk, variable: AST.LoopVar) -> void {
+    if variable !is AST.NamedVar {
+        return
+    }
+    declared :: walk.typed.resolved.idents[variable.span.hash()] else return
+    walk.loop_variables.add(declared.id)
+}
+
+// Whether `f.name` reads its target at compile time : a static member of a type, a field
+// of what `@fields` lists, the length of a list of types.
+reads_through_a_type :: fn(f: AST.FieldExpr, typed: TypedProgram) -> bool {
+    target :: typed.expr_types[f.target.id] else return false
+    return target is TypeMetaType
+        || target is StructType && is_core_struct(target, STRUCT_FIELD)
+        || f.field == "len" && f.target is AST.IntrinsicCallExpr
+}
+
+// Whether `e` is a value that holds a type, or, inside a written type, the name of one
+// whose values do. The read of a local or a parameter that would hold one is not : its
+// declaration is refused.
+hands_over_a_type :: fn(walk: TypeValueWalk, e: AST.Expr) -> bool {
+    held :: walk.typed.expr_types[e.id] else return names_a_type_holder(e, walk.typed)
+    return holds_a_type(held) && !(e is AST.IdentExpr && walk.names_a_refused_slot(e))
+}
+
+names_a_refused_slot :: fn(walk: TypeValueWalk, e: AST.IdentExpr) -> bool {
+    named :: walk.typed.resolved.idents[e.span.hash()] else return false
+    return named.kind == .Param
+        || named.kind == .Local
+        && walk.typed.let_type_aliases[named.id] == null
+        && named.id !in walk.loop_variables
+}
+
+// Whether `s` is `name :: <type-expr>`, a name for a type inside a body.
+names_a_local_type :: fn(s: AST.LetStmt, typed: TypedProgram) -> bool =
+    !s.mutable && s.binding is AST.SimpleBinding && is_type_expr(s.value, typed.resolved)
+
+// Whether `e`, a name the typecheck gave no value, is `type` or the struct of `@fields`.
+names_a_type_holder :: fn(e: AST.Expr, typed: TypedProgram) -> bool {
+    if e !is AST.IdentExpr {
+        return false
+    }
+    named :: typed.resolved.idents[e.span.hash()]
+    if primitive_from_name(e.name) is TypeMetaType {
+        return named == null || named.kind == .BuiltinType
+    }
+    return named != null
+        && redirect_import(named, typed.resolved).kind == .Struct
+        && holds_a_type(resolve_named_type(named, typed.resolved))
+}
+
+holds_a_type :: fn(t: Type) -> bool {
+    // @partial: the other types nest none. A function that returns one is not emitted.
+    @partial match t {
+        is TypeMetaType -> return true
+        is ArrayType    -> return holds_a_type(t.element)
+        is StructType   -> return is_core_struct(t, STRUCT_FIELD) || t.args.any_match(holds_a_type)
+        is TupleType    -> return t.elements.any_match(holds_a_type)
+        is UnionType    -> return t.variants.any_match(holds_a_type)
+        is FnType       -> return holds_a_type(t.return_type)
+        _ -> return false
+    }
+}
+
+// The struct `@fields` lists, which only a `@comptime for` reads.
+is_reflected_field :: fn(d: AST.StructDecl, typed: TypedProgram) -> bool {
+    if d.name != STRUCT_FIELD {
+        return false
+    }
+    declared :: symbol_declared_at(typed.resolved, d.name_span) else return false
+    return declared.module_name == CORE_MODULE
+}
+
+// Whether `n` declares a type the compiler computes : a constant naming one, or a function
+// returning a `type`, which only a `@comptime` constant calls.
+computes_a_type :: fn(n: AST.Node, typed: TypedProgram) -> bool {
+    if n is AST.ConstDecl {
+        named :: symbol_declared_at(typed.resolved, n.name_span) else return false
+        return typed.decl_types[named.id] is TypeMetaType
+    }
+    return n is AST.FnDecl && returns_a_type(n, typed)
+}
+
+/// Whether `fd` returns a `type`. The compiler runs such a function for a constant
+/// (`NAME :: @comptime pick()`), and no program holds one.
+///
+/// @param fd     a function of the module `typed`.
+/// @param typed  its module.
+export returns_a_type :: fn(fd: AST.FnDecl, typed: TypedProgram) -> bool {
+    if has_self_param(fd) {
+        return false
+    }
+    declared :: declared_fn_type(typed, fd)
+    return declared is FnType && declared.return_type is TypeMetaType
+}
+
+local_type_advice :: fn(value: AST.Expr, typed: TypedProgram) -> string {
+    if typed.expr_types[value.id] is TypeMetaType {
+        return "a local can hold only a type written out, as an alias: `name :: <type-expr>`"
+    }
+    return run_time_type_advice(value, typed)
+}
+
+run_time_type_advice :: fn(e: AST.Expr, typed: TypedProgram) -> string {
+    held :: typed.expr_types[e.id] else return "take it as a type parameter, `fn<T>()`"
+    if e is AST.CallExpr || held is FnType {
+        return "name what it computes, `NAME :: @comptime ...`"
+    }
+    if held is ArrayType {
+        return "walk the list with `@comptime for`, or count it with `.len()`"
+    }
+    if held is StructType && is_core_struct(held, STRUCT_FIELD) {
+        return "read the `name` of the field, or compare its `type` with `==`"
+    }
+    return "compare it with `==`, or hand it to an intrinsic such as `@size_of`"
+}

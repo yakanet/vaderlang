@@ -55,10 +55,8 @@ export Op :: Unreachable
     | Retag
     | Convert
     | TypeCheck
-    | TypeConst
     | DeferPush
     | DeferPopExec
-    | SizeOfType
     | I32Add
     | I32Sub
     | I32Mul
@@ -479,11 +477,6 @@ export convert_target_of :: fn(v: ValType) -> ConvertTarget | null = match v {
 /// variants. Drives `match` arm dispatch and `if x is T` narrowing.
 export TypeCheck :: struct { type_id: i32 }
 
-/// Push a `TypeVal { type_id }`: the runtime reification of a `type`
-/// value. Emitted when a `TypeMeta`-typed ident reaches value position
-/// (`@type_of(x)`, `let m : type = i32`, etc.).
-export TypeConst :: struct { type_id: i32 }
-
 /// Pop a closure (fn ref + env) and append it to the program's defer stack.
 /// Drained later by `DeferPopExec` on normal exits, or by the unwinding a trap
 /// runs: one defer stack serves both paths.
@@ -495,9 +488,6 @@ export DeferPush :: struct {}
 /// transcends.
 export DeferPopExec :: struct { count: i32 }
 
-/// Pop a `TypeVal` ; push an `i64` carrying the byte size of the type
-/// at `module.types[type_id]`. Backs the runtime path of `@size_of(t)`.
-export SizeOfType :: struct {}
 /// Pop two i32 (left, right) ; push left + right.
 export I32Add :: struct {}
 /// Pop two i32 (left, right) ; push left - right.

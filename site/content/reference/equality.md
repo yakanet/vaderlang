@@ -56,6 +56,25 @@ a.is_disjoint([3, 4])           // true: no element in common
 - A union variant that cannot be told apart at run time (§*Unions*) may sit only beside `null`: a type parameter, or a generic struct instance with a type argument other than a primitive or an enum (`Box<Point>`). A union holding such an instance beside a variant other than `null` does not satisfy `Equals` either.
 - Where both types are known, a distinct type stands for its backing through any number of layers: `Meters(1.0) == 1.0` holds, two integers compare when one holds the other (`s == w` compares in `i64`, for `w: i64` and `s` of a distinct type over `Hour`), and two other scalars only when they are the same primitive. `h == n` with `h: Handle` (`Handle :: CPointer`) and `n: i64`, and `b == c` with `b: u8` and a `char` variable, are errors.
 
+## Two types
+
+```vader
+same :: fn<A, B>() -> bool = A == B
+
+@type_of(offset) == i64      // true
+Meters == u64                // false: a distinct type is not its backing
+Color == u8                  // false: nor an enum its integer
+u64[] == u64[*]              // false
+(i32 | null) == (null | i32) // true: the order of a union's variants does not count
+same<Point, Point>()         // true
+```
+
+`==` and `!=` compare two types, each written out, a type parameter or given by a reflection (`@type_of(x)`, `f.type`). The answer is a constant in each instance of a generic function, and an `if` on it keeps one branch only.
+
+- A generic function's body is checked once, for every type: in the branch of `T == Point`, a `T` is still a `T`. To read a value at the type it holds, test it with `is`, which narrows it.
+- In a union, a range type counts as the integer that holds it (§*Range types*): with `Hour :: Int in 0..=23`, `(Hour | null) == (u8 | null)`.
+- A member of a generic impl cannot compare a parameter of the impl, its body being shared by the instances: call a trait's member instead.
+
 ## Identity: `===` and `!==`
 
 ```vader

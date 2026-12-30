@@ -178,7 +178,7 @@ instruction_callees :: fn(index: CalleeIndex, ins: Instruction) -> i32[*] = matc
     is InstrFieldSet | InstrArrayGet | InstrArraySet | InstrArrayLen | InstrArrayPush -> []
     is InstrUnionFieldGet | InstrUnionFieldSet -> []
     is InstrArraySlice | InstrStructNew | InstrArrayNew | InstrDataConst -> []
-    is InstrTypeCheck | InstrTypeConst | InstrCast | InstrCellNew | InstrCellGet -> []
+    is InstrTypeCheck | InstrCast | InstrCellNew | InstrCellGet -> []
     is InstrCellSet | InstrMakeClosure | InstrIntrinsic | InstrMove | InstrDeferPush -> []
     is InstrGlobalGet | InstrGlobalSet -> []
 }
@@ -235,7 +235,7 @@ export taken_function :: fn(ins: Instruction) -> Symbol | null = match ins {
         | InstrUnionFieldGet | InstrUnionFieldSet
         | InstrArraySet | InstrArrayLen | InstrArrayPush | InstrArraySlice
         | InstrStructNew | InstrArrayNew | InstrDataConst
-        | InstrTypeCheck | InstrTypeConst | InstrCast | InstrCellNew | InstrCellGet
+        | InstrTypeCheck | InstrCast | InstrCellNew | InstrCellGet
         | InstrCellSet | InstrIntrinsic | InstrMove | InstrDeferPush | InstrDeferPopExec
         | InstrGlobalGet | InstrGlobalSet -> null
 }

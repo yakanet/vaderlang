@@ -101,6 +101,9 @@ export ResolvedModule :: struct {
     impl_self_aliases: Map<u64, Symbol> = Map<u64, Symbol> {}
     /// Each `@comptime for f in @fields(T)`, by the symbol id of `f`.
     field_loops: Map<i32, FieldLoop> = Map<i32, FieldLoop> {}
+    /// Whether some type expression of the module writes `type`, or the
+    /// `Field` of `std/core` which holds one, set as they are read.
+    writes_metatype: bool = false
     /// The decorators written above `module` in each of its files, in file order:
     /// the module's, added up.
     module_decorators: Decorator[*] = []

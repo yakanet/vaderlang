@@ -3,7 +3,8 @@
 // name, as the owner of a static member, as the target of a conversion. T3105 seven
 // times : one argument too many, one on a function that takes none (twice, the
 // second through UFCS), a literal writing one of two, an owner writing one of two
-// then three of two, and a conversion to a type that takes none.
+// then three of two, and a conversion to a type that takes none. A literal writing none
+// is `t3105_literal_without_type_arguments`.
 module "snippet"
 
 import "std/abort"

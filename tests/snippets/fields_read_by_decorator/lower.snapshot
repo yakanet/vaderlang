@@ -24,7 +24,7 @@
       std.console.println<string>({
           __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
           __off_1: i64 = 0
-          __off_1 = std.core.write_int(__buf_0, __off_1, @array.len([Field { .name = "id", .type = @type(i32) }, Field { .name = "handle", .type = @type(Handle) }, Field { .name = "title", .type = @type(string) }, Field { .name = "lines", .type = @type(i32) }] :Field[*]))
+          __off_1 = std.core.write_int(__buf_0, __off_1, i64(4))
           __off_1 = std.core.write_string_at(__buf_0, __off_1, " fields")
           std.core.finish_buffer(__buf_0, __off_1)
       } :string)
@@ -300,7 +300,6 @@
     fn std_core$Readiness$Equals$equals
     fn std_core$Readiness$Equals$equals$guard
     struct std.core.Buffer  // std_core$Buffer
-    struct std.core.Field  // std_core$Field
   std/io
     fn std_io$IOErrorKind$Equals$equals
     fn std_io$IOErrorKind$Equals$equals$guard

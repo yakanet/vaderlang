@@ -150,26 +150,7 @@
                   ]
                 }
               },
-              "isComptime": false
-            },
-            {
-              "kind": "LetStmt",
-              "mutable": false,
-              "binding": {
-                "kind": "SimpleBinding",
-                "name": "args"
-              },
-              "type": null,
-              "value": {
-                "kind": "IntrinsicCallExpr",
-                "name": "type_args",
-                "args": [
-                  {
-                    "kind": "IdentExpr",
-                    "name": "Wrapper"
-                  }
-                ]
-              }
+              "isComptime": true
             },
             {
               "kind": "ExprStmt",
@@ -187,7 +168,7 @@
                       "parts": [
                         {
                           "kind": "text",
-                          "value": "wrapper-arg count="
+                          "value": "counts "
                         },
                         {
                           "kind": "interpolation",
@@ -196,8 +177,52 @@
                             "callee": {
                               "kind": "FieldExpr",
                               "target": {
-                                "kind": "IdentExpr",
-                                "name": "args"
+                                "kind": "IntrinsicCallExpr",
+                                "name": "type_args",
+                                "args": [
+                                  {
+                                    "kind": "IdentExpr",
+                                    "name": "Wrapper"
+                                  }
+                                ]
+                              },
+                              "field": "len"
+                            },
+                            "args": []
+                          }
+                        },
+                        {
+                          "kind": "text",
+                          "value": " "
+                        },
+                        {
+                          "kind": "interpolation",
+                          "expr": {
+                            "kind": "CallExpr",
+                            "callee": {
+                              "kind": "FieldExpr",
+                              "target": {
+                                "kind": "IntrinsicCallExpr",
+                                "name": "type_args",
+                                "args": [
+                                  {
+                                    "kind": "GenericInstExpr",
+                                    "callee": {
+                                      "kind": "IdentExpr",
+                                      "name": "Pair"
+                                    },
+                                    "typeArgs": [
+                                      {
+                                        "kind": "IdentExpr",
+                                        "name": "string"
+                                      },
+                                      {
+                                        "kind": "IdentExpr",
+                                        "name": "i64"
+                                      }
+                                    ]
+                                  }
+                                ]
                               },
                               "field": "len"
                             },

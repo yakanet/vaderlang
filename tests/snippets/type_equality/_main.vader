@@ -1,21 +1,69 @@
-// Two types compare by what they name, on both backends: each `type.const`
-// builds its own value, so identity would answer `false` to `u64 == u64`.
-// A constant whose `@comptime` value is a type reads as that type.
+// Two types compare by what they name, and the answer is known in each instance of a
+// generic body : a distinct is not its backing, nor an enum its integer, though they are
+// stored alike. A struct, an enum, a type parameter or a type written out may stand on
+// either side. The `if` a comparison guards drops its dead branch.
 
 module "snippet"
 
 import "std/console"
 
 @alias Word :: u64
-
 WIDE :: @comptime u64
 
-same :: fn(a: type, b: type) -> bool = a == b
+Meters :: u64
+Hour :: Int in 0..=23
+Color :: enum { Red, Green }
+Point :: struct { x: i32 }
+Size :: struct { x: i32 }
+Box :: struct<T> { value: T }
+
+@assert(Meters != u64)
+@assert(Point != Size && Box<Point> == Box<Point>)
+
+same :: fn<A, B>() -> bool = A == B
+
+// `@type_of` of a parameter, through a second generic function.
+alike :: fn<A, B>(a: A, b: B) -> bool = @type_of(a) == @type_of(b)
+relayed :: fn<A, B>(a: A, b: B) -> bool = alike(a, b)
+
+holds :: fn<T, U>() -> bool = T == Box<U>
+
+describe :: fn<T>(value: T) -> string {
+    if @type_of(value) == Point {
+        return "a point"
+    }
+    if T == u8 || T == Meters {
+        return "a byte or a distance"
+    }
+    return "something else"
+}
+
+Named :: trait {
+    is_byte :: fn(self) -> bool = @type_of(self) == u8
+}
+
+u8 implements Named {}
+i32 implements Named {}
 
 main :: fn() -> i32 {
     x: u64: 3
-    println("${u64 == u64} ${u64 == i64} ${u32 == i32} ${string == string}")
-    println("${Word == u64} ${@type_of(x) == u64} ${same(u64, u64)} ${same(u64, i64)}")
-    println("${WIDE == u64} ${WIDE == i64} ${@size_of(WIDE)}")
+    far :: Meters(3)
+    byte: u8: 1
+    noon: Hour: 12
+    point :: Point { .x = 1 }
+    size :: Size { .x = 1 }
+    println("written  : ${u64 == u64} ${u64 == i64} ${u32 != i32} ${string == string}")
+    println("alias    : ${Word == u64} ${@type_of(x) == u64} ${WIDE == u64} ${WIDE == i64}")
+    println("distinct : ${@type_of(far) == u64} ${@type_of(far) == Meters} ${alike(far, x)}")
+    println("enum     : ${@type_of(Color.Red) == u8} ${alike(Color.Red, byte)} ${Color == Color}")
+    println("range    : ${@type_of(noon) == u8} ${@type_of(noon) == Hour}")
+    println("struct   : ${alike(point, size)} ${alike(point, point)} ${relayed(point, size)}")
+    println("array    : ${alike([far], [x])} ${u64[] == u64[]} ${u64[] == u64[*]}")
+    println("union    : ${(i32 | null) == (null | i32)} ${same<i32 | null, i32>()}")
+    println("function : ${same<fn(i32) -> i32, fn(i32) -> i32>()} ${same<fn(i32) -> i32, fn() -> i32>()}")
+    println("generic  : ${holds<Box<Point>, Point>()} ${holds<Box<Point>, Size>()}")
+    println("null     : ${@type_of(null) == null} ${@type_of(x) == null}")
+    println("branches : ${describe(point)}, ${describe(byte)}, ${describe(far)}, ${describe(size)}")
+    println("default  : ${byte.is_byte()} ${3.is_byte()}")
     return 0
 }

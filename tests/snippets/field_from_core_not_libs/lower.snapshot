@@ -1,11 +1,11 @@
 # Lower
 
 ## snippet
-  snippet.count_fields :: fn(fs: Field[]) -> i32 {  // snippet$count_fields
-      i32(@array.len(fs))
-  }
+  storage
+    const TYPE_INDEX: i64  inline
+  snippet.TYPE_INDEX: i64: 1  // snippet$TYPE_INDEX
   snippet.main :: fn() -> i32 {  // snippet$main
-      snippet.count_fields([] :Field[])
+      i32(i64(1)) - 1
   }
 
 ## snippet/db
@@ -22,7 +22,6 @@
     fn std_core$DecoratorTarget$Equals$equals$guard
     fn std_core$Readiness$Equals$equals
     fn std_core$Readiness$Equals$equals$guard
-    struct std.core.Field  // std_core$Field
   std/target
     fn std_target$Arch$Equals$equals
     fn std_target$Arch$Equals$equals$guard

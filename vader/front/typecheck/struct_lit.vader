@@ -22,13 +22,13 @@ infer_struct_lit :: fn(e: AST.StructLitExpr, typed: TypedProgram, diags: Diagnos
     // against the backing, return the distinct `Color` (not the raw `Rgb`).
     st_backing :: struct_backing(ty)
     if st_backing != null {
-        reject_partial_type_args(e.type_name, st_backing, typed, diags)
-        reject_unmet_struct_bounds(st_backing, e.type_name.span, typed, diags)
-        check_struct_items(e.items, e.span, st_backing, typed, diags)
-        return ty
-    }
-    // An unresolved name is already reported.
-    if ty !is UnresolvedType {
+        if !rejects_missing_type_args(e.type_name, st_backing, typed, diags) {
+            reject_unmet_struct_bounds(st_backing, e.type_name.span, typed, diags)
+            check_struct_items(e.items, e.span, st_backing, typed, diags)
+            return ty
+        }
+    } else if ty !is UnresolvedType {
+        // An unresolved name is already reported.
         diags.push(typecheck_error(.TypeMismatch, e.type_name.span,
             "${display_type(ty)} is not a struct"))
     }
@@ -38,28 +38,40 @@ infer_struct_lit :: fn(e: AST.StructLitExpr, typed: TypedProgram, diags: Diagnos
     return TY_UNRESOLVED
 }
 
-// T3105 on a generic struct written with some of its type arguments where nothing
-// infers the rest : a literal (`Pair<i32> { ... }`), whose fields bind none once some
-// are written, or the owner of a static member (`Pair<f64>.make(1)`). One written with too
-// many is refused as its type is read (`kept_type_args`).
-reject_partial_type_args :: fn(
+// T3105 on a generic struct written with fewer type arguments than its name takes, an
+// alias's parameters being its own, where nothing infers the rest : a literal
+// (`Pair { ... }`, `Pair<i32> { ... }`), whose fields bind none, or a type written with
+// some of them as the owner of a static member (`Pair<f64>.make(1)`) or the target of a
+// conversion. One written with too many is refused as its type is read
+// (`kept_type_args`). Returns whether it reported.
+rejects_missing_type_args :: fn(
     name: AST.Expr, st: StructType, typed: TypedProgram, diags: Diagnostic[*],
-) -> void {
-    if name !is AST.GenericInstExpr {
-        return
+) -> bool {
+    written :: written_arg_count(name)
+    short :: short_of_type_args(name, written, st, typed) else return false
+    advice :: if written == 0 { " ; write them after the name, `${short.name}<...>`" } else { "" }
+    detail :: "`${short.name}` takes ${short.type_param_count}, got ${written}${advice}"
+    diags.push(typecheck_error(.TypeArgumentCountMismatch, name.span, detail))
+    return true
+}
+
+written_arg_count :: fn(name: AST.Expr) -> i64 =
+    if name is AST.GenericInstExpr { name.type_args.len() } else { 0 }
+
+// The declaration `name` leaves short of type arguments : its own, or the struct an
+// alias with no parameter names bare (`Short :: Pair`). Null when none is.
+short_of_type_args :: fn(
+    name: AST.Expr, written: i64, st: StructType, typed: TypedProgram,
+) -> Symbol | null {
+    callee :: if name is AST.GenericInstExpr { name.callee } else { name }
+    named :: named_declaration(callee, typed.resolved)
+    if named != null && written < named.type_param_count {
+        return named
     }
-    decl :: typed.struct_decls[st.symbol.id] else return
-    declared :: decl.type_params.len()
-    if name.type_args.len() >= declared {
-        return
+    if st.args.len() < st.symbol.type_param_count {
+        return st.symbol
     }
-    diags.push(
-        typecheck_error(
-            .TypeArgumentCountMismatch,
-            name.span,
-            "`${decl.name}` takes ${declared}, got ${name.type_args.len()}",
-        ),
-    )
+    return null
 }
 
 // T3006: a literal is where a value of `Wrapper<X>` comes to exist, so `X` meets the
@@ -101,7 +113,7 @@ check_struct_items :: fn(
         match item {
             is AST.StructLitSpread -> {
                 got :: check_expr(item.expr, st, typed, diags)
-                fields :: spread_source_fields(item, got, st, decl, typed, diags)
+                fields :: spread_source_fields(item, got, st, typed, diags)
                 if fields == null {
                     whole_spread = true
                 } else if covered == null {
@@ -111,7 +123,7 @@ check_struct_items :: fn(
                 }
             }
             is AST.StructLitField -> {
-                check_field(item, st, decl, typed, diags, provided)
+                check_field(item, st, typed, diags, provided)
             }
         }
     }
@@ -141,14 +153,13 @@ spread_source_fields :: fn(
     item: AST.StructLitSpread,
     got: Type,
     st: StructType,
-    decl: AST.StructDecl | null,
     typed: TypedProgram,
     diags: Diagnostic[*],
 ) -> string[*] | null {
     if is_assignable(got, st) {
         return null
     }
-    fields :: base_spread_fields(got, st, decl, typed)
+    fields :: base_spread_fields(got, st, typed)
     if fields == null {
         diags.push(
             typecheck_error(
@@ -166,37 +177,21 @@ spread_source_fields :: fn(
 base_spread_fields :: fn(
     got: Type,
     st: StructType,
-    decl: AST.StructDecl | null,
     typed: TypedProgram,
 ) -> string[*] | null {
     if got !is StructType {
         return null
     }
     base :: spread_base_of(st, got.symbol, typed, Set<i32> {}) else return null
-    if !is_assignable(got, spread_slot(base, st, decl)) {
+    if !is_assignable(got, base) {
         return null
     }
     fields :: typed.struct_fields[got.symbol.id] else return null
     return fields.keys().collect()
 }
 
-// The type a spread source must have to fill `base` in a literal of `st` : `base`, or its
-// shape when the literal binds none of the parameters of `st` (`Chain { ...pair }`), as a
-// field value matches its type.
-spread_slot :: fn(base: StructType, st: StructType, decl: AST.StructDecl | null) -> Type {
-    if leaves_type_args_unbound(st, decl) {
-        return erase_type_params(base)
-    }
-    return base
-}
-
-// A literal of `st` written without the type arguments of its struct (`Box { ... }`).
-leaves_type_args_unbound :: fn(st: StructType, decl: AST.StructDecl | null) -> bool =
-    decl is AST.StructDecl && st.args.len() < decl.type_params.len()
-
 check_field :: fn(
-    f: AST.StructLitField, st: StructType, decl: AST.StructDecl | null,
-    typed: TypedProgram, diags: Diagnostic[*], provided: string[*],
+    f: AST.StructLitField, st: StructType, typed: TypedProgram, diags: Diagnostic[*], provided: string[*],
 ) -> void {
     expected: Type | null = null
     field :: struct_field_info(typed, st.symbol.id, f.name)
@@ -222,13 +217,7 @@ check_field :: fn(
             "field `${f.name}` already provided in this struct literal"))
     }
     provided.push(f.name)
-    // A literal written without type arguments (`Box { .value = [4, 5] }`) binds
-    // none of its struct's parameters, so its fields match them as a pattern,
-    // except a free literal, which needs a type to land on and gets none
-    // (`Box { .value = 0 }` ; `Box<i32> { ... }` gives it one).
-    as_pattern :: leaves_type_args_unbound(st, decl) && !is_free_numeric(got)
-    want :: if as_pattern { erase_type_params(expected) } else { expected }
-    if !flows_into(got, want, f.value, typed) {
+    if !flows_into(got, expected, f.value, typed) {
         diags.push(mismatch_diagnostic(got, expected, f.value.span, .TypeMismatch, typed))
     }
 }

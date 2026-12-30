@@ -147,6 +147,7 @@ walk_bodies :: fn(decls: AST.Decl[], typed: TypedProgram, diags: Diagnostic[*]) 
         check_c_pad_fields(decl, typed, diags)
     }
     settle_fn_references(typed, diags)
+    reject_run_time_types(decls, typed, diags)
     zonk_module_tables(typed)
 }
 

@@ -76,7 +76,7 @@ is_cache_safe :: fn(op: Bc.Op) -> bool {
     if op is Bc.ArrayGet | Bc.ArraySet | Bc.ArrayLen                                                                           { return true }
     if op is Bc.LoadU8 | Bc.StoreU8                                                                                            { return true }
     if op is Bc.I32Const | Bc.I64Const | Bc.F64Const | Bc.BoolConst | Bc.CharConst                                             { return true }
-    if op is Bc.NullConst | Bc.StringConst | Bc.DataConst | Bc.TypeConst | Bc.SizeOfType | Bc.FnRef                             { return true }
+    if op is Bc.NullConst | Bc.StringConst | Bc.DataConst | Bc.FnRef                                                              { return true }
     if op is Bc.I32Add | Bc.I32Sub | Bc.I32Mul | Bc.I32Div | Bc.I32Mod | Bc.I32Neg                                             { return true }
     if op is Bc.I64Add | Bc.I64Sub | Bc.I64Mul | Bc.I64Div | Bc.I64Mod | Bc.I64Neg                                             { return true }
     if op is Bc.CheckedArith | Bc.CheckedNeg                                                                                   { return true }

@@ -143,8 +143,7 @@ written_fields :: fn(lit: AST.StructLitExpr, st: StructType, typed: TypedProgram
     for item in lit.items {
         if item is AST.StructLitSpread {
             got :: typed.expr_types[item.expr.id] else return null
-            decl :: typed.struct_decls[st.symbol.id]
-            given :: spread_source_fields(item, got, st, decl, typed, diag_sink()) else return null
+            given :: spread_source_fields(item, got, st, typed, diag_sink()) else return null
             out.push_all(given)
             continue
         }

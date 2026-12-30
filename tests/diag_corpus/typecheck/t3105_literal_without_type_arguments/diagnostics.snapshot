@@ -1,0 +1,4 @@
+[15:22] error[T3105] wrong number of type arguments: `Pair` takes 2, got 0 ; write them after the name, `Pair<...>`
+[21:13] error[T3105] wrong number of type arguments: `Pair` takes 2, got 0 ; write them after the name, `Pair<...>`
+[22:34] error[T3105] wrong number of type arguments: `Pair` takes 2, got 0 ; write them after the name, `Pair<...>`
+[23:14] error[T3105] wrong number of type arguments: `Tagged` takes 1, got 0 ; write them after the name, `Tagged<...>`

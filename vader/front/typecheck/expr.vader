@@ -242,6 +242,9 @@ settle_ambiguous_literal :: fn(
 /// Write the final type of `expr` into `expr_types`.
 record_expr :: fn(typed: TypedProgram, expr: AST.Expr, ty: Type) -> void {
     typed.expr_types[expr.id] = ty
+    if ty is TypeMetaType {
+        typed.types_as_values += 1
+    }
 }
 
 /// Map an `AST.Expr` to its variant name as a string. Read by the typed-ast dump
@@ -401,7 +404,9 @@ has_display :: fn(t: Type, typed: TypedProgram) -> bool = match t {
     is SelfType -> true
     // Already reported where the type failed to resolve.
     is UnresolvedType | AnyType | InferVar -> true
-    is TupleType | FnType | TypeMetaType -> false
+    is TupleType | FnType -> false
+    // Refused wherever a program would render it (`reject_run_time_types`).
+    is TypeMetaType -> true
 }
 
 all_display :: fn(types: Type[], typed: TypedProgram) -> bool {

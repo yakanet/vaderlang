@@ -46,8 +46,6 @@ export GcTypes :: struct {
     atom: i32 = -1
     /// The struct type of a function value (`closures.vader`).
     closure: i32 = -1
-    /// The struct type of a `type` value: the index of the type it names.
-    type_value: i32 = -1
     /// The struct type of a thread's record, in a program that starts threads
     /// (`threads.vader`).
     thread: i32 = -1
@@ -123,7 +121,6 @@ export gc_types_of :: fn(m: Bc.BytecodeModule) -> GcTypes {
     out.closure = out.add(
         [WasmField { .type = .EqRef }, WasmField { .type = .I32 }, WasmField { .type = .I32 }],
     )
-    out.type_value = out.add([WasmField { .type = .I32 }])
     if uses_threads(m) {
         out.thread = out.add([WasmField { .type = .EqRef }, WasmField { .type = .EqRef }])
     }
@@ -394,37 +391,6 @@ union_field :: fn(
     return ctx.define_tree_helper(key, HelperFrame { .signature }, body)
 }
 
-// `() -> type`: the value of the type `type_id`, made once, so that two values
-// of one type are the same reference, as `ref.eq` compares them.
-type_constant :: fn(ctx: ModuleCtx, type_id: i32) -> i32 {
-    key :: "type.${type_id}"
-    known :: ctx.helpers[key]
-    if known != null {
-        return known
-    }
-    return ctx.define_cached(key, struct_new(ctx.gc.type_value, [i32_const(type_id)]))
-}
-
-// `(type) -> i64`: the size of the type a `type` value names, read in a table
-// of the size of every type of the module, made once.
-size_of_type :: fn(ctx: ModuleCtx) -> i32 {
-    known :: ctx.helpers["size_of.type"]
-    if known != null {
-        return known
-    }
-    sizes: WasmExpression[*]: []
-    for t in ctx.module.types {
-        sizes.push(i64_const(Bc.size_of_bc_type(t)))
-    }
-    storage :: storage_type(ctx.gc, .I64)
-    table :: ctx.define_cached("size_of.table", array_new_fixed(storage, sizes))
-    named :: 0
-    frame :: HelperFrame { .signature = func_of([.EqRef], [.I64]) }
-    type_id :: struct_get(ctx.gc.type_value, 0, local_get(named))
-    body: WasmExpression[]: [array_get(storage, call(table, []), type_id)]
-    return ctx.define_tree_helper("size_of.type", frame, body)
-}
-
 // `ref.cast` of the bytecode: a value read out of a slot that holds any type, an
 // erased field say, pinned to the type it has. Out of a reference into a scalar
 // it unboxes; between two of one class it is nothing, every reference being held
@@ -582,7 +548,7 @@ type_test :: fn(ctx: ModuleCtx, type_id: i32, function: string) -> i32 | WasmUns
     target :: ctx.module.types[type_id]
     body: WasmExpression[*]: []
     if target is Bc.BcRef && target.trait_name == "" {
-        boxes: i32[*]: [ctx.gc.void_box, ctx.gc.type_value]
+        boxes: i32[*]: [ctx.gc.void_box]
         for class in BOXED_CLASSES {
             box :: ctx.gc.of_box[class] else continue
             boxes.push(box)

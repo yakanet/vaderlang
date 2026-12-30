@@ -1,0 +1,34 @@
+// The instances of a generic impl share the bodies of its members, so a member cannot tell
+// what a parameter of the impl stands for : T3087 on a comparison of types that reads one,
+// by its name or through `@type_of`. A parameter of a function of its own, `Self` in the
+// default member of a trait, and a type that names no parameter are known.
+
+module "snippet"
+
+Box :: struct<T> {
+    value: T
+}
+
+Told :: trait {
+    is_byte :: fn(self) -> bool
+    holds_byte :: fn(self) -> bool
+    is_word :: fn(self) -> bool = @type_of(self) == u64
+}
+
+Box<T> implements<T> Told {
+    is_byte :: fn(self) -> bool = T == u8
+    holds_byte :: fn(self) -> bool = @type_of(self.value) != u8
+}
+
+u64 implements Told {
+    is_byte :: fn(self) -> bool = u64 == u8
+    holds_byte :: fn(self) -> bool = Self == u8
+}
+
+same :: fn<A, B>() -> bool = A == B
+
+main :: fn() -> i32 {
+    box :: Box<u8> { .value = 1 }
+    told :: box.is_byte() || box.holds_byte() || same<u8, u64>()
+    return if told { 0 } else { 1 }
+}

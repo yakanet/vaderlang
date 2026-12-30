@@ -502,7 +502,7 @@ test_an_interned_row_holds_its_value_as_its_type_does :: fn() -> void {
     for t in samples {
         row :: ctx.types[intern_type(t, ctx)]
         assert(class_of_row(row) == val_type_of_type(t), "class of `${display_type(t)}`")
-        assert(i64(size_of_bc_type(row)) == slot_byte_size(t), "size of `${display_type(t)}`")
+        assert(i64(size_of_val_type(class_of_row(row))) == slot_byte_size(t), "size of `${display_type(t)}`")
     }
 }
 

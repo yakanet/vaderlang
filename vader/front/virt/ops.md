@@ -93,9 +93,6 @@ Push entry `<string>` of the string table.
 ### `data.const <data> <type>`
 Push the pre-built array at entry `<data>` of the data pool; `<type>` is its array type.
 
-### `type.const <type>`
-Push type `<type>` as a value: the run-time form of a `type`-typed expression.
-
 ## Globals
 
 ### `global.get <global>`
@@ -267,9 +264,6 @@ Narrow the static type of the top of the stack to `<type>`. Nothing happens at r
 ### `retag <type>`
 Name the precise type of the primitive on the stack as it enters a union or an erased
 slot: a `u8` constant is pushed as an `i32`, and the tag is what a later `is u8` reads.
-
-### `intrinsic size_of.type`
-Pop a type value, push its size in bytes as an `i64`.
 
 ## Integers
 

@@ -23,59 +23,30 @@
         "decorators": []
       },
       {
-        "kind": "FnDecl",
-        "name": "count_fields",
+        "kind": "ConstDecl",
+        "name": "TYPE_INDEX",
         "visibility": "private",
-        "typeParams": [],
-        "params": [
-          {
-            "name": "fs",
-            "type": {
-              "kind": "ArrayTypeExpr",
-              "element": {
-                "kind": "IdentExpr",
-                "name": "Field"
-              }
-            },
-            "defaultValue": null,
-            "variadic": false
-          }
-        ],
-        "returnType": {
-          "kind": "IdentExpr",
-          "name": "i32"
-        },
-        "body": {
-          "kind": "BlockExpr",
-          "stmts": [],
-          "trailing": {
-            "kind": "CallExpr",
-            "callee": {
+        "type": null,
+        "value": {
+          "kind": "IntrinsicCallExpr",
+          "name": "field_index",
+          "args": [
+            {
               "kind": "IdentExpr",
-              "name": "i32"
+              "name": "Field"
             },
-            "args": [
-              {
-                "name": null,
-                "value": {
-                  "kind": "CallExpr",
-                  "callee": {
-                    "kind": "FieldExpr",
-                    "target": {
-                      "kind": "IdentExpr",
-                      "name": "fs"
-                    },
-                    "field": "len"
-                  },
-                  "args": []
-                },
-                "spread": false
-              }
-            ]
-          }
+            {
+              "kind": "StringLitExpr",
+              "parts": [
+                {
+                  "kind": "text",
+                  "value": "type"
+                }
+              ]
+            }
+          ]
         },
-        "decorators": [],
-        "isExpressionBodied": true
+        "decorators": []
       },
       {
         "kind": "FnDecl",
@@ -91,21 +62,29 @@
           "kind": "BlockExpr",
           "stmts": [],
           "trailing": {
-            "kind": "CallExpr",
-            "callee": {
-              "kind": "IdentExpr",
-              "name": "count_fields"
+            "kind": "BinaryExpr",
+            "op": "sub",
+            "left": {
+              "kind": "CallExpr",
+              "callee": {
+                "kind": "IdentExpr",
+                "name": "i32"
+              },
+              "args": [
+                {
+                  "name": null,
+                  "value": {
+                    "kind": "IdentExpr",
+                    "name": "TYPE_INDEX"
+                  },
+                  "spread": false
+                }
+              ]
             },
-            "args": [
-              {
-                "name": null,
-                "value": {
-                  "kind": "SeqLitExpr",
-                  "elements": []
-                },
-                "spread": false
-              }
-            ]
+            "right": {
+              "kind": "IntLitExpr",
+              "value": "1n"
+            }
           }
         },
         "decorators": [],

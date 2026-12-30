@@ -4,29 +4,29 @@
   snippet.Wrapper :: struct { inner: i32 }  // snippet$Wrapper
   snippet.main :: fn() -> i32 {  // snippet$main
       {
-          __for_arr_0: type[*] = [@type(string), @type(i64)] :type[*]
-          __for_len_1: i64 = @array.len(__for_arr_0)
-          __for_i_2: i64 = 0
-          for __for_i_2 < __for_len_1 {
-              t: type = __for_arr_0[__for_i_2]
-              std.console.println<string>({
-                  __buf_3: Buffer = std_core$Intrinsic$new_byte_buffer(i64(34))
-                  __off_4: i64 = 0
-                  __off_4 = std.core.write_string_at(__buf_3, __off_4, "pair-arg size=")
-                  __off_4 = std.core.write_int(__buf_3, __off_4, @size_of.type(t))
-                  std.core.finish_buffer(__buf_3, __off_4)
-              } :string)
-          } @step {
-              __for_i_2 = __for_i_2 +% i64(1)
-          }
+          std.console.println<string>({
+              __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(34))
+              __off_1: i64 = 0
+              __off_1 = std.core.write_string_at(__buf_0, __off_1, "pair-arg size=")
+              __off_1 = std.core.write_int(__buf_0, __off_1, i64(4))
+              std.core.finish_buffer(__buf_0, __off_1)
+          } :string)
+          std.console.println<string>({
+              __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(34))
+              __off_3: i64 = 0
+              __off_3 = std.core.write_string_at(__buf_2, __off_3, "pair-arg size=")
+              __off_3 = std.core.write_int(__buf_2, __off_3, i64(8))
+              std.core.finish_buffer(__buf_2, __off_3)
+          } :string)
       }
-      args: type[*] = [] :type[*]
       std.console.println<string>({
-          __buf_5: Buffer = std_core$Intrinsic$new_byte_buffer(i64(38))
-          __off_6: i64 = 0
-          __off_6 = std.core.write_string_at(__buf_5, __off_6, "wrapper-arg count=")
-          __off_6 = std.core.write_int(__buf_5, __off_6, @array.len(args))
-          std.core.finish_buffer(__buf_5, __off_6)
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(48))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, "counts ")
+          __off_5 = std.core.write_int(__buf_4, __off_5, i64(0))
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, " ")
+          __off_5 = std.core.write_int(__buf_4, __off_5, i64(2))
+          std.core.finish_buffer(__buf_4, __off_5)
       } :string)
       return 0
   }

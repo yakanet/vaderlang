@@ -489,11 +489,9 @@ export LoweredIdent :: struct {
     fresh:  bool = false
 }
 
-/// A `type` reified as a value: emitted when a `TypeMeta`-typed ident
-/// flows into a value position. `type` carries the surrounding expression's
-/// static type (always `TypeMeta`) ; `value` carries the concrete `Type`
-/// the alias resolves to. The bytecode emitter interns `value` into the
-/// module's type table and emits a `type.const N` op.
+/// The type a type-valued expression stands for in this instance (`u64`, `@type_of(x)`,
+/// the `f.type` of an unrolled loop), `type` being the metatype. What reads it folds : an
+/// `==`, an intrinsic, a `@comptime for`. None is left for the CFG.
 export LoweredTypeConst :: struct {
     span:  Span
     type:  Type
@@ -796,7 +794,7 @@ export LoweredUnreachable :: struct {
 }
 
 /// Static-named compiler/runtime intrinsic. Used for desugared forms that
-/// don't have a user-visible call form (`size_of.type` backs `@size_of(T)`).
+/// don't have a user-visible call form (`array.reserve` backs `[] * n`).
 export LoweredIntrinsicCall :: struct {
     span:        Span
     type:        Type
@@ -845,7 +843,6 @@ export LoweredMakeClosure :: struct {
 /// Canonical intrinsic names embedded into `LoweredIntrinsicCall.name`.
 /// Kept as string constants rather than an enum so the bytecode emitter's
 /// dispatch table can key directly off the wire form.
-export INTRINSIC_SIZE_OF_TYPE :: "size_of.type"
 
 /// Array construction / bulk-mutation intrinsics. Each maps to a dedicated
 /// bytecode op (`intrinsic_op_for_name`) backed by a GC-coupled runtime fn: they
@@ -1069,6 +1066,3 @@ import "std/testing"
     assert_eq(project.const_inline.len(), 0)
 }
 
-@test test_intrinsic_constants_are_stable :: fn() -> void {
-    assert_eq(INTRINSIC_SIZE_OF_TYPE, "size_of.type")
-}

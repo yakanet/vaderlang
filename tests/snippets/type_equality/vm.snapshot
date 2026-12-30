@@ -1,6 +1,16 @@
 # stdout
-true false false true
-true true true false
-true false 8
+written  : true false true true
+alias    : true true true false
+distinct : false true false
+enum     : false false true
+range    : false true
+struct   : false true false
+array    : false true false
+union    : true false
+function : true false
+generic  : true false
+null     : true false
+branches : a point, a byte or a distance, a byte or a distance, something else
+default  : true false
 # exit
 0

@@ -239,7 +239,7 @@ check_instruction_storage :: fn(check: StorageCheck, ins: Instruction) -> void {
         // block.
         is InstrConst | InstrFnRef | InstrFnAddr | InstrFieldGet
          | InstrUnionFieldGet | InstrArrayGet | InstrArrayLen
-         | InstrDataConst | InstrGlobalGet | InstrTypeCheck | InstrTypeConst | InstrCast
+         | InstrDataConst | InstrGlobalGet | InstrTypeCheck | InstrCast
          | InstrCellGet | InstrMakeClosure | InstrDeferPush | InstrDeferPopExec -> {}
     }
 }

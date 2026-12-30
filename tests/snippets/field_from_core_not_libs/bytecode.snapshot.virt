@@ -1,22 +1,13 @@
 module _main
 type 0 scalar null
 type 1 scalar void
-type 2 array 3
-type 3 struct std_core$Field { name:5,type:6 }
-type 4 scalar i32
-type 5 scalar string
-type 6 ref _
-export main 1
+type 2 scalar i32
+export main 0
 
-fn 0 snippet$count_fields (ref) -> i32
-  local.get 0   ; arg 0
-  array.len
+fn 0 snippet$main () -> i32
+  i64.const 1
   i64.to_i32
-  return
-end
-
-fn 1 snippet$main () -> i32
-  array.new 2 0   ; std_core$Field[]
-  call 0   ; snippet$count_fields
+  i32.const 1
+  i32.checked_sub
   return
 end

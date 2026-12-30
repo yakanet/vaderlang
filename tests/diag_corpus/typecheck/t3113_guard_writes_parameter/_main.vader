@@ -15,8 +15,7 @@ export always :: fn(d: Weekday) -> bool {
 
 @returns(d in Weekend)
 export through_a_lambda :: fn(d: Weekday) -> bool {
-    move :: () -> void
-    {
+    move :: () -> {
         d = 6
     }
     move()

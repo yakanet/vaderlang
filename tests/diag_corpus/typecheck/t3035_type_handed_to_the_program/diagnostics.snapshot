@@ -1,0 +1,12 @@
+[18:1] warning[W0007] declaration is never used in its module: `Holder` is never used
+[19:11] error[T3035] a type is known at compile time only: take it as a type parameter, `fn<T>()`
+[22:16] error[T3035] a type is known at compile time only: take it as a type parameter, `fn<T>()`
+[22:1] warning[W0007] declaration is never used in its module: `width` is never used
+[24:19] error[T3035] a type is known at compile time only: take it as a type parameter, `fn<T>()`
+[33:13] error[T3035] a type is known at compile time only: a local can hold only a type written out, as an alias: `name :: <type-expr>`
+[34:13] error[T3035] a type is known at compile time only: name what it computes, `NAME :: @comptime ...`
+[35:22] error[T3035] a type is known at compile time only: walk the list with `@comptime for`, or count it with `.len()`
+[36:14] error[T3035] a type is known at compile time only: walk the list with `@comptime for`, or count it with `.len()`
+[39:22] error[T3035] a type is known at compile time only: name what it computes, `NAME :: @comptime ...`
+[40:15] error[T3035] a type is known at compile time only: name what it computes, `NAME :: @comptime ...`
+[42:26] error[T3035] a type is known at compile time only: read the `name` of the field, or compare its `type` with `==`

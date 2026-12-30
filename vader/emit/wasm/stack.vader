@@ -92,7 +92,7 @@ pushed_types :: fn(
             | Bc.BoolNe | Bc.BoolNot | Bc.StringEq | Bc.StringNe
             | Bc.StringCompare | Bc.RefEq | Bc.RefNe | Bc.TypeCheck
             | Bc.BufferToString | Bc.StringByteAt | Bc.StringByteSlice | Bc.StringIsAscii -> [.I32]
-        is Bc.I64Const | Bc.ArrayLen | Bc.SizeOfType | Bc.LoadSlotI64 | Bc.F64ToBits
+        is Bc.I64Const | Bc.ArrayLen | Bc.LoadSlotI64 | Bc.F64ToBits
             | Bc.I64Add | Bc.I64Sub | Bc.I64Mul | Bc.I64Div | Bc.I64Mod | Bc.I64Neg
             | Bc.I64BitNot | Bc.I64BitAnd | Bc.I64BitOr | Bc.I64BitXor | Bc.I64Shl | Bc.I64Shr
             | Bc.I64ShrU | Bc.U64Div | Bc.U64Mod | Bc.FnAddr | Bc.StringByteLen
@@ -100,7 +100,7 @@ pushed_types :: fn(
         is Bc.F64Const | Bc.LoadSlotF64 | Bc.BitsToF64 | Bc.BitsToF32 | Bc.F64Add
             | Bc.F64Sub | Bc.F64Mul | Bc.F64Div | Bc.F64Neg | Bc.F32Add | Bc.F32Sub
             | Bc.F32Mul | Bc.F32Div -> [.F64]
-            is Bc.NullConst | Bc.VoidConst | Bc.DataConst | Bc.TypeConst | Bc.FnRef
+            is Bc.NullConst | Bc.VoidConst | Bc.DataConst | Bc.FnRef
             | Bc.MakeClosure | Bc.StructNew | Bc.ArrayNew | Bc.ArrayReserve | Bc.ArrayRepeat
             | Bc.ArraySlice | Bc.ArrayRemoveLast | Bc.BufferNew | Bc.Retag -> [.EqRef]
         is Bc.CheckedArith | Bc.CheckedNeg -> [scalar_field_type(op.kind)]

@@ -38,37 +38,21 @@ check_let :: fn(s: AST.LetStmt, typed: TypedProgram, diags: Diagnostic[*]) -> vo
     // Downstream type-position references (e.g. `@size_of(t)`) read
     // through this map at lower time. Detection mirrors the
     // top-level `register_alias_const` path.
-    is_let_type_alias := false
-    if !s.mutable && declared is TypeMetaType {
-        sb :: s.binding
-        if sb is AST.SimpleBinding {
-            if is_type_expr(s.value, typed.resolved) {
-                sym_or_null :: typed.resolved.idents[sb.name_span.hash()]
-                if sym_or_null is Symbol {
-                    resolved_type :: type_from_expr(s.value, typed.resolved, diag_sink())
-                    typed.let_type_aliases[sym_or_null.id] = resolved_type
-                    is_let_type_alias = true
-                }
-            }
-        }
-    }
-    // T3035 : reject `type`-valued slots that aren't in-fn type aliases.
-    // The mutable form (`name := <type-expr>`) always fails since
-    // it implies a runtime Type value, which a local cannot hold. The immutable
-    // form fails only when the RHS isn't a structural type expression (e.g. a
-    // fn call returning type), since we can't pre-resolve it without VM
-    // execution.
-    if declared is TypeMetaType && !is_let_type_alias {
-        diags.push(
-            typecheck_error(
-                .TypeValuedSlotNotYetSupported,
-                s.span,
-                "a local can hold only a type written out, as an alias: `name :: <type-expr>`",
-            ),
-        )
+    // Any other local typed `type` is refused by `reject_run_time_types`.
+    if declared is TypeMetaType && names_a_local_type(s, typed) {
+        note_local_type(s, typed)
     }
     assign_binding_types(s.binding, declared, typed, diags)
     record_empty_array_init(s, declared, typed)
+}
+
+note_local_type :: fn(s: AST.LetStmt, typed: TypedProgram) -> void {
+    binding :: s.binding
+    if binding !is AST.SimpleBinding {
+        return
+    }
+    named :: typed.resolved.idents[binding.name_span.hash()] else return
+    typed.let_type_aliases[named.id] = type_from_expr(s.value, typed.resolved, diag_sink())
 }
 
 // The type of `s`'s value. A `::` binding with no annotation keeps the quantifier of

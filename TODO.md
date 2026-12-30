@@ -468,7 +468,7 @@ Architectural prerequisite for full mono → comptime migration. Built bottom-up
 
 **B.3: Type-typed bindings in comptime**
 - [ ] Resolver, typechecker, lower for `T: type: i32` in comptime context (today's gaps: *A local type alias works only in `@size_of`*, under *Typecheck and lowering*).
-- [ ] A diagnostic "type expression must be comptime-evaluable" (closes Layer 5b). T3035, once meant for it, is `TypeValuedSlotNotYetSupported` now: the new check takes a code of its own.
+- [ ] A diagnostic "type expression must be comptime-evaluable" (closes Layer 5b). T3035, once meant for it, is `TypeValueAtRunTime` now: the new check takes a code of its own.
 
 **B.4: Type-yielding operations**
 - [ ] `GenericInstExpr` in value position → `LoweredTypeConst`.

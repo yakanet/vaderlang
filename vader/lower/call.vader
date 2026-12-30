@@ -53,6 +53,8 @@ lower_call :: fn(ctx: FnLowerCtx, call: CallExpr, type: Type) -> LoweredExpr {
     if consumer_form != null { return consumer_form }
     intrinsic_form :: try_lower_intrinsic_call(ctx, call, type)
     if intrinsic_form != null { return intrinsic_form }
+    count_form :: try_lower_reflected_count(ctx, call, type)
+    if count_form != null { return count_form }
     static_form :: try_lower_static_member_call(ctx, call, type)
     if static_form != null { return observed(ctx, call, .Call, static_form) }
     forwarded_form :: try_lower_forwarded_call(ctx, call, type)
@@ -64,6 +66,25 @@ lower_call :: fn(ctx: FnLowerCtx, call: CallExpr, type: Type) -> LoweredExpr {
     method_form :: try_lower_method_call(ctx, call, type)
     if method_form != null { return method_form }
     return lower_plain_call(ctx, call, type)
+}
+
+// `@fields(T).len()`, `@type_args(T).len()` : the count itself, since no program holds a
+// list of types. Null for any other call.
+try_lower_reflected_count :: fn(ctx: FnLowerCtx, call: CallExpr, type: Type) -> LoweredExpr | null {
+    callee :: call.callee
+    if callee !is FieldExpr || callee.field != "len" {
+        return null
+    }
+    listed :: callee.target
+    if listed !is IntrinsicCallExpr {
+        return null
+    }
+    elements :: lower_expr(ctx, listed)
+    if elements !is LoweredArrayLit {
+        return null
+    }
+    observe_no_call(ctx, call, .Call, "reflected count")
+    return LoweredIntLit { .span = call.span, .type, .value = elements.elements.len() }
 }
 
 /// `call` through the generic fn instance or the fn the typecheck recorded, else

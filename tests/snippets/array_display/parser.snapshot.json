@@ -123,8 +123,11 @@
           {
             "name": "value",
             "type": {
-              "kind": "IdentExpr",
-              "name": "T"
+              "kind": "ArrayTypeExpr",
+              "element": {
+                "kind": "IdentExpr",
+                "name": "T"
+              }
             },
             "visibility": "public",
             "default": null
@@ -643,8 +646,17 @@
                           "expr": {
                             "kind": "StructLitExpr",
                             "typeName": {
-                              "kind": "IdentExpr",
-                              "name": "Box"
+                              "kind": "GenericInstExpr",
+                              "callee": {
+                                "kind": "IdentExpr",
+                                "name": "Box"
+                              },
+                              "typeArgs": [
+                                {
+                                  "kind": "IdentExpr",
+                                  "name": "i32"
+                                }
+                              ]
                             },
                             "items": [
                               {
@@ -685,8 +697,17 @@
                                 "value": {
                                   "kind": "StructLitExpr",
                                   "typeName": {
-                                    "kind": "IdentExpr",
-                                    "name": "Box"
+                                    "kind": "GenericInstExpr",
+                                    "callee": {
+                                      "kind": "IdentExpr",
+                                      "name": "Box"
+                                    },
+                                    "typeArgs": [
+                                      {
+                                        "kind": "IdentExpr",
+                                        "name": "i32"
+                                      }
+                                    ]
                                   },
                                   "items": [
                                     {

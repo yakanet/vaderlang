@@ -4,61 +4,21 @@
 #include <stdlib.h>
 #include <string.h>
 
-typedef struct vader_struct_std_core$Field_t vader_struct_std_core$Field_t;
-
-struct vader_struct_std_core$Field_t {
-	vader_obj_header_t header;
-	vader_string_t f_name;
-	vader_box_t f_type;
-};
-
 /* Compile-time atom table. */
 static const vader_atom_entry_t vader_atom_comptime_table[1] = { VADER_STATIC_ATOM("", 0u) };
 #define VADER_COMPTIME_ATOM_COUNT 0u
 
-static int32_t snippet$count_fields(void* l0);
 static int32_t snippet$main(void);
 
 typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 
-static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
-
-const vader_type_info_t vader_type_info_table[7] = {
-	[2] = {
-		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3u,
-	},
-	[3] = {
-		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Field_t),
-		.slot_size = 8,
-		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_std_core$Field_t, f_type) },
-		.ptr_count = 1,
-		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_std_core$Field_t, f_name) },
-		.string_count = 1,
-	},
-	[4] = { .slot_size = 4 },
-	[5] = { .slot_size = 4 },
-	[6] = { .slot_size = 16 },
-};
-const size_t vader_type_info_count = 7;
-
-static int32_t snippet$count_fields(void* l0) {
-	int64_t t0;
-	t0 = vader_array_length(((vader_array_t*) l0));
-	return ((int32_t) (int64_t) t0);
-}
+const vader_type_info_t vader_type_info_table[3] = { 0 };
+const size_t vader_type_info_count = 3;
 
 static int32_t snippet$main(void) {
-	void* t0 = NULL;
-	int32_t t1;
-	static const vader_gc_shape_t gc_shape = { .nraw = 1u };
-	void* gc_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(2u, 0u, VADER_ARRAY_KIND_REF, 3u);
-	t0 = (void*) _a0_arr;
-	t1 = snippet$count_fields(t0);
-	{ int32_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
+	int32_t t0;
+	t0 = vader_chk_sub(i32, ((int32_t) 1), INT32_C(1));
+	return t0;
 }
 
 int main(int argc, char** argv) {

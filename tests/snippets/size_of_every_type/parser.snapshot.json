@@ -2084,7 +2084,7 @@
                   ]
                 }
               },
-              "isComptime": false
+              "isComptime": true
             },
             {
               "kind": "LetStmt",

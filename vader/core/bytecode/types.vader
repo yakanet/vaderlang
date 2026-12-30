@@ -700,15 +700,6 @@ export class_of_row :: fn(t: BcType) -> ValType = match t {
 /// @param index  the row of the slot.
 export is_boxed_row :: fn(types: BcType[], index: i32) -> bool = class_of_row(types[index]) == .Any
 
-/// Byte size of the slot that carries a `BcType`, the width of its class
-/// (`class_of_row`): the same answer the lowerer folds for a static `@size_of` ;
-/// this one backs the run-time `size_of.type`, in the VM and through the C
-/// `slot_size` column.
-///
-/// @param t  the bytecode type-table entry.
-/// @return   the byte size in the runtime layout.
-export size_of_bc_type :: fn(t: BcType) -> i32 = size_of_val_type(class_of_row(t))
-
 /// Map an array's element `BcType` to the storage class its slots use.
 ///
 /// A concrete heap ref (struct/array/fn), and a union held as a ref (`Expr[]`,
@@ -875,17 +866,6 @@ test_bc_type_key_tells_the_kinds_apart :: fn() -> void {
 }
 
 @test
-test_size_of_a_scalar_is_its_width :: fn() -> void {
-    assert_eq(size_of_bc_type(BcScalar { .val = .U8 }), 1)
-    assert_eq(size_of_bc_type(BcScalar { .val = .I64 }), 8)
-}
-
-@test
-test_size_of_a_string_is_its_atom_id :: fn() -> void {
-    assert_eq(size_of_bc_type(BcScalar { .val = .String }), 4)
-}
-
-@test
 test_size_of_a_value_class_is_its_type_width :: fn() -> void {
     assert_eq(size_of_val_type(.U16), 2)
     assert_eq(size_of_val_type(.F32), 4)
@@ -901,15 +881,15 @@ test_size_of_a_reference_class_is_its_slot :: fn() -> void {
 }
 
 @test
-test_slot_size_of_concrete_reference_is_a_pointer :: fn() -> void {
-    assert_eq(size_of_bc_type(BcStruct { .name = "P", .fields = [], .c_name = "", .symbol_id = -1 }), 8)
-    assert_eq(size_of_bc_type(BcArray { .element = 0 }), 8)
-    assert_eq(size_of_bc_type(BcFn { .params = [], .return_type = 0 }), 8)
+test_a_concrete_reference_is_held_as_a_pointer :: fn() -> void {
+    assert(class_of_row(BcStruct { .name = "P", .fields = [], .c_name = "", .symbol_id = -1 }) == .Ref, "a struct")
+    assert(class_of_row(BcArray { .element = 0 }) == .Ref, "an array")
+    assert(class_of_row(BcFn { .params = [], .return_type = 0 }) == .Ref, "a function")
 }
 
 @test
-test_slot_size_of_erased_slot_is_a_box :: fn() -> void {
-    assert_eq(size_of_bc_type(BcUnion { .variants = [], .val = .Any }), 16)
-    assert_eq(size_of_bc_type(BcUnion { .variants = [], .val = .Ref }), 8)
-    assert_eq(size_of_bc_type(BcRef { .trait_name = "" }), 16)
+test_an_erased_slot_is_held_as_a_box :: fn() -> void {
+    assert(class_of_row(BcUnion { .variants = [], .val = .Any }) == .Any, "a union with a scalar")
+    assert(class_of_row(BcUnion { .variants = [], .val = .Ref }) == .Ref, "a union of objects")
+    assert(class_of_row(BcRef { .trait_name = "" }) == .Any, "an erased slot")
 }

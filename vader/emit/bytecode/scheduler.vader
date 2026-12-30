@@ -88,7 +88,6 @@ first_stack_operand :: fn(ins: Instruction) -> LocalId | null {
         is InstrFnAddr    -> return null
         is InstrDataConst -> return null
         is InstrGlobalGet -> return null
-        is InstrTypeConst -> return null
         is InstrMove      -> return ins.src
         is InstrBinOp     -> return ins.lhs
         is InstrUnOp      -> return ins.operand

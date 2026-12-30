@@ -15,10 +15,8 @@ import "vader/front/typecheck"
 import "toolchain/span"
 import "vader/lower/ir"
 
-// Preserve the `@<name>(args)` call shape. Comptime-foldable variants
-// (`@size_of`, `@type_kind`, ...) get baked at evaluation time and reach
-// the lowerer as bound `@comptime const` references ; what remains is
-// the runtime-bound shape, which the bytecode emit consumes.
+// The literal `@<name>(args)` folds to in this instance of the body ; no intrinsic is
+// left to the program. One whose type the instance leaves open is a stub.
 lower_intrinsic :: fn(ctx: FnLowerCtx, intrinsic: IntrinsicCallExpr, type: Type) -> LoweredExpr {
     // `@field(target, "name")` folds to `target.name` when the name
     // arg is a static string literal. Comptime-for unrolling can
@@ -54,55 +52,23 @@ lower_intrinsic :: fn(ctx: FnLowerCtx, intrinsic: IntrinsicCallExpr, type: Type)
     // the arg's underlying Type.
     folded :: try_fold_static_intrinsic(ctx, intrinsic, type)
     if folded != null { return folded }
-    args :: lower_in_order(ctx, intrinsic.args)
-    // Late-fold path : `@size_of` / `@align_of` / `@type_name` /
-    // `@type_kind` over a single arg that lowered to a
-    // `LoweredTypeConst` (e.g. via `@comptime for` substitution of
-    // `t`). The early `try_fold_static_intrinsic` reads the source
-    // AST so it can't see post-lower substitutions ; this catches
-    // the substituted shape.
-    late_folded :: try_late_fold_type_arg(intrinsic.intrinsic, args, intrinsic.span, type)
-    if !(late_folded is null) { return late_folded }
-    // `@size_of(x)` over a `type`-valued runtime expression routes
-    // through the dedicated `size_of.type` intrinsic so the bytecode
-    // emit picks the right opcode.
-    final_name :: runtime_intrinsic_name(intrinsic.intrinsic, args)
-    return LoweredIntrinsicCall {
-        .span = intrinsic.span, .type, .name = final_name,
-        .args,
+    // The variable of a `@comptime for` holds its type only once the copy is lowered.
+    if intrinsic.args.len() == 1 {
+        arg :: lower_expr(ctx, intrinsic.args[0])
+        if arg is LoweredTypeConst {
+            answer :: type_query(intrinsic.intrinsic, arg.value, intrinsic.span, type)
+            if answer != null {
+                return answer
+            }
+        }
     }
-}
-
-/// Late fold for the type-introspection intrinsics: fires when the
-/// arg lowered to a `LoweredTypeConst` (which can happen via
-/// `@comptime for` substitution that the early AST-level fold doesn't
-/// see). Returns null when the pattern doesn't match ; caller falls
-/// through to the runtime `LoweredIntrinsicCall`.
-try_late_fold_type_arg :: fn(
-    intrinsic: CompilerIntrinsic, args: LoweredExpr[], span: Span, type: Type,
-) -> LoweredExpr | null {
-    if args.len() != 1 {
-        return null
-    }
-    arg :: args[0]
-    if arg !is LoweredTypeConst {
-        return null
-    }
-    return type_query(intrinsic, arg.value, span, type)
-}
-
-// The name of the runtime intrinsic a call to `intrinsic` lowers to: `@size_of`
-// over a `type` value has its own.
-runtime_intrinsic_name :: fn(intrinsic: CompilerIntrinsic, args: LoweredExpr[]) -> string {
-    if intrinsic == .SizeOf && args.len() == 1 {
-        return INTRINSIC_SIZE_OF_TYPE
-    }
-    return intrinsic_name(intrinsic)
+    return stub(intrinsic.span, type,
+        "`@${intrinsic_name(intrinsic.intrinsic)}` of a type the instance leaves open")
 }
 
 /// Fold an intrinsic call to a literal when its arguments are known at lower
 /// time: the type the typer recorded in `type_expr_types`, or a local or comptime
-/// type alias. Null leaves the call to run.
+/// type alias. Null when they are not.
 try_fold_static_intrinsic :: fn(
     ctx: FnLowerCtx, intrinsic: IntrinsicCallExpr, type: Type,
 ) -> LoweredExpr | null = match intrinsic.intrinsic {
@@ -298,13 +264,14 @@ try_fold_field_index :: fn(ctx: FnLowerCtx, intrinsic: IntrinsicCallExpr, type: 
 }
 
 /// Fold `@type_of(x)` to a `LoweredTypeConst` carrying `x`'s static
-/// type. The arg is NOT evaluated (Zig-style `@TypeOf`): only the
-/// typed AST's recorded expr-type is read.
+/// type, the default one for a literal nothing pins (`@type_of(42)` is `i32`).
+/// The arg is NOT evaluated (Zig-style `@TypeOf`): only the typed AST's
+/// recorded expr-type is read.
 try_fold_type_of :: fn(
     ctx: FnLowerCtx, intrinsic: IntrinsicCallExpr, type: Type,
 ) -> LoweredExpr | null {
     if intrinsic.args.len() != 1 { return null }
-    arg_type :: expr_type(ctx.types, intrinsic.args[0])
+    arg_type :: default_free_members(expr_type(ctx.types, intrinsic.args[0]))
     return LoweredTypeConst {
         .span = intrinsic.span, .type, .value = arg_type,
     }
