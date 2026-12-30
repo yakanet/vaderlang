@@ -1651,9 +1651,6 @@ runtime_start :: fn(ctx: EmitCtx, shutdown: CStatement[] = []) -> CStatement[*] 
         )
     }
     body.push_all(shutdown)
-    // Every store this emitter writes carries the barrier a concurrent mark
-    // needs (`satb_barrier`).
-    body.push(CAssign { .target = verbatim("vader_gc_concurrent"), .value = number(1) })
     // The heap before any Vader code: a thread without one is not the program's,
     // and C may call a callback on this one before it first allocates.
     body.push(perform("vader_gc_init", []))

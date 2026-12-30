@@ -1000,10 +1000,6 @@ static void vader_old_maybe_major(void) {
     /* The live bytes count only the regions swept, and the baseline is the
      * last major's until the sweep ends. */
     if (vader_old_sweep_pending()) return;
-    if (!vader_gc_concurrent) {
-        vader_major_collect();
-        return;
-    }
     /* Past twice the threshold while a mark runs, the mark ends now. */
     if (vader_gc_marking) {
         if (vader_old_live() + atoms > 2u * threshold) vader_gc_cycle_finish();
@@ -1049,7 +1045,7 @@ static VADER_NOINLINE void* vader_gc_alloc_slow(vader_worker_t* w, size_t bytes)
     if (VADER_UNLIKELY(vader_old_sweep_pending())) vader_old_sweep_some();
     if (VADER_UNLIKELY(vader_gc_marking)) {
         if (!vader_gc_mark_some(w) && atomic_load(&g_gc_mark_drained)) vader_gc_cycle_finish();
-    } else if (VADER_UNLIKELY(g_gc_stress_conc && vader_gc_concurrent)) {
+    } else if (VADER_UNLIKELY(g_gc_stress_conc)) {
         vader_gc_cycle_start();
     }
     vader_arena_t* from = &w->young.from;

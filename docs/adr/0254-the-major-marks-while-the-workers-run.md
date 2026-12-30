@@ -8,6 +8,10 @@ Accepted (2026-12-22). Amends
 Amended by [0255](0255-the-workers-sweep-the-regions-the-major-leaves.md): the workers
 sweep the regions after the major.
 
+Amended (2026-12-30): every program the compiler emits carries the barrier, so
+nothing switches the concurrent mark on any more. A major with the world stopped
+remains for `runtime.collect()` and for the lack of room.
+
 ## Context
 
 A major stops every worker for the whole of its mark: with eight workers the
