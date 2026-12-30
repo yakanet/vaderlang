@@ -115,8 +115,68 @@ struct vader_struct_system_windows$SmallRect_t {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
+static inline void vader_host_std_core$Runtime$panic(vader_string_t a0) {
+	vader_panic(a0);
+}
+
+static inline int64_t vader_host_std_core$Scheduler$spawn_thread(void* a0, int64_t a1, vader_string_t a2, bool a3) {
+	return vader_scheduler_spawn_thread(a0, a1, a2, a3);
+}
+
+static inline int64_t vader_host_std_core$Scheduler$park_count(void) {
+	return vader_scheduler_park_count();
+}
+
+static inline void vader_host_std_core$Scheduler$park(void) {
+	vader_scheduler_park();
+}
+
+static inline void vader_host_std_core$Scheduler$wake(int64_t a0) {
+	vader_scheduler_wake(a0);
+}
+
+static inline void vader_host_std_core$Scheduler$sleep_for(int64_t a0) {
+	vader_scheduler_sleep_for(a0);
+}
+
+static inline void vader_host_std_core$Scheduler$cancel_thread(int64_t a0) {
+	vader_scheduler_cancel(a0);
+}
+
+static inline int64_t vader_host_std_core$Scheduler$current_thread(void) {
+	return vader_scheduler_current();
+}
+
+static inline bool vader_host_std_core$Scheduler$is_cancelled(void) {
+	return vader_scheduler_is_cancelled();
+}
+
+static inline bool vader_host_std_core$Scheduler$is_leaving(int64_t a0) {
+	return vader_scheduler_is_leaving(a0);
+}
+
+static inline void vader_host_std_core$Scheduler$lock_gates(void) {
+	vader_scheduler_lock_gates();
+}
+
+static inline void vader_host_std_core$Scheduler$unlock_gates(void) {
+	vader_scheduler_unlock_gates();
+}
+
+static inline void vader_host_std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex(void* a0) {
+	vader_scheduler_mutex_lock(a0);
+}
+
+static inline void vader_host_std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex(void* a0) {
+	vader_scheduler_mutex_unlock(a0);
+}
+
+static inline void vader_host_std_core$Scheduler$mutex_wait__std_runtime_scheduler_Mutex(void* a0) {
+	vader_scheduler_mutex_wait(a0);
+}
+
 static inline void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes(a0, 428u);
+	return (void*) vader_string_bytes(a0, 437u);
 }
 
 static inline vader_string_t vader_host_std_core$Runtime$bytes_to_string(void* a0) {
@@ -139,70 +199,6 @@ static inline void vader_host_std_core$Runtime$count_allocations(void) {
 	vader_gc_count_allocations();
 }
 
-static inline int64_t vader_host_std_core$Runtime$spawn_thread(void* a0, int64_t a1, vader_string_t a2, bool a3) {
-	return vader_scheduler_spawn_thread(a0, a1, a2, a3);
-}
-
-static inline int64_t vader_host_std_core$Runtime$park_count(void) {
-	return vader_scheduler_park_count();
-}
-
-static inline void vader_host_std_core$Runtime$park(void) {
-	vader_scheduler_park();
-}
-
-static inline void vader_host_std_core$Runtime$wake(int64_t a0) {
-	vader_scheduler_wake(a0);
-}
-
-static inline void vader_host_std_core$Runtime$sleep_for(int64_t a0) {
-	vader_scheduler_sleep_for(a0);
-}
-
-static inline void vader_host_std_core$Runtime$cancel_thread(int64_t a0) {
-	vader_scheduler_cancel(a0);
-}
-
-static inline int64_t vader_host_std_core$Runtime$current_thread(void) {
-	return vader_scheduler_current();
-}
-
-static inline bool vader_host_std_core$Runtime$is_cancelled(void) {
-	return vader_scheduler_is_cancelled();
-}
-
-static inline bool vader_host_std_core$Runtime$is_leaving(int64_t a0) {
-	return vader_scheduler_is_leaving(a0);
-}
-
-static inline void vader_host_std_core$Runtime$watch_readable(int64_t a0) {
-	vader_scheduler_watch_readable(a0);
-}
-
-static inline void vader_host_std_core$Runtime$watch_exit(int64_t a0) {
-	vader_scheduler_watch_exit(a0);
-}
-
-static inline void vader_host_std_core$Runtime$lock_gates(void) {
-	vader_scheduler_lock_gates();
-}
-
-static inline void vader_host_std_core$Runtime$unlock_gates(void) {
-	vader_scheduler_unlock_gates();
-}
-
-static inline void vader_host_std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex(void* a0) {
-	vader_scheduler_mutex_lock(a0);
-}
-
-static inline void vader_host_std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex(void* a0) {
-	vader_scheduler_mutex_unlock(a0);
-}
-
-static inline void vader_host_std_core$Runtime$mutex_wait__std_runtime_scheduler_Mutex(void* a0) {
-	vader_scheduler_mutex_wait(a0);
-}
-
 static inline bool vader_host_std_core$Runtime$wait_for(int64_t a0, int32_t a1, int64_t a2, bool a3) {
 	return vader_scheduler_wait(a0, a1, a2, a3);
 }
@@ -211,8 +207,12 @@ static inline void vader_host_std_core$Runtime$stop_waiting(int64_t a0) {
 	vader_scheduler_stop_waiting(a0);
 }
 
-static inline void vader_host_std_core$Runtime$panic(vader_string_t a0) {
-	vader_panic(a0);
+static inline void vader_host_std_core$Runtime$watch_readable(int64_t a0) {
+	vader_scheduler_watch_readable(a0);
+}
+
+static inline void vader_host_std_core$Runtime$watch_exit(int64_t a0) {
+	vader_scheduler_watch_exit(a0);
 }
 
 static inline uint8_t vader_host_std_core$Runtime$current_os(void) {
@@ -256,7 +256,7 @@ static inline vader_string_t vader_host_std_core$Runtime$ffi_call_frame(int64_t 
 	return vader_ffi_call_frame((void*) (intptr_t) a0, (vader_array_t*) a1, (vader_array_t*) a2);
 }
 
-static inline void vader_host_std_core$Runtime$task_ended(void) {
+static inline void vader_host_std_core$Scheduler$task_ended(void) {
 	vader_scheduler_task_ended();
 }
 
@@ -264,11 +264,11 @@ static inline int64_t vader_host_std_core$Runtime$atomic_add__std_task_AtomicInt
 	return vader_atomic_add(a0, a1);
 }
 
-static inline void* vader_host___copy__string__(void* a0) {
+static inline void* vader_host___copy__vader_front_typecheck_ImplEntry__(void* a0) {
 	return vader_deep_copy_ref(a0);
 }
 
-static inline void* vader_host___copy__vader_front_typecheck_ImplEntry__(void* a0) {
+static inline void* vader_host___copy__vader_core_wit_WitOwner(void* a0) {
 	return vader_deep_copy_ref(a0);
 }
 

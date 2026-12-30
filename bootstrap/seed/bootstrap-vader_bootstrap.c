@@ -18,7 +18,7 @@ int32_t vader_bootstrap$main(void* l0) {
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l0));
 	if ((t0 < INT64_C(3))) {
-		std_console$eprintln__string(3873u);
+		std_console$eprintln__string(4038u);
 		{ vader_gc_top = gc_frame.prev; return INT32_C(1); }
 	}
 	vader_array_t* _a0_slotarr = ((vader_array_t*) l0);
@@ -26,18 +26,18 @@ int32_t vader_bootstrap$main(void* l0) {
 	t1 = vader_array_box_slots(_a0_slotarr->buf)[vader_array_offset(_a0_slotarr) + (size_t) INT32_C(1)];
 	t2 = t1.payload.s;
 	l1 = std_path$to_path(t2);
-	vader_array_t* _a1_arr = vader_array_new(425u, 0u, VADER_ARRAY_KIND_BOXED, 1133u);
+	vader_array_t* _a1_arr = vader_array_new(434u, 0u, VADER_ARRAY_KIND_BOXED, 1168u);
 	l2 = (void*) _a1_arr;
-	vader_array_t* _a2_arr = vader_array_new(873u, 0u, VADER_ARRAY_KIND_REF, 2791u);
+	vader_array_t* _a2_arr = vader_array_new(889u, 0u, VADER_ARRAY_KIND_REF, 2907u);
 	l3 = (void*) _a2_arr;
-	vader_array_t* _a3_arr = vader_array_new(425u, 0u, VADER_ARRAY_KIND_BOXED, 1133u);
+	vader_array_t* _a3_arr = vader_array_new(434u, 0u, VADER_ARRAY_KIND_BOXED, 1168u);
 	l4 = (void*) _a3_arr;
-	vader_array_t* _a4_arr = vader_array_new(425u, 0u, VADER_ARRAY_KIND_BOXED, 1133u);
+	vader_array_t* _a4_arr = vader_array_new(434u, 0u, VADER_ARRAY_KIND_BOXED, 1168u);
 	l5 = (void*) _a4_arr;
-	vader_array_t* _a5_arr = vader_array_new(426u, 0u, VADER_ARRAY_KIND_I32, 1136u);
+	vader_array_t* _a5_arr = vader_array_new(435u, 0u, VADER_ARRAY_KIND_I32, 1171u);
 	l6 = (void*) _a5_arr;
 	vader_struct_std_collections$Map__string__string_t* _a6_obj = (vader_struct_std_collections$Map__string__string_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__string__string_t));
-	vader_obj_header_init(_a6_obj, 1589u);
+	vader_obj_header_init(_a6_obj, 1676u);
 	_a6_obj->f_ekeys = l4;
 	_a6_obj->f_evals = l5;
 	_a6_obj->f_index = l6;
@@ -47,8 +47,8 @@ int32_t vader_bootstrap$main(void* l0) {
 	_a6_obj->f_tombs = INT64_C(0);
 	l4 = (void*) _a6_obj;
 	vader_struct_vader_pipeline$BuildRequest_t* _a7_obj = (vader_struct_vader_pipeline$BuildRequest_t*) vader_gc_alloc(sizeof(vader_struct_vader_pipeline$BuildRequest_t));
-	vader_obj_header_init(_a7_obj, 2756u);
-	_a7_obj->f_emit = 2417u;
+	vader_obj_header_init(_a7_obj, 2871u);
+	_a7_obj->f_emit = 2521u;
 	_a7_obj->f_out = 0u;
 	_a7_obj->f_release = true;
 	_a7_obj->f_verify = false;

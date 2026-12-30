@@ -15,18 +15,18 @@ static bool std_console$write_text(uint8_t l0, vader_string_t l1);
 vader_box_t vader_fn_tramp_std_console$stderr_is_console$keep(void* env) {
 	(void) env;
 	std_console$stderr_is_console$keep();
-	return vader_box_obj(1134u, NULL);
+	return vader_box_obj(1169u, NULL);
 }
 
-vader_fn_t vader_fn_static_std_console$stderr_is_console$keep = VADER_STATIC_FN(978u, &vader_fn_tramp_std_console$stderr_is_console$keep);
+vader_fn_t vader_fn_static_std_console$stderr_is_console$keep = VADER_STATIC_FN(999u, &vader_fn_tramp_std_console$stderr_is_console$keep);
 
 vader_box_t vader_fn_tramp_std_console$stdout_is_console$keep(void* env) {
 	(void) env;
 	std_console$stdout_is_console$keep();
-	return vader_box_obj(1134u, NULL);
+	return vader_box_obj(1169u, NULL);
 }
 
-vader_fn_t vader_fn_static_std_console$stdout_is_console$keep = VADER_STATIC_FN(978u, &vader_fn_tramp_std_console$stdout_is_console$keep);
+vader_fn_t vader_fn_static_std_console$stdout_is_console$keep = VADER_STATIC_FN(999u, &vader_fn_tramp_std_console$stdout_is_console$keep);
 
 static bool std_console$Stream$Equals$equals(uint8_t l0, uint8_t l1) {
 	return l0 == l1;
@@ -35,7 +35,7 @@ static bool std_console$Stream$Equals$equals(uint8_t l0, uint8_t l1) {
 bool std_console$Stream$Equals$equals$guard(uint8_t l0, vader_box_t l1) {
 	uint8_t l2;
 	bool t0;
-	if (l1.tag == 1097u) {
+	if (l1.tag == 1130u) {
 		l2 = ((uint8_t) l1.payload.i);
 		t0 = std_console$Stream$Equals$equals(l0, l2);
 		return t0;
@@ -141,7 +141,8 @@ static bool std_console$stderr_is_console(void) {
 	l1 = (void*) &vader_fn_static_std_console$stderr_is_console$keep;
 	t1 = std_runtime_scheduler$run_gated(l0, l1);
 	if (!(t1)) {
-		vader_unreachable("singleton `stderr_is_console` called while it initialises");
+		vader_host_std_core$Runtime$panic(3677u);
+		vader_unreachable("a no-return call returned");
 	}
 	std_runtime_scheduler$leave_gate(l0);
 	t1 = vader_global$std_console$stderr_is_console$instance;
@@ -205,7 +206,8 @@ static bool std_console$stdout_is_console(void) {
 	l1 = (void*) &vader_fn_static_std_console$stdout_is_console$keep;
 	t1 = std_runtime_scheduler$run_gated(l0, l1);
 	if (!(t1)) {
-		vader_unreachable("singleton `stdout_is_console` called while it initialises");
+		vader_host_std_core$Runtime$panic(3679u);
+		vader_unreachable("a no-return call returned");
 	}
 	std_runtime_scheduler$leave_gate(l0);
 	t1 = vader_global$std_console$stdout_is_console$instance;
@@ -315,7 +317,7 @@ static bool std_console$write_text(uint8_t l0, vader_string_t l1) {
 	t0 = std_console$is_console(l0);
 	if (t0) {
 		l2 = (int64_t) vader_string_byte_len(l1);
-		vader_array_t* _a0_arr = vader_array_new(429u, 1u, VADER_ARRAY_KIND_U16, 1139u);
+		vader_array_t* _a0_arr = vader_array_new(438u, 1u, VADER_ARRAY_KIND_U16, 1174u);
 		((uint16_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (uint16_t) INT32_C(0);
 		t1 = (void*) _a0_arr;
 		vader_array_t* _a1_arr = vader_array_repeat((vader_array_t*) t1, (int64_t) l2);

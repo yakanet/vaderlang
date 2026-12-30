@@ -227,22 +227,82 @@ _Static_assert(((__typeof__(((struct winsize*) 0)->ws_ypixel)) -1 < 0) == 0, "st
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
+static inline void vader_host_std_core$Runtime$panic(vader_string_t a0) {
+	vader_panic(a0);
+}
+
 static inline void* vader_host___c_struct_at_system_posix_DarwinDirent(int64_t a0) {
 	struct dirent r = *((struct dirent*) (void*) (intptr_t) a0);
 	vader_struct_system_posix$DarwinDirent_t* obj0 = NULL;
 	obj0 = (vader_struct_system_posix$DarwinDirent_t*) vader_gc_alloc(sizeof(vader_struct_system_posix$DarwinDirent_t));
-	vader_obj_header_init(obj0, 1748u);
+	vader_obj_header_init(obj0, 1841u);
 	obj0->f_d_ino = (__typeof__(obj0->f_d_ino)) r.d_ino;
 	obj0->f_d_seekoff = (__typeof__(obj0->f_d_seekoff)) r.d_seekoff;
 	obj0->f_d_reclen = (__typeof__(obj0->f_d_reclen)) r.d_reclen;
 	obj0->f_d_namlen = (__typeof__(obj0->f_d_namlen)) r.d_namlen;
 	obj0->f_d_type = (__typeof__(obj0->f_d_type)) r.d_type;
-	obj0->f_d_name = (void*) vader_c_elements(428u, (int64_t) (intptr_t) r.d_name, 1024, VADER_ARRAY_KIND_U8, 1138u);
+	obj0->f_d_name = (void*) vader_c_elements(437u, (int64_t) (intptr_t) r.d_name, 1024, VADER_ARRAY_KIND_U8, 1173u);
 	return obj0;
 }
 
+static inline int64_t vader_host_std_core$Scheduler$spawn_thread(void* a0, int64_t a1, vader_string_t a2, bool a3) {
+	return vader_scheduler_spawn_thread(a0, a1, a2, a3);
+}
+
+static inline int64_t vader_host_std_core$Scheduler$park_count(void) {
+	return vader_scheduler_park_count();
+}
+
+static inline void vader_host_std_core$Scheduler$park(void) {
+	vader_scheduler_park();
+}
+
+static inline void vader_host_std_core$Scheduler$wake(int64_t a0) {
+	vader_scheduler_wake(a0);
+}
+
+static inline void vader_host_std_core$Scheduler$sleep_for(int64_t a0) {
+	vader_scheduler_sleep_for(a0);
+}
+
+static inline void vader_host_std_core$Scheduler$cancel_thread(int64_t a0) {
+	vader_scheduler_cancel(a0);
+}
+
+static inline int64_t vader_host_std_core$Scheduler$current_thread(void) {
+	return vader_scheduler_current();
+}
+
+static inline bool vader_host_std_core$Scheduler$is_cancelled(void) {
+	return vader_scheduler_is_cancelled();
+}
+
+static inline bool vader_host_std_core$Scheduler$is_leaving(int64_t a0) {
+	return vader_scheduler_is_leaving(a0);
+}
+
+static inline void vader_host_std_core$Scheduler$lock_gates(void) {
+	vader_scheduler_lock_gates();
+}
+
+static inline void vader_host_std_core$Scheduler$unlock_gates(void) {
+	vader_scheduler_unlock_gates();
+}
+
+static inline void vader_host_std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex(void* a0) {
+	vader_scheduler_mutex_lock(a0);
+}
+
+static inline void vader_host_std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex(void* a0) {
+	vader_scheduler_mutex_unlock(a0);
+}
+
+static inline void vader_host_std_core$Scheduler$mutex_wait__std_runtime_scheduler_Mutex(void* a0) {
+	vader_scheduler_mutex_wait(a0);
+}
+
 static inline void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes(a0, 428u);
+	return (void*) vader_string_bytes(a0, 437u);
 }
 
 static inline vader_string_t vader_host_std_core$Runtime$bytes_to_string(void* a0) {
@@ -265,70 +325,6 @@ static inline void vader_host_std_core$Runtime$count_allocations(void) {
 	vader_gc_count_allocations();
 }
 
-static inline int64_t vader_host_std_core$Runtime$spawn_thread(void* a0, int64_t a1, vader_string_t a2, bool a3) {
-	return vader_scheduler_spawn_thread(a0, a1, a2, a3);
-}
-
-static inline int64_t vader_host_std_core$Runtime$park_count(void) {
-	return vader_scheduler_park_count();
-}
-
-static inline void vader_host_std_core$Runtime$park(void) {
-	vader_scheduler_park();
-}
-
-static inline void vader_host_std_core$Runtime$wake(int64_t a0) {
-	vader_scheduler_wake(a0);
-}
-
-static inline void vader_host_std_core$Runtime$sleep_for(int64_t a0) {
-	vader_scheduler_sleep_for(a0);
-}
-
-static inline void vader_host_std_core$Runtime$cancel_thread(int64_t a0) {
-	vader_scheduler_cancel(a0);
-}
-
-static inline int64_t vader_host_std_core$Runtime$current_thread(void) {
-	return vader_scheduler_current();
-}
-
-static inline bool vader_host_std_core$Runtime$is_cancelled(void) {
-	return vader_scheduler_is_cancelled();
-}
-
-static inline bool vader_host_std_core$Runtime$is_leaving(int64_t a0) {
-	return vader_scheduler_is_leaving(a0);
-}
-
-static inline void vader_host_std_core$Runtime$watch_readable(int64_t a0) {
-	vader_scheduler_watch_readable(a0);
-}
-
-static inline void vader_host_std_core$Runtime$watch_exit(int64_t a0) {
-	vader_scheduler_watch_exit(a0);
-}
-
-static inline void vader_host_std_core$Runtime$lock_gates(void) {
-	vader_scheduler_lock_gates();
-}
-
-static inline void vader_host_std_core$Runtime$unlock_gates(void) {
-	vader_scheduler_unlock_gates();
-}
-
-static inline void vader_host_std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex(void* a0) {
-	vader_scheduler_mutex_lock(a0);
-}
-
-static inline void vader_host_std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex(void* a0) {
-	vader_scheduler_mutex_unlock(a0);
-}
-
-static inline void vader_host_std_core$Runtime$mutex_wait__std_runtime_scheduler_Mutex(void* a0) {
-	vader_scheduler_mutex_wait(a0);
-}
-
 static inline bool vader_host_std_core$Runtime$wait_for(int64_t a0, int32_t a1, int64_t a2, bool a3) {
 	return vader_scheduler_wait(a0, a1, a2, a3);
 }
@@ -337,8 +333,12 @@ static inline void vader_host_std_core$Runtime$stop_waiting(int64_t a0) {
 	vader_scheduler_stop_waiting(a0);
 }
 
-static inline void vader_host_std_core$Runtime$panic(vader_string_t a0) {
-	vader_panic(a0);
+static inline void vader_host_std_core$Runtime$watch_readable(int64_t a0) {
+	vader_scheduler_watch_readable(a0);
+}
+
+static inline void vader_host_std_core$Runtime$watch_exit(int64_t a0) {
+	vader_scheduler_watch_exit(a0);
 }
 
 static inline uint8_t vader_host_std_core$Runtime$current_os(void) {
@@ -382,7 +382,7 @@ static inline vader_string_t vader_host_std_core$Runtime$ffi_call_frame(int64_t 
 	return vader_ffi_call_frame((void*) (intptr_t) a0, (vader_array_t*) a1, (vader_array_t*) a2);
 }
 
-static inline void vader_host_std_core$Runtime$task_ended(void) {
+static inline void vader_host_std_core$Scheduler$task_ended(void) {
 	vader_scheduler_task_ended();
 }
 
@@ -411,7 +411,7 @@ static inline vader_box_t vader_host_system_posix$opendir$extern_import(vader_st
 	const void* r = opendir(c0);
 	VADER_FOREIGN_LEAVE();
 	vader_cstr_free_for(a0, c0);
-	return r == NULL ? vader_box_null() : vader_box_i64(1135u, (int64_t) (intptr_t) (void*) r);
+	return r == NULL ? vader_box_null() : vader_box_i64(1170u, (int64_t) (intptr_t) (void*) r);
 }
 
 static inline int32_t vader_host_system_posix$closedir$extern_import(vader_box_t a0) {
@@ -427,7 +427,7 @@ static inline vader_box_t vader_host_system_posix$readdir$extern_import(vader_bo
 	VADER_FOREIGN_ENTER("readdir");
 	const void* r = readdir(p0);
 	VADER_FOREIGN_LEAVE();
-	return r == NULL ? vader_box_null() : vader_box_i64(1135u, (int64_t) (intptr_t) (void*) r);
+	return r == NULL ? vader_box_null() : vader_box_i64(1170u, (int64_t) (intptr_t) (void*) r);
 }
 
 static inline int32_t vader_host_system_posix$open(vader_string_t a0, int32_t a1, int32_t a2) {
@@ -445,7 +445,7 @@ static inline vader_box_t vader_host_system_posix$realpath(vader_string_t a0, vo
 	VADER_FOREIGN_ENTER("realpath");
 	const char* r = realpath(c0, (void*) s1.ptr);
 	VADER_FOREIGN_LEAVE();
-	vader_box_t out = r == NULL ? vader_box_null() : vader_box_i64(1133u, (int64_t) vader_atom_intern(r, strlen(r)));
+	vader_box_t out = r == NULL ? vader_box_null() : vader_box_i64(1168u, (int64_t) vader_atom_intern(r, strlen(r)));
 	vader_cstr_free_for(a0, c0);
 	return out;
 }
@@ -645,7 +645,7 @@ static inline vader_box_t vader_host_system_posix$getcwd$extern_import(void* a0,
 	VADER_FOREIGN_ENTER("getcwd");
 	const char* r = getcwd((void*) s0.ptr, (size_t) a1);
 	VADER_FOREIGN_LEAVE();
-	vader_box_t out = r == NULL ? vader_box_null() : vader_box_i64(1133u, (int64_t) vader_atom_intern(r, strlen(r)));
+	vader_box_t out = r == NULL ? vader_box_null() : vader_box_i64(1168u, (int64_t) vader_atom_intern(r, strlen(r)));
 	return out;
 }
 
@@ -672,11 +672,11 @@ static inline void vader_host_system_runtime$vader_end_on_broken_pipe(void) {
 	return;
 }
 
-static inline void* vader_host___copy__string__(void* a0) {
+static inline void* vader_host___copy__vader_front_typecheck_ImplEntry__(void* a0) {
 	return vader_deep_copy_ref(a0);
 }
 
-static inline void* vader_host___copy__vader_front_typecheck_ImplEntry__(void* a0) {
+static inline void* vader_host___copy__vader_core_wit_WitOwner(void* a0) {
 	return vader_deep_copy_ref(a0);
 }
 
@@ -731,6 +731,10 @@ static inline void* vader_host___copy__vader_support_integer_Interval__(void* a0
 	return vader_deep_copy_ref(a0);
 }
 
+static inline void* vader_host___copy__vader_emit_c_ast_CAssign(void* a0) {
+	return vader_deep_copy_ref(a0);
+}
+
 static inline int32_t vader_host_system_darwin$ns_get_executable_path$extern_import(void* a0, void* a1) {
 	vader_slice_t s0 = vader_array_bytes((vader_array_t*) a0);
 	vader_slice_t s1 = vader_array_bytes((vader_array_t*) a1);
@@ -745,13 +749,9 @@ static inline vader_box_t vader_host_system_libc$getenv(vader_string_t a0) {
 	VADER_FOREIGN_ENTER("getenv");
 	const char* r = getenv(c0);
 	VADER_FOREIGN_LEAVE();
-	vader_box_t out = r == NULL ? vader_box_null() : vader_box_i64(1133u, (int64_t) vader_atom_intern(r, strlen(r)));
+	vader_box_t out = r == NULL ? vader_box_null() : vader_box_i64(1168u, (int64_t) vader_atom_intern(r, strlen(r)));
 	vader_cstr_free_for(a0, c0);
 	return out;
-}
-
-static inline void* vader_host___copy__vader_emit_c_ast_CAssign(void* a0) {
-	return vader_deep_copy_ref(a0);
 }
 
 #pragma GCC diagnostic pop

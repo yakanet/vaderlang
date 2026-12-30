@@ -7,10 +7,10 @@ static bool toolchain_project$leaves_project(vader_string_t l0);
 
 vader_box_t vader_fn_tramp___lambda_toolchain_project_1(void* env, vader_box_t a0) {
 	(void) env;
-	return vader_box_bool(1131u, __lambda_toolchain_project_1(((uint32_t) a0.payload.i)));
+	return vader_box_bool(1166u, __lambda_toolchain_project_1(((uint32_t) a0.payload.i)));
 }
 
-vader_fn_t vader_fn_static___lambda_toolchain_project_1 = VADER_STATIC_FN(998u, &vader_fn_tramp___lambda_toolchain_project_1);
+vader_fn_t vader_fn_static___lambda_toolchain_project_1 = VADER_STATIC_FN(1021u, &vader_fn_tramp___lambda_toolchain_project_1);
 
 static bool __lambda_toolchain_project_0(uint32_t l0) {
 	bool l1;
@@ -42,8 +42,8 @@ vader_box_t toolchain_project$asset_problem(vader_string_t l0) {
 	if (!(t0)) {
 		{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL); }
 	}
-	t1 = concat_3(2305u, l0, 1656u);
-	{ vader_box_t __vret = vader_box_string(1133u, t1); vader_gc_top = gc_frame.prev; return __vret; }
+	t1 = concat_3(2408u, l0, 1700u);
+	{ vader_box_t __vret = vader_box_string(1168u, t1); vader_gc_top = gc_frame.prev; return __vret; }
 }
 
 vader_box_t toolchain_project$entry_name_problem(vader_string_t l0) {
@@ -54,13 +54,13 @@ vader_box_t toolchain_project$entry_name_problem(vader_string_t l0) {
 	vader_gc_top = &gc_frame;
 	t0 = toolchain_project$is_portable_name(l0);
 	if (!(t0)) {
-		{ vader_gc_top = gc_frame.prev; return vader_box_string(1133u, 2468u); }
+		{ vader_gc_top = gc_frame.prev; return vader_box_string(1168u, 2573u); }
 	}
 	t0 = toolchain_project$is_windows_device_name(l0);
 	if (!(t0)) {
 		{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL); }
 	}
-	{ vader_gc_top = gc_frame.prev; return vader_box_string(1133u, 2467u); }
+	{ vader_gc_top = gc_frame.prev; return vader_box_string(1168u, 2572u); }
 }
 
 void* toolchain_project$entry_named(void* l0, vader_string_t l1) {
@@ -106,14 +106,14 @@ static bool toolchain_project$is_portable_name(vader_string_t l0) {
 	if (l0 == 0u) {
 		{ vader_gc_top = gc_frame.prev; return false; }
 	}
-	t0 = std_string$starts_with(l0, 517u);
+	t0 = std_string$starts_with(l0, 539u);
 	if (t0) {
 		{ vader_gc_top = gc_frame.prev; return false; }
 	}
 	l1 = std_string$chars(l0);
 	for (;;) {
 		l2 = std_string$StringChars$std_core$Iterator$next(l1);
-		if (!(l2.tag == 1699u)) {
+		if (!(l2.tag == 1789u)) {
 			t1 = ((uint32_t) l2.payload.i);
 			t0 = __lambda_toolchain_project_0(t1);
 			if (t0) {
@@ -137,22 +137,22 @@ static bool toolchain_project$is_windows_device_name(vader_string_t l0) {
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l1 = std_string$to_lower(l0);
-	vader_array_t* _a0_arr = vader_array_new(425u, 4u, VADER_ARRAY_KIND_BOXED, 1133u);
-	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 3u] = vader_box_string(1133u, 3327u);
-	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 2u] = vader_box_string(1133u, 2323u);
-	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 1u] = vader_box_string(1133u, 3413u);
-	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 0u] = vader_box_string(1133u, 2545u);
+	vader_array_t* _a0_arr = vader_array_new(434u, 4u, VADER_ARRAY_KIND_BOXED, 1168u);
+	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 3u] = vader_box_string(1168u, 3461u);
+	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 2u] = vader_box_string(1168u, 2426u);
+	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 1u] = vader_box_string(1168u, 3550u);
+	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 0u] = vader_box_string(1168u, 2651u);
 	t0 = (void*) _a0_arr;
 	t1 = std_core$$array$Contains$contains__string(t0, l1);
 	if (t1) {
 		{ vader_gc_top = gc_frame.prev; return true; }
 	}
 	if ((int64_t) vader_string_byte_len(l1) == INT64_C(4)) {
-		t1 = std_string$starts_with(l1, 2523u);
+		t1 = std_string$starts_with(l1, 2628u);
 		if (t1) {
 			l2 = true;
 		} else {
-			l2 = std_string$starts_with(l1, 3187u);
+			l2 = std_string$starts_with(l1, 3313u);
 		}
 	} else {
 		l2 = false;
@@ -180,24 +180,24 @@ static bool toolchain_project$leaves_project(vader_string_t l0) {
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l1 = (void*) &vader_fn_static___lambda_toolchain_project_1;
-	l2 = std_string$replace_chars_where(l0, l1, 579u);
-	t0 = std_string$starts_with(l2, 579u);
+	l2 = std_string$replace_chars_where(l0, l1, 601u);
+	t0 = std_string$starts_with(l2, 601u);
 	if (t0) {
 		l3 = true;
 	} else {
-		l3 = std_core$string$Contains$contains(l2, 611u);
+		l3 = std_core$string$Contains$contains(l2, 634u);
 	}
 	if (l3) {
 		{ vader_gc_top = gc_frame.prev; return true; }
 	}
-	t1 = std_string$split(l2, 579u);
-	t0 = std_core$$array$Contains$contains__string(t1, 532u);
+	t1 = std_string$split(l2, 601u);
+	t0 = std_core$$array$Contains$contains__string(t1, 554u);
 	{ bool __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
 vader_string_t toolchain_project$shown_module(vader_string_t l0) {
-	if (l0 == 1411u) {
-		return 2388u;
+	if (l0 == 1440u) {
+		return 2492u;
 	}
 	return l0;
 }
