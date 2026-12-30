@@ -342,13 +342,19 @@ literal_field_type :: fn(ctx: FnLowerCtx, st: StructType, field: StructField) ->
 //
 // A field the site does not provide takes its declared default, as in a user
 // literal, so a defaulted field can join a core struct without its synthesising
-// site naming it. Panics on an unrecorded struct or a declared field with
-// neither a value nor a default: both are compiler invariants for a
-// synthesised build (fail loud, never a silent wrong-slot write).
+// site naming it. Panics on an unrecorded struct, a declared field with neither
+// a value nor a default, or a provided field the struct does not declare: they
+// are compiler invariants for a synthesised build (fail loud, never a silent
+// wrong-slot write nor a default in the place of the value).
 build_core_struct_lit :: fn(ctx: FnLowerCtx, type: Type, fields: LoweredStructLitField[], span: Span) -> LoweredExpr {
     st :: struct_backing(type) else panic("build_core_struct_lit: not a struct type")
     declared :: ctx.typed.struct_fields[st.symbol.id]
         else panic("build_core_struct_lit: struct fields not indexed for ${st.symbol.name}")
+    for field in fields {
+        if field.name !in declared {
+            panic("build_core_struct_lit: ${st.symbol.name} declares no field `${field.name}`")
+        }
+    }
     ordered: LoweredStructLitField[*]: []
     site: DefaultSite | null = null
     for [_, field] in declared {
