@@ -159,3 +159,16 @@ If two candidates of one module are still tied after these ranks, the call is an
 In a generic body, a call is resolved once, against the type parameters. A first argument typed by `T`, or by a type that mentions it (`T[]`), reaches only the candidates whose first parameter accepts `T` itself, never an overload on a concrete type, and every instance runs the candidate chosen. With `describe :: fn<T: Display>(self: T)` and `describe :: fn(self: i32)`, `show :: fn<T: Display>(v: T) -> string = v.describe()` runs the generic one for `show(1)`. Behaviour that must differ by type goes through a trait bound (§*Specialization: the instance wins*).
 
 A function of the module and an imported function of the same name overload each other, and the local one wins a tie: `"".is_empty()` reaches the `is_empty` of `std/string`, and `b.is_empty()` a local `is_empty :: fn(self: Box) -> bool`. Two functions that two wildcard imports bring overload each other too.
+
+Named as a value, an overloaded function stands for the one whose type fits the slot it fills. With no function type to pick it, the name is an error:
+
+```vader
+area :: fn(c: Circle) -> f64 { ... }
+area :: fn(s: Square) -> f64 { ... }
+
+circles.map(area)               // the one on `Circle`
+f: fn(Square) -> f64: area      // the one on `Square`
+g :: area                       // error: nothing picks one
+```
+
+When several fit, the one that takes exactly the parameter types of the slot wins, then one that is not generic, then one of the module. If two are still tied, the name is an error.

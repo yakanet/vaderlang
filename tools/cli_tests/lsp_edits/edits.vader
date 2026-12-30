@@ -636,6 +636,8 @@ CALL_FORMS_SOURCE :: r"""
         println(v.describe())
         println(describe(v))
         println(2.describe())
+        of_integer: fn(i32) -> string: describe
+        println(of_integer(3))
         return twice(v).x
     }
     """
@@ -648,6 +650,7 @@ test_references_and_rename_follow_a_fn_through_every_call_form :: fn() -> void {
     method_form :: display_spot(position_of(src, "v.describe()", 2))
     bare_call :: display_spot(position_of(src, "describe(v)"))
     on_literal :: display_spot(position_of(src, "2.describe()", 2))
+    as_value :: display_spot(position_of(src, "string: describe", 8))
     add_decl :: display_spot(position_of(src, "add :: fn"))
     add_method :: display_spot(position_of(src, "v.add(v)", 2))
     add_operator :: display_spot(position_of(src, "v.add(v) + v"))
@@ -667,14 +670,14 @@ test_references_and_rename_follow_a_fn_through_every_call_form :: fn() -> void {
             ask_at("textDocument/prepareRename", position_of(src, "v.add(v)", 2)),
         ],
     )
-    // Each overload has its own calls.
+    // Each overload has its own calls, and the values that stand for it.
     assert_eq(
         starts(array_at(results[0], [])).join(" "),
         sorted([first_decl, method_form, bare_call]).join(" "),
     )
     assert_eq(
         starts(array_at(results[1], [])).join(" "),
-        sorted([second_decl, on_literal]).join(" "),
+        sorted([second_decl, on_literal, as_value]).join(" "),
     )
     renamed :: sole_file_edits(results[2])
     assert_eq(

@@ -1,0 +1,1 @@
+[9:10] error[T3032] ambiguous overload resolution: `area` is overloaded ; give it a function-typed slot, so one is picked: `fn(Circle, f64) -> f64`, `fn(Square, f64) -> f64`

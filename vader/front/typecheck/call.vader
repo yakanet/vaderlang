@@ -24,6 +24,7 @@ module "vader/front/typecheck"
 import "std/collections"
 import "std/iter"
 import "std/math"
+import "std/string"
 import "toolchain/diagnostics"
 import "vader/support/integer"
 AST :: import "toolchain/ast"
@@ -31,13 +32,21 @@ import "vader/core/types"
 import "vader/core/symbol"
 import "toolchain/span"
 
-// Whether a callee with these `candidates` names a fn with 2+ overloads: the only
-// shape where an argument's enum prefix is load-bearing, and where `pick_overload`
-// picks.
-has_overloads :: fn(candidates: FnCandidate[] | null) = candidates != null && candidates.len() >= 2
+/// The functions the name `e` is shared by : those `overload_candidates` gives when they
+/// are several. Null for a name that stands for one function, or for none.
+///
+/// @param e      an expression, a callee included.
+/// @param typed  the module it sits in.
+overload_set :: fn(e: AST.Expr, typed: TypedProgram) -> FnCandidate[*] | null {
+    candidates :: overload_candidates(e, typed) else return null
+    if candidates.len() < 2 {
+        return null
+    }
+    return candidates
+}
 
 // Inspect the callee : when it names a fn with 2+ overloads (`candidates`, from
-// `overload_candidates`), a bare name or a namespace member (`M.max`), pre-walk
+// `overload_set`), a bare name or a namespace member (`M.max`), pre-walk
 // arg[0] and pick the overload whose first param accepts it. Falls back to the
 // initial type when there is nothing to pick or none match.
 pick_overload :: fn(
@@ -48,19 +57,19 @@ pick_overload :: fn(
     diags: Diagnostic[*],
 ) -> Type {
     callee :: c.callee
-    if candidates == null || candidates.len() < 2 {
+    if candidates == null {
         return initial
     }
     if c.args.len() == 0 {
         return initial
     }
-    arg0_ty :: type_ahead(c.args[0].value, typed)
-    pick :: best_overload(c, candidates, arg0_ty, typed) else return initial
+    arg0 :: types_ahead(c.args[0].value, typed)
+    pick :: best_overload(c, candidates, arg0, typed) else return initial
     rival :: pick.rival
     if rival != null {
-        diags.push(ambiguity_error(callee_name(callee), arg0_ty, pick.best, rival, callee.span))
+        diags.push(ambiguity_error(callee_name(callee), arg0, pick.best, rival, callee.span))
     }
-    return commit_overload_pick(pick.best, c, typed)
+    return commit_overload_pick(pick.best, c, typed, diags)
 }
 
 // The type of the argument `arg`, read to choose a callee. The call checks `arg` once
@@ -73,18 +82,25 @@ type_ahead :: fn(arg: AST.Expr, typed: TypedProgram) -> Type {
     return ty
 }
 
+// The types the argument `arg` may take, read to choose a callee : one per function for
+// an overloaded name, whose function the callee's parameter then picks.
+types_ahead :: fn(arg: AST.Expr, typed: TypedProgram) -> Type[] {
+    named :: overload_set(arg, typed) else return [type_ahead(arg, typed)]
+    return named.map((c) -> erase_type_params(c.ty)).collect()
+}
+
 // The overload `pick_overload` settled on, and one ranked level with it.
 OverloadPick :: struct {
     best: FnCandidate
     rival: FnCandidate | null = null
 }
 
-// The overload `ranked_overload` finds for `arg0` as it is, else through its
+// The overload `ranked_overload` finds for the types `arg0` as they are, else through its
 // `Into`: `Into` is considered only when no overload takes it as it is.
 best_overload :: fn(
     c: AST.CallExpr,
     candidates: FnCandidate[],
-    arg0: Type,
+    arg0: Type[],
     typed: TypedProgram,
 ) -> OverloadPick | null {
     as_is :: ranked_overload(c, candidates, arg0, false, typed)
@@ -94,14 +110,14 @@ best_overload :: fn(
     return ranked_overload(c, candidates, arg0, true, typed)
 }
 
-// Among the `candidates` whose first param accepts `arg0`, the one with the
+// Among the `candidates` whose first param accepts a type of `arg0`, the one with the
 // highest `overload_rank`. Ties keep the first declared, unless `is_rival` says the
 // order is all that separates them. With `converting`, each candidate sees what
 // `arg0` becomes through its `Into` toward the param (`argument_in_slot`).
 ranked_overload :: fn(
     c: AST.CallExpr,
     candidates: FnCandidate[],
-    arg0: Type,
+    arg0: Type[],
     converting: bool,
     typed: TypedProgram,
 ) -> OverloadPick | null {
@@ -114,11 +130,14 @@ ranked_overload :: fn(
             continue
         }
         slot :: erase_type_params(ft.params[0])
-        arg :: argument_in_slot(arg0, slot, converting, typed) else continue
-        if !accepts_argument(arg, slot, typed) {
-            continue
+        exact_arity :: ft.params.len() == c.args.len()
+        rank: i32 = -1
+        for ty in arg0 {
+            arg :: argument_in_slot(ty, slot, converting, typed) else continue
+            if accepts_argument(arg, slot, typed) {
+                rank = max(rank, overload_rank(arg, ft.params[0], exact_arity, typed))
+            }
         }
-        rank :: overload_rank(arg, ft.params[0], ft.params.len() == c.args.len(), typed)
         if rank > best_rank {
             best = candidate
             best_rank = rank
@@ -236,10 +255,10 @@ pick_member_index :: fn(
     diags: Diagnostic[*],
 ) -> i64 | null {
     if c.args.len() > skipped {
-        arg0 :: type_ahead(c.args[skipped].value, typed)
+        arg0 :: types_ahead(c.args[skipped].value, typed)
         pick :: pick_by_first_arg(sigs, arg0, c.args.len() - skipped, typed)
         if pick.rival != null {
-            diags.push(member_ambiguity_error(field, sigs, "accept ${display_type(arg0)}"))
+            diags.push(member_ambiguity_error(field, sigs, "accept ${display_each(arg0)}"))
             return null
         }
         return pick.best else 0
@@ -276,13 +295,13 @@ ArgPick :: struct {
     rival: i64 | null = null
 }
 
-/// The member whose first parameter takes `arg` best, among `sigs`: each a member's
+/// The member whose first parameter takes a type of `arg` best, among `sigs`: each a member's
 /// signature without its receiver, already specialised for the use site.
 ///
 /// @param sigs   the members' signatures ; one that is no `FnType` is skipped.
-/// @param arg    the type of the use site's first argument.
+/// @param arg    the types the use site's first argument may take (`types_ahead`).
 /// @param arity  the use site's argument count, which an exact arity ranks above.
-pick_by_first_arg :: fn(sigs: Type[], arg: Type, arity: i64, typed: TypedProgram) -> ArgPick {
+pick_by_first_arg :: fn(sigs: Type[], arg: Type[], arity: i64, typed: TypedProgram) -> ArgPick {
     pick := ArgPick {}
     best_rank: i32 = -1
     for i in 0..<sigs.len() {
@@ -290,14 +309,17 @@ pick_by_first_arg :: fn(sigs: Type[], arg: Type, arity: i64, typed: TypedProgram
         if sig !is FnType || sig.params.len() == 0 {
             continue
         }
-        if !accepts_argument(arg, erase_type_params(sig.params[0]), typed) {
-            continue
+        slot :: erase_type_params(sig.params[0])
+        rank: i32 = -1
+        for ty in arg {
+            if accepts_argument(ty, slot, typed) {
+                rank = max(rank, overload_rank(ty, sig.params[0], sig.params.len() == arity, typed))
+            }
         }
-        rank :: overload_rank(arg, sig.params[0], sig.params.len() == arity, typed)
         if rank > best_rank {
             pick = ArgPick { .best = i }
             best_rank = rank
-        } else if rank == best_rank {
+        } else if rank == best_rank && pick.best != null {
             pick = ArgPick { .best = pick.best, .rival = i }
         }
     }
@@ -373,7 +395,7 @@ is_import_rival :: fn(best: FnCandidate, other: FnCandidate, typed: TypedProgram
 // T3032 for two overloads ranked level : two of one module differ by type, two of
 // imported modules name both modules and the ways to pick one.
 ambiguity_error :: fn(
-    name: string, arg0: Type, first: FnCandidate, other: FnCandidate, span: Span,
+    name: string, arg0: Type[], first: FnCandidate, other: FnCandidate, span: Span,
 ) -> Diagnostic {
     if first.symbol.module == other.symbol.module {
         return ambiguous_overload_error(name, arg0, first, other, span)
@@ -384,20 +406,26 @@ ambiguity_error :: fn(
 
 ambiguous_overload_error :: fn(
     name: string,
-    arg0: Type,
+    arg0: Type[],
     first: FnCandidate,
     other: FnCandidate,
     span: Span,
 ) -> Diagnostic = typecheck_error(
     .AmbiguousOverload,
     span,
-    "`${display_type(first.ty)}` and `${display_type(other.ty)}` both accept ${display_type(arg0)} for `${name}` : ${disambiguation_hint(arg0)}",
+    "`${display_type(first.ty)}` and `${display_type(other.ty)}` both accept ${display_each(arg0)} for `${name}` : ${disambiguation_hint(arg0)}",
 )
 
-// How to pick among overloads an argument of type `arg0` fits alike : an integer is
-// converted to one of their parameters, a union narrowed first.
-disambiguation_hint :: fn(arg0: Type) -> string {
-    if integer_values(arg0) != null {
+display_each :: fn(types: Type[]) -> string = types.map(display_type).join(" or ")
+
+// How to pick among overloads an argument of the types `arg0` fits alike : an integer is
+// converted to one of their parameters, an overloaded function given a type, a union
+// narrowed first.
+disambiguation_hint :: fn(arg0: Type[]) -> string {
+    if arg0.len() > 1 {
+        return "bind it to a local of a function type first"
+    }
+    if integer_values(arg0[0]) != null {
         return "convert it to the parameter type of the one to call"
     }
     return "narrow it with `if`/`match` first"
@@ -464,12 +492,40 @@ TRAIT_FIT: i32: 1
 // Record a chosen overload : patch the callee IdentExpr's type to the picked
 // signature, which the lowering types the callee and prepares the arguments
 // with, and keep the fn it runs.
-commit_overload_pick :: fn(picked: FnCandidate, c: AST.CallExpr, typed: TypedProgram) -> FnType {
+commit_overload_pick :: fn(
+    picked: FnCandidate, c: AST.CallExpr, typed: TypedProgram, diags: Diagnostic[*],
+) -> FnType {
     ft :: picked.ty
     typed.expr_types[c.callee.id] = ft
-    typed.chosen_fns[c.callee.id] = picked
+    note_overload_pick(c.callee, picked, typed, diags)
     typed.callees[c.callee.id] = direct_callee(picked.decl, false)
     return ft
+}
+
+/// Keep the function an overloaded name stands for, and report what using it is told.
+///
+/// @param e       the name, a callee or a value.
+/// @param picked  the function its arguments or its slot pick.
+/// @param typed   the module ; receives the pick in `chosen_fns`.
+/// @param diags   receives W0001 and T3153.
+note_overload_pick :: fn(
+    e: AST.Expr, picked: FnCandidate, typed: TypedProgram, diags: Diagnostic[*],
+) -> void {
+    typed.chosen_fns[e.id] = picked
+    report_deprecated_use(e, picked.symbol, typed, diags)
+    reject_refused_use(picked.decl, e.span, diags)
+}
+
+// W0001 : a use of a `@deprecated` declaration.
+report_deprecated_use :: fn(
+    e: AST.Expr, symbol: Symbol, typed: TypedProgram, diags: Diagnostic[*],
+) -> void {
+    message :: typed.resolved.deprecated_messages[symbol.id] else return
+    detail: string = "`${callee_name(e)}`"
+    if message != "" {
+        detail = "${detail}: ${message}"
+    }
+    diags.push(warning(.UseOfDeprecated, e.span, detail))
 }
 
 collect_overload_candidates :: fn(
@@ -753,22 +809,12 @@ callee_param_decls :: fn(c: AST.CallExpr, callee_ty: FnType, typed: TypedProgram
 // they line up with `callee_ty` (a mismatch stays positional rather than
 // mis-filling).
 namespace_member_params :: fn(fe: AST.FieldExpr, callee_ty: FnType, typed: TypedProgram) -> AST.FnParam[*] | null {
-    fd :: picked_namespace_decl(fe, typed) else return null
+    fd :: lookup_callee_fn_decl(fe, typed) else return null
     ps :: fd.params
     if ps.len() != callee_ty.params.len() {
         return null
     }
     return ps
-}
-
-// The declaration of the namespace member `e` that `pick_overload` chose, else
-// the one its name designates.
-picked_namespace_decl :: fn(e: AST.FieldExpr, typed: TypedProgram) -> AST.FnDecl | null {
-    chosen :: chosen_decl(typed, e.id)
-    if chosen != null {
-        return chosen
-    }
-    return lookup_callee_fn_decl(e, typed)
 }
 
 // Scan the local overload bucket for the candidate whose fn-type the
@@ -862,7 +908,7 @@ type_call :: fn(
     // overload whose first param accepts the first arg. A member several impls
     // of one trait offer is picked the same way.
     member_ty :: pick_member_overload(c, initial_callee_ty, expected, typed, diags)
-    candidates :: overload_candidates(c.callee, typed)
+    candidates :: overload_set(c.callee, typed)
     picked :: pick_overload(c, candidates, member_ty, typed, diags)
     callee_ty :: ufcs_generic_signature(c.callee, picked, typed)
     // `T(x)` cast-style call : treat the call as a conversion and return the target
@@ -934,7 +980,7 @@ type_call :: fn(
     }
     // See `TypedProgram.overloaded_arg_depth`. Raised around the ARGUMENTS only:
     // the callee was typed above, and the loop below has no early return.
-    overloaded :: has_overloads(candidates)
+    overloaded :: candidates != null
     if overloaded {
         typed.overloaded_arg_depth = typed.overloaded_arg_depth + 1
     }
@@ -1422,13 +1468,13 @@ repin_free_ufcs_receiver_at_instance :: fn(
     settle_free_at_slot(callee.target, substitute_map(chosen.ty.params[0], bindings), typed, diags)
 }
 
-/// The declaration a call's callee names: a bare or explicitly instantiated name
-/// (`f`, `f<...>`), through an import redirect, or a namespace-qualified `M.f`.
-/// Says nothing about overloads: `chosen_decl` holds the one typecheck picked.
+/// The declaration of the fn an expression names, called or taken as a value: a bare
+/// name (`f`), through an import redirect, or a namespace-qualified `M.f`. For an
+/// overloaded name, the one typecheck picked there, and the first until it has.
 ///
-/// @param callee  the call's callee expression.
-/// @param typed   the module the call sits in.
-/// @return        the `FnDecl`, or null when the callee is no named fn.
+/// @param callee  the expression, a call's callee say.
+/// @param typed   the module it sits in.
+/// @return        the `FnDecl`, or null when the expression is no named fn.
 export lookup_callee_fn_decl :: fn(callee: AST.Expr, typed: TypedProgram) -> AST.FnDecl | null {
     // A namespace-qualified name: `M.f`, the qualified form an aliased import
     // requires (T3078). It is a `FieldExpr`, not an ident, and
@@ -1438,10 +1484,15 @@ export lookup_callee_fn_decl :: fn(callee: AST.Expr, typed: TypedProgram) -> AST
     if callee is AST.FieldExpr {
         // The first declared overload : a bucket is never empty.
         overloads :: namespace_overloads(callee, typed) else return null
-        return overloads[0].decl
+        picked :: typed.chosen_fns[callee.id] else overloads[0]
+        return picked.decl
     }
     if callee !is AST.IdentExpr {
         return null
+    }
+    picked :: typed.chosen_fns[callee.id]
+    if picked != null {
+        return picked.decl
     }
     sym :: typed.resolved.idents[callee.span.hash()] else return null
     redirected :: declared_symbol(sym, typed)

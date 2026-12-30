@@ -315,15 +315,23 @@ recorded_type_args :: fn(
     return out
 }
 
-/// The instance of a generic fn named as a value at `node` (`name_of`, `M.f`, an
-/// alias `g` of one, `id<i32>`), at the type arguments the typecheck recorded there,
-/// registered for materialisation. Null when the site names none, or when a type
-/// argument is not concrete at this instance.
+/// The fn the typecheck recorded for the name `node` used as a value : one picked among
+/// its overloads (`area`, `M.area`), or the instance of a generic one (`name_of`, an
+/// alias `g` of one, `id<i32>`) at the type arguments recorded there, registered for
+/// materialisation. Null when the site names none, or when a type argument is not
+/// concrete at this instance.
 ///
 /// @param node  the name.
 /// @param type  the instance's fn type, as the site takes it.
 recorded_fn_reference :: fn(ctx: FnLowerCtx, node: Expr, type: Type) -> LoweredIdent | null {
-    fn_sym :: recorded_fn_symbol(ctx, node, .Reference) else return null
+    callee :: recorded_callee(ctx, node, .Reference)
+    if callee !is DirectFn {
+        return null
+    }
+    fn_sym :: ctx.project.fn_symbols[callee.decl.id] else return null
+    if callee.decl.type_params.len() == 0 {
+        return fn_reference(ctx, value_fn_symbol(ctx, fn_sym, type), node.span, type)
+    }
     mangled :: recorded_instance_mangle(ctx, node, .Reference, fn_sym) else return null
     return LoweredIdent { .span = node.span, .type, .symbol = instance_symbol(fn_sym, mangled) }
 }

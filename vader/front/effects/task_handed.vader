@@ -117,15 +117,8 @@ handed_fns :: fn(ctx: TaskCtx, typed: TypedProgram, site: Site) -> i32[*] {
 ///
 /// @param typed  the module that typed `e`.
 fn_node_of :: fn(ctx: TaskCtx, typed: TypedProgram, e: AST.Expr) -> i32 | null {
-    if e !is AST.IdentExpr {
-        return null
-    }
-    sym :: typed.resolved.idents[e.span.hash()] else return null
-    if sym.kind != .Fn {
-        return null
-    }
-    at :: sym.defined_at else return null
-    return ctx.fn_nodes[at]
+    decl :: lookup_callee_fn_decl(e, typed) else return null
+    return ctx.fn_nodes[decl.name_span]
 }
 
 /// The node of each function, by the span of its name.

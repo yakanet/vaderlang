@@ -187,17 +187,16 @@ declaring_struct :: fn(typed: TypedProgram, sym: Symbol, name: string) -> Symbol
     return field.owner.symbol
 }
 
-// The fn the call under the cursor runs, read off the typecheck: by name, the index
-// answers the first overload, and the resolver the first module that exports one.
-// Taken for a call only, and not for the one fn of the name the document declares,
-// which the index names alone. During an edit burst the typed project is the
-// previous text, as for `member_by_type`.
+// The fn the name under the cursor stands for, called or taken as a value, read off the
+// typecheck: by name, the index answers the first overload, and the resolver the first
+// module that exports one. Not taken for the one fn of the name the document declares,
+// which the index names alone. During an edit burst the typed project is the previous
+// text, as for `member_by_type`.
 chosen_overload :: fn(
     state: ServerState, uri: string, index: DocIndex, line: i32, character: i32,
 ) -> ExternalHit | null {
-    // The tokens first: the typed project costs a check of it.
     name_span :: index.span_at(line, character) else return null
-    if !names_a_call(index.source, name_span) || follows_a_dot(index.source, name_span.start.offset) {
+    if follows_a_dot(index.source, name_span.start.offset) {
         return null
     }
     if index.top_level_fn_count(index.name_at(line, character)) == 1 {
@@ -208,11 +207,13 @@ chosen_overload :: fn(
     return chosen_member(state, cursor.typed, expr_under(cursor), cursor.decls, [cursor.line, cursor.column])
 }
 
-// Whether the name at `name_span` is called: an opening parenthesis follows it.
-names_a_call :: fn(source: string, name_span: Span) -> bool =
-    name_span.end.offset < source.byte_len() && source.byte_at(name_span.end.offset) == '('
+// Whether the name under the cursor is called: an opening parenthesis follows it.
+names_a_call :: fn(index: DocIndex, line: i32, character: i32) -> bool {
+    end :: (index.span_at(line, character) else return false).end.offset
+    return end < index.source.byte_len() && index.source.byte_at(end) == '('
+}
 
-// The fn typecheck chose for the callee `e`: the fn a direct call runs, a free fn
+// The fn typecheck chose for `e`, a callee or a value: the fn a direct call runs, a free fn
 // a member access reaches, or the member of the impl its arguments picked among
 // several (`v.mul(2.0)`), as an entry of the file that declares it ; null when it
 // chose none, or when that declaration has no source file to index (a generated

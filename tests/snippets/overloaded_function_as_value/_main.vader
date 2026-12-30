@@ -1,0 +1,74 @@
+// An overloaded function named as a value stands for the one whose type fits the slot :
+// a local, a field, a parameter, an element, a result, and the callback of a generic call.
+module "snippet"
+
+import "std/console"
+import "std/iter"
+M :: import "std/math"
+
+Circle :: struct { radius: i32 }
+Square :: struct { side: i32 }
+
+area :: fn(s: Square) -> i32 = s.side * s.side
+area :: fn(c: Circle) -> i32 = 3 * c.radius * c.radius
+
+show :: fn(n: i64) -> string = "i64"
+show :: fn(n: i32) -> string = "i32"
+show :: fn<T>(value: T) -> string = "any ${@type_name(T)}"
+
+// The first function has the type of neither slot.
+run :: fn(render: fn(string) -> string) -> string = render("text")
+run :: fn(render: fn(string) -> string, times: i32) -> string = "${times} ${render("text")}"
+run :: fn(n: i32) -> string = "a number"
+
+// Each argument is known before the callback, whatever their order.
+render_last :: fn<T>(render: fn(T) -> string, value: T) -> string = render(value)
+
+Apply :: trait<T> {
+    feed :: fn(self, x: T) -> i32
+}
+
+Sink :: struct {}
+
+Sink implements Apply<string> {
+    feed :: fn(self, x: string) -> i32 = 0
+}
+
+Sink implements Apply<fn(Circle) -> i32> {
+    feed :: fn(self, x: fn(Circle) -> i32) -> i32 = x(Circle { .radius = 1 })
+}
+
+Gauge :: struct {
+    measure: fn(Circle) -> i32 = area
+}
+
+SQUARES: fn(Square) -> i32: area
+
+measured :: fn(c: Circle, measure: fn(Circle) -> i32 = area) -> i32 = measure(c)
+
+chosen :: fn() -> fn(Square) -> i32 = area
+
+apply :: fn<T>(value: T, render: fn(T) -> string) -> string = render(value)
+
+// The type parameter of this body fits the generic function alone.
+applied :: fn<T>(value: T) -> string = apply(value, show)
+
+main :: fn() -> i32 {
+    circle :: Circle { .radius = 2 }
+    square :: Square { .side = 3 }
+    of_circle: fn(Circle) -> i32: area
+    println("${of_circle(circle)} ${Gauge {}.measure(circle)} ${measured(circle)}")
+    println("${SQUARES(square)} ${chosen()(square)}")
+    each: (fn(Square) -> i32)[]: [area]
+    println("${each[0](square)} ${[circle, circle].map(area).collect()}")
+
+    println("${apply(i64(1), show)}, ${apply(1, show)}, ${apply(true, show)}, ${applied(1)}")
+    written :: show<bool>
+    println(written(true))
+    println("${run(show)}, ${run(show, 2)}, ${run(4)}")
+    println("${render_last(show, i64(1))}, ${Sink {}.feed(area)}, ${Sink {}.feed("")}")
+
+    magnitude: fn(i32) -> i32: M.abs
+    println("${magnitude(-4)}")
+    return 0
+}

@@ -32,8 +32,8 @@ import "toolchain/span"
 export FileScope :: struct {
     root:       Map<string, Symbol>
     ambiguous:  Map<string, string[*]>
-    /// The names of `ambiguous` only functions provide, which a call resolves
-    /// by overload.
+    /// The names of `ambiguous` only functions provide, which a call and a slot
+    /// resolve by overload.
     overloaded: Set<string> = Set<string> {}
     /// The modules the file imports by wildcard, `std/core` the prelude imports
     /// included: where a name no scope binds may be declared without `export`.
@@ -233,7 +233,7 @@ ResolveState :: struct {
     /// (`name -> modules`). Consulted by `walk_expr` to fire R2031 on an
     /// unqualified reference that resolves to one of them.
     ambiguous:        Map<string, string[*]>
-    /// The names of `ambiguous` only functions provide: no R2031 on a call.
+    /// The names of `ambiguous` only functions provide: no R2031 on them.
     overloaded:       Set<string> = Set<string> {}
     wildcards:        LoadedModule[*] = []
     /// Every file of the module -> its scope.
@@ -663,7 +663,7 @@ walk_decorators :: fn(self: ResolveState, decs: AST.Decorator[]) -> void {
         // in another module, is found by the typecheck.
         qualifier :: d.qualifier
         if qualifier != null {
-            self.walk_ident(qualifier, false)
+            self.walk_ident(qualifier)
             self.walk_decorator_args(d)
             continue
         }
@@ -1146,10 +1146,10 @@ private_owner :: fn(self: ResolveState, name: string) -> string | null {
     return null
 }
 
-// Bind `e` to the symbol its name designates. `called` when `e` is the callee
-// of a call: a name only functions of several wildcard imports provide is then
-// an overload, which the call's arguments resolve.
-walk_ident :: fn(self: ResolveState, e: AST.IdentExpr, called: bool) -> void {
+// Bind `e` to the symbol its name designates. A name only functions of several wildcard
+// imports provide is an overload : the arguments of a call pick one, and so does the
+// slot a value fills.
+walk_ident :: fn(self: ResolveState, e: AST.IdentExpr) -> void {
     if self.reads_a_parameter_in_default(e.name) {
         self.diags.push(resolver_error(.DefaultReadsParameter, e.span, "`${e.name}`"))
         return
@@ -1168,7 +1168,7 @@ walk_ident :: fn(self: ResolveState, e: AST.IdentExpr, called: bool) -> void {
         return
     }
     self.idents[e.span.hash()] = v
-    if called && e.name in self.overloaded {
+    if e.name in self.overloaded {
         return
     }
     self.check_wildcard_ambiguity(e.name, e.span, v)
@@ -1176,14 +1176,9 @@ walk_ident :: fn(self: ResolveState, e: AST.IdentExpr, called: bool) -> void {
 
 walk_expr :: fn(self: ResolveState, e: AST.Expr) -> void {
     match e {
-        is AST.IdentExpr -> { self.walk_ident(e, false) }
+        is AST.IdentExpr -> { self.walk_ident(e) }
         is AST.CallExpr -> {
-            callee :: e.callee
-            if callee is AST.IdentExpr {
-                self.walk_ident(callee, true)
-            } else {
-                self.walk_expr(callee)
-            }
+            self.walk_expr(e.callee)
             for t in e.type_args { self.walk_expr(t) }
             for a in e.args { self.walk_expr(a.value) }
         }

@@ -1,0 +1,11 @@
+// An overloaded function named as a value, where none of its types fits the slot.
+module "main"
+
+size :: fn(n: i32) -> i32 = n
+
+size :: fn(s: string) -> i32 = i32(s.byte_len())
+
+main :: fn() -> i32 {
+    f: fn(bool) -> i32: size
+    return f(true)
+}

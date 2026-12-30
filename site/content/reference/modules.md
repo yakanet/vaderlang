@@ -129,7 +129,7 @@ import "app/paint" { area }             // error: the wildcard already brings `a
 - The string of an `import` is a module name, resolved against the search roots (§*Include paths*).
 - Imports are file-scoped: each file of a module declares its own, and sees none of its siblings'.
 - A type or a constant that two wildcard imports export is an error only where it is used unqualified, and the error names every module that provides it. A declaration of the module or a rename binding of that name shadows the wildcards, and a name the prelude or a builtin provides always refers to that one. A namespace import, a rename or an exclusion settles an ambiguity.
-- Functions of one name overload instead, across wildcard imports and with the module's own (§*Function overloading*). Named without being called, a function that two wildcard imports export is still an error.
+- Functions of one name overload instead, across wildcard imports and with the module's own (§*Function overloading*).
 - A rename or a namespace alias cannot take the name of a type or constant the module declares, in any of its files. It can take a function's: the module's function keeps the unqualified name, and the imported one stays reachable by UFCS (§*Function overloading*); with the same signature, the two are a redefinition, an error. Either error is reported on the import. Two files of a module may import the same name.
 - There are no re-exports: a module publishes only what it declares. A module that fronts another wraps each binding it republishes.
 

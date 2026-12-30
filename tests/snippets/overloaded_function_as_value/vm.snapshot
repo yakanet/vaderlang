@@ -1,0 +1,11 @@
+# stdout
+12 12 12
+9 9
+9 [12, 12]
+i64, i32, any bool, any i32
+any bool
+any string, 2 any string, a number
+i64, 3, 0
+4
+# exit
+0

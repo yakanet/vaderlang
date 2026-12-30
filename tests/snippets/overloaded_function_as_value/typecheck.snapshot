@@ -1,0 +1,165 @@
+# Typecheck
+
+## tests/snippets/overloaded_function_as_value
+  FnDecl         applied              :: fn(T) -> string
+  TraitDecl      Apply                :: Apply<T>
+  FnDecl         apply                :: fn(T, fn(T) -> string) -> string
+  FnDecl         area                 :: fn(Square) -> i32
+  FnDecl         area                 :: fn(Circle) -> i32
+  FnDecl         chosen               :: fn() -> fn(Square) -> i32
+  StructDecl     Circle               :: Circle
+  StructDecl     Gauge                :: Gauge
+  FnDecl         main                 :: fn() -> i32
+  FnDecl         measured             :: fn(Circle, fn(Circle) -> i32) -> i32
+  FnDecl         render_last          :: fn(fn(T) -> string, T) -> string
+  FnDecl         run                  :: fn(fn(string) -> string) -> string
+  FnDecl         run                  :: fn(fn(string) -> string, i32) -> string
+  FnDecl         run                  :: fn(i32) -> string
+  FnDecl         show                 :: fn(i64) -> string
+  FnDecl         show                 :: fn(i32) -> string
+  FnDecl         show                 :: fn(T) -> string
+  StructDecl     Sink                 :: Sink
+  StructDecl     Square               :: Square
+  ConstDecl      SQUARES              :: fn(Square) -> i32
+  expr 12:32    BinaryExpr     :: i32
+  expr 12:32    FieldExpr      :: i32
+  expr 12:32    IdentExpr      :: Square
+  expr 12:41    FieldExpr      :: i32
+  expr 12:41    IdentExpr      :: Square
+  expr 13:32    BinaryExpr     :: i32
+  expr 13:32    BinaryExpr     :: i32
+  expr 13:36    FieldExpr      :: i32
+  expr 13:36    IdentExpr      :: Circle
+  expr 13:47    FieldExpr      :: i32
+  expr 13:47    IdentExpr      :: Circle
+  expr 15:32    StringLitExpr  :: string
+  expr 16:32    StringLitExpr  :: string
+  expr 17:37    StringLitExpr  :: string
+  expr 17:44    IntrinsicCallExpr :: string
+  expr 20:53    CallExpr       :: string
+  expr 20:53    IdentExpr      :: fn(string) -> string
+  expr 20:60    StringLitExpr  :: string
+  expr 21:65    StringLitExpr  :: string
+  expr 21:68    IdentExpr      :: i32
+  expr 21:77    CallExpr       :: string
+  expr 21:77    IdentExpr      :: fn(string) -> string
+  expr 21:84    StringLitExpr  :: string
+  expr 22:31    StringLitExpr  :: string
+  expr 25:69    CallExpr       :: string
+  expr 25:69    IdentExpr      :: fn(T) -> string
+  expr 25:76    IdentExpr      :: T
+  expr 38:53    CallExpr       :: i32
+  expr 38:53    IdentExpr      :: fn(Circle) -> i32
+  expr 38:55    StructLitExpr  :: Circle
+  expr 42:34    IdentExpr      :: fn(Circle) -> i32
+  expr 45:29    IdentExpr      :: fn(Square) -> i32
+  expr 47:56    IdentExpr      :: fn(Circle) -> i32
+  expr 47:71    CallExpr       :: i32
+  expr 47:71    IdentExpr      :: fn(Circle) -> i32
+  expr 47:79    IdentExpr      :: Circle
+  expr 49:39    IdentExpr      :: fn(Square) -> i32
+  expr 51:63    CallExpr       :: string
+  expr 51:63    IdentExpr      :: fn(T) -> string
+  expr 51:70    IdentExpr      :: T
+  expr 54:40    CallExpr       :: string
+  expr 54:40    IdentExpr      :: fn(T, fn(T) -> string) -> string
+  expr 54:46    IdentExpr      :: T
+  expr 54:53    IdentExpr      :: fn(T) -> string
+  expr 57:15    StructLitExpr  :: Circle
+  expr 58:15    StructLitExpr  :: Square
+  expr 59:35    IdentExpr      :: fn(Circle) -> i32
+  expr 60:13    StringLitExpr  :: string
+  expr 60:16    CallExpr       :: i32
+  expr 60:16    IdentExpr      :: fn(Circle) -> i32
+  expr 60:26    IdentExpr      :: Circle
+  expr 60:37    CallExpr       :: i32
+  expr 60:37    FieldExpr      :: fn(Circle) -> i32
+  expr 60:37    StructLitExpr  :: Gauge
+  expr 60:5     CallExpr       :: void
+  expr 60:5     IdentExpr      :: fn(T) -> void
+  expr 60:54    IdentExpr      :: Circle
+  expr 60:65    CallExpr       :: i32
+  expr 60:65    IdentExpr      :: fn(Circle, fn(Circle) -> i32) -> i32
+  expr 60:74    IdentExpr      :: Circle
+  expr 61:13    StringLitExpr  :: string
+  expr 61:16    CallExpr       :: i32
+  expr 61:16    IdentExpr      :: fn(Square) -> i32
+  expr 61:24    IdentExpr      :: Square
+  expr 61:35    CallExpr       :: fn(Square) -> i32
+  expr 61:35    CallExpr       :: i32
+  expr 61:35    IdentExpr      :: fn() -> fn(Square) -> i32
+  expr 61:44    IdentExpr      :: Square
+  expr 61:5     CallExpr       :: void
+  expr 61:5     IdentExpr      :: fn(T) -> void
+  expr 62:34    SeqLitExpr     :: (fn(Square) -> i32)[]
+  expr 62:35    IdentExpr      :: fn(Square) -> i32
+  expr 63:13    StringLitExpr  :: string
+  expr 63:16    CallExpr       :: i32
+  expr 63:16    IdentExpr      :: (fn(Square) -> i32)[]
+  expr 63:16    IndexExpr      :: fn(Square) -> i32
+  expr 63:24    IdentExpr      :: Square
+  expr 63:35    CallExpr       :: Iterator<i32>
+  expr 63:35    CallExpr       :: i32[*]
+  expr 63:35    FieldExpr      :: fn() -> i32[*]
+  expr 63:35    FieldExpr      :: fn(fn(Circle) -> i32) -> Iterator<i32>
+  expr 63:35    SeqLitExpr     :: Circle[2]
+  expr 63:36    IdentExpr      :: Circle
+  expr 63:44    IdentExpr      :: Circle
+  expr 63:5     CallExpr       :: void
+  expr 63:5     IdentExpr      :: fn(T) -> void
+  expr 63:56    IdentExpr      :: fn(Circle) -> i32
+  expr 65:13    StringLitExpr  :: string
+  expr 65:16    CallExpr       :: string
+  expr 65:16    IdentExpr      :: fn(T, fn(T) -> string) -> string
+  expr 65:22    CallExpr       :: i64
+  expr 65:22    IdentExpr      :: type
+  expr 65:30    IdentExpr      :: fn(i64) -> string
+  expr 65:40    CallExpr       :: string
+  expr 65:40    IdentExpr      :: fn(T, fn(T) -> string) -> string
+  expr 65:49    IdentExpr      :: fn(i32) -> string
+  expr 65:5     CallExpr       :: void
+  expr 65:5     IdentExpr      :: fn(T) -> void
+  expr 65:59    CallExpr       :: string
+  expr 65:59    IdentExpr      :: fn(T, fn(T) -> string) -> string
+  expr 65:71    IdentExpr      :: fn(bool) -> string
+  expr 65:81    CallExpr       :: string
+  expr 65:81    IdentExpr      :: fn(T) -> string
+  expr 66:16    GenericInstExpr :: fn(bool) -> string
+  expr 66:16    IdentExpr      :: fn(i64) -> string
+  expr 67:13    CallExpr       :: string
+  expr 67:13    IdentExpr      :: fn(bool) -> string
+  expr 67:5     CallExpr       :: void
+  expr 67:5     IdentExpr      :: fn(T) -> void
+  expr 68:13    StringLitExpr  :: string
+  expr 68:16    CallExpr       :: string
+  expr 68:16    IdentExpr      :: fn(fn(string) -> string) -> string
+  expr 68:20    IdentExpr      :: fn(string) -> string
+  expr 68:30    CallExpr       :: string
+  expr 68:30    IdentExpr      :: fn(fn(string) -> string, i32) -> string
+  expr 68:34    IdentExpr      :: fn(string) -> string
+  expr 68:47    CallExpr       :: string
+  expr 68:47    IdentExpr      :: fn(i32) -> string
+  expr 68:5     CallExpr       :: void
+  expr 68:5     IdentExpr      :: fn(T) -> void
+  expr 69:13    StringLitExpr  :: string
+  expr 69:16    CallExpr       :: string
+  expr 69:16    IdentExpr      :: fn(fn(T) -> string, T) -> string
+  expr 69:28    IdentExpr      :: fn(i64) -> string
+  expr 69:34    CallExpr       :: i64
+  expr 69:34    IdentExpr      :: type
+  expr 69:46    CallExpr       :: i32
+  expr 69:46    FieldExpr      :: fn(fn(Circle) -> i32) -> i32
+  expr 69:46    StructLitExpr  :: Sink
+  expr 69:5     CallExpr       :: void
+  expr 69:5     IdentExpr      :: fn(T) -> void
+  expr 69:59    IdentExpr      :: fn(Circle) -> i32
+  expr 69:69    CallExpr       :: i32
+  expr 69:69    FieldExpr      :: fn(string) -> i32
+  expr 69:69    StructLitExpr  :: Sink
+  expr 69:82    StringLitExpr  :: string
+  expr 71:32    FieldExpr      :: fn(i32) -> i32
+  expr 72:13    StringLitExpr  :: string
+  expr 72:16    CallExpr       :: i32
+  expr 72:16    IdentExpr      :: fn(i32) -> i32
+  expr 72:5     CallExpr       :: void
+  expr 72:5     IdentExpr      :: fn(T) -> void

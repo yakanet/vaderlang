@@ -22,7 +22,7 @@ AST :: import "toolchain/ast"
 infer_generic_inst :: fn(
     e: AST.GenericInstExpr, expected: Type | null, typed: TypedProgram, diags: Diagnostic[*],
 ) -> Type {
-    named :: check_keeping_quantifier(e.callee, typed, diags)
+    named :: settle_generic_overload(e.callee, e.type_args.len(), expected, typed, diags)
     if named is FnType && named.type_params.len() > 0 {
         return infer_fn_instance(e, named, expected, typed, diags)
     }

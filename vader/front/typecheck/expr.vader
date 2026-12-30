@@ -37,14 +37,22 @@ check_expr :: fn(
 ) -> Type {
     inferred :: infer_expr(expr, expected, typed, diags)
     got := inferred
-    if inferred is FnType && inferred.type_params.len() > 0 {
-        got = instantiate_fn_value(expr, inferred, expected, typed, diags)
-    }
     if inferred is FnType {
-        reject_callback_taking_value(expr, inferred, typed, diags)
+        got = settle_overload(expr, inferred, expected, typed, diags)
+    }
+    if got is FnType {
+        reject_callback_taking_value(expr, got, typed, diags)
+        if got.type_params.len() > 0 {
+            got = instantiate_fn_value(expr, got, expected, typed, diags)
+        }
     }
     return finish_check(expr, got, expected, typed, diags)
 }
+
+// Whether `e`, bound to `sym`, is an overloaded name : what using it is told waits for the
+// function its arguments or its slot pick (`note_overload_pick`).
+awaits_a_pick :: fn(e: AST.IdentExpr, sym: Symbol, typed: TypedProgram) -> bool =
+    (sym.kind == .Fn || sym.kind == .ImportBinding) && overload_set(e, typed) != null
 
 /// Type-check `expr` with no slot, keeping the quantifier of a generic function it
 /// names : the callee of a call, the value of an alias (`g :: id`), `f` in `f<T>`.
@@ -305,14 +313,10 @@ infer_expr :: fn(
                 if sym.kind == .Const {
                     settle_const_read(sym, expr.span, typed)
                 }
-                // W0001 : reference to a `@deprecated` decl.
-                msg :: typed.resolved.deprecated_messages[sym.id]
-                if !(msg is null) {
-                    detail: string = "`${expr.name}`"
-                    if msg != "" { detail = "`${expr.name}`: ${msg}" }
-                    diags.push(warning(.UseOfDeprecated, expr.span, detail))
+                if !awaits_a_pick(expr, sym, typed) {
+                    report_deprecated_use(expr, sym, typed, diags)
+                    reject_refused_use(lookup_callee_fn_decl(expr, typed), expr.span, diags)
                 }
-                reject_refused_use(lookup_callee_fn_decl(expr, typed), expr.span, diags)
             }
             // A namespace alias is reached through (`L.name`), never a value itself.
             if namespace_base_mod_id(expr, typed) != null {
@@ -340,7 +344,9 @@ infer_expr :: fn(
         is AST.FallbackExpr -> return infer_fallback(expr, expected, typed, diags)
         is AST.FieldExpr -> {
             member_type :: infer_field(expr, expected, typed, diags)
-            reject_refused_use(member_fn_decl(expr, typed), expr.span, diags)
+            if overload_set(expr, typed) == null {
+                reject_refused_use(member_fn_decl(expr, typed), expr.span, diags)
+            }
             return member_type
         }
         is AST.StructLitExpr -> return infer_struct_lit(expr, typed, diags)

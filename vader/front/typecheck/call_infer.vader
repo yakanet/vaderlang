@@ -71,14 +71,19 @@ type_generic_call :: fn(
         .typed,
     }
     seed_ufcs_infer(ctx, vars)
-    // Lambda arguments go last, once the other arguments and the result slot have
-    // bound what their parameters name.
+    // Lambda arguments and overloaded names go last, once the other arguments and the
+    // result slot have bound what their parameters name.
     arg_types: Type[*]: []
     lambdas: i64[*]: []
+    waiting: i64[*]: []
     for i in 0..<n {
-        if c.args[i].value is AST.LambdaExpr {
-            arg_types.push(TY_UNRESOLVED)
+        value :: c.args[i].value
+        if value is AST.LambdaExpr {
             lambdas.push(i)
+        }
+        if value is AST.LambdaExpr || overload_set(value, typed) != null {
+            arg_types.push(TY_UNRESOLVED)
+            waiting.push(i)
             continue
         }
         arg_types.push(check_infer_arg(ctx, i, diags))
@@ -89,9 +94,9 @@ type_generic_call :: fn(
     }
     if lambdas.len() > 0 {
         solve_through_lambdas(ctx, lambdas)
-        for i in lambdas {
-            arg_types[i] = check_infer_arg(ctx, i, diags)
-        }
+    }
+    for i in waiting {
+        arg_types[i] = check_infer_arg(ctx, i, diags)
     }
     // Keyed back by the declared parameters. A variable nothing solved stands for
     // its parameter from here on, so what was typed against it reads as the

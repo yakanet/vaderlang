@@ -1,0 +1,11 @@
+// Two wildcard imports each export an `area` : a call picks one by its argument, a value
+// by the function type it fills. With none, the name is ambiguous.
+module "snippet"
+
+import "snippet/circle"
+import "snippet/square"
+
+export measure :: fn(c: Circle) -> f64 {
+    f :: area
+    return f(c, 3.0)
+}

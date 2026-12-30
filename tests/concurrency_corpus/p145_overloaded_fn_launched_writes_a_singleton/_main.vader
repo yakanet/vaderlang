@@ -1,0 +1,30 @@
+// P145: a task launched on an overloaded name writes a singleton that main writes
+// too. The function declared first, which the task does not run, writes nothing.
+//
+// corpus: probe
+// expect: T3129
+
+module "snippet"
+
+import "std/task"
+
+Log :: struct {
+    lines: i64 = 0
+}
+
+@singleton
+log :: fn() -> Log = Log {}
+
+note :: fn(lines: i64) -> void {}
+
+note :: fn() -> void {
+    log().lines += 1
+}
+
+main :: fn() -> i32 {
+    t :: launch(note)
+    log().lines += 1
+    note(1)
+    _ :: t.join()
+    return 0
+}

@@ -439,8 +439,7 @@ traits_by_key :: fn(result: CheckResult) -> Map<string, AST.TraitDecl> {
 // name, a method value at the member's, any other role at `e` itself, once per fn,
 // and not again for the fn the call names (a `for` stepping a generator it calls).
 // A name aliasing a generic fn (`g :: id`) stays the local's : the fn it names is
-// an implicit site there, and a fn named as a value by its own name is the
-// identifier's site already.
+// an implicit site there.
 add_recorded_sites :: fn(
     index: IndexBuilder, typed: TypedProgram, e: AST.Expr, at: RecordedFns,
 ) -> void {
@@ -452,6 +451,9 @@ add_recorded_sites :: fn(
         span :: callee_name_span(site_name(e))
         if span != null {
             for decl in at.called {
+                add_named(index, RefSite { .span, .key = fn_key(decl) })
+            }
+            for decl in at.referenced {
                 add_named(index, RefSite { .span, .key = fn_key(decl) })
             }
         }
@@ -489,9 +491,10 @@ names_through_alias :: fn(typed: TypedProgram, e: AST.Expr) -> bool {
     return typed.fn_aliases[sym.id] != null
 }
 
-// The name a site designates its fn by : a call's callee, or the site itself.
+// The name a site designates its fn by : a call's callee, that of `f<i32>`, or the site
+// itself.
 site_name :: fn(e: AST.Expr) -> AST.Expr {
-    if e is AST.CallExpr {
+    if e is AST.CallExpr | AST.GenericInstExpr {
         return e.callee
     }
     return e

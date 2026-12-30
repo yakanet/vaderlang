@@ -1,4 +1,8 @@
-// vader/front/typecheck/fn_value: a generic function named as a value.
+// vader/front/typecheck/fn_value: a function named as a value, overloaded or generic.
+//
+// A name several functions share stands for the one whose type fits the slot it fills
+// (`settle_overload`), as a member several impls offer does.
+// docs/adr/0289-an-overloaded-function-as-a-value-is-picked-by-its-slot.md
 //
 // A name that designates a generic function outside a call (`apply(name_of, 5)`,
 // `xs.map(name_of)`, `h: fn(i32) -> i32: id`) instantiates it against the function
@@ -21,10 +25,144 @@ module "vader/front/typecheck"
 
 import "std/collections"
 import "std/iter"
+import "std/string"
 import "toolchain/span"
 import "toolchain/diagnostics"
 import "vader/core/types"
 AST :: import "toolchain/ast"
+
+/// The function an overloaded name stands for as a value : the one whose type fits the
+/// function type of the slot. Among several, one taking the very parameters of the slot
+/// wins, then one that is not generic, then one of this module.
+///
+/// @param expr      the expression typed.
+/// @param got       its type, that of the first function of the name.
+/// @param expected  the slot the value flows into ; null for none.
+/// @param typed     the module ; receives the `.Reference` site.
+/// @param diags     receives T3032 with no function-typed slot or no winner, T3001 when
+///                  no function fits.
+/// @return          the type of the function picked ; `got` for a name that is not
+///                  overloaded.
+settle_overload :: fn(
+    expr: AST.Expr,
+    got: FnType,
+    expected: Type | null,
+    typed: TypedProgram,
+    diags: Diagnostic[*],
+) -> Type {
+    candidates :: overload_set(expr, typed) else return got
+    return settle_among(expr, candidates, expected, typed, diags)
+}
+
+/// The generic function `callee<...>` names : of an overloaded name, only those taking
+/// that many type arguments are meant, the slot picking among several.
+///
+/// @param callee    the name the type arguments follow.
+/// @param written   how many are written.
+/// @param expected  the slot the instance flows into ; null for none.
+/// @param typed     the module.
+/// @param diags     receives what `settle_overload` reports.
+/// @return          the type of the function, its quantifier kept, or the type `callee`
+///                  names.
+settle_generic_overload :: fn(
+    callee: AST.Expr,
+    written: i64,
+    expected: Type | null,
+    typed: TypedProgram,
+    diags: Diagnostic[*],
+) -> Type {
+    got :: check_keeping_quantifier(callee, typed, diags)
+    candidates :: overload_set(callee, typed) else return got
+    generic :: candidates.filter((c) -> c.ty.type_params.len() >= written).collect()
+    if generic.len() == 0 {
+        return got
+    }
+    if generic.len() > 1 {
+        return settle_among(callee, generic, expected, typed, diags)
+    }
+    note_overload_pick(callee, generic[0], typed, diags)
+    return generic[0].ty
+}
+
+settle_among :: fn(
+    expr: AST.Expr,
+    candidates: FnCandidate[],
+    expected: Type | null,
+    typed: TypedProgram,
+    diags: Diagnostic[*],
+) -> Type {
+    slot :: slot_fn_type(settled_slot(expected, typed)) else {
+        diags.push(unpicked_overload(expr, candidates, "give it a function-typed slot, so one is picked"))
+        return TY_UNRESOLVED
+    }
+    wanted :: settled_part(slot)
+    fitting :: candidates.filter((c) -> fits_slot(c.ty, wanted)).collect()
+    if fitting.len() == 0 {
+        diags.push(typecheck_error(.TypeMismatch, expr.span,
+            "expected ${display_type(slot)}, got one of ${listed_types(types_of(candidates))}"))
+        return TY_UNRESOLVED
+    }
+    picked :: best_for_slot(fitting, wanted, typed) else {
+        diags.push(unpicked_overload(expr, fitting, "several fit ${display_type(slot)}"))
+        return TY_UNRESOLVED
+    }
+    decl :: picked.decl else return picked.ty
+    note_overload_pick(expr, picked, typed, diags)
+    if picked.ty.type_params.len() == 0 {
+        record_site(typed, expr, .Reference, DirectFn { .decl })
+    }
+    return picked.ty
+}
+
+// `slot` with what still waits on a variable of an enclosing call left open : it rules no
+// function out, and the function picked binds it (`U` in `xs.map(area)`).
+settled_part :: fn(slot: FnType) -> FnType =
+    mk_fn(slot.params.map(open_if_unbound).collect(), open_if_unbound(slot.return_type))
+
+open_if_unbound :: fn(t: Type) -> Type =
+    if type_contains_infer_var(t) { erase_type_params(t) } else { default_if_free(t) }
+
+// Whether a function of type `candidate` may fill `slot`. A type parameter takes any
+// type : its instance is unified with the slot next (`instantiate_fn_value`).
+fits_slot :: fn(candidate: FnType, slot: FnType) -> bool =
+    is_assignable(erase_type_params(candidate), slot)
+
+// The one function `fitting` leaves, narrowed by each preference that leaves some ; null
+// when several remain.
+best_for_slot :: fn(fitting: FnCandidate[], slot: FnType, typed: TypedProgram) -> FnCandidate | null {
+    preferences: (fn(FnCandidate) -> bool)[]: [
+        (c) -> type_list_equals(c.ty.params, slot.params),
+        (c) -> c.ty.type_params.len() == 0,
+        (c) -> c.symbol.module == typed.resolved.path,
+    ]
+    left := fitting
+    for preferred in preferences {
+        kept :: left.filter(preferred).collect()
+        if kept.len() > 0 {
+            left = kept
+        }
+    }
+    if left.len() > 1 {
+        return null
+    }
+    return left[0]
+}
+
+unpicked_overload :: fn(expr: AST.Expr, candidates: FnCandidate[], why: string) -> Diagnostic {
+    name :: candidates[0].symbol.name
+    return typecheck_error(.AmbiguousOverload, expr.span,
+        "`${name}` is overloaded ; ${why}: ${listed_types(types_of(candidates))}")
+}
+
+types_of :: fn(candidates: FnCandidate[]) -> Type[] {
+    types: Type[*]: []
+    for c in candidates {
+        types.push(c.ty)
+    }
+    return types
+}
+
+listed_types :: fn(types: Type[]) -> string = types.map((t) -> "`${display_type(t)}`").join(", ")
 
 /// The instance a generic function named by `expr` takes in the slot `expected`.
 ///

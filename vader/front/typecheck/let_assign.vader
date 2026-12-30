@@ -63,7 +63,10 @@ check_let_value :: fn(
     if s.mutable || ann != null {
         return check_expr(s.value, ann, typed, diags)
     }
-    got :: check_keeping_quantifier(s.value, typed, diags)
+    got := check_keeping_quantifier(s.value, typed, diags)
+    if got is FnType {
+        got = settle_overload(s.value, got, null, typed, diags)
+    }
     note_fn_alias(s, got, typed)
     return got
 }

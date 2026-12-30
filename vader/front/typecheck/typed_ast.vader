@@ -176,13 +176,13 @@ export GateRuntime :: struct {
     leave_gate: Symbol
 }
 
-/// The declaration of the fn typecheck chose for the call whose callee is
-/// `callee_id`, see `TypedProgram.chosen_fns`. Null when it chose none, or when
-/// the chosen fn's module produced no declaration.
+/// The declaration of the fn typecheck chose for the callee `callee_id`, or for the
+/// name taken as a value there, see `TypedProgram.chosen_fns`. Null when it chose none,
+/// or when the chosen fn's module produced no declaration.
 ///
-/// @param typed      the module the call was checked in.
-/// @param callee_id  the callee node : the `FieldExpr` of a UFCS call, the
-///                   `IdentExpr` of a direct one.
+/// @param typed      the module the name was checked in.
+/// @param callee_id  the node : the `FieldExpr` of a UFCS call, the `IdentExpr` of a
+///                   direct one or of a value.
 export chosen_decl :: fn(typed: TypedProgram, callee_id: i64) -> AST.FnDecl | null {
     chosen :: typed.chosen_fns[callee_id] else return null
     return chosen.decl
@@ -627,7 +627,8 @@ export TypedProgram :: struct {
     /// Callee id -> the fn typecheck chose for the call : the fn a UFCS `x.f(...)`
     /// dispatched to (keyed by the `FieldExpr`), the overload a direct call to
     /// an overloaded name picked (keyed by the `IdentExpr`: the resolver binds
-    /// that name to its first declaration).
+    /// that name to its first declaration). Name taken as a value -> the overload
+    /// its slot picked.
     ///
     /// Both picks rank the candidates the call site's FILE can see. Re-deriving
     /// the winner later gives a second answer to a question already answered,

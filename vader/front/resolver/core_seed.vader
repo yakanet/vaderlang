@@ -251,9 +251,8 @@ export wildcard_ambiguities :: fn(
     return out
 }
 
-/// The clashes of `ambiguous` between functions only. Those overload: a call
-/// picks one by its arguments (T3032 when none wins), while a reference that is
-/// not called has nothing to pick by and stays R2031.
+/// The clashes of `ambiguous` between functions only. Those overload: a call picks
+/// one by its arguments and a value by the slot it fills (T3032 when none wins).
 ///
 /// @param name_index  every loaded module by its declared name.
 /// @param ambiguous   the clashes `wildcard_ambiguities` reports.

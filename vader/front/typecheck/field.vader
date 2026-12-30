@@ -318,14 +318,10 @@ own_params :: fn(chosen: ImplMethod, typed: TypedProgram) -> Set<i32> | null {
 
 // T3032 : the members `sigs` several impls offer as `field` all `what`.
 member_ambiguity_error :: fn(field: AST.FieldExpr, sigs: Type[], what: string) -> Diagnostic {
-    names: string[*]: []
-    for s in sigs {
-        names.push("`${display_type(s)}`")
-    }
     return typecheck_error(
         .AmbiguousOverload,
         field.field_span,
-        "several impls' `${field.field}` ${what}: ${names.join(", ")}",
+        "several impls' `${field.field}` ${what}: ${listed_types(sigs)}",
     )
 }
 
@@ -656,7 +652,7 @@ try_free_fn_ufcs_dispatch :: fn(
 ) -> Type | null {
     free_ufcs :: try_free_fn_ufcs_with_first(e.field, target_ty, e.span.start.file, typed) else return null
     if free_ufcs.rival != null {
-        diags.push(ambiguity_error(e.field, target_ty, free_ufcs.winner, free_ufcs.rival, e.field_span))
+        diags.push(ambiguity_error(e.field, [target_ty], free_ufcs.winner, free_ufcs.rival, e.field_span))
     }
     first_param :: free_ufcs.winner.ty.params[0]
     typed.ufcs_receiver_types[e.id] = first_param

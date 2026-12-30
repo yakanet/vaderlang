@@ -370,6 +370,21 @@ test_definition_and_hover_on_an_overloaded_call_name_the_overload_it_runs :: fn(
     assert("Of its bytes." in hover, hover)
 }
 
+// Taken as a value, an overloaded name stands for the function its slot picks.
+@test
+test_definition_and_hover_on_an_overloaded_value_name_the_function_it_stands_for :: fn() -> void {
+    source :: "${OVERLOADS_SOURCE}\ncounter: fn(u8[]) -> i32: digits\n"
+    value :: position_of(source, "digits\n", 2)
+    results :: drive(
+        "definition_overloaded_value",
+        source,
+        [ask_at("textDocument/definition", value), ask_at("textDocument/hover", value)],
+    )
+    assert_eq(range_at(results[0], ["range"]), "6:0-6:6")
+    hover :: string_at(results[1], ["contents", "value"]) else ""
+    assert("Of its bytes." in hover, hover)
+}
+
 // The overloads live in a sibling file of the module: the resolver knows them by
 // name only, the call knows which one it runs.
 @test

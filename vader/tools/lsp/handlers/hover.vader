@@ -94,9 +94,8 @@ export handle_hover :: fn(state: ServerState, params: JsonValue) -> JsonValue {
 resolve_hit_at :: fn(state: ServerState, uri: string, idx: DocIndex, line: i32, character: i32) -> ExternalHit | null {
     // The typed lookups come BEFORE the document index, and that ordering is the
     // point: a same-file `b.cond` matches the first `cond` entry the document
-    // has, which is another struct's, and an overloaded call the first overload.
-    // Each declines cheaply unless its shape is there (a dot, an argument name,
-    // a call), so ordinary names are untouched.
+    // has, which is another struct's. Each declines cheaply unless its shape is
+    // there (a dot, an argument name), so ordinary names are untouched.
     by_type :: member_by_type(state, uri, idx, line, character)
     if by_type != null {
         return by_type
@@ -105,10 +104,25 @@ resolve_hit_at :: fn(state: ServerState, uri: string, idx: DocIndex, line: i32, 
     if field != null {
         return field
     }
+    by_name :: hit_by_name(state, uri, idx, line, character)
+    if by_name != null && by_name.target.kind != .Fn {
+        return by_name
+    }
+    // Unknown to the search by name, only a call is worth a check of the project.
+    if by_name == null && !names_a_call(idx, line, character) {
+        return null
+    }
+    // A name overloads share : the search by name answers the first of them.
     overload :: chosen_overload(state, uri, idx, line, character)
     if overload != null {
         return overload
     }
+    return by_name
+}
+
+// The declaration the document index has for the name under the cursor, else the one
+// its imports bring.
+hit_by_name :: fn(state: ServerState, uri: string, idx: DocIndex, line: i32, character: i32) -> ExternalHit | null {
     found :: idx.find_at(line, character)
     if found != null {
         return ExternalHit {

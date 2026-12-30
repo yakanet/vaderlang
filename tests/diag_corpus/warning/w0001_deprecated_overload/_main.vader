@@ -1,0 +1,14 @@
+// Of an overloaded name, only the uses that stand for the `@deprecated` function warn,
+// called or taken as a value.
+module "snippet"
+
+@deprecated("pass a string")
+size :: fn(n: i32) -> i32 = n
+
+size :: fn(s: string) -> i32 = i32(s.byte_len())
+
+main :: fn() -> i32 {
+    of_text: fn(string) -> i32: size
+    of_number: fn(i32) -> i32: size
+    return size("a") + of_text("b") + size(1) + of_number(2)
+}
