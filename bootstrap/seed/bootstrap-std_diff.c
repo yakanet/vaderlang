@@ -17,11 +17,11 @@ int64_t std_diff$edit_distance(vader_string_t l0, vader_string_t l1) {
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l2 = std_string$chars(l0);
-	vader_array_t* _a0_arr = vader_array_new(416u, 0u, VADER_ARRAY_KIND_CHAR, 1152u);
+	vader_array_t* _a0_arr = vader_array_new(425u, 0u, VADER_ARRAY_KIND_CHAR, 1176u);
 	l3 = (void*) _a0_arr;
 	for (;;) {
 		l4 = std_string$StringChars$std_core$Iterator$next(l2);
-		if (!(l4.tag == 1762u)) {
+		if (!(l4.tag == 1824u)) {
 			l5 = ((uint32_t) l4.payload.i);
 			vader_array_push_i32((vader_array_t*) l3, (int32_t) (uint32_t) l5);
 			continue;
@@ -30,11 +30,11 @@ int64_t std_diff$edit_distance(vader_string_t l0, vader_string_t l1) {
 	}
 	l2 = l3;
 	l6 = std_string$chars(l1);
-	vader_array_t* _a1_arr = vader_array_new(416u, 0u, VADER_ARRAY_KIND_CHAR, 1152u);
+	vader_array_t* _a1_arr = vader_array_new(425u, 0u, VADER_ARRAY_KIND_CHAR, 1176u);
 	l7 = (void*) _a1_arr;
 	for (;;) {
 		l4 = std_string$StringChars$std_core$Iterator$next(l6);
-		if (!(l4.tag == 1762u)) {
+		if (!(l4.tag == 1824u)) {
 			l5 = ((uint32_t) l4.payload.i);
 			vader_array_push_i32((vader_array_t*) l7, (int32_t) (uint32_t) l5);
 			continue;
@@ -42,7 +42,7 @@ int64_t std_diff$edit_distance(vader_string_t l0, vader_string_t l1) {
 		break;
 	}
 	l3 = l7;
-	vader_array_t* _a2_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I64, 1157u);
+	vader_array_t* _a2_arr = vader_array_new(428u, 0u, VADER_ARRAY_KIND_I64, 1181u);
 	l6 = (void*) _a2_arr;
 	l8 = vader_array_length(((vader_array_t*) l3));
 	if ((INT64_C(0) <= l8)) {
@@ -50,7 +50,7 @@ int64_t std_diff$edit_distance(vader_string_t l0, vader_string_t l1) {
 	} else {
 		l9 = INT64_C(0);
 	}
-	vader_array_t* _a3_arr = vader_array_reserve(419u, (int64_t) l9, VADER_ARRAY_KIND_I64, 1157u);
+	vader_array_t* _a3_arr = vader_array_reserve(428u, (int64_t) l9, VADER_ARRAY_KIND_I64, 1181u);
 	l10 = (void*) _a3_arr;
 	l9 = INT64_C(0);
 	l11 = (l9 <= l8);
@@ -89,7 +89,7 @@ int64_t std_diff$edit_distance(vader_string_t l0, vader_string_t l1) {
 	l9 = vader_array_length(((vader_array_t*) l2));
 	while ((l8 < l9)) {
 		t0 = vader_chk_add(i64, l8, INT64_C(1));
-		vader_array_t* _a4_arr = vader_array_new(419u, 1u, VADER_ARRAY_KIND_I64, 1157u);
+		vader_array_t* _a4_arr = vader_array_new(428u, 1u, VADER_ARRAY_KIND_I64, 1181u);
 		((int64_t*) _a4_arr->buf->slots)[vader_array_offset(_a4_arr) + 0u] = (int64_t) t0;
 		l10 = (void*) _a4_arr;
 		l12 = INT64_C(0);

@@ -111,6 +111,7 @@ struct vader_struct_system_windows$SmallRect_t {
 
 /* Headers named by a `CLibrary`: they own the prototypes below. */
 #include "vader.h"
+#include <math.h>
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
@@ -176,7 +177,7 @@ static inline void vader_host_std_core$Scheduler$mutex_wait__std_runtime_schedul
 }
 
 static inline void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes(a0, 420u);
+	return (void*) vader_string_bytes(a0, 429u);
 }
 
 static inline vader_string_t vader_host_std_core$Runtime$bytes_to_string(void* a0) {
@@ -317,6 +318,34 @@ static inline int64_t vader_host_vader_vm$callback_slot(int64_t a0, vader_string
 
 static inline void* vader_host___copy__vader_front_comptime_EvalResult(void* a0) {
 	return vader_deep_copy_ref(a0);
+}
+
+static inline double vader_host_std_math$sqrt(double a0) {
+	VADER_FOREIGN_ENTER("sqrt");
+	double r = sqrt(a0);
+	VADER_FOREIGN_LEAVE();
+	return r;
+}
+
+static inline double vader_host_std_math$floor(double a0) {
+	VADER_FOREIGN_ENTER("floor");
+	double r = floor(a0);
+	VADER_FOREIGN_LEAVE();
+	return r;
+}
+
+static inline double vader_host_std_math$ceil(double a0) {
+	VADER_FOREIGN_ENTER("ceil");
+	double r = ceil(a0);
+	VADER_FOREIGN_LEAVE();
+	return r;
+}
+
+static inline double vader_host_std_math$trunc(double a0) {
+	VADER_FOREIGN_ENTER("trunc");
+	double r = trunc(a0);
+	VADER_FOREIGN_LEAVE();
+	return r;
 }
 
 static inline void* vader_host___copy__vader_support_integer_Interval__(void* a0) {
