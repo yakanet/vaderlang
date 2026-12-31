@@ -85,6 +85,10 @@ member_call :: fn(
 // virtual `recv.method()` resolves at emit. Called for every construction (`note_construction`)
 // and every impl-member call (`build_ufcs_member`).
 queue_generic_impl_receiver :: fn(ctx: FnLowerCtx, recv: StructType) -> void {
+    // The body its instances share tests an array it holds as it does a trait value.
+    for arg in recv.args {
+        hold_arrays(ctx, arg)
+    }
     mono_args :: instance_types(recv.args)
     recv_key :: "#${recv.symbol.id}${mixed_any_suffix(ctx.project.impls, mono_args)}"
     if recv_key in ctx.project.generic_receivers.seen {
@@ -360,6 +364,9 @@ surface_array_into_trait :: fn(ctx: FnLowerCtx, value: Type, slot: Type) -> void
         return
     }
     wanted :: (union_variants(slot) else [slot]).filter_is<TraitType>().collect()
+    if !wanted.is_empty() {
+        hold_arrays(ctx, value)
+    }
     for t in with_required_traits(wanted, ctx.typed.resolved) {
         trait_decl :: ctx.typed.project.trait_decls[t.symbol.id] else continue
         trait_key :: trait_key_of(t.symbol)

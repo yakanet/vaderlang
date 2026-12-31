@@ -131,12 +131,9 @@ impl 11 std_core$Index
 impl 11 std_core$Into
 impl 17 std_core$ByteAccess
 impl 22 std_core$Iterator
-impl 25 std_core$Index
-impl 25 std_core$IndexSet
-impl 25 std_core$Contains
 impl 25 std_core$Into
-impl 36 std_core$Contains
 impl 36 std_core$Into
+impl 36 std_core$Contains
 impl 42 std_core$Iterator
 vtable snippet_zoo$Animal.legs 35 77
 vtable snippet_zoo$Animal.kind 35 78

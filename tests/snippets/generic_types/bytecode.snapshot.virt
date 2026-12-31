@@ -135,9 +135,6 @@ impl 17 std_core$Display
 impl 18 std_core$Display
 impl 19 snippet$Make
 impl 26 snippet$Report
-impl 32 snippet$Report
-impl 36 std_core$Display
-impl 40 std_core$Display
 impl 41 std_core$ByteAccess
 vtable std_core$Display.to_string 10 12
 vtable std_core$Display.to_string 16 25

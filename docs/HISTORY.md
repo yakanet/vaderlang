@@ -1748,6 +1748,12 @@ Closed by a review of the whole file, each entry replayed or read in the code at
 - [x] **A path imported twice in one file is accepted**, **closed 2026-12-31** (decided 2026-10-26): R2032 whatever the two forms, and it leads to the first import. Fifteen files of the tree imported a path twice, most of them `vader/core/bytecode` unqualified and as `Bc`.
 - [x] **`==` between two kinds no rule covers is accepted**, **closed 2026-12-31** (found 2026-10-26): `A.Red == B.Red`, an enum or a tuple beside another kind are T3001; a distinct still compares with its backing.
 
+- [x] **`is Trait` on a struct ignores the bounds of a generic impl**, **closed 2026-12-31** (found 2026-10-26): a `Box<bool>` is no `Show` when `Box<T> implements<T: Show> Show`, in the narrowing as at run time, and a test the tag cannot answer is T3087 (ADR 0301).
+
+- [x] **An array held as a trait value answers no to the test of another trait**, **closed 2026-12-31** (found 2026-12-31): the lowering pairs the arrays held as a trait, or by an erased type parameter, with the traits tested on one (ADR 0301).
+
+- [x] **A trait default naming another parameter of the trait is not substituted**, **closed 2026-12-31** (found 2026-12-31): `Conv<i32>` is `Conv<i32, i32>` with `Conv :: trait<From, To = From>`.
+
 ### Mid-IR and VM
 
 - [x] **`%` on `f64` emits the integer remainder**, **closed 2026-12-31** (found 2026-10-25): it calls `float_remainder` of `std/core`, written in Vader, so every target gives the same bits; the remainder is exact and has the sign of the dividend.

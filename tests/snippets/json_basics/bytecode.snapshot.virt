@@ -172,10 +172,10 @@ impl 28 std_core$Contains
 impl 28 std_core$Index
 impl 28 std_core$Into
 impl 28 json$ToJson
+impl 43 std_core$Into
 impl 43 json$ToJson
 impl 43 std_core$Index
 impl 43 std_core$Contains
-impl 43 std_core$Into
 impl 50 std_core$Error
 export main 1
 

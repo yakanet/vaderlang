@@ -200,12 +200,28 @@ Both implements Converts<i32> { convert :: fn(self, from: i32) -> string = "from
 by_default :: fn(c: Converts<i32>) -> string = c.convert(1)
 written_out :: fn(c: Converts<i32, string>) -> string = c.convert(1)
 
+// A default reads the parameters before it.
+Gives :: trait<From, To = From, All = To[]> {
+    give :: fn(self, from: From) -> To
+    all :: fn(self) -> All
+}
+
+Both implements Gives<i32> {
+    give :: fn(self, from: i32) -> i32 = from + 1
+    all :: fn(self) -> i32[] = [1, 2]
+}
+
+given :: fn(g: Gives<i32>) -> i32 = g.give(1)
+given_in_full :: fn(g: Gives<i32, i32, i32[]>) -> i32 = g.give(g.all()[1])
+given_by_a_bound :: fn<T: Gives<i32>>(g: T) -> i32 = g.give(3)
+
 trait_value_of_a_generic_receiver :: fn() -> void {
     both :: Both {}
     println("${point_of(both)} ${line_of(both)} ${i32_of(both)}")
     point :: Held<Place> { .value = Place { .x = 4 } }
     line :: Held<Line> { .value = Line { .y = 5 } }
     println("${point_of(point)} ${line_of(line)} ${i32_of(Held<i32> { .value = 6 })}")
+    println("${given(both)} ${given_in_full(both)} ${given_by_a_bound(both)}")
     println(by_default(both))
     println(written_out(both))
 }

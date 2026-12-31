@@ -494,7 +494,7 @@ export emit_bytecode_from_cfg :: fn(cfg: CFGProject, module_name: string, opts: 
         .functions  = ctx.functions,
         .imports    = ctx.imports,
         .exports    = ctx.exports,
-        .impl_table = build_impl_table_from_vtable(cfg.vtable_entries, cfg.trait_membership, ctx),
+        .impl_table = build_impl_table_from_vtable(cfg, ctx),
         .vtables    = build_vtables_from_entries(cfg.vtable_entries, ctx),
         .globals    = ctx.globals,
         .debug_tables,
@@ -674,10 +674,10 @@ has_receiver :: fn(row: VtableRow, type_index: i32) -> bool {
 // trait_name) seen in the vtable entries, for a struct, an array or an enum
 // receiver, the shapes whose run-time tag names their own type. Sole builder: the CFG emit path
 // is the only bytecode emit path there is.
-build_impl_table_from_vtable :: fn(entries: LoweredVtableEntry[], membership: Map<i32, string[*]>, ctx: EmitterCtx) -> BcImplEntry[*] {
+build_impl_table_from_vtable :: fn(cfg: CFGProject, ctx: EmitterCtx) -> BcImplEntry[*] {
     out: BcImplEntry[*]: []
     seen :: Map<string, bool> {}
-    for entry in entries {
+    for entry in cfg.vtable_entries {
         // Only honour vtable entries whose receiver is *already*
         // interned (i.e. some real call site referenced it). intern_type
         // here would otherwise mint a fresh `ref` placeholder for a
@@ -702,15 +702,19 @@ build_impl_table_from_vtable :: fn(entries: LoweredVtableEntry[], membership: Ma
     // impl method was materialised. Covers is-only structs AND generic
     // instances (all instances share `symbol_id`), which the vtable-sourced
     // rows above miss, and a boxed enum, its built-in `Equals` and `Hash`
-    // included. A primitive carries no `impl_table` row, its `is Trait`
-    // resolving at compile time.
+    // included. Then the traits that hold for that instance alone. A primitive
+    // carries no `impl_table` row, its `is Trait` resolving at compile time.
     for i in 0..<ctx.types.len() {
-        traits :: declared_traits_at(ctx, membership, i32(i))
-        for tr in traits {
-            key :: "${i}|${tr}"
-            if seen[key] is bool { continue }
-            seen[key] = true
-            out.push(BcImplEntry { .type_index = i32(i), .trait_name = tr })
+        for traits in [
+            declared_traits_at(ctx, cfg.trait_membership, i32(i)),
+            instance_traits_at(ctx, cfg.instance_membership, i),
+        ] {
+            for tr in traits {
+                key :: "${i}|${tr}"
+                if seen[key] is bool { continue }
+                seen[key] = true
+                out.push(BcImplEntry { .type_index = i32(i), .trait_name = tr })
+            }
         }
     }
     add_instance_rows(out, seen, ctx)
@@ -735,6 +739,18 @@ add_instance_rows :: fn(rows: BcImplEntry[*], seen: Map<string, bool>, ctx: Emit
             }
         }
     }
+}
+
+// The traits that hold for the generic struct instance or the array of the row `index`,
+// and not for all of its base (`CFGProject.instance_membership`).
+instance_traits_at :: fn(
+    ctx: EmitterCtx, membership: Map<string, string[*]>, index: i64,
+) -> string[] {
+    held :: recorded_slot_type(ctx, index)
+    if membership.is_empty() || held !is StructType | ArrayType {
+        return []
+    }
+    return membership[impl_type_key(held)] else []
 }
 
 // The traits the declaration behind the row `index` implements: a struct's, a

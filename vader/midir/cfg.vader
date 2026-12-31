@@ -617,6 +617,8 @@ export CFGProject :: struct {
     /// emit `is Trait` rows for every interned struct tag (incl. generic
     /// instances + never-called impls the vtable-sourced path misses).
     trait_membership: Map<i32, string[*]>
+    /// Mirrors `LoweredProject.instance_membership`.
+    instance_membership: Map<string, string[*]>
     /// Mirrors `LoweredProject.trait_instances`.
     trait_instances: Map<string, TraitInstance>
     /// The functions code outside the program calls, by mangle: each keeps the

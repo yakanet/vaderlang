@@ -4,16 +4,17 @@
 
 With a union on the right, `is` tests membership: `x is A | B`, or `x is AB` for an alias `AB :: A | B`, holds when the value is an `A` or a `B`, and narrows `x` to that union. Given `U :: A | B | C`, a `U` holding a `B` satisfies `v is AB` and can then be passed where an `AB` is expected.
 
-With a trait on the right, `x is Equals` holds when the value's type implements the trait. That covers the primitives' impls and an enum's built-in `Equals` and `Hash`, and a generic impl counts only where its bounds hold. The branch where the test fails no longer holds those types: after `if v is Equals { return }` on `v: i32 | Point`, `v` is a `Point` (when `Point` has no `Equals`). A value held as a trait is tested by its struct's impls alone.
+With a trait on the right, `x is Equals` holds when the value's type implements the trait. That covers the primitives' impls and an enum's built-in `Equals` and `Hash`, and a generic impl counts only where its bounds hold. The branch where the test fails no longer holds those types: after `if v is Equals { return }` on `v: i32 | Point`, `v` is a `Point` (when `Point` has no `Equals`).
 
 The trait's arguments count: `x is Source<string>` does not hold for a type that implements `Source<i32>` alone. An argument left out takes the trait's default.
 
-A generic struct may implement the trait at its own argument, as `Box<T> implements<T> Source<T>` does. The run-time type of a `Box` says its argument when that is a primitive, an enum or a distinct type, and nothing more precise than "a `Box`" otherwise. A test that would need to know it is an error:
+A generic struct may implement the trait at its own argument, as `Box<T> implements<T> Source<T>` does. The run-time type of a `Box` says its argument when that is a primitive, an enum or a distinct type, and nothing more precise than "a `Box`" otherwise. A test that would need to know it is an error, whether it names the argument or an impl bounds it, as `Box<T> implements<T: Show> Show` does:
 
 ```vader
 f :: fn(x: Tag) -> bool = x is Source<i32>      // a `Box<i32>` passes, a `Box<Point>` does not
 g :: fn(x: Tag) -> bool = x is Source<Point>    // error: a `Box<Line>` would pass too
 h :: fn(x: Box<Point> | string) -> bool = x is Source<Point>    // the union says which `Box`
+i :: fn(x: Tag) -> bool = x is Show             // error: which `Box<T>` has a `T` that is a `Show`?
 ```
 
 A distinct type over an object is no value of a trait it implements itself (§*Distinct types*). Where `x` may hold one, the test narrows `x` to its variants that implement the trait, not to the trait:

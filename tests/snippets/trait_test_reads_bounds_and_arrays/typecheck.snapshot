@@ -1,0 +1,270 @@
+# Typecheck
+
+## tests/snippets/trait_test_reads_bounds_and_arrays
+  StructDecl     Box                  :: Box<T>
+  FnDecl         boxed                :: fn(Box<bool> | Box<i32> | Box<Point> | string) -> string
+  TraitDecl      Cell                 :: Cell
+  FnDecl         held_as_a_trait      :: fn(Tag) -> string
+  StructDecl     Holder               :: Holder<T>
+  TraitDecl      Kind                 :: Kind<T>
+  FnDecl         kind_of              :: fn(Tag) -> string
+  FnDecl         main                 :: fn() -> i32
+  TraitDecl      Mark                 :: Mark
+  TraitDecl      Measured             :: Measured
+  StructDecl     Pair                 :: Pair<A, B>
+  FnDecl         paired               :: fn(Pair<bool, Point> | Pair<i32, Point>) -> string
+  StructDecl     Point                :: Point
+  FnDecl         rest                 :: fn(Box<bool> | Box<i32>) -> string
+  TraitDecl      Show                 :: Show
+  TraitDecl      Size                 :: Size
+  TraitDecl      Source               :: Source<T>
+  FnDecl         source_of            :: fn(Tag) -> string
+  TraitDecl      Tag                  :: Tag
+  FnDecl         told                 :: fn(Cell) -> string
+  StructDecl     Twice                :: Twice<T>
+  FnDecl         twice                :: fn(Twice<bool> | Twice<i32>) -> string
+  expr 100:13   CallExpr       :: string
+  expr 100:13   IdentExpr      :: fn(Box<bool> | Box<i32> | Box<Point> | string) -> string
+  expr 100:19   StructLitExpr  :: Box<bool>
+  expr 100:5    CallExpr       :: void
+  expr 100:5    IdentExpr      :: fn(T) -> void
+  expr 101:13   CallExpr       :: string
+  expr 101:13   IdentExpr      :: fn(Box<bool> | Box<i32> | Box<Point> | string) -> string
+  expr 101:19   StructLitExpr  :: Box<Point>
+  expr 101:41   StructLitExpr  :: Point
+  expr 101:5    CallExpr       :: void
+  expr 101:5    IdentExpr      :: fn(T) -> void
+  expr 102:13   CallExpr       :: string
+  expr 102:13   IdentExpr      :: fn(Box<bool> | Box<i32> | Box<Point> | string) -> string
+  expr 102:19   StringLitExpr  :: string
+  expr 102:5    CallExpr       :: void
+  expr 102:5    IdentExpr      :: fn(T) -> void
+  expr 103:13   StringLitExpr  :: string
+  expr 103:16   CallExpr       :: string
+  expr 103:16   IdentExpr      :: fn(Cell) -> string
+  expr 103:21   StructLitExpr  :: Box<i32>
+  expr 103:49   CallExpr       :: string
+  expr 103:49   IdentExpr      :: fn(Cell) -> string
+  expr 103:5    CallExpr       :: void
+  expr 103:5    IdentExpr      :: fn(T) -> void
+  expr 103:54   StructLitExpr  :: Box<bool>
+  expr 104:13   StringLitExpr  :: string
+  expr 104:16   CallExpr       :: string
+  expr 104:16   IdentExpr      :: fn(Box<bool> | Box<i32>) -> string
+  expr 104:21   StructLitExpr  :: Box<bool>
+  expr 104:5    CallExpr       :: void
+  expr 104:5    IdentExpr      :: fn(T) -> void
+  expr 104:53   CallExpr       :: string
+  expr 104:53   IdentExpr      :: fn(Box<bool> | Box<i32>) -> string
+  expr 104:58   StructLitExpr  :: Box<i32>
+  expr 105:14   StructLitExpr  :: Point
+  expr 106:13   CallExpr       :: string
+  expr 106:13   IdentExpr      :: fn(Pair<bool, Point> | Pair<i32, Point>) -> string
+  expr 106:20   StructLitExpr  :: Pair<i32, Point>
+  expr 106:5    CallExpr       :: void
+  expr 106:5    IdentExpr      :: fn(T) -> void
+  expr 106:52   IdentExpr      :: Point
+  expr 107:13   CallExpr       :: string
+  expr 107:13   IdentExpr      :: fn(Pair<bool, Point> | Pair<i32, Point>) -> string
+  expr 107:20   StructLitExpr  :: Pair<bool, Point>
+  expr 107:5    CallExpr       :: void
+  expr 107:5    IdentExpr      :: fn(T) -> void
+  expr 107:56   IdentExpr      :: Point
+  expr 108:13   StringLitExpr  :: string
+  expr 108:16   CallExpr       :: string
+  expr 108:16   IdentExpr      :: fn(Twice<bool> | Twice<i32>) -> string
+  expr 108:22   StructLitExpr  :: Twice<i32>
+  expr 108:5    CallExpr       :: void
+  expr 108:5    IdentExpr      :: fn(T) -> void
+  expr 108:52   CallExpr       :: string
+  expr 108:52   IdentExpr      :: fn(Twice<bool> | Twice<i32>) -> string
+  expr 108:58   StructLitExpr  :: Twice<bool>
+  expr 110:20   SeqLitExpr     :: i32[*]
+  expr 111:5    CallExpr       :: void
+  expr 111:5    FieldExpr      :: fn(i32) -> void
+  expr 111:5    IdentExpr      :: i32[*]
+  expr 112:20   SeqLitExpr     :: Tag[]
+  expr 112:21   SeqLitExpr     :: i32[2]
+  expr 112:29   SeqLitExpr     :: string[1]
+  expr 112:30   StringLitExpr  :: string
+  expr 112:36   SeqLitExpr     :: bool[2]
+  expr 112:51   SeqLitExpr     :: Point[1]
+  expr 112:52   IdentExpr      :: Point
+  expr 112:60   IdentExpr      :: i32[*]
+  expr 112:67   SeqLitExpr     :: i32[1][1]
+  expr 112:68   SeqLitExpr     :: i32[1]
+  expr 112:74   IdentExpr      :: Point
+  expr 113:14   IdentExpr      :: Tag[]
+  expr 114:17   CallExpr       :: string
+  expr 114:17   IdentExpr      :: fn(Tag) -> string
+  expr 114:33   IdentExpr      :: Tag
+  expr 114:9    CallExpr       :: void
+  expr 114:9    IdentExpr      :: fn(T) -> void
+  expr 116:13   StringLitExpr  :: string
+  expr 116:16   CallExpr       :: Iterator<string>
+  expr 116:16   CallExpr       :: string
+  expr 116:16   FieldExpr      :: fn(fn(Tag) -> string) -> Iterator<string>
+  expr 116:16   FieldExpr      :: fn(string) -> string
+  expr 116:16   IdentExpr      :: Tag[]
+  expr 116:27   LambdaExpr     :: fn(Tag) -> string
+  expr 116:34   CallExpr       :: string
+  expr 116:34   IdentExpr      :: fn(Tag) -> string
+  expr 116:42   IdentExpr      :: Tag
+  expr 116:5    CallExpr       :: void
+  expr 116:5    IdentExpr      :: fn(T) -> void
+  expr 116:51   StringLitExpr  :: string
+  expr 117:13   StringLitExpr  :: string
+  expr 117:16   CallExpr       :: i64
+  expr 117:16   FieldExpr      :: fn() -> i64
+  expr 117:16   StructLitExpr  :: Holder<i32[]>
+  expr 117:41   SeqLitExpr     :: i32[]
+  expr 117:5    CallExpr       :: void
+  expr 117:5    IdentExpr      :: fn(T) -> void
+  expr 118:13   StringLitExpr  :: string
+  expr 118:16   CallExpr       :: i64
+  expr 118:16   FieldExpr      :: fn() -> i64
+  expr 118:16   StructLitExpr  :: Holder<i32>
+  expr 118:5    CallExpr       :: void
+  expr 118:5    IdentExpr      :: fn(T) -> void
+  expr 118:57   CallExpr       :: i64
+  expr 118:57   FieldExpr      :: fn() -> i64
+  expr 118:57   StructLitExpr  :: Holder<bool>
+  expr 124:13   GenericInstExpr :: Kind<i32>
+  expr 124:5    IfExpr         :: void
+  expr 124:8    BinaryExpr     :: bool
+  expr 124:8    IdentExpr      :: Tag
+  expr 125:16   StringLitExpr  :: string
+  expr 127:12   IfExpr         :: string
+  expr 127:15   BinaryExpr     :: bool
+  expr 127:15   IdentExpr      :: Tag
+  expr 127:20   GenericInstExpr :: Kind<string>
+  expr 127:35   StringLitExpr  :: string
+  expr 127:53   StringLitExpr  :: string
+  expr 20:52    StringLitExpr  :: string
+  expr 20:59    IdentExpr      :: i32
+  expr 22:54    StringLitExpr  :: string
+  expr 22:63    FieldExpr      :: i32
+  expr 22:63    IdentExpr      :: Point
+  expr 25:63    StringLitExpr  :: string
+  expr 32:64    StringLitExpr  :: string
+  expr 32:68    CallExpr       :: string
+  expr 32:68    FieldExpr      :: T
+  expr 32:68    FieldExpr      :: fn() -> string
+  expr 32:68    IdentExpr      :: Box<T>
+  expr 33:63    FieldExpr      :: T
+  expr 33:63    IdentExpr      :: Box<T>
+  expr 36:71    CallExpr       :: string
+  expr 36:71    FieldExpr      :: A
+  expr 36:71    FieldExpr      :: fn() -> string
+  expr 36:71    IdentExpr      :: Pair<A, B>
+  expr 39:14    IfExpr         :: string
+  expr 39:17    BinaryExpr     :: bool
+  expr 39:17    IdentExpr      :: Box<bool> | Box<i32> | Box<Point> | string
+  expr 39:22    IdentExpr      :: Show
+  expr 39:29    CallExpr       :: string
+  expr 39:29    FieldExpr      :: fn() -> string
+  expr 39:29    IdentExpr      :: Show
+  expr 39:47    StringLitExpr  :: string
+  expr 40:12    StringLitExpr  :: string
+  expr 40:15    IdentExpr      :: string
+  expr 40:24    BinaryExpr     :: bool
+  expr 40:24    IdentExpr      :: Box<bool> | Box<i32> | Box<Point> | string
+  expr 40:29    IdentExpr      :: Mark
+  expr 44:33    StringLitExpr  :: string
+  expr 44:36    BinaryExpr     :: bool
+  expr 44:36    IdentExpr      :: Cell
+  expr 44:41    GenericInstExpr :: Source<i32>
+  expr 44:56    BinaryExpr     :: bool
+  expr 44:56    IdentExpr      :: Cell
+  expr 44:61    GenericInstExpr :: Source<bool>
+  expr 47:49    MatchExpr      :: string
+  expr 47:55    IdentExpr      :: Box<bool> | Box<i32>
+  expr 48:21    CallExpr       :: string
+  expr 48:21    FieldExpr      :: fn() -> string
+  expr 48:21    IdentExpr      :: Show
+  expr 48:8     IdentExpr      :: Show
+  expr 49:21    StringLitExpr  :: string
+  expr 49:8     GenericInstExpr :: Box<bool>
+  expr 53:13    IdentExpr      :: Show
+  expr 53:20    CallExpr       :: string
+  expr 53:20    FieldExpr      :: fn() -> string
+  expr 53:20    IdentExpr      :: Show
+  expr 53:38    StringLitExpr  :: string
+  expr 53:5     IfExpr         :: string
+  expr 53:8     BinaryExpr     :: bool
+  expr 53:8     IdentExpr      :: Pair<bool, Point> | Pair<i32, Point>
+  expr 58:69    StringLitExpr  :: string
+  expr 61:13    GenericInstExpr :: Source<i32>
+  expr 61:27    StringLitExpr  :: string
+  expr 61:34    CallExpr       :: i32
+  expr 61:34    FieldExpr      :: fn() -> i32
+  expr 61:34    IdentExpr      :: Source<i32>
+  expr 61:5     IfExpr         :: string
+  expr 61:53    StringLitExpr  :: string
+  expr 61:8     BinaryExpr     :: bool
+  expr 61:8     IdentExpr      :: Twice<bool> | Twice<i32>
+  expr 68:52    CallExpr       :: i64
+  expr 68:52    FieldExpr      :: fn() -> i64
+  expr 68:52    IdentExpr      :: T[]
+  expr 69:61    StringLitExpr  :: string
+  expr 69:65    CallExpr       :: string
+  expr 69:65    FieldExpr      :: fn() -> string
+  expr 69:65    IdentExpr      :: T[]
+  expr 69:65    IndexExpr      :: T
+  expr 70:54    IdentExpr      :: T[]
+  expr 70:54    IndexExpr      :: T
+  expr 73:14    IfExpr         :: string
+  expr 73:17    BinaryExpr     :: bool
+  expr 73:17    IdentExpr      :: Tag
+  expr 73:22    IdentExpr      :: Show
+  expr 73:29    CallExpr       :: string
+  expr 73:29    FieldExpr      :: fn() -> string
+  expr 73:29    IdentExpr      :: Show
+  expr 73:47    StringLitExpr  :: string
+  expr 74:13    IfExpr         :: i64
+  expr 74:16    BinaryExpr     :: bool
+  expr 74:16    IdentExpr      :: Tag
+  expr 74:21    IdentExpr      :: Size
+  expr 74:28    CallExpr       :: i64
+  expr 74:28    FieldExpr      :: fn() -> i64
+  expr 74:28    IdentExpr      :: Size
+  expr 75:12    StringLitExpr  :: string
+  expr 75:15    IdentExpr      :: string
+  expr 75:25    IdentExpr      :: i64
+  expr 75:34    CallExpr       :: string
+  expr 75:34    IdentExpr      :: fn(Tag) -> string
+  expr 75:44    IdentExpr      :: Tag
+  expr 75:51    BinaryExpr     :: bool
+  expr 75:51    IdentExpr      :: Tag
+  expr 75:56    IdentExpr      :: Mark
+  expr 79:13    GenericInstExpr :: Source<i32>
+  expr 79:5     IfExpr         :: void
+  expr 79:8     BinaryExpr     :: bool
+  expr 79:8     IdentExpr      :: Tag
+  expr 80:16    StringLitExpr  :: string
+  expr 80:23    CallExpr       :: i32
+  expr 80:23    FieldExpr      :: fn() -> i32
+  expr 80:23    IdentExpr      :: Source<i32>
+  expr 82:13    GenericInstExpr :: Source<string>
+  expr 82:5     IfExpr         :: void
+  expr 82:8     BinaryExpr     :: bool
+  expr 82:8     IdentExpr      :: Tag
+  expr 83:16    StringLitExpr  :: string
+  expr 83:26    CallExpr       :: string
+  expr 83:26    FieldExpr      :: fn() -> string
+  expr 83:26    IdentExpr      :: Source<string>
+  expr 85:12    StringLitExpr  :: string
+  expr 93:18    FieldExpr      :: T
+  expr 93:18    IdentExpr      :: Holder<T>
+  expr 94:16    IfExpr         :: i64
+  expr 94:19    BinaryExpr     :: bool
+  expr 94:19    IdentExpr      :: T
+  expr 94:28    IdentExpr      :: Size
+  expr 94:35    CallExpr       :: i64
+  expr 94:35    FieldExpr      :: fn() -> i64
+  expr 94:35    IdentExpr      :: Size
+  expr 99:13    CallExpr       :: string
+  expr 99:13    IdentExpr      :: fn(Box<bool> | Box<i32> | Box<Point> | string) -> string
+  expr 99:19    StructLitExpr  :: Box<i32>
+  expr 99:5     CallExpr       :: void
+  expr 99:5     IdentExpr      :: fn(T) -> void

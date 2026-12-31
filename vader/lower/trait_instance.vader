@@ -37,6 +37,86 @@ add_generator_impls :: fn(project: LoweredProject, generators: TraitImpl[]) -> v
     }
 }
 
+// Record the traits an instance of a generic struct implements by an impl whose bounds it
+// meets, once every instance is emitted. The impls the instances told apart keep are those
+// without a bound, which hold for every type of their receiver.
+add_bounded_membership :: fn(project: LoweredProject, ctx: LowerProjectCtx) -> void {
+    typed :: ctx.typed.modules[ctx.loaded.entry] else return
+    bounded :: Map<string, TraitInstance> {}
+    for [key, instance] in project.trait_instances {
+        impls :: instance.impls.filter((i) -> !i.bounds.is_empty()).collect()
+        if !impls.is_empty() {
+            bounded[key] = TraitInstance { ...instance, .impls = impls }
+        }
+    }
+    for [_, m] in project.modules {
+        for d in m.decls.filter_is<LoweredStructDecl>() {
+            if d.origin.type_arguments.is_empty() {
+                continue
+            }
+            symbol :: d.origin.symbol else continue
+            tagged :: StructType {
+                .symbol,
+                .args = build_mixed_args_list(ctx.impls, d.origin.type_arguments),
+            }
+            for key in traits_by_bounds(tagged, bounded, typed) {
+                add_instance_membership(ctx, tagged, key)
+            }
+        }
+    }
+    for [key, _] in bounded {
+        instance :: project.trait_instances[key] else continue
+        project.trait_instances[key] = TraitInstance {
+            ...instance,
+            .impls = instance.impls.filter((i) -> i.bounds.is_empty()).collect(),
+        }
+    }
+}
+
+add_instance_membership :: fn(ctx: LowerProjectCtx, t: Type, trait_key: string) -> void {
+    add_trait_unique(ctx.instance_membership, impl_type_key(t), trait_key)
+}
+
+// Record that each array a `value` may be is held where only its tag names it.
+hold_arrays :: fn(ctx: FnLowerCtx, value: Type) -> void {
+    if value !is ArrayType && value !is UnionType {
+        return
+    }
+    for array in (union_variants(value) else [value]).filter_is<ArrayType>() {
+        if ctx.project.held_arrays.put_absent(impl_type_key(array), array) == null {
+            for [_, check] in ctx.project.open_tests {
+                admit_held_array(ctx, array, check)
+            }
+        }
+    }
+}
+
+// Record a test of `check` on a value any array so held may be.
+note_open_test :: fn(ctx: FnLowerCtx, check: TraitType) -> void {
+    // `admit_held_array` reads whether its instance is told apart.
+    ctx.tested_trait(check)
+    if ctx.project.open_tests.put_absent(canonical_key(check), check) == null {
+        for [_, array] in ctx.project.held_arrays {
+            admit_held_array(ctx, array, check)
+        }
+    }
+}
+
+// Let `array` pass a test of `check` it implements, its members of that
+// trait at hand for the branch where the test holds.
+admit_held_array :: fn(ctx: FnLowerCtx, array: ArrayType, check: TraitType) -> void {
+    if !trait_test_admits(array, check, ctx.typed) {
+        return
+    }
+    surface_array_into_trait(ctx, array, check)
+    trait_key :: trait_key_of(check.symbol)
+    add_instance_membership(ctx.project, array, trait_key)
+    instance_key :: trait_instance_key(trait_key, asked_instance(check, ctx.typed).args)
+    if instance_key in ctx.project.trait_instances {
+        add_instance_membership(ctx.project, array, instance_key)
+    }
+}
+
 // The trait a run-time test of `check` names, its defaults included, recorded when some
 // type implements the trait at other arguments.
 tested_trait :: fn(ctx: FnLowerCtx, check: TraitType) -> TraitType {
@@ -84,10 +164,6 @@ overlaid_impls :: fn(impls: TraitImpl[]) -> TraitImpl[] {
     }
     return out
 }
-
-// Whether `i` gives its trait the arguments `asked` for some instance of its receiver.
-may_give :: fn(i: TraitImpl, asked: Type[]) -> bool =
-    may_coincide_each(i.trait_args, asked_of(i.receiver, asked))
 
 // Tell `instance` apart from the other ones of its trait. Its key.
 record_instance :: fn(project: LowerProjectCtx, instance: TraitInstance) -> string {

@@ -122,10 +122,10 @@ impl 25 std_core$Index
 impl 25 std_core$IndexSet
 impl 39 std_core$Display
 impl 7 std_core$ByteAccess
-impl 24 std_core$Contains
 impl 24 std_core$Into
-impl 25 std_core$Contains
+impl 24 std_core$Contains
 impl 25 std_core$Into
+impl 25 std_core$Contains
 impl 35 std_core$Error
 export main 10
 

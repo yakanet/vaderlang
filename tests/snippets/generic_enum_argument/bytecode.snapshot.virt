@@ -61,8 +61,8 @@ impl 6 std_core$Display
 impl 20 std_core$Index
 impl 20 std_core$IndexSet
 impl 8 std_core$ByteAccess
-impl 20 std_core$Contains
 impl 20 std_core$Into
+impl 20 std_core$Contains
 vtable std_core$Display.to_string 5 3
 vtable std_core$Display.to_string 6 4
 vtable std_core$Display.to_string 11 15

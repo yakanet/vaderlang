@@ -19,6 +19,7 @@ equals different:   false
 -- trait_value_of_a_generic_receiver
 1 2 3
 4 5 6
+2 3 4
 from an i32
 from an i32
 -- default_method_matches_its_type_argument

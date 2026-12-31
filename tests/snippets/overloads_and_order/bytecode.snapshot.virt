@@ -110,9 +110,9 @@ impl 25 std_core$Contains
 impl 13 std_core$Contains
 impl 13 std_core$Iterator
 impl 18 std_core$ByteAccess
+impl 24 std_core$Into
 impl 24 std_core$Index
 impl 24 std_core$IndexSet
-impl 24 std_core$Into
 impl 25 std_core$Into
 export main 29
 

@@ -1,0 +1,395 @@
+# Lower
+
+## snippet
+  snippet.Point :: struct { x: i32 }  // snippet$Point
+  snippet.i32.show :: fn(self: i32) -> string {  // snippet$i32$Show$show
+      {
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(24))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "i32 ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, self)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string
+  }
+  snippet.i32.size :: fn(self: i32) -> i64 {  // snippet$i32$Size$size
+      i64(4)
+  }
+  snippet.Point.show :: fn(self: Point) -> string {  // snippet$Point$Show$show
+      {
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(26))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "point ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, self.x)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string
+  }
+  snippet.Point.tag :: fn(self: Point) -> i32 {  // snippet$Point$Tag$tag
+      0
+  }
+  snippet.Point.get :: fn(self: Point) -> string {  // snippet$Point$Source$get
+      "a point"
+  }
+  snippet.boxed :: fn(x: Box<bool> | Box<i32> | Box<Point> | string) -> string {  // snippet$boxed
+      shown: string = if x is Show { @vcall(snippet.Show.show, Show(x)) } else { "no" }
+      return {
+          __p_0: string = shown
+          __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(6) +% std_core$Intrinsic$byte_len(__p_0))
+          __off_2: i64 = 0
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, __p_0)
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, " ")
+          __off_2 = std.core.write_bool(__buf_1, __off_2, x is Mark)
+          std.core.finish_buffer(__buf_1, __off_2)
+      } :string
+  }
+  snippet.told :: fn(x: Cell) -> string {  // snippet$told
+      {
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(11))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_bool(__buf_0, __off_1, x is Source<i32>)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_bool(__buf_0, __off_1, x is Source<bool>)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string
+  }
+  snippet.rest :: fn(x: Box<bool> | Box<i32>) -> string {  // snippet$rest
+      {
+          if x is Show {
+              @vcall(snippet.Show.show, Show(x))
+          } else if x is Box<bool> {
+              "bool"
+          } else {
+              @unreachable("non-exhaustive match (T3013 should have caught this)")
+          } :string
+      } :string
+  }
+  snippet.paired :: fn(x: Pair<bool, Point> | Pair<i32, Point>) -> string {  // snippet$paired
+      if x is Show { @vcall(snippet.Show.show, Show(x)) } else { "no" } :string
+  }
+  snippet.twice :: fn(x: Twice<bool> | Twice<i32>) -> string {  // snippet$twice
+      if x is Source<i32> {
+          {
+              __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(24))
+              __off_1: i64 = 0
+              __off_1 = std.core.write_string_at(__buf_0, __off_1, "i32 ")
+              __off_1 = std.core.write_int(__buf_0, __off_1, @vcall(snippet$Source__i32.get, Source<i32>(x)))
+              std.core.finish_buffer(__buf_0, __off_1)
+          } :string
+      } else {
+          "no"
+      } :string
+  }
+  snippet.held_as_a_trait :: fn(x: Tag) -> string {  // snippet$held_as_a_trait
+      shown: string = if x is i32 | Show { @vcall(snippet.Show.show, Show(x)) } else { "no" }
+      size: i64 = if x is i32 | Size { @vcall(snippet.Size.size, Size(x)) } else { i64(-1) }
+      return {
+          __p_0: string = shown
+          __p_1: string = snippet.source_of(x)
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(31) +% (std_core$Intrinsic$byte_len(__p_0) +% std_core$Intrinsic$byte_len(__p_1)))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, __p_0)
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, ", ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, size)
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, ", ")
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, __p_1)
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, ", ")
+          __off_3 = std.core.write_bool(__buf_2, __off_3, x is Mark)
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string
+  }
+  snippet.source_of :: fn(x: Tag) -> string {  // snippet$source_of
+      if x is Source<i32> {
+          return {
+              __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(24))
+              __off_1: i64 = 0
+              __off_1 = std.core.write_string_at(__buf_0, __off_1, "i32 ")
+              __off_1 = std.core.write_int(__buf_0, __off_1, @vcall(snippet$Source__i32.get, Source<i32>(x)))
+              std.core.finish_buffer(__buf_0, __off_1)
+          } :string
+      }
+      if x is Source<string> {
+          return concat_2("string ", @vcall(snippet$Source__string.get, Source<string>(x)))
+      }
+      return "neither"
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      std.console.println<string>(snippet.boxed(Box<i32> { .value = 1 }))
+      std.console.println<string>(snippet.boxed(Box<bool> { .value = true }))
+      std.console.println<string>(snippet.boxed(Box<AnyObject> { .value = Point { .x = 1 } }))
+      std.console.println<string>(snippet.boxed("s"))
+      std.console.println<string>(concat_3(snippet.told(Box<i32> { .value = 1 }), " ", snippet.told(Box<bool> { .value = true })))
+      std.console.println<string>(concat_3(snippet.rest(Box<bool> { .value = true }), " ", snippet.rest(Box<i32> { .value = 4 })))
+      point: Point = Point { .x = 3 }
+      std.console.println<string>(snippet.paired(Pair<i32, AnyObject> { .a = 1, .b = point }))
+      std.console.println<string>(snippet.paired(Pair<bool, AnyObject> { .a = true, .b = point }))
+      std.console.println<string>(concat_3(snippet.twice(Twice<i32> { .value = 1 }), " ", snippet.twice(Twice<bool> { .value = true })))
+      grown: i32[*] = [7] :i32[*]
+      @array.push(grown, 8)
+      values: Tag[] = [[1, 2] :i32[2], ["a"] :string[1], [true, false] :bool[2], [point] :Point[1], grown, [[5] :i32[1]] :i32[1][1], point] :Tag[]
+      {
+          __for_arr_0: Tag[] = values
+          __for_len_1: i64 = @array.len(__for_arr_0)
+          __for_i_2: i64 = 0
+          for __for_i_2 < __for_len_1 {
+              v: Tag = __for_arr_0[__for_i_2]
+              std.console.println<string>(snippet.held_as_a_trait(v))
+          } @step {
+              __for_i_2 = __for_i_2 +% i64(1)
+          }
+      }
+      std.console.println<string>({
+          __fuse_arr_3: Tag[] = values
+          f: fn(Tag) -> string = __lambda_snippet_0
+          sep: string = " "
+          sb: StringBuilder = StringBuilder { .parts = [] :string[*] }
+          first: bool = true
+          {
+              __fuse_len_0: i64 = @array.len(__fuse_arr_3)
+              __fuse_i_1: i64 = 0
+              for __fuse_i_1 < __fuse_len_0 {
+                  x: Tag = __fuse_arr_3[__fuse_i_1]
+                  part: string = __lambda_snippet_0(x)
+                  if !first {
+                      std.string_builder.append(sb, sep)
+                  }
+                  std.string_builder.append(sb, part)
+                  first = false
+              } @step {
+                  __fuse_i_1 = __fuse_i_1 +% i64(1)
+              }
+          }
+          std.string_builder.StringBuilder.to_string(sb)
+      } :string)
+      std.console.println<string>({
+          __buf_5: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_6: i64 = 0
+          __off_6 = std.core.write_int(__buf_5, __off_6, snippet.Holder<AnyObject>.measured(Holder<AnyObject> { .value = [1, 2] :i32[] }))
+          std.core.finish_buffer(__buf_5, __off_6)
+      } :string)
+      std.console.println<string>({
+          __buf_7: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
+          __off_8: i64 = 0
+          __off_8 = std.core.write_int(__buf_7, __off_8, snippet.Holder<i32>.measured(Holder<i32> { .value = 1 }))
+          __off_8 = std.core.write_string_at(__buf_7, __off_8, " ")
+          __off_8 = std.core.write_int(__buf_7, __off_8, snippet.Holder<bool>.measured(Holder<bool> { .value = true }))
+          std.core.finish_buffer(__buf_7, __off_8)
+      } :string)
+      return 0
+  }
+  snippet.kind_of :: fn(x: Tag) -> string {  // snippet$kind_of
+      if x is Kind<i32> {
+          return "i32"
+      }
+      return if x is Kind<string> { "string" } else { "none" } :string
+  }
+  __lambda_snippet_0 :: fn(v: Tag) -> string {
+      snippet.kind_of(v)
+  }
+  snippet.Box<i32> :: struct { value: i32 }  // snippet$Box__i32
+  snippet.Box<i32>.cell :: fn(self: Box<i32>) -> i32 {  // snippet$Box$Cell$cell__i32
+      0
+  }
+  snippet.Box<i32>.show :: fn(self: Box<i32>) -> string {  // snippet$Box$Show$show__i32
+      concat_3("[", snippet.i32.show(self.value), "]")
+  }
+  snippet.Box<i32>.get :: fn(self: Box<i32>) -> i32 {  // snippet$Box$Source$get__i32
+      self.value
+  }
+  snippet.Box<bool> :: struct { value: bool }  // snippet$Box__bool
+  snippet.Box<bool>.cell :: fn(self: Box<bool>) -> i32 {  // snippet$Box$Cell$cell__bool
+      0
+  }
+  snippet.Box<Point> :: struct { value: AnyObject }  // snippet$Box__snippet_Point
+  snippet.Box<AnyObject>.cell :: fn(self: Box<AnyObject>) -> i32 {  // snippet$Box$Cell$cell__AnyObject
+      0
+  }
+  snippet.Box<AnyObject>.show :: fn(self: Box<AnyObject>) -> string {  // snippet$Box$Show$show__AnyObject
+      concat_3("[", @vcall(snippet.Show.show, self.value), "]")
+  }
+  snippet.Box<AnyObject>.get :: fn(self: Box<AnyObject>) -> AnyObject {  // snippet$Box$Source$get__AnyObject
+      self.value
+  }
+  snippet.Pair<i32, Point> :: struct { a: i32, b: AnyObject }  // snippet$Pair__i32__snippet_Point
+  snippet.Pair<i32, AnyObject>.show :: fn(self: Pair<i32, AnyObject>) -> string {  // snippet$Pair$Show$show__i32__AnyObject
+      snippet.i32.show(self.a)
+  }
+  snippet.Pair<bool, Point> :: struct { a: bool, b: AnyObject }  // snippet$Pair__bool__snippet_Point
+  snippet.Twice<i32> :: struct { value: i32 }  // snippet$Twice__i32
+  snippet$Twice$Source$get__i32 :: fn(self: Twice<i32>) -> i32 {
+      1
+  }
+  snippet$Twice$Source$get__i32$1 :: fn(self: Twice<i32>) -> string {
+      "s"
+  }
+  snippet.Twice<bool> :: struct { value: bool }  // snippet$Twice__bool
+  snippet.Twice<bool>.get :: fn(self: Twice<bool>) -> string {  // snippet$Twice$Source$get__bool$1
+      "s"
+  }
+  snippet.Holder<i32[]> :: struct { value: AnyObject }  // snippet$Holder__i32__
+  snippet.Holder<AnyObject>.measured :: fn(self: Holder<AnyObject>) -> i64 {  // snippet$Holder$Measured$measured__AnyObject
+      value: AnyObject = self.value
+      return if value is Size { @vcall(snippet.Size.size, Size(value)) } else { i64(-1) } :i64
+  }
+  snippet.Holder<i32> :: struct { value: i32 }  // snippet$Holder__i32
+  snippet.Holder<i32>.measured :: fn(self: Holder<i32>) -> i64 {  // snippet$Holder$Measured$measured__i32
+      value: i32 = self.value
+      return {
+          @vcall(snippet.Size.size, value)
+      } :i64
+  }
+  snippet.Holder<bool> :: struct { value: bool }  // snippet$Holder__bool
+  snippet.Holder<bool>.measured :: fn(self: Holder<bool>) -> i64 {  // snippet$Holder$Measured$measured__bool
+      value: bool = self.value
+      return {
+          i64(-1)
+      } :i64
+  }
+  snippet.i32[].tag :: fn(self: i32[]) -> i32 {  // snippet$$array$Tag$tag__i32
+      0
+  }
+  snippet.string[].tag :: fn(self: string[]) -> i32 {  // snippet$$array$Tag$tag__string
+      0
+  }
+  snippet.bool[].tag :: fn(self: bool[]) -> i32 {  // snippet$$array$Tag$tag__bool
+      0
+  }
+  snippet.Point[].tag :: fn(self: Point[]) -> i32 {  // snippet$$array$Tag$tag__snippet_Point
+      0
+  }
+  snippet.i32[1][].tag :: fn(self: i32[1][]) -> i32 {  // snippet$$array$Tag$tag__i32__
+      0
+  }
+  snippet.i32[].size :: fn(self: i32[]) -> i64 {  // snippet$$array$Size$size__i32
+      @array.len(self)
+  }
+  snippet.string[].size :: fn(self: string[]) -> i64 {  // snippet$$array$Size$size__string
+      @array.len(self)
+  }
+  snippet.bool[].size :: fn(self: bool[]) -> i64 {  // snippet$$array$Size$size__bool
+      @array.len(self)
+  }
+  snippet.Point[].size :: fn(self: Point[]) -> i64 {  // snippet$$array$Size$size__snippet_Point
+      @array.len(self)
+  }
+  snippet.i32[1][].size :: fn(self: i32[1][]) -> i64 {  // snippet$$array$Size$size__i32__
+      @array.len(self)
+  }
+  snippet.i32[].show :: fn(self: i32[]) -> string {  // snippet$$array$Show$show__i32
+      concat_3("[", snippet.i32.show(self[0]), "]")
+  }
+  snippet.Point[].show :: fn(self: Point[]) -> string {  // snippet$$array$Show$show__snippet_Point
+      concat_3("[", snippet.Point.show(self[0]), "]")
+  }
+  snippet.i32[1][].show :: fn(self: i32[1][]) -> string {  // snippet$$array$Show$show__i32__
+      concat_3("[", snippet.i32[].show(self[0]), "]")
+  }
+  snippet.i32[].get :: fn(self: i32[]) -> i32 {  // snippet$$array$Source$get__i32
+      self[0]
+  }
+  snippet.string[].get :: fn(self: string[]) -> string {  // snippet$$array$Source$get__string
+      self[0]
+  }
+  snippet.bool[].get :: fn(self: bool[]) -> bool {  // snippet$$array$Source$get__bool
+      self[0]
+  }
+  snippet.Box<AnyObject> :: struct { value: AnyObject }  // snippet$Box__AnyObject
+  snippet.Pair<i32, AnyObject> :: struct { a: i32, b: AnyObject }  // snippet$Pair__i32__AnyObject
+  snippet.Pair<bool, AnyObject> :: struct { a: bool, b: AnyObject }  // snippet$Pair__bool__AnyObject
+  snippet.Holder<AnyObject> :: struct { value: AnyObject }  // snippet$Holder__AnyObject
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  concat_3 :: fn(p0: string, p1: string, p2: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c2)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_intern_string(buf, c2)
+  }
+  vtable snippet.Cell.cell for Box<AnyObject>  snippet.Box<AnyObject>.cell  // snippet$Box$Cell$cell__AnyObject
+  vtable snippet.Cell.cell for Box<bool>  snippet.Box<bool>.cell  // snippet$Box$Cell$cell__bool
+  vtable snippet.Cell.cell for Box<i32>  snippet.Box<i32>.cell  // snippet$Box$Cell$cell__i32
+  vtable snippet.Measured.measured for Holder<AnyObject>  snippet.Holder<AnyObject>.measured  // snippet$Holder$Measured$measured__AnyObject
+  vtable snippet.Measured.measured for Holder<bool>  snippet.Holder<bool>.measured  // snippet$Holder$Measured$measured__bool
+  vtable snippet.Measured.measured for Holder<i32>  snippet.Holder<i32>.measured  // snippet$Holder$Measured$measured__i32
+  vtable snippet.Show.show for Box<AnyObject>  snippet.Box<AnyObject>.show  // snippet$Box$Show$show__AnyObject
+  vtable snippet.Show.show for Box<i32>  snippet.Box<i32>.show  // snippet$Box$Show$show__i32
+  vtable snippet.Show.show for Pair<i32, AnyObject>  snippet.Pair<i32, AnyObject>.show  // snippet$Pair$Show$show__i32__AnyObject
+  vtable snippet.Show.show for Point  snippet.Point.show  // snippet$Point$Show$show
+  vtable snippet.Show.show for Point[]  snippet.Point[].show  // snippet$$array$Show$show__snippet_Point
+  vtable snippet.Show.show for i32  snippet.i32.show  // snippet$i32$Show$show
+  vtable snippet.Show.show for i32[1][]  snippet.i32[1][].show  // snippet$$array$Show$show__i32__
+  vtable snippet.Show.show for i32[]  snippet.i32[].show  // snippet$$array$Show$show__i32
+  vtable snippet.Size.size for Point[]  snippet.Point[].size  // snippet$$array$Size$size__snippet_Point
+  vtable snippet.Size.size for bool[]  snippet.bool[].size  // snippet$$array$Size$size__bool
+  vtable snippet.Size.size for i32  snippet.i32.size  // snippet$i32$Size$size
+  vtable snippet.Size.size for i32[1][]  snippet.i32[1][].size  // snippet$$array$Size$size__i32__
+  vtable snippet.Size.size for i32[]  snippet.i32[].size  // snippet$$array$Size$size__i32
+  vtable snippet.Size.size for string[]  snippet.string[].size  // snippet$$array$Size$size__string
+  vtable snippet.Source.get (and snippet$Source__bool) for bool[]  snippet.bool[].get  // snippet$$array$Source$get__bool
+  vtable snippet.Source.get (and snippet$Source__i32) for Box<i32>  snippet.Box<i32>.get  // snippet$Box$Source$get__i32
+  vtable snippet.Source.get (and snippet$Source__i32) for Twice<i32>  snippet$Twice$Source$get__i32
+  vtable snippet.Source.get (and snippet$Source__i32) for i32[]  snippet.i32[].get  // snippet$$array$Source$get__i32
+  vtable snippet.Source.get (and snippet$Source__string) for Point  snippet.Point.get  // snippet$Point$Source$get
+  vtable snippet.Source.get (and snippet$Source__string) for Twice<bool>  snippet.Twice<bool>.get  // snippet$Twice$Source$get__bool$1
+  vtable snippet.Source.get (and snippet$Source__string) for Twice<i32>  snippet$Twice$Source$get__i32$1
+  vtable snippet.Source.get (and snippet$Source__string) for string[]  snippet.string[].get  // snippet$$array$Source$get__string
+  vtable snippet.Source.get for Box<AnyObject>  snippet.Box<AnyObject>.get  // snippet$Box$Source$get__AnyObject
+  vtable snippet.Tag.tag for Point  snippet.Point.tag  // snippet$Point$Tag$tag
+  vtable snippet.Tag.tag for Point[]  snippet.Point[].tag  // snippet$$array$Tag$tag__snippet_Point
+  vtable snippet.Tag.tag for bool[]  snippet.bool[].tag  // snippet$$array$Tag$tag__bool
+  vtable snippet.Tag.tag for i32[1][]  snippet.i32[1][].tag  // snippet$$array$Tag$tag__i32__
+  vtable snippet.Tag.tag for i32[]  snippet.i32[].tag  // snippet$$array$Tag$tag__i32
+  vtable snippet.Tag.tag for string[]  snippet.string[].tag  // snippet$$array$Tag$tag__string
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/string_builder
+    fn std.string_builder.StringBuilder.to_string  // std_string__builder$StringBuilder$std_core$Display$to_string
+    fn std.string_builder.append  // std_string__builder$append
+    fn std.string_builder.byte_len  // std_string__builder$byte_len
+    struct std.string_builder.StringBuilder  // std_string__builder$StringBuilder
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec

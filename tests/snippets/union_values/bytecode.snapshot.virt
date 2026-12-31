@@ -175,11 +175,8 @@ impl 30 std_core$Hash
 impl 31 std_core$Error
 impl 38 std_core$Hash
 impl 43 std_core$ByteAccess
-impl 55 std_core$Contains
 impl 55 std_core$Into
-impl 57 std_core$Index
-impl 57 std_core$IndexSet
-impl 57 std_core$Contains
+impl 55 std_core$Contains
 impl 57 std_core$Into
 vtable std_core$Hash.hash 33 36
 vtable std_core$Hash.hash 35 38

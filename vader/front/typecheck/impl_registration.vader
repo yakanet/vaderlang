@@ -143,8 +143,8 @@ record_impl_membership :: fn(
     if is_structural(for_ty) {
         owner.project.impl_tables.has_structural_target = true
     }
-    record_struct_trait(owner.project.impl_tables, for_ty, trait_key)
-    record_impl_bounds(owner, decl, for_ty, trait_key)
+    bounds :: record_impl_bounds(owner, decl, for_ty, trait_key)
+    record_struct_trait(owner.project.impl_tables, for_ty, trait_key, !bounds.is_empty())
 }
 
 // The lookup tables an impl's members feed : the element / key types of its
@@ -183,7 +183,11 @@ record_impl_members :: fn(
     }
     generic :: type_contains_type_param(for_ty)
     for_type :: substitute_map(for_ty, as_struct)
-    record_struct_trait_args(tables, for_type, trait_key, trait_args)
+    record_struct_trait_args(tables, trait_key, TraitImpl {
+        .receiver = for_type,
+        .trait_args,
+        .bounds = impl_bounds_of(tables, impl_base_key(for_ty), decl.span.hash()),
+    })
     for m in decl.members {
         trait_method :: lookup_trait_method(trait_decl, m.name)
         written_ty :: ufcs_method_type(decl, m, for_ty, trait_method, trait_type, owner, diags)
@@ -334,15 +338,18 @@ export add_trait_unique :: fn<K: Hash & Equals>(
     bucket.push(trait_key)
 }
 
-record_struct_trait :: fn(tables: ImplTables, for_ty: Type, trait_key: string) -> void {
-    // Two membership maps populated in lockstep: the symbol-id map drives the
+record_struct_trait :: fn(
+    tables: ImplTables, for_ty: Type, trait_key: string, bounded: bool = false,
+) -> void {
+    // Two membership maps: the symbol-id map drives the
     // runtime `is Trait` impl_table rows via the emitter, the `impl_side_key` map
     // answers the typecheck consumers and also covers primitives and arrays. An
     // impl on one instance stays off the symbol-id map, which every tag of the
     // declaration reads : the instance's own tag gets its row from the members
-    // materialised for it.
+    // materialised for it. So does a bounded impl, which some instances alone meet
+    // (`LoweredProject.instance_membership`).
     target :: type_to_target_symbol(for_ty)
-    if target is Symbol && !is_instance_receiver(for_ty) {
+    if target is Symbol && !bounded && !is_instance_receiver(for_ty) {
         add_trait_unique(tables.struct_traits_by_sym, target.id, trait_key)
     }
     add_trait_unique(tables.struct_implemented_traits, impl_side_key(for_ty), trait_key)
@@ -351,13 +358,13 @@ record_struct_trait :: fn(tables: ImplTables, for_ty: Type, trait_key: string) -
 // The bounds an impl's type parameters put on the arguments of `for_ty`, the type
 // it implements its trait for (`ImplTables.impl_bounds`). `owner` is the
 // impl's own module, which holds its type parameters' bounds and the scope they
-// name traits in. An impl for a type without arguments puts no bound.
+// name traits in. An impl for a type without arguments puts no bound. Returns them.
 record_impl_bounds :: fn(
     owner: TypedProgram, decl: AST.ImplDecl, for_ty: Type, trait_key: string,
-) -> void {
+) -> ArgBound[] {
     args :: type_arguments(for_ty)
     if args.is_empty() || is_instance_receiver(for_ty) {
-        return
+        return []
     }
     bounds: ArgBound[*]: []
     for i in 0..<args.len() {
@@ -378,4 +385,5 @@ record_impl_bounds :: fn(
     }
     on_type :: owner.project.impl_tables.impl_bounds
     on_type.get_or_put_with(impl_base_key(for_ty), () -> []).push(entry)
+    return bounds
 }

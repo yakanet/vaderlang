@@ -156,6 +156,7 @@ begin_lowering_of :: fn(
         add_inherited_membership(project.trait_membership, project_ctx)
     }
     project.trait_instances = project_ctx.trait_instances
+    project.instance_membership = project_ctx.instance_membership
 
     module_ids :: typed.modules.keys().collect()
     // Every module lowered with its bodies is marked before any is lowered : a
@@ -324,6 +325,7 @@ export finish_lowering :: fn(lowering: Lowering, diags: Diagnostic[*]) -> Lowere
     // Before `collect_vtable_entries` : it moves each guarded `Equals` slot from the
     // impl onto its guard.
     guard_equals_slots(project, project_ctx)
+    add_bounded_membership(project, project_ctx)
     add_generator_impls(project, project_ctx.generator_impls)
     // Collect vtable entries from impl members. Without this,
     // `BcModule.impl_table` is always empty and `impl TYPE_ID TRAIT_NAME`

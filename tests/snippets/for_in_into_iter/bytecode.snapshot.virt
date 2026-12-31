@@ -35,15 +35,15 @@ import 3 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 
 import 4 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 11 std_core$IndexSet
 impl 4 std_core$ByteAccess
+impl 11 std_core$Into
 impl 11 std_core$Index
 impl 11 std_core$Contains
-impl 11 std_core$Into
+impl 12 std_core$Into
 impl 12 std_core$Index
 impl 12 std_core$IndexSet
 impl 12 std_core$Contains
-impl 12 std_core$Into
-impl 13 std_core$Contains
 impl 13 std_core$Into
+impl 13 std_core$Contains
 export main 0
 
 fn 0 snippet$main () -> i32

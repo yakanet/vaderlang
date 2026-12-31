@@ -85,18 +85,18 @@ impl 25 std_core$Iterator
 impl 27 std_core$Iterator
 impl 28 std_core$Iterator
 impl 4 std_core$ByteAccess
-impl 30 std_core$Contains
 impl 30 std_core$Into
+impl 30 std_core$Contains
+impl 31 std_core$Into
 impl 31 std_core$Index
 impl 31 std_core$IndexSet
 impl 31 std_core$Contains
-impl 31 std_core$Into
+impl 32 std_core$Into
 impl 32 std_core$Index
 impl 32 std_core$IndexSet
 impl 32 std_core$Contains
-impl 32 std_core$Into
-impl 33 std_core$Contains
 impl 33 std_core$Into
+impl 33 std_core$Contains
 vtable std_core$Iterator.next 14 11
 vtable std_core$Iterator.next 17 12
 vtable std_core$Iterator.next 19 13

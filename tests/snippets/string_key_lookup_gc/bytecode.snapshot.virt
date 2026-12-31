@@ -37,12 +37,12 @@ impl 11 std_core$Contains
 impl 12 std_core$Index
 impl 12 std_core$IndexSet
 impl 4 std_core$ByteAccess
+impl 10 std_core$Into
 impl 10 std_core$Index
 impl 10 std_core$IndexSet
-impl 10 std_core$Into
 impl 11 std_core$Into
-impl 12 std_core$Contains
 impl 12 std_core$Into
+impl 12 std_core$Contains
 export main 0
 
 fn 0 snippet$main () -> i32

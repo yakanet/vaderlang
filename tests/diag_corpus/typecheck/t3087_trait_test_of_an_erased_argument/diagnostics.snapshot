@@ -1,8 +1,11 @@
-[25:48] error[T3087] types held alike at run time cannot be told apart: a `Box<T>` would pass for a `Source<Point>` whatever its type argument, which erases
-[26:75] error[T3087] types held alike at run time cannot be told apart: a `Box<Point>` would pass for a `Source<Line>` whatever its type argument, which erases
-[27:57] error[T3087] types held alike at run time cannot be told apart: a `Box<T>` would pass for a `Converts<i32, null | Point>` whatever its type argument, which erases
-[28:55] error[T3087] types held alike at run time cannot be told apart: a `Box<T>` would pass for a `Copies<Point>` whatever its type argument, which erases
-[29:52] error[T3087] types held alike at run time cannot be told apart: a `Box<T>` would pass for a `Source<Point>` whatever its type argument, which erases
-[32:5] error[T3087] types held alike at run time cannot be told apart: a `Box<T>` would pass for a `Source<Point>` whatever its type argument, which erases
-[37:47] error[T3087] types held alike at run time cannot be told apart: a `Box<T>` would pass for a `Source<Point>` whatever its type argument, which erases, in the test against `Source<T>` of `gives`
-[43:18] error[T3087] types held alike at run time cannot be told apart: a `Box<T>` would pass for a `Source<Point>` whatever its type argument, which erases, in the test against `Source<T>` of `probe`
+[26:48] error[T3087] types held alike at run time cannot be told apart: a `Box<T>` would pass for a `Source<Point>` whatever its type argument, which erases
+[27:75] error[T3087] types held alike at run time cannot be told apart: a `Box<Point>` would pass for a `Source<Line>` whatever its type argument, which erases
+[28:57] error[T3087] types held alike at run time cannot be told apart: a `Box<T>` would pass for a `Converts<i32, null | Point>` whatever its type argument, which erases
+[29:55] error[T3087] types held alike at run time cannot be told apart: a `Box<T>` would pass for a `Copies<Point>` whatever its type argument, which erases
+[30:52] error[T3087] types held alike at run time cannot be told apart: a `Box<T>` would pass for a `Source<Point>` whatever its type argument, which erases
+[33:5] error[T3087] types held alike at run time cannot be told apart: a `Box<T>` would pass for a `Source<Point>` whatever its type argument, which erases
+[38:47] error[T3087] types held alike at run time cannot be told apart: a `Box<T>` would pass for a `Source<Point>` whatever its type argument, which erases, in the test against `Source<T>` of `gives`
+[52:48] error[T3087] types held alike at run time cannot be told apart: a `Box<T>` would pass for a `Show` whatever its type argument, which erases
+[56:62] error[T3087] types held alike at run time cannot be told apart: a `Box<T>` would pass for a `Show` whatever its type argument, which erases
+[57:69] error[T3087] types held alike at run time cannot be told apart: a `Box<Line>` would pass for a `Show` whatever its type argument, which erases
+[70:18] error[T3087] types held alike at run time cannot be told apart: a `Box<T>` would pass for a `Source<Point>` whatever its type argument, which erases, in the test against `Source<T>` of `probe`

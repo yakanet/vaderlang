@@ -157,15 +157,11 @@ impl 28 std_core$Div
 impl 28 std_core$Zero
 impl 28 std_core$One
 impl 29 std_core$ByteAccess
+impl 40 std_core$Into
 impl 40 std_core$Index
 impl 40 std_core$IndexSet
-impl 40 std_core$Into
 impl 41 std_core$Into
-impl 42 std_core$Index
-impl 42 std_core$IndexSet
-impl 42 std_core$Contains
 impl 42 std_core$Into
-impl 44 std_core$Contains
 impl 44 std_core$Into
 vtable std_core$Display.to_string 10 0
 vtable std_core$Display.to_string 17 2

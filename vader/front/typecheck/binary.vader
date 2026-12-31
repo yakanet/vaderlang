@@ -1308,7 +1308,8 @@ is_misread_test :: fn(
 
 // T3087 when a `scrutinee` may hold an instance of a generic struct that passes the test
 // of a trait of `tested` for another one, whose argument erases as its own: a `Box<Line>`
-// tested as a `Src<Point>`. True when reported.
+// tested as a `Src<Point>`, or as a `Show` that `Box<T>` implements when `T` does. True
+// when reported.
 misses_erased_argument :: fn(
     scrutinee: Type,
     tested: Type,
@@ -1318,10 +1319,10 @@ misses_erased_argument :: fn(
     context: string,
 ) -> bool {
     for t in (union_variants(tested) else [tested]).filter_is<TraitType>() {
-        if t.args.is_empty() {
+        instance :: asked_instance(t, typed)
+        if instance.args.is_empty() && instance.impls.all_match((i) -> i.bounds.is_empty()) {
             continue
         }
-        instance :: asked_instance(t, typed)
         for held in union_variants(scrutinee) else [scrutinee] {
             shared :: taken_for(held, t, instance, typed) else continue
             diags.push(typecheck_error(.IsTestOnSharedInstance, span,
@@ -1345,14 +1346,44 @@ taken_for :: fn(
         return null
     }
     if held is StructType {
-        return if may_serve_instance(held, instance) { held } else { null }
+        return if may_serve_instance(held, met_by(instance, held, typed)) { held } else { null }
     }
     if held is TraitType {
-        key :: trait_key_of(held.symbol)
-        return shared_receiver(instance, (t) -> base_implements_trait(t, key, typed))
+        return shared_receiver(held_as(instance, held, typed))
     }
-    return if held is AnyType | TypeParamType { shared_receiver(instance, (_) -> true) } else { null }
+    return if held is AnyType | TypeParamType { shared_receiver(instance) } else { null }
 }
+
+// `instance` with those of its impls written for a type that implements the trait `held`,
+// each without the bounds the type or its impl of `held` puts on the same argument: a
+// value held as `held` meets them.
+held_as :: fn(instance: TraitInstance, held: TraitType, typed: TypedProgram) -> TraitInstance {
+    held_instance :: asked_instance(held, typed)
+    holders :: held_instance.impls.filter((h) -> may_give(h, held_instance.args)).collect()
+    impls: TraitImpl[*]: []
+    for impl_ in instance.impls {
+        receiver :: impl_.receiver
+        if receiver !is StructType {
+            continue
+        }
+        on_struct :: holders.filter((h) -> same_struct(h.receiver, receiver)).collect()
+        if on_struct.is_empty() {
+            continue
+        }
+        declared :: typed.project.struct_bounds[receiver.symbol.id] else []
+        // Any of `on_struct` may be the one the value is held by.
+        bounds :: impl_.bounds.filter((b) -> !give_bound(declared, b)
+            && !on_struct.all_match((h) -> give_bound(h.bounds, b))).collect()
+        impls.push(TraitImpl { ...impl_, .bounds })
+    }
+    return TraitInstance { ...instance, .impls = impls }
+}
+
+// Whether an argument that meets `bounds` meets `asked`.
+give_bound :: fn(bounds: ArgBound[], asked: ArgBound) -> bool = bounds.any_match(
+    (b) -> b.position == asked.position
+        && asked.traits.all_match((t) -> b.traits.any_match((h) -> equals_type(h, t))),
+)
 
 // T3087 when a `scrutinee` may pass the test of `tested` with an array of another kind
 // than `tested` names, which it would then be read as. True when reported.

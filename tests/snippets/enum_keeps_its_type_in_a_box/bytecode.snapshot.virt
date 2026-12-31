@@ -78,8 +78,8 @@ impl 28 std_core$IndexSet
 impl 3 std_core$Hash
 impl 7 std_core$Hash
 impl 16 std_core$ByteAccess
-impl 28 std_core$Contains
 impl 28 std_core$Into
+impl 28 std_core$Contains
 vtable std_core$Display.to_string 3 7
 vtable std_core$Display.to_string 7 8
 vtable std_core$Display.to_string 19 20

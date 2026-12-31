@@ -58,10 +58,10 @@ impl 17 std_core$IndexSet
 impl 6 std_core$ByteAccess
 impl 11 std_core$Equals
 impl 11 std_core$Hash
-impl 15 std_core$Contains
 impl 15 std_core$Into
-impl 17 std_core$Contains
+impl 15 std_core$Contains
 impl 17 std_core$Into
+impl 17 std_core$Contains
 export main 4
 
 fn 0 snippet$variant_data_through_namespace_alias () -> void

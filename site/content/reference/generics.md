@@ -17,7 +17,7 @@ List :: struct<T> {
 }
 ```
 
-A type parameter may declare a **default** after its bound: `<Rhs: Numeric = Self>`. Trailing arguments an impl or a bound leaves out take their defaults, a `Self` default being the implementing or receiver type: `i32 implements Add` and `T: Add` both read `Add<Rhs = Self, Out = Self>` as `Add<Self, Self>`. A default on a struct, function or type-alias parameter is accepted but not applied: with `Pair :: struct<A, B = i32>`, `Pair<string>` is an error.
+A type parameter may declare a **default** after its bound: `<Rhs: Numeric = Self>`. Trailing arguments an impl or a bound leaves out take their defaults, a `Self` default being the implementing or receiver type: `i32 implements Add` and `T: Add` both read `Add<Rhs = Self, Out = Self>` as `Add<Self, Self>`. A default may name a parameter before it: with `Conv :: trait<From, To = From>`, `Conv<i32>` is `Conv<i32, i32>`. A default on a struct, function or type-alias parameter is accepted but not applied: with `Pair :: struct<A, B = i32>`, `Pair<string>` is an error.
 
 ## Explicit type arguments
 

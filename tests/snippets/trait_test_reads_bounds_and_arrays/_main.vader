@@ -1,0 +1,128 @@
+// `x is Show` counts a generic impl where its bounds hold: `Box<T> implements<T: Show> Show`
+// makes a `Box<i32>` a `Show` and no `Box<bool>`. An array held as a trait, or by an erased
+// type parameter, passes the test of another trait it implements, one without a member too.
+module "snippet"
+
+import "std/console"
+import "std/iter"
+import "std/string"
+
+Point :: struct { x: i32 }
+
+Tag :: trait { tag :: fn(self) -> i32 = 0 }
+Mark :: trait {}
+Cell :: trait { cell :: fn(self) -> i32 = 0 }
+Show :: trait { show :: fn(self) -> string }
+Size :: trait { size :: fn(self) -> i64 }
+Source :: trait<T> { get :: fn(self) -> T }
+Kind :: trait<T> {}
+
+i32 implements Show { show :: fn(self) -> string = "i32 ${self}" }
+i32 implements Size { size :: fn(self) -> i64 = 4 }
+Point implements Show { show :: fn(self) -> string = "point ${self.x}" }
+Point implements Tag {}
+Point implements Kind<string> {}
+Point implements Source<string> { get :: fn(self) -> string = "a point" }
+
+// ---- bounds ---------------------------------------------------------------
+
+Box :: struct<T> { value: T }
+Box<T> implements<T> Cell {}
+Box<T> implements<T: Show> Mark {}
+Box<T> implements<T: Show> Show { show :: fn(self) -> string = "[${self.value.show()}]" }
+Box<T> implements<T: Show> Source<T> { get :: fn(self) -> T = self.value }
+
+Pair :: struct<A, B> { a: A, b: B }
+Pair<A, B> implements<A: Show, B> Show { show :: fn(self) -> string = self.a.show() }
+
+boxed :: fn(x: Box<i32> | Box<bool> | Box<Point> | string) -> string {
+    shown :: if x is Show { x.show() } else { "no" }
+    return "${shown} ${x is Mark}"
+}
+
+// The argument tested says which `Box` may pass.
+told :: fn(x: Cell) -> string = "${x is Source<i32>} ${x is Source<bool>}"
+
+// The arm of the trait leaves the `Box<bool>` out.
+rest :: fn(x: Box<bool> | Box<i32>) -> string = match x {
+    is Show      -> x.show()
+    is Box<bool> -> "bool"
+}
+
+paired :: fn(x: Pair<i32, Point> | Pair<bool, Point>) -> string =
+    if x is Show { x.show() } else { "no" }
+
+// Two impls of one trait, one of them bounded.
+Twice :: struct<T> { value: T }
+Twice<T> implements<T: Show> Source<i32> { get :: fn(self) -> i32 = 1 }
+Twice<T> implements<T> Source<string> { get :: fn(self) -> string = "s" }
+
+twice :: fn(x: Twice<bool> | Twice<i32>) -> string =
+    if x is Source<i32> { "i32 ${x.get()}" } else { "no" }
+
+// ---- arrays ---------------------------------------------------------------
+
+T[] implements<T> Tag {}
+T[] implements<T> Mark {}
+T[] implements<T: Show> Kind<i32> {}
+T[] implements<T> Size { size :: fn(self) -> i64 = self.len() }
+T[] implements<T: Show> Show { show :: fn(self) -> string = "[${self[0].show()}]" }
+T[] implements<T> Source<T> { get :: fn(self) -> T = self[0] }
+
+held_as_a_trait :: fn(x: Tag) -> string {
+    shown :: if x is Show { x.show() } else { "no" }
+    size :: if x is Size { x.size() } else { -1 }
+    return "${shown}, ${size}, ${source_of(x)}, ${x is Mark}"
+}
+
+source_of :: fn(x: Tag) -> string {
+    if x is Source<i32> {
+        return "i32 ${x.get()}"
+    }
+    if x is Source<string> {
+        return "string ${x.get()}"
+    }
+    return "neither"
+}
+
+// The body every `Holder` of an array shares.
+Holder :: struct<T> { value: T }
+Measured :: trait { measured :: fn(self) -> i64 }
+Holder<T> implements<T> Measured {
+    measured :: fn(self) -> i64 {
+        value :: self.value
+        return if value is Size { value.size() } else { -1 }
+    }
+}
+
+main :: fn() -> i32 {
+    println(boxed(Box<i32> { .value = 1 }))
+    println(boxed(Box<bool> { .value = true }))
+    println(boxed(Box<Point> { .value = Point { .x = 1 } }))
+    println(boxed("s"))
+    println("${told(Box<i32> { .value = 1 })} ${told(Box<bool> { .value = true })}")
+    println("${rest(Box<bool> { .value = true })} ${rest(Box<i32> { .value = 4 })}")
+    point :: Point { .x = 3 }
+    println(paired(Pair<i32, Point> { .a = 1, .b = point }))
+    println(paired(Pair<bool, Point> { .a = true, .b = point }))
+    println("${twice(Twice<i32> { .value = 1 })} ${twice(Twice<bool> { .value = true })}")
+
+    grown: i32[*]: [7]
+    grown.push(8)
+    values: Tag[]: [[1, 2], ["a"], [true, false], [point], grown, [[5]], point]
+    for v in values {
+        println(held_as_a_trait(v))
+    }
+    println("${values.map((v) -> kind_of(v)).join(" ")}")
+    println("${Holder<i32[]> { .value = [1, 2] }.measured()}")
+    println("${Holder<i32> { .value = 1 }.measured()} ${Holder<bool> { .value = true }.measured()}")
+    return 0
+}
+
+// Below `main`: the arrays are met before the tests.
+kind_of :: fn(x: Tag) -> string {
+    if x is Kind<i32> {
+        return "i32"
+    }
+    return if x is Kind<string> { "string" } else { "none" }
+}

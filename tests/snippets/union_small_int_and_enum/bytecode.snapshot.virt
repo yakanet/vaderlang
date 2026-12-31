@@ -56,12 +56,12 @@ impl 10 snippet$Shower
 impl 8 std_core$Equals
 impl 8 std_core$Hash
 impl 17 std_core$ByteAccess
+impl 27 std_core$Into
 impl 27 std_core$Index
 impl 27 std_core$IndexSet
 impl 27 std_core$Contains
-impl 27 std_core$Into
-impl 28 std_core$Contains
 impl 28 std_core$Into
+impl 28 std_core$Contains
 vtable snippet$Shower.shown 10 5
 vtable std_core$Equals.equals 8 10
 vtable std_core$Equals.equals 20 26

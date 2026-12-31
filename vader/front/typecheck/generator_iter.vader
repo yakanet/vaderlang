@@ -110,7 +110,10 @@ record_generator_state :: fn(tables: ProjectTables, state: GeneratorState) -> vo
     tables.generator_states[state.decl.name_span.hash()] = state
     state_ty :: mk_struct(state.symbol, [])
     record_struct_trait(tables.impl_tables, state_ty, ITERATOR_TRAIT_KEY)
-    record_struct_trait_args(tables.impl_tables, state_ty, ITERATOR_TRAIT_KEY, [state.element])
+    record_struct_trait_args(
+        tables.impl_tables, ITERATOR_TRAIT_KEY,
+        TraitImpl { .receiver = state_ty, .trait_args = [state.element] },
+    )
 }
 
 /// The concrete result type for a call whose callee is a `generator`, or null.

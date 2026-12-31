@@ -25,9 +25,9 @@ import 3 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pip
 impl 3 snippet$Sized
 impl 11 std_core$IndexSet
 impl 7 std_core$ByteAccess
+impl 11 std_core$Into
 impl 11 std_core$Index
 impl 11 std_core$Contains
-impl 11 std_core$Into
 export main 0
 
 fn 0 snippet$main () -> i32

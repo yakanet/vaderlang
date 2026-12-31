@@ -11,11 +11,27 @@ module "vader/core/types"
 import "std/collections"
 import "std/iter"
 
+/// The bounds on one argument of a generic type: those a generic impl puts on the type
+/// it implements a trait for (`Box<T> implements<T: Display> Display` holds for
+/// `Box<X>` only when `X` implements `Display`), or one a struct declares on its own
+/// type parameter (`Wrapper :: struct<T: Bump>`).
+export ArgBound :: struct {
+    /// The argument's position : a struct's type arguments, an array's element
+    /// at 0.
+    position: i64
+    /// The type parameter at that position, as written.
+    name: string
+    /// The traits the argument must meet.
+    traits: TraitType[*]
+}
+
 /// One impl of a trait: the type it is written for and the arguments it gives the
 /// trait, its defaults included, in one set of type parameters.
 export TraitImpl :: struct {
     receiver:   Type
     trait_args: Type[]
+    /// The bounds it puts on the arguments of `receiver`.
+    bounds:     ArgBound[] = []
 }
 
 /// A trait at the arguments a type names.
@@ -29,7 +45,8 @@ export TraitInstance :: struct {
 }
 
 /// Whether a value carrying the run-time tag of `t` may be an `instance`. Only an
-/// argument that erases leaves a doubt, answered by true.
+/// argument that erases leaves a doubt, answered by true. The bounds of the impls are
+/// not asked: the caller leaves out those `t` does not meet.
 ///
 /// @param t  the type, or an erased instance of it.
 export may_serve_instance :: fn(t: Type, instance: TraitInstance) -> bool {
@@ -48,9 +65,12 @@ export may_serve_instance :: fn(t: Type, instance: TraitInstance) -> bool {
 ///
 /// @param given     the impl's trait arguments ; a type parameter stands for an
 ///                  argument that erased.
-/// @param asked     the arguments asked, where `Self` is `receiver`.
+/// @param asked     the arguments asked, where `Self` is `receiver` ; none for the trait
+///                  at any.
 /// @param receiver  the type the impl serves.
-export gives_instance :: fn(given: Type[], asked: Type[], receiver: Type) -> bool = coincide_each(
+export gives_instance :: fn(
+    given: Type[], asked: Type[], receiver: Type,
+) -> bool = asked.is_empty() || coincide_each(
     given,
     asked_of(receiver, asked),
     (a, b) -> if a is TypeParamType | AnyType { kept_type_argument(b) == null } else { null },
@@ -62,29 +82,45 @@ export asked_of :: fn(receiver: Type, asked: Type[]) -> Type[] =
 
 /// Whether some impl of `instance` serves it for one instance of a generic struct and
 /// shares its tag with those it does not serve: `Src<Point>` is served by a
-/// `Box<Point>`, tagged as every `Box` of a struct.
+/// `Box<Point>`, tagged as every `Box` of a struct. An impl that bounds its parameter
+/// leaves the same doubt: a `Box<Point>` whose `Point` meets the bound is tagged as a
+/// `Box<Line>` whose `Line` does not.
 ///
-/// @param among  tells the receivers that count.
-/// @return       the receiver, or null.
-export shared_receiver :: fn(instance: TraitInstance, among: fn(Type) -> bool) -> Type | null {
+/// @return  the receiver, or null.
+export shared_receiver :: fn(instance: TraitInstance) -> Type | null {
     for impl_ in instance.impls {
         if impl_.receiver !is StructType || !type_contains_type_param(impl_.receiver) {
             continue
         }
         erased := false
+        told :: Set<i32> {}
         asked :: asked_of(impl_.receiver, instance.args)
-        served :: coincide_each(impl_.trait_args, asked, (a, b) -> {
+        served :: asked.is_empty() || coincide_each(impl_.trait_args, asked, (a, b) -> {
             if a !is TypeParamType {
                 return null
             }
-            erased = erased || kept_type_argument(b) == null
+            if kept_type_argument(b) == null {
+                erased = true
+            } else {
+                told.add(a.symbol.id)
+            }
             return true
         })
-        if served && erased && among(impl_.receiver) {
+        if served && (erased || bounds_an_untold(impl_, told)) {
             return impl_.receiver
         }
     }
     return null
+}
+
+// Whether `impl_` bounds an argument of its receiver other than the parameters `told`,
+// which its trait arguments fix to types a tag tells.
+bounds_an_untold :: fn(impl_: TraitImpl, told: Set<i32>) -> bool {
+    args :: type_arguments(impl_.receiver)
+    return impl_.bounds.any_match((bound) -> {
+        arg :: args[bound.position]
+        return arg !is TypeParamType || arg.symbol.id !in told
+    })
 }
 
 /// Whether `a` and `b` are one type, the kinds of their arrays aside, once `open` has
@@ -185,8 +221,25 @@ test_instance_of_a_generic_receiver :: fn() -> void {
     assert(!may_serve_instance(erased, source_of(string_type)), "an erased argument is no kept one")
     assert(!may_serve_instance(point, source_of(string_type)), "a type without the impl")
 
-    assert(shared_receiver(source_of(point), (_) -> true) != null, "tagged as the other boxes")
-    assert(shared_receiver(source_of(string_type), (_) -> true) == null, "tagged apart")
+    assert(shared_receiver(source_of(point)) != null, "tagged as the other boxes")
+    assert(shared_receiver(source_of(string_type)) == null, "tagged apart")
+
+    shown :: ArgBound {
+        .position = 0,
+        .name = "T",
+        .traits = [TraitType { .symbol = make(.Trait, "Show"), .args = [] }],
+    }
+    bounded :: (instance: TraitInstance) -> TraitInstance {
+        ...instance,
+        .impls = [TraitImpl { ...impl_, .bounds = [shown] }],
+    }
+    tag :: TraitInstance {
+        .trait_key = "test\$Tag",
+        .args = [],
+        .impls = [TraitImpl { .receiver = impl_.receiver, .trait_args = [], .bounds = [shown] }],
+    }
+    assert(shared_receiver(tag) != null, "a bound no argument of the trait tells")
+    assert(shared_receiver(bounded(source_of(string_type))) == null, "a bound on a told argument")
 }
 
 @test

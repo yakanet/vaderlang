@@ -16,42 +16,44 @@ type 13 ref snippet$Source__snippet_Line
 type 14 ref snippet$Source__i32
 type 15 ref snippet$Converts
 type 16 ref snippet$Converts__i32__string
-type 17 struct snippet$Ints { n:5 }
-type 18 union ref 19,20
-type 19 struct snippet$Crate__i32 { v:5 }
-type 20 struct snippet$Crate__string { v:6 }
-type 21 struct snippet$Strings { n:5 }
-type 22 struct __Tuple_i32_i32_3103e027 { _0:5,_1:5 }
-type 23 struct snippet$Word { n:5 }
-type 24 struct snippet$Cat { name:6 }
-type 25 struct snippet$Stray {  }
-type 26 ref snippet$Named
-type 27 struct snippet$Circle { r:5 }
-type 28 struct snippet$Square { side:5 }
-type 29 scalar char
-type 30 scalar bool
-type 31 scalar i64
-type 32 struct snippet$Box__i32 { v:5 }
-type 33 struct snippet$Held__AnyObject { value:34 }
-type 34 ref obj
-type 35 struct snippet$Held__i32 { value:5 }
-type 36 array 5
-type 37 array 6
-type 38 struct snippet$Held__snippet_Place { value:34 }
-type 39 struct snippet$Held__snippet_Line { value:34 }
-type 40 struct std_core$Buffer {  }
-type 41 scalar u32
-type 42 array 8
-type 43 struct std_core$Stop {  }
-type 44 struct std_string$StringChars { s:6,cursor:31 }
-type 45 union any 29,43
-type 46 array[6] 5 36
-type 47 array[5] 6 37
-type 48 array 9
-type 49 array 25
-type 50 array 51
-type 51 ref snippet$Shape
-type 52 array 43
+type 17 array 5
+type 18 ref snippet$Gives
+type 19 ref snippet$Gives
+type 20 struct snippet$Ints { n:5 }
+type 21 union ref 22,23
+type 22 struct snippet$Crate__i32 { v:5 }
+type 23 struct snippet$Crate__string { v:6 }
+type 24 struct snippet$Strings { n:5 }
+type 25 struct __Tuple_i32_i32_3103e027 { _0:5,_1:5 }
+type 26 struct snippet$Word { n:5 }
+type 27 struct snippet$Cat { name:6 }
+type 28 struct snippet$Stray {  }
+type 29 ref snippet$Named
+type 30 struct snippet$Circle { r:5 }
+type 31 struct snippet$Square { side:5 }
+type 32 scalar char
+type 33 scalar bool
+type 34 scalar i64
+type 35 struct snippet$Box__i32 { v:5 }
+type 36 struct snippet$Held__AnyObject { value:37 }
+type 37 ref obj
+type 38 struct snippet$Held__i32 { value:5 }
+type 39 array 6
+type 40 struct snippet$Held__snippet_Place { value:37 }
+type 41 struct snippet$Held__snippet_Line { value:37 }
+type 42 struct std_core$Buffer {  }
+type 43 scalar u32
+type 44 array 8
+type 45 struct std_core$Stop {  }
+type 46 struct std_string$StringChars { s:6,cursor:34 }
+type 47 union any 32,45
+type 48 array[6] 5 17
+type 49 array[5] 6 39
+type 50 array 9
+type 51 array 28
+type 52 array 53
+type 53 ref snippet$Shape
+type 54 array 45
 string 0 "fingerprint "
 string 1 "pair i32"
 string 2 ":i32"
@@ -99,13 +101,13 @@ string 43 "true"
 string 44 "false"
 string 45 "\n"
 string 46 "value out of range: no Unicode scalar value"
-data 0 agg 2 struct 27 1 i32 01000000 struct 28 1 i32 02000000
+data 0 agg 2 struct 30 1 i32 01000000 struct 31 1 i32 02000000
 data 1 structs 9 0 1
-data 2 structs 25 0 1
-data 3 structs 43 0 1
+data 2 structs 28 0 1
+data 3 structs 45 0 1
 import 0 std_core$Runtime$panic std_core$Runtime$panic service=panic result_type=1 param_types=6 param_c_out= param_by_address= (string) -> void
-import 1 bytes std_core$Runtime$bytes service=bytes result_type=42 param_types=6 param_c_out= param_by_address= (string) -> ref
-import 2 extern :write system_posix$write$extern_import result_type=31 param_types=5,42,3 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 1 bytes std_core$Runtime$bytes service=bytes result_type=44 param_types=6 param_c_out= param_by_address= (string) -> ref
+import 2 extern :write system_posix$write$extern_import result_type=34 param_types=5,44,3 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
 import 3 extern :vader_last_errno system_runtime$vader_last_errno result_type=5 result_c_type=int32_t library_headers=vader.h () -> i32
 import 4 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 2 snippet$Hashable
@@ -117,45 +119,48 @@ impl 9 snippet$Source__snippet_Line
 impl 9 snippet$Source__i32
 impl 9 snippet$Converts
 impl 9 snippet$Converts__i32__string
-impl 17 snippet$Probe
-impl 21 snippet$Probe
-impl 22 snippet$Marker
-impl 23 snippet$_i32__i32_
-impl 24 snippet$Named
-impl 25 snippet$Named
-impl 24 std_core$Into
-impl 27 snippet$Shape
-impl 28 snippet$Shape
-impl 32 snippet$Mix
-impl 33 snippet$Source
-impl 33 snippet$Source__snippet_Place
-impl 33 snippet$Source__snippet_Line
-impl 35 snippet$Source
-impl 35 snippet$Source__i32
-impl 44 std_core$Iterator
+impl 9 snippet$Gives
+impl 20 snippet$Probe
+impl 24 snippet$Probe
+impl 25 snippet$Marker
+impl 26 snippet$_i32__i32_
+impl 27 snippet$Named
+impl 28 snippet$Named
+impl 27 std_core$Into
+impl 30 snippet$Shape
+impl 31 snippet$Shape
+impl 35 snippet$Mix
+impl 36 snippet$Source
+impl 36 snippet$Source__snippet_Place
+impl 36 snippet$Source__snippet_Line
+impl 38 snippet$Source
+impl 38 snippet$Source__i32
+impl 46 std_core$Iterator
 impl 2 std_core$Hash
 impl 2 std_core$Equals
-impl 38 snippet$Source
-impl 39 snippet$Source
-impl 40 std_core$ByteAccess
-impl 38 snippet$Source__snippet_Place
-impl 39 snippet$Source__snippet_Place
-impl 38 snippet$Source__snippet_Line
-impl 39 snippet$Source__snippet_Line
+impl 40 snippet$Source
+impl 41 snippet$Source
+impl 42 std_core$ByteAccess
+impl 40 snippet$Source__snippet_Place
+impl 41 snippet$Source__snippet_Place
+impl 40 snippet$Source__snippet_Line
+impl 41 snippet$Source__snippet_Line
 vtable snippet$Source__snippet_Place.get 9 19
-vtable snippet$Source__snippet_Place.get 33 58
+vtable snippet$Source__snippet_Place.get 36 62
 vtable snippet$Source__snippet_Line.get 9 20
-vtable snippet$Source__snippet_Line.get 33 58
+vtable snippet$Source__snippet_Line.get 36 62
 vtable snippet$Source__i32.get 9 21
-vtable snippet$Source__i32.get 35 59
+vtable snippet$Source__i32.get 38 63
 vtable snippet$Converts__i32__string.convert 9 25
-vtable snippet$Marker.dispatch 22 34
-vtable snippet$_i32__i32_.Marker 23 35
-vtable snippet$Named.label 24 37
-vtable snippet$Named.label 25 38
-vtable snippet$Shape.area 27 43
-vtable snippet$Shape.area 28 44
-export main 53
+vtable snippet$Gives.give 9 28
+vtable snippet$Gives.all 9 29
+vtable snippet$Marker.dispatch 25 38
+vtable snippet$_i32__i32_.Marker 26 39
+vtable snippet$Named.label 27 41
+vtable snippet$Named.label 28 42
+vtable snippet$Shape.area 30 47
+vtable snippet$Shape.area 31 48
+export main 57
 
 fn 0 snippet$Tag$Hashable$fingerprint (ref) -> u64
   local.get 0   ; arg 0
@@ -179,21 +184,21 @@ fn 1 snippet$trait_composition () -> void
   local.get 0   ; __buf_0
   local.get 1   ; __off_1
   string.const 0   ; "fingerprint "
-  call 67   ; std_core$write_string_at
+  call 72   ; std_core$write_string_at
   local.set 1   ; __off_1
   i32.const 2
   struct.new 2   ; snippet$Tag
-  call 64   ; snippet$fingerprint_of__snippet_Tag
+  call 69   ; snippet$fingerprint_of__snippet_Tag
   local.set 2   ; $call_9
   local.get 0   ; __buf_0
   local.get 1   ; __off_1
   local.get 2   ; $call_9
-  call 69   ; std_core$write_unsigned
+  call 74   ; std_core$write_unsigned
   local.set 1   ; __off_1
   local.get 0   ; __buf_0
   local.get 1   ; __off_1
-  call 66   ; std_core$finish_buffer
-  call 78   ; std_console$println__string
+  call 71   ; std_core$finish_buffer
+  call 83   ; std_console$println__string
   return
 end
 
@@ -207,7 +212,7 @@ fn 3 snippet$Pair$Mix$twice (ref,i32) -> string
   local.get 1   ; arg 1
   call 2   ; snippet$Pair$Mix$mix
   string.const 2   ; ":i32"
-  call 65   ; concat_2
+  call 70   ; concat_2
   return
 end
 
@@ -221,7 +226,7 @@ fn 5 snippet$Pair$Mix$twice$1 (ref,ref) -> string
   local.get 1   ; arg 1
   call 4   ; snippet$Pair$Mix$mix$1
   string.const 4   ; ":Pair"
-  call 65   ; concat_2
+  call 70   ; concat_2
   return
 end
 
@@ -229,29 +234,29 @@ fn 6 snippet$trait_default_argument_picks_its_impl () -> void
   local b ref
   local $struct_4 ref
   i32.const 1
-  struct.new 32   ; snippet$Box__i32
+  struct.new 35   ; snippet$Box__i32
   local.set 0   ; b
   i32.const 2
-  struct.new 32   ; snippet$Box__i32
+  struct.new 35   ; snippet$Box__i32
   local.set 1   ; $struct_4
   local.get 0   ; b
   local.get 1   ; $struct_4
-  call 57   ; snippet$Box$Mix$twice__i32$1
-  call 78   ; std_console$println__string
+  call 61   ; snippet$Box$Mix$twice__i32$1
+  call 83   ; std_console$println__string
   local.get 0   ; b
   i32.const 3
-  call 55   ; snippet$Box$Mix$twice__i32
-  call 78   ; std_console$println__string
+  call 59   ; snippet$Box$Mix$twice__i32
+  call 83   ; std_console$println__string
   i32.const 1
   struct.new 4   ; snippet$Pair
   local.tee 0   ; b
   local.get 0   ; b
   call 5   ; snippet$Pair$Mix$twice$1
-  call 78   ; std_console$println__string
+  call 83   ; std_console$println__string
   local.get 0   ; b
   i32.const 3
   call 3   ; snippet$Pair$Mix$twice
-  call 78   ; std_console$println__string
+  call 83   ; std_console$println__string
   return
 end
 
@@ -321,12 +326,12 @@ fn 16 snippet$trait_default_returns_self () -> void
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
   local.get 3   ; $cast_9
-  call 68   ; std_core$write_int
+  call 73   ; std_core$write_int
   local.set 2   ; __off_1
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
   string.const 5   ; " "
-  call 67   ; std_core$write_string_at
+  call 72   ; std_core$write_string_at
   local.set 2   ; __off_1
   i32.const 7
   call 9   ; snippet$i32$Floor$reset
@@ -335,12 +340,12 @@ fn 16 snippet$trait_default_returns_self () -> void
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
   local.get 3   ; $cast_9
-  call 68   ; std_core$write_int
+  call 73   ; std_core$write_int
   local.set 2   ; __off_1
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
-  call 66   ; std_core$finish_buffer
-  call 78   ; std_console$println__string
+  call 71   ; std_core$finish_buffer
+  call 83   ; std_console$println__string
   i64.const 41
   buffer.new
   local.set 1   ; __buf_0
@@ -354,12 +359,12 @@ fn 16 snippet$trait_default_returns_self () -> void
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
   local.get 3   ; $cast_9
-  call 68   ; std_core$write_int
+  call 73   ; std_core$write_int
   local.set 2   ; __off_1
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
   string.const 5   ; " "
-  call 67   ; std_core$write_string_at
+  call 72   ; std_core$write_string_at
   local.set 2   ; __off_1
   local.get 0   ; p
   call 12   ; snippet$Point$Floor$reset
@@ -370,12 +375,12 @@ fn 16 snippet$trait_default_returns_self () -> void
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
   local.get 3   ; $cast_9
-  call 68   ; std_core$write_int
+  call 73   ; std_core$write_int
   local.set 2   ; __off_1
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
-  call 66   ; std_core$finish_buffer
-  call 78   ; std_console$println__string
+  call 71   ; std_core$finish_buffer
+  call 83   ; std_console$println__string
   i64.const 11
   buffer.new
   local.set 0   ; p
@@ -388,12 +393,12 @@ fn 16 snippet$trait_default_returns_self () -> void
   local.get 0   ; p
   local.get 2   ; __off_1
   local.get 4   ; $eq_41
-  call 70   ; std_core$write_bool
+  call 75   ; std_core$write_bool
   local.set 2   ; __off_1
   local.get 0   ; p
   local.get 2   ; __off_1
   string.const 5   ; " "
-  call 67   ; std_core$write_string_at
+  call 72   ; std_core$write_string_at
   local.set 2   ; __off_1
   i32.const 2
   call 15   ; snippet$Day$Floor$reset
@@ -403,12 +408,12 @@ fn 16 snippet$trait_default_returns_self () -> void
   local.get 0   ; p
   local.get 2   ; __off_1
   local.get 4   ; $eq_41
-  call 70   ; std_core$write_bool
+  call 75   ; std_core$write_bool
   local.set 2   ; __off_1
   local.get 0   ; p
   local.get 2   ; __off_1
-  call 66   ; std_core$finish_buffer
-  call 78   ; std_console$println__string
+  call 71   ; std_core$finish_buffer
+  call 83   ; std_console$println__string
   return
 end
 
@@ -433,28 +438,28 @@ fn 18 snippet$trait_dispatch_bounded () -> void
   local.get 0   ; __buf_0
   local.get 1   ; __off_1
   string.const 6   ; "user trait on i32:  "
-  call 67   ; std_core$write_string_at
+  call 72   ; std_core$write_string_at
   local.set 1   ; __off_1
   i32.const 7
-  call 60   ; snippet$apply_tag__i32
+  call 64   ; snippet$apply_tag__i32
   i32.to_i64
   local.set 2   ; $cast_9
   local.get 0   ; __buf_0
   local.get 1   ; __off_1
   local.get 2   ; $cast_9
-  call 68   ; std_core$write_int
+  call 73   ; std_core$write_int
   local.set 1   ; __off_1
   local.get 0   ; __buf_0
   local.get 1   ; __off_1
-  call 66   ; std_core$finish_buffer
-  call 78   ; std_console$println__string
+  call 71   ; std_core$finish_buffer
+  call 83   ; std_console$println__string
   i32.const 1
   i32.const 2
   i32.const 3
   i32.const 2
   i32.const 5
   i32.const 2
-  array.new 36 6   ; i32[]
+  array.new 17 6   ; i32[]
   local.set 0   ; __buf_0
   i64.const 40
   buffer.new
@@ -464,28 +469,28 @@ fn 18 snippet$trait_dispatch_bounded () -> void
   local.get 3   ; __buf_2
   local.get 1   ; __off_1
   string.const 7   ; "hash+equals i32:    "
-  call 67   ; std_core$write_string_at
+  call 72   ; std_core$write_string_at
   local.set 1   ; __off_1
   local.get 0   ; __buf_0
   i32.const 2
-  call 61   ; snippet$count_matching__i32
+  call 65   ; snippet$count_matching__i32
   i32.to_i64
   local.set 2   ; $cast_9
   local.get 3   ; __buf_2
   local.get 1   ; __off_1
   local.get 2   ; $cast_9
-  call 68   ; std_core$write_int
+  call 73   ; std_core$write_int
   local.set 1   ; __off_1
   local.get 3   ; __buf_2
   local.get 1   ; __off_1
-  call 66   ; std_core$finish_buffer
-  call 78   ; std_console$println__string
+  call 71   ; std_core$finish_buffer
+  call 83   ; std_console$println__string
   string.const 8   ; "foo"
   string.const 9   ; "bar"
   string.const 8   ; "foo"
   string.const 10   ; "baz"
   string.const 8   ; "foo"
-  array.new 37 5   ; string[]
+  array.new 39 5   ; string[]
   local.set 0   ; __buf_0
   i64.const 40
   buffer.new
@@ -495,22 +500,22 @@ fn 18 snippet$trait_dispatch_bounded () -> void
   local.get 3   ; __buf_2
   local.get 1   ; __off_1
   string.const 11   ; "hash+equals string: "
-  call 67   ; std_core$write_string_at
+  call 72   ; std_core$write_string_at
   local.set 1   ; __off_1
   local.get 0   ; __buf_0
   string.const 8   ; "foo"
-  call 62   ; snippet$count_matching__string
+  call 66   ; snippet$count_matching__string
   i32.to_i64
   local.set 2   ; $cast_9
   local.get 3   ; __buf_2
   local.get 1   ; __off_1
   local.get 2   ; $cast_9
-  call 68   ; std_core$write_int
+  call 73   ; std_core$write_int
   local.set 1   ; __off_1
   local.get 3   ; __buf_2
   local.get 1   ; __off_1
-  call 66   ; std_core$finish_buffer
-  call 78   ; std_console$println__string
+  call 71   ; std_core$finish_buffer
+  call 83   ; std_console$println__string
   i64.const 25
   buffer.new
   local.set 0   ; __buf_0
@@ -519,21 +524,21 @@ fn 18 snippet$trait_dispatch_bounded () -> void
   local.get 0   ; __buf_0
   local.get 1   ; __off_1
   string.const 12   ; "equals same:        "
-  call 67   ; std_core$write_string_at
+  call 72   ; std_core$write_string_at
   local.set 1   ; __off_1
   i32.const 1
   i32.const 1
-  call 63   ; snippet$are_eq__i32
+  call 67   ; snippet$are_eq__i32
   local.set 4   ; $call_60
   local.get 0   ; __buf_0
   local.get 1   ; __off_1
   local.get 4   ; $call_60
-  call 70   ; std_core$write_bool
+  call 75   ; std_core$write_bool
   local.set 1   ; __off_1
   local.get 0   ; __buf_0
   local.get 1   ; __off_1
-  call 66   ; std_core$finish_buffer
-  call 78   ; std_console$println__string
+  call 71   ; std_core$finish_buffer
+  call 83   ; std_console$println__string
   i64.const 25
   buffer.new
   local.set 0   ; __buf_0
@@ -542,21 +547,21 @@ fn 18 snippet$trait_dispatch_bounded () -> void
   local.get 0   ; __buf_0
   local.get 1   ; __off_1
   string.const 13   ; "equals different:   "
-  call 67   ; std_core$write_string_at
+  call 72   ; std_core$write_string_at
   local.set 1   ; __off_1
   i32.const 1
   i32.const 2
-  call 63   ; snippet$are_eq__i32
+  call 67   ; snippet$are_eq__i32
   local.set 4   ; $call_60
   local.get 0   ; __buf_0
   local.get 1   ; __off_1
   local.get 4   ; $call_60
-  call 70   ; std_core$write_bool
+  call 75   ; std_core$write_bool
   local.set 1   ; __off_1
   local.get 0   ; __buf_0
   local.get 1   ; __off_1
-  call 66   ; std_core$finish_buffer
-  call 78   ; std_console$println__string
+  call 71   ; std_core$finish_buffer
+  call 83   ; std_console$println__string
   return
 end
 
@@ -620,16 +625,49 @@ fn 27 snippet$written_out (any) -> string
   return
 end
 
-fn 28 snippet$trait_value_of_a_generic_receiver () -> void
+fn 28 snippet$Both$Gives$give (ref,i32) -> i32
+  local.get 1   ; arg 1
+  i32.const 1
+  i32.checked_add
+  return
+end
+
+fn 29 snippet$Both$Gives$all (ref) -> ref
+  i32.const 1
+  i32.const 2
+  array.new 17 2   ; i32[]
+  return
+end
+
+fn 30 snippet$given (any) -> i32
+  i32.const 1
+  retag 5   ; i32
+  local.get 0   ; arg 0
+  virtual.call 2 snippet$Gives.give -> i32
+  return
+end
+
+fn 31 snippet$given_in_full (any) -> i32
+  local.get 0   ; arg 0
+  virtual.call 1 snippet$Gives.all -> ref
+  i32.const 1
+  load_slot_i32
+  retag 5   ; i32
+  local.get 0   ; arg 0
+  virtual.call 2 snippet$Gives.give -> i32
+  return
+end
+
+fn 32 snippet$trait_value_of_a_generic_receiver () -> void
   local both ref
   local __buf_0 ref
   local __off_1 i64
   local $cast_10 i64
   local line ref
   local __buf_2 ref
-  data.const 1 48   ; pool[1] snippet$Both[]
+  data.const 1 50   ; pool[1] snippet$Both[]
   i64.const 0
-  array.get 48 safe   ; snippet$Both[]
+  array.get 50 safe   ; snippet$Both[]
   local.set 0   ; both
   i64.const 62
   buffer.new
@@ -643,12 +681,12 @@ fn 28 snippet$trait_value_of_a_generic_receiver () -> void
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
   local.get 3   ; $cast_10
-  call 68   ; std_core$write_int
+  call 73   ; std_core$write_int
   local.set 2   ; __off_1
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
   string.const 5   ; " "
-  call 67   ; std_core$write_string_at
+  call 72   ; std_core$write_string_at
   local.set 2   ; __off_1
   local.get 0   ; both
   call 23   ; snippet$line_of
@@ -657,12 +695,12 @@ fn 28 snippet$trait_value_of_a_generic_receiver () -> void
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
   local.get 3   ; $cast_10
-  call 68   ; std_core$write_int
+  call 73   ; std_core$write_int
   local.set 2   ; __off_1
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
   string.const 5   ; " "
-  call 67   ; std_core$write_string_at
+  call 72   ; std_core$write_string_at
   local.set 2   ; __off_1
   local.get 0   ; both
   call 24   ; snippet$i32_of
@@ -671,19 +709,19 @@ fn 28 snippet$trait_value_of_a_generic_receiver () -> void
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
   local.get 3   ; $cast_10
-  call 68   ; std_core$write_int
+  call 73   ; std_core$write_int
   local.set 2   ; __off_1
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
-  call 66   ; std_core$finish_buffer
-  call 78   ; std_console$println__string
+  call 71   ; std_core$finish_buffer
+  call 83   ; std_console$println__string
   i32.const 4
   struct.new 10   ; snippet$Place
-  struct.new 33   ; snippet$Held__AnyObject
+  struct.new 36   ; snippet$Held__AnyObject
   local.set 1   ; __buf_0
   i32.const 5
   struct.new 11   ; snippet$Line
-  struct.new 33   ; snippet$Held__AnyObject
+  struct.new 36   ; snippet$Held__AnyObject
   local.set 4   ; line
   i64.const 62
   buffer.new
@@ -697,12 +735,12 @@ fn 28 snippet$trait_value_of_a_generic_receiver () -> void
   local.get 5   ; __buf_2
   local.get 2   ; __off_1
   local.get 3   ; $cast_10
-  call 68   ; std_core$write_int
+  call 73   ; std_core$write_int
   local.set 2   ; __off_1
   local.get 5   ; __buf_2
   local.get 2   ; __off_1
   string.const 5   ; " "
-  call 67   ; std_core$write_string_at
+  call 72   ; std_core$write_string_at
   local.set 2   ; __off_1
   local.get 4   ; line
   call 23   ; snippet$line_of
@@ -711,125 +749,171 @@ fn 28 snippet$trait_value_of_a_generic_receiver () -> void
   local.get 5   ; __buf_2
   local.get 2   ; __off_1
   local.get 3   ; $cast_10
-  call 68   ; std_core$write_int
+  call 73   ; std_core$write_int
   local.set 2   ; __off_1
   local.get 5   ; __buf_2
   local.get 2   ; __off_1
   string.const 5   ; " "
-  call 67   ; std_core$write_string_at
+  call 72   ; std_core$write_string_at
   local.set 2   ; __off_1
   i32.const 6
-  struct.new 35   ; snippet$Held__i32
+  struct.new 38   ; snippet$Held__i32
   call 24   ; snippet$i32_of
   i32.to_i64
   local.set 3   ; $cast_10
   local.get 5   ; __buf_2
   local.get 2   ; __off_1
   local.get 3   ; $cast_10
-  call 68   ; std_core$write_int
+  call 73   ; std_core$write_int
   local.set 2   ; __off_1
   local.get 5   ; __buf_2
   local.get 2   ; __off_1
-  call 66   ; std_core$finish_buffer
-  call 78   ; std_console$println__string
+  call 71   ; std_core$finish_buffer
+  call 83   ; std_console$println__string
+  i64.const 62
+  buffer.new
+  local.set 1   ; __buf_0
+  i64.const 0
+  local.set 2   ; __off_1
+  local.get 0   ; both
+  call 30   ; snippet$given
+  i32.to_i64
+  local.set 3   ; $cast_10
+  local.get 1   ; __buf_0
+  local.get 2   ; __off_1
+  local.get 3   ; $cast_10
+  call 73   ; std_core$write_int
+  local.set 2   ; __off_1
+  local.get 1   ; __buf_0
+  local.get 2   ; __off_1
+  string.const 5   ; " "
+  call 72   ; std_core$write_string_at
+  local.set 2   ; __off_1
+  local.get 0   ; both
+  call 31   ; snippet$given_in_full
+  i32.to_i64
+  local.set 3   ; $cast_10
+  local.get 1   ; __buf_0
+  local.get 2   ; __off_1
+  local.get 3   ; $cast_10
+  call 73   ; std_core$write_int
+  local.set 2   ; __off_1
+  local.get 1   ; __buf_0
+  local.get 2   ; __off_1
+  string.const 5   ; " "
+  call 72   ; std_core$write_string_at
+  local.set 2   ; __off_1
+  local.get 0   ; both
+  call 68   ; snippet$given_by_a_bound__snippet_Both
+  i32.to_i64
+  local.set 3   ; $cast_10
+  local.get 1   ; __buf_0
+  local.get 2   ; __off_1
+  local.get 3   ; $cast_10
+  call 73   ; std_core$write_int
+  local.set 2   ; __off_1
+  local.get 1   ; __buf_0
+  local.get 2   ; __off_1
+  call 71   ; std_core$finish_buffer
+  call 83   ; std_console$println__string
   local.get 0   ; both
   call 26   ; snippet$by_default
-  call 78   ; std_console$println__string
+  call 83   ; std_console$println__string
   local.get 0   ; both
   call 27   ; snippet$written_out
-  call 78   ; std_console$println__string
+  call 83   ; std_console$println__string
   return
 end
 
-fn 29 snippet$Ints$Probe$name (ref) -> string
+fn 33 snippet$Ints$Probe$name (ref) -> string
   string.const 15   ; "ints"
   return
 end
 
-fn 30 snippet$Ints$Probe$holds (ref,ref) -> string
+fn 34 snippet$Ints$Probe$holds (ref,ref) -> string
   local.get 1   ; arg 1
-  type_check 19   ; snippet$Crate__i32
+  type_check 22   ; snippet$Crate__i32
   if $L0 void
     local.get 0   ; arg 0
-    call 29   ; snippet$Ints$Probe$name
+    call 33   ; snippet$Ints$Probe$name
     string.const 16   ; " holds it"
-    call 65   ; concat_2
+    call 70   ; concat_2
     return
   end $L0
   local.get 0   ; arg 0
-  call 29   ; snippet$Ints$Probe$name
+  call 33   ; snippet$Ints$Probe$name
   string.const 17   ; " does not"
-  call 65   ; concat_2
+  call 70   ; concat_2
   return
 end
 
-fn 31 snippet$Strings$Probe$name (ref) -> string
+fn 35 snippet$Strings$Probe$name (ref) -> string
   string.const 18   ; "strings"
   return
 end
 
-fn 32 snippet$Strings$Probe$holds (ref,ref) -> string
+fn 36 snippet$Strings$Probe$holds (ref,ref) -> string
   local.get 1   ; arg 1
-  type_check 20   ; snippet$Crate__string
+  type_check 23   ; snippet$Crate__string
   if $L0 void
     local.get 0   ; arg 0
-    call 31   ; snippet$Strings$Probe$name
+    call 35   ; snippet$Strings$Probe$name
     string.const 16   ; " holds it"
-    call 65   ; concat_2
+    call 70   ; concat_2
     return
   end $L0
   local.get 0   ; arg 0
-  call 31   ; snippet$Strings$Probe$name
+  call 35   ; snippet$Strings$Probe$name
   string.const 17   ; " does not"
-  call 65   ; concat_2
+  call 70   ; concat_2
   return
 end
 
-fn 33 snippet$default_method_matches_its_type_argument () -> void
+fn 37 snippet$default_method_matches_its_type_argument () -> void
   local ints ref
   local strings ref
   local number ref
   local text ref
   i32.const 1
-  struct.new 17   ; snippet$Ints
+  struct.new 20   ; snippet$Ints
   local.set 0   ; ints
   i32.const 2
-  struct.new 21   ; snippet$Strings
+  struct.new 24   ; snippet$Strings
   local.set 1   ; strings
   i32.const 3
-  struct.new 19   ; snippet$Crate__i32
+  struct.new 22   ; snippet$Crate__i32
   local.set 2   ; number
   string.const 19   ; "x"
-  struct.new 20   ; snippet$Crate__string
+  struct.new 23   ; snippet$Crate__string
   local.set 3   ; text
   local.get 0   ; ints
   local.get 2   ; number
-  call 30   ; snippet$Ints$Probe$holds
-  call 78   ; std_console$println__string
+  call 34   ; snippet$Ints$Probe$holds
+  call 83   ; std_console$println__string
   local.get 1   ; strings
   local.get 2   ; number
-  call 32   ; snippet$Strings$Probe$holds
-  call 78   ; std_console$println__string
+  call 36   ; snippet$Strings$Probe$holds
+  call 83   ; std_console$println__string
   local.get 0   ; ints
   local.get 3   ; text
-  call 30   ; snippet$Ints$Probe$holds
-  call 78   ; std_console$println__string
+  call 34   ; snippet$Ints$Probe$holds
+  call 83   ; std_console$println__string
   local.get 1   ; strings
   local.get 3   ; text
-  call 32   ; snippet$Strings$Probe$holds
-  call 78   ; std_console$println__string
+  call 36   ; snippet$Strings$Probe$holds
+  call 83   ; std_console$println__string
   return
 end
 
-fn 34 snippet$_i32__i32_$Marker$dispatch (ref) -> i32
+fn 38 snippet$_i32__i32_$Marker$dispatch (ref) -> i32
   local $field_1 i32
   local $field_2 i32
   local.get 0   ; arg 0
-  struct.get 22 0   ; __Tuple_i32_i32_3103e027._0
+  struct.get 25 0   ; __Tuple_i32_i32_3103e027._0
   ref.cast 5   ; i32
   local.set 1   ; $field_1
   local.get 0   ; arg 0
-  struct.get 22 1   ; __Tuple_i32_i32_3103e027._1
+  struct.get 25 1   ; __Tuple_i32_i32_3103e027._1
   ref.cast 5   ; i32
   local.set 2   ; $field_2
   local.get 1   ; $field_1
@@ -838,100 +922,100 @@ fn 34 snippet$_i32__i32_$Marker$dispatch (ref) -> i32
   return
 end
 
-fn 35 snippet$Word$_i32__i32_$Marker (ref) -> i32
+fn 39 snippet$Word$_i32__i32_$Marker (ref) -> i32
   local.get 0   ; arg 0
-  struct.get 23 0   ; snippet$Word.n
+  struct.get 26 0   ; snippet$Word.n
   ref.cast 5   ; i32
   return
 end
 
-fn 36 snippet$member_spelled_like_a_dispatcher () -> void
+fn 40 snippet$member_spelled_like_a_dispatcher () -> void
   local marker any
   local word any
   i32.const 1
   i32.const 2
-  struct.new 22   ; __Tuple_i32_i32_3103e027
+  struct.new 25   ; __Tuple_i32_i32_3103e027
   local.set 0   ; marker
   i32.const 4
-  struct.new 23   ; snippet$Word
+  struct.new 26   ; snippet$Word
   local.set 1   ; word
   local.get 0   ; marker
   virtual.call 1 snippet$Marker.dispatch -> i32
-  call 77   ; std_console$println__i32
+  call 82   ; std_console$println__i32
   local.get 1   ; word
   virtual.call 1 snippet$_i32__i32_.Marker -> i32
-  call 77   ; std_console$println__i32
+  call 82   ; std_console$println__i32
   return
 end
 
-fn 37 snippet$Cat$Named$label (ref) -> string
+fn 41 snippet$Cat$Named$label (ref) -> string
   local $field_2 string
   local.get 0   ; arg 0
-  struct.get 24 0   ; snippet$Cat.name
+  struct.get 27 0   ; snippet$Cat.name
   ref.cast 6   ; string
   local.set 1   ; $field_2
   string.const 20   ; "cat "
   local.get 1   ; $field_2
-  call 65   ; concat_2
+  call 70   ; concat_2
   return
 end
 
-fn 38 snippet$Stray$Named$label (ref) -> string
+fn 42 snippet$Stray$Named$label (ref) -> string
   string.const 21   ; "stray"
   return
 end
 
-fn 39 snippet$Cat$std_core$Into$into (ref) -> any
-  data.const 2 49   ; pool[2] snippet$Stray[]
+fn 43 snippet$Cat$std_core$Into$into (ref) -> any
+  data.const 2 51   ; pool[2] snippet$Stray[]
   i64.const 0
-  array.get 49 safe   ; snippet$Stray[]
+  array.get 51 safe   ; snippet$Stray[]
   return
 end
 
-fn 40 snippet$show (any) -> string
+fn 44 snippet$show (any) -> string
   local.get 0   ; arg 0
   virtual.call 1 snippet$Named.label -> string
   return
 end
 
-fn 41 snippet$adopt (ref) -> any
+fn 45 snippet$adopt (ref) -> any
   local.get 0   ; arg 0
   return
 end
 
-fn 42 snippet$into_trait_already_implemented () -> void
+fn 46 snippet$into_trait_already_implemented () -> void
   local tom ref
   string.const 22   ; "Tom"
-  struct.new 24   ; snippet$Cat
+  struct.new 27   ; snippet$Cat
   local.tee 0   ; tom
   virtual.call 1 snippet$Named.label -> string
-  call 78   ; std_console$println__string
+  call 83   ; std_console$println__string
   local.get 0   ; tom
-  call 40   ; snippet$show
-  call 78   ; std_console$println__string
+  call 44   ; snippet$show
+  call 83   ; std_console$println__string
   local.get 0   ; tom
-  call 41   ; snippet$adopt
+  call 45   ; snippet$adopt
   virtual.call 1 snippet$Named.label -> string
-  call 78   ; std_console$println__string
+  call 83   ; std_console$println__string
   local.get 0   ; tom
   virtual.call 1 snippet$Named.label -> string
-  call 78   ; std_console$println__string
+  call 83   ; std_console$println__string
   local.get 0   ; tom
-  call 39   ; snippet$Cat$std_core$Into$into
+  call 43   ; snippet$Cat$std_core$Into$into
   virtual.call 1 snippet$Named.label -> string
-  call 78   ; std_console$println__string
+  call 83   ; std_console$println__string
   return
 end
 
-fn 43 snippet$Circle$Shape$area (ref) -> i32
+fn 47 snippet$Circle$Shape$area (ref) -> i32
   local $field_1 i32
   local $field_2 i32
   local.get 0   ; arg 0
-  struct.get 27 0   ; snippet$Circle.r
+  struct.get 30 0   ; snippet$Circle.r
   ref.cast 5   ; i32
   local.set 1   ; $field_1
   local.get 0   ; arg 0
-  struct.get 27 0   ; snippet$Circle.r
+  struct.get 30 0   ; snippet$Circle.r
   ref.cast 5   ; i32
   local.set 2   ; $field_2
   local.get 1   ; $field_1
@@ -942,15 +1026,15 @@ fn 43 snippet$Circle$Shape$area (ref) -> i32
   return
 end
 
-fn 44 snippet$Square$Shape$area (ref) -> i32
+fn 48 snippet$Square$Shape$area (ref) -> i32
   local $field_1 i32
   local $field_2 i32
   local.get 0   ; arg 0
-  struct.get 28 0   ; snippet$Square.side
+  struct.get 31 0   ; snippet$Square.side
   ref.cast 5   ; i32
   local.set 1   ; $field_1
   local.get 0   ; arg 0
-  struct.get 28 0   ; snippet$Square.side
+  struct.get 31 0   ; snippet$Square.side
   ref.cast 5   ; i32
   local.set 2   ; $field_2
   local.get 1   ; $field_1
@@ -959,7 +1043,7 @@ fn 44 snippet$Square$Shape$area (ref) -> i32
   return
 end
 
-fn 45 snippet$const_trait_array () -> void
+fn 49 snippet$const_trait_array () -> void
   local total i32
   local __for_arr_0 ref
   local __for_len_1 i64
@@ -967,7 +1051,7 @@ fn 45 snippet$const_trait_array () -> void
   local $vcall_11 i32
   i32.const 0
   local.set 0   ; total
-  data.const 0 50   ; pool[0] ref snippet$Shape[]
+  data.const 0 52   ; pool[0] ref snippet$Shape[]
   local.tee 1   ; __for_arr_0
   array.len
   local.set 2   ; __for_len_1
@@ -980,7 +1064,7 @@ fn 45 snippet$const_trait_array () -> void
     if $L1 void
       local.get 1   ; __for_arr_0
       local.get 3   ; __for_i_2
-      array.get 50   ; ref snippet$Shape[]
+      array.get 52   ; ref snippet$Shape[]
       virtual.call 1 snippet$Shape.area -> i32
       local.set 4   ; $vcall_11
       local.get 0   ; total
@@ -999,18 +1083,18 @@ fn 45 snippet$const_trait_array () -> void
   local.set 1   ; __for_arr_0
   i64.const 0
   local.set 2   ; __for_len_1
-  data.const 0 50   ; pool[0] ref snippet$Shape[]
+  data.const 0 52   ; pool[0] ref snippet$Shape[]
   array.len
   local.set 3   ; __for_i_2
   local.get 1   ; __for_arr_0
   local.get 2   ; __for_len_1
   local.get 3   ; __for_i_2
-  call 68   ; std_core$write_int
+  call 73   ; std_core$write_int
   local.set 2   ; __for_len_1
   local.get 1   ; __for_arr_0
   local.get 2   ; __for_len_1
   string.const 5   ; " "
-  call 67   ; std_core$write_string_at
+  call 72   ; std_core$write_string_at
   local.set 2   ; __for_len_1
   local.get 0   ; total
   i32.to_i64
@@ -1018,41 +1102,41 @@ fn 45 snippet$const_trait_array () -> void
   local.get 1   ; __for_arr_0
   local.get 2   ; __for_len_1
   local.get 3   ; __for_i_2
-  call 68   ; std_core$write_int
+  call 73   ; std_core$write_int
   local.set 2   ; __for_len_1
   local.get 1   ; __for_arr_0
   local.get 2   ; __for_len_1
-  call 66   ; std_core$finish_buffer
-  call 78   ; std_console$println__string
+  call 71   ; std_core$finish_buffer
+  call 83   ; std_console$println__string
   return
 end
 
-fn 46 snippet$is_l (char) -> bool
+fn 50 snippet$is_l (char) -> bool
   local.get 0   ; arg 0
   char.const 108
   i32.eq
   return
 end
 
-fn 47 snippet$count_ls (string) -> i64
+fn 51 snippet$count_ls (string) -> i64
   local __fuse_iter_0 ref
   local total i64
   local __fuse_step_0 any
   local.get 0   ; arg 0
-  call 79   ; std_string$chars
+  call 84   ; std_string$chars
   local.set 1   ; __fuse_iter_0
   i64.const 0
   local.set 2   ; total
   loop $L0 void
     local.get 1   ; __fuse_iter_0
-    call 80   ; std_string$StringChars$std_core$Iterator$next
+    call 85   ; std_string$StringChars$std_core$Iterator$next
     local.tee 3   ; __fuse_step_0
-    type_check 43   ; std_core$Stop
+    type_check 45   ; std_core$Stop
     if $L1 void
     else
       local.get 3   ; __fuse_step_0
-      ref.cast 29   ; char
-      call 46   ; snippet$is_l
+      ref.cast 32   ; char
+      call 50   ; snippet$is_l
       if $L2 void
         local.get 2   ; total
         i64.const 1
@@ -1066,7 +1150,7 @@ fn 47 snippet$count_ls (string) -> i64
   return
 end
 
-fn 48 snippet$for_in_iter_trait () -> void
+fn 52 snippet$for_in_iter_trait () -> void
   local a i32
   local x i32
   local __fuse_arr_1 ref
@@ -1097,7 +1181,7 @@ fn 48 snippet$for_in_iter_trait () -> void
   i32.const 10
   i32.const 20
   i32.const 30
-  array.new 36 3   ; i32[]
+  array.new 17 3   ; i32[]
   local.set 2   ; __fuse_arr_1
   i32.const 0
   local.set 3   ; total
@@ -1136,7 +1220,7 @@ fn 48 snippet$for_in_iter_trait () -> void
   local.get 2   ; __fuse_arr_1
   local.get 4   ; __fuse_len_0
   string.const 23   ; "range sum  = "
-  call 67   ; std_core$write_string_at
+  call 72   ; std_core$write_string_at
   local.set 4   ; __fuse_len_0
   local.get 0   ; a
   i32.to_i64
@@ -1144,12 +1228,12 @@ fn 48 snippet$for_in_iter_trait () -> void
   local.get 2   ; __fuse_arr_1
   local.get 4   ; __fuse_len_0
   local.get 5   ; __fuse_i_1
-  call 68   ; std_core$write_int
+  call 73   ; std_core$write_int
   local.set 4   ; __fuse_len_0
   local.get 2   ; __fuse_arr_1
   local.get 4   ; __fuse_len_0
-  call 66   ; std_core$finish_buffer
-  call 78   ; std_console$println__string
+  call 71   ; std_core$finish_buffer
+  call 83   ; std_console$println__string
   i64.const 33
   buffer.new
   local.set 2   ; __fuse_arr_1
@@ -1158,7 +1242,7 @@ fn 48 snippet$for_in_iter_trait () -> void
   local.get 2   ; __fuse_arr_1
   local.get 4   ; __fuse_len_0
   string.const 24   ; "array sum  = "
-  call 67   ; std_core$write_string_at
+  call 72   ; std_core$write_string_at
   local.set 4   ; __fuse_len_0
   local.get 1   ; x
   i32.to_i64
@@ -1166,14 +1250,14 @@ fn 48 snippet$for_in_iter_trait () -> void
   local.get 2   ; __fuse_arr_1
   local.get 4   ; __fuse_len_0
   local.get 5   ; __fuse_i_1
-  call 68   ; std_core$write_int
+  call 73   ; std_core$write_int
   local.set 4   ; __fuse_len_0
   local.get 2   ; __fuse_arr_1
   local.get 4   ; __fuse_len_0
-  call 66   ; std_core$finish_buffer
-  call 78   ; std_console$println__string
+  call 71   ; std_core$finish_buffer
+  call 83   ; std_console$println__string
   string.const 25   ; "hello, world!"
-  call 47   ; snippet$count_ls
+  call 51   ; snippet$count_ls
   local.set 4   ; __fuse_len_0
   i64.const 33
   buffer.new
@@ -1183,21 +1267,21 @@ fn 48 snippet$for_in_iter_trait () -> void
   local.get 2   ; __fuse_arr_1
   local.get 5   ; __fuse_i_1
   string.const 26   ; "l count    = "
-  call 67   ; std_core$write_string_at
+  call 72   ; std_core$write_string_at
   local.set 5   ; __fuse_i_1
   local.get 2   ; __fuse_arr_1
   local.get 5   ; __fuse_i_1
   local.get 4   ; __fuse_len_0
-  call 68   ; std_core$write_int
+  call 73   ; std_core$write_int
   local.set 5   ; __fuse_i_1
   local.get 2   ; __fuse_arr_1
   local.get 5   ; __fuse_i_1
-  call 66   ; std_core$finish_buffer
-  call 78   ; std_console$println__string
+  call 71   ; std_core$finish_buffer
+  call 83   ; std_console$println__string
   return
 end
 
-fn 49 snippet$i32$Describe$describe (i32) -> string
+fn 53 snippet$i32$Describe$describe (i32) -> string
   local __buf_0 ref
   local __off_1 i64
   local $cast_8 i64
@@ -1209,7 +1293,7 @@ fn 49 snippet$i32$Describe$describe (i32) -> string
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
   string.const 27   ; "the answer is "
-  call 67   ; std_core$write_string_at
+  call 72   ; std_core$write_string_at
   local.set 2   ; __off_1
   local.get 0   ; arg 0
   i32.to_i64
@@ -1217,15 +1301,15 @@ fn 49 snippet$i32$Describe$describe (i32) -> string
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
   local.get 3   ; $cast_8
-  call 68   ; std_core$write_int
+  call 73   ; std_core$write_int
   local.set 2   ; __off_1
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
-  call 66   ; std_core$finish_buffer
+  call 71   ; std_core$finish_buffer
   return
 end
 
-fn 50 snippet$i64$Describe$describe (i64) -> string
+fn 54 snippet$i64$Describe$describe (i64) -> string
   local __p_0 string
   local $call_5 i64
   local __buf_1 ref
@@ -1243,137 +1327,137 @@ fn 50 snippet$i64$Describe$describe (i64) -> string
   local.get 3   ; __buf_1
   local.get 2   ; $call_5
   local.get 1   ; __p_0
-  call 67   ; std_core$write_string_at
+  call 72   ; std_core$write_string_at
   local.set 2   ; $call_5
   local.get 3   ; __buf_1
   local.get 2   ; $call_5
   local.get 0   ; arg 0
-  call 68   ; std_core$write_int
+  call 73   ; std_core$write_int
   local.set 2   ; $call_5
   local.get 3   ; __buf_1
   local.get 2   ; $call_5
-  call 66   ; std_core$finish_buffer
+  call 71   ; std_core$finish_buffer
   return
 end
 
-fn 51 snippet$i32$Tagged$tagged (i32) -> u64
+fn 55 snippet$i32$Tagged$tagged (i32) -> u64
   local.get 0   ; arg 0
   i32.to_i64
   return
 end
 
-fn 52 snippet$sam_impl () -> void
+fn 56 snippet$sam_impl () -> void
   local x i32
   local __buf_0 ref
   local __off_1 i64
   local $call_11 u64
   i32.const 42
   local.tee 0   ; x
-  call 49   ; snippet$i32$Describe$describe
-  call 78   ; std_console$println__string
+  call 53   ; snippet$i32$Describe$describe
+  call 83   ; std_console$println__string
   i64.const 7
-  call 50   ; snippet$i64$Describe$describe
-  call 78   ; std_console$println__string
+  call 54   ; snippet$i64$Describe$describe
+  call 83   ; std_console$println__string
   i64.const 20
   buffer.new
   local.set 1   ; __buf_0
   i64.const 0
   local.set 2   ; __off_1
   local.get 0   ; x
-  call 51   ; snippet$i32$Tagged$tagged
+  call 55   ; snippet$i32$Tagged$tagged
   local.set 3   ; $call_11
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
   local.get 3   ; $call_11
-  call 69   ; std_core$write_unsigned
+  call 74   ; std_core$write_unsigned
   local.set 2   ; __off_1
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
-  call 66   ; std_core$finish_buffer
-  call 78   ; std_console$println__string
+  call 71   ; std_core$finish_buffer
+  call 83   ; std_console$println__string
   return
 end
 
-fn 53 snippet$main () -> i32
+fn 57 snippet$main () -> i32
   string.const 29   ; "-- trait_composition"
-  call 78   ; std_console$println__string
+  call 83   ; std_console$println__string
   call 1   ; snippet$trait_composition
   string.const 30   ; "-- trait_default_argument_picks_its_impl"
-  call 78   ; std_console$println__string
+  call 83   ; std_console$println__string
   call 6   ; snippet$trait_default_argument_picks_its_impl
   string.const 31   ; "-- trait_default_returns_self"
-  call 78   ; std_console$println__string
+  call 83   ; std_console$println__string
   call 16   ; snippet$trait_default_returns_self
   string.const 32   ; "-- trait_dispatch_bounded"
-  call 78   ; std_console$println__string
+  call 83   ; std_console$println__string
   call 18   ; snippet$trait_dispatch_bounded
   string.const 33   ; "-- trait_value_of_a_generic_receiver"
-  call 78   ; std_console$println__string
-  call 28   ; snippet$trait_value_of_a_generic_receiver
+  call 83   ; std_console$println__string
+  call 32   ; snippet$trait_value_of_a_generic_receiver
   string.const 34   ; "-- default_method_matches_its_type_argument"
-  call 78   ; std_console$println__string
-  call 33   ; snippet$default_method_matches_its_type_argument
+  call 83   ; std_console$println__string
+  call 37   ; snippet$default_method_matches_its_type_argument
   string.const 35   ; "-- member_spelled_like_a_dispatcher"
-  call 78   ; std_console$println__string
-  call 36   ; snippet$member_spelled_like_a_dispatcher
+  call 83   ; std_console$println__string
+  call 40   ; snippet$member_spelled_like_a_dispatcher
   string.const 36   ; "-- into_trait_already_implemented"
-  call 78   ; std_console$println__string
-  call 42   ; snippet$into_trait_already_implemented
+  call 83   ; std_console$println__string
+  call 46   ; snippet$into_trait_already_implemented
   string.const 37   ; "-- const_trait_array"
-  call 78   ; std_console$println__string
-  call 45   ; snippet$const_trait_array
+  call 83   ; std_console$println__string
+  call 49   ; snippet$const_trait_array
   string.const 38   ; "-- for_in_iter_trait"
-  call 78   ; std_console$println__string
-  call 48   ; snippet$for_in_iter_trait
+  call 83   ; std_console$println__string
+  call 52   ; snippet$for_in_iter_trait
   string.const 39   ; "-- sam_impl"
-  call 78   ; std_console$println__string
-  call 52   ; snippet$sam_impl
+  call 83   ; std_console$println__string
+  call 56   ; snippet$sam_impl
   i32.const 0
   return
 end
 
-fn 54 snippet$Box$Mix$mix__i32 (ref,i32) -> string
+fn 58 snippet$Box$Mix$mix__i32 (ref,i32) -> string
   string.const 40   ; "arg i32"
   return
 end
 
-fn 55 snippet$Box$Mix$twice__i32 (ref,i32) -> string
+fn 59 snippet$Box$Mix$twice__i32 (ref,i32) -> string
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 54   ; snippet$Box$Mix$mix__i32
+  call 58   ; snippet$Box$Mix$mix__i32
   string.const 2   ; ":i32"
-  call 65   ; concat_2
+  call 70   ; concat_2
   return
 end
 
-fn 56 snippet$Box$Mix$mix__i32$1 (ref,ref) -> string
+fn 60 snippet$Box$Mix$mix__i32$1 (ref,ref) -> string
   string.const 41   ; "self"
   return
 end
 
-fn 57 snippet$Box$Mix$twice__i32$1 (ref,ref) -> string
+fn 61 snippet$Box$Mix$twice__i32$1 (ref,ref) -> string
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 56   ; snippet$Box$Mix$mix__i32$1
+  call 60   ; snippet$Box$Mix$mix__i32$1
   string.const 42   ; ":Box<i32>"
-  call 65   ; concat_2
+  call 70   ; concat_2
   return
 end
 
-fn 58 snippet$Held$Source$get__AnyObject (ref) -> ref
+fn 62 snippet$Held$Source$get__AnyObject (ref) -> ref
   local.get 0   ; arg 0
-  struct.get 33 0   ; snippet$Held__AnyObject.value
+  struct.get 36 0   ; snippet$Held__AnyObject.value
   return
 end
 
-fn 59 snippet$Held$Source$get__i32 (ref) -> i32
+fn 63 snippet$Held$Source$get__i32 (ref) -> i32
   local.get 0   ; arg 0
-  struct.get 35 0   ; snippet$Held__i32.value
+  struct.get 38 0   ; snippet$Held__i32.value
   ref.cast 5   ; i32
   return
 end
 
-fn 60 snippet$apply_tag__i32 (i32) -> i32
+fn 64 snippet$apply_tag__i32 (i32) -> i32
   local $call_1 i32
   local $call_2 i32
   local.get 0   ; arg 0
@@ -1388,7 +1472,7 @@ fn 60 snippet$apply_tag__i32 (i32) -> i32
   return
 end
 
-fn 61 snippet$count_matching__i32 (ref,i32) -> i32
+fn 65 snippet$count_matching__i32 (ref,i32) -> i32
   local n i32
   local __for_arr_0 ref
   local __for_len_1 i64
@@ -1413,10 +1497,10 @@ fn 61 snippet$count_matching__i32 (ref,i32) -> i32
       local.get 5   ; __for_i_2
       load_slot_i32
       local.tee 6   ; x
-      call 71   ; std_core$i32$Hash$hash
+      call 76   ; std_core$i32$Hash$hash
       local.set 7   ; $call_12
       local.get 1   ; arg 1
-      call 71   ; std_core$i32$Hash$hash
+      call 76   ; std_core$i32$Hash$hash
       local.set 8   ; $call_13
       local.get 7   ; $call_12
       local.get 8   ; $call_13
@@ -1443,7 +1527,7 @@ fn 61 snippet$count_matching__i32 (ref,i32) -> i32
   return
 end
 
-fn 62 snippet$count_matching__string (ref,string) -> i32
+fn 66 snippet$count_matching__string (ref,string) -> i32
   local n i32
   local __for_arr_0 ref
   local __for_len_1 i64
@@ -1466,7 +1550,7 @@ fn 62 snippet$count_matching__string (ref,string) -> i32
     if $L1 void
       local.get 3   ; __for_arr_0
       local.get 5   ; __for_i_2
-      array.get 37   ; string[]
+      array.get 39   ; string[]
       ref.cast 6   ; string
       local.tee 6   ; x
       string.hash
@@ -1499,20 +1583,27 @@ fn 62 snippet$count_matching__string (ref,string) -> i32
   return
 end
 
-fn 63 snippet$are_eq__i32 (i32,i32) -> bool
+fn 67 snippet$are_eq__i32 (i32,i32) -> bool
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   i32.eq
   return
 end
 
-fn 64 snippet$fingerprint_of__snippet_Tag (ref) -> u64
+fn 68 snippet$given_by_a_bound__snippet_Both (ref) -> i32
+  local.get 0   ; arg 0
+  i32.const 3
+  call 28   ; snippet$Both$Gives$give
+  return
+end
+
+fn 69 snippet$fingerprint_of__snippet_Tag (ref) -> u64
   local.get 0   ; arg 0
   call 0   ; snippet$Tag$Hashable$fingerprint
   return
 end
 
-fn 65 concat_2 (string,string) -> string
+fn 70 concat_2 (string,string) -> string
   local c0 i64
   local $call_4 i64
   local buf ref
@@ -1541,14 +1632,14 @@ fn 65 concat_2 (string,string) -> string
   return
 end
 
-fn 66 std_core$finish_buffer (ref,i64) -> string
+fn 71 std_core$finish_buffer (ref,i64) -> string
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   buffer_to_string
   return
 end
 
-fn 67 std_core$write_string_at (ref,i64,string) -> i64
+fn 72 std_core$write_string_at (ref,i64,string) -> i64
   local $call_3 i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
@@ -1563,7 +1654,7 @@ fn 67 std_core$write_string_at (ref,i64,string) -> i64
   return
 end
 
-fn 68 std_core$write_int (ref,i64,i64) -> i64
+fn 73 std_core$write_int (ref,i64,i64) -> i64
   local neg bool
   local ndigits i64
   local m i64
@@ -1677,7 +1768,7 @@ fn 68 std_core$write_int (ref,i64,i64) -> i64
   return
 end
 
-fn 69 std_core$write_unsigned (ref,i64,u64) -> i64
+fn 74 std_core$write_unsigned (ref,i64,u64) -> i64
   local ndigits i64
   local m u64
   local i i64
@@ -1757,30 +1848,30 @@ fn 69 std_core$write_unsigned (ref,i64,u64) -> i64
   return
 end
 
-fn 70 std_core$write_bool (ref,i64,bool) -> i64
+fn 75 std_core$write_bool (ref,i64,bool) -> i64
   local.get 2   ; arg 2
   if $L0 void
   else
     local.get 0   ; arg 0
     local.get 1   ; arg 1
     string.const 44   ; "false"
-    call 67   ; std_core$write_string_at
+    call 72   ; std_core$write_string_at
     return
   end $L0
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   string.const 43   ; "true"
-  call 67   ; std_core$write_string_at
+  call 72   ; std_core$write_string_at
   return
 end
 
-fn 71 std_core$i32$Hash$hash (i32) -> u64
+fn 76 std_core$i32$Hash$hash (i32) -> u64
   local.get 0   ; arg 0
   i32.to_i64
   return
 end
 
-fn 72 std_core$decode_tail (string,u8,i64) -> (u32,i64)
+fn 77 std_core$decode_tail (string,u8,i64) -> (u32,i64)
   local or_res bool
   local n i64
   local $add_checked_21 i64
@@ -1829,7 +1920,7 @@ fn 72 std_core$decode_tail (string,u8,i64) -> (u32,i64)
   local.get 5   ; $add_checked_21
   string.byte_at
   local.tee 6   ; b1
-  call 73   ; std_core$is_utf8_continuation
+  call 78   ; std_core$is_utf8_continuation
   if $L3 void
   else
     i32.const 65533
@@ -1958,7 +2049,7 @@ fn 72 std_core$decode_tail (string,u8,i64) -> (u32,i64)
   local.get 5   ; $add_checked_21
   string.byte_at
   local.tee 10   ; b2
-  call 73   ; std_core$is_utf8_continuation
+  call 78   ; std_core$is_utf8_continuation
   if $L15 void
   else
     i32.const 65533
@@ -2016,7 +2107,7 @@ fn 72 std_core$decode_tail (string,u8,i64) -> (u32,i64)
   local.get 4   ; n
   string.byte_at
   local.tee 11   ; b3
-  call 73   ; std_core$is_utf8_continuation
+  call 78   ; std_core$is_utf8_continuation
   if $L18 void
   else
     i32.const 65533
@@ -2064,7 +2155,7 @@ fn 72 std_core$decode_tail (string,u8,i64) -> (u32,i64)
   return
 end
 
-fn 73 std_core$is_utf8_continuation (u8) -> bool
+fn 78 std_core$is_utf8_continuation (u8) -> bool
   local.get 0   ; arg 0
   i32.const 192
   i32.bitand
@@ -2073,7 +2164,7 @@ fn 73 std_core$is_utf8_continuation (u8) -> bool
   return
 end
 
-fn 74 std_console$write (u8,string) -> void
+fn 79 std_console$write (u8,string) -> void
   local buf ref
   local sent i64
   local $len_7 i64
@@ -2083,7 +2174,7 @@ fn 74 std_console$write (u8,string) -> void
   local $cast_16 i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 75   ; std_console$write_text
+  call 80   ; std_console$write_text
   if $L0 void
     return
   end $L0
@@ -2107,11 +2198,11 @@ fn 74 std_console$write (u8,string) -> void
       local.get 2   ; buf
       local.get 3   ; sent
       local.get 5   ; $len_9
-      array.slice 42   ; u8[]
+      array.slice 44   ; u8[]
       local.set 6   ; chunk
       local.get 0   ; arg 0
       local.get 6   ; chunk
-      call 76   ; std_console$write_bytes
+      call 81   ; std_console$write_bytes
       local.tee 7   ; n
       i32.const 0
       i32.le
@@ -2131,12 +2222,12 @@ fn 74 std_console$write (u8,string) -> void
   return
 end
 
-fn 75 std_console$write_text (u8,string) -> bool
+fn 80 std_console$write_text (u8,string) -> bool
   bool.const false
   return
 end
 
-fn 76 std_console$write_bytes (u8,ref) -> i32
+fn 81 std_console$write_bytes (u8,ref) -> i32
   local fd i32
   local written i64
   local.get 0   ; arg 0
@@ -2151,7 +2242,7 @@ fn 76 std_console$write_bytes (u8,ref) -> i32
   end $L0
   local.get 2   ; fd
   local.get 1   ; arg 1
-  call 81   ; system_posix$write
+  call 86   ; system_posix$write
   local.tee 3   ; written
   i64.const 0
   i64.lt
@@ -2174,7 +2265,7 @@ fn 76 std_console$write_bytes (u8,ref) -> i32
   return
 end
 
-fn 77 std_console$println__i32 (i32) -> void
+fn 82 std_console$println__i32 (i32) -> void
   local __buf_0 ref
   local __off_1 i64
   local $cast_7 i64
@@ -2190,43 +2281,43 @@ fn 77 std_console$println__i32 (i32) -> void
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
   local.get 3   ; $cast_7
-  call 68   ; std_core$write_int
+  call 73   ; std_core$write_int
   local.set 2   ; __off_1
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
   string.const 45   ; "\n"
-  call 67   ; std_core$write_string_at
+  call 72   ; std_core$write_string_at
   local.set 2   ; __off_1
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
-  call 66   ; std_core$finish_buffer
+  call 71   ; std_core$finish_buffer
   local.set 4   ; $call_11
   i32.const 0
   local.get 4   ; $call_11
-  call 74   ; std_console$write
+  call 79   ; std_console$write
   return
 end
 
-fn 78 std_console$println__string (string) -> void
+fn 83 std_console$println__string (string) -> void
   local $call_3 string
   local.get 0   ; arg 0
   string.const 45   ; "\n"
-  call 65   ; concat_2
+  call 70   ; concat_2
   local.set 1   ; $call_3
   i32.const 0
   local.get 1   ; $call_3
-  call 74   ; std_console$write
+  call 79   ; std_console$write
   return
 end
 
-fn 79 std_string$chars (string) -> ref
+fn 84 std_string$chars (string) -> ref
   local.get 0   ; arg 0
   i64.const 0
-  struct.new 44   ; std_string$StringChars
+  struct.new 46   ; std_string$StringChars
   return
 end
 
-fn 80 std_string$StringChars$std_core$Iterator$next (ref) -> any
+fn 85 std_string$StringChars$std_core$Iterator$next (ref) -> any
   local i i64
   local $call_4 i64
   local b u8
@@ -2234,11 +2325,11 @@ fn 80 std_string$StringChars$std_core$Iterator$next (ref) -> any
   local or_res bool
   local $call_elem_36 i64
   local.get 0   ; arg 0
-  struct.get 44 1   ; std_string$StringChars.cursor
-  ref.cast 31   ; i64
+  struct.get 46 1   ; std_string$StringChars.cursor
+  ref.cast 34   ; i64
   local.set 1   ; i
   local.get 0   ; arg 0
-  struct.get 44 0   ; std_string$StringChars.s
+  struct.get 46 0   ; std_string$StringChars.s
   ref.cast 6   ; string
   string.byte_len
   local.set 2   ; $call_4
@@ -2246,13 +2337,13 @@ fn 80 std_string$StringChars$std_core$Iterator$next (ref) -> any
   local.get 2   ; $call_4
   i64.ge
   if $L0 void
-    data.const 3 52   ; pool[3] std_core$Stop[]
+    data.const 3 54   ; pool[3] std_core$Stop[]
     i64.const 0
-    array.get 52 safe   ; std_core$Stop[]
+    array.get 54 safe   ; std_core$Stop[]
     return
   end $L0
   local.get 0   ; arg 0
-  struct.get 44 0   ; std_string$StringChars.s
+  struct.get 46 0   ; std_string$StringChars.s
   ref.cast 6   ; string
   local.get 1   ; i
   string.byte_at
@@ -2266,18 +2357,18 @@ fn 80 std_string$StringChars$std_core$Iterator$next (ref) -> any
     local.set 2   ; $call_4
     local.get 0   ; arg 0
     local.get 2   ; $call_4
-    struct.set 44 1   ; std_string$StringChars.cursor
+    struct.set 46 1   ; std_string$StringChars.cursor
     local.get 3   ; b
     u8.to_char
-    retag 29   ; char
+    retag 32   ; char
     return
   end $L1
   local.get 0   ; arg 0
-  struct.get 44 0   ; std_string$StringChars.s
+  struct.get 46 0   ; std_string$StringChars.s
   ref.cast 6   ; string
   local.get 3   ; b
   local.get 1   ; i
-  call 72   ; std_core$decode_tail
+  call 77   ; std_core$decode_tail
   local.set 6   ; $call_elem_36
   local.set 4   ; code
   local.get 6   ; $call_elem_36
@@ -2288,7 +2379,7 @@ fn 80 std_string$StringChars$std_core$Iterator$next (ref) -> any
   local.set 1   ; i
   local.get 0   ; arg 0
   local.get 1   ; i
-  struct.set 44 1   ; std_string$StringChars.cursor
+  struct.set 46 1   ; std_string$StringChars.cursor
   local.get 4   ; code
   i32.const 55295
   u32.gt
@@ -2313,18 +2404,18 @@ fn 80 std_string$StringChars$std_core$Iterator$next (ref) -> any
     else
       local.get 4   ; code
       u32.to_char
-      retag 29   ; char
+      retag 32   ; char
       return
     end $L4
   else
     local.get 4   ; code
     u32.to_char
-    retag 29   ; char
+    retag 32   ; char
     return
   end $L2
 end
 
-fn 81 system_posix$write (i32,ref) -> i64
+fn 86 system_posix$write (i32,ref) -> i64
   local $cast_3 u64
   local.get 1   ; arg 1
   array.len

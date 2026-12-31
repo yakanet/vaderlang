@@ -212,6 +212,10 @@ export LoweredProject :: struct {
     /// bytecode emitter to seed `is Trait` impl_table rows per interned struct
     /// tag.
     trait_membership: Map<i32, string[*]>
+    /// The traits, and the instances of `trait_instances`, that hold for one instance of
+    /// a generic struct and not for all, and those tested on an array held as a trait, by
+    /// the `canonical_key` of the type a value is tagged with.
+    instance_membership: Map<string, string[*]> = Map<string, string[*]> {}
     /// The instances of a trait the program dispatches by or tests, apart from the
     /// trait's other ones (ADR 0158), by their key (`trait_instance_key`).
     trait_instances: Map<string, TraitInstance>

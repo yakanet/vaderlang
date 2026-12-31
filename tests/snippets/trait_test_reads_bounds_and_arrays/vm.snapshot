@@ -1,0 +1,22 @@
+# stdout
+[i32 1] true
+no false
+[point 1] true
+no false
+true false false false
+bool [i32 4]
+i32 1
+no
+i32 1 no
+[i32 1], 2, i32 1, true
+no, 1, string a, true
+no, 2, neither, true
+[point 3], 1, neither, true
+[i32 7], 2, i32 7, true
+[[i32 5]], 1, neither, true
+point 3, -1, string a point, false
+i32 none none i32 i32 i32 string
+2
+4 -1
+# exit
+0

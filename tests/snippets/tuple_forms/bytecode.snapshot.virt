@@ -96,8 +96,8 @@ import 3 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pip
 impl 20 std_core$Index
 impl 20 std_core$IndexSet
 impl 14 std_core$ByteAccess
-impl 20 std_core$Contains
 impl 20 std_core$Into
+impl 20 std_core$Contains
 export main 10
 
 fn 0 snippet$tuple_comptime () -> i32

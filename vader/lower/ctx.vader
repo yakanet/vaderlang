@@ -141,6 +141,12 @@ LowerProjectCtx :: struct {
     generator_impls: TraitImpl[*] = []
     /// Carried to `LoweredProject.trait_instances`.
     trait_instances: Map<string, TraitInstance> = Map<string, TraitInstance> {}
+    /// Carried to `LoweredProject.instance_membership`.
+    instance_membership: Map<string, string[*]> = Map<string, string[*]> {}
+    /// The arrays held as a value of a trait or of an erased type parameter, and the traits
+    /// tested on a value that may be one of them, by `canonical_key` (`admit_held_array`).
+    held_arrays: Map<string, ArrayType> = Map<string, ArrayType> {}
+    open_tests: Map<string, TraitType> = Map<string, TraitType> {}
     /// Per trait, its impls on a type that has several of it (`overlaid_impls`).
     overlaid_impls: Map<string, TraitImpl[]> = Map<string, TraitImpl[]> {}
 

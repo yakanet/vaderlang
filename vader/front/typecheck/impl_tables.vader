@@ -29,11 +29,6 @@ dispatch_key :: fn(t: Type) -> string {
 // The key of a receiver no impl is written for : no type prints as it.
 NO_DISPATCH_KEY :: "<type parameter>"
 
-/// The impl tables' key for a type itself, arguments included (`Wrapper<i32>`). A
-/// dynamic or fixed array keys as the slice it is seen as, at any depth: an impl
-/// is written on the slice (T3155) and serves the three kinds.
-impl_type_key :: fn(t: Type) -> string = canonical_key(slices_within(t))
-
 /// Whether an impl for `t` covers one instance of a generic base (`Wrapper<MonType>`,
 /// `MonType[]`) and so wins over the base's generic impl for that instance alone.
 ///
@@ -430,7 +425,7 @@ with_trait_defaults :: fn(
     decl :: typed.project.trait_decls[sym.id] else return args
     owner :: typed.project.trait_decl_owners[sym.id] else typed.resolved
     out: Type[*]: []
-    for a in pad_trait_default_args(args, decl.type_params, owner) {
+    for a in pad_trait_default_args(args, decl.type_params, owner, typed) {
         out.push(substitute_self(a, self_ty))
     }
     return out
@@ -559,13 +554,19 @@ blocking_bound :: fn(t: Type, trait_key: string, typed: TypedProgram) -> UnmetBo
 // The first bound the impl keyed `impl_key` puts on `t`'s base that `t`'s arguments
 // leave unmet ; null when they meet them all, or when that impl puts none.
 unmet_bound_of :: fn(t: Type, impl_key: u64, typed: TypedProgram) -> UnmetBound | null {
-    impls :: typed.project.impl_tables.impl_bounds[dispatch_key(t)] else return null
-    for impl_ in impls {
+    bounds :: impl_bounds_of(typed.project.impl_tables, dispatch_key(t), impl_key)
+    return first_unmet_bound(type_arguments(t), bounds, typed)
+}
+
+// The bounds of the impl keyed `impl_key`, written for the base `base_key` ; none for an
+// impl that puts none.
+impl_bounds_of :: fn(tables: ImplTables, base_key: string, impl_key: u64) -> ArgBound[] {
+    for impl_ in tables.impl_bounds[base_key] else [] {
         if impl_.impl_key == impl_key {
-            return first_unmet_bound(type_arguments(t), impl_.bounds, typed)
+            return impl_.bounds
         }
     }
-    return null
+    return []
 }
 
 /// Whether the arguments of `t` meet the bounds of the impl `entry`: always, for an
@@ -576,6 +577,56 @@ unmet_bound_of :: fn(t: Type, impl_key: u64, typed: TypedProgram) -> UnmetBound 
 /// @param typed  a module of the project: its tables carry every impl's bounds.
 export meets_impl_bounds :: fn(entry: ImplEntry, t: Type, typed: TypedProgram) -> bool =
     unmet_bound_of(t, entry.decl.span.hash(), typed) == null
+
+/// The traits the generic struct `t` implements by an impl that puts bounds, which `t`
+/// meets, and those of `instances` such an impl gives it, by their key.
+///
+/// @param t          an instance, the arguments its tag does not tell erased to `Any`.
+/// @param instances  the trait instances told apart, by their key, with their impls that
+///                   put bounds alone.
+/// @param typed      a module of the project.
+export traits_by_bounds :: fn(
+    t: StructType, instances: Map<string, TraitInstance>, typed: TypedProgram,
+) -> string[*] {
+    out: string[*]: []
+    for entry in typed.project.impl_tables.impl_bounds[dispatch_key(t)] else [] {
+        if !entry.bounds.is_empty() && first_unmet_bound(t.args, entry.bounds, typed) == null {
+            out.push(entry.trait_key)
+        }
+    }
+    if out.is_empty() {
+        return out
+    }
+    for [key, instance] in instances {
+        if may_serve_instance(t, met_by(instance, t, typed)) {
+            out.push(key)
+        }
+    }
+    return out
+}
+
+/// `instance` with those of its impls whose bounds a value tagged as `t` may meet.
+///
+/// @param t  the type ; an argument its tag does not tell may meet any bound.
+met_by :: fn(instance: TraitInstance, t: StructType, typed: TypedProgram) -> TraitInstance {
+    told :: t.args.map((a) -> if is_shared_type_argument(a) { TY_ANY_OBJECT } else { a }).collect()
+    return TraitInstance {
+        ...instance,
+        .impls = instance.impls.filter(
+            (i) -> i.bounds.is_empty() || !same_struct(i.receiver, t)
+                || first_unmet_bound(told, i.bounds, typed) == null,
+        ).collect(),
+    }
+}
+
+/// Whether `i` gives its trait the arguments `asked` for some instance of its receiver.
+///
+/// @param asked  the arguments asked ; none for the trait at any.
+export may_give :: fn(i: TraitImpl, asked: Type[]) -> bool =
+    asked.is_empty() || may_coincide_each(i.trait_args, asked_of(i.receiver, asked))
+
+same_struct :: fn(a: Type, b: Type) -> bool =
+    a is StructType && b is StructType && a.symbol.id == b.symbol.id
 
 // The first of `bounds`, by position, that `args` leave unmet.
 first_unmet_bound :: fn(
@@ -848,10 +899,8 @@ export subtract_type_with_impls :: fn(from: Type, removed: Type, typed: TypedPro
 
 /// Whether a run-time test `is <trait>` admits a value of `variant`, the tested
 /// value's type or one of its variants : the trait itself, at arguments that go
-/// where the tested ones do, or a type implementing it at them. A struct is tested by
-/// its base's impls, whatever their bounds, as the run-time lookup does ; any other
-/// type is resolved when the test is lowered (`trait_test_type`), its bounds and an
-/// enum's built-in `Equals` and `Hash` counted. The narrowing a test leaves
+/// where the tested ones do, or a type implementing it at them, the bounds of a generic
+/// impl and an enum's built-in `Equals` and `Hash` counted. The narrowing a test leaves
 /// (`subtract_type_with_impls`) and the test that runs both read it, so they agree.
 ///
 /// @param variant  the type, or the variant, the value may have.
@@ -862,10 +911,6 @@ export trait_test_admits :: fn(variant: Type, tested: TraitType, typed: TypedPro
         have :: with_trait_defaults(TY_SELF, variant.args, tested.symbol, typed)
         asked :: with_trait_defaults(TY_SELF, tested.args, tested.symbol, typed)
         return trait_args_fit(have, asked, tested.symbol, typed)
-    }
-    if variant is StructType {
-        return base_implements_trait(variant, trait_key_of(tested.symbol), typed)
-            && implements_at_args(variant, tested, typed)
     }
     return implements_trait_instance(variant, tested, typed)
 }

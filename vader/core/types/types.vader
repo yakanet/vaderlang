@@ -520,6 +520,13 @@ nominal_name :: fn(sym: Symbol, qualified: bool) -> string {
     return sym.name
 }
 
+/// The impl tables' key for a type itself, arguments included (`Wrapper<i32>`). A
+/// dynamic or fixed array keys as the slice it is seen as, at any depth: an impl
+/// is written on the slice (T3155) and serves the three kinds.
+///
+/// @param t  a type.
+export impl_type_key :: fn(t: Type) -> string = canonical_key(slices_within(t))
+
 /// The impl tables' key for a type's BASE: the declaration a nominal type
 /// instantiates (`Foo<i32>` and `Foo<T>` alike), as `#<symbol id>`, so two
 /// same-named types from different modules never share an entry. Keys

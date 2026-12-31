@@ -55,8 +55,8 @@ maybe_negate :: fn(cond: LoweredExpr, negate: bool, span: Span) -> LoweredExpr {
 // checks `i32 | Equals`, the trait test left to the struct. A struct keeps the
 // trait test ; an instance of a generic struct could not be told apart by its tag.
 // A type still open at run time (a trait value, `any`, a type parameter) may hold a
-// struct or a scalar : it keeps the trait test, and the tag of every scalar the
-// trait admits is tested too. An admitted array gets its members for the trait's
+// struct, an array or a scalar : it keeps the trait test, and the tag of every scalar
+// the trait admits is tested too. An admitted array gets its members for the trait's
 // vtable, which the branch where the test holds dispatches through
 // (`surface_array_into_trait`).
 trait_test_type :: fn(ctx: FnLowerCtx, scrutinee: Type, check: Type) -> Type {
@@ -71,8 +71,13 @@ trait_test_type :: fn(ctx: FnLowerCtx, scrutinee: Type, check: Type) -> Type {
     for variant in union_variants(scrutinee) else [scrutinee] {
         if variant is StructType {
             needs_trait_lookup = true
-        } else if variant is TraitType | TypeParamType || variant is AnyType && !variant.object {
+        } else if variant is TraitType | TypeParamType | AnyType {
             needs_trait_lookup = true
+            note_open_test(ctx, check)
+            // An erased object is no scalar.
+            if variant is AnyType && variant.object {
+                continue
+            }
             for scalar in held_scalars() {
                 if trait_test_admits(scalar, check, ctx.typed) {
                     admitted.push(scalar)

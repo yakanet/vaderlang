@@ -102,8 +102,6 @@ impl 12 std_core$Equals
 impl 14 std_core$Display
 impl 16 std_core$Display
 impl 22 std_core$Display
-impl 20 std_core$Equals
-impl 20 std_core$Display
 impl 23 std_core$ByteAccess
 vtable std_core$Display.to_string 7 4
 vtable std_core$Display.to_string 3 6

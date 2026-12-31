@@ -41,6 +41,14 @@ from that list once every body is lowered.
   `Box<Line>` held as a `Tag` would pass for a `Source<Point>`. The test stays allowed
   where the type of the value settles it, and where no implementor of the trait it is held
   as has such an impl.
+- **A bound is read as an argument is.** `Box<T> implements<T: Show> Show` holds for some
+  `Box`es. The impl table gives its row to each tag whose arguments meet the bound
+  (`LoweredProject.instance_membership`), and a test is T3087 when the bounded argument
+  erases, unless the trait the value is held as, or the struct itself, puts the same bound.
+- **An array has a row for each trait tested where it may be held.** Nothing names the
+  arrays a trait value holds, so the lowering pairs the arrays that enter one, or an erased
+  type parameter, with the traits tested on one, and builds the members of the pairs that
+  match.
 
 Rejected:
 
@@ -57,5 +65,6 @@ Rejected:
   already make a dispatch ambiguous (T3097).
 - An instance no call or test uses has no row, even when a type implements the trait
   twice: the `Into` impls of a program that converts at compile time lose theirs.
-- **New coverage:** snippets `trait_test_reads_its_arguments` and
-  `trait_value_of_a_generic_receiver`; fixture `t3087_trait_test_of_an_erased_argument`.
+- **New coverage:** snippets `trait_test_reads_its_arguments`,
+  `trait_test_reads_bounds_and_arrays` and `trait_value_of_a_generic_receiver`; fixture
+  `t3087_trait_test_of_an_erased_argument`.

@@ -218,6 +218,7 @@ export build_cfg_project :: fn(lp: LoweredProject, diags: Diagnostic[*]) -> CFGP
         .data_pool            = lp.data_pool,
         .globals              = lp.globals,
         .trait_membership     = lp.trait_membership,
+        .instance_membership  = lp.instance_membership,
         .trait_instances      = lp.trait_instances,
     }
 }

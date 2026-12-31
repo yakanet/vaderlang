@@ -59,11 +59,8 @@ impl 7 snippet$Shower
 impl 16 std_core$Index
 impl 16 std_core$IndexSet
 impl 11 std_core$ByteAccess
-impl 16 std_core$Contains
 impl 16 std_core$Into
-impl 20 std_core$Index
-impl 20 std_core$IndexSet
-impl 20 std_core$Contains
+impl 16 std_core$Contains
 impl 20 std_core$Into
 vtable snippet$Shower.show 7 5
 export main 7

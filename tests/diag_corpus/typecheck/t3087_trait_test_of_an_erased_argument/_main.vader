@@ -1,7 +1,8 @@
 // Every `Box` of a struct carries one run-time tag, so no test tells the `Source<Point>`
 // a `Box<Point>` is from the `Source<Line>` a `Box<Line>` is: refused where the value may
 // be such a box, written out, at an instance of a generic or in a default body an impl
-// inherits. `kept` tests what the tag tells, or what the type of the value already says.
+// inherits. A bound leaves the same doubt: `Box<T>` is a `Show` when `T` is one. `kept` and
+// `bounded_alike` test what the tag tells, or what the type of the value already says.
 module "snippet"
 
 import "std/console"
@@ -39,6 +40,32 @@ export at_an_instance :: fn(x: Tag) -> bool = gives(x, Point { .x = 1 }) || give
 Probe :: trait<T> {
     probe :: fn(self, x: Source<Line> | string) -> bool = x is Source<T>
 }
+
+export Show :: trait { show :: fn(self) -> string }
+export Lent :: trait<T> { lent :: fn(self) -> T }
+export Read :: trait<T> { read :: fn(self) -> T }
+Point implements Show { show :: fn(self) -> string = "point" }
+i32 implements Show { show :: fn(self) -> string = "i32" }
+Box<T> implements<T: Show> Show { show :: fn(self) -> string = self.value.show() }
+Box<T> implements<T: Show> Read<T> { read :: fn(self) -> T = self.value }
+
+export of_a_bound :: fn(x: Tag) -> bool = x is Show
+// Held by the impl without a bound.
+Box<T> implements<T: Show> Lent<i32> { lent :: fn(self) -> i32 = 1 }
+Box<T> implements<T> Lent<string> { lent :: fn(self) -> string = "lent" }
+export of_another_impl :: fn(x: Lent<string>) -> bool = x is Show
+export of_a_bound_unmet :: fn(x: Box<Line> | string) -> bool = x is Show
+
+// An `Even` holds a `Box` of a `Show` alone, and a `Shown` is built with nothing else.
+export Even :: trait { even :: fn(self) -> i32 = 0 }
+export Shown :: struct<T: Show> { value: T }
+export Seen :: trait { seen :: fn(self) -> i32 = 0 }
+Box<T> implements<T: Show> Even {}
+Shown<T> implements<T> Seen {}
+Shown<T> implements<T: Show> Show { show :: fn(self) -> string = self.value.show() }
+
+export bounded_alike :: fn(x: Even, y: Seen, z: Box<Point> | string, t: Tag, u: Lent<i32>) -> bool =
+    t is Read<i32> || x is Show || y is Show || z is Show || u is Show
 
 Point implements Probe<Point> {}
 Line implements Probe<i32> {}

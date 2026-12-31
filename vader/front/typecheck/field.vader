@@ -1686,12 +1686,14 @@ find_trait_id :: fn(key: string, typed: TypedProgram) -> i32 | null {
 
 // Pad a trait's use-site args with declared `<T = Default>` defaults when the
 // site (e.g. a `T: Add` bound, which carries no explicit trait-args) supplies
-// fewer than the trait declares. A `Self` default resolves to `TY_SELF` here ;
+// fewer than the trait declares. A default reads the parameters before it at their
+// arguments (`<From, To = From>`). A `Self` default resolves to `TY_SELF` here ;
 // the caller's `substitute_self(target_ty)` then maps it to the receiver type.
 pad_trait_default_args :: fn(
     args: Type[],
     tps: AST.TypeParam[],
     resolved: ResolvedModule,
+    typed: TypedProgram,
 ) -> Type[] {
     if args.len() >= tps.len() {
         return args
@@ -1701,7 +1703,7 @@ pad_trait_default_args :: fn(
     out.push_all(args)
     for i in args.len()..<tps.len() {
         d :: tps[i].default else break
-        out.push(type_from_expr(d, resolved, []))
+        out.push(substitute_type_params(type_from_expr(d, resolved, []), tps, out, typed))
     }
     return out
 }
@@ -1718,7 +1720,7 @@ try_trait_method :: fn(
     decl :: typed.project.trait_decls[t.symbol.id] else return null
     m :: lookup_trait_method(decl, name) else return null
     owner_resolved :: typed.project.trait_decl_owners[t.symbol.id] else typed.resolved
-    padded :: pad_trait_default_args(t.args, decl.type_params, owner_resolved)
+    padded :: pad_trait_default_args(t.args, decl.type_params, owner_resolved, typed)
     member :: trait_member_type(t.symbol.id, m, typed)
     bound :: substitute_type_params(member, decl.type_params, padded, typed)
     if self_ty == null {

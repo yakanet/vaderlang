@@ -212,9 +212,9 @@ impl 18 snippet$Size
 impl 19 snippet$Described
 impl 6 std_core$IndexSet
 impl 47 std_io$Writer
+impl 6 std_core$Into
 impl 6 std_core$Index
 impl 6 std_core$Contains
-impl 6 std_core$Into
 impl 21 snippet$Size
 impl 23 std_core$ByteAccess
 impl 30 std_core$Equals

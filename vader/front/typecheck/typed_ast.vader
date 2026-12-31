@@ -113,20 +113,6 @@ export lend_file_scope :: fn(typed: TypedProgram, file: string, alias: string) -
     typed.trait_scopes[alias] = scope
 }
 
-/// A bound on one argument of a generic type : one a generic impl puts on the type
-/// it implements a trait for (`Box<T> implements<T: Display> Display` holds for
-/// `Box<X>` only when `X` implements `Display`), or one a struct declares on its own
-/// type parameter (`Wrapper :: struct<T: Bump>`).
-export ArgBound :: struct {
-    /// The argument's position : a struct's type arguments, an array's element
-    /// at 0.
-    position: i64
-    /// The type parameter at that position, as written.
-    name: string
-    /// The traits the argument must meet.
-    traits: TraitType[*]
-}
-
 /// A generic impl, as its bounds see it : the trait it implements and the bounds
 /// it puts on the implementing type's arguments.
 export BoundedImpl :: struct {
@@ -312,8 +298,8 @@ export ImplTables :: struct {
     struct_implemented_traits: Map<string, string[*]> = Map<string, string[*]> {}
 
     /// `Symbol.id -> trait_key`s: the twin of `struct_implemented_traits` for
-    /// the types that have a declaration, populated in lockstep by
-    /// `record_struct_trait`. Symbol ids are project-global-unique (one
+    /// the types that have a declaration, without the impls that hold for some
+    /// instances alone (`record_struct_trait`). Symbol ids are project-global-unique (one
     /// shared `SymbolFactory`). Threaded to the bytecode
     /// emitter (via `LoweredProject.trait_membership`) to seed `impl_table`
     /// rows per interned struct tag.

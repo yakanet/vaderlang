@@ -173,6 +173,18 @@
   snippet.written_out :: fn(c: Converts<i32, string>) -> string {  // snippet$written_out
       @vcall(snippet$Converts__i32__string.convert, c, 1)
   }
+  snippet.Both.give :: fn(self: Both, from: i32) -> i32 {  // snippet$Both$Gives$give
+      from + 1
+  }
+  snippet.Both.all :: fn(self: Both) -> i32[] {  // snippet$Both$Gives$all
+      [1, 2] :i32[]
+  }
+  snippet.given :: fn(g: Gives<i32>) -> i32 {  // snippet$given
+      @vcall(snippet.Gives.give, g, 1)
+  }
+  snippet.given_in_full :: fn(g: Gives<i32, i32, i32[]>) -> i32 {  // snippet$given_in_full
+      @vcall(snippet.Gives.give, g, @vcall(snippet.Gives.all, g)[1])
+  }
   snippet.trait_value_of_a_generic_receiver :: fn() -> void {  // snippet$trait_value_of_a_generic_receiver
       both: Both = Both {}
       std.console.println<string>({
@@ -196,6 +208,16 @@
           __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
           __off_3 = std.core.write_int(__buf_2, __off_3, snippet.i32_of(Held<i32> { .value = 6 }))
           std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(62))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_int(__buf_4, __off_5, snippet.given(both))
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, " ")
+          __off_5 = std.core.write_int(__buf_4, __off_5, snippet.given_in_full(both))
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, " ")
+          __off_5 = std.core.write_int(__buf_4, __off_5, snippet.given_by_a_bound<Both>(both))
+          std.core.finish_buffer(__buf_4, __off_5)
       } :string)
       std.console.println<string>(snippet.by_default(both))
       std.console.println<string>(snippet.written_out(both))
@@ -515,6 +537,9 @@
   snippet.are_eq<i32> :: fn(a: i32, b: i32) -> bool {  // snippet$are_eq__i32
       a == b
   }
+  snippet.given_by_a_bound<Both> :: fn(g: Both) -> i32 {  // snippet$given_by_a_bound__snippet_Both
+      snippet.Both.give(g, 3)
+  }
   snippet.fingerprint_of<Tag> :: fn(x: Tag) -> u64 {  // snippet$fingerprint_of__snippet_Tag
       snippet.Tag.fingerprint(x)
   }
@@ -545,6 +570,8 @@
   vtable snippet.Floor.reset for Day  snippet.Day.reset  // snippet$Day$Floor$reset
   vtable snippet.Floor.reset for Point  snippet.Point.reset  // snippet$Point$Floor$reset
   vtable snippet.Floor.reset for i32  snippet.i32.reset  // snippet$i32$Floor$reset
+  vtable snippet.Gives.all for Both  snippet.Both.all  // snippet$Both$Gives$all
+  vtable snippet.Gives.give for Both  snippet.Both.give  // snippet$Both$Gives$give
   vtable snippet.Hashable.fingerprint for Tag  snippet.Tag.fingerprint  // snippet$Tag$Hashable$fingerprint
   vtable snippet.Marker.dispatch for [i32, i32]  snippet.[i32, i32].dispatch  // snippet$_i32__i32_$Marker$dispatch
   vtable snippet.Mix.mix for Box<i32>  snippet$Box$Mix$mix__i32
