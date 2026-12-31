@@ -19,6 +19,8 @@ const BROWSERS = [
 	'/usr/bin/google-chrome',
 	'/usr/bin/chromium'
 ];
+/** The first start of Chrome on a machine reads all of it from the disk, which a CI runner can take long over. */
+const OPENING_LIMIT = 60_000;
 const pause = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
 /**
@@ -84,9 +86,13 @@ export class Page {
 			'--remote-debugging-port=0',
 			`--user-data-dir=${profile}`
 		];
-		const browser = spawn(command, [...flags, url], { stdio: 'ignore' });
+		const log = path.join(profile, 'chrome.log');
+		const log_file = fs.openSync(log, 'w');
+		const browser = spawn(command, [...flags, url], { stdio: ['ignore', 'ignore', log_file] });
+		fs.closeSync(log_file);
 		const port_file = path.join(profile, 'DevToolsActivePort');
-		for (let tries = 0; tries < 200; tries++) {
+		const deadline = Date.now() + OPENING_LIMIT;
+		while (Date.now() < deadline && browser.exitCode === null) {
 			await pause(100);
 			if (!fs.existsSync(port_file)) continue;
 			const port = fs.readFileSync(port_file, 'utf8').split('\n')[0];
@@ -98,7 +104,7 @@ export class Page {
 			return new Page(browser, profile, socket);
 		}
 		browser.kill();
-		throw new Error(`Chrome did not open ${url}`);
+		throw new Error(`Chrome did not open ${url}, exit code ${browser.exitCode}:\n${fs.readFileSync(log, 'utf8')}`);
 	}
 
 	/** What `expression` is worth in the page, awaited. */
