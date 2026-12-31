@@ -495,15 +495,12 @@ parse_int_const_text :: fn(rest: string, width: string) -> Op | null {
     // full bit pattern ; signed consumers still read it via `read_i64`.
     is_wide :: width == "i64" || width == "u64"
     // Negative literals : both emitters print `<width>.const -N` directly
-    // (signed widths only: unsigned widths never carry a sign), so a
-    // leading `-` strips to the magnitude, which we parse unsigned and
-    // negate. The fit-check then routes to I32Const / I64Const exactly
-    // like the positive path ; `read_i64` sign-extends an I32Val(-N) back
-    // to the right i64, so an `i64.const -1` that collapses to I32Const is
-    // read correctly downstream.
+    // (signed widths only: unsigned widths never carry a sign). The fit-check
+    // then routes to I32Const / I64Const exactly like the positive path ;
+    // `read_i64` sign-extends an I32Val(-N) back to the right i64, so an
+    // `i64.const -1` that collapses to I32Const is read correctly downstream.
     if rest.starts_with("-") {
-        mag :: parse_uint_in_base(rest.trim_prefix("-"), 10) else return null
-        signed :: 0 - i64(mag)
+        signed :: rest.parse_int() else return null
         if !is_wide && signed >= -0x80000000 && signed <= 0x7fffffff {
             return I32Const { .value = i32(signed) }
         }
@@ -1040,6 +1037,12 @@ test_a_proven_access_and_a_trap_reason_round_trip :: fn() -> void {
         roundtrip_op_text(Unreachable { .reason = "no \"match\"; here" }),
         "unreachable \"no \\\"match\\\"; here\"",
     )
+}
+
+@test
+test_the_bounds_of_i64_round_trip :: fn() -> void {
+    assert_eq(roundtrip_op_text(I64Const { .value = @min(i64) }), "i64.const -9223372036854775808")
+    assert_eq(roundtrip_op_text(I64Const { .value = @max(i64) }), "i64.const 9223372036854775807")
 }
 
 @test test_f64_const_non_finite_roundtrip :: fn() -> void {
