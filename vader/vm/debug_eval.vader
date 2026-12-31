@@ -255,6 +255,7 @@ computed :: fn(
         .Sub -> x - y
         .Mul -> x * y
         .Div -> x / y
+        .Mod -> float_remainder(x, y)
         _    -> return not_evaluated()
     }
     return TypedValue { .value = F64Val(result), .type = TY_F64 }

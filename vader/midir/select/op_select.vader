@@ -139,6 +139,9 @@ mod_op :: fn(lhs: ValType) -> Op {
     if is_u64_class(lhs) { return U64Mod {} }
     if is_u32_class(lhs) { return U32Mod {} }
     if is_64_bit_int_val(lhs) { return I64Mod {} }
+    if is_float_val(lhs) {
+        panic("midir/select: `%` on floats reached op selection, which the lowering turns into a call")
+    }
     return I32Mod {}
 }
 

@@ -1,0 +1,142 @@
+# Lower
+
+## snippet
+  storage
+    const FOLDED: f64  inline
+  snippet.__comptime_FOLDED :: fn() -> f64 {  // snippet$__comptime_FOLDED
+      std.core.float_remainder(7.5, 2.0)
+  }
+  snippet.FOLDED: f64: 1.5  // snippet$FOLDED
+  snippet.wrapped :: fn(angle: f64, turn: f64) -> f64 {  // snippet$wrapped
+      std.core.float_remainder(angle, turn)
+  }
+  snippet.Angle :: struct { degrees: f32 }  // snippet$Angle
+  snippet.shown :: fn(x: f64) -> f64 {  // snippet$shown
+      std.console.println<string>(concat_2("operand  : ", std.core.f64.to_string(x)))
+      return x
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      a: f64 = 7.5
+      b: f64 = -2.0
+      std.console.println<string>(concat_6("signs    : ", std.core.f64.to_string(std.core.float_remainder(a, b)), " ", std.core.f64.to_string(std.core.float_remainder(-a, b)), " ", std.core.f64.to_string(std.core.float_remainder(-a, 2.5))))
+      std.console.println<string>(concat_2("by zero  : ", std.core.f64.to_string(std.core.float_remainder(a, 0.0))))
+      std.console.println<string>(concat_4("folded   : ", std.core.f64.to_string(1.5), " ", std.core.f64.to_string(std.core.float_remainder(725.5, 360.0))))
+      turn: Angle = Angle { .degrees = f32(725.5) }
+      turn.degrees = f32(std.core.float_remainder(f64(turn.degrees), f64(f32(360.0))))
+      std.console.println<string>(concat_2("compound : ", std.core.f32.to_string(turn.degrees)))
+      std.console.println<string>(concat_2("distinct : ", std.core.f64.to_string(f64(std.core.float_remainder(f64(Meters(10.5)), f64(Meters(4.0)))))))
+      std.console.println<string>(concat_2("order    : ", std.core.f64.to_string(std.core.float_remainder(snippet.shown(9.0), snippet.shown(4.0)))))
+      std.console.println<string>(concat_4("large    : ", std.core.f64.to_string(std.core.float_remainder(1e+300, 7.0)), " ", std.core.f64.to_string(std.core.float_remainder(0.3, 0.1))))
+      return 0
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  concat_6 :: fn(p0: string, p1: string, p2: string, p3: string, p4: string, p5: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      c3: i64 = c2 +% std_core$Intrinsic$byte_len(p3)
+      c4: i64 = c3 +% std_core$Intrinsic$byte_len(p4)
+      c5: i64 = c4 +% std_core$Intrinsic$byte_len(p5)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c5)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_write_string(buf, c2, p3)
+      std_core$Intrinsic$buffer_write_string(buf, c3, p4)
+      std_core$Intrinsic$buffer_write_string(buf, c4, p5)
+      std_core$Intrinsic$buffer_intern_string(buf, c5)
+  }
+  concat_4 :: fn(p0: string, p1: string, p2: string, p3: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      c3: i64 = c2 +% std_core$Intrinsic$byte_len(p3)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c3)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_write_string(buf, c2, p3)
+      std_core$Intrinsic$buffer_intern_string(buf, c3)
+  }
+  snippet$Meters$Equals$equals :: fn(self: Meters, other: Meters) -> bool {
+      self == other
+  }
+  snippet$Meters$Equals$equals$guard :: fn(self: Meters, other: Any) -> bool {
+      (other is Meters) && snippet$Meters$Equals$equals(self, Meters(other))
+  }
+  vtable std.core.Equals.equals for Meters  snippet$Meters$Equals$equals$guard
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    const POW5_128: u64[]  data pool #0
+    fn std.core.b2u  // std_core$b2u
+    fn std.core.chosen  // std_core$chosen
+    fn std.core.decimal_exponent  // std_core$decimal_exponent
+    fn std.core.decimal_width  // std_core$decimal_width
+    fn std.core.f32.to_string  // std_core$f32$Display$to_string
+    fn std.core.f64.to_string  // std_core$f64$Display$to_string
+    fn std.core.float_remainder  // std_core$float_remainder
+    fn std.core.floor_log10_pow2  // std_core$floor_log10_pow2
+    fn std.core.floor_log10_three_quarters_pow2  // std_core$floor_log10_three_quarters_pow2
+    fn std.core.floor_log2_pow10  // std_core$floor_log2_pow10
+    fn std.core.format_f32  // std_core$format_f32
+    fn std.core.format_f64  // std_core$format_f64
+    fn std.core.insert_point  // std_core$insert_point
+    fn std.core.minus_shifted  // std_core$minus_shifted
+    fn std.core.plus_shifted  // std_core$plus_shifted
+    fn std.core.power_of_ten  // std_core$power_of_ten
+    fn std.core.render  // std_core$render
+    fn std.core.round_to_odd  // std_core$round_to_odd
+    fn std.core.round_to_odd_f32  // std_core$round_to_odd_f32
+    fn std.core.scale_of  // std_core$scale_of
+    fn std.core.shifted  // std_core$shifted
+    fn std.core.shortest_between  // std_core$shortest_between
+    fn std.core.shortest_f32  // std_core$shortest_f32
+    fn std.core.shortest_f32_at  // std_core$shortest_f32_at
+    fn std.core.shortest_f64  // std_core$shortest_f64
+    fn std.core.shortest_f64_at  // std_core$shortest_f64_at
+    fn std.core.significand_of  // std_core$significand_of
+    fn std.core.umul128  // std_core$umul128
+    fn std.core.write_decimal  // std_core$write_decimal
+    fn std.core.write_digits  // std_core$write_digits
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std.core.write_zeros  // std_core$write_zeros
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec

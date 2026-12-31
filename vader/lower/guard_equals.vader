@@ -107,7 +107,13 @@ guarded_answer :: fn(
     if decl is FnDecl {
         forwarding :: forwarding_of(project_ctx, decl)
         if forwarding is ForwardedOperator {
-            return forwarded_binary(forwarding, operands, TY_BOOL, span)
+            return LoweredBinary {
+                .span,
+                .type = TY_BOOL,
+                .op = lower_binary_op(forwarding.op),
+                .left = operands[0],
+                .right = operands[1],
+            }
         }
     }
     return mk_lowered_call(fn_symbol_of(d), operands, TY_BOOL, span)

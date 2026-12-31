@@ -152,8 +152,8 @@ combine_binary :: fn(
     .Add    -> arithmetic_or_concat(expr, left, right, rname)
     .Sub    -> arithmetic(expr, left, right, rname)
     .Mul    -> arithmetic(expr, left, right, rname)
-    .Div    -> int_div_check(expr, left, right, rname)
-    .Mod    -> int_mod_check(expr, left, right)
+    .Div    -> division(expr, left, right, rname, "/")
+    .Mod    -> division(expr, left, right, rname, "%")
     .Shl    -> arithmetic_int(expr, left, right, op_shl)
     .Shr    -> arithmetic_int(expr, left, right, op_shr)
     .BitAnd -> arithmetic_int(expr, left, right, op_bit_and)
@@ -289,14 +289,18 @@ arithmetic_or_concat :: fn(
     return arithmetic(expr, left, right, rname)
 }
 
-// `+`, `-`, `*` or `/` on two numbers: on integers, the first three checked
-// (`checked_int`) and a quotient as the run time computes it ; IEEE on floats.
+// `+`, `-`, `*`, `/` or `%` on two numbers: on integers, the first three checked
+// (`checked_int`), a quotient and a remainder as the run time computes them ; IEEE
+// on floats.
 arithmetic :: fn(
     expr: AST.BinaryExpr, left: ComptimeValue, right: ComptimeValue, rname: string,
 ) -> EvalResult {
     if left is IntValue && right is IntValue {
         if expr.op == .Div {
             return ok(int_val_typed(op_div(left.value, right.value), left.type_name))
+        }
+        if expr.op == .Mod {
+            return ok(int_val_typed(op_mod(left.value, right.value), left.type_name))
         }
         return checked_int(expr, left, right, rname)
     }
@@ -326,20 +330,17 @@ arithmetic_int :: fn(
 // Short-circuit before the C-level division: `idiv` by 0 traps with
 // SIGFPE on x86_64, which is host-platform UB the evaluator can't
 // otherwise observe.
-int_div_check :: fn(
-    expr: AST.BinaryExpr, left: ComptimeValue, right: ComptimeValue, rname: string,
+division :: fn(
+    expr: AST.BinaryExpr,
+    left: ComptimeValue,
+    right: ComptimeValue,
+    rname: string,
+    op_symbol: string,
 ) -> EvalResult {
     if right is IntValue {
-        if right.value == 0 { return division_by_zero(expr, "/") }
+        if right.value == 0 { return division_by_zero(expr, op_symbol) }
     }
     return arithmetic(expr, left, right, rname)
-}
-
-int_mod_check :: fn(expr: AST.BinaryExpr, left: ComptimeValue, right: ComptimeValue) -> EvalResult {
-    if right is IntValue {
-        if right.value == 0 { return division_by_zero(expr, "%") }
-    }
-    return arithmetic_int(expr, left, right, op_mod)
 }
 
 bool_op :: fn(
@@ -512,12 +513,13 @@ op_and     :: fn(left: bool, right: bool) -> bool { return left && right }
 op_or      :: fn(left: bool, right: bool) -> bool { return left || right }
 
 // Float arithmetic dispatches inline since the i64 closure won't fit.
-// @partial: float arithmetic supports only Add/Sub/Mul/Div; other BinaryOps
-// are dispatched elsewhere and default to 0.0.
+// @partial: the arithmetic operators alone ; the others are dispatched elsewhere and
+// default to 0.0.
 float_arith :: fn(op: AST.BinaryOp, left: f64, right: f64) -> f64 = @partial match op {
     .Add -> left + right
     .Sub -> left - right
     .Mul -> left * right
     .Div -> left / right
+    .Mod -> float_remainder(left, right)
     _    -> 0.0
 }

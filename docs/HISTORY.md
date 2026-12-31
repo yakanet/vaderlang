@@ -1736,3 +1736,9 @@ Closed by a review of the whole file, each entry replayed or read in the code at
 
 - [x] **Encoder, emitter, `wasm` phase of the test runner, standard library, `--release` through `wasm-opt`, `--target=wasi-wasm32`**, **closed 2026-12-29**: `vader/emit/wasm/`, `vader/pipeline/wasm_tools.vader`; the `.wit` files are read (ADR 0178, 0179). A function goes to the host by `@published` (ADR 0279, 0283), all but from a WASI component, which keeps an entry.
 - [x] **The `align` of the multi-byte memory ops**: the encoder writes the natural one, a hint that WebAssembly lets an unaligned access miss.
+
+## Archived from TODO.md, 2026-12-31
+
+### Mid-IR and VM
+
+- [x] **`%` on `f64` emits the integer remainder**, **closed 2026-12-31** (found 2026-10-25): it calls `float_remainder` of `std/core`, written in Vader, so every target gives the same bits; the remainder is exact and has the sign of the dividend.

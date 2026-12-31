@@ -172,7 +172,7 @@ An overflow or a division by zero in a constant the compiler folds is a compile 
 
 The **wrapping operators** `+%`, `-%` and `*%` (and `+%=`, `-%=`, `*%=`) wrap in every mode and when a constant folds, at the width of their operands, 8 and 16 bits included. They take integer operands only, and no trait overloads them. There is no wrapping negation.
 
-A division by zero stops the program in every mode (§*Run-time checks*). A narrowing cast truncates (§*Casts*), and a shift never stops the program (§*Operators*).
+An integer division by zero stops the program in every mode (§*Run-time checks*). A narrowing cast truncates (§*Casts*), and a shift never stops the program (§*Operators*).
 
 ## Casts
 

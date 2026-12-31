@@ -3,6 +3,7 @@
 
 module "vader/lower"
 
+import "std/abort"
 import "std/collections"
 import "vader/lower/ir"
 
@@ -275,13 +276,45 @@ lower_binary :: fn(ctx: FnLowerCtx, binary: BinaryExpr, type: Type) -> LoweredEx
     if settled != null {
         return settled
     }
+    return native_operation(ctx, binary.op, left, right, type, binary.span)
+}
+
+/// The operation `op` on two operands of a scalar type : a native one, but for the
+/// remainder of two floats, which no machine has and the library computes.
+///
+/// @param type  the operation's result type.
+native_operation :: fn(
+    ctx: FnLowerCtx,
+    op: BinaryOp,
+    left: LoweredExpr,
+    right: LoweredExpr,
+    type: Type,
+    span: Span,
+) -> LoweredExpr {
+    if op == .Mod && is_float_name(primitive_name(default_if_free(strip_distinct(type)))) {
+        return float_remainder_call(ctx, left, right, type, span)
+    }
     return LoweredBinary {
-        .span = binary.span,
+        .span,
         .type,
-        .op = lower_binary_op(binary.op),
+        .op = lower_binary_op(op),
         .left,
         .right,
     }
+}
+
+// `left % right` on two floats of the type `type`, computed as `f64` : the remainder of
+// two `f32` is one exactly.
+float_remainder_call :: fn(
+    ctx: FnLowerCtx, left: LoweredExpr, right: LoweredExpr, type: Type, span: Span,
+) -> LoweredExpr {
+    remainder :: lookup_core_symbol(ctx, "float_remainder")
+        else panic("lower/binary: std/core has no `float_remainder`")
+    operands: LoweredExpr[*]: [
+        converted(left, TY_F64, span),
+        converted(right, TY_F64, span),
+    ]
+    return converted(library_call(ctx, remainder, operands, TY_F64, span), type, span)
 }
 
 // `==` / `!=` between two literals, as the literal it is before the program runs:

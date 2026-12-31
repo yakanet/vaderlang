@@ -152,13 +152,6 @@ Self-hosting is done: the native compiler re-emits its own C byte-identically
 
 ### Mid-IR and VM
 
-- [ ] **`%` on `f64` emits the integer remainder** (found 2026-10-25). The CFG carries
-      `binop mod ... :f64`, but `mod_op` (`vader/midir/select/op_select.vader`) ends on a
-      catch-all `return I32Mod {}` with no float case. `vader run` refuses the program
-      ("`i32.rem` may meet f64") and a native build prints `1.0` for `7.5 % 2.0`. The reference does
-      not say whether `%` applies to floats: settle that first, then add a float remainder
-      op or reject `%` on floats in the typecheck.
-
 - [ ] **The result of a generic trait default is stored with no conversion** (known 2026-11-23, replayed 2026-12-30). With `pick :: fn<U>(self, x: U) -> U = x` in a trait, `word: string: q.pick("a")` stores the `any` the call leaves straight into a `string` local (`tests/snippets/trait_default_return_inferred`). The VM does not tell the two apart; the WASM emitter does, and unboxes where a store or a return consumes the value (`push_consumed_as`, `vader/emit/wasm/emit.vader`). The mid-IR is to write the conversion, as it does after another generic call, and that repair to go.
 
 ### Bytecode emit and dumps

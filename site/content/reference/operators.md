@@ -19,6 +19,13 @@ Field access : .name
 Index access : [expr]
 ```
 
+`a % b` is what is left of `a / b`, rounded towards zero: it has the sign of `a`, `-7 % 2` is `-1`. On floats it is exact, and `NaN` when `b` is zero or `a` infinite:
+
+```vader
+7.5 % 2.0                        // 1.5
+-7.5 % 2.0                       // -1.5
+```
+
 Characters compare by code point. Strings compare by bytes, which for UTF-8 is also code-point order.
 
 ## Membership: `in`

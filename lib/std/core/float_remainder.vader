@@ -1,0 +1,94 @@
+// std/core/float_remainder: `%` on floats, computed in Vader so that every
+// target gives the same bits.
+
+module "std/core"
+
+FLOAT_EXPONENT_MASK: u64: 0x7FF
+FLOAT_SIGN_BIT: u64: 1 << 63
+
+// A remainder is below 2^53: shifted by so many bits, it still fits a `u64`.
+SPARE_BITS: i64: 11
+
+/// What `x % y` gives on two floats: `x` less the multiple of `y` nearest to it
+/// towards zero, exact, with the sign of `x` (the `fmod` of C).
+///
+/// @param x  the dividend.
+/// @param y  the divisor.
+/// @return   `NaN` when `y` is zero, when `x` is infinite, when either is `NaN`.
+/// @example
+///   float_remainder(7.5, 2.0)    // 1.5
+///   float_remainder(-7.5, 2.0)   // -1.5
+export float_remainder :: fn(x: f64, y: f64) -> f64 {
+    sign :: x.to_bits() & FLOAT_SIGN_BIT
+    dividend :: x.to_bits() ^ sign
+    divisor :: y.to_bits() & ~FLOAT_SIGN_BIT
+    if divisor == 0 || y != y || dividend >> 52 == FLOAT_EXPONENT_MASK {
+        return x * y / (x * y)
+    }
+    if dividend < divisor {
+        return x
+    }
+    exponent := scale_of(divisor)
+    whole_divisor :: significand_of(divisor)
+    rest := significand_of(dividend) % whole_divisor
+    shift := scale_of(dividend) - exponent
+    for shift > 0 {
+        step :: if shift < SPARE_BITS { shift } else { SPARE_BITS }
+        rest = (rest << u64(step)) % whole_divisor
+        shift -= step
+    }
+    for rest != 0 && rest < F64_HIDDEN_BIT && exponent > 1 {
+        rest = rest << 1
+        exponent -= 1
+    }
+    if rest < F64_HIDDEN_BIT {
+        return (sign | rest).from_bits()
+    }
+    return (sign | (u64(exponent) << 52) | (rest ^ F64_HIDDEN_BIT)).from_bits()
+}
+
+// The biased exponent the significand of a positive double counts from: a subnormal
+// has that of the smallest normal.
+scale_of :: fn(bits: u64) -> i64 {
+    exponent :: i64(bits >> 52)
+    return if exponent == 0 { 1 } else { exponent }
+}
+
+// The significand of a positive double, its implicit bit written.
+significand_of :: fn(bits: u64) -> u64 {
+    mantissa :: bits & MASK52
+    return if bits < F64_HIDDEN_BIT { mantissa } else { mantissa | F64_HIDDEN_BIT }
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+@test
+test_float_remainder_keeps_the_sign_of_the_dividend :: fn() -> void {
+    assert_eq(float_remainder(7.5, 2.0), 1.5)
+    assert_eq(float_remainder(-7.5, 2.0), -1.5)
+    assert_eq(float_remainder(7.5, -2.0), 1.5)
+    assert_eq(float_remainder(1.0, 3.0), 1.0)
+    assert_eq(float_remainder(-6.0, 3.0).to_bits(), FLOAT_SIGN_BIT)
+}
+
+@test
+test_float_remainder_is_exact_across_the_exponents :: fn() -> void {
+    assert_eq(float_remainder(1e300, 7.0), 1.0)
+    assert_eq(float_remainder(0.3, 0.1), 0.09999999999999998)
+    smallest :: u64(1).from_bits()
+    assert_eq(float_remainder(1.0, smallest), 0.0)
+    assert_eq(float_remainder(u64(7).from_bits(), u64(4).from_bits()).to_bits(), 3)
+    assert_eq(float_remainder((F64_HIDDEN_BIT + 5).from_bits(), u64(8).from_bits()).to_bits(), 5)
+}
+
+@test
+test_float_remainder_without_a_value_is_nan :: fn() -> void {
+    infinity :: (FLOAT_EXPONENT_MASK << 52).from_bits()
+    by_zero :: float_remainder(1.0, 0.0)
+    of_infinity :: float_remainder(infinity, 2.0)
+    assert(by_zero != by_zero, "x % 0.0")
+    assert(of_infinity != of_infinity, "infinity % y")
+    assert_eq(float_remainder(5.0, infinity), 5.0)
+}
