@@ -2,8 +2,9 @@
 //
 //   - **Combinators** `map` / `filter` / `take` / `skip` / `take_while` /
 //     `skip_while` / `step_by` / `scan` / `indexed` / `flat_map` / `chain` /
-//     `zip` / `window` / `chunked` / `distinct` / `filter_not_null` /
-//     `filter_is` are `generator`s. `arr.map(f)` / `it.indexed()` read like
+//     `flatten` / `zip` / `window` / `chunked` / `distinct` / `distinct_by` /
+//     `filter_not_null` / `map_not_null` / `filter_is` / `tap` are
+//     `generator`s. `arr.map(f)` / `it.indexed()` read like
 //     a pipeline and dispatch via UFCS ; consumed by a `for` loop or a terminal
 //     (`collect` / `count` / `any_match` / ...), the chain fuses to a single flat
 //     loop: no intermediate arrays, no iterator struct, no `next()` dispatch
@@ -11,7 +12,7 @@
 //     `zip` stays `T[]`/`U[]` (its lockstep pull needs indexed access, unlike the
 //     source-driven combinators). Their tuple elements destructure in `for [x, y]
 //     in`. The generator's state machine only materialises when the value escapes.
-//   - **Terminals** `collect` / `fold` / `sum` / `count` / `last` / `is_empty` /
+//   - **Terminals** `collect` / `fold` / `sum` / `count` / `first` / `last` / `is_empty` /
 //     `any_match` / `all_match` / `find` / `find_map` take an `Iterator<T>` and
 //     consume it with one `for` (a raw array auto-coerces at the call site) ; over
 //     a chain, the call inlines into the fused loop.
@@ -50,6 +51,19 @@ export count :: fn<T>(it: Iterator<T>) -> i64 {
         total += 1
     }
     return total
+}
+
+/// The first element of `it`, or `null` when it yields none. Pulls one element at
+/// most: what follows the first one stays in `it`.
+///
+/// @param it  source iterator.
+/// @example
+///   (3..<10).filter((n: i32) -> n % 4 == 0).first()   // 4
+export first :: fn<T>(it: Iterator<T>) -> T | null {
+    for x in it {
+        return x
+    }
+    return null
 }
 
 /// Drain `it`, returning its last element, or `null` when it yields none.
@@ -243,6 +257,25 @@ export distinct :: fn<T: Hash & Equals>(self: Iterator<T>) -> Iterator<T> {
     }
 }
 
+/// Lazily yield each element of `self` whose key occurs for the first time, in order.
+///
+/// Remembers every key seen so far, so memory grows with the number of DISTINCT
+/// keys, not with the length of the stream.
+///
+/// @param self  source iterator (a raw array auto-coerces at the call site).
+/// @param key   gives what two elements are compared by, once per element.
+/// @return      a lazy `Iterator<T>`: of the elements of one key, the first alone.
+/// @example
+///   ["bee", "ant", "wasp"].distinct_by(s -> s.len()).collect()   // ["bee", "wasp"]
+export distinct_by :: fn<T, K: Hash & Equals>(self: Iterator<T>, key: fn(T) -> K) -> Iterator<T> {
+    seen :: Set<K> {}
+    for x in self {
+        if seen.add(key(x)) {
+            yield x
+        }
+    }
+}
+
 /// Lazily yield the non-null elements of `self`, typed without the `null`.
 /// @param self  source iterator over a nullable element type.
 /// @return      a lazy `Iterator<T>`: `self` with every `null` dropped.
@@ -253,6 +286,24 @@ export filter_not_null :: fn<T>(self: Iterator<T | null>) -> Iterator<T> {
     for x in self {
         if x != null {
             yield x
+        }
+    }
+}
+
+/// Apply `f` to each element and yield the results that are not null, typed without
+/// the `null`: a `map` and a `filter_not_null` in one step.
+///
+/// @param self  source iterator (a raw array auto-coerces at the call site).
+/// @param f     mapper that returns `null` to leave the element out.
+/// @return      a lazy `Iterator<U>`: `f(x0)`, `f(x1)`, ... with every `null` dropped.
+/// @example
+///   # import "std/string"
+///   ["1", "x", "3"].map_not_null(s -> parse_int(s) else null).collect()   // [1, 3]
+export map_not_null :: fn<T, U>(self: Iterator<T>, f: fn(T) -> U | null) -> Iterator<U> {
+    for x in self {
+        y :: f(x)
+        if y != null {
+            yield y
         }
     }
 }
@@ -287,6 +338,42 @@ export flat_map :: fn<T, U>(self: Iterator<T>, f: fn(T) -> U[]) -> Iterator<U> {
         for y in f(x) {
             yield y
         }
+    }
+}
+
+/// Lazily yield the elements of every array of `self`, in order: `flat_map` with
+/// nothing to apply. Takes one level off, no more.
+///
+/// @param self  source iterator over arrays.
+/// @return      a lazy `Iterator<T>` over the elements of the first array, then of
+///              the second, ...
+/// @example
+///   rows: i32[][]: [[1, 2], [], [3]]
+///   rows.flatten().collect()   // [1, 2, 3]
+export flatten :: fn<T>(self: Iterator<T[]>) -> Iterator<T> {
+    for xs in self {
+        for x in xs {
+            yield x
+        }
+    }
+}
+
+/// Call `f` on each element as it goes by, and yield the element unchanged: to log
+/// or count in the middle of a chain.
+///
+/// Lazy like the rest of the chain: `f` runs when an element is pulled, and never
+/// for one nobody asks for.
+///
+/// @param self  source iterator (a raw array auto-coerces at the call site).
+/// @param f     called once per element pulled, before the element goes on.
+/// @return      a lazy `Iterator<T>`: the elements of `self`.
+/// @example
+///   # import "std/console"
+///   [1, 2, 3].tap(n -> println(n)).sum()   // prints 1, 2 and 3, then gives 6
+export tap :: fn<T>(self: Iterator<T>, f: fn(T) -> void) -> Iterator<T> {
+    for x in self {
+        f(x)
+        yield x
     }
 }
 
@@ -706,6 +793,51 @@ import "std/testing"
 @test test_filter_not_null :: fn() -> void {
     maybe: (i32 | null)[]: [1, null, 3, null]
     assert_eq(maybe.filter_not_null().sum(), 4)
+}
+
+@test test_map_not_null_types_the_elements_without_null :: fn() -> void {
+    halves :: [1, 2, 3, 4].map_not_null((n: i32) -> if n % 2 == 0 { n / 2 } else { null })
+    kept: i32[]: halves.collect()
+    assert_eq("${kept}", "[1, 2]")
+}
+
+@test test_map_not_null_keeps_the_rest_of_a_union :: fn() -> void {
+    named :: fn(n: i32) -> i32 | string | null {
+        if n == 0 { return null }
+        if n < 0  { return "negative" }
+        return n
+    }
+    kept: (i32 | string)[]: [0, -1, 2].map_not_null(named).collect()
+    assert_eq("${kept}", "[negative, 2]")
+}
+
+@test test_distinct_by_keeps_the_first_of_each_key :: fn() -> void {
+    kept :: ["bee", "ant", "wasp"].distinct_by(s -> s.len()).collect()
+    assert_eq("${kept}", "[bee, wasp]")
+}
+
+@test test_flatten_takes_one_level_off :: fn() -> void {
+    rows: i32[][]: [[1, 2], [], [3]]
+    assert_eq("${rows.flatten().collect()}", "[1, 2, 3]")
+    deep: i32[][][]: [[[1], [2]], [[3]]]
+    assert_eq("${deep.flatten().collect()}", "[[1], [2], [3]]")
+}
+
+@test test_tap_sees_only_what_is_pulled :: fn() -> void {
+    seen: i32[*]: []
+    assert_eq([1, 2, 3].tap((n: i32) -> { seen.push(n) }).take(2).sum(), 3)
+    assert_eq("${seen}", "[1, 2]")
+}
+
+@test test_first_of_an_iterator_pulls_one_element :: fn() -> void {
+    pulled: i32[*]: []
+    found :: [4, 5, 6].tap((n: i32) -> { pulled.push(n) }).first()
+    assert_eq(found else -1, 4)
+    assert_eq("${pulled}", "[4]")
+}
+
+@test test_first_of_nothing_is_null :: fn() -> void {
+    assert((0..<0).first() == null, "an empty range has no first element")
 }
 
 @test test_filter_is_keeps_one_variant :: fn() -> void {

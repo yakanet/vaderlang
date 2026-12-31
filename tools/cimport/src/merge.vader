@@ -145,7 +145,7 @@ rename_differing_types :: fn(views: View[]) -> void {
             if is_renamed(views, name) {
                 continue
             }
-            held :: texts.map(by_name -> by_name[name]).filter_not_null().collect()
+            held :: texts.map_not_null(by_name -> by_name[name]).collect()
             if held.all_match(text -> text == held[0]) {
                 continue
             }

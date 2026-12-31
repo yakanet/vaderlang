@@ -322,9 +322,5 @@ find_trait :: fn(decls: AST.Decl[], name: string) -> AST.TraitDecl | null {
     return null
 }
 
-find_impl :: fn(decls: AST.Decl[]) -> AST.ImplDecl | null {
-    for d in decls.filter_is<AST.ImplDecl>() {
-        return d
-    }
-    return null
-}
+find_impl :: fn(decls: AST.Decl[]) -> AST.ImplDecl | null =
+    decls.filter_is<AST.ImplDecl>().first()

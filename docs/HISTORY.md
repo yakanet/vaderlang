@@ -1751,3 +1751,7 @@ Closed by a review of the whole file, each entry replayed or read in the code at
 ### Mid-IR and VM
 
 - [x] **`%` on `f64` emits the integer remainder**, **closed 2026-12-31** (found 2026-10-25): it calls `float_remainder` of `std/core`, written in Vader, so every target gives the same bits; the remainder is exact and has the sign of the dividend.
+
+### Stdlib expansion
+
+- [x] **The lazy combinators missing from `std/iter`**, **closed 2026-12-31** (noted 2026-10-02): `map_not_null`, `flatten`, `distinct_by`, `tap`, and `first` on an iterator.

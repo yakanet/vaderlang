@@ -141,13 +141,9 @@ Arguments :: struct {
 ///
 /// @param args     those written, or put in the order of the parameters.
 /// @param skipped  how many come first that stand for the receiver.
-arguments_of :: fn(args: AST.CallArg[], skipped: i64) -> Arguments {
-    names: string[*]: []
-    for a in args {
-        name :: a.name else continue
-        names.push(name)
-    }
-    return Arguments { .count = args.len() - skipped, .names }
+arguments_of :: fn(args: AST.CallArg[], skipped: i64) -> Arguments = Arguments {
+    .count = args.len() - skipped,
+    .names = args.map_not_null(a -> a.name).collect(),
 }
 
 /// How well a function takes `arguments`, highest best : with as many parameters, then

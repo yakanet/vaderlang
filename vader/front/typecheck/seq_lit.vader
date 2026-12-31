@@ -367,10 +367,7 @@ pick_seq_variant :: fn(u: UnionType, e: AST.SeqLitExpr) -> Type | null {
             return v
         }
     }
-    for v in u.variants.filter_is<ArrayType>() {
-        return v
-    }
-    return null
+    return u.variants.filter_is<ArrayType>().first()
 }
 
 // ---- tests ----------------------------------------------------------------

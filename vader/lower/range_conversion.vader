@@ -12,6 +12,7 @@
 
 module "vader/lower"
 
+import "std/iter"
 import "toolchain/ast"
 import "toolchain/span"
 import "vader/core/types"
@@ -345,14 +346,8 @@ cast_source_values :: fn(e: LoweredExpr) -> Interval | null {
 }
 
 // The parts of `runs` a value of `source` may lie in, each cut to `source`.
-reachable_runs :: fn(source: Interval, runs: Interval[]) -> Interval[] {
-    out: Interval[*]: []
-    for run in runs {
-        met :: interval_meet(run, source) else continue
-        out.push(met)
-    }
-    return out
-}
+reachable_runs :: fn(source: Interval, runs: Interval[]) -> Interval[] =
+    runs.map_not_null(run -> interval_meet(run, source)).collect()
 
 // Whether a value of `source` lies in one of `runs` whatever it is : false when none
 // is reachable, true when one holds all of `source` ; null when only the value tells.

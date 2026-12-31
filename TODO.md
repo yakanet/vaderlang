@@ -226,8 +226,6 @@ flat array in place of a map is worth ≤ 8 % once that lands.
 
 - [ ] **Example `aoc_2024_day1`**: a small program validating I/O + parsing + collections end to end, alongside `examples/`.
 
-- [ ] **std/iter: the lazy combinators still missing** (noted 2026-10-02, checked 2026-12-30). Simple generators written like `indexed`: `map_not_null`, `first() -> T | null` on an iterator (only arrays have one), `distinct_by`, `flatten` (only `flat_map` exists), `on_each`.
-
 - [ ] **`read_file_string` refuses an ordinary data file past 16 MiB by default** (noted 2026-10-15, user request). `read_file_string(path)` defaults `max_bytes` to `READ_LIMIT_DEFAULT`, so a 23.7 MB JSON file comes back as `IOError { .msg = "file too large" }`. The ceiling is right for a stream (the `read_file_bytes` doc says why) and its value is set by the VM (the `READ_LIMIT_DEFAULT` doc). Lifting it for regular files alone only moves the failure: native has a heap cap too (`VADER_GC_OLD_MAX`, `runtime/c/vader.h`) and `vader_gc_alloc` traps once it is exhausted, so a large enough file would die in the GC on native as a 256 MiB one does on the VM.
   - **General fix: one bound derived from the heap, for every input.** A fallible grow (`try_reserve`, over the NULL-returning `vader_old_alloc` that the trap wraps) or a `gc_headroom()` intrinsic, which the VM host divides by its per-byte cost. One rule for pipes, regular files and both backends; `max_bytes` stays the caller's own policy. Costs a runtime function and a member of `Intrinsic` (two commits, for the seed).
   - **The VM's one boxed slot per byte** is the packed-storage question already tracked in §3.7 ("The VM's `ArrayVal` storage as a union", ADR 0029). It raises the VM's threshold to native's; it does not remove the trap.
