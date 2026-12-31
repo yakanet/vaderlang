@@ -757,7 +757,7 @@ test_layout_siblings_share_the_supertype_a_read_casts_to :: fn() -> void {
     assert(layout >= 0 && gc.of_layout[2] == layout, "`A` and `B` share a supertype")
     assert(gc.of_struct[1] != gc.of_struct[2], "each keeps its own type")
     wasm :: wasm_module_of(program, "") else panic(wasm.reason)
-    cast :: wasm.functions[0].body.filter_is<RefCast>().collect()[0]
+    cast :: wasm.functions[0].body.filter_is<RefCast>().first() else panic("no cast")
     assert(cast.type_index == layout, "the read casts to the supertype")
 }
 

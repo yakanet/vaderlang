@@ -113,7 +113,7 @@ origin_written_in :: fn(source: string) -> string {
     traced :: Set<string> {}
     traced.add("Traced")
     declared["lib"] = traced
-    f :: program.decls.filter_is<FnDecl>().collect()[0]
+    f :: program.decls.filter_is<FnDecl>().first() else return ""
     origin :: written_origin(program, "app", f.decorators[0], declared) else return ""
     return "${origin.module}.${origin.name}"
 }

@@ -177,7 +177,7 @@ import "toolchain/parser"
 around_report :: fn(source: string) -> string {
     program :: parse_source(source, "app.vader").program
     sources :: [SourceFile { .path = "app.vader", .content = source, .program }]
-    interceptor :: program.decls.filter_is<StructDecl>().collect()[0]
+    interceptor :: program.decls.filter_is<StructDecl>().first() else return "no interceptor"
     marker :: find_compiler_decorator(interceptor.decorators, .Interceptor) else return "no marker"
     diags: Diagnostic[*]: []
     found :: around_of(sources, interceptor, marker, diags) else return diags[0].detail

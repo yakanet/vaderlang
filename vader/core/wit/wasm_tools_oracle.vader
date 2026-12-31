@@ -155,7 +155,7 @@ sole_entry :: fn(object: JsonValue) -> JsonEntry {
     if object !is JsonObject {
         panic("expected an object of one entry")
     }
-    key :: object.entries.keys().collect()[0]
+    key :: object.entries.keys().first() else panic("expected an object of one entry")
     value :: object.entries[key] else panic("unreachable")
     return JsonEntry { .key, .value }
 }

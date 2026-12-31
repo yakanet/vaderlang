@@ -6,6 +6,7 @@
 
 module "std/glob"
 
+import "std/iter"
 import "std/string"
 
 /// The rules of an ignore file. Build them with `parse_ignore_rules`, ask about
@@ -46,14 +47,8 @@ IgnoreRule :: struct {
 /// `.`, as in git.
 ///
 /// @param text  the content of the file; lines may end in `\r\n`.
-export parse_ignore_rules :: fn(text: string) -> IgnoreRules {
-    rules: IgnoreRule[*]: []
-    for line in text.split("\n") {
-        rule :: ignore_rule(line) else continue
-        rules.push(rule)
-    }
-    return IgnoreRules { .rules }
-}
+export parse_ignore_rules :: fn(text: string) -> IgnoreRules =
+    IgnoreRules { .rules = text.split("\n").map_not_null(ignore_rule).collect() }
 
 /// Whether the rules ignore `path`. The last rule that matches it decides, and
 /// a path no rule matches is kept. A path below an ignored directory stays
