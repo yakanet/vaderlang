@@ -3,7 +3,8 @@
 ## Status
 
 Accepted (2026-10-29). Amends ADR 0006: the fixed-point gate still runs on every
-push, as a step of the Linux job. Amended by ADR 0263: macOS is built on demand.
+push, as a step of the Linux job. Amended by ADR 0303: the CI can
+do without the macOS leg.
 
 ## Context
 

@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted (2026-12-28). Amends ADR 0115: macOS leaves the matrix of `build.yml`.
+Superseded by [0303](0303-macos-is-a-leg-the-ci-can-do-without.md) (2026-12-31). Accepted
+(2026-12-28), amending ADR 0115: macOS leaves the matrix of `build.yml`.
 
 ## Context
 
