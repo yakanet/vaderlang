@@ -1,0 +1,55 @@
+# stdout
+-- fuse_take_skip
+t 10
+t 20
+t 30
+s 30
+s 40
+s 50
+st 20
+st 30
+-- fuse_array_map_filter
+20
+40
+60
+-- fuse_filter_map_widening
+fuse_filter_map_widening total=10738831720
+-- fuse_into_array_head
+sum=21 drain=2 d0=30 d1=60
+-- fuse_generator_generic
+m 10
+m 20
+m 30
+f 1
+f 3
+f 5
+-- fuse_generator_chain
+m 10
+m 20
+m 30
+m 40
+m 50
+f 1
+f 3
+f 5
+c 2
+c 4
+c 6
+-- fuse_generator_direct
+d 2
+d 4
+d 6
+e 2
+e 4
+e 6
+f 1
+f 2
+f 3
+f 4
+f 5
+-- inlined_generator_captured_counter
+1
+2
+3
+# exit
+0

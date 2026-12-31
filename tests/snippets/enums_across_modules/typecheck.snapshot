@@ -1,0 +1,182 @@
+# Typecheck
+
+## tests/snippets/enums_across_modules
+  FnDecl         as_int               :: fn(T) -> i64
+  FnDecl         enum_variant_data_cross_module :: fn() -> void
+  FnDecl         enum_width_in_union_through_namespace_alias :: fn() -> void
+  FnDecl         generic_enum_same_name :: fn() -> void
+  FnDecl         main                 :: fn() -> i32
+  FnDecl         variant_data_through_namespace_alias :: fn() -> void
+  expr 20:14    CallExpr       :: Shade
+  expr 20:14    FieldExpr      :: Shade
+  expr 20:22    FieldExpr      :: Color
+  expr 20:22    FieldExpr      :: Color
+  expr 21:13    StringLitExpr  :: string
+  expr 21:16    FieldExpr      :: string
+  expr 21:16    IdentExpr      :: Shade
+  expr 21:30    FieldExpr      :: i32
+  expr 21:30    IdentExpr      :: Shade
+  expr 21:5     CallExpr       :: void
+  expr 21:5     IdentExpr      :: fn(T) -> void
+  expr 31:10    FieldExpr      :: Code
+  expr 31:10    IdentExpr      :: Code
+  expr 32:13    StringLitExpr  :: string
+  expr 32:16    FieldExpr      :: string
+  expr 32:16    IdentExpr      :: Code
+  expr 32:25    FieldExpr      :: string
+  expr 32:25    IdentExpr      :: Code
+  expr 32:5     CallExpr       :: void
+  expr 32:5     IdentExpr      :: fn(T) -> void
+  expr 33:13    CallExpr       :: Info
+  expr 33:13    FieldExpr      :: string
+  expr 33:13    IdentExpr      :: Info
+  expr 33:18    IdentExpr      :: Code
+  expr 33:5     CallExpr       :: void
+  expr 33:5     IdentExpr      :: fn(T) -> void
+  expr 34:10    StructLitExpr  :: Info
+  expr 34:23    StringLitExpr  :: string
+  expr 34:39    StringLitExpr  :: string
+  expr 35:13    CallExpr       :: Info
+  expr 35:13    FieldExpr      :: string
+  expr 35:13    IdentExpr      :: Info
+  expr 35:18    IdentExpr      :: Info
+  expr 35:5     CallExpr       :: void
+  expr 35:5     IdentExpr      :: fn(T) -> void
+  expr 44:14    RangeExpr      :: Range<i32>
+  expr 45:16    CallExpr       :: FailureCode | FailureMessage | Found
+  expr 45:16    FallbackExpr   :: Found
+  expr 45:16    FieldExpr      :: fn(i32) -> FailureCode | FailureMessage | Found
+  expr 45:33    IdentExpr      :: i32
+  expr 45:44    FieldExpr      :: FailureCode | FailureMessage
+  expr 46:13    IfExpr         :: void
+  expr 46:16    BinaryExpr     :: bool
+  expr 46:16    IdentExpr      :: FailureCode | FailureMessage
+  expr 46:23    FieldExpr      :: FailureMessage
+  expr 47:17    CallExpr       :: void
+  expr 47:17    IdentExpr      :: fn(T) -> void
+  expr 47:25    StringLitExpr  :: string
+  expr 47:36    FieldExpr      :: string
+  expr 47:36    IdentExpr      :: FailureMessage
+  expr 49:17    CallExpr       :: void
+  expr 49:17    IdentExpr      :: fn(T) -> void
+  expr 49:25    StringLitExpr  :: string
+  expr 49:33    CallExpr       :: i32
+  expr 49:33    IdentExpr      :: type
+  expr 49:37    IdentExpr      :: FailureCode
+  expr 53:17    StringLitExpr  :: string
+  expr 53:26    FieldExpr      :: i32
+  expr 53:26    IdentExpr      :: Found
+  expr 53:9     CallExpr       :: void
+  expr 53:9     IdentExpr      :: fn(T) -> void
+  expr 64:32    CallExpr       :: i64
+  expr 64:32    IdentExpr      :: type
+  expr 64:36    IdentExpr      :: T
+  expr 67:13    StringLitExpr  :: string
+  expr 67:16    CallExpr       :: i64
+  expr 67:16    IdentExpr      :: fn(T) -> i64
+  expr 67:23    FieldExpr      :: Status
+  expr 67:23    FieldExpr      :: Status
+  expr 67:42    CallExpr       :: i64
+  expr 67:42    IdentExpr      :: fn(T) -> i64
+  expr 67:49    FieldExpr      :: Status
+  expr 67:49    FieldExpr      :: Status
+  expr 67:5     CallExpr       :: void
+  expr 67:5     IdentExpr      :: fn(T) -> void
+  expr 68:17    StructLitExpr  :: Map<Status, i64>
+  expr 69:16    StructLitExpr  :: Map<Status, i64>
+  expr 70:14    DotVariantExpr :: Status
+  expr 70:24    CallExpr       :: i64
+  expr 70:24    IdentExpr      :: type
+  expr 70:28    FieldExpr      :: Status
+  expr 70:28    FieldExpr      :: Status
+  expr 70:5     IdentExpr      :: Map<Status, i64>
+  expr 71:13    DotVariantExpr :: Status
+  expr 71:23    CallExpr       :: i64
+  expr 71:23    IdentExpr      :: type
+  expr 71:27    FieldExpr      :: Status
+  expr 71:27    FieldExpr      :: Status
+  expr 71:5     IdentExpr      :: Map<Status, i64>
+  expr 72:13    DotVariantExpr :: Status
+  expr 72:22    CallExpr       :: i64
+  expr 72:22    IdentExpr      :: fn(T) -> i64
+  expr 72:29    FieldExpr      :: Status
+  expr 72:29    FieldExpr      :: Status
+  expr 72:5     IdentExpr      :: Map<Status, i64>
+  expr 73:13    StringLitExpr  :: string
+  expr 73:16    FallbackExpr   :: i64
+  expr 73:16    IdentExpr      :: Map<Status, i64>
+  expr 73:16    IndexExpr      :: i64 | null
+  expr 73:25    DotVariantExpr :: Status
+  expr 73:44    FallbackExpr   :: i64
+  expr 73:44    IdentExpr      :: Map<Status, i64>
+  expr 73:44    IndexExpr      :: i64 | null
+  expr 73:5     CallExpr       :: void
+  expr 73:5     IdentExpr      :: fn(T) -> void
+  expr 73:52    DotVariantExpr :: Status
+  expr 73:71    FallbackExpr   :: i64
+  expr 73:71    IdentExpr      :: Map<Status, i64>
+  expr 73:71    IndexExpr      :: i64 | null
+  expr 73:79    DotVariantExpr :: Status
+  expr 79:13    StringLitExpr  :: string
+  expr 79:5     CallExpr       :: void
+  expr 79:5     IdentExpr      :: fn(T) -> void
+  expr 80:5     CallExpr       :: void
+  expr 80:5     IdentExpr      :: fn() -> void
+  expr 81:13    StringLitExpr  :: string
+  expr 81:5     CallExpr       :: void
+  expr 81:5     IdentExpr      :: fn(T) -> void
+  expr 82:5     CallExpr       :: void
+  expr 82:5     IdentExpr      :: fn() -> void
+  expr 83:13    StringLitExpr  :: string
+  expr 83:5     CallExpr       :: void
+  expr 83:5     IdentExpr      :: fn(T) -> void
+  expr 84:5     CallExpr       :: void
+  expr 84:5     IdentExpr      :: fn() -> void
+  expr 85:13    StringLitExpr  :: string
+  expr 85:5     CallExpr       :: void
+  expr 85:5     IdentExpr      :: fn(T) -> void
+  expr 86:5     CallExpr       :: void
+  expr 86:5     IdentExpr      :: fn() -> void
+
+## tests/snippets/enums_across_modules/alpha
+  StructDecl     Info                 :: Info
+  EnumDecl       Status               :: Status
+  expr 8:22     StringLitExpr  :: string
+  expr 9:22     StringLitExpr  :: string
+
+## tests/snippets/enums_across_modules/beta
+  StructDecl     Info                 :: Info
+  EnumDecl       Status               :: Status
+  expr 8:22     StringLitExpr  :: string
+  expr 9:22     StringLitExpr  :: string
+
+## tests/snippets/enums_across_modules/codes
+  EnumDecl       Code                 :: Code
+  StructDecl     Info                 :: Info
+  expr 14:19    StringLitExpr  :: string
+  expr 14:39    StringLitExpr  :: string
+  expr 15:20    StringLitExpr  :: string
+  expr 15:40    StringLitExpr  :: string
+
+## tests/snippets/enums_across_modules/failures
+  ConstDecl      Failure              :: type
+  EnumDecl       FailureCode          :: FailureCode
+  StructDecl     FailureMessage       :: FailureMessage
+  StructDecl     Found                :: Found
+  FnDecl         look_up              :: fn(i32) -> FailureCode | FailureMessage | Found
+  expr 21:5     IfExpr         :: void
+  expr 21:8     BinaryExpr     :: bool
+  expr 21:8     IdentExpr      :: i32
+  expr 22:16    StructLitExpr  :: Found
+  expr 24:5     IfExpr         :: void
+  expr 24:8     BinaryExpr     :: bool
+  expr 24:8     IdentExpr      :: i32
+  expr 25:16    DotVariantExpr :: FailureCode
+  expr 27:12    StructLitExpr  :: FailureMessage
+  expr 27:37    StringLitExpr  :: string
+
+## tests/snippets/enums_across_modules/palette
+  EnumDecl       Color                :: Color
+  StructDecl     Shade                :: Shade
+  expr 11:20    StringLitExpr  :: string
+  expr 12:20    StringLitExpr  :: string

@@ -1,0 +1,387 @@
+// Generic functions and structs: how the type arguments of a call are found, and which
+// instances and impls the program holds.
+
+module "snippet"
+
+import "std/collections"
+import "std/console"
+import "std/iter"
+import "std/sort"
+
+// ---- generic_fn_primitive_and_struct -------------------------------------------
+
+// One generic function reading an element of `T[]`, instantiated at a primitive (`i32`) and
+// at a struct (`Coordinates`). The `i32` instance is concrete: it takes an `i32[]` and reads
+// it with a typed slot load. The other stays erased over `Any[]` and reads through the
+// generic array get.
+
+second :: fn<T>(xs: T[]) -> T = xs[1]
+
+Coordinates :: struct { x: i32 }
+
+generic_fn_primitive_and_struct :: fn() -> i32 {
+    nums :: [10, 20, 30]
+    s :: second(nums)
+    pts :: [Coordinates { .x = 1 }, Coordinates { .x = 2 }]
+    p :: second(pts)
+    return s + p.x
+}
+
+// ---- generic_impl_via_generic_fn -----------------------------------------------
+
+// The trait impl of a generic struct is there for an instance built only inside a generic
+// function: `Box<i32>`, which `viagen<i32>` builds, answers `pull` through the trait.
+
+Source :: trait<T> {
+    pull :: fn(self) -> T
+}
+
+Box :: struct<T> { v: T }
+Box<T> implements<T> Source<T> {
+    pull :: fn(self) -> T { return self.v }
+}
+
+viagen :: fn<T>(x: T) -> Source<T> = Box<T> { .v = x }
+
+generic_impl_via_generic_fn :: fn() -> i32 {
+    v :: viagen(5).pull()
+    println("${v}")
+    return v
+}
+
+// ---- generic_box_primitives ----------------------------------------------------
+
+// Every primitive as a field of a generic struct lies in it as it is (`Cell__i64.v` is an
+// `i64`, not a boxed `Any`), whatever its width, sign or kind: read directly, and through a
+// generic function (`cell_value`).
+
+Cell :: struct<T> { v: T }
+
+cell_value :: fn<T>(b: Cell<T>) -> T = b.v
+
+generic_box_primitives :: fn() -> void {
+    bu8  :: Cell<u8>     { .v = 200 }
+    bb   :: Cell<bool>   { .v = true }
+    bc   :: Cell<char>   { .v = 'Z' }
+    bf32 :: Cell<f32>    { .v = 3.5 }
+    bf64 :: Cell<f64>    { .v = 2.25 }
+    bi16 :: Cell<i16>    { .v = -1000 }
+    bu16 :: Cell<u16>    { .v = 50000 }
+    bi64 :: Cell<i64>    { .v = 9000000000 }
+    bu64 :: Cell<u64>    { .v = 42 }
+    bi32 :: Cell<i32>    { .v = -7 }
+    bs   :: Cell<string> { .v = "hi" }
+
+    // direct raw-field read
+    println("u8=${bu8.v} bool=${bb.v} char=${bc.v} f32=${bf32.v} f64=${bf64.v}")
+    println("i16=${bi16.v} u16=${bu16.v} i64=${bi64.v} u64=${bu64.v} i32=${bi32.v} str=${bs.v}")
+    // via generic fn (cross-boundary)
+    println("via=${cell_value(bu8)},${cell_value(bb)},${cell_value(bc)},${cell_value(bf32)},${cell_value(bi16)},${cell_value(bi64)},${cell_value(bs)}")
+}
+
+// ---- generic_array_producer ----------------------------------------------------
+
+// A generic function that returns a new array builds it at the width of its `T`: an `i32`
+// instance makes a buffer of `i32`s, not of boxes. Two instances of different widths, one of
+// a struct: a buffer of the wrong kind reads back as null.
+
+Tag :: struct { n: i32 }
+
+dup :: fn<T>(src: T[]) -> T[*] {
+    out: T[*]: [] * src.len()
+    out.push_all(src)
+    return out
+}
+
+generic_array_producer :: fn() -> void {
+    ints :: dup([4, 5, 6])
+    tags :: dup([Tag { .n = 7 }, Tag { .n = 8 }])
+    // The caller writes the array it was handed.
+    ints.push(9)
+    println("${ints.len()} ${ints[3]} ${tags.len()} ${tags[1].n}")
+}
+
+// ---- generic_return_binds_typaram ----------------------------------------------
+
+// `T` appears only in the return type: no argument carries it, so the type the result goes
+// into binds it, and names the instance called.
+
+empty_of :: fn<T>() -> T[*] {
+    out: T[*]: []
+    return out
+}
+
+generic_return_binds_typaram :: fn() -> void {
+    // Two distinct instances, each bound only through its slot.
+    numbers: i32[*]: empty_of()
+    numbers.push(7)
+    numbers.push(8)
+
+    words: string[*]: empty_of()
+    words.push("hi")
+
+    println("i32    ${numbers.len()} ${numbers[0]} ${numbers[1]}")
+    println("string ${words.len()} ${words[0]}")
+}
+
+// ---- generic_helper_chain ------------------------------------------------------
+
+// Each level of a chain of generic calls passes its type parameter to the next: every
+// function of the chain exists at every type the chain reaches.
+
+Wrapped :: struct<T> { value: T }
+
+inner :: fn<T>(x: T) -> T { return x }
+
+middle :: fn<T>(x: T) -> Wrapped<T> {
+    return Wrapped<T> { .value = inner(x) }
+}
+
+outer :: fn<T>(x: T) -> Wrapped<Wrapped<T>> {
+    return Wrapped<Wrapped<T>> { .value = middle(x) }
+}
+
+generic_helper_chain :: fn() -> void {
+    a :: outer(42)
+    b :: outer("ok")
+    println("${a.value.value}")
+    println("${b.value.value}")
+}
+
+// ---- transitive_mono -----------------------------------------------------------
+
+// An instance of a generic function makes those of what it calls and of the loops it holds:
+// `outer_count<i32>` reaches `inner_count<i32>`.
+
+export inner_count :: fn<T>(arr: T[]) -> i32 {
+    n := 0
+    for x in arr {
+        n = n + 1
+    }
+    return n
+}
+
+export outer_count :: fn<T>(arr: T[]) -> i32 {
+    return inner_count(arr)
+}
+
+transitive_mono :: fn() -> void {
+    println("${outer_count([1, 2, 3, 4, 5])}")
+    println("${outer_count(["a", "b", "c"])}")
+}
+
+// ---- generic_argument_from_constant --------------------------------------------
+
+// A constant binds a bare type parameter as a local does: `through_param(ORIGIN)`
+// hands it to `show` and `wrap`.
+
+Origin :: struct {
+    x: i32
+}
+
+Holder :: struct<T> {
+    v: T
+}
+
+ORIGIN :: Origin { .x = 3 }
+
+show :: fn<T>(v: T) -> i32 = 1
+
+wrap :: fn<T>(v: T) -> Holder<T> = Holder<T> { .v = v }
+
+through_param :: fn(p: Origin) -> i32 = show(p) + wrap(p).v.x
+
+double :: fn(p: Origin) -> i32 = p.x * 2
+
+generic_argument_from_constant :: fn() -> void {
+    xs: Origin[]: [ORIGIN, Origin { .x = 4 }]
+    doubled: i32[]: xs.map(double).collect()
+    println("${show(xs)} ${through_param(ORIGIN)} ${doubled[0]} ${doubled[1]}")
+}
+
+// ---- type_param_bound_by_constant_and_local ------------------------------------
+
+// A constant and a local bind one type parameter, whichever comes first:
+// `pick(got, LIST)` is accepted as `pick(LIST, got)` is, and `got` stays the
+// caller's own array, which it then pushes into.
+
+Cfg :: struct {
+    n: i32
+}
+
+CFG :: Cfg { .n = 1 }
+LIST :: [10, 20]
+
+pick :: fn<T>(a: T, b: T) -> T = b
+
+pair :: fn<T>(a: T, b: T) -> [T, T] = [a, b]
+
+make :: fn() -> i32[*] = [1, 2, 3]
+
+type_param_bound_by_constant_and_local :: fn() -> void {
+    local :: Cfg { .n = 7 }
+    r :: pick(local, CFG)
+    got :: make()
+    s :: pick(got, LIST)
+    t :: pick(LIST, got)
+    [p, q] :: pair(got, LIST)
+    got.push(4)
+    println("${r.n} ${s.len()} ${t.len()} ${p.len()} ${q.len()} ${got.len()}")
+}
+
+// ---- into_bound_on_parameter_named_t -------------------------------------------
+
+// A type parameter offers what its bounds offer, whatever its name: `T` bounded by
+// `Into<Caption>` converts through `Caption`, as `U` does, and is not taken by the
+// core impl written over another parameter named `T`
+// (`T implements<T: Display> Into<string>`).
+
+Caption :: struct {
+    text: string
+}
+
+Meter :: struct {
+    value: i32
+}
+
+Meter implements Into<Caption> {
+    into :: fn(self) -> Caption = Caption { .text = "${self.value} m" }
+}
+
+label_t :: fn<T: Into<Caption>>(x: T) -> Caption = x.into()
+
+label_u :: fn<U: Into<Caption>>(x: U) -> Caption = x.into()
+
+into_bound_on_parameter_named_t :: fn() -> void {
+    println(label_t(Meter { .value = 4 }).text)
+    println(label_u(Meter { .value = 5 }).text)
+}
+
+// ---- into_distinct_instantiations ----------------------------------------------
+
+// One source with an `Into` impl per instantiation of the same generic target :
+// each coercion goes through the impl of its own target, `Boxed<string>` or
+// `Boxed<i32>`, not the first impl whose target is a `Boxed`.
+
+Boxed :: struct<T> { value: T }
+
+UserId :: struct { value: i32 }
+
+UserId implements Into<Boxed<i32>> {
+    into :: fn(self) -> Boxed<i32> = Boxed<i32> { .value = self.value }
+}
+
+UserId implements Into<Boxed<string>> {
+    into :: fn(self) -> Boxed<string> = Boxed<string> { .value = "user_${self.value}" }
+}
+
+take_string :: fn(b: Boxed<string>) -> string = b.value
+
+take_int :: fn(b: Boxed<i32>) -> i32 = b.value + 1
+
+into_distinct_instantiations :: fn() -> void {
+    u :: UserId { .value = 42 }
+    println(take_string(u))
+    println("${take_int(u)}")
+}
+
+// ---- map_field_and_generic_param -----------------------------------------------
+
+// A generic struct of the standard library as the type of a field and of a generic
+// function's parameter: the field and the parameter of `bump<string, i32>` name one concrete
+// `Map(string, i32)` of the bytecode type table, not two opaque references.
+
+Counts :: struct {
+    by_name: Map<string, i32>
+}
+
+bump :: fn<K: Hash & Equals, V>(m: Map<K, V>, k: K, v: V) -> void {
+    m[k] = v
+}
+
+map_field_and_generic_param :: fn() -> i32 {
+    c :: Counts { .by_name = Map<string, i32> {} }
+    c.by_name["x"] = 7
+    v :: c.by_name["x"] else return 1
+    println("field: x=${v}")
+    bump(c.by_name, "y", 1)
+    println("generic parameter: len=${c.by_name.len()}")
+    return 0
+}
+
+// ---- reflection_through_a_type_parameter ---------------------------------------
+
+// A generic body that reflects on its `T` reads the type each call binds it to,
+// a struct included: such a body keeps a concrete instance per type, as one that
+// tests `x is U` does, instead of the shared instance where `T` is `Any`.
+
+Point :: struct { x: i64, y: i64, z: i64 }
+
+Label :: struct { text: string }
+
+Label implements Display {
+    to_string :: fn(self) -> string = self.text
+}
+
+facts :: fn<T>(x: T) -> string =
+    "${@type_name(T)} ${@type_kind(T)} ${@size_of(T)} ${@field_count(T)} ${@satisfies(T, Display)}"
+
+size_of_value :: fn<T>(x: T) -> i64 = @size_of(@type_of(x))
+
+reflection_through_a_type_parameter :: fn() -> void {
+    println(facts(Point { .x = 1, .y = 2, .z = 3 }))
+    println(facts(Label { .text = "a" }))
+    println(facts(7))
+    println("${size_of_value(Point { .x = 1, .y = 2, .z = 3 })} ${size_of_value(7)}")
+}
+
+// ---- sort_scores ---------------------------------------------------------------
+
+// `sort<T>` calls a recursive generic function, `merge_sort_range<T>`, whose call to itself
+// goes to the instance of the same `T`: a program that sorts `i32`s alone has no other
+// instance to fall on. The array is longer than the 16 elements an insertion sort takes, so
+// the recursion runs.
+
+ascending :: fn(a: i32, b: i32) -> bool { return a < b }
+
+sort_scores :: fn() -> void {
+    scores :: sort(
+        [50, 12, 88, 3, 71, 29, 64, 7, 95, 41, 18, 56, 33, 80, 2, 47, 23, 69, 14, 90],
+        ascending,
+    )
+    for s in scores { println("${s}") }
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- generic_fn_primitive_and_struct")
+    println("result ${generic_fn_primitive_and_struct()}")
+    println("-- generic_impl_via_generic_fn")
+    println("result ${generic_impl_via_generic_fn()}")
+    println("-- generic_box_primitives")
+    generic_box_primitives()
+    println("-- generic_array_producer")
+    generic_array_producer()
+    println("-- generic_return_binds_typaram")
+    generic_return_binds_typaram()
+    println("-- generic_helper_chain")
+    generic_helper_chain()
+    println("-- transitive_mono")
+    transitive_mono()
+    println("-- generic_argument_from_constant")
+    generic_argument_from_constant()
+    println("-- type_param_bound_by_constant_and_local")
+    type_param_bound_by_constant_and_local()
+    println("-- into_bound_on_parameter_named_t")
+    into_bound_on_parameter_named_t()
+    println("-- into_distinct_instantiations")
+    into_distinct_instantiations()
+    println("-- map_field_and_generic_param")
+    println("result ${map_field_and_generic_param()}")
+    println("-- reflection_through_a_type_parameter")
+    reflection_through_a_type_parameter()
+    println("-- sort_scores")
+    sort_scores()
+    return 0
+}

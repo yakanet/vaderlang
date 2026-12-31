@@ -1,0 +1,43 @@
+# stdout
+-- function_named_like_a_decorator
+darwin-arm64
+@vader
+true
+-- function_named_after_an_integer_type
+1000 12 66 700
+1000 12 66 8
+-- free_fn_namesake_keeps_its_return_type
+area of x
+9
+-- free_fn_namesakes
+field 7
+a
+b
+-- free_fn_named_like_impl_member
+99.0 99.0 99.0
+4.0
+-- ufcs_callee_is_a_fn_value
+forwarded: 40
+defaulted: n=7
+explicit:  v=7
+-- ufcs_primitive_literal
+50
+60
+-- ufcs_generic_receiver
+generic 1
+generic s
+i32 1
+generic t
+generic clear
+3
+-- named_args
+result 210
+-- named_args_overloaded
+7:int a:str want=7:int a:str
+>|7 abc|! want=>|7 abc|!
+one two:d want=one two:d
+7:X a:Y want=7:X a:Y
+#|7 abc|? want=#|7 abc|?
+7:P a:Q want=7:P a:Q
+# exit
+0

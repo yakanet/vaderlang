@@ -1,0 +1,277 @@
+# Lower
+
+## snippet
+  snippet.variant_data_through_namespace_alias :: fn() -> void {  // snippet$variant_data_through_namespace_alias
+      shade: Shade = snippet.palette.Color$data[i64(Color(1))]
+      std.console.println<string>({
+          __p_0: string = shade.name
+          __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_0))
+          __off_2: i64 = 0
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, __p_0)
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, " ")
+          __off_2 = std.core.write_int(__buf_1, __off_2, shade.level)
+          std.core.finish_buffer(__buf_1, __off_2)
+      } :string)
+  }
+  snippet.enum_variant_data_cross_module :: fn() -> void {  // snippet$enum_variant_data_cross_module
+      c: Code = 1
+      std.console.println<string>(concat_3(snippet.codes.Code$data[i64(c)].id, ": ", snippet.codes.Code$data[i64(c)].message))
+      std.console.println<string>(snippet.codes.Code$data[i64(c)].id)
+      x: Info = Info { .id = "a", .message = "b" }
+      std.console.println<string>(x.message)
+  }
+  snippet.enum_width_in_union_through_namespace_alias :: fn() -> void {  // snippet$enum_width_in_union_through_namespace_alias
+      {
+          k: i32 = 0
+          for k < 3 {
+              got: Found = {
+                  __fallback_0: FailureCode | FailureMessage | Found = snippet.failures.look_up(k)
+                  got: FailureCode | FailureMessage | Found = __fallback_0
+                  if __fallback_0 is FailureCode | FailureMessage {
+                      {
+                          if got is FailureMessage {
+                              std.console.println<string>(concat_2("message ", FailureMessage(got).text))
+                          } else {
+                              std.console.println<string>({
+                                  __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(25))
+                                  __off_2: i64 = 0
+                                  __off_2 = std.core.write_string_at(__buf_1, __off_2, "code ")
+                                  __off_2 = std.core.write_int(__buf_1, __off_2, i32(FailureCode(got)))
+                                  std.core.finish_buffer(__buf_1, __off_2)
+                              } :string)
+                          }
+                          continue
+                      }
+                  } else {
+                      Found(__fallback_0)
+                  } :Found
+              }
+              std.console.println<string>({
+                  __buf_3: Buffer = std_core$Intrinsic$new_byte_buffer(i64(26))
+                  __off_4: i64 = 0
+                  __off_4 = std.core.write_string_at(__buf_3, __off_4, "found ")
+                  __off_4 = std.core.write_int(__buf_3, __off_4, got.id)
+                  std.core.finish_buffer(__buf_3, __off_4)
+              } :string)
+          } @step {
+              k = k +% 1
+          }
+      }
+  }
+  snippet.generic_enum_same_name :: fn() -> void {  // snippet$generic_enum_same_name
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet$as_int__snippet_alpha_Status(Status(0)))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet$as_int__snippet_beta_Status(Status(0)))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      by_alpha: Map<Status, i64> = Map<Status, i64> {
+          .ekeys = [] :Status[*],
+          .evals = [] :i64[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+      by_beta: Map<Status, i64> = Map<Status, i64> {
+          .ekeys = [] :Status[*],
+          .evals = [] :i64[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+      std_collections$Map$std_core$IndexSet$set_at__snippet_alpha_Status__i64(by_alpha, Status(1), i64(405))
+      std_collections$Map$std_core$IndexSet$set_at__snippet_beta_Status__i64(by_beta, Status(1), i64(1001))
+      std_collections$Map$std_core$IndexSet$set_at__snippet_beta_Status__i64(by_beta, Status(0), snippet$as_int__snippet_beta_Status(Status(0)))
+      std.console.println<string>({
+          __buf_5: Buffer = std_core$Intrinsic$new_byte_buffer(i64(62))
+          __off_6: i64 = 0
+          __off_6 = std.core.write_int(__buf_5, __off_6, {
+              __fallback_2: i64 | null = std_collections$Map$std_core$Index$at__snippet_alpha_Status__i64(by_alpha, Status(1))
+              if __fallback_2 is null { i64(-1) } else { i64(__fallback_2) } :i64
+          } :i64)
+          __off_6 = std.core.write_string_at(__buf_5, __off_6, " ")
+          __off_6 = std.core.write_int(__buf_5, __off_6, {
+              __fallback_3: i64 | null = std_collections$Map$std_core$Index$at__snippet_beta_Status__i64(by_beta, Status(1))
+              if __fallback_3 is null { i64(-1) } else { i64(__fallback_3) } :i64
+          } :i64)
+          __off_6 = std.core.write_string_at(__buf_5, __off_6, " ")
+          __off_6 = std.core.write_int(__buf_5, __off_6, {
+              __fallback_4: i64 | null = std_collections$Map$std_core$Index$at__snippet_beta_Status__i64(by_beta, Status(0))
+              if __fallback_4 is null { i64(-1) } else { i64(__fallback_4) } :i64
+          } :i64)
+          std.core.finish_buffer(__buf_5, __off_6)
+      } :string)
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      std.console.println<string>("-- variant_data_through_namespace_alias")
+      snippet.variant_data_through_namespace_alias()
+      std.console.println<string>("-- enum_variant_data_cross_module")
+      snippet.enum_variant_data_cross_module()
+      std.console.println<string>("-- enum_width_in_union_through_namespace_alias")
+      snippet.enum_width_in_union_through_namespace_alias()
+      std.console.println<string>("-- generic_enum_same_name")
+      snippet.generic_enum_same_name()
+      return 0
+  }
+  snippet$as_int__snippet_alpha_Status :: fn(v: Status) -> i64 {
+      i64(i64(v) +% i64(404))
+  }
+  snippet$as_int__snippet_beta_Status :: fn(v: Status) -> i64 {
+      i64(i64(v) +% i64(1000))
+  }
+  concat_3 :: fn(p0: string, p1: string, p2: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c2)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_intern_string(buf, c2)
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  std_core$Runtime$panic :: fn(msg: string) -> void
+
+## snippet/alpha
+  snippet_alpha$Status$Equals$equals :: fn(self: Status, other: Status) -> bool {
+      self == other
+  }
+  snippet_alpha$Status$Equals$equals$guard :: fn(self: Status, other: Any) -> bool {
+      (other is Status) && snippet_alpha$Status$Equals$equals(self, Status(other))
+  }
+  vtable std.core.Equals.equals for Status  snippet_alpha$Status$Equals$equals$guard
+
+## snippet/beta
+  snippet_beta$Status$Equals$equals :: fn(self: Status, other: Status) -> bool {
+      self == other
+  }
+  snippet_beta$Status$Equals$equals$guard :: fn(self: Status, other: Any) -> bool {
+      (other is Status) && snippet_beta$Status$Equals$equals(self, Status(other))
+  }
+  vtable std.core.Equals.equals for Status  snippet_beta$Status$Equals$equals$guard
+
+## snippet/codes
+  storage
+    const Code$data: Info[]  data pool #0
+  snippet.codes.Info :: struct { id: string, message: string }  // snippet_codes$Info
+  snippet_codes$Code$Equals$equals :: fn(self: Code, other: Code) -> bool {
+      self == other
+  }
+  snippet_codes$Code$Equals$equals$guard :: fn(self: Code, other: Any) -> bool {
+      (other is Code) && snippet_codes$Code$Equals$equals(self, Code(other))
+  }
+  vtable std.core.Equals.equals for Code  snippet_codes$Code$Equals$equals$guard
+
+## snippet/failures
+  snippet.failures.look_up :: fn(k: i32) -> FailureCode | FailureMessage | Found {  // snippet_failures$look_up
+      if k == 0 {
+          return Found { .id = 1 }
+      }
+      if k == 1 {
+          return FailureCode(1)
+      }
+      return FailureMessage { .text = "gone" }
+  }
+  snippet.failures.Found :: struct { id: i32 }  // snippet_failures$Found
+  snippet.failures.FailureMessage :: struct { text: string }  // snippet_failures$FailureMessage
+  snippet_failures$FailureCode$Equals$equals :: fn(self: FailureCode, other: FailureCode) -> bool {
+      self == other
+  }
+  snippet_failures$FailureCode$Equals$equals$guard :: fn(self: FailureCode, other: Any) -> bool {
+      (other is FailureCode) && snippet_failures$FailureCode$Equals$equals(self, FailureCode(other))
+  }
+  vtable std.core.Equals.equals for FailureCode  snippet_failures$FailureCode$Equals$equals$guard
+
+## snippet/palette
+  storage
+    const Color$data: Shade[]  data pool #1
+  snippet.palette.Shade :: struct { name: string, level: i32 }  // snippet_palette$Shade
+  snippet_palette$Color$Equals$equals :: fn(self: Color, other: Color) -> bool {
+      self == other
+  }
+  snippet_palette$Color$Equals$equals$guard :: fn(self: Color, other: Any) -> bool {
+      (other is Color) && snippet_palette$Color$Equals$equals(self, Color(other))
+  }
+  vtable std.core.Equals.equals for Color  snippet_palette$Color$Equals$equals$guard
+
+## lowered in dependencies
+  std/collections
+    fn std.collections.first_slot  // std_collections$first_slot
+    fn std.collections.next_slot  // std_collections$next_slot
+    fn std_collections$Map$std_core$Contains$contains__snippet_alpha_Status__i64
+    fn std_collections$Map$std_core$Contains$contains__snippet_beta_Status__i64
+    fn std_collections$Map$std_core$Index$at__snippet_alpha_Status__i64
+    fn std_collections$Map$std_core$Index$at__snippet_beta_Status__i64
+    fn std_collections$Map$std_core$IndexSet$set_at__snippet_alpha_Status__i64
+    fn std_collections$Map$std_core$IndexSet$set_at__snippet_beta_Status__i64
+    fn std_collections$Map$std_core$Into$into__snippet_alpha_Status__i64
+    fn std_collections$Map$std_core$Into$into__snippet_beta_Status__i64
+    fn std_collections$__gen_state_std_collections_0$Iterator$next
+    fn std_collections$__gen_state_std_collections_1$Iterator$next
+    fn std_collections$contains_key__snippet_alpha_Status__i64
+    fn std_collections$contains_key__snippet_beta_Status__i64
+    fn std_collections$get__snippet_alpha_Status__i64
+    fn std_collections$get__snippet_beta_Status__i64
+    fn std_collections$grow_index__snippet_alpha_Status__i64
+    fn std_collections$grow_index__snippet_beta_Status__i64
+    fn std_collections$put__snippet_alpha_Status__i64
+    fn std_collections$put__snippet_beta_Status__i64
+    fn std_collections$rehash__snippet_alpha_Status__i64
+    fn std_collections$rehash__snippet_beta_Status__i64
+    struct std_collections$Map__snippet_alpha_Status__i64
+    struct std_collections$Map__snippet_beta_Status__i64
+    struct std_collections$__gen_state_std_collections_0
+    struct std_collections$__gen_state_std_collections_1
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.u8.hash  // std_core$u8$Hash$hash
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+    struct std.core.Stop  // std_core$Stop
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec

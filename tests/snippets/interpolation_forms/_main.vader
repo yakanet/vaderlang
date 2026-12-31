@@ -1,0 +1,176 @@
+// What a string interpolates and what `println` writes: the forms the lexer splits, a value
+// rendered through its `Display`, arrays, and a string folded at build time. The stub,
+// which stops the program, comes last.
+
+module "snippet"
+
+import "std/abort"
+import "std/console"
+
+// ---- interpolation -------------------------------------------------------------
+
+interpolation :: fn() -> void {
+    name :: "Vader"
+    age :: 1
+    println("Hello, ${name}! You are ${age} year(s) old.")
+}
+
+// ---- interpolation_tokens ------------------------------------------------------
+
+// The three interpolation forms the lexer splits a string into: a bare `$name`,
+// a `${expression}`, and a `${...}` whose expression is itself a string holding
+// an interpolation.
+
+name :: "world"
+x :: 41
+y :: "deep"
+
+export simple :: "hello $name"
+export expr :: "result: ${x + 1}"
+export nested :: "outer ${"inner ${y}"}"
+
+interpolation_tokens :: fn() -> void {
+    println(simple)
+    println(expr)
+    println(nested)
+}
+
+// ---- interp_string_comptime ----------------------------------------------------
+
+export GREETING: string: @comptime "Hello, ${greeted_name()}!"
+
+export greeted_name :: fn() -> string {
+    return "Vader"
+}
+
+interp_string_comptime :: fn() -> void {
+}
+
+// ---- interp_display ------------------------------------------------------------
+
+// Interpolating a value of a user type renders it through its `Display` impl.
+
+/// A duration in whole years.
+export Age :: struct { years: i32 }
+
+Age implements Display {
+    to_string :: fn(self) -> string = "${self.years} years"
+}
+
+export greet :: fn(name: string, age: Age) -> string {
+    return "Hello, ${name}! You are ${age} old."
+}
+
+interp_display :: fn() -> void {
+    println(greet("Vader", Age { .years = 36 }))
+}
+
+// ---- io_println ----------------------------------------------------------------
+
+// `println` down to the host: both instances (`println<string>`, `println<i32>`) are
+// ordinary stdlib code that reaches it through `call.import`, by the `write` of
+// `<unistd.h>`. The native run prints what the VM prints.
+
+io_println :: fn() -> void {
+    println("hello")
+    println(42)
+}
+
+// ---- array_display -------------------------------------------------------------
+
+// An array renders as `[`, each element's own `Display` separated by `, `, then
+// `]`: numbers, strings, structs, nested arrays, an empty one, the elements of
+// a generic `T[]`, and an array held by a generic struct whose `Display` an
+// erased instance dispatches. `null` renders as `null`.
+
+Point :: struct { x: i32, y: i32 }
+Point implements Display -> "(${self.x}, ${self.y})"
+
+Box :: struct<T> { value: T[] }
+Box<T> implements<T: Display> Display -> "Box ${self.value}"
+
+show :: fn<T: Display>(value: T) -> string = "<${value}>"
+
+listed :: fn<T: Display>(values: T[]) -> string = "${values.len()}: ${values}"
+
+array_display :: fn() -> void {
+    empty: i32[]: []
+    println("${[1, 2, 3]} ${["a", "b"]} ${[true]} ${empty}")
+    println("${[Point { .x = 1, .y = 2 }]} ${[[1], [2, 3]]}")
+    println("${listed([1.5, 2.0])} ${listed(["x"])}")
+    println("${Box<i32> { .value = [4, 5] }} ${show(Box<i32> { .value = [6] })}")
+    println("${null} ${[null]}")
+}
+
+// ---- multiline_string ----------------------------------------------------------
+
+multiline_string :: fn() -> void {
+    // opening newline stripped; trailing newline preserved
+    s :: """
+line one
+line two
+"""
+    print(s)
+
+    // interpolation inside triple-quoted
+    n :: 42
+    msg :: """
+count: ${n}
+done
+"""
+    print(msg)
+
+    // escape sequences inside triple-quoted
+    escaped :: """
+tab:\there
+"""
+    print(escaped)
+
+    // concatenation with plain string
+    prefix :: "start"
+    combined :: prefix + """
+ middle
+end"""
+    println(combined)
+}
+
+// ---- todo_stub -----------------------------------------------------------------
+
+// `todo` (a `@no_return` fn of `std/abort`) stands for a path that is not built: it types
+// as `never`, so the `void` body needs no trailing `return`. The run takes the `list` mode,
+// then reaches the stub, which stops the program with a panic naming the missing path.
+
+run_mode :: fn(mode: string) -> void {
+    if mode == "list" {
+        println("listing entries")
+        return
+    }
+    todo("${mode} mode dispatch")
+}
+
+todo_stub :: fn() -> void {
+    run_mode("list")
+    run_mode("compact")
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- interpolation")
+    interpolation()
+    println("-- interpolation_tokens")
+    interpolation_tokens()
+    println("-- interp_string_comptime")
+    interp_string_comptime()
+    println("-- interp_display")
+    interp_display()
+    println("-- io_println")
+    io_println()
+    println("-- array_display")
+    array_display()
+    println("-- multiline_string")
+    multiline_string()
+    println("-- todo_stub")
+    todo_stub()
+    return 0
+}

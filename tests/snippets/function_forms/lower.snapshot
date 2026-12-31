@@ -1,0 +1,221 @@
+# Lower
+
+## snippet
+  storage
+    const ENV: CLibrary  data pool #1, element 0
+    const PROCESS: CLibrary  data pool #0, element 0
+  snippet.add :: fn(a: i32, b: i32) -> i32 {  // snippet$add
+      return a + b
+  }
+  snippet.greet :: fn(name: string, prefix: string) -> string {  // snippet$greet
+      return prefix
+  }
+  snippet.host_log :: fn(level: i32, msg: string) -> void  // snippet$host_log
+  snippet.fn_decl :: fn() -> void {  // snippet$fn_decl
+      std.console.println<string>({
+          __p_0: i32 = snippet.add(2, 3)
+          __p_1: string = snippet.greet("Vader", "Hello")
+          __p_2: string = snippet.greet("Vader", "Hi")
+          __buf_3: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22) +% (std_core$Intrinsic$byte_len(__p_1) +% std_core$Intrinsic$byte_len(__p_2)))
+          __off_4: i64 = 0
+          __off_4 = std.core.write_int(__buf_3, __off_4, __p_0)
+          __off_4 = std.core.write_string_at(__buf_3, __off_4, " ")
+          __off_4 = std.core.write_string_at(__buf_3, __off_4, __p_1)
+          __off_4 = std.core.write_string_at(__buf_3, __off_4, " ")
+          __off_4 = std.core.write_string_at(__buf_3, __off_4, __p_2)
+          std.core.finish_buffer(__buf_3, __off_4)
+      } :string)
+  }
+  snippet.log :: fn(ptr: i32, len: i32) -> void  // snippet$log
+  snippet.decorators_ok :: fn() -> i32 {  // snippet$decorators_ok
+      0
+  }
+  snippet.square :: fn(x: i32) -> i32 {  // snippet$square
+      x * x
+  }
+  snippet.max :: fn(a: f64, b: f64) -> f64 {  // snippet$max
+      if a > b { a } else { b } :f64
+  }
+  snippet.b :: fn(x: i32) -> i32 {  // snippet$b
+      snippet.a(x) + 1
+  }
+  snippet.a :: fn(x: i32) -> i32 {  // snippet$a
+      x * 10
+  }
+  snippet.expr_bodied_fn :: fn() -> void {  // snippet$expr_bodied_fn
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.square(7))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>(std.core.f64.to_string(snippet.max(3.5, 7.2)))
+      std.console.println<string>(std.core.f64.to_string(snippet.max(10.0, 4.0)))
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_int(__buf_2, __off_3, snippet.b(5))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_int(__buf_4, __off_5, snippet.id<i32>(42))
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+      std.console.println<string>(std.core.f64.to_string(snippet.id<f64>(7.5)))
+      std.console.println<string>(snippet.id<string>("hello"))
+  }
+  snippet.fact :: fn(n: i32) -> i32 {  // snippet$fact
+      if n <= 1 { 1 } else { n * snippet.fact(n - 1) } :i32
+  }
+  snippet.fib :: fn(n: i32) -> i32 {  // snippet$fib
+      if n < 2 { n } else { snippet.fib(n - 1) + snippet.fib(n - 2) } :i32
+  }
+  snippet.expr_bodied_recursive_typed :: fn() -> void {  // snippet$expr_bodied_recursive_typed
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(57))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "fact(5)=")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.fact(5))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " fib(10)=")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.fib(10))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+  }
+  snippet.Counter :: struct { n: i32 }  // snippet$Counter
+  snippet.run :: fn(c: Counter) -> i32 {  // snippet$run
+      snippet.Counter.bump(c)
+  }
+  snippet.Counter.bump :: fn(self: Counter) -> i32 {  // snippet$Counter$Bump$bump
+      self.n + 1
+  }
+  snippet.impl_method_forward_use :: fn() -> void {  // snippet$impl_method_forward_use
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "bumped=")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.run(Counter { .n = 41 }))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+  }
+  snippet.Opaque :: struct { bits: i32 }  // snippet$Opaque
+  snippet.consume :: fn(o: Opaque) -> void  // snippet$consume
+  snippet.extern_refused_declared :: fn() -> void {  // snippet$extern_refused_declared
+      std.console.println<string>("declared, never used")
+  }
+  snippet.wasm_tag :: fn() -> i32  // snippet$wasm_tag
+  snippet.describe :: fn() -> i32 {  // snippet$describe
+      snippet.wasm_tag() + 1
+  }
+  snippet.target_group_left_unused :: fn() -> void {  // snippet$target_group_left_unused
+      std.console.println<string>("built without a body for the host")
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      std.console.println<string>("-- fn_decl")
+      snippet.fn_decl()
+      std.console.println<string>("-- decorators_ok")
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "result ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.decorators_ok())
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>("-- expr_bodied_fn")
+      snippet.expr_bodied_fn()
+      std.console.println<string>("-- expr_bodied_recursive_typed")
+      snippet.expr_bodied_recursive_typed()
+      std.console.println<string>("-- impl_method_forward_use")
+      snippet.impl_method_forward_use()
+      std.console.println<string>("-- extern_refused_declared")
+      snippet.extern_refused_declared()
+      std.console.println<string>("-- target_group_left_unused")
+      snippet.target_group_left_unused()
+      return 0
+  }
+  snippet.id<f64> :: fn(x: f64) -> f64 {  // snippet$id__f64
+      x
+  }
+  snippet.id<i32> :: fn(x: i32) -> i32 {  // snippet$id__i32
+      x
+  }
+  snippet.id<string> :: fn(x: string) -> string {  // snippet$id__string
+      x
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  vtable snippet.Bump.bump for Counter  snippet.Counter.bump  // snippet$Counter$Bump$bump
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    const POW5_128: u64[]  data pool #2
+    fn std.core.b2u  // std_core$b2u
+    fn std.core.chosen  // std_core$chosen
+    fn std.core.decimal_exponent  // std_core$decimal_exponent
+    fn std.core.decimal_width  // std_core$decimal_width
+    fn std.core.f64.to_string  // std_core$f64$Display$to_string
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.floor_log10_pow2  // std_core$floor_log10_pow2
+    fn std.core.floor_log10_three_quarters_pow2  // std_core$floor_log10_three_quarters_pow2
+    fn std.core.floor_log2_pow10  // std_core$floor_log2_pow10
+    fn std.core.format_f64  // std_core$format_f64
+    fn std.core.insert_point  // std_core$insert_point
+    fn std.core.minus_shifted  // std_core$minus_shifted
+    fn std.core.plus_shifted  // std_core$plus_shifted
+    fn std.core.power_of_ten  // std_core$power_of_ten
+    fn std.core.render  // std_core$render
+    fn std.core.round_to_odd  // std_core$round_to_odd
+    fn std.core.shifted  // std_core$shifted
+    fn std.core.shortest_between  // std_core$shortest_between
+    fn std.core.shortest_f64  // std_core$shortest_f64
+    fn std.core.shortest_f64_at  // std_core$shortest_f64_at
+    fn std.core.umul128  // std_core$umul128
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_decimal  // std_core$write_decimal
+    fn std.core.write_digits  // std_core$write_digits
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std.core.write_zeros  // std_core$write_zeros
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+    struct std.core.CArchive  // std_core$CArchive
+    struct std.core.CFramework  // std_core$CFramework
+    struct std.core.CLibrary  // std_core$CLibrary
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec

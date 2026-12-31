@@ -1,0 +1,78 @@
+# stdout
+-- strings
+[hello] [a
+b	c] [C:\Users\path] [line one
+line two
+]
+5 5 13 18
+-- string_ops
+hello, world!
+result 0
+-- string_repeat
+ababab
+éé
+[][][]
+---|
+-- string_ordering
+operators : true false true false true
+prefix    : true true true true
+bytes     : true true true
+compare   : -1 1 0
+generic   : true false
+comptime  : true
+-- string_loop_method_call
+4
+-- string_chars_held_as_iterator
+5
+-- as_string_roundtrip
+vader
+héllo café 你好
+bcd
+[]
+-- char_literal_escapes
+a=123
+nl=10
+bs=92
+sq=39
+eq=true
+-- concat_literal_fold
+abcdefghijklm
+abZcd
+Z
+ef
+[]
+<Z>
+-- string_hash_is_the_same_on_every_target
+0: 10602188539874428322
+1: 12460635889546412024
+3: 10996464419072905673
+4: 7897792245711245547
+8: 13376985359312249180
+15: 9261655970885320474
+16: 3832736887043862090
+17: 11388095778509400413
+32: 7532972279509624773
+33: 1311347427545311299
+48: 4925944185222958337
+49: 7864086110061601184
+64: 830601896920521454
+128: 10493825302166718232
+128: true
+true
+-- string_index_invalid_utf8
+6
+97
+65533
+98
+99
+100
+65533
+6
+2
+5
+0
+-- string_index_out_of_range
+# stderr
+vader: trap: byte index 10 out of bounds (length 3)
+# exit
+134

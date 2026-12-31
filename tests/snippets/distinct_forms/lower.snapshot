@@ -1,0 +1,373 @@
+# Lower
+
+## snippet
+  snippet.Tag.into :: fn(self: Tag) -> string {  // snippet$Tag$std_core$Into$into
+      string(self)
+  }
+  snippet.takes :: fn(s: string) -> string {  // snippet$takes
+      s
+  }
+  snippet.distinct_into_backing :: fn() -> void {  // snippet$distinct_into_backing
+      std.console.println<string>(snippet.takes(Tag("coerced")))
+      std.console.println<string>(string(Tag("unwrapped")))
+  }
+  snippet.Path.equals :: fn(self: Path, other: Path) -> bool {  // snippet$Path$std_core$Equals$equals
+      std_core$Intrinsic$byte_len(string(self)) == std_core$Intrinsic$byte_len(string(other))
+  }
+  snippet.distinct_equality_either_side :: fn() -> void {  // snippet$distinct_equality_either_side
+      p: Path = Path("abcdef")
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(25))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "left  : ")
+          __off_1 = std.core.write_bool(__buf_0, __off_1, snippet.Path.equals(p, "readme"))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_bool(__buf_0, __off_1, !snippet.Path.equals(p, "readme"))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_bool(__buf_0, __off_1, snippet.Path.equals(p, "abc"))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(25))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, "right : ")
+          __off_3 = std.core.write_bool(__buf_2, __off_3, snippet.Path.equals(p, "readme"))
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_bool(__buf_2, __off_3, !snippet.Path.equals(p, "readme"))
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_bool(__buf_2, __off_3, snippet.Path.equals(p, "abc"))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(25))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, "both  : ")
+          __off_5 = std.core.write_bool(__buf_4, __off_5, snippet.Path.equals(p, Path("readme")))
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, " ")
+          __off_5 = std.core.write_bool(__buf_4, __off_5, !snippet.Path.equals(p, Path("readme")))
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, " ")
+          __off_5 = std.core.write_bool(__buf_4, __off_5, snippet.Path.equals(p, Path("abc")))
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+  }
+  snippet.Rgb :: struct { r: i32 }  // snippet$Rgb
+  snippet.Rgb.equals :: fn(self: Rgb, other: Rgb) -> bool {  // snippet$Rgb$std_core$Equals$equals
+      self.r == other.r
+  }
+  snippet.Row.equals :: fn(self: Row, other: Row) -> bool {  // snippet$Row$std_core$Equals$equals
+      std.core.content_equals<i32>(i32[*](self), i32[*](other))
+  }
+  snippet.distinct_reference_equality :: fn() -> void {  // snippet$distinct_reference_equality
+      std.console.println<string>({
+          __buf_6: Buffer = std_core$Intrinsic$new_byte_buffer(i64(17))
+          __off_7: i64 = 0
+          __off_7 = std.core.write_bool(__buf_6, __off_7, {
+              __eq_l_0: Row = Row([1, 2] :Row)
+              __eq_r_1: Row = Row([1, 2] :Row)
+              snippet.Row.equals(__eq_l_0, __eq_r_1)
+          } :bool)
+          __off_7 = std.core.write_string_at(__buf_6, __off_7, " ")
+          __off_7 = std.core.write_bool(__buf_6, __off_7, {
+              __eq_l_2: Row = Row([1, 2] :Row)
+              __eq_r_3: Row = Row([2, 1] :Row)
+              snippet.Row.equals(__eq_l_2, __eq_r_3)
+          } :bool)
+          __off_7 = std.core.write_string_at(__buf_6, __off_7, " ")
+          __off_7 = std.core.write_bool(__buf_6, __off_7, {
+              __eq_l_4: Row = Row([1] :Row)
+              __eq_r_5: Row = Row([1] :Row)
+              !snippet.Row.equals(__eq_l_4, __eq_r_5)
+          } :bool)
+          std.core.finish_buffer(__buf_6, __off_7)
+      } :string)
+      one: Color = Color(Rgb { .r = 1 })
+      std.console.println<string>({
+          __buf_10: Buffer = std_core$Intrinsic$new_byte_buffer(i64(11))
+          __off_11: i64 = 0
+          __off_11 = std.core.write_bool(__buf_10, __off_11, {
+              __eq_r_8: Color = Color(Rgb { .r = 1 })
+              snippet.Rgb.equals(one, __eq_r_8)
+          } :bool)
+          __off_11 = std.core.write_string_at(__buf_10, __off_11, " ")
+          __off_11 = std.core.write_bool(__buf_10, __off_11, {
+              __eq_r_9: Color = Color(Rgb { .r = 2 })
+              snippet.Rgb.equals(one, __eq_r_9)
+          } :bool)
+          std.core.finish_buffer(__buf_10, __off_11)
+      } :string)
+      std.console.println<string>(std.core.i32[].to_string(i32[*](Row([1, 2] :Row))))
+  }
+  snippet.Grey :: struct { r: i32 }  // snippet$Grey
+  snippet.Grey.compare :: fn(self: Grey, other: Grey) -> i32 {  // snippet$Grey$std_core$Comparable$compare
+      self.r - other.r
+  }
+  snippet.distinct_orders_as_backing :: fn() -> void {  // snippet$distinct_orders_as_backing
+      banana: Name = Name("banana")
+      apple: Name = Name("apple")
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(26))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "string : ")
+          __off_1 = std.core.write_bool(__buf_0, __off_1, std_core$Intrinsic$string_compare(banana, apple) < 0)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_bool(__buf_0, __off_1, std_core$Intrinsic$string_compare(apple, banana) < 0)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_bool(__buf_0, __off_1, std_core$Intrinsic$string_compare(banana, "zz") < 0)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      dim: Tint = Tint(Grey { .r = 1 })
+      bright: Tint = Tint(Grey { .r = 2 })
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(26))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, "struct : ")
+          __off_3 = std.core.write_bool(__buf_2, __off_3, snippet.Grey.compare(dim, bright) < 0)
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_bool(__buf_2, __off_3, snippet.Grey.compare(bright, dim) < 0)
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_bool(__buf_2, __off_3, snippet.Grey.compare(dim, dim) >= 0)
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+  }
+  snippet.distinct_wide_literal :: fn() -> void {  // snippet$distinct_wide_literal
+      w: Wide = Wide(i64(4000000000))
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, i64(w))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      bits: Wide = Wide(i64(4609434218613702656))
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_int(__buf_2, __off_3, i64(bits))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+  }
+  snippet.permission_flags :: fn() -> void {  // snippet$permission_flags
+      r: Permissions = Permissions(u32(6))
+      w: Permissions = Permissions(u32(2))
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_unsigned(__buf_0, __off_1, r & w)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_unsigned(__buf_2, __off_3, r | w)
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_unsigned(__buf_4, __off_5, r ^ w)
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+      std.console.println<string>({
+          __buf_6: Buffer = std_core$Intrinsic$new_byte_buffer(i64(5))
+          __off_7: i64 = 0
+          __off_7 = std.core.write_bool(__buf_6, __off_7, r > w)
+          std.core.finish_buffer(__buf_6, __off_7)
+      } :string)
+      std.console.println<string>({
+          __buf_8: Buffer = std_core$Intrinsic$new_byte_buffer(i64(5))
+          __off_9: i64 = 0
+          __off_9 = std.core.write_bool(__buf_8, __off_9, r == w)
+          std.core.finish_buffer(__buf_8, __off_9)
+      } :string)
+      std.console.println<string>({
+          __buf_10: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_11: i64 = 0
+          __off_11 = std.core.write_unsigned(__buf_10, __off_11, r + w)
+          std.core.finish_buffer(__buf_10, __off_11)
+      } :string)
+      pal: Palette = [u8(10), u8(20), u8(30)] :Palette
+      std.console.println<string>({
+          __buf_12: Buffer = std_core$Intrinsic$new_byte_buffer(i64(5))
+          __off_13: i64 = 0
+          __off_13 = std.core.write_bool(__buf_12, __off_13, std.core.u8[].contains(pal, 20))
+          std.core.finish_buffer(__buf_12, __off_13)
+      } :string)
+      std.console.println<string>({
+          __buf_14: Buffer = std_core$Intrinsic$new_byte_buffer(i64(5))
+          __off_15: i64 = 0
+          __off_15 = std.core.write_bool(__buf_14, __off_15, std.core.u8[].contains(pal, 99))
+          std.core.finish_buffer(__buf_14, __off_15)
+      } :string)
+  }
+  snippet.sum_ids :: fn(ids: UserId[]) -> i32 {  // snippet$sum_ids
+      total: i32 = 0
+      {
+          __for_arr_0: UserId[] = ids
+          __for_len_1: i64 = @array.len(__for_arr_0)
+          __for_i_2: i64 = 0
+          for __for_i_2 < __for_len_1 {
+              id: UserId = __for_arr_0[__for_i_2]
+              total = total + i32(i64(id))
+          } @step {
+              __for_i_2 = __for_i_2 +% i64(1)
+          }
+      }
+      return total
+  }
+  snippet.unwrap_or :: fn(x: null | UserId, fallback: i32) -> i32 {  // snippet$unwrap_or
+      if x is null {
+          return fallback
+      }
+      return i32(i64(UserId(x)))
+  }
+  snippet.distinct_collections :: fn() -> i32 {  // snippet$distinct_collections
+      ids: UserId[] = [UserId(i64(10)), UserId(i64(20))] :UserId[]
+      present: i32 = snippet.unwrap_or(UserId(i64(12)), -1)
+      return snippet.sum_ids(ids) + present
+  }
+  snippet.slot_of :: fn(x: i32) -> Slot {  // snippet$slot_of
+      Slot({
+          if (x < 0) || (x > 23) {
+              std_core$Runtime$panic("value out of range: not in `Hour` (0..=23)")
+          }
+          Hour(x)
+      } :Hour)
+  }
+  snippet.slot_from_hours :: fn() -> void {  // snippet$slot_from_hours
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, i32(snippet.slot_of(7)))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_int(__buf_2, __off_3, i32(snippet.slot_of(40)))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      std.console.println<string>("-- distinct_into_backing")
+      snippet.distinct_into_backing()
+      std.console.println<string>("-- distinct_equality_either_side")
+      snippet.distinct_equality_either_side()
+      std.console.println<string>("-- distinct_reference_equality")
+      snippet.distinct_reference_equality()
+      std.console.println<string>("-- distinct_orders_as_backing")
+      snippet.distinct_orders_as_backing()
+      std.console.println<string>("-- distinct_wide_literal")
+      snippet.distinct_wide_literal()
+      std.console.println<string>("-- permission_flags")
+      snippet.permission_flags()
+      std.console.println<string>("-- distinct_collections")
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "result ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.distinct_collections())
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>("-- slot_from_hours")
+      snippet.slot_from_hours()
+      return 0
+  }
+  std_core$Runtime$panic :: fn(msg: string) -> void
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  snippet$Tag$Equals$equals :: fn(self: Tag, other: Tag) -> bool {
+      self == other
+  }
+  snippet$Name$Equals$equals :: fn(self: Name, other: Name) -> bool {
+      self == other
+  }
+  snippet$Wide$Equals$equals :: fn(self: Wide, other: Wide) -> bool {
+      self == other
+  }
+  snippet$Permissions$Equals$equals :: fn(self: Permissions, other: Permissions) -> bool {
+      self == other
+  }
+  snippet$UserId$Equals$equals :: fn(self: UserId, other: UserId) -> bool {
+      self == other
+  }
+  snippet$Path$std_core$Equals$equals$guard :: fn(self: Path, other: Any) -> bool {
+      (other is Path) && snippet.Path.equals(self, Path(other))
+  }
+  snippet$Rgb$std_core$Equals$equals$guard :: fn(self: Rgb, other: Any) -> bool {
+      (other is Rgb) && snippet.Rgb.equals(self, Rgb(other))
+  }
+  snippet$Tag$Equals$equals$guard :: fn(self: Tag, other: Any) -> bool {
+      (other is Tag) && snippet$Tag$Equals$equals(self, Tag(other))
+  }
+  snippet$Name$Equals$equals$guard :: fn(self: Name, other: Any) -> bool {
+      (other is Name) && snippet$Name$Equals$equals(self, Name(other))
+  }
+  snippet$Wide$Equals$equals$guard :: fn(self: Wide, other: Any) -> bool {
+      (other is Wide) && snippet$Wide$Equals$equals(self, Wide(other))
+  }
+  snippet$Permissions$Equals$equals$guard :: fn(self: Permissions, other: Any) -> bool {
+      (other is Permissions) && snippet$Permissions$Equals$equals(self, Permissions(other))
+  }
+  snippet$UserId$Equals$equals$guard :: fn(self: UserId, other: Any) -> bool {
+      (other is UserId) && snippet$UserId$Equals$equals(self, UserId(other))
+  }
+  vtable std.core.Comparable.compare for Grey  snippet.Grey.compare  // snippet$Grey$std_core$Comparable$compare
+  vtable std.core.Equals.equals for Name  snippet$Name$Equals$equals$guard
+  vtable std.core.Equals.equals for Path  snippet$Path$std_core$Equals$equals$guard
+  vtable std.core.Equals.equals for Permissions  snippet$Permissions$Equals$equals$guard
+  vtable std.core.Equals.equals for Rgb  snippet$Rgb$std_core$Equals$equals$guard
+  vtable std.core.Equals.equals for Row  snippet.Row.equals  // snippet$Row$std_core$Equals$equals
+  vtable std.core.Equals.equals for Tag  snippet$Tag$Equals$equals$guard
+  vtable std.core.Equals.equals for UserId  snippet$UserId$Equals$equals$guard
+  vtable std.core.Equals.equals for Wide  snippet$Wide$Equals$equals$guard
+  vtable std.core.Into.into for Tag  snippet.Tag.into  // snippet$Tag$std_core$Into$into
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.content_equals<i32>  // std_core$content_equals__i32
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.format_signed  // std_core$format_signed
+    fn std.core.i32.to_string  // std_core$i32$Display$to_string
+    fn std.core.i32[].to_string  // std_core$$array$Display$to_string__i32
+    fn std.core.u8[].contains  // std_core$$array$Contains$contains__u8
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec

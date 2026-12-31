@@ -1,0 +1,151 @@
+# Typecheck
+
+## tests/snippets/task_forms
+  FnDecl         deep_copy_keeps_a_shared_task :: fn() -> void
+  StructDecl     Holder               :: Holder
+  FnDecl         main                 :: fn() -> i32
+  FnDecl         outcome_of           :: fn(Cancelled | TimeoutError | void) -> string
+  FnDecl         task_closures_keep_their_cells :: fn() -> void
+  FnDecl         void_task_joins_as_done :: fn() -> void
+  FnDecl         work                 :: fn() -> void
+  FnDecl         worker               :: fn(i32, i32) -> i32
+  expr 20:10    StructLitExpr  :: Holder
+  expr 20:27    CallExpr       :: Task<i32>
+  expr 20:27    IdentExpr      :: fn(fn() -> T, null | SourceLocation) -> Task<T>
+  expr 20:34    LambdaExpr     :: fn() -> i32
+  expr 20:52    SeqLitExpr     :: i32[*][*]
+  expr 20:53    SeqLitExpr     :: i32[*]
+  expr 20:61    SeqLitExpr     :: i32[*]
+  expr 21:11    CallExpr       :: Holder
+  expr 21:11    FieldExpr      :: fn() -> Holder
+  expr 21:11    IdentExpr      :: Holder
+  expr 22:5     CallExpr       :: void
+  expr 22:5     FieldExpr      :: fn(i32) -> void
+  expr 22:5     FieldExpr      :: i32[*][*]
+  expr 22:5     IdentExpr      :: Holder
+  expr 22:5     IndexExpr      :: i32[*]
+  expr 23:13    StringLitExpr  :: string
+  expr 23:21    CallExpr       :: i64
+  expr 23:21    FieldExpr      :: fn() -> i64
+  expr 23:21    FieldExpr      :: i32[*][*]
+  expr 23:21    IdentExpr      :: Holder
+  expr 23:21    IndexExpr      :: i32[*]
+  expr 23:40    CallExpr       :: i64
+  expr 23:40    FieldExpr      :: fn() -> i64
+  expr 23:40    FieldExpr      :: i32[*][*]
+  expr 23:40    IdentExpr      :: Holder
+  expr 23:40    IndexExpr      :: i32[*]
+  expr 23:5     CallExpr       :: void
+  expr 23:5     IdentExpr      :: fn(T) -> void
+  expr 24:13    StringLitExpr  :: string
+  expr 24:21    BinaryExpr     :: bool
+  expr 24:21    FieldExpr      :: Task<i32>
+  expr 24:21    IdentExpr      :: Holder
+  expr 24:33    FieldExpr      :: Task<i32>
+  expr 24:33    IdentExpr      :: Holder
+  expr 24:43    BinaryExpr     :: bool
+  expr 24:43    FieldExpr      :: i32[*][*]
+  expr 24:43    IdentExpr      :: Holder
+  expr 24:5     CallExpr       :: void
+  expr 24:5     IdentExpr      :: fn(T) -> void
+  expr 24:55    FieldExpr      :: i32[*][*]
+  expr 24:55    IdentExpr      :: Holder
+  expr 24:65    CallExpr       :: Cancelled | i32
+  expr 24:65    FieldExpr      :: Task<i32>
+  expr 24:65    FieldExpr      :: fn() -> Cancelled | i32
+  expr 24:65    IdentExpr      :: Holder
+  expr 36:13    LambdaExpr     :: fn() -> void
+  expr 36:28    BinaryExpr     :: i32
+  expr 36:28    IdentExpr      :: i32
+  expr 36:35    IdentExpr      :: i32
+  expr 37:14    RangeExpr      :: Range<i32>
+  expr 37:18    IdentExpr      :: i32
+  expr 38:9     CallExpr       :: void
+  expr 38:9     IdentExpr      :: fn() -> void
+  expr 39:15    CallExpr       :: Duration
+  expr 39:15    FieldExpr      :: fn() -> Duration
+  expr 39:9     CallExpr       :: void
+  expr 39:9     IdentExpr      :: fn(Duration) -> void
+  expr 41:12    IdentExpr      :: i32
+  expr 45:16    SeqLitExpr     :: Task<i32>[2]
+  expr 45:17    CallExpr       :: Task<i32>
+  expr 45:17    IdentExpr      :: fn(fn() -> T, null | SourceLocation) -> Task<T>
+  expr 45:24    LambdaExpr     :: fn() -> i32
+  expr 45:30    CallExpr       :: i32
+  expr 45:30    IdentExpr      :: fn(i32, i32) -> i32
+  expr 45:46    CallExpr       :: Task<i32>
+  expr 45:46    IdentExpr      :: fn(fn() -> T, null | SourceLocation) -> Task<T>
+  expr 45:53    LambdaExpr     :: fn() -> i32
+  expr 45:59    CallExpr       :: i32
+  expr 45:59    IdentExpr      :: fn(i32, i32) -> i32
+  expr 46:14    CallExpr       :: (Cancelled | i32)[*]
+  expr 46:14    IdentExpr      :: fn(Task<T>[]) -> (Cancelled | T)[*]
+  expr 46:23    IdentExpr      :: Task<i32>[2]
+  expr 47:17    StringLitExpr  :: string
+  expr 47:20    IdentExpr      :: Cancelled | i32
+  expr 47:9     CallExpr       :: void
+  expr 47:9     IdentExpr      :: fn(T) -> void
+  expr 57:13    StringLitExpr  :: string
+  expr 57:5     CallExpr       :: void
+  expr 57:5     IdentExpr      :: fn(T) -> void
+  expr 60:71    MatchExpr      :: string
+  expr 60:77    IdentExpr      :: Cancelled | TimeoutError | void
+  expr 61:24    StringLitExpr  :: string
+  expr 61:8     IdentExpr      :: void
+  expr 62:24    StringLitExpr  :: string
+  expr 62:8     IdentExpr      :: Cancelled
+  expr 63:24    StringLitExpr  :: string
+  expr 63:8     IdentExpr      :: TimeoutError
+  expr 67:12    CallExpr       :: Task<void>
+  expr 67:12    IdentExpr      :: fn(fn() -> T, null | SourceLocation) -> Task<T>
+  expr 67:19    IdentExpr      :: fn() -> void
+  expr 68:13    CallExpr       :: string
+  expr 68:13    IdentExpr      :: fn(Cancelled | TimeoutError | void) -> string
+  expr 68:24    CallExpr       :: Cancelled | void
+  expr 68:24    FieldExpr      :: fn() -> Cancelled | void
+  expr 68:24    IdentExpr      :: Task<void>
+  expr 68:5     CallExpr       :: void
+  expr 68:5     IdentExpr      :: fn(T) -> void
+  expr 69:12    CallExpr       :: Task<void>
+  expr 69:12    IdentExpr      :: fn(fn() -> T, null | SourceLocation) -> Task<T>
+  expr 69:19    IdentExpr      :: fn() -> void
+  expr 70:13    CallExpr       :: string
+  expr 70:13    IdentExpr      :: fn(Cancelled | TimeoutError | void) -> string
+  expr 70:24    CallExpr       :: Cancelled | TimeoutError | void
+  expr 70:24    FieldExpr      :: fn(Duration) -> Cancelled | TimeoutError | void
+  expr 70:24    IdentExpr      :: Task<void>
+  expr 70:36    CallExpr       :: Duration
+  expr 70:36    FieldExpr      :: fn() -> Duration
+  expr 70:5     CallExpr       :: void
+  expr 70:5     IdentExpr      :: fn(T) -> void
+  expr 71:26    SeqLitExpr     :: Task<void>[]
+  expr 71:27    CallExpr       :: Task<void>
+  expr 71:27    IdentExpr      :: fn(fn() -> T, null | SourceLocation) -> Task<T>
+  expr 71:34    IdentExpr      :: fn() -> void
+  expr 71:41    CallExpr       :: Task<void>
+  expr 71:41    IdentExpr      :: fn(fn() -> T, null | SourceLocation) -> Task<T>
+  expr 71:48    IdentExpr      :: fn() -> void
+  expr 72:19    CallExpr       :: (Cancelled | void)[*]
+  expr 72:19    IdentExpr      :: fn(Task<T>[]) -> (Cancelled | T)[*]
+  expr 72:28    IdentExpr      :: Task<void>[]
+  expr 73:17    CallExpr       :: string
+  expr 73:17    IdentExpr      :: fn(Cancelled | TimeoutError | void) -> string
+  expr 73:28    IdentExpr      :: Cancelled | void
+  expr 73:9     CallExpr       :: void
+  expr 73:9     IdentExpr      :: fn(T) -> void
+  expr 80:13    StringLitExpr  :: string
+  expr 80:5     CallExpr       :: void
+  expr 80:5     IdentExpr      :: fn(T) -> void
+  expr 81:5     CallExpr       :: void
+  expr 81:5     IdentExpr      :: fn() -> void
+  expr 82:13    StringLitExpr  :: string
+  expr 82:5     CallExpr       :: void
+  expr 82:5     IdentExpr      :: fn(T) -> void
+  expr 83:5     CallExpr       :: void
+  expr 83:5     IdentExpr      :: fn() -> void
+  expr 84:13    StringLitExpr  :: string
+  expr 84:5     CallExpr       :: void
+  expr 84:5     IdentExpr      :: fn(T) -> void
+  expr 85:5     CallExpr       :: void
+  expr 85:5     IdentExpr      :: fn() -> void
+  expr 88:49    IntrinsicCallExpr :: null | SourceLocation

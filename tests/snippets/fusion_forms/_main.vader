@@ -1,0 +1,182 @@
+// Chains and generators consumed by a `for`: each fuses into one flat loop, with no iterator
+// object and no `next()` left. The lower snapshot shows it.
+
+module "snippet"
+
+import "snippet/gens"
+import "std/console"
+import "std/iter"
+
+// ---- fuse_take_skip ------------------------------------------------------------
+
+// `take(n)` and `skip(n)` fuse into the flat loop: a counter before it and a guard that
+// breaks or continues.
+
+fuse_take_skip :: fn() -> void {
+    for v in [10, 20, 30, 40, 50].take(3) { println("t ${v}") }
+    for v in [10, 20, 30, 40, 50].skip(2) { println("s ${v}") }
+    for v in [10, 20, 30, 40, 50].skip(1).take(2) { println("st ${v}") }
+}
+
+// ---- fuse_array_map_filter -----------------------------------------------------
+
+// `arr.map(f).filter(p)` under a `for` is one loop over the index of the array.
+
+double :: fn(x: i32) -> i32 = x * 10
+is_twenty_multiple :: fn(x: i32) -> bool = x % 20 == 0
+
+fuse_array_map_filter :: fn() -> void {
+    for v in [1, 2, 3, 4, 5, 6].map(double).filter(is_twenty_multiple) {
+        println("${v}")
+    }
+}
+
+// ---- fuse_filter_map_widening --------------------------------------------------
+
+// A fused `range.filter(p).map(f)` chain whose map widens the element type
+// from i32 to i64. The loop variable `x` holds the i64 the map returns, so a
+// square past the i32 range reaches `total` whole. That `x` shadows the
+// fusion counter, also named `x`, and the counter's step still advances the
+// counter (lower snapshot).
+//
+// Even x over [46340, 46350): 46340 * 46340 fits in i32, the four other
+// squares do not. Their sum is 10738831720.
+
+is_even :: fn(x: i32) -> bool = x % 2 == 0
+
+square_i64 :: fn(x: i32) -> i64 = i64(x) * i64(x)
+
+fuse_filter_map_widening :: fn() -> void {
+    total: i64 = 0
+    for x in (46_340..<46_350).filter(is_even).map(square_i64) {
+        total += x
+    }
+    println("fuse_filter_map_widening total=${total}")
+}
+
+// ---- fuse_into_array_head ------------------------------------------------------
+
+// `arr.into().map(f)` fuses over the array itself: `.into()` gives an `Iterator<T>`, and its
+// receiver is known to be an array. The transform is what binds `T`.
+
+triple  :: fn(x: i32) -> i32 = x * 3
+keep_hi :: fn(x: i32) -> bool = x > 6
+
+fuse_into_array_head :: fn() -> void {
+    // for-in over `arr.into().map(f).filter(p)`: 1,2,3,4 -> x3 -> 3,6,9,12 ->
+    // keep >6 -> 9,12 -> sum 21.
+    total := 0
+    for x in [1, 2, 3, 4].into().map(triple).filter(keep_hi) {
+        total = total + x
+    }
+    // terminal `.collect()` over `arr.into().map(f)`: [10,20] -> [30,60].
+    drained :: [10, 20].into().map(triple).collect()
+    println("sum=${total} drain=${drained.len()} d0=${drained[0]} d1=${drained[1]}")
+}
+
+// ---- fuse_generator_generic ----------------------------------------------------
+
+// A generic generator consumed directly inlines as one that is not generic does, its type
+// parameters bound at the call. The combinators of `std/iter` rely on it. Here a map: `T`
+// to `U`, the element type changes.
+
+gen_map :: fn<T, U>(xs: T[], f: fn(T) -> U) -> Iterator<U> {
+    for x in xs { yield f(x) }
+}
+
+// filter shape: T -> T, yield guarded by a predicate.
+gen_filter :: fn<T>(xs: T[], pred: fn(T) -> bool) -> Iterator<T> {
+    for x in xs { if pred(x) { yield x } }
+}
+
+fuse_generator_generic :: fn() -> void {
+    for v in gen_map([1, 2, 3], x -> x * 10) { println("m ${v}") }
+    for v in gen_filter([1, 2, 3, 4, 5], x -> x % 2 == 1) { println("f ${v}") }
+}
+
+// ---- fuse_generator_chain ------------------------------------------------------
+
+// A generator whose first parameter is the source iterator fuses as a layer of the chain:
+// a single combinator over an array and a nested chain of direct calls both flatten to one
+// loop.
+
+my_map :: fn<T, U>(self: Iterator<T>, f: fn(T) -> U) -> Iterator<U> {
+    for x in self { yield f(x) }
+}
+
+my_filter :: fn<T>(self: Iterator<T>, pred: fn(T) -> bool) -> Iterator<T> {
+    for x in self { if pred(x) { yield x } }
+}
+
+fuse_generator_chain :: fn() -> void {
+    // single combinator over a bare-array receiver (UFCS)
+    for v in [1, 2, 3, 4, 5].my_map((x: i32) -> x * 10) { println("m ${v}") }
+    for v in [1, 2, 3, 4, 5].my_filter((x: i32) -> x % 2 == 1) { println("f ${v}") }
+    // nested direct-call chain: my_filter(my_map(...)), fuses end to end
+    for v in my_filter(my_map([1, 2, 3, 4, 5, 6], (x: i32) -> x + 1), (x: i32) -> x % 2 == 0) {
+        println("c ${v}")
+    }
+}
+
+// ---- fuse_generator_direct -----------------------------------------------------
+
+// A generator consumed directly by a `for` inlines into it: its body becomes the loop, and
+// each `yield e` binds the loop variable of the consumer and runs its body. Each generator
+// still lowers to its state machine, for a value that escapes; nothing uses it here, and it
+// is gone by the bytecode stage.
+
+doubled :: fn(xs: i32[]) -> Iterator<i32> {
+    for x in xs { yield x * 2 }
+}
+
+// filter shape (yield inside an if).
+evens :: fn(xs: i32[]) -> Iterator<i32> {
+    for x in xs { if x % 2 == 0 { yield x } }
+}
+
+// flatten shape (nested loops, resume mid-inner-loop when boxed: here fully inlined).
+flat_rows :: fn(xss: i32[*][]) -> Iterator<i32> {
+    for row in xss {
+        for x in row { yield x }
+    }
+}
+
+fuse_generator_direct :: fn() -> void {
+    for v in doubled([1, 2, 3]) { println("d ${v}") }
+    for v in evens([1, 2, 3, 4, 5, 6]) { println("e ${v}") }
+    for v in flat_rows([[1, 2], [3], [4, 5]]) { println("f ${v}") }
+}
+
+// ---- inlined_generator_captured_counter ----------------------------------------
+
+// A generator of another module, inlined into the `for` that consumes it. Its
+// counter is captured and rebound by a lambda, so the inlined copy must live in
+// a cell too, though no body of `snippet/gens` was lowered before.
+
+inlined_generator_captured_counter :: fn() -> void {
+    for v in ticks(3) {
+        println("${v}")
+    }
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- fuse_take_skip")
+    fuse_take_skip()
+    println("-- fuse_array_map_filter")
+    fuse_array_map_filter()
+    println("-- fuse_filter_map_widening")
+    fuse_filter_map_widening()
+    println("-- fuse_into_array_head")
+    fuse_into_array_head()
+    println("-- fuse_generator_generic")
+    fuse_generator_generic()
+    println("-- fuse_generator_chain")
+    fuse_generator_chain()
+    println("-- fuse_generator_direct")
+    fuse_generator_direct()
+    println("-- inlined_generator_captured_counter")
+    inlined_generator_captured_counter()
+    return 0
+}

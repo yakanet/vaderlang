@@ -1,0 +1,217 @@
+// Tuples: built at compile time, destructured, returned by a closure, held in a union, and
+// assigned to targets that already exist.
+
+module "snippet"
+
+import "std/collections"
+import "std/console"
+
+// ---- tuple_comptime ------------------------------------------------------------
+
+// A tuple computed at compile time is laid out in the data pool, as a struct constant is.
+// The written type (`NAME: Type: value`) makes the literal a tuple rather than an array.
+// Each element takes the type of its position: `SPAN.0` keeps the bits an `i32` would lose,
+// and so does `REACH.0`, a tuple named as a type of its own.
+
+DIM : [i32, i32] : @comptime [10, 20]
+
+ORIGIN : [f64, f64, string] : @comptime [0.0, 0.0, "origin"]
+
+FAR: i64: 5_000_000_000
+
+SPAN: [i64, i32]: [FAR, 3]
+
+Reach :: [i64, i32]
+
+REACH: Reach: [FAR, 4]
+
+tuple_comptime :: fn() -> i32 {
+    println("dim ${DIM.0}x${DIM.1}")
+    println("origin (${ORIGIN.0}, ${ORIGIN.1}) = ${ORIGIN.2}")
+    println("span ${SPAN.0} over ${SPAN.1}")
+    [far, steps] :: REACH
+    println("reach ${far} in ${steps}")
+    return DIM.0
+}
+
+// ---- tuple_destructure_after_narrow --------------------------------------------
+
+// A guard on `null` narrows `[T, U] | null` to `[T, U]`, so the `[a, b] :: pair` after it
+// destructures a tuple. The `[` opening that line does not continue the `if` above: a block
+// takes no postfix `[...]` or `(...)` without parentheses.
+
+make_pair :: fn(ok: bool) -> [i32, i32] | null {
+    if ok { return [10, 20] }
+    return null
+}
+
+tuple_destructure_after_narrow :: fn() -> i32 {
+    pair :: make_pair(true)
+    if pair is null { return -1 }
+    [a, b] :: pair
+    println("a=${a} b=${b}")
+    return a + b
+}
+
+// ---- tuple_generic_swap --------------------------------------------------------
+
+// The type parameters of a tuple parameter bind from the elements of the literal
+// `[1, "one"]`.
+
+swap :: fn<T, U>(p: [T, U]) -> [U, T] {
+    return [p.1, p.0]
+}
+
+tuple_generic_swap :: fn() -> void {
+    s :: swap([1, "one"])
+    println("first=${s.0} second=${s.1}")
+}
+
+// ---- closure_returning_tuple ---------------------------------------------------
+
+// A lambda that captures a rebound local and returns a tuple, passed as a value
+// and called through it. A direct call may receive a tuple's elements instead of
+// one object; a closure is called through a value, so it keeps returning the
+// tuple.
+
+apply :: fn(f: fn(i32) -> [i32, i32], x: i32) -> [i32, i32] = f(x)
+
+closure_returning_tuple :: fn() -> i32 {
+    k := 3
+    k = k + 1
+    g :: fn(x: i32) -> [i32, i32] { return [x + k, x * k] }
+    [sum, product] :: apply(g, 5)
+    println("${sum} ${product}")
+    return 0
+}
+
+// ---- tuple_match_union ---------------------------------------------------------
+
+// `[i32, string] | null` carries a tuple variant alongside null. The arm
+// `is [i32, string]` narrows the scrutinee to the tuple variant, and the
+// destructure in its body reads the slots off the narrowed value: without
+// the narrowing it would be a bare field access on the union value and trap.
+lookup :: fn(key: string) -> [i32, string] | null {
+    if key == "found" {
+        return [42, "match"]
+    }
+    return null
+}
+
+tuple_match_union :: fn() -> void {
+    a :: lookup("found")
+    match a {
+        is null          -> println("no result")
+        is [i32, string] -> {
+            [n, s] :: a
+            println("n=${n} s=${s}")
+        }
+    }
+    b :: lookup("missing")
+    match b {
+        is null          -> println("no result")
+        is [i32, string] -> {
+            [n, s] :: b
+            println("n=${n} s=${s}")
+        }
+    }
+}
+
+// ---- destructuring_assignment --------------------------------------------------
+
+// Destructuring assignment: `[a, b] = value` writes to targets that already
+// exist, where a `let` pattern would introduce names.
+//
+// The swap is the case worth pinning: every element is read into a temporary
+// BEFORE any target is written, so `[a, b] = [b, a]` exchanges them. A
+// left-to-right read-then-write would assign `a = b` and then read the NEW `a`
+// back into `b`, leaving both at the old `b`.
+//
+// The source is bound once too, so a call on the right runs a single time.
+//
+// `_` skips an element without reading it, and a trailing `...rest` writes a
+// fresh array of what the other targets left: built in the read phase like
+// every other element, so `[head, ...xs] = xs` sees the old `xs`.
+
+Box :: struct { x: i32, y: i32 }
+
+pair :: fn() -> [i32, string] = [7, "seven"]
+
+destructuring_assignment :: fn() -> void {
+    a := 1
+    b := 2
+    [a, b] = [10, 20]
+    println("literal: a=${a} b=${b}")
+    [a, b] = [b, a]
+    println("swap:    a=${a} b=${b}")
+
+    // A heterogeneous tuple, from a call.
+    n := 0
+    s := ""
+    [n, s] = pair()
+    println("tuple:   n=${n} s=${s}")
+
+    // Fields and indices are assignment targets like any other.
+    box: Box: Box { .x = 1, .y = 2 }
+    arr: i32[]: [0, 0]
+    [box.x, arr[1]] = [30, 40]
+    println("mixed:   box.x=${box.x} arr[1]=${arr[1]}")
+
+    // Three-way rotation: the same read-then-write order carries it.
+    p := 1
+    q := 2
+    r := 3
+    [p, q, r] = [r, p, q]
+    println("rotate:  p=${p} q=${q} r=${r}")
+
+    // A map key is an `IndexSet` write, not a slot store, and a local captured
+    // by a closure is a write THROUGH a cell. Both are invisible in the target's
+    // syntax, so both are pinned here: an element that bypassed the shared write
+    // path would drop the map write and corrupt the captured slot.
+    m :: Map<string, i32> {}
+    m["k"] = 1
+    z := 0
+    [m["k"], z] = [30, 40]
+    println("map:     k=${m["k"] else -1} z=${z}")
+
+    c1 := 1
+    c2 := 2
+    show :: fn() -> void { println("capture: c1=${c1} c2=${c2}") }
+    [c1, c2] = [50, 60]
+    show()
+
+    // `_` counts toward a tuple's arity but reads nothing ; the call still runs once.
+    [_, s] = pair()
+    println("skip:    s=${s}")
+
+    // `...rest` collects the tail into a fresh array.
+    xs: i32[*] = [1, 2, 3, 4]
+    head := 0
+    [head, _, ...xs] = xs
+    println("rest:    head=${head} xs=${xs.len()} [${xs[0]}, ${xs[1]}]")
+
+    // A rest with nothing left to collect is empty, and a lone rest copies.
+    none: i32[*] = [9]
+    [p, q, ...none] = [7, 8]
+    all: i32[*] = []
+    [...all] = [5, 6]
+    println("empty:   p=${p} q=${q} none=${none.len()} all=${all.len()}")
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- tuple_comptime")
+    println("result ${tuple_comptime()}")
+    println("-- tuple_destructure_after_narrow")
+    println("result ${tuple_destructure_after_narrow()}")
+    println("-- tuple_generic_swap")
+    tuple_generic_swap()
+    println("-- closure_returning_tuple")
+    println("result ${closure_returning_tuple()}")
+    println("-- tuple_match_union")
+    tuple_match_union()
+    println("-- destructuring_assignment")
+    destructuring_assignment()
+    return 0
+}

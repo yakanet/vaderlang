@@ -1,0 +1,218 @@
+// Numbers written as text and read back: formats, `to_string`, `parse_int` and
+// `parse_float`, and how a literal is read, sign and width included.
+
+module "snippet"
+
+import "std/char"
+import "std/collections"
+import "std/console"
+import "std/math"
+import "std/numbers"
+import "std/string"
+
+// ---- number_formatting ---------------------------------------------------------
+
+// Integers and floats written through the formats of `std/numbers`: one `NumberFormat`
+// value fills both an `IntFormat` and a `DecimalFormat`, which spread it. A float is
+// rounded on the digits its `Display` shows, so 2.675 rounds up.
+
+number_formatting :: fn() -> void {
+    common :: NumberFormat { .separator = "_", .sign = .Always }
+    println(1234567.format(IntFormat { ...common }))
+    println(-42.format(IntFormat { .digits = 4 }))
+    println(0xdeadbeef.format(IntFormat { .base = 16, .prefix = true, .uppercase = true }))
+    println(@min(i64).format(IntFormat { .separator = "," }))
+    println(@max(u64).format_unsigned(IntFormat { .base = 2, .separator = " ", .group = 8 }))
+    println(1234.5.format(DecimalFormat { ...common, .decimals = 2 }))
+    println(2.675.format(DecimalFormat { .decimals = 2 }))
+    println(123456.0.format(DecimalFormat { .notation = .Scientific }))
+    println(-0.04.format(DecimalFormat { .decimals = 1 }))
+    println(1.0e16.to_fixed(2))
+}
+
+// ---- format_helpers ------------------------------------------------------------
+
+format_helpers :: fn() -> void {
+    println("[${"42".pad_start(5, '0')}]")
+    println("[${"42".pad_end(5, '.')}]")
+    println("[${"hello".pad_start(3, ' ')}]")
+
+    n: u64: 255
+    println("hex=${n.to_hex()}")
+    println("bin=${n.to_bin()}")
+    println("hex_padded=${n.to_hex().pad_start(4, '0')}")
+
+    zero: u64: 0
+    println("zero_bin=${zero.to_bin()}")
+
+    println("ws_space=${' '.is_white_char()}")
+    println("ws_a=${'a'.is_white_char()}")
+    println("ws_tab=${'\t'.is_white_char()}")
+}
+
+// ---- numerics ------------------------------------------------------------------
+
+a :: 42
+b :: 1_000_000
+c :: 0xFF
+d :: 0xFF_FF
+e :: 0b1010
+f :: 0o755
+g: i64: 42
+h: u32: 100
+i :: 3.14
+j :: 1.5e-10
+k: f32: 3.14
+l: f64: 0.5
+
+numerics :: fn() -> void {
+    println("${a} ${b} ${c} ${d} ${e} ${f}")
+    println("${g} ${h} ${i} ${j} ${k} ${l}")
+}
+
+// ---- negative_literals ---------------------------------------------------------
+
+// A `-` written against a number literal is part of it: `-5` is one value, a
+// postfix applies to the negative value (`-5.to_string()` is `"-5"`), and `-128`
+// is the least `i8`. `-(5)`, `-(5).abs()` and `-x` stay negations, and a `-`
+// after an operand is a subtraction (`a -5`).
+
+LEAST: i8: -128
+MIN: i64: -9_223_372_036_854_775_808
+
+sign :: fn(n: i32) -> string = match n {
+    -1 -> "minus one"
+    0  -> "zero"
+    _  -> "other"
+}
+
+negative_literals :: fn() -> void {
+    a :: 5
+    println("${a} ${-5} ${5.0} ${-5.0} ${-5.to_string()} ${-5.0.to_string()}")
+    x :: 7
+    println("${-(5)} ${-x} ${a -5} ${a - -5} ${-(-5)} ${-(5.0)} ${-(5).abs()} ${-5.abs()}")
+    total := 0
+    for i in -2..<2 {
+        total += i
+    }
+    println("${total} ${[-1, -2][1]} ${sign(-1)} ${sign(-2)} ${LEAST} ${MIN}")
+}
+
+// ---- float_to_string -----------------------------------------------------------
+
+// The shortest text that reads back as the same float, written by `f64.to_string()` and
+// `${f64}`: integer-valued (`.0`), plain decimal, the boundary between decimal and
+// scientific (n = 21 and 22, n = -6), ties, 17 significant digits, the smallest subnormals
+// (one digit where two would be closer), the powers of two (a narrower interval below than
+// above), `f32`, and inf, -inf, nan and -0.0. The power table is pinned by the tests of
+// `lib/std/core/powers_of_five.vader`.
+
+float_to_string :: fn() -> void {
+    xs: f64[]: [
+        0.0, 1.0, 3.0, 100.0, 1234567.0,
+        0.1, 0.5, 1.5, 2.5, 0.0001,
+        3.141592653589793, 123456789.123456789, 9.999999999999999,
+        1e20, 1e21, 1e-7, 6.022e23, 5e-324, 1.7976931348623157e308,
+        -0.0, -2.5,
+    ]
+    for x in xs {
+        println(x.to_string())
+    }
+    // `${...}` interpolation must agree with `.to_string()`.
+    pi :: 3.141592653589793
+    println("pi = ${pi}, sci = ${2.5e-8 * 1.0}")
+    inf :: 1.0 / 0.0
+    println("${inf} ${-inf} ${0.0 / 0.0}")
+    println("${1e-323} ${9007199254740992.0} ${2.2250738585072014e-308}")
+    println("${f32(1e-45)} ${f32(1e-44)} ${f32(16777216.0)} ${f32(0.1)} ${f32(3.4028235e38)}")
+}
+
+// ---- parse_int_match -----------------------------------------------------------
+
+// `parse_int` and `parse_float` return a union: each result, the number or the error, is
+// boxed under its own type, which the arm of a `match` tests.
+parse_int_match :: fn() -> void {
+    match parse_int("42") {
+        is i64 -> println("int ok")
+        is ParseError -> println("int err")
+    }
+    match parse_int("nope") {
+        is i64 -> println("int ok")
+        is ParseError -> println("int err")
+    }
+    match parse_float("3.14") {
+        is f64 -> println("float ok")
+        is ParseError -> println("float err")
+    }
+    match parse_float("nope") {
+        is f64 -> println("float ok")
+        is ParseError -> println("float err")
+    }
+}
+
+// ---- wide_literal_pin ----------------------------------------------------------
+
+// A free integer literal wider than `i32` takes the wide type its context gives it, in
+// three positions:
+//   1. the index of a read, `m[9000000000]`: the key type of `Index<K, _>`;
+//   2. the value and the key of a write, `m[k] = 9000000000`: those of `IndexSet<K, V>`;
+//   3. an argument after an explicit type argument, `takes<i64>(9000000000)`.
+//
+// The lower and bytecode snapshots carry the `i64` literal. With no context the literal is
+// an `i32`, which it does not fit: `c :: 9000000000` is T3066.
+
+takes :: fn<T>(x: T) -> T = x
+
+unwrap :: fn(v: i32 | null) -> i32 {
+    if v == null { return -1 }
+    return v
+}
+
+unwrap_i64 :: fn(v: i64 | null) -> i64 {
+    if v == null { return -1 }
+    return v
+}
+
+wide_literal_pin :: fn() -> void {
+    // Face 1: literal index key on a wide-keyed map round-trips against a
+    // typed-local key that stores the same wide value.
+    keyed :: Map<i64, i32> {}
+    anchor: i64: 9000000000
+    keyed[anchor] = 42
+    println("face1 read-key:  ${unwrap(keyed[9000000000])}")
+
+    // Face 2: literal set value stays wide.
+    valued :: Map<i32, i64> {}
+    valued[1] = 9000000000
+    println("face2 set-value: ${unwrap_i64(valued[1])}")
+
+    // Face 2: literal set key hits the same slot a typed-local key does.
+    setkey :: Map<i64, i32> {}
+    setkey[9000000000] = 7
+    probe: i64: 9000000000
+    println("face2 set-key:   ${unwrap(setkey[probe])}")
+
+    // Face 3: explicit <i64> keeps the literal wide.
+    face3 :: takes<i64>(9000000000)
+    println("face3 explicit:  ${face3}")
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- number_formatting")
+    number_formatting()
+    println("-- format_helpers")
+    format_helpers()
+    println("-- numerics")
+    numerics()
+    println("-- negative_literals")
+    negative_literals()
+    println("-- float_to_string")
+    float_to_string()
+    println("-- parse_int_match")
+    parse_int_match()
+    println("-- wide_literal_pin")
+    wide_literal_pin()
+    return 0
+}

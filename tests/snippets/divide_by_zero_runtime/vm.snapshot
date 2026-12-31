@@ -1,4 +1,0 @@
-# stderr
-vader: trap: i32.div by zero: 100 / 0
-# exit
-134

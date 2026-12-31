@@ -1,0 +1,179 @@
+// Impls and trait members when the trait, the type and the call stand in different modules.
+
+module "snippet"
+
+F :: import "snippet/feet"
+Makers :: import "snippet/makers"
+import "snippet/measures"
+M :: import "snippet/metres"
+import "snippet/score"
+import "snippet/shapes"
+S :: import "snippet/sizes"
+import "snippet/tr_a"
+import "std/console"
+
+// ---- impl_of_imported_trait ----------------------------------------------------
+
+// An impl of a trait declared in another module: the impl's trait name is
+// resolved through the import, so the impl registers and `fa.score()` reaches
+// its member.
+
+Foo :: struct { x: i32 }
+
+Foo implements Scored {
+    score :: fn(self) -> i32 = self.x
+}
+
+impl_of_imported_trait :: fn() -> void {
+    fa :: Foo { .x = 7 }
+    println("${fa.score()}")
+}
+
+// ---- into_across_modules -------------------------------------------------------
+
+// An impl declared in another module applies like a local one: the external
+// impls go through the same registration as the module's own, which is what
+// records the target-keyed `Into` entry and answers `+` on `Celsius`, a distinct
+// type declared, extended and consumed over there.
+
+take :: fn(x: i32) -> i32 = x + 1
+
+into_across_modules :: fn() -> void {
+    m :: Meters { .v = 41 }
+    println("${take(m)}")
+    println("${f64(warmer(Celsius(30.0)) + Celsius(0.5))}")
+}
+
+// ---- into_between_same_named_types ---------------------------------------------
+
+// An `Into` impl converts to the type its module names, not to whatever type
+// shares that name at the call site. `feet.Length` converts into
+// `metres.Length`; both are `Length`, and the value handed over is
+// converted (42, not 2).
+
+in_metres :: fn(l: M.Length) -> i32 = l.metres
+
+into_between_same_named_types :: fn() -> void {
+    f :: F.Length { .feet = 2 }
+    println("${in_metres(f)}")
+}
+
+// ---- impl_member_takes_its_trait_return ----------------------------------------
+
+// A member written without its return type takes the one its trait declares, read
+// in the trait's module with the trait's arguments bound: `-> T` of `Maker<T>` is
+// `string` for `Maker<string>`, and `Info` names the type of the trait's module even
+// where only a namespace alias reaches it. An alias of a trait the namespace alias
+// reaches (`Named`) stands for it like any other.
+
+/// A shape that makes its name.
+Named :: trait = Makers.Maker<string>
+
+Tile :: struct {}
+
+Tile implements Makers.Maker<i32> {
+    make :: fn(self) = 4
+    info :: fn(self) = Makers.Info { .label = "square" }
+}
+
+Circle :: struct {}
+
+Circle implements Named {
+    make :: fn(self) = "circle"
+    info :: fn(self) = Makers.Info { .label = "round" }
+}
+
+impl_member_takes_its_trait_return :: fn() -> void {
+    square: Makers.Maker<i32>: Tile {}
+    circle: Named: Circle {}
+    println("${square.make()} ${square.info().label}")
+    println("${circle.make()} ${circle.info().label}")
+}
+
+// ---- impl_of_a_namespaced_trait ------------------------------------------------
+
+// An impl names its trait through a namespace alias (`S.Sized`), with type arguments too
+// (`S.Scaled<i32>`): the impl's members, the trait's default and a bound of the trait's
+// module all reach it. A short impl takes its params from the trait, whose module alone
+// names their types (`Unit`). The alias puts no trait in scope for a method call, so the
+// members are called through it (`S.Sized.size(c)`).
+
+Crate :: struct { n: i32 }
+
+Crate implements S.Sized {
+    size :: fn(self) -> i32 = self.n
+}
+
+Crate implements S.Scaled<i32> -> self.n * by
+
+Crate implements S.Labelled -> "${self.n} ${unit.symbol}"
+
+impl_of_a_namespaced_trait :: fn() -> void {
+    c :: Crate { .n = 7 }
+    sized :: "${S.Sized.size(c)} ${S.Sized.doubled(c)}"
+    label :: S.Labelled.label(c, S.Unit { .symbol = "kg" })
+    println("${sized} ${S.Scaled.scale(c, 3)} ${S.total([c, Crate { .n = 1 }])} ${label}")
+}
+
+// ---- trait_default_signature_in_its_module -------------------------------------
+
+// An inherited member's signature is its trait's, read in the trait's module: an
+// impl in a file that does not import `snippet/units` still inherits defaults
+// whose signatures name `Factor`, and the impl's callers read their types.
+
+Square :: struct {
+    side: i32
+}
+
+Square implements Shape {
+    area :: fn(self) -> i32 = self.side * self.side
+}
+
+trait_default_signature_in_its_module :: fn() -> void {
+    q :: Square { .side = 3 }
+    u :: q.unit()
+    println("unit ${u.n}")
+    println("scaled ${q.scaled(u)}")
+    doubled: i32: q.double()
+    println("double ${doubled}")
+}
+
+// ---- two_traits_of_one_name ----------------------------------------------------
+
+// Two traits of one name, from two modules, each implemented for `Point` by a
+// file of this module that imports it. They are two traits: each impl keeps its
+// own members, and each call reaches its own.
+
+Point :: struct { x: i32 }
+
+Point implements Describe {
+    describe :: fn(self) -> string = "a ${self.x}"
+}
+
+show_a :: fn(d: Describe) -> string = d.describe()
+
+two_traits_of_one_name :: fn() -> void {
+    p :: Point { .x = 1 }
+    println(show_a(p))
+    println(show_b(p))
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- impl_of_imported_trait")
+    impl_of_imported_trait()
+    println("-- into_across_modules")
+    into_across_modules()
+    println("-- into_between_same_named_types")
+    into_between_same_named_types()
+    println("-- impl_member_takes_its_trait_return")
+    impl_member_takes_its_trait_return()
+    println("-- impl_of_a_namespaced_trait")
+    impl_of_a_namespaced_trait()
+    println("-- trait_default_signature_in_its_module")
+    trait_default_signature_in_its_module()
+    println("-- two_traits_of_one_name")
+    two_traits_of_one_name()
+    return 0
+}

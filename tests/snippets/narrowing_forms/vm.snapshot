@@ -1,0 +1,27 @@
+# stdout
+-- conjunction_narrowing
+circle r=5
+other
+other
+-- const_narrowed_by_null_check
+found at 2, 2
+-- noreturn_guard_narrow
+v=42
+logged=7
+-- guard_narrows_like_else
+Tom Rex -
+0 3 -1
+-- chained_divergent_narrow
+fnlike=42 other=-3
+result 42
+-- narrowing_or_compound
+true true false
+7 8 0
+c -
+-- match_binding_capture
+7
+42
+9
+5
+# exit
+0

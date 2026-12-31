@@ -1,0 +1,12 @@
+// A struct in a sub-module whose field DEFAULT references a const declared in
+// THIS module. When `_main` (another module) builds `Node` omitting `.id`, the
+// lowerer must resolve the default `DEFAULT_ID` against THIS module's tables,
+// not the construction site's, see `_main`.
+module "snippet/nodes"
+
+export DEFAULT_ID: i64: i64(99)
+
+export Node :: struct {
+    name: string
+    id:   i64 = DEFAULT_ID
+}

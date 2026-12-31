@@ -1,0 +1,53 @@
+# stdout
+-- cast_test
+42
+18446744073709551574
+-- unsigned_widening
+u64: 4000000000 i64: 4000000000
+max: 4294967295 pow31: 2147483648
+u8: 200 u16: 65000
+u64max: 18446744073709551615
+-- u32_to_f64
+positive
+-- u32_bitops
+shr_high
+shr_top_bit
+shl_top
+shl_wrap
+and
+or
+xor
+not_zero
+not_top
+-- unsigned_wide_constants
+true true true
+1152921504606846975 0 15
+1073741824 2 1 true
+true 1 1
+-- i64_const_width
+min=-2147483648 near=-2147483647 over=-2147483649 big=4294967296
+-- char_free_coerce
+slash
+digit
+u32 top bit
+delta = 9
+A is 65
+-- literal_argument_takes_its_binding
+9000000000 9000000000 2 3
+1 2 1
+-- f64_non_finite
+inf -inf nan inf -inf
+-- octet_arithmetic
+255 44 255 255 18446744073709551615 5
+255 true false
+-- bit_packed_signed_fields
+-1 0 127
+-1 32767
+true 18446744069414584000.0 18446742974197924000.0
+-- comptime_int_overflow
+sum comptime=-294967296 runtime=-294967296
+gt0 comptime=false runtime=false
+shl comptime=2 runtime=2
+big comptime=6000000000 runtime=6000000000
+# exit
+0

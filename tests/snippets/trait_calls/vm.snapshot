@@ -1,0 +1,32 @@
+# stdout
+-- trait_dispatch_param
+result 14
+-- numeric_add_trait
+result 42
+-- trait_virtual_dispatch
+parse: bad token
+net: timeout
+-- primitive_hash_eq
+hash(a) = 42
+a == b : true
+a == c : false
+hash(n) = 100
+-- marker_trait_impl
+vader ?
+-- trait_nothing_implements
+total 0
+-- trait_default_on_array_variant
+size 3
+size 4
+size 2
+-- trait_obj_array_set
+25
+48
+-- array_impls_inherit_one_default
+3:40
+s2:zz
+-- trait_impl_on_function_type
+3 20 14
+4
+# exit
+0

@@ -1,0 +1,25 @@
+# stdout
+-- extern_callback_nullable_pointer
+visited: 10
+-- extern_constant_lent_after_a_callback
+even: 3
+again: 3
+-- extern_taken_as_a_value
+called: -3
+passed: 4
+stored: -5
+lent to C: -5
+-- extern_callback_beside_an_output
+visited 4, total 14
+visited 4, total 14
+-- extern_callback
+only argument: 42
+argument in a slot, GC inside: 88
+-- extern_null_handle_refused
+handle 1 found: true
+maybe handle 2 is null: true
+asking for handle 2
+# stderr
+vader: trap: `handle_of` returned NULL, which its declaration does not allow
+# exit
+134

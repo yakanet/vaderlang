@@ -1,0 +1,65 @@
+# stdout
+-- array_ops
+result 153
+-- array_iter
+sum = 100
+count = 0
+-- spread_destructure
+first=10 rest.len=4
+  20
+  30
+  40
+  50
+a=10 b=20 tail.len=3
+short.len=2
+  40
+  50
+c_first=10 c_rest.len=4
+only=99 empty.len=0
+-- array_of_union
+len = 2
+got value
+-- for_over_if_with_literal_branch
+2
+1
+-- fixed_array_filled_by_repeat
+ones 4 last 1
+pairs 6 last 2
+board 0 9
+-- fixed_array_named_type
+date total 2051, year 2026
+triple of 3, x 40
+-- counts_below_zero
+repeat 0
+slice 2 10
+bytes 'he'
+copy 1 2 3
+-- inventory_restock
+on shelf: 10, in hand: 15
+-- defer_write_between_array_reads
+100
+-- array_index_read_write
+xs=1,4,3
+ls2=30
+fs0=true
+view=4,3
+ss0=b
+-- array_push_all_const
+len=2
+first inner=1
+second inner=0
+doubled=4
+last=second
+-- array_copy_to_const
+first inner=1
+second inner=0
+keep then second
+-- void_wrapper_drops_what_an_intrinsic_returns
+2 left, the last is 2
+-- array_from_user_mul
+[3, 6]
+[7, 9, 7, 9]
+0
+[a, a]
+# exit
+0

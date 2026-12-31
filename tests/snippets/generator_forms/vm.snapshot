@@ -1,0 +1,42 @@
+# stdout
+-- generator_break
+7
+200
+-- generator_closure_capture
+33
+-- generator_escapes
+c 0
+c 1
+c 2
+c 3
+p 11
+p 21
+p 12
+p 22
+-- generator_struct_elem
+a=1
+b=2
+c=3
+-- generator_yield_in_value
+0
+2
+4
+1
+4
+9
+-- generator_label_jumps
+break i:    0
+break i:    1
+continue i: 0
+continue i: 10
+continue i: 20
+-- range_iterator_bounds
+[0 1 2 3 4 ]
+[0 1 2 3 4 ]
+[3 ]
+[]
+[]
+[]
+[253 254 255 ]
+# exit
+0

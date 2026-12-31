@@ -1,0 +1,302 @@
+// Integer and float widths: casts, wide constants, shifts, wrapping, and what a free
+// literal takes as its type. Each line gives the same value on the VM and natively.
+
+module "snippet"
+
+import "std/console"
+
+// ---- cast_test -----------------------------------------------------------------
+
+// Widening an `i32` to `u64` with a cast sign-extends: 42 stays 42, and -42
+// becomes 2^64 - 42 (a zero-extension would give 2^32 - 42).
+
+cast_test :: fn() -> void {
+    n: i32: 42
+    m: u64: u64(n)
+    println("${m}")
+    k: i32: -42
+    w: u64: u64(k)
+    println("${w}")
+}
+
+// ---- unsigned_widening ---------------------------------------------------------
+
+// Widening an unsigned integer extends it with zeros: a `u32` whose high bit is set
+// (>= 2^31) is a magnitude, and `u64(4_000_000_000)` keeps its value.
+
+unsigned_widening :: fn() -> void {
+    // The high bit of the u32 is set: it widens to both u64 and signed i64.
+    big: u32: 4_000_000_000             // 0xEE6B2800
+    println("u64: ${u64(big)} i64: ${i64(big)}")
+
+    // u32 boundaries : the max value and exactly 2^31 (lowest high-bit value).
+    max32: u32: 4_294_967_295           // 0xFFFFFFFF, u32 max
+    pow31: u32: 2_147_483_648           // 0x80000000, 2^31
+    println("max: ${u64(max32)} pow31: ${u64(pow31)}")
+
+    // Narrow unsigned widths are always < 2^31, so sign- and zero-extension
+    // coincide.
+    b8: u8: 200
+    s16: u16: 65_000
+    println("u8: ${u64(b8)} u16: ${u64(s16)}")
+
+    // A 64-bit value has nothing to extend.
+    umax: u64: 18_446_744_073_709_551_615   // u64 max
+    println("u64max: ${umax}")
+}
+
+// ---- u32_to_f64 ----------------------------------------------------------------
+
+// A `u32` >= 2^31 converted to `f64` is positive: the conversion reads a magnitude, not
+// a signed 32-bit word.
+
+u32_to_f64 :: fn() -> void {
+    x: u32: 3000000000
+    y :: f64(x)
+    if y > 0.0 {
+        println("positive")
+    } else {
+        println("negative")
+    }
+}
+
+// ---- u32_bitops ----------------------------------------------------------------
+
+// Unsigned 32-bit shifts and bit-ops keep the full `u32` range: `>>`
+// zero-fills, `<<` wraps modulo 2^32, and a result with the top bit set reads
+// back as a large `u32`, never as a negative number. Each check prints its
+// name, or `BAD`.
+
+check :: fn(name: string, ok: bool) -> void {
+    if ok { println(name) } else { println("BAD") }
+}
+
+u32_bitops :: fn() -> void {
+    a: u32: 0xFFFFFFFF
+    b: u32: 0x80000000
+
+    // shr: must zero-fill, not sign-extend.
+    check("shr_high",    a >> 1 == 0x7FFFFFFF)
+    check("shr_top_bit", b >> 31 == 1)
+
+    // shl: must wrap modulo 2^32, not sign-flip.
+    check("shl_top",  1 << 31 == b)
+    check("shl_wrap", b << 1 == 0)
+
+    // bitand / bitor / bitxor: high-bit values must round-trip.
+    check("and", a & a == a)
+    check("or",  b | 1 == 0x80000001)
+    check("xor", a ^ b == 0x7FFFFFFF)
+
+    // bitnot: `~0` compared with a `u32` must equal 0xFFFFFFFF (not -1).
+    check("not_zero", ~0 == a)
+    check("not_top",  ~b == 0x7FFFFFFF)
+}
+
+// ---- unsigned_wide_constants ---------------------------------------------------
+
+// An unsigned value past the signed range compares, divides and shifts as
+// unsigned natively too, constant or not: the C emitter receives every integer
+// constant signed (`0xFFFF_FFFF_FFFF_FFF0` is -16), so an unsigned op casts it.
+
+BIG: u64: 0xFFFF_FFFF_FFFF_FFF0
+HALF: u32: 0x8000_0000
+
+show :: fn(m: u64) -> void {
+    println("${m > 0x7FFF_FFFF_FFFF_FFFF} ${m / 0x8000_0000_0000_0000} ${m >> 63}")
+}
+
+unsigned_wide_constants :: fn() -> void {
+    println("${@max(u64) > 5} ${BIG > 5} ${BIG > 0x7FFF_FFFF_FFFF_FFFF}")
+    println("${BIG / 16} ${BIG % 7} ${BIG >> 60}")
+    println("${HALF / 2} ${HALF % 3} ${HALF >> 31} ${HALF > 5}")
+    show(0xFFFF_FFFF_FFFF_FFFF)
+}
+
+// ---- i64_const_width -----------------------------------------------------------
+
+// An integer literal past 2^31 keeps its full width in an `i64` slot, negated or not:
+// `-2147483648` stays negative. The cases are the magnitude of the least `i32` and either
+// side of it.
+
+min_i32 :: fn() -> i64 = -2_147_483_648
+near    :: fn() -> i64 = -2_147_483_647
+over    :: fn() -> i64 = -2_147_483_649
+big_pos :: fn() -> i64 = 4_294_967_296   // 2^32, positive, doesn't fit i32
+
+i64_const_width :: fn() -> void {
+    println("min=${min_i32()} near=${near()} over=${over()} big=${big_pos()}")
+}
+
+// ---- char_free_coerce ----------------------------------------------------------
+
+// Char literals are "free": they coerce to the integer type of their context
+// (bounds-checked), so byte-parsing reads naturally without `b'A'` or a cast.
+// A char VARIABLE stays `char` and needs an explicit `u8(c)`.
+
+char_free_coerce :: fn() -> void {
+    bs :: "a/9".bytes()
+    // char literal coerces to u8 against the byte
+    if bs[1] == '/' { println("slash") }
+    if bs[2] >= '0' && bs[2] <= '9' { println("digit") }
+
+    // both-free bitwise: the outer expected pins the width (u32 wrap, not i32)
+    top: u32: 1 << 31
+    if top == 0x80000000 { println("u32 top bit") }
+
+    // free char in a typed arithmetic context
+    delta :: bs[2] - '0'
+    println("delta = ${delta}")
+
+    // char variable: explicit cast required (no auto-coerce)
+    c :: 'A'
+    if u8(c) == 65 { println("A is 65") }
+}
+
+// ---- literal_argument_takes_its_binding ----------------------------------------
+
+// A free literal handed to a generic fn takes the type the call binds its
+// parameter to, whichever argument binds it and whatever the call's spelling:
+// with `x: i64`, `pick(1, x)` and `1.pick(x)` both instantiate `pick` at `i64`,
+// so `x` comes back whole. A method-syntax call binds like the free call, from
+// the receiver and the arguments together.
+
+Cfg :: struct {
+    n: i32
+}
+
+CFG :: Cfg { .n = 1 }
+
+pick :: fn<T>(a: T, b: T) -> T = b
+
+first :: fn<T>(a: T, b: T) -> T = a
+
+literal_argument_takes_its_binding :: fn() -> void {
+    x: i64: 9000000000
+    println("${pick(1, x)} ${1.pick(x)} ${x.pick(2)} ${first(3, x)}")
+    local: Cfg: Cfg { .n = 2 }
+    println("${local.pick(CFG).n} ${CFG.pick(local).n} ${pick(local, CFG).n}")
+}
+
+// ---- f64_non_finite ------------------------------------------------------------
+
+// Comptime-folded IEEE non-finite f64 constants (`inf` / `-inf` / `nan`) must
+// emit valid C. The float literal emitter renders them via compiler builtins
+// (`__builtin_inf()` / `__builtin_nan("")`), not the bare words `inf` / `nan`
+// that a C compiler reads as undeclared identifiers.
+
+POS_INF: f64: 1.0e308 * 100.0
+NEG_INF: f64: -1.0e308 * 100.0
+NOT_A_NUM: f64: 0.0 / 0.0
+
+f64_non_finite :: fn() -> void {
+    arr :: [POS_INF, NEG_INF]
+    println("${POS_INF} ${NEG_INF} ${NOT_A_NUM} ${arr[0]} ${arr[1]}")
+}
+
+// ---- octet_arithmetic ----------------------------------------------------------
+
+// A range written over the values of a machine integer is that integer : `Octet`
+// is `u8`, so its arithmetic is `u8`'s, closed and checked, where the arithmetic
+// of a range of other bounds is exact (`Level + 1` is `1..=255`). A value of one
+// goes into a slot of the other with no conversion, and `u64` is the range
+// `0..=u64.max`. A machine integer named alone stays a type of its own.
+
+Octet :: Int in 0..=255
+Level :: Int in 0..=254
+Wide :: Int in 0..=18_446_744_073_709_551_615
+Meters :: i64
+
+octet_arithmetic :: fn() -> void {
+    o: Octet: 200
+    next: Octet: o + 55
+    wrapped :: o +% 100
+    as_byte: u8: next
+    l: Level: 254
+    exact :: l + 1
+    held: Octet: exact
+    w: Wide: 18_446_744_073_709_551_615
+    top: u64: w
+    m :: Meters(5)
+    println("${next} ${wrapped} ${as_byte} ${held} ${top} ${i64(m)}")
+    println("${@max(Octet)} ${o in Level} ${next in Level}")
+}
+
+// ---- bit_packed_signed_fields --------------------------------------------------
+
+// Signed fields read out of an unsigned word: a field is moved to the top of the word,
+// converted to a signed integer, then shifted back down, which copies its sign bit. The
+// same word read as a float is unsigned.
+
+// The signed field of `width` bits at `offset` in `word`.
+field :: fn(word: u64, offset: i64, width: i64) -> i64 {
+    up :: 64 - offset - width
+    return i64(word << u64(up)) >> (64 - width)
+}
+
+// The same on a 32-bit word.
+field32 :: fn(word: u32, offset: i32, width: i32) -> i32 {
+    up :: 32 - offset - width
+    return i32(word << u32(up)) >> (32 - width)
+}
+
+bit_packed_signed_fields :: fn() -> void {
+    word: u64: 0xFFFF_FFFF_0000_0000
+    println("${field(word, 32, 32)} ${field(word, 0, 32)} ${field(0x7F, 0, 8)}")
+    println("${field32(0xFFFF, 0, 16)} ${field32(0x7FFF, 0, 16)}")
+    println("${i64(word << 1) < 0} ${f64(word)} ${f64(word << 8)}")
+}
+
+// ---- comptime_int_overflow -----------------------------------------------------
+
+// Comptime wrapping arithmetic wraps at the type's runtime width: a folded i32
+// `+%` overflows to the same negative value the runtime produces, a shift amount
+// is masked to the width, and a genuine i64 keeps full precision.
+// Each line prints the comptime-baked const beside the runtime computation:
+// they must be identical.
+
+SUM :: 2000000000 +% 2000000000
+GT0 :: (2000000000 +% 2000000000) > 0
+SHL :: 1 << 33
+WRAPPED: i64: 3000000000 + 3000000000
+
+comptime_int_overflow :: fn() -> void {
+    a: i32: 2000000000
+    s: i32: 1
+    sh: i32: 33
+    b: i64: 3000000000
+    println("sum comptime=${SUM} runtime=${a +% a}")
+    println("gt0 comptime=${GT0} runtime=${(a +% a) > 0}")
+    println("shl comptime=${SHL} runtime=${s << sh}")
+    println("big comptime=${WRAPPED} runtime=${b + b}")
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- cast_test")
+    cast_test()
+    println("-- unsigned_widening")
+    unsigned_widening()
+    println("-- u32_to_f64")
+    u32_to_f64()
+    println("-- u32_bitops")
+    u32_bitops()
+    println("-- unsigned_wide_constants")
+    unsigned_wide_constants()
+    println("-- i64_const_width")
+    i64_const_width()
+    println("-- char_free_coerce")
+    char_free_coerce()
+    println("-- literal_argument_takes_its_binding")
+    literal_argument_takes_its_binding()
+    println("-- f64_non_finite")
+    f64_non_finite()
+    println("-- octet_arithmetic")
+    octet_arithmetic()
+    println("-- bit_packed_signed_fields")
+    bit_packed_signed_fields()
+    println("-- comptime_int_overflow")
+    comptime_int_overflow()
+    return 0
+}

@@ -1,0 +1,39 @@
+# stdout
+-- struct_decl
+1.5 -2.0 3 3
+-- struct_defaults
+minimal: timeout=30 debug=false
+loud: timeout=30 debug=true
+tight: timeout=5 debug=true
+-- struct_spread
+base: a=1 b=2 c=3
+upd:  a=1 b=99 c=3
+merged: a=10 b=7 c=30
+-- struct_param_before_its_declaration
+result 7
+-- field_default_lambda_captures
+12
+-- field_default_builds_its_struct
+0 2 12
+-- field_default_array_per_instance
+two literals: 1 0
+one literal run twice: 1 0
+a module constant: 1 0 0
+-- field_before_ufcs
+field call 42
+field read 1
+fn call 40
+-- union_field_before_ufcs
+field read sq
+fn call free fn
+field call field pick
+-- internal_field
+hits: 3
+-- self_ref_struct
+value = 10
+value = 20
+value = 30
+-- parcel_contents
+unwrapped: 42 scratch: 2 batch: 77
+# exit
+0

@@ -1,49 +1,9 @@
 {
-  "arith": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "array_iter": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "array_of_union": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "cast_test": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "closure_callback": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "comptime_const": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "comptime_type_alias": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "cross_decl": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
   "custom_iter": {
     "leakedNodes": 0,
     "leakedBytes": 0
   },
   "custom_iter_generic": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "decorator_assert": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "defer_block": {
     "leakedNodes": 0,
     "leakedBytes": 0
   },
@@ -63,27 +23,7 @@
     "leakedNodes": 0,
     "leakedBytes": 0
   },
-  "expr_bodied_fn": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "expr_bodied_recursive_typed": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "file_decorator": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "fn_value_local": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
   "for_range": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "format_helpers": {
     "leakedNodes": 0,
     "leakedBytes": 0
   },
@@ -103,27 +43,11 @@
     "leakedNodes": 0,
     "leakedBytes": 0
   },
-  "if_without_else_stmt": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
   "implicit_dot_variant": {
     "leakedNodes": 0,
     "leakedBytes": 0
   },
-  "interp_string_comptime": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "interpolation": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
   "io_roundtrip": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "iter_combinators": {
     "leakedNodes": 0,
     "leakedBytes": 0
   },
@@ -143,35 +67,7 @@
     "leakedNodes": 0,
     "leakedBytes": 0
   },
-  "let_type_alias": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "loop": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "match_arm_narrows_scrutinee": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
   "match_partial": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "match_struct_pattern_in_union": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "multiline_string": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "null_blockres": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "numeric_add_trait": {
     "leakedNodes": 0,
     "leakedBytes": 0
   },
@@ -187,15 +83,7 @@
     "leakedNodes": 0,
     "leakedBytes": 0
   },
-  "parse_int_match": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
   "path_basics": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "primitive_hash_eq": {
     "leakedNodes": 0,
     "leakedBytes": 0
   },
@@ -207,27 +95,11 @@
     "leakedNodes": 0,
     "leakedBytes": 0
   },
-  "self_ref_struct": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "spread_destructure": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
   "string_bytes": {
     "leakedNodes": 0,
     "leakedBytes": 0
   },
   "string_codepoints": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "struct_defaults": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "struct_spread": {
     "leakedNodes": 0,
     "leakedBytes": 0
   },
@@ -244,34 +116,6 @@
     "leakedBytes": 0
   },
   "trait_dispatch_generic_iter": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "trait_dispatch_param": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "trait_virtual_dispatch": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "transitive_mono": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "tuple_comptime": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "tuple_generic_swap": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "tuple_match_union": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "u32_bitops": {
     "leakedNodes": 0,
     "leakedBytes": 0
   },

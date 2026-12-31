@@ -1,0 +1,533 @@
+# Lower
+
+## snippet
+  storage
+    const BAKED: bool  inline
+    const KNOWN: u64  inline
+    const LENGTHS: i64[]  data pool #0
+    const SEED: string  inline
+    const escaped: string  inline
+    const multi: string  inline
+    const plain: string  inline
+    const raw: string  inline
+  snippet.plain: string: "hello"  // snippet$plain
+  snippet.escaped: string: "a\nb\tc"  // snippet$escaped
+  snippet.raw: string: "C:\\Users\\path"  // snippet$raw
+  snippet.multi: string: "line one\nline two\n"  // snippet$multi
+  snippet.strings :: fn() -> void {  // snippet$strings
+      std.console.println<string>("[hello] [a\nb\tc] [C:\\Users\\path] [line one\nline two\n]")
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(83))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, std_core$Intrinsic$byte_len("hello"))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, std_core$Intrinsic$byte_len("a\nb\tc"))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, std_core$Intrinsic$byte_len("C:\\Users\\path"))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, std_core$Intrinsic$byte_len("line one\nline two\n"))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+  }
+  snippet.string_ops :: fn() -> i32 {  // snippet$string_ops
+      name: string = "world"
+      greeting: string = concat_2("hello, ", name)
+      full: string = concat_2(greeting, "!")
+      if full == "hello, world!" {
+          std.console.println<string>(full)
+          return 0
+      }
+      return 1
+  }
+  snippet.string_repeat :: fn() -> void {  // snippet$string_repeat
+      width: i32 = 3
+      std.console.println<string>(std.core.string.mul("ab", 3))
+      std.console.println<string>(std.core.string.mul("é", 2))
+      std.console.println<string>(concat_7("[", std.core.string.mul("x", 0), "][", std.core.string.mul("x", -1), "][", std.core.string.mul("", 4), "]"))
+      std.console.println<string>(concat_2(std.core.string.mul("-", width), "|"))
+  }
+  snippet.__comptime_BAKED :: fn() -> bool {  // snippet$__comptime_BAKED
+      std_core$Intrinsic$string_compare("apple", "banana") < 0
+  }
+  snippet.BAKED: bool: true  // snippet$BAKED
+  snippet.string_ordering :: fn() -> void {  // snippet$string_ordering
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "operators : ")
+          __off_1 = std.core.write_bool(__buf_0, __off_1, std_core$Intrinsic$string_compare("a", "b") < 0)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_bool(__buf_0, __off_1, std_core$Intrinsic$string_compare("b", "a") < 0)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_bool(__buf_0, __off_1, std_core$Intrinsic$string_compare("a", "a") <= 0)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_bool(__buf_0, __off_1, std_core$Intrinsic$string_compare("a", "b") >= 0)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_bool(__buf_0, __off_1, std_core$Intrinsic$string_compare("b", "a") > 0)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(35))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, "prefix    : ")
+          __off_3 = std.core.write_bool(__buf_2, __off_3, std_core$Intrinsic$string_compare("", "a") < 0)
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_bool(__buf_2, __off_3, std_core$Intrinsic$string_compare("ab", "abc") < 0)
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_bool(__buf_2, __off_3, std_core$Intrinsic$string_compare("abc", "ab") > 0)
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_bool(__buf_2, __off_3, std_core$Intrinsic$string_compare("", "") <= 0)
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(29))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, "bytes     : ")
+          __off_5 = std.core.write_bool(__buf_4, __off_5, std_core$Intrinsic$string_compare("Z", "a") < 0)
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, " ")
+          __off_5 = std.core.write_bool(__buf_4, __off_5, std_core$Intrinsic$string_compare("zz", "zèbre") < 0)
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, " ")
+          __off_5 = std.core.write_bool(__buf_4, __off_5, std_core$Intrinsic$string_compare("é", "z") > 0)
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+      std.console.println<string>({
+          __buf_6: Buffer = std_core$Intrinsic$new_byte_buffer(i64(74))
+          __off_7: i64 = 0
+          __off_7 = std.core.write_string_at(__buf_6, __off_7, "compare   : ")
+          __off_7 = std.core.write_int(__buf_6, __off_7, std_core$Intrinsic$string_compare("a", "b"))
+          __off_7 = std.core.write_string_at(__buf_6, __off_7, " ")
+          __off_7 = std.core.write_int(__buf_6, __off_7, std_core$Intrinsic$string_compare("b", "a"))
+          __off_7 = std.core.write_string_at(__buf_6, __off_7, " ")
+          __off_7 = std.core.write_int(__buf_6, __off_7, std_core$Intrinsic$string_compare("x", "x"))
+          std.core.finish_buffer(__buf_6, __off_7)
+      } :string)
+      std.console.println<string>({
+          __buf_8: Buffer = std_core$Intrinsic$new_byte_buffer(i64(23))
+          __off_9: i64 = 0
+          __off_9 = std.core.write_string_at(__buf_8, __off_9, "generic   : ")
+          __off_9 = std.core.write_bool(__buf_8, __off_9, snippet.less<string>("ant", "bee"))
+          __off_9 = std.core.write_string_at(__buf_8, __off_9, " ")
+          __off_9 = std.core.write_bool(__buf_8, __off_9, snippet.less<string>("bee", "ant"))
+          std.core.finish_buffer(__buf_8, __off_9)
+      } :string)
+      std.console.println<string>({
+          __buf_10: Buffer = std_core$Intrinsic$new_byte_buffer(i64(17))
+          __off_11: i64 = 0
+          __off_11 = std.core.write_string_at(__buf_10, __off_11, "comptime  : ")
+          __off_11 = std.core.write_bool(__buf_10, __off_11, true)
+          std.core.finish_buffer(__buf_10, __off_11)
+      } :string)
+      std.testing.assert_lt<string>("ant", "bee")
+  }
+  snippet.is_vowel :: fn(c: char) -> bool {  // snippet$is_vowel
+      (((c == 'a') || (c == 'e')) || (c == '\u{e9}')) || (c == 'o')
+  }
+  snippet.string_loop_method_call :: fn() -> void {  // snippet$string_loop_method_call
+      vowels: i32 = 0
+      {
+          self: string = "héllo, vader"
+          i: i64 = 0
+          for i < std_core$Intrinsic$byte_len(self) {
+              b: u8 = std_core$Intrinsic$byte_at(self, i)
+              if b < u8(128) {
+                  i = i + i64(1)
+                  c: char = char(b)
+                  if snippet.is_vowel(c) {
+                      vowels = vowels + 1
+                  }
+              } else {
+                  __tup_0: [u32, i64] = std.core.decode_tail(self, b, i)
+                  code: u32 = __tup_0._0
+                  width: i64 = __tup_0._1
+                  i = i + width
+                  c: char = {
+                      if code > u32(55295) {
+                          if (code < u32(57344)) || (code > u32(1114111)) {
+                              std_core$Runtime$panic("value out of range: no Unicode scalar value")
+                          }
+                      }
+                      char(code)
+                  }
+                  if snippet.is_vowel(c) {
+                      vowels = vowels + 1
+                  }
+              }
+          }
+      }
+      std.console.println<i32>(vowels)
+  }
+  snippet.string_chars_held_as_iterator :: fn() -> void {  // snippet$string_chars_held_as_iterator
+      chars: Iterator<char> = std.string.chars("héllo")
+      count: i32 = 0
+      {
+          __iter_0: Iterator<char> = chars
+          for {
+              __step_1: char | Stop = @vcall(std.core.Iterator.next, __iter_0)
+              if __step_1 is Stop {
+                  break
+              } else {
+                  c: char = char(__step_1)
+                  count = count + 1
+              }
+          }
+      }
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_int(__buf_2, __off_3, count)
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+  }
+  snippet.as_string_roundtrip :: fn() -> void {  // snippet$as_string_roundtrip
+      std.console.println<string>(std_core$Runtime$bytes_to_string(std_core$Runtime$bytes("vader")))
+      std.console.println<string>(std_core$Runtime$bytes_to_string(std_core$Runtime$bytes("héllo café 你好")))
+      std.console.println<string>(std_core$Runtime$bytes_to_string(std_core$Runtime$bytes("abcde")[i64(1)..<i64(4)]))
+      e: string = std_core$Runtime$bytes_to_string(std_core$Runtime$bytes(""))
+      std.console.println<string>(concat_3("[", e, "]"))
+  }
+  snippet.char_literal_escapes :: fn() -> void {  // snippet$char_literal_escapes
+      a: char = '{'
+      nl: char = '\n'
+      bs: char = '\\'
+      sq: char = '\''
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "a=")
+          __off_1 = std.core.write_int(__buf_0, __off_1, i32(a))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(23))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, "nl=")
+          __off_3 = std.core.write_int(__buf_2, __off_3, i32(nl))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(23))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, "bs=")
+          __off_5 = std.core.write_int(__buf_4, __off_5, i32(bs))
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+      std.console.println<string>({
+          __buf_6: Buffer = std_core$Intrinsic$new_byte_buffer(i64(23))
+          __off_7: i64 = 0
+          __off_7 = std.core.write_string_at(__buf_6, __off_7, "sq=")
+          __off_7 = std.core.write_int(__buf_6, __off_7, i32(sq))
+          std.core.finish_buffer(__buf_6, __off_7)
+      } :string)
+      b: char = '='
+      std.console.println<string>({
+          __buf_8: Buffer = std_core$Intrinsic$new_byte_buffer(i64(8))
+          __off_9: i64 = 0
+          __off_9 = std.core.write_string_at(__buf_8, __off_9, "eq=")
+          __off_9 = std.core.write_bool(__buf_8, __off_9, b == '=')
+          std.core.finish_buffer(__buf_8, __off_9)
+      } :string)
+  }
+  snippet.all_literals :: fn() -> string {  // snippet$all_literals
+      "abcdefghijklm"
+  }
+  snippet.mixed :: fn(x: string) -> string {  // snippet$mixed
+      concat_3("ab", x, "cd")
+  }
+  snippet.with_empties :: fn(x: string) -> string {  // snippet$with_empties
+      x
+  }
+  snippet.empty_inside_run :: fn() -> string {  // snippet$empty_inside_run
+      "ef"
+  }
+  snippet.all_empty :: fn() -> string {  // snippet$all_empty
+      ""
+  }
+  snippet.interpolated :: fn(x: string) -> string {  // snippet$interpolated
+      concat_3("<", x, ">")
+  }
+  snippet.concat_literal_fold :: fn() -> void {  // snippet$concat_literal_fold
+      x: string = "Z"
+      std.console.println<string>(snippet.all_literals())
+      std.console.println<string>(snippet.mixed(x))
+      std.console.println<string>(snippet.with_empties(x))
+      std.console.println<string>(snippet.empty_inside_run())
+      std.console.println<string>(concat_3("[", snippet.all_empty(), "]"))
+      std.console.println<string>(snippet.interpolated(x))
+  }
+  snippet.SEED: string: "abcdefghijklmnopqrstuvwxyz0123456789-_ABCDEFGHIJKLMNOPQRSTUVWXYZ"  // snippet$SEED
+  snippet.__comptime_KNOWN :: fn() -> u64 {  // snippet$__comptime_KNOWN
+      std_core$Intrinsic$string_hash("content")
+  }
+  snippet.KNOWN: u64: 14353300979366558788  // snippet$KNOWN
+  snippet.string_hash_is_the_same_on_every_target :: fn() -> void {  // snippet$string_hash_is_the_same_on_every_target
+      {
+          __for_arr_0: i64[] = snippet.LENGTHS
+          __for_len_1: i64 = @array.len(__for_arr_0)
+          __for_i_2: i64 = 0
+          for __for_i_2 < __for_len_1 {
+              n: i64 = __for_arr_0[__for_i_2]
+              std.console.println<string>({
+                  __buf_3: Buffer = std_core$Intrinsic$new_byte_buffer(i64(42))
+                  __off_4: i64 = 0
+                  __off_4 = std.core.write_int(__buf_3, __off_4, n)
+                  __off_4 = std.core.write_string_at(__buf_3, __off_4, ": ")
+                  __off_4 = std.core.write_unsigned(__buf_3, __off_4, std_core$Intrinsic$string_hash(std_core$string$Index$at$1("abcdefghijklmnopqrstuvwxyz0123456789-_ABCDEFGHIJKLMNOPQRSTUVWXYZ", Range<i64> {
+                      .start = i64(0),
+                      .end = n,
+                      .inclusive = false,
+                      .done = false,
+                      .cursor = i64(0),
+                  })))
+                  std.core.finish_buffer(__buf_3, __off_4)
+              } :string)
+          } @step {
+              __for_i_2 = __for_i_2 +% i64(1)
+          }
+      }
+      doubled: string = "abcdefghijklmnopqrstuvwxyz0123456789-_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+      std.console.println<string>({
+          __buf_5: Buffer = std_core$Intrinsic$new_byte_buffer(i64(42))
+          __off_6: i64 = 0
+          __off_6 = std.core.write_int(__buf_5, __off_6, std_core$Intrinsic$byte_len(doubled))
+          __off_6 = std.core.write_string_at(__buf_5, __off_6, ": ")
+          __off_6 = std.core.write_unsigned(__buf_5, __off_6, std_core$Intrinsic$string_hash(doubled))
+          std.core.finish_buffer(__buf_5, __off_6)
+      } :string)
+      other: string = "abcdefghijklmnopqrstuvwxyz0123456789-_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+      std.console.println<string>({
+          __buf_7: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
+          __off_8: i64 = 0
+          __off_8 = std.core.write_int(__buf_7, __off_8, std_core$Intrinsic$byte_len(other))
+          __off_8 = std.core.write_string_at(__buf_7, __off_8, ": ")
+          __off_8 = std.core.write_bool(__buf_7, __off_8, std_core$Intrinsic$string_hash(other) == std_core$Intrinsic$string_hash(doubled))
+          std.core.finish_buffer(__buf_7, __off_8)
+      } :string)
+      std.console.println<string>({
+          __buf_9: Buffer = std_core$Intrinsic$new_byte_buffer(i64(5))
+          __off_10: i64 = 0
+          __off_10 = std.core.write_bool(__buf_9, __off_10, u64(14353300979366558788) == std_core$Intrinsic$string_hash("content"))
+          std.core.finish_buffer(__buf_9, __off_10)
+      } :string)
+  }
+  snippet.string_index_invalid_utf8 :: fn() -> void {  // snippet$string_index_invalid_utf8
+      s: string = std_core$Runtime$bytes_to_string([u8(97), u8(169), u8(98), u8(99), u8(100), u8(226), u8(130)] :u8[])
+      std.console.println<i64>(std.core.len(s))
+      {
+          i: i64 = 0
+          __for_hi_0: i64 = std.core.len(s)
+          for i < __for_hi_0 {
+              std.console.println<u32>(u32(std_core$string$Index$at(s, i)))
+          } @step {
+              i = i +% i64(1)
+          }
+      }
+      walked: i64 = 0
+      {
+          self: string = s
+          i: i64 = 0
+          for i < std_core$Intrinsic$byte_len(self) {
+              b: u8 = std_core$Intrinsic$byte_at(self, i)
+              if b < u8(128) {
+                  i = i + i64(1)
+                  _: char = char(b)
+                  walked = walked + i64(1)
+              } else {
+                  __tup_0: [u32, i64] = std.core.decode_tail(self, b, i)
+                  code: u32 = __tup_0._0
+                  width: i64 = __tup_0._1
+                  i = i + width
+                  _: char = {
+                      if code > u32(55295) {
+                          if (code < u32(57344)) || (code > u32(1114111)) {
+                              std_core$Runtime$panic("value out of range: no Unicode scalar value")
+                          }
+                      }
+                      char(code)
+                  }
+                  walked = walked + i64(1)
+              }
+          }
+      }
+      std.console.println<i64>(walked)
+      std.console.println<i64>(std_core$Intrinsic$byte_len(std_core$string$Index$at$1(s, Range<i64> {
+          .start = i64(1),
+          .end = i64(3),
+          .inclusive = false,
+          .done = false,
+          .cursor = i64(1),
+      })))
+      std.console.println<i64>(std_core$Intrinsic$byte_len(std_core$string$Index$at$1(s, Range<i64> {
+          .start = i64(2),
+          .end = i64(10),
+          .inclusive = false,
+          .done = false,
+          .cursor = i64(2),
+      })))
+      std.console.println<i64>(std_core$Intrinsic$byte_len(std_core$string$Index$at$1(s, Range<i64> {
+          .start = i64(4),
+          .end = i64(2),
+          .inclusive = false,
+          .done = false,
+          .cursor = i64(4),
+      })))
+  }
+  snippet.string_index_out_of_range :: fn() -> void {  // snippet$string_index_out_of_range
+      word: string = "abc"
+      idx: i64 = 10
+      ch: char = std_core$string$Index$at(word, idx)
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, i32(ch))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      std.console.println<string>("-- strings")
+      snippet.strings()
+      std.console.println<string>("-- string_ops")
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "result ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.string_ops())
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>("-- string_repeat")
+      snippet.string_repeat()
+      std.console.println<string>("-- string_ordering")
+      snippet.string_ordering()
+      std.console.println<string>("-- string_loop_method_call")
+      snippet.string_loop_method_call()
+      std.console.println<string>("-- string_chars_held_as_iterator")
+      snippet.string_chars_held_as_iterator()
+      std.console.println<string>("-- as_string_roundtrip")
+      snippet.as_string_roundtrip()
+      std.console.println<string>("-- char_literal_escapes")
+      snippet.char_literal_escapes()
+      std.console.println<string>("-- concat_literal_fold")
+      snippet.concat_literal_fold()
+      std.console.println<string>("-- string_hash_is_the_same_on_every_target")
+      snippet.string_hash_is_the_same_on_every_target()
+      std.console.println<string>("-- string_index_invalid_utf8")
+      snippet.string_index_invalid_utf8()
+      std.console.println<string>("-- string_index_out_of_range")
+      snippet.string_index_out_of_range()
+      return 0
+  }
+  snippet.less<string> :: fn(a: string, b: string) -> bool {  // snippet$less__string
+      std_core$Intrinsic$string_compare(a, b) < 0
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  concat_7 :: fn(p0: string, p1: string, p2: string, p3: string, p4: string, p5: string, p6: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      c3: i64 = c2 +% std_core$Intrinsic$byte_len(p3)
+      c4: i64 = c3 +% std_core$Intrinsic$byte_len(p4)
+      c5: i64 = c4 +% std_core$Intrinsic$byte_len(p5)
+      c6: i64 = c5 +% std_core$Intrinsic$byte_len(p6)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c6)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_write_string(buf, c2, p3)
+      std_core$Intrinsic$buffer_write_string(buf, c3, p4)
+      std_core$Intrinsic$buffer_write_string(buf, c4, p5)
+      std_core$Intrinsic$buffer_write_string(buf, c5, p6)
+      std_core$Intrinsic$buffer_intern_string(buf, c6)
+  }
+  std_core$Runtime$panic :: fn(msg: string) -> void
+  concat_3 :: fn(p0: string, p1: string, p2: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c2)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_intern_string(buf, c2)
+  }
+  concat_4 :: fn(p0: string, p1: string, p2: string, p3: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      c3: i64 = c2 +% std_core$Intrinsic$byte_len(p3)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c3)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_write_string(buf, c2, p3)
+      std_core$Intrinsic$buffer_intern_string(buf, c3)
+  }
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<i32>  // std_console$println__i32
+    fn std.console.println<i64>  // std_console$println__i64
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.println<u32>  // std_console$println__u32
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.Range<i64>.contains  // std_core$Range$Contains$contains__i64
+    fn std.core.Range<i64>.next  // std_core$Range$Iterator$next__i64
+    fn std.core.ascii_prefix  // std_core$ascii_prefix
+    fn std.core.codepoint_at_byte  // std_core$codepoint_at_byte
+    fn std.core.codepoint_count  // std_core$codepoint_count
+    fn std.core.codepoint_offset  // std_core$codepoint_offset
+    fn std.core.decode_tail  // std_core$decode_tail
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.i64.step  // std_core$i64$Step$step
+    fn std.core.is_utf8_continuation  // std_core$is_utf8_continuation
+    fn std.core.len  // std_core$len_1
+    fn std.core.string.mul  // std_core$string$Mul$mul
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    fn std_core$string$Index$at
+    fn std_core$string$Index$at$1
+    struct std.core.Buffer  // std_core$Buffer
+    struct std.core.Range<i64>  // std_core$Range__i64
+    struct std.core.Stop  // std_core$Stop
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/string
+    fn std.string.StringChars.next  // std_string$StringChars$std_core$Iterator$next
+    fn std.string.chars  // std_string$chars
+    struct std.string.StringChars  // std_string$StringChars
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/testing
+    fn std.testing.assert_lt<string>  // std_testing$assert_lt__string
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec

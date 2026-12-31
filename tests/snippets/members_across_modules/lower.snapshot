@@ -1,0 +1,366 @@
+# Lower
+
+## snippet
+  snippet.Foo :: struct { x: i32 }  // snippet$Foo
+  snippet.Foo.score :: fn(self: Foo) -> i32 {  // snippet$Foo$snippet_score$Scored$score
+      self.x
+  }
+  snippet.impl_of_imported_trait :: fn() -> void {  // snippet$impl_of_imported_trait
+      fa: Foo = Foo { .x = 7 }
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.Foo.score(fa))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+  }
+  snippet.take :: fn(x: i32) -> i32 {  // snippet$take
+      x + 1
+  }
+  snippet.into_across_modules :: fn() -> void {  // snippet$into_across_modules
+      m: Meters = Meters { .v = 41 }
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.take(snippet.measures.Meters.into(m)))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>(std.core.f64.to_string(f64(snippet.measures.Celsius.add(snippet.measures.warmer(Celsius(30.0)), Celsius(0.5)))))
+  }
+  snippet.in_metres :: fn(l: Length) -> i32 {  // snippet$in_metres
+      l.metres
+  }
+  snippet.into_between_same_named_types :: fn() -> void {  // snippet$into_between_same_named_types
+      f: Length = Length { .feet = 2 }
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.in_metres(snippet.feet.Length.into(f)))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+  }
+  snippet.Tile :: struct {}  // snippet$Tile
+  snippet.Tile.make :: fn(self: Tile) -> i32 {  // snippet$Tile$snippet_makers$Maker$make
+      4
+  }
+  snippet.Tile.info :: fn(self: Tile) -> Info {  // snippet$Tile$snippet_makers$Maker$info
+      Info { .label = "square" }
+  }
+  snippet.Circle :: struct {}  // snippet$Circle
+  snippet.Circle.make :: fn(self: Circle) -> string {  // snippet$Circle$snippet_makers$Maker$make
+      "circle"
+  }
+  snippet.Circle.info :: fn(self: Circle) -> Info {  // snippet$Circle$snippet_makers$Maker$info
+      Info { .label = "round" }
+  }
+  snippet.impl_member_takes_its_trait_return :: fn() -> void {  // snippet$impl_member_takes_its_trait_return
+      square: Maker<i32> = Tile {}
+      circle: Maker<string> = Circle {}
+      std.console.println<string>({
+          __p_0: i32 = @vcall(snippet.makers.Maker.make, square)
+          __p_1: string = @vcall(snippet.makers.Maker.info, square).label
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_1))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_int(__buf_2, __off_3, __p_0)
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, __p_1)
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      std.console.println<string>(concat_3(@vcall(snippet.makers.Maker.make, circle), " ", @vcall(snippet.makers.Maker.info, circle).label))
+  }
+  snippet.Crate :: struct { n: i32 }  // snippet$Crate
+  snippet.Crate.size :: fn(self: Crate) -> i32 {  // snippet$Crate$snippet_sizes$Sized$size
+      self.n
+  }
+  snippet.Crate.doubled :: fn(self: Crate) -> i32 {  // snippet$Crate$snippet_sizes$Sized$doubled
+      snippet.Crate.size(self) * 2
+  }
+  snippet.Crate.scale :: fn(self: Crate, by: i32) -> i32 {  // snippet$Crate$snippet_sizes$Scaled$scale
+      self.n * by
+  }
+  snippet.Crate.label :: fn(self: Crate, unit: Unit) -> string {  // snippet$Crate$snippet_sizes$Labelled$label
+      {
+          __p_0: i32 = self.n
+          __p_1: string = unit.symbol
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_1))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_int(__buf_2, __off_3, __p_0)
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, __p_1)
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string
+  }
+  snippet.impl_of_a_namespaced_trait :: fn() -> void {  // snippet$impl_of_a_namespaced_trait
+      c: Crate = Crate { .n = 7 }
+      sized: string = {
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.Crate.size(c))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.Crate.doubled(c))
+          std.core.finish_buffer(__buf_0, __off_1)
+      }
+      label: string = snippet.Crate.label(c, Unit { .symbol = "kg" })
+      std.console.println<string>({
+          __p_2: string = sized
+          __p_3: i32 = snippet.Crate.scale(c, 3)
+          __p_4: i32 = snippet.sizes.total<Crate>([c, Crate { .n = 1 }] :Crate[])
+          __p_5: string = label
+          __buf_6: Buffer = std_core$Intrinsic$new_byte_buffer(i64(43) +% (std_core$Intrinsic$byte_len(__p_2) +% std_core$Intrinsic$byte_len(__p_5)))
+          __off_7: i64 = 0
+          __off_7 = std.core.write_string_at(__buf_6, __off_7, __p_2)
+          __off_7 = std.core.write_string_at(__buf_6, __off_7, " ")
+          __off_7 = std.core.write_int(__buf_6, __off_7, __p_3)
+          __off_7 = std.core.write_string_at(__buf_6, __off_7, " ")
+          __off_7 = std.core.write_int(__buf_6, __off_7, __p_4)
+          __off_7 = std.core.write_string_at(__buf_6, __off_7, " ")
+          __off_7 = std.core.write_string_at(__buf_6, __off_7, __p_5)
+          std.core.finish_buffer(__buf_6, __off_7)
+      } :string)
+  }
+  snippet.Square :: struct { side: i32 }  // snippet$Square
+  snippet.Square.area :: fn(self: Square) -> i32 {  // snippet$Square$snippet_shapes$Shape$area
+      self.side * self.side
+  }
+  snippet.Square.scaled :: fn(self: Square, by: Factor) -> i32 {  // snippet$Square$snippet_shapes$Shape$scaled
+      snippet.Square.area(self) * by.n
+  }
+  snippet.Square.unit :: fn(self: Square) -> Factor {  // snippet$Square$snippet_shapes$Shape$unit
+      Factor { .n = snippet.Square.area(self) }
+  }
+  snippet.Square.double :: fn(self: Square) -> i32 {  // snippet$Square$snippet_shapes$Shape$double
+      snippet.Square.area(self) * 2
+  }
+  snippet.trait_default_signature_in_its_module :: fn() -> void {  // snippet$trait_default_signature_in_its_module
+      q: Square = Square { .side = 3 }
+      u: Factor = snippet.Square.unit(q)
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(25))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "unit ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, u.n)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, "scaled ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, snippet.Square.scaled(q, u))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      doubled: i32 = snippet.Square.double(q)
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, "double ")
+          __off_5 = std.core.write_int(__buf_4, __off_5, doubled)
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+  }
+  snippet.Point :: struct { x: i32 }  // snippet$Point
+  snippet$Point$snippet_tr__a$Describe$describe :: fn(self: Point) -> string {
+      {
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "a ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, self.x)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string
+  }
+  snippet.show_a :: fn(d: Describe) -> string {  // snippet$show_a
+      @vcall(snippet_tr__a$Describe.describe, d)
+  }
+  snippet.two_traits_of_one_name :: fn() -> void {  // snippet$two_traits_of_one_name
+      p: Point = Point { .x = 1 }
+      std.console.println<string>(snippet.show_a(p))
+      std.console.println<string>(snippet.show_b(p))
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      std.console.println<string>("-- impl_of_imported_trait")
+      snippet.impl_of_imported_trait()
+      std.console.println<string>("-- into_across_modules")
+      snippet.into_across_modules()
+      std.console.println<string>("-- into_between_same_named_types")
+      snippet.into_between_same_named_types()
+      std.console.println<string>("-- impl_member_takes_its_trait_return")
+      snippet.impl_member_takes_its_trait_return()
+      std.console.println<string>("-- impl_of_a_namespaced_trait")
+      snippet.impl_of_a_namespaced_trait()
+      std.console.println<string>("-- trait_default_signature_in_its_module")
+      snippet.trait_default_signature_in_its_module()
+      std.console.println<string>("-- two_traits_of_one_name")
+      snippet.two_traits_of_one_name()
+      return 0
+  }
+  snippet$Point$snippet_tr__b$Describe$describe :: fn(self: Point) -> string {
+      {
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "b ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, self.x)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string
+  }
+  snippet.show_b :: fn(d: Describe) -> string {  // snippet$show_b
+      @vcall(snippet_tr__b$Describe.describe, d)
+  }
+  concat_3 :: fn(p0: string, p1: string, p2: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c2)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_intern_string(buf, c2)
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  vtable snippet.makers.Maker.info for Circle  snippet.Circle.info  // snippet$Circle$snippet_makers$Maker$info
+  vtable snippet.makers.Maker.info for Tile  snippet.Tile.info  // snippet$Tile$snippet_makers$Maker$info
+  vtable snippet.makers.Maker.make for Circle  snippet.Circle.make  // snippet$Circle$snippet_makers$Maker$make
+  vtable snippet.makers.Maker.make for Tile  snippet.Tile.make  // snippet$Tile$snippet_makers$Maker$make
+  vtable snippet.sizes.Labelled.label for Crate  snippet.Crate.label  // snippet$Crate$snippet_sizes$Labelled$label
+  vtable snippet.sizes.Scaled.scale for Crate  snippet.Crate.scale  // snippet$Crate$snippet_sizes$Scaled$scale
+  vtable snippet.sizes.Sized.doubled for Crate  snippet.Crate.doubled  // snippet$Crate$snippet_sizes$Sized$doubled
+  vtable snippet.sizes.Sized.size for Crate  snippet.Crate.size  // snippet$Crate$snippet_sizes$Sized$size
+  vtable snippet_score$Scored.score for Foo  snippet.Foo.score  // snippet$Foo$snippet_score$Scored$score
+  vtable snippet_shapes$Shape.area for Square  snippet.Square.area  // snippet$Square$snippet_shapes$Shape$area
+  vtable snippet_shapes$Shape.double for Square  snippet.Square.double  // snippet$Square$snippet_shapes$Shape$double
+  vtable snippet_shapes$Shape.scaled for Square  snippet.Square.scaled  // snippet$Square$snippet_shapes$Shape$scaled
+  vtable snippet_shapes$Shape.unit for Square  snippet.Square.unit  // snippet$Square$snippet_shapes$Shape$unit
+  vtable snippet_tr__a$Describe.describe for Point  snippet$Point$snippet_tr__a$Describe$describe
+  vtable snippet_tr__b$Describe.describe for Point  snippet$Point$snippet_tr__b$Describe$describe
+
+## snippet/feet
+  snippet.feet.Length.into :: fn(self: Length) -> Length {  // snippet_feet$Length$std_core$Into$into
+      Length { .metres = self.feet + 40 }
+  }
+  snippet.feet.Length :: struct { feet: i32 }  // snippet_feet$Length
+  vtable std.core.Into.into for Length  snippet.feet.Length.into  // snippet_feet$Length$std_core$Into$into
+
+## snippet/makers
+  snippet.makers.Info :: struct { label: string }  // snippet_makers$Info
+
+## snippet/measures
+  snippet.measures.warmer :: fn(c: Celsius) -> Celsius {  // snippet_measures$warmer
+      snippet.measures.Celsius.add(c, Celsius(1.0))
+  }
+  snippet.measures.Meters.into :: fn(self: Meters) -> i32 {  // snippet_measures$Meters$std_core$Into$into
+      self.v
+  }
+  snippet.measures.Celsius.add :: fn(self: Celsius, other: Celsius) -> Celsius {  // snippet_measures$Celsius$std_core$Add$add
+      Celsius(f64(self) + f64(other))
+  }
+  snippet.measures.Meters :: struct { v: i32 }  // snippet_measures$Meters
+  snippet_measures$Celsius$Equals$equals :: fn(self: Celsius, other: Celsius) -> bool {
+      self == other
+  }
+  snippet_measures$Celsius$Equals$equals$guard :: fn(self: Celsius, other: Any) -> bool {
+      (other is Celsius) && snippet_measures$Celsius$Equals$equals(self, Celsius(other))
+  }
+  vtable std.core.Add.add for Celsius  snippet.measures.Celsius.add  // snippet_measures$Celsius$std_core$Add$add
+  vtable std.core.Equals.equals for Celsius  snippet_measures$Celsius$Equals$equals$guard
+  vtable std.core.Into.into for Meters  snippet.measures.Meters.into  // snippet_measures$Meters$std_core$Into$into
+
+## snippet/metres
+  snippet.metres.Length :: struct { metres: i32 }  // snippet_metres$Length
+
+## snippet/score
+
+## snippet/shapes
+
+## snippet/sizes
+  snippet.sizes.total<Crate> :: fn(xs: Crate[]) -> i32 {  // snippet_sizes$total__snippet_Crate
+      sum: i32 = 0
+      {
+          __for_arr_0: Crate[] = xs
+          __for_len_1: i64 = @array.len(__for_arr_0)
+          __for_i_2: i64 = 0
+          for __for_i_2 < __for_len_1 {
+              x: Crate = __for_arr_0[__for_i_2]
+              sum = sum + snippet.Crate.size(x)
+          } @step {
+              __for_i_2 = __for_i_2 +% i64(1)
+          }
+      }
+      return sum
+  }
+  snippet.sizes.Unit :: struct { symbol: string }  // snippet_sizes$Unit
+
+## snippet/tr_a
+
+## snippet/tr_b
+
+## snippet/units
+  snippet.units.Factor :: struct { n: i32 }  // snippet_units$Factor
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    const POW5_128: u64[]  data pool #0
+    fn std.core.b2u  // std_core$b2u
+    fn std.core.chosen  // std_core$chosen
+    fn std.core.decimal_exponent  // std_core$decimal_exponent
+    fn std.core.decimal_width  // std_core$decimal_width
+    fn std.core.f64.to_string  // std_core$f64$Display$to_string
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.floor_log10_pow2  // std_core$floor_log10_pow2
+    fn std.core.floor_log10_three_quarters_pow2  // std_core$floor_log10_three_quarters_pow2
+    fn std.core.floor_log2_pow10  // std_core$floor_log2_pow10
+    fn std.core.format_f64  // std_core$format_f64
+    fn std.core.insert_point  // std_core$insert_point
+    fn std.core.minus_shifted  // std_core$minus_shifted
+    fn std.core.plus_shifted  // std_core$plus_shifted
+    fn std.core.power_of_ten  // std_core$power_of_ten
+    fn std.core.render  // std_core$render
+    fn std.core.round_to_odd  // std_core$round_to_odd
+    fn std.core.shifted  // std_core$shifted
+    fn std.core.shortest_between  // std_core$shortest_between
+    fn std.core.shortest_f64  // std_core$shortest_f64
+    fn std.core.shortest_f64_at  // std_core$shortest_f64_at
+    fn std.core.umul128  // std_core$umul128
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_decimal  // std_core$write_decimal
+    fn std.core.write_digits  // std_core$write_digits
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std.core.write_zeros  // std_core$write_zeros
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec

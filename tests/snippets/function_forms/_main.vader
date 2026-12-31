@@ -1,0 +1,159 @@
+// Function declarations: expression bodies, an impl written after the call, decorators, and
+// declarations that nothing calls.
+
+module "snippet"
+
+import "std/console"
+
+// ---- fn_decl -------------------------------------------------------------------
+
+PROCESS :: CLibrary { .headers = ["<stdlib.h>"] }
+
+export add :: fn(a: i32, b: i32) -> i32 {
+    return a + b
+}
+
+export greet :: fn(name: string, prefix: string = "Hello") -> string {
+    return prefix
+}
+
+@extern(PROCESS)
+export host_log :: fn(level: i32, msg: string) -> void
+
+fn_decl :: fn() -> void {
+    println("${add(2, 3)} ${greet("Vader")} ${greet("Vader", "Hi")}")
+}
+
+// ---- decorators_ok -------------------------------------------------------------
+
+ENV :: CLibrary { .name = "env", .headers = ["env.h"] }
+
+@extern(ENV, "console_log")
+export log :: fn(ptr: i32, len: i32)
+
+@test
+export test_log :: fn() {
+    log(0, 0)
+}
+
+// `log` binds `console_log` of library `env`, which no native build links, so
+// only the `@test` calls it: running shows the decorated declarations build.
+decorators_ok :: fn() -> i32 = 0
+
+// ---- expr_bodied_fn ------------------------------------------------------------
+
+// Expression-bodied functions (`name :: fn(...) = expr`): the return type comes from the
+// body, generic or not, and a call may stand above the declaration.
+
+square :: fn(x: i32) = x * x
+
+max :: fn(a: f64, b: f64) = if a > b { a } else { b }
+
+// Forward reference: `b` calls `a` declared after it. The fixpoint
+// inference resolves them in dependency order.
+b :: fn(x: i32) = a(x) + 1
+a :: fn(x: i32) = x * 10
+
+// Generic one-liner.
+id :: fn<T>(x: T) = x
+
+expr_bodied_fn :: fn() -> void {
+    println("${square(7)}")
+    println("${max(3.5, 7.2)}")
+    println("${max(10.0, 4.0)}")
+    println("${b(5)}")
+    println("${id(42)}")
+    println("${id(7.5)}")
+    println(id("hello"))
+}
+
+// ---- expr_bodied_recursive_typed -----------------------------------------------
+
+// A recursive expression-bodied function writes its return type: its body cannot give it
+// (T3034).
+
+fact :: fn(n: i32) -> i32 = if n <= 1 { 1 } else { n * fact(n - 1) }
+
+fib :: fn(n: i32) -> i32 = if n < 2 { n } else { fib(n - 1) + fib(n - 2) }
+
+expr_bodied_recursive_typed :: fn() -> void {
+    println("fact(5)=${fact(5)} fib(10)=${fib(10)}")
+}
+
+// ---- impl_method_forward_use ---------------------------------------------------
+
+// A trait member called above the impl that declares it: declarations have no order.
+
+Counter :: struct { n: i32 }
+
+Bump :: trait {
+    bump :: fn(self) -> i32
+}
+
+run :: fn(c: Counter) -> i32 = c.bump()
+
+Counter implements Bump {
+    bump :: fn(self) -> i32 = self.n + 1
+}
+
+impl_method_forward_use :: fn() -> void {
+    println("bumped=${run(Counter { .n = 41 })}")
+}
+
+// ---- extern_refused_declared ---------------------------------------------------
+
+// A foreign function its binding refuses (`@c_refused`) stays declared, as its
+// header has it, and nothing checks what would cross it: `consume` takes a
+// struct with no C mirror, which no call could pass. The program builds and
+// runs on both engines as long as nothing uses it.
+
+export Opaque :: struct {
+    bits: i32
+}
+
+@c_refused("a struct with no C mirror crosses by value")
+@extern(PROCESS, "consume")
+export consume :: fn(o: Opaque) -> void
+
+extern_refused_declared :: fn() -> void {
+    println("declared, never used")
+}
+
+// ---- target_group_left_unused --------------------------------------------------
+
+// A `@target` group with a body for WebAssembly alone, on a host target where no
+// body covers it: nothing the program runs uses it, so it builds, and leaves no
+// import behind. `describe` names it and is never called.
+
+@target
+wasm_tag :: fn() -> i32
+
+@target(.Wasi)
+wasm_tag :: fn() -> i32 = 1
+
+@allow_unused
+describe :: fn() -> i32 = wasm_tag() + 1
+
+target_group_left_unused :: fn() -> void {
+    println("built without a body for the host")
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- fn_decl")
+    fn_decl()
+    println("-- decorators_ok")
+    println("result ${decorators_ok()}")
+    println("-- expr_bodied_fn")
+    expr_bodied_fn()
+    println("-- expr_bodied_recursive_typed")
+    expr_bodied_recursive_typed()
+    println("-- impl_method_forward_use")
+    impl_method_forward_use()
+    println("-- extern_refused_declared")
+    extern_refused_declared()
+    println("-- target_group_left_unused")
+    target_group_left_unused()
+    return 0
+}

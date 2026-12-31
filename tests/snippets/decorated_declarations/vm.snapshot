@@ -1,0 +1,19 @@
+# stdout
+-- command_option_parameter_decorator
+example.org:30 (3)
+-- json_name_field_decorator
+7 vader 0
+-- status_reason_variant_decorator
+404 true 503
+-- route_decorator_declared
+GET /users/{id} 0
+POST /users 1
+-- route_methods_variadic
+users
+pong
+item
+-- auto_beside_a_type_named_display
+Left of 80
+Right of 80
+# exit
+0

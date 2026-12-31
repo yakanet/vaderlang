@@ -1,0 +1,65 @@
+# stdout
+-- closure_callback
+result 123
+-- closure_in_generic_fn
+7
+-- lambda_spread_capture
+10 2
+-- unused_lambda_param
+7
+6
+result 0
+-- local_fn_expression_body
+42 4
+60
+-- const_block_closure
+15
+100
+-- map_named_callback
+named: 2 b b!
+lambda: 2 a!
+struct: b
+-- scalarised_fn_taken_as_value
+direct a=10 b=11
+value  c=20 d=21
+result 62
+-- fn_value_local
+local: 5
+argument: 42
+array: 14
+field: 20
+-- generic_lambda_binder_order
+empty=0 filled=5
+-- function_type_alias
+tick
+4 1002
+18
+-- capture_loop_var
+thunk a
+thunk b
+thunk c
+range body i=0
+range defer i=0
+range body i=1
+range defer i=1
+range body i=2
+range defer i=2
+mapped 0
+mapped 10
+mapped 20
+filtered defer z=0
+filtered defer z=2
+filtered defer z=4
+nested n=7
+nested n=8
+-- defer_in_lambda
+lambda body
+uses outer captured-x
+lambda inner cleanup
+--- now panic case ---
+about to boom
+panic defer in lambda saw captured-x
+# stderr
+vader: trap: i32.div by zero: 5 / 0
+# exit
+134

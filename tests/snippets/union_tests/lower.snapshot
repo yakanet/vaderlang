@@ -1,0 +1,505 @@
+# Lower
+
+## snippet
+  snippet.classify :: fn(x: i32 | null | string) -> string {  // snippet$classify
+      return {
+          __scrut_0: i32 | null | string = x
+          if (__scrut_0 is i32) && (i32(x) > 0) {
+              "positive"
+          } else if __scrut_0 is i32 {
+              "non-positive"
+          } else if __scrut_0 is string {
+              string(x)
+          } else if __scrut_0 is null {
+              "nothing"
+          } else {
+              @unreachable("non-exhaustive match (T3013 should have caught this)")
+          } :string
+      } :string
+  }
+  snippet.match_expr :: fn() -> void {  // snippet$match_expr
+      std.console.println<string>(concat_7(snippet.classify(5), " ", snippet.classify(-1), " ", snippet.classify("hi"), " ", snippet.classify(null)))
+  }
+  snippet.byte_count :: fn(x: string | u8[]) -> i64 {  // snippet$byte_count
+      if x is string {
+          return @array.len(std_core$Runtime$bytes(string(x)))
+      }
+      return @array.len(u8[](x))
+  }
+  snippet.union_array_param :: fn() -> void {  // snippet$union_array_param
+      a: u8[*] = [u8(1), u8(2), u8(3), u8(4)] :u8[*]
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(62))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.byte_count("hi"))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.byte_count(std_core$Runtime$bytes("hi")))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.byte_count(a))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+  }
+  snippet.Cat :: struct { name: string }  // snippet$Cat
+  snippet.Dog :: struct { sound: string }  // snippet$Dog
+  snippet.Fish :: struct { fins: i32 }  // snippet$Fish
+  snippet.is_pet :: fn(v: Cat | Dog | Fish) -> bool {  // snippet$is_pet
+      v is Cat | Dog
+  }
+  snippet.is_union_runtime :: fn() -> void {  // snippet$is_union_runtime
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(5))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_bool(__buf_0, __off_1, snippet.is_pet(Cat { .name = "felix" }))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(5))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_bool(__buf_2, __off_3, snippet.is_pet(Dog { .sound = "woof" }))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(5))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_bool(__buf_4, __off_5, snippet.is_pet(Fish { .fins = 4 }))
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+  }
+  snippet.maybe_direction :: fn(found: bool) -> Direction | null {  // snippet$maybe_direction
+      if found { Direction(1) } else { null } :Direction | null
+  }
+  snippet.maybe_count :: fn(found: bool) -> i32 | null {  // snippet$maybe_count
+      if found { 0 } else { null } :i32 | null
+  }
+  snippet.union_scalar_equality :: fn() -> void {  // snippet$union_scalar_equality
+      v: Direction | null = snippet.maybe_direction(true)
+      none: Direction | null = snippet.maybe_direction(false)
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(17))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_bool(__buf_0, __off_1, v == Direction(1))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_bool(__buf_0, __off_1, v == Direction(0))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_bool(__buf_0, __off_1, v != Direction(1))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(17))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_bool(__buf_2, __off_3, none == Direction(0))
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_bool(__buf_2, __off_3, Direction(0) == none)
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_bool(__buf_2, __off_3, none != Direction(0))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      zero: i32 | null = snippet.maybe_count(true)
+      missing: i32 | null = snippet.maybe_count(false)
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(29))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_bool(__buf_4, __off_5, zero == 0)
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, " ")
+          __off_5 = std.core.write_bool(__buf_4, __off_5, 0 == zero)
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, " ")
+          __off_5 = std.core.write_bool(__buf_4, __off_5, missing == 0)
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, " ")
+          __off_5 = std.core.write_bool(__buf_4, __off_5, missing != 0)
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, " ")
+          __off_5 = std.core.write_bool(__buf_4, __off_5, zero == 1)
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+  }
+  snippet.pick :: fn(n: i32) -> Color | null {  // snippet$pick
+      if n == 0 {
+          return null
+      }
+      if n == 1 {
+          return Color(0)
+      }
+      return Color(1)
+  }
+  snippet.enum_compared_beside_null :: fn() -> void {  // snippet$enum_compared_beside_null
+      {
+          n: i32 = 0
+          for n < 3 {
+              c: Color | null = snippet.pick(n)
+              std.console.println<string>({
+                  __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(17))
+                  __off_1: i64 = 0
+                  __off_1 = std.core.write_bool(__buf_0, __off_1, c == Color(0))
+                  __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+                  __off_1 = std.core.write_bool(__buf_0, __off_1, c != Color(1))
+                  __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+                  __off_1 = std.core.write_bool(__buf_0, __off_1, Color(1) == c)
+                  std.core.finish_buffer(__buf_0, __off_1)
+              } :string)
+          } @step {
+              n = n +% 1
+          }
+      }
+  }
+  snippet.null_from_branches :: fn(c: bool) -> null | string {  // snippet$null_from_branches
+      x: null = if c { null } else { null }
+      if x == null {
+          return "got null"
+      }
+      return null
+  }
+  snippet.null_blockres :: fn() -> void {  // snippet$null_blockres
+      {
+          __scrut_0: null | string = snippet.null_from_branches(true)
+          if __scrut_0 is string {
+              std.console.println<string>("got string")
+          } else if __scrut_0 is null {
+              std.console.println<string>("nothing")
+          } else {
+              @unreachable("non-exhaustive match (T3013 should have caught this)")
+          }
+      }
+  }
+  snippet.Point :: struct { x: i32 }  // snippet$Point
+  snippet.Point.equals :: fn(self: Point, other: Point) -> bool {  // snippet$Point$std_core$Equals$equals
+      self.x == other.x
+  }
+  snippet.null_meets_an_equals_bound :: fn() -> void {  // snippet$null_meets_an_equals_bound
+      counts: (i32 | null)[] = [1, null] :(i32 | null)[]
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "scalars : ")
+          __off_1 = std.core.write_bool(__buf_0, __off_1, std.core.(i32 | null)[].contains(counts, null))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_bool(__buf_0, __off_1, std.core.(i32 | null)[].contains(counts, 1))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_bool(__buf_0, __off_1, std.core.(i32 | null)[].contains(counts, 2))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, "content : ")
+          __off_3 = std.core.write_bool(__buf_2, __off_3, std.core.content_equals<i32 | null>(counts, [1, null] :(i32 | null)[]))
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_bool(__buf_2, __off_3, std.core.content_equals<i32 | null>(counts, [null, 1] :(i32 | null)[]))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      points: (null | Point)[] = [Point { .x = 1 }, null] :(null | Point)[]
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, "structs : ")
+          __off_5 = std.core.write_bool(__buf_4, __off_5, std.core.(null | Point)[].contains(points, null))
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, " ")
+          __off_5 = std.core.write_bool(__buf_4, __off_5, std.core.(null | Point)[].contains(points, Point { .x = 2 }))
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+      none: null | Point = null
+      some: null | Point = Point { .x = 1 }
+      std.console.println<string>({
+          __buf_6: Buffer = std_core$Intrinsic$new_byte_buffer(i64(33))
+          __off_7: i64 = 0
+          __off_7 = std.core.write_string_at(__buf_6, __off_7, "generic : ")
+          __off_7 = std.core.write_bool(__buf_6, __off_7, snippet.same<null | Point>(none, none))
+          __off_7 = std.core.write_string_at(__buf_6, __off_7, " ")
+          __off_7 = std.core.write_bool(__buf_6, __off_7, snippet.same<null | Point>(none, some))
+          __off_7 = std.core.write_string_at(__buf_6, __off_7, " ")
+          __off_7 = std.core.write_bool(__buf_6, __off_7, snippet.same<null | Point>(some, none))
+          __off_7 = std.core.write_string_at(__buf_6, __off_7, " ")
+          __off_7 = std.core.write_bool(__buf_6, __off_7, snippet.same<null | Point>(some, some))
+          std.core.finish_buffer(__buf_6, __off_7)
+      } :string)
+  }
+  snippet.P :: struct { x: i32 }  // snippet$P
+  snippet.Q :: struct { y: string }  // snippet$Q
+  snippet.show :: fn(a: null | P | Q) -> string {  // snippet$show
+      {
+          if a is null {
+              "null"
+          } else if a is P {
+              {
+                  __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(26))
+                  __off_1: i64 = 0
+                  __off_1 = std.core.write_string_at(__buf_0, __off_1, "P.x = ")
+                  __off_1 = std.core.write_int(__buf_0, __off_1, P(a).x)
+                  std.core.finish_buffer(__buf_0, __off_1)
+              } :string
+          } else if a is Q {
+              concat_2("Q.y = ", Q(a).y)
+          } else {
+              @unreachable("non-exhaustive match (T3013 should have caught this)")
+          } :string
+      } :string
+  }
+  snippet.match_arm_narrows_scrutinee :: fn() -> void {  // snippet$match_arm_narrows_scrutinee
+      std.console.println<string>(snippet.show(P { .x = 42 }))
+      std.console.println<string>(snippet.show(Q { .y = "hello" }))
+      std.console.println<string>(snippet.show(null))
+  }
+  snippet.Dot :: struct { x: i32, y: i32 }  // snippet$Dot
+  snippet.describe :: fn(value: Dot | null) -> string {  // snippet$describe
+      out: string = {
+          if value is null {
+              "null"
+          } else if value is Dot {
+              x: i32 = Dot(value).x
+              y: i32 = Dot(value).y
+              {
+                  __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(44))
+                  __off_1: i64 = 0
+                  __off_1 = std.core.write_string_at(__buf_0, __off_1, "(")
+                  __off_1 = std.core.write_int(__buf_0, __off_1, x)
+                  __off_1 = std.core.write_string_at(__buf_0, __off_1, ", ")
+                  __off_1 = std.core.write_int(__buf_0, __off_1, y)
+                  __off_1 = std.core.write_string_at(__buf_0, __off_1, ")")
+                  std.core.finish_buffer(__buf_0, __off_1)
+              } :string
+          } else {
+              @unreachable("non-exhaustive match (T3013 should have caught this)")
+          } :string
+      }
+      return out
+  }
+  snippet.match_struct_pattern_in_union :: fn() -> void {  // snippet$match_struct_pattern_in_union
+      std.console.println<string>(snippet.describe(Dot { .x = 3, .y = 4 }))
+      std.console.println<string>(snippet.describe(null))
+  }
+  snippet.Err :: struct { msg: string }  // snippet$Err
+  snippet.scale :: fn(factor: u64) -> Err | u64 {  // snippet$scale
+      if factor == u64(0) {
+          return Err { .msg = "zero" }
+      }
+      return (factor * u64(10)) + u64(2)
+  }
+  snippet.show_scaled :: fn(factor: u64) -> i32 {  // snippet$show_scaled
+      {
+          __scrut_0: Err | u64 = snippet.scale(factor)
+          n: Err | u64 = __scrut_0
+          if __scrut_0 is u64 {
+              {
+                  return i32(u64(n))
+              }
+          } else if __scrut_0 is Err {
+              {
+                  return -1
+              }
+          } else {
+              @unreachable("non-exhaustive match (T3013 should have caught this)")
+          }
+      }
+  }
+  snippet.union_computed_u64 :: fn() -> void {  // snippet$union_computed_u64
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(25))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "four=")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.show_scaled(u64(4)))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(26))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, "forty=")
+          __off_3 = std.core.write_int(__buf_2, __off_3, snippet.show_scaled(u64(40)))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(25))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, "zero=")
+          __off_5 = std.core.write_int(__buf_4, __off_5, snippet.show_scaled(u64(0)))
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+  }
+  snippet.A :: struct { a: i32 }  // snippet$A
+  snippet.A.message :: fn(self: A) -> string {  // snippet$A$std_core$Error$message
+      {
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "a:")
+          __off_1 = std.core.write_int(__buf_0, __off_1, self.a)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string
+  }
+  snippet.B :: struct { b: i32 }  // snippet$B
+  snippet.B.message :: fn(self: B) -> string {  // snippet$B$std_core$Error$message
+      {
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "b:")
+          __off_1 = std.core.write_int(__buf_0, __off_1, self.b)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string
+  }
+  snippet.widen :: fn(v: A | string) -> Error | string {  // snippet$widen
+      v
+  }
+  snippet.only_string :: fn(s: string) -> string {  // snippet$only_string
+      s
+  }
+  snippet.tail_string :: fn(x: A | B | string) -> string {  // snippet$tail_string
+      if x is Error {
+          return "was-error"
+      }
+      return snippet.only_string(string(x))
+  }
+  snippet.error_union_widen :: fn() -> void {  // snippet$error_union_widen
+      {
+          __scrut_0: Error | string = snippet.widen("hello")
+          e: Error | string = __scrut_0
+          if __scrut_0 is Error {
+              std.console.println<string>(concat_2("err ", @vcall(std.core.Error.message, Error(e))))
+          } else if __scrut_0 is string {
+              std.console.println<string>(concat_2("str ", string(e)))
+          } else {
+              @unreachable("non-exhaustive match (T3013 should have caught this)")
+          }
+      }
+      std.console.println<string>(snippet.tail_string("plain"))
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      std.console.println<string>("-- match_expr")
+      snippet.match_expr()
+      std.console.println<string>("-- union_array_param")
+      snippet.union_array_param()
+      std.console.println<string>("-- is_union_runtime")
+      snippet.is_union_runtime()
+      std.console.println<string>("-- union_scalar_equality")
+      snippet.union_scalar_equality()
+      std.console.println<string>("-- enum_compared_beside_null")
+      snippet.enum_compared_beside_null()
+      std.console.println<string>("-- null_blockres")
+      snippet.null_blockres()
+      std.console.println<string>("-- null_meets_an_equals_bound")
+      snippet.null_meets_an_equals_bound()
+      std.console.println<string>("-- match_arm_narrows_scrutinee")
+      snippet.match_arm_narrows_scrutinee()
+      std.console.println<string>("-- match_struct_pattern_in_union")
+      snippet.match_struct_pattern_in_union()
+      std.console.println<string>("-- union_computed_u64")
+      snippet.union_computed_u64()
+      std.console.println<string>("-- error_union_widen")
+      snippet.error_union_widen()
+      return 0
+  }
+  snippet.same<null | Point> :: fn(a: AnyObject, b: AnyObject) -> bool {  // snippet$same__AnyObject
+      @vcall(std.core.Equals.equals, a, b)
+  }
+  concat_7 :: fn(p0: string, p1: string, p2: string, p3: string, p4: string, p5: string, p6: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      c3: i64 = c2 +% std_core$Intrinsic$byte_len(p3)
+      c4: i64 = c3 +% std_core$Intrinsic$byte_len(p4)
+      c5: i64 = c4 +% std_core$Intrinsic$byte_len(p5)
+      c6: i64 = c5 +% std_core$Intrinsic$byte_len(p6)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c6)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_write_string(buf, c2, p3)
+      std_core$Intrinsic$buffer_write_string(buf, c3, p4)
+      std_core$Intrinsic$buffer_write_string(buf, c4, p5)
+      std_core$Intrinsic$buffer_write_string(buf, c5, p6)
+      std_core$Intrinsic$buffer_intern_string(buf, c6)
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  snippet$Direction$Equals$equals :: fn(self: Direction, other: Direction) -> bool {
+      self == other
+  }
+  snippet$Color$Equals$equals :: fn(self: Color, other: Color) -> bool {
+      self == other
+  }
+  snippet$Point$std_core$Equals$equals$guard :: fn(self: Point, other: Any) -> bool {
+      (other is Point) && snippet.Point.equals(self, Point(other))
+  }
+  snippet$Direction$Equals$equals$guard :: fn(self: Direction, other: Any) -> bool {
+      (other is Direction) && snippet$Direction$Equals$equals(self, Direction(other))
+  }
+  snippet$Color$Equals$equals$guard :: fn(self: Color, other: Any) -> bool {
+      (other is Color) && snippet$Color$Equals$equals(self, Color(other))
+  }
+  vtable std.core.Equals.equals for Color  snippet$Color$Equals$equals$guard
+  vtable std.core.Equals.equals for Direction  snippet$Direction$Equals$equals$guard
+  vtable std.core.Equals.equals for Point  snippet$Point$std_core$Equals$equals$guard
+  vtable std.core.Error.message for A  snippet.A.message  // snippet$A$std_core$Error$message
+  vtable std.core.Error.message for B  snippet.B.message  // snippet$B$std_core$Error$message
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.(i32 | null)[].contains  // std_core$$array$Contains$contains__i32___null
+    fn std.core.(null | Point)[].contains  // std_core$$array$Contains$contains__null___snippet_Point
+    fn std.core.bool.equals  // std_core$bool$Equals$equals
+    fn std.core.char.equals  // std_core$char$Equals$equals
+    fn std.core.content_equals<i32 | null>  // std_core$content_equals__i32___null
+    fn std.core.f32.equals  // std_core$f32$Equals$equals
+    fn std.core.f64.equals  // std_core$f64$Equals$equals
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.i16.equals  // std_core$i16$Equals$equals
+    fn std.core.i32.equals  // std_core$i32$Equals$equals
+    fn std.core.i64.equals  // std_core$i64$Equals$equals
+    fn std.core.i8.equals  // std_core$i8$Equals$equals
+    fn std.core.null.equals  // std_core$null$Equals$equals
+    fn std.core.string.equals  // std_core$string$Equals$equals
+    fn std.core.u16.equals  // std_core$u16$Equals$equals
+    fn std.core.u32.equals  // std_core$u32$Equals$equals
+    fn std.core.u64.equals  // std_core$u64$Equals$equals
+    fn std.core.u8.equals  // std_core$u8$Equals$equals
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    fn std_core$bool$Equals$equals$guard
+    fn std_core$char$Equals$equals$guard
+    fn std_core$f32$Equals$equals$guard
+    fn std_core$f64$Equals$equals$guard
+    fn std_core$i16$Equals$equals$guard
+    fn std_core$i32$Equals$equals$guard
+    fn std_core$i64$Equals$equals$guard
+    fn std_core$i8$Equals$equals$guard
+    fn std_core$null$Equals$equals$guard
+    fn std_core$string$Equals$equals$guard
+    fn std_core$u16$Equals$equals$guard
+    fn std_core$u32$Equals$equals$guard
+    fn std_core$u64$Equals$equals$guard
+    fn std_core$u8$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec

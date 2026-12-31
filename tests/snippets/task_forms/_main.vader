@@ -1,0 +1,87 @@
+// Tasks: what they share, what they keep, and how one ends.
+
+module "snippet"
+
+import "std/console"
+import "std/task"
+import "std/time"
+
+// ---- deep_copy_keeps_a_shared_task ---------------------------------------------
+
+// `deep_copy` keeps a value tasks share, a `Task`, and copies what sits beside
+// it.
+
+Holder :: struct {
+    task: Task<i32>
+    rows: i32[*][*]
+}
+
+deep_copy_keeps_a_shared_task :: fn() -> void {
+    h :: Holder { .task = launch(() -> 7), .rows = [[1, 2], [3]] }
+    ch :: h.deep_copy()
+    ch.rows[0].push(9)
+    println("kept ${h.rows[0].len()} ${ch.rows[0].len()}")
+    println("same ${ch.task === h.task} ${ch.rows === h.rows} ${ch.task.join()}")
+}
+
+// ---- task_closures_keep_their_cells --------------------------------------------
+
+// Two tasks run the same function at once, each with a closure that captures a
+// parameter and a local the closure reassigns. The cells of one task are not
+// the other's: each sum counts its own `base` only, whatever order the parks
+// interleave them in.
+
+worker :: fn(base: i32, naps: i32) -> i32 {
+    acc := 0
+    bump :: fn() -> void { acc += base }
+    for _ in 0..<naps {
+        bump()
+        sleep(1.millis())
+    }
+    return acc
+}
+
+task_closures_keep_their_cells :: fn() -> void {
+    workers :: [launch(() -> worker(10, 3)), launch(() -> worker(100, 2))]
+    for r in join_all(workers) {
+        println("${r}")
+    }
+}
+
+// ---- void_task_joins_as_done ---------------------------------------------------
+
+// A task whose function returns nothing ends with `void`: joining it, all of
+// them, or waiting for it with a time limit, gives `void` and not `Cancelled`.
+
+work :: fn() -> void {
+    println("worked")
+}
+
+outcome_of :: fn(result: void | Cancelled | TimeoutError) -> string = match result {
+    is void         -> "done"
+    is Cancelled    -> "cancelled"
+    is TimeoutError -> "timed out"
+}
+
+void_task_joins_as_done :: fn() -> void {
+    one :: launch(work)
+    println(outcome_of(one.join()))
+    two :: launch(work)
+    println(outcome_of(two.timeout(5.seconds())))
+    tasks: Task<void>[]: [launch(work), launch(work)]
+    for result in join_all(tasks) {
+        println(outcome_of(result))
+    }
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- deep_copy_keeps_a_shared_task")
+    deep_copy_keeps_a_shared_task()
+    println("-- task_closures_keep_their_cells")
+    task_closures_keep_their_cells()
+    println("-- void_task_joins_as_done")
+    void_task_joins_as_done()
+    return 0
+}

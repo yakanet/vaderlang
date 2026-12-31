@@ -1,0 +1,292 @@
+# Typecheck
+
+## tests/snippets/members_across_modules
+  StructDecl     Circle               :: Circle
+  StructDecl     Crate                :: Crate
+  StructDecl     Foo                  :: Foo
+  FnDecl         impl_member_takes_its_trait_return :: fn() -> void
+  FnDecl         impl_of_a_namespaced_trait :: fn() -> void
+  FnDecl         impl_of_imported_trait :: fn() -> void
+  FnDecl         in_metres            :: fn(Length) -> i32
+  FnDecl         into_across_modules  :: fn() -> void
+  FnDecl         into_between_same_named_types :: fn() -> void
+  FnDecl         main                 :: fn() -> i32
+  TraitDecl      Named                :: Named
+  StructDecl     Point                :: Point
+  FnDecl         show_a               :: fn(Describe) -> string
+  FnDecl         show_b               :: fn(Describe) -> string
+  StructDecl     Square               :: Square
+  FnDecl         take                 :: fn(i32) -> i32
+  StructDecl     Tile                 :: Tile
+  FnDecl         trait_default_signature_in_its_module :: fn() -> void
+  FnDecl         two_traits_of_one_name :: fn() -> void
+  expr 104:31   FieldExpr      :: i32
+  expr 104:31   IdentExpr      :: Crate
+  expr 107:35   BinaryExpr     :: i32
+  expr 107:35   FieldExpr      :: i32
+  expr 107:35   IdentExpr      :: Crate
+  expr 107:44   IdentExpr      :: i32
+  expr 109:32   StringLitExpr  :: string
+  expr 109:35   FieldExpr      :: i32
+  expr 109:35   IdentExpr      :: Crate
+  expr 109:45   FieldExpr      :: string
+  expr 109:45   IdentExpr      :: Unit
+  expr 112:10   StructLitExpr  :: Crate
+  expr 113:14   StringLitExpr  :: string
+  expr 113:17   CallExpr       :: i32
+  expr 113:17   FieldExpr      :: fn(Crate) -> i32
+  expr 113:30   IdentExpr      :: Crate
+  expr 113:36   CallExpr       :: i32
+  expr 113:36   FieldExpr      :: fn(Crate) -> i32
+  expr 113:52   IdentExpr      :: Crate
+  expr 114:14   CallExpr       :: string
+  expr 114:14   FieldExpr      :: fn(Crate, Unit) -> string
+  expr 114:31   IdentExpr      :: Crate
+  expr 114:34   StructLitExpr  :: Unit
+  expr 114:53   StringLitExpr  :: string
+  expr 115:13   StringLitExpr  :: string
+  expr 115:16   IdentExpr      :: string
+  expr 115:25   CallExpr       :: i32
+  expr 115:25   FieldExpr      :: fn(Crate, i32) -> i32
+  expr 115:40   IdentExpr      :: Crate
+  expr 115:49   CallExpr       :: i32
+  expr 115:49   FieldExpr      :: fn(T[]) -> i32
+  expr 115:5    CallExpr       :: void
+  expr 115:5    IdentExpr      :: fn(T) -> void
+  expr 115:57   SeqLitExpr     :: Crate[]
+  expr 115:58   IdentExpr      :: Crate
+  expr 115:61   StructLitExpr  :: Crate
+  expr 115:83   IdentExpr      :: string
+  expr 129:31   BinaryExpr     :: i32
+  expr 129:31   FieldExpr      :: i32
+  expr 129:31   IdentExpr      :: Square
+  expr 129:43   FieldExpr      :: i32
+  expr 129:43   IdentExpr      :: Square
+  expr 133:10   StructLitExpr  :: Square
+  expr 134:10   CallExpr       :: Factor
+  expr 134:10   FieldExpr      :: fn() -> Factor
+  expr 134:10   IdentExpr      :: Square
+  expr 135:13   StringLitExpr  :: string
+  expr 135:21   FieldExpr      :: i32
+  expr 135:21   IdentExpr      :: Factor
+  expr 135:5    CallExpr       :: void
+  expr 135:5    IdentExpr      :: fn(T) -> void
+  expr 136:13   StringLitExpr  :: string
+  expr 136:23   CallExpr       :: i32
+  expr 136:23   FieldExpr      :: fn(Factor) -> i32
+  expr 136:23   IdentExpr      :: Square
+  expr 136:32   IdentExpr      :: Factor
+  expr 136:5    CallExpr       :: void
+  expr 136:5    IdentExpr      :: fn(T) -> void
+  expr 137:19   CallExpr       :: i32
+  expr 137:19   FieldExpr      :: fn() -> i32
+  expr 137:19   IdentExpr      :: Square
+  expr 138:13   StringLitExpr  :: string
+  expr 138:23   IdentExpr      :: i32
+  expr 138:5    CallExpr       :: void
+  expr 138:5    IdentExpr      :: fn(T) -> void
+  expr 150:38   StringLitExpr  :: string
+  expr 150:43   FieldExpr      :: i32
+  expr 150:43   IdentExpr      :: Point
+  expr 153:39   CallExpr       :: string
+  expr 153:39   FieldExpr      :: fn() -> string
+  expr 153:39   IdentExpr      :: Describe
+  expr 156:10   StructLitExpr  :: Point
+  expr 157:13   CallExpr       :: string
+  expr 157:13   IdentExpr      :: fn(Describe) -> string
+  expr 157:20   IdentExpr      :: Point
+  expr 157:5    CallExpr       :: void
+  expr 157:5    IdentExpr      :: fn(T) -> void
+  expr 158:13   CallExpr       :: string
+  expr 158:13   IdentExpr      :: fn(Describe) -> string
+  expr 158:20   IdentExpr      :: Point
+  expr 158:5    CallExpr       :: void
+  expr 158:5    IdentExpr      :: fn(T) -> void
+  expr 164:13   StringLitExpr  :: string
+  expr 164:5    CallExpr       :: void
+  expr 164:5    IdentExpr      :: fn(T) -> void
+  expr 165:5    CallExpr       :: void
+  expr 165:5    IdentExpr      :: fn() -> void
+  expr 166:13   StringLitExpr  :: string
+  expr 166:5    CallExpr       :: void
+  expr 166:5    IdentExpr      :: fn(T) -> void
+  expr 167:5    CallExpr       :: void
+  expr 167:5    IdentExpr      :: fn() -> void
+  expr 168:13   StringLitExpr  :: string
+  expr 168:5    CallExpr       :: void
+  expr 168:5    IdentExpr      :: fn(T) -> void
+  expr 169:5    CallExpr       :: void
+  expr 169:5    IdentExpr      :: fn() -> void
+  expr 170:13   StringLitExpr  :: string
+  expr 170:5    CallExpr       :: void
+  expr 170:5    IdentExpr      :: fn(T) -> void
+  expr 171:5    CallExpr       :: void
+  expr 171:5    IdentExpr      :: fn() -> void
+  expr 172:13   StringLitExpr  :: string
+  expr 172:5    CallExpr       :: void
+  expr 172:5    IdentExpr      :: fn(T) -> void
+  expr 173:5    CallExpr       :: void
+  expr 173:5    IdentExpr      :: fn() -> void
+  expr 174:13   StringLitExpr  :: string
+  expr 174:5    CallExpr       :: void
+  expr 174:5    IdentExpr      :: fn(T) -> void
+  expr 175:5    CallExpr       :: void
+  expr 175:5    IdentExpr      :: fn() -> void
+  expr 176:13   StringLitExpr  :: string
+  expr 176:5    CallExpr       :: void
+  expr 176:5    IdentExpr      :: fn(T) -> void
+  expr 177:5    CallExpr       :: void
+  expr 177:5    IdentExpr      :: fn() -> void
+  expr 24:32    FieldExpr      :: i32
+  expr 24:32    IdentExpr      :: Foo
+  expr 28:11    StructLitExpr  :: Foo
+  expr 29:13    StringLitExpr  :: string
+  expr 29:16    CallExpr       :: i32
+  expr 29:16    FieldExpr      :: fn() -> i32
+  expr 29:16    IdentExpr      :: Foo
+  expr 29:5     CallExpr       :: void
+  expr 29:5     IdentExpr      :: fn(T) -> void
+  expr 39:29    BinaryExpr     :: i32
+  expr 39:29    IdentExpr      :: i32
+  expr 42:10    StructLitExpr  :: Meters
+  expr 43:13    StringLitExpr  :: string
+  expr 43:16    CallExpr       :: i32
+  expr 43:16    IdentExpr      :: fn(i32) -> i32
+  expr 43:21    IdentExpr      :: Meters
+  expr 43:5     CallExpr       :: void
+  expr 43:5     IdentExpr      :: fn(T) -> void
+  expr 44:13    StringLitExpr  :: string
+  expr 44:16    CallExpr       :: f64
+  expr 44:16    IdentExpr      :: type
+  expr 44:20    BinaryExpr     :: Celsius
+  expr 44:20    CallExpr       :: Celsius
+  expr 44:20    IdentExpr      :: fn(Celsius) -> Celsius
+  expr 44:27    CallExpr       :: Celsius
+  expr 44:27    IdentExpr      :: type
+  expr 44:44    CallExpr       :: Celsius
+  expr 44:44    IdentExpr      :: type
+  expr 44:5     CallExpr       :: void
+  expr 44:5     IdentExpr      :: fn(T) -> void
+  expr 54:39    FieldExpr      :: i32
+  expr 54:39    IdentExpr      :: Length
+  expr 57:10    StructLitExpr  :: Length
+  expr 58:13    StringLitExpr  :: string
+  expr 58:16    CallExpr       :: i32
+  expr 58:16    IdentExpr      :: fn(Length) -> i32
+  expr 58:26    IdentExpr      :: Length
+  expr 58:5     CallExpr       :: void
+  expr 58:5     IdentExpr      :: fn(T) -> void
+  expr 6:38     StringLitExpr  :: string
+  expr 6:43     FieldExpr      :: i32
+  expr 6:43     IdentExpr      :: Point
+  expr 76:24    StructLitExpr  :: Info
+  expr 76:47    StringLitExpr  :: string
+  expr 82:24    StringLitExpr  :: string
+  expr 83:24    StructLitExpr  :: Info
+  expr 83:47    StringLitExpr  :: string
+  expr 87:32    StructLitExpr  :: Tile
+  expr 88:20    StructLitExpr  :: Circle
+  expr 89:13    StringLitExpr  :: string
+  expr 89:16    CallExpr       :: i32
+  expr 89:16    FieldExpr      :: fn() -> i32
+  expr 89:16    IdentExpr      :: Maker<i32>
+  expr 89:33    CallExpr       :: Info
+  expr 89:33    FieldExpr      :: fn() -> Info
+  expr 89:33    FieldExpr      :: string
+  expr 89:33    IdentExpr      :: Maker<i32>
+  expr 89:5     CallExpr       :: void
+  expr 89:5     IdentExpr      :: fn(T) -> void
+  expr 90:13    StringLitExpr  :: string
+  expr 90:16    CallExpr       :: string
+  expr 90:16    FieldExpr      :: fn() -> string
+  expr 90:16    IdentExpr      :: Maker<string>
+  expr 90:33    CallExpr       :: Info
+  expr 90:33    FieldExpr      :: fn() -> Info
+  expr 90:33    FieldExpr      :: string
+  expr 90:33    IdentExpr      :: Maker<string>
+  expr 90:5     CallExpr       :: void
+  expr 90:5     IdentExpr      :: fn(T) -> void
+  expr 9:39     CallExpr       :: string
+  expr 9:39     FieldExpr      :: fn() -> string
+  expr 9:39     IdentExpr      :: Describe
+
+## tests/snippets/members_across_modules/feet
+  StructDecl     Length               :: Length
+  expr 8:36     StructLitExpr  :: Length
+  expr 8:57     BinaryExpr     :: i32
+  expr 8:57     FieldExpr      :: i32
+  expr 8:57     IdentExpr      :: Length
+
+## tests/snippets/members_across_modules/makers
+  StructDecl     Info                 :: Info
+  TraitDecl      Maker                :: Maker<T>
+
+## tests/snippets/members_across_modules/measures
+  ConstDecl      Celsius              :: type
+  StructDecl     Meters               :: Meters
+  FnDecl         warmer               :: fn(Celsius) -> Celsius
+  expr 11:27    CallExpr       :: Celsius
+  expr 11:27    IdentExpr      :: type
+  expr 11:35    BinaryExpr     :: f64
+  expr 11:35    CallExpr       :: f64
+  expr 11:35    IdentExpr      :: type
+  expr 11:39    IdentExpr      :: Celsius
+  expr 11:47    CallExpr       :: f64
+  expr 11:47    IdentExpr      :: type
+  expr 11:51    IdentExpr      :: Celsius
+  expr 13:46    BinaryExpr     :: Celsius
+  expr 13:46    IdentExpr      :: Celsius
+  expr 13:50    CallExpr       :: Celsius
+  expr 13:50    IdentExpr      :: type
+  expr 6:31     FieldExpr      :: i32
+  expr 6:31     IdentExpr      :: Meters
+
+## tests/snippets/members_across_modules/metres
+  StructDecl     Length               :: Length
+
+## tests/snippets/members_across_modules/score
+  TraitDecl      Scored               :: Scored
+
+## tests/snippets/members_across_modules/shapes
+  TraitDecl      Shape                :: Shape
+  expr 10:33    BinaryExpr     :: i32
+  expr 10:33    CallExpr       :: i32
+  expr 10:33    FieldExpr      :: fn() -> i32
+  expr 10:33    IdentExpr      :: Self
+  expr 8:45     BinaryExpr     :: i32
+  expr 8:45     CallExpr       :: i32
+  expr 8:45     FieldExpr      :: fn() -> i32
+  expr 8:45     IdentExpr      :: Self
+  expr 8:59     FieldExpr      :: i32
+  expr 8:59     IdentExpr      :: Factor
+  expr 9:34     StructLitExpr  :: Factor
+  expr 9:48     CallExpr       :: i32
+  expr 9:48     FieldExpr      :: fn() -> i32
+  expr 9:48     IdentExpr      :: Self
+
+## tests/snippets/members_across_modules/sizes
+  TraitDecl      Labelled             :: Labelled
+  TraitDecl      Scaled               :: Scaled<F>
+  TraitDecl      Sized                :: Sized
+  FnDecl         total                :: fn(T[]) -> i32
+  StructDecl     Unit                 :: Unit
+  expr 20:14    IdentExpr      :: T[]
+  expr 21:16    CallExpr       :: i32
+  expr 21:16    FieldExpr      :: fn() -> i32
+  expr 21:16    IdentExpr      :: T
+  expr 21:9     BinaryExpr     :: i32
+  expr 21:9     IdentExpr      :: i32
+  expr 23:12    IdentExpr      :: i32
+  expr 5:34     BinaryExpr     :: i32
+  expr 5:34     CallExpr       :: i32
+  expr 5:34     FieldExpr      :: fn() -> i32
+  expr 5:34     IdentExpr      :: Self
+
+## tests/snippets/members_across_modules/tr_a
+  TraitDecl      Describe             :: Describe
+
+## tests/snippets/members_across_modules/tr_b
+  TraitDecl      Describe             :: Describe
+
+## tests/snippets/members_across_modules/units
+  StructDecl     Factor               :: Factor

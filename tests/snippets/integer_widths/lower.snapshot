@@ -1,0 +1,501 @@
+# Lower
+
+## snippet
+  storage
+    const BIG: u64  inline
+    const CFG: Cfg  data pool #0, element 0
+    const GT0: bool  inline
+    const HALF: u32  inline
+    const NEG_INF: f64  inline
+    const NOT_A_NUM: f64  inline
+    const POS_INF: f64  inline
+    const SHL: i32  inline
+    const SUM: i32  inline
+    const WRAPPED: i64  inline
+  snippet.cast_test :: fn() -> void {  // snippet$cast_test
+      n: i32 = 42
+      m: u64 = u64(n)
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_unsigned(__buf_0, __off_1, m)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      k: i32 = -42
+      w: u64 = u64(k)
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_unsigned(__buf_2, __off_3, w)
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+  }
+  snippet.unsigned_widening :: fn() -> void {  // snippet$unsigned_widening
+      big: u32 = 4000000000
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(51))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "u64: ")
+          __off_1 = std.core.write_unsigned(__buf_0, __off_1, u64(big))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " i64: ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, i64(big))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      max32: u32 = 4294967295
+      pow31: u32 = 2147483648
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(53))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, "max: ")
+          __off_3 = std.core.write_unsigned(__buf_2, __off_3, u64(max32))
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " pow31: ")
+          __off_3 = std.core.write_unsigned(__buf_2, __off_3, u64(pow31))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      b8: u8 = 200
+      s16: u16 = 65000
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(50))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, "u8: ")
+          __off_5 = std.core.write_unsigned(__buf_4, __off_5, u64(b8))
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, " u16: ")
+          __off_5 = std.core.write_unsigned(__buf_4, __off_5, u64(s16))
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+      umax: u64 = 18446744073709551615
+      std.console.println<string>({
+          __buf_6: Buffer = std_core$Intrinsic$new_byte_buffer(i64(28))
+          __off_7: i64 = 0
+          __off_7 = std.core.write_string_at(__buf_6, __off_7, "u64max: ")
+          __off_7 = std.core.write_unsigned(__buf_6, __off_7, umax)
+          std.core.finish_buffer(__buf_6, __off_7)
+      } :string)
+  }
+  snippet.u32_to_f64 :: fn() -> void {  // snippet$u32_to_f64
+      x: u32 = 3000000000
+      y: f64 = f64(x)
+      if y > 0.0 {
+          std.console.println<string>("positive")
+      } else {
+          std.console.println<string>("negative")
+      }
+  }
+  snippet.check :: fn(name: string, ok: bool) -> void {  // snippet$check
+      if ok {
+          std.console.println<string>(name)
+      } else {
+          std.console.println<string>("BAD")
+      }
+  }
+  snippet.u32_bitops :: fn() -> void {  // snippet$u32_bitops
+      a: u32 = 4294967295
+      b: u32 = 2147483648
+      snippet.check("shr_high", (a >> u32(1)) == u32(2147483647))
+      snippet.check("shr_top_bit", (b >> u32(31)) == u32(1))
+      snippet.check("shl_top", (u32(1) << u32(31)) == b)
+      snippet.check("shl_wrap", (b << u32(1)) == u32(0))
+      snippet.check("and", (a & a) == a)
+      snippet.check("or", (b | u32(1)) == u32(2147483649))
+      snippet.check("xor", (a ^ b) == u32(2147483647))
+      snippet.check("not_zero", (~u32(0)) == a)
+      snippet.check("not_top", (~b) == u32(2147483647))
+  }
+  snippet.BIG: u64: 18446744073709551600  // snippet$BIG
+  snippet.HALF: u32: 2147483648  // snippet$HALF
+  snippet.show :: fn(m: u64) -> void {  // snippet$show
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(47))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_bool(__buf_0, __off_1, m > u64(9223372036854775807))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_unsigned(__buf_0, __off_1, m / u64(9223372036854775808))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_unsigned(__buf_0, __off_1, m >> u64(63))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+  }
+  snippet.unsigned_wide_constants :: fn() -> void {  // snippet$unsigned_wide_constants
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(17))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_bool(__buf_0, __off_1, u64(18446744073709551615) > u64(5))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_bool(__buf_0, __off_1, u64(18446744073709551600) > u64(5))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_bool(__buf_0, __off_1, u64(18446744073709551600) > u64(9223372036854775807))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(62))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_unsigned(__buf_2, __off_3, u64(18446744073709551600) / u64(16))
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_unsigned(__buf_2, __off_3, u64(18446744073709551600) % u64(7))
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_unsigned(__buf_2, __off_3, u64(18446744073709551600) >> u64(60))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(68))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_unsigned(__buf_4, __off_5, u32(2147483648) / u32(2))
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, " ")
+          __off_5 = std.core.write_unsigned(__buf_4, __off_5, u32(2147483648) % u32(3))
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, " ")
+          __off_5 = std.core.write_unsigned(__buf_4, __off_5, u32(2147483648) >> u32(31))
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, " ")
+          __off_5 = std.core.write_bool(__buf_4, __off_5, u32(2147483648) > u32(5))
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+      snippet.show(u64(18446744073709551615))
+  }
+  snippet.min_i32 :: fn() -> i64 {  // snippet$min_i32
+      i64(-2147483648)
+  }
+  snippet.near :: fn() -> i64 {  // snippet$near
+      i64(-2147483647)
+  }
+  snippet.over :: fn() -> i64 {  // snippet$over
+      i64(-2147483649)
+  }
+  snippet.big_pos :: fn() -> i64 {  // snippet$big_pos
+      i64(4294967296)
+  }
+  snippet.i64_const_width :: fn() -> void {  // snippet$i64_const_width
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(101))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "min=")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.min_i32())
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " near=")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.near())
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " over=")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.over())
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " big=")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.big_pos())
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+  }
+  snippet.char_free_coerce :: fn() -> void {  // snippet$char_free_coerce
+      bs: u8[] = std_core$Runtime$bytes("a/9")
+      if bs[1] == u8(47) {
+          std.console.println<string>("slash")
+      }
+      if (bs[2] >= u8(48)) && (bs[2] <= u8(57)) {
+          std.console.println<string>("digit")
+      }
+      top: u32 = u32(1) << u32(31)
+      if top == u32(2147483648) {
+          std.console.println<string>("u32 top bit")
+      }
+      delta: u8 = bs[2] - u8(48)
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(28))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "delta = ")
+          __off_1 = std.core.write_unsigned(__buf_0, __off_1, delta)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      c: char = 'A'
+      if u8(c) == u8(65) {
+          std.console.println<string>("A is 65")
+      }
+  }
+  snippet.Cfg :: struct { n: i32 }  // snippet$Cfg
+  snippet.literal_argument_takes_its_binding :: fn() -> void {  // snippet$literal_argument_takes_its_binding
+      x: i64 = 9000000000
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(83))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.pick<i64>(i64(1), x))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.pick<i64>(i64(1), x))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.pick<i64>(x, i64(2)))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.first<i64>(i64(3), x))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      local: Cfg = Cfg { .n = 2 }
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(62))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_int(__buf_2, __off_3, snippet.pick<Cfg>(local, snippet.CFG).n)
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, snippet.pick<Cfg>(snippet.CFG, local).n)
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, snippet.pick<Cfg>(local, snippet.CFG).n)
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+  }
+  snippet.POS_INF: f64: inf  // snippet$POS_INF
+  snippet.NEG_INF: f64: -inf  // snippet$NEG_INF
+  snippet.NOT_A_NUM: f64: nan  // snippet$NOT_A_NUM
+  snippet.f64_non_finite :: fn() -> void {  // snippet$f64_non_finite
+      arr: f64[2] = [inf, -inf] :f64[2]
+      std.console.println<string>(concat_9(std.core.f64.to_string(inf), " ", std.core.f64.to_string(-inf), " ", std.core.f64.to_string(nan), " ", std.core.f64.to_string(arr[0]), " ", std.core.f64.to_string(arr[1])))
+  }
+  snippet.octet_arithmetic :: fn() -> void {  // snippet$octet_arithmetic
+      o: Octet = 200
+      next: Octet = o + Octet(55)
+      wrapped: Octet = o +% Octet(100)
+      as_byte: u8 = next
+      l: Level = 254
+      exact: 1..=255 = l + u8(1)
+      held: Octet = exact
+      w: Wide = 18446744073709551615
+      top: u64 = w
+      m: Meters = Meters(i64(5))
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(125))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_unsigned(__buf_0, __off_1, next)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_unsigned(__buf_0, __off_1, wrapped)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_unsigned(__buf_0, __off_1, as_byte)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_unsigned(__buf_0, __off_1, held)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_unsigned(__buf_0, __off_1, top)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, i64(m))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(32))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_unsigned(__buf_2, __off_3, Octet(255))
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_bool(__buf_2, __off_3, o <= u8(254))
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_bool(__buf_2, __off_3, next <= u8(254))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+  }
+  snippet.field :: fn(word: u64, offset: i64, width: i64) -> i64 {  // snippet$field
+      up: i64 = (i64(64) - offset) - width
+      return i64(word << u64(up)) >> (i64(64) - width)
+  }
+  snippet.field32 :: fn(word: u32, offset: i32, width: i32) -> i32 {  // snippet$field32
+      up: i32 = (32 - offset) - width
+      return i32(word << u32(up)) >> (32 - width)
+  }
+  snippet.bit_packed_signed_fields :: fn() -> void {  // snippet$bit_packed_signed_fields
+      word: u64 = 18446744069414584320
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(62))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.field(word, i64(32), i64(32)))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.field(word, i64(0), i64(32)))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.field(u64(127), i64(0), i64(8)))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_int(__buf_2, __off_3, snippet.field32(u32(65535), 0, 16))
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, snippet.field32(u32(32767), 0, 16))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      std.console.println<string>({
+          __p_4: bool = i64(word << u64(1)) < i64(0)
+          __p_5: string = std.core.f64.to_string(f64(word))
+          __p_6: string = std.core.f64.to_string(f64(word << u64(8)))
+          __buf_7: Buffer = std_core$Intrinsic$new_byte_buffer(i64(7) +% (std_core$Intrinsic$byte_len(__p_5) +% std_core$Intrinsic$byte_len(__p_6)))
+          __off_8: i64 = 0
+          __off_8 = std.core.write_bool(__buf_7, __off_8, __p_4)
+          __off_8 = std.core.write_string_at(__buf_7, __off_8, " ")
+          __off_8 = std.core.write_string_at(__buf_7, __off_8, __p_5)
+          __off_8 = std.core.write_string_at(__buf_7, __off_8, " ")
+          __off_8 = std.core.write_string_at(__buf_7, __off_8, __p_6)
+          std.core.finish_buffer(__buf_7, __off_8)
+      } :string)
+  }
+  snippet.SUM: i32: -294967296  // snippet$SUM
+  snippet.GT0: bool: false  // snippet$GT0
+  snippet.SHL: i32: 2  // snippet$SHL
+  snippet.WRAPPED: i64: 6000000000  // snippet$WRAPPED
+  snippet.comptime_int_overflow :: fn() -> void {  // snippet$comptime_int_overflow
+      a: i32 = 2000000000
+      s: i32 = 1
+      sh: i32 = 33
+      b: i64 = 3000000000
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(62))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "sum comptime=")
+          __off_1 = std.core.write_int(__buf_0, __off_1, -294967296)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " runtime=")
+          __off_1 = std.core.write_int(__buf_0, __off_1, a +% a)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(32))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, "gt0 comptime=")
+          __off_3 = std.core.write_bool(__buf_2, __off_3, false)
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " runtime=")
+          __off_3 = std.core.write_bool(__buf_2, __off_3, (a +% a) > 0)
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(62))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, "shl comptime=")
+          __off_5 = std.core.write_int(__buf_4, __off_5, 2)
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, " runtime=")
+          __off_5 = std.core.write_int(__buf_4, __off_5, s << sh)
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+      std.console.println<string>({
+          __buf_6: Buffer = std_core$Intrinsic$new_byte_buffer(i64(62))
+          __off_7: i64 = 0
+          __off_7 = std.core.write_string_at(__buf_6, __off_7, "big comptime=")
+          __off_7 = std.core.write_int(__buf_6, __off_7, i64(6000000000))
+          __off_7 = std.core.write_string_at(__buf_6, __off_7, " runtime=")
+          __off_7 = std.core.write_int(__buf_6, __off_7, b + b)
+          std.core.finish_buffer(__buf_6, __off_7)
+      } :string)
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      std.console.println<string>("-- cast_test")
+      snippet.cast_test()
+      std.console.println<string>("-- unsigned_widening")
+      snippet.unsigned_widening()
+      std.console.println<string>("-- u32_to_f64")
+      snippet.u32_to_f64()
+      std.console.println<string>("-- u32_bitops")
+      snippet.u32_bitops()
+      std.console.println<string>("-- unsigned_wide_constants")
+      snippet.unsigned_wide_constants()
+      std.console.println<string>("-- i64_const_width")
+      snippet.i64_const_width()
+      std.console.println<string>("-- char_free_coerce")
+      snippet.char_free_coerce()
+      std.console.println<string>("-- literal_argument_takes_its_binding")
+      snippet.literal_argument_takes_its_binding()
+      std.console.println<string>("-- f64_non_finite")
+      snippet.f64_non_finite()
+      std.console.println<string>("-- octet_arithmetic")
+      snippet.octet_arithmetic()
+      std.console.println<string>("-- bit_packed_signed_fields")
+      snippet.bit_packed_signed_fields()
+      std.console.println<string>("-- comptime_int_overflow")
+      snippet.comptime_int_overflow()
+      return 0
+  }
+  snippet.pick<Cfg> :: fn(a: AnyObject, b: AnyObject) -> AnyObject {  // snippet$pick__AnyObject
+      b
+  }
+  snippet.pick<i64> :: fn(a: i64, b: i64) -> i64 {  // snippet$pick__i64
+      b
+  }
+  snippet.first<i64> :: fn(a: i64, b: i64) -> i64 {  // snippet$first__i64
+      a
+  }
+  concat_9 :: fn(p0: string, p1: string, p2: string, p3: string, p4: string, p5: string, p6: string, p7: string, p8: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      c3: i64 = c2 +% std_core$Intrinsic$byte_len(p3)
+      c4: i64 = c3 +% std_core$Intrinsic$byte_len(p4)
+      c5: i64 = c4 +% std_core$Intrinsic$byte_len(p5)
+      c6: i64 = c5 +% std_core$Intrinsic$byte_len(p6)
+      c7: i64 = c6 +% std_core$Intrinsic$byte_len(p7)
+      c8: i64 = c7 +% std_core$Intrinsic$byte_len(p8)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c8)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_write_string(buf, c2, p3)
+      std_core$Intrinsic$buffer_write_string(buf, c3, p4)
+      std_core$Intrinsic$buffer_write_string(buf, c4, p5)
+      std_core$Intrinsic$buffer_write_string(buf, c5, p6)
+      std_core$Intrinsic$buffer_write_string(buf, c6, p7)
+      std_core$Intrinsic$buffer_write_string(buf, c7, p8)
+      std_core$Intrinsic$buffer_intern_string(buf, c8)
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  snippet$Meters$Equals$equals :: fn(self: Meters, other: Meters) -> bool {
+      self == other
+  }
+  snippet$Meters$Equals$equals$guard :: fn(self: Meters, other: Any) -> bool {
+      (other is Meters) && snippet$Meters$Equals$equals(self, Meters(other))
+  }
+  vtable std.core.Equals.equals for Meters  snippet$Meters$Equals$equals$guard
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    const POW5_128: u64[]  data pool #1
+    fn std.core.b2u  // std_core$b2u
+    fn std.core.chosen  // std_core$chosen
+    fn std.core.decimal_exponent  // std_core$decimal_exponent
+    fn std.core.decimal_width  // std_core$decimal_width
+    fn std.core.f64.to_string  // std_core$f64$Display$to_string
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.floor_log10_pow2  // std_core$floor_log10_pow2
+    fn std.core.floor_log10_three_quarters_pow2  // std_core$floor_log10_three_quarters_pow2
+    fn std.core.floor_log2_pow10  // std_core$floor_log2_pow10
+    fn std.core.format_f64  // std_core$format_f64
+    fn std.core.insert_point  // std_core$insert_point
+    fn std.core.minus_shifted  // std_core$minus_shifted
+    fn std.core.plus_shifted  // std_core$plus_shifted
+    fn std.core.power_of_ten  // std_core$power_of_ten
+    fn std.core.render  // std_core$render
+    fn std.core.round_to_odd  // std_core$round_to_odd
+    fn std.core.shifted  // std_core$shifted
+    fn std.core.shortest_between  // std_core$shortest_between
+    fn std.core.shortest_f64  // std_core$shortest_f64
+    fn std.core.shortest_f64_at  // std_core$shortest_f64_at
+    fn std.core.umul128  // std_core$umul128
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_decimal  // std_core$write_decimal
+    fn std.core.write_digits  // std_core$write_digits
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std.core.write_zeros  // std_core$write_zeros
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec

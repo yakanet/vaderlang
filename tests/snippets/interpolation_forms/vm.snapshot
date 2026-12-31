@@ -1,0 +1,33 @@
+# stdout
+-- interpolation
+Hello, Vader! You are 1 year(s) old.
+-- interpolation_tokens
+hello world
+result: 42
+outer inner deep
+-- interp_string_comptime
+-- interp_display
+Hello, Vader! You are 36 years old.
+-- io_println
+hello
+42
+-- array_display
+[1, 2, 3] [a, b] [true] []
+[(1, 2)] [[1], [2, 3]]
+2: [1.5, 2.0] 1: [x]
+Box [4, 5] <Box [6]>
+null [null]
+-- multiline_string
+line one
+line two
+count: 42
+done
+tab:	here
+start middle
+end
+-- todo_stub
+listing entries
+# stderr
+vader: panic: not yet implemented: compact mode dispatch
+# exit
+134

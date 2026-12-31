@@ -1,9 +1,0 @@
-# stdout
-starting
-inner cleanup
-middle cleanup
-outer cleanup
-# stderr
-vader: trap: i32.div by zero: 1 / 0
-# exit
-134

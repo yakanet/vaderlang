@@ -1,0 +1,327 @@
+// Integer arithmetic, calls, plain control flow and small structs: one function per case. The
+// division by zero, which stops the program, comes last.
+
+module "snippet"
+
+import "std/console"
+
+// ---- arith ---------------------------------------------------------------------
+
+export add :: fn(a: i32, b: i32) -> i32 {
+    return a + b
+}
+
+arith :: fn() -> i32 {
+    x :: add(2, 3)
+    return x
+}
+
+// ---- scalar_call ---------------------------------------------------------------
+
+// Direct calls, the first result threaded as the argument of the second.
+
+add_swapped :: fn(a: i32, b: i32) -> i32 = b + a
+
+square :: fn(x: i32) -> i32 = x * x
+
+scalar_call :: fn() -> i32 {
+    s :: add_swapped(3, 4)
+    return square(s)
+}
+
+// ---- scalar_locals -------------------------------------------------------------
+
+// Scalar locals: a local read twice, and one folded into a later expression,
+// each through i32 add / sub / mul.
+
+// A local read twice.
+export tee_reuse :: fn(x: i32) -> i32 {
+    total :: x + 1
+    return total + total
+}
+
+// A local folded into the final expression, through i32 mul / sub.
+export fold_chain :: fn(a: i32, b: i32) -> i32 {
+    sum :: a + b
+    return sum * 2 - a
+}
+
+scalar_locals :: fn() -> void {
+    println("${tee_reuse(4)} ${fold_chain(3, 5)}")
+}
+
+// ---- scalar_control ------------------------------------------------------------
+
+// A counted loop whose body branches through an `if` / `else` into an accumulator: the sum
+// of 0 to 9, with 100 in place of 3.
+
+scalar_control :: fn() -> i32 {
+    acc: i32 = 0
+    i: i32 = 0
+    for i < 10 {
+        if i == 3 {
+            acc = acc + 100
+        } else {
+            acc = acc + i
+        }
+        i = i + 1
+    }
+    return acc
+}
+
+// ---- cross_decl ----------------------------------------------------------------
+
+export A: i32: @comptime 10
+
+export B: i32: @comptime A * 2
+
+export C: i32: @comptime A + B
+
+cross_decl :: fn() -> i32 {
+    return C
+}
+
+// ---- precedence_parens ---------------------------------------------------------
+
+// Parentheses that hold a precedence, which `vader fmt` keeps. Comparisons, `is` and `in`
+// share one non-associative rank, so an operand of the same rank stays in parentheses:
+// `a == b == c` is a parse error. A struct literal in a condition keeps its own, else its
+// `{` opens the block.
+
+Flagged :: struct {
+    x:  i32
+    ok: bool
+}
+
+precedence_parens :: fn() -> i32 {
+    a :: 1
+    b :: 2
+    // Non-associative `==` over a same-rank `<` operand keeps its parens.
+    r1 :: if (a < b) == true { 1 } else { 0 }
+    // `in` shares the comparison rank (non-associative): parens preserved.
+    r2 :: if (a in [1, 2, 3]) == true { 2 } else { 0 }
+    // Struct literal in condition position keeps its parens.
+    r3 :: if (Flagged { .x = 9, .ok = true }).ok { 4 } else { 0 }
+    return r1 + r2 + r3
+}
+
+// ---- not_paren -----------------------------------------------------------------
+
+// `!(<binary>)` keeps its parentheses under `vader fmt`: without them it reads as
+// `(!a) op b`.
+
+neither :: fn(a: bool, b: bool) -> bool = !(a || b)
+past_one :: fn(x: i32) -> bool = !(x == 0 || x == 1)
+not_both :: fn(a: bool, b: bool) -> bool = !(a && b)
+
+not_paren :: fn() -> i32 {
+    // !(false || false) = true ; !(5==0 || 5==1) = true ; !(true && false) = true
+    a :: if neither(false, false) { 1 } else { 0 }
+    b :: if past_one(5)            { 2 } else { 0 }
+    c :: if not_both(true, false)  { 4 } else { 0 }
+    return a + b + c
+}
+
+// ---- if_branches ---------------------------------------------------------------
+
+export classify :: fn(n: i32) -> string {
+    return if (n > 0) {
+        "positive"
+    } else if (n < 0) {
+        "negative"
+    } else {
+        "zero"
+    }
+}
+
+if_branches :: fn() -> void {
+    println("${classify(5)} ${classify(-5)} ${classify(0)}")
+}
+
+// ---- if_without_else_stmt ------------------------------------------------------
+
+// An `if` with no `else` has type `void`: the value its body ends with is dropped, and the
+// false branch falls through.
+expect_lparen :: fn(s: string) -> string {
+    return "ok: ${s}"
+}
+
+if_without_else_stmt :: fn() -> void {
+    matched :: false
+    if matched {
+        // body's trailing expression returns a value, but the if is used as
+        // a statement so that value is discarded.
+        expect_lparen(")")
+    }
+    if !matched {
+        println("not matched")
+    }
+}
+
+// ---- if_paren_subexpr_cond -----------------------------------------------------
+
+// An `if` condition that opens with `(` and goes on with an infix operator is one
+// expression: `(n + 1) % 4 == 0`. The parenthesis may hold a struct literal.
+
+Column :: struct { x: i32 }
+
+if_paren_subexpr_cond :: fn() -> void {
+    n :: 7
+    if (n + 1) % 4 == 0 { println("paren subexpr cond") }   // (7+1)%4 == 0 -> true
+    if (n > 3) { println("c-style paren cond") }
+    if n > 3 { println("bare cond") }
+    if (Column { .x = 5 }).x > 0 { println("struct-lit-in-paren cond") }
+}
+
+// ---- loop ----------------------------------------------------------------------
+
+loop :: fn() -> void {
+    sum := 0
+    i := 1
+    for i <= 5 {
+        sum = sum + i
+        i = i + 1
+    }
+    println("sum 1..5 = ${sum}")
+}
+
+// ---- match_range_pattern -------------------------------------------------------
+
+// char range patterns: inclusive `..=`. A scalar scrutinee matches when it
+// falls in `lower..=upper` ; the bounds are literal chars of the scrutinee type.
+kind_of :: fn(c: char) -> i32 = match c {
+    '0'..='9' -> 1
+    'a'..='z' -> 2
+    'A'..='Z' -> 3
+    _         -> 0
+}
+
+// int range patterns: exclusive `..<` vs inclusive `..=`. The boundary `10`
+// falls OUT of `0..<10` (upper excluded) and INTO `10..=99`, so the two arms
+// partition `0..=99` without overlap. Range patterns count toward
+// exhaustiveness, and these two leave the rest of `i32` uncovered: the
+// catch-all `_` is required.
+bucket :: fn(n: i32) -> i32 = match n {
+    0..<10  -> 1
+    10..=99 -> 2
+    _       -> 3
+}
+
+match_range_pattern :: fn() -> i32 {
+    // classify : '5' -> 1, 'q' -> 2, 'Q' -> 3, '+' -> 0  ->  1 + 20 + 300 + 0 = 321
+    c :: kind_of('5') + kind_of('q') * 10 + kind_of('Q') * 100 + kind_of('+') * 1000
+    // bucket boundaries : 9 -> 1, 10 -> 2 (exclusive upper), 99 -> 2, 100 -> 3
+    //                     1 + 20 + 200 + 3000 = 3221
+    b :: bucket(9) + bucket(10) * 10 + bucket(99) * 100 + bucket(100) * 1000
+    return c + b
+}
+
+// ---- struct_point --------------------------------------------------------------
+
+// A struct that does not escape stays on the stack: built (`struct.new_stack`), read
+// (`struct.get`), written (`struct.set_stack`).
+
+Point :: struct { x: i32, y: i32 }
+
+struct_point :: fn() -> i32 {
+    p :: Point { .x = 3, .y = 4 }
+    p.x = p.x + 10
+    return p.x + p.y
+}
+
+// ---- struct_heap ---------------------------------------------------------------
+
+// A struct that is returned is allocated on the heap (`struct.new`), so `make_pair` and its
+// caller keep it in a GC frame.
+
+Pair :: struct { x: i32, y: i32 }
+
+make_pair :: fn(a: i32, b: i32) -> Pair = Pair { .x = a, .y = b }
+
+struct_heap :: fn() -> i32 {
+    p :: make_pair(3, 4)
+    return p.x + p.y
+}
+
+// ---- tuple_read_after_join -----------------------------------------------------
+
+// A pair built BEFORE a two-armed `if` and read AFTER the join. The join block
+// has two predecessors, so the forwarding only reaches it by intersecting what
+// both arms agree on: the shape that pins `struct_field_forward`'s join.
+//
+// What it pins in the emitted code: no rebuild, no field reads, and no GC frame
+// at all for `read_after_join`.
+
+doubled_pair :: fn(n: i32) -> [i32, i32] = [n, n * 2]
+
+read_after_join :: fn(n: i32, flag: bool) -> i32 {
+    p :: doubled_pair(n)
+    bump := 0
+    if flag {
+        bump = 1
+    } else {
+        bump = 2
+    }
+    return bump + p.0 + p.1
+}
+
+tuple_read_after_join :: fn() -> i32 {
+    total := 0
+    for i in 0..<3 {
+        total += read_after_join(i, i == 1)
+    }
+    return total
+}
+
+// ---- divide_by_zero_runtime ----------------------------------------------------
+
+// Integer division by zero at run time traps on both backends with the same
+// message, `i32.div by zero`: the VM raises it itself (vader/vm/reg_exec.vader),
+// and the C backend routes the divide through the `vader_div_i32` guard
+// (runtime/c/vader.h) instead of a raw divide, which gives 0 on arm64 and
+// SIGFPE on x86. Outside `@comptime` nothing folds the divide; the `@comptime`
+// form is C4005 (diag fixture `c4005_division_by_zero`).
+
+divide_by_zero_runtime :: fn() -> i32 {
+    numerator :: 100
+    divisor :: 0
+    return numerator / divisor
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- arith")
+    println("result ${arith()}")
+    println("-- scalar_call")
+    println("result ${scalar_call()}")
+    println("-- scalar_locals")
+    scalar_locals()
+    println("-- scalar_control")
+    println("result ${scalar_control()}")
+    println("-- cross_decl")
+    println("result ${cross_decl()}")
+    println("-- precedence_parens")
+    println("result ${precedence_parens()}")
+    println("-- not_paren")
+    println("result ${not_paren()}")
+    println("-- if_branches")
+    if_branches()
+    println("-- if_without_else_stmt")
+    if_without_else_stmt()
+    println("-- if_paren_subexpr_cond")
+    if_paren_subexpr_cond()
+    println("-- loop")
+    loop()
+    println("-- match_range_pattern")
+    println("result ${match_range_pattern()}")
+    println("-- struct_point")
+    println("result ${struct_point()}")
+    println("-- struct_heap")
+    println("result ${struct_heap()}")
+    println("-- tuple_read_after_join")
+    println("result ${tuple_read_after_join()}")
+    println("-- divide_by_zero_runtime")
+    println("result ${divide_by_zero_runtime()}")
+    return 0
+}

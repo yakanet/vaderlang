@@ -1,0 +1,297 @@
+# Lower
+
+## snippet
+  storage
+    const BIG: bool  inline
+    const BOX: Box  data pool #0, element 0
+  snippet.BIG: bool: true  // snippet$BIG
+  snippet.comptime_type_value :: fn() -> void {  // snippet$comptime_type_value
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(32))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, i64(8))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_bool(__buf_0, __off_1, true)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_bool(__buf_0, __off_1, false)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(26))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_int(__buf_2, __off_3, i64(2))
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_bool(__buf_2, __off_3, true)
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(17))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_bool(__buf_4, __off_5, true)
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, " ")
+          __off_5 = std.core.write_bool(__buf_4, __off_5, true)
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, " ")
+          __off_5 = std.core.write_bool(__buf_4, __off_5, true)
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+  }
+  snippet.comptime_constant_names_a_type :: fn() -> void {  // snippet$comptime_constant_names_a_type
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, i64(1))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, i64(2))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+  }
+  snippet.Wrapper :: struct { inner: i32 }  // snippet$Wrapper
+  snippet.intrinsic_type_args :: fn() -> void {  // snippet$intrinsic_type_args
+      {
+          std.console.println<string>({
+              __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(34))
+              __off_1: i64 = 0
+              __off_1 = std.core.write_string_at(__buf_0, __off_1, "pair-arg size=")
+              __off_1 = std.core.write_int(__buf_0, __off_1, i64(4))
+              std.core.finish_buffer(__buf_0, __off_1)
+          } :string)
+          std.console.println<string>({
+              __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(34))
+              __off_3: i64 = 0
+              __off_3 = std.core.write_string_at(__buf_2, __off_3, "pair-arg size=")
+              __off_3 = std.core.write_int(__buf_2, __off_3, i64(8))
+              std.core.finish_buffer(__buf_2, __off_3)
+          } :string)
+      }
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(48))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, "counts ")
+          __off_5 = std.core.write_int(__buf_4, __off_5, i64(0))
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, " ")
+          __off_5 = std.core.write_int(__buf_4, __off_5, i64(2))
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+  }
+  snippet.LabelledPoint :: struct { x: i32, y: i32, label: string }  // snippet$LabelledPoint
+  snippet.intrinsic_fields :: fn() -> void {  // snippet$intrinsic_fields
+      {
+          std.console.println<string>({
+              __p_0: string = "x"
+              __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(26) +% std_core$Intrinsic$byte_len(__p_0))
+              __off_2: i64 = 0
+              __off_2 = std.core.write_string_at(__buf_1, __off_2, __p_0)
+              __off_2 = std.core.write_string_at(__buf_1, __off_2, " size=")
+              __off_2 = std.core.write_int(__buf_1, __off_2, i64(4))
+              std.core.finish_buffer(__buf_1, __off_2)
+          } :string)
+          std.console.println<string>({
+              __p_3: string = "y"
+              __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(26) +% std_core$Intrinsic$byte_len(__p_3))
+              __off_5: i64 = 0
+              __off_5 = std.core.write_string_at(__buf_4, __off_5, __p_3)
+              __off_5 = std.core.write_string_at(__buf_4, __off_5, " size=")
+              __off_5 = std.core.write_int(__buf_4, __off_5, i64(4))
+              std.core.finish_buffer(__buf_4, __off_5)
+          } :string)
+          std.console.println<string>({
+              __p_6: string = "label"
+              __buf_7: Buffer = std_core$Intrinsic$new_byte_buffer(i64(26) +% std_core$Intrinsic$byte_len(__p_6))
+              __off_8: i64 = 0
+              __off_8 = std.core.write_string_at(__buf_7, __off_8, __p_6)
+              __off_8 = std.core.write_string_at(__buf_7, __off_8, " size=")
+              __off_8 = std.core.write_int(__buf_7, __off_8, i64(4))
+              std.core.finish_buffer(__buf_7, __off_8)
+          } :string)
+      }
+      {
+          std.console.println<string>({
+              __p_9: string = "key"
+              __buf_10: Buffer = std_core$Intrinsic$new_byte_buffer(i64(31) +% std_core$Intrinsic$byte_len(__p_9))
+              __off_11: i64 = 0
+              __off_11 = std.core.write_string_at(__buf_10, __off_11, "pair.")
+              __off_11 = std.core.write_string_at(__buf_10, __off_11, __p_9)
+              __off_11 = std.core.write_string_at(__buf_10, __off_11, " size=")
+              __off_11 = std.core.write_int(__buf_10, __off_11, i64(4))
+              std.core.finish_buffer(__buf_10, __off_11)
+          } :string)
+          std.console.println<string>({
+              __p_12: string = "value"
+              __buf_13: Buffer = std_core$Intrinsic$new_byte_buffer(i64(31) +% std_core$Intrinsic$byte_len(__p_12))
+              __off_14: i64 = 0
+              __off_14 = std.core.write_string_at(__buf_13, __off_14, "pair.")
+              __off_14 = std.core.write_string_at(__buf_13, __off_14, __p_12)
+              __off_14 = std.core.write_string_at(__buf_13, __off_14, " size=")
+              __off_14 = std.core.write_int(__buf_13, __off_14, i64(8))
+              std.core.finish_buffer(__buf_13, __off_14)
+          } :string)
+      }
+  }
+  snippet.User :: struct { name: string, age: i32 }  // snippet$User
+  snippet.derive_print :: fn(self: User) -> void {  // snippet$derive_print
+      {
+          std.console.println<string>(concat_2("name: ", self.name))
+          std.console.println<string>({
+              __p_0: string = "age"
+              __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22) +% std_core$Intrinsic$byte_len(__p_0))
+              __off_2: i64 = 0
+              __off_2 = std.core.write_string_at(__buf_1, __off_2, __p_0)
+              __off_2 = std.core.write_string_at(__buf_1, __off_2, ": ")
+              __off_2 = std.core.write_int(__buf_1, __off_2, self.age)
+              std.core.finish_buffer(__buf_1, __off_2)
+          } :string)
+      }
+  }
+  snippet.intrinsic_field_access :: fn() -> void {  // snippet$intrinsic_field_access
+      u: User = User { .name = "alice", .age = 30 }
+      std.console.println<string>({
+          __p_0: string = u.name
+          __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(31) +% std_core$Intrinsic$byte_len(__p_0))
+          __off_2: i64 = 0
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, "static: ")
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, __p_0)
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, " (")
+          __off_2 = std.core.write_int(__buf_1, __off_2, u.age)
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, ")")
+          std.core.finish_buffer(__buf_1, __off_2)
+      } :string)
+      snippet.derive_print(u)
+  }
+  snippet.Box :: struct { n: i32 }  // snippet$Box
+  snippet.bump :: fn(b: Box) -> Box {  // snippet$bump
+      std.console.println<string>("bump ran")
+      b.n = b.n + 1
+      return b
+  }
+  snippet.type_of_argument_unevaluated :: fn() -> void {  // snippet$type_of_argument_unevaluated
+      width: i64 = 8
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(50))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "width ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, width)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, ", n ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, 1)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+  }
+  snippet.let_type_alias :: fn() -> void {  // snippet$let_type_alias
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(36))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "size i32      = ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, i64(4))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(36))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, "size i64      = ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, i64(8))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(36))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, "size union    = ")
+          __off_5 = std.core.write_int(__buf_4, __off_5, i64(16))
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+      std.console.println<string>({
+          __buf_6: Buffer = std_core$Intrinsic$new_byte_buffer(i64(36))
+          __off_7: i64 = 0
+          __off_7 = std.core.write_string_at(__buf_6, __off_7, "size array    = ")
+          __off_7 = std.core.write_int(__buf_6, __off_7, i64(8))
+          std.core.finish_buffer(__buf_6, __off_7)
+      } :string)
+  }
+  snippet.type_alias_declared_with_alias :: fn() -> void {  // snippet$type_alias_declared_with_alias
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(35))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "size i32     = ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, i64(4))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(35))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, "size i64     = ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, i64(8))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(35))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, "size string  = ")
+          __off_5 = std.core.write_int(__buf_4, __off_5, i64(4))
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      std.console.println<string>("-- comptime_type_value")
+      snippet.comptime_type_value()
+      std.console.println<string>("-- comptime_constant_names_a_type")
+      snippet.comptime_constant_names_a_type()
+      std.console.println<string>("-- intrinsic_type_args")
+      snippet.intrinsic_type_args()
+      std.console.println<string>("-- intrinsic_fields")
+      snippet.intrinsic_fields()
+      std.console.println<string>("-- intrinsic_field_access")
+      snippet.intrinsic_field_access()
+      std.console.println<string>("-- type_of_argument_unevaluated")
+      snippet.type_of_argument_unevaluated()
+      std.console.println<string>("-- let_type_alias")
+      snippet.let_type_alias()
+      std.console.println<string>("-- type_alias_declared_with_alias")
+      snippet.type_alias_declared_with_alias()
+      return 0
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec

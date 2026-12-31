@@ -1,0 +1,307 @@
+// Structs: literals, defaults, spreads, and which of a field or a function a name reaches.
+
+module "snippet"
+
+import "std/console"
+
+// ---- struct_decl ---------------------------------------------------------------
+
+export Point :: struct {
+    x: f64
+    y: f64
+}
+
+export List :: struct<T> {
+    items: T[*]
+    len: u32
+}
+
+struct_decl :: fn() -> void {
+    p :: Point { .x = 1.5, .y = -2.0 }
+    l :: List<i32> { .items = [1, 2, 3], .len = 3 }
+    println("${p.x} ${p.y} ${l.items.len()} ${l.len}")
+}
+
+// ---- struct_defaults -----------------------------------------------------------
+
+Settings :: struct {
+    name:    string
+    timeout: i32  = 30
+    debug:   bool = false
+}
+
+struct_defaults :: fn() -> void {
+    s1 :: Settings { .name = "minimal" }
+    s2 :: Settings { .name = "loud", .debug = true }
+    s3 :: Settings { .name = "tight", .timeout = 5, .debug = true }
+    println("${s1.name}: timeout=${s1.timeout} debug=${s1.debug}")
+    println("${s2.name}: timeout=${s2.timeout} debug=${s2.debug}")
+    println("${s3.name}: timeout=${s3.timeout} debug=${s3.debug}")
+}
+
+// ---- struct_spread -------------------------------------------------------------
+
+P :: struct {
+    a: i32
+    b: i32
+    c: i32
+}
+
+struct_spread :: fn() -> void {
+    base :: P { .a = 1, .b = 2, .c = 3 }
+    upd  :: P { ...base, .b = 99 }
+    println("base: a=${base.a} b=${base.b} c=${base.c}")
+    println("upd:  a=${upd.a} b=${upd.b} c=${upd.c}")
+
+    // multi-spread : last spread wins for fields it covers
+    other :: P { .a = 10, .b = 20, .c = 30 }
+    merged :: P { ...base, ...other, .b = 7 }
+    println("merged: a=${merged.a} b=${merged.b} c=${merged.c}")
+}
+
+// ---- struct_param_before_its_declaration ---------------------------------------
+
+// A fn whose parameter is a struct declared later in the same module. The bytecode type
+// table holds one `struct` entry for `Box`, which the field read in `handle` and the struct
+// literal both use (bytecode snapshot).
+
+handle :: fn(b: Box) -> i32 = b.v
+
+Box :: struct { v: i32 }
+
+struct_param_before_its_declaration :: fn() -> i32 {
+    return handle(Box { .v = 7 })
+}
+
+// ---- field_default_lambda_captures ---------------------------------------------
+
+// A struct field's default may be a lambda with locals of its own that an inner
+// lambda captures: `make` builds `scale` and hands it to `apply`, so the closure
+// of the default carries `k` in its env as any closure would.
+
+Recipe :: struct {
+    make: fn() -> i32 = fn() {
+        k :: 4
+        scale :: (n: i32) -> n * k
+        return apply(scale, 3)
+    }
+}
+
+apply :: fn(f: fn(i32) -> i32, n: i32) -> i32 = f(n)
+
+field_default_lambda_captures :: fn() -> void {
+    recipe :: Recipe {}
+    println("${recipe.make()}")
+}
+
+// ---- field_default_builds_its_struct -------------------------------------------
+
+// A default that builds a literal of its own struct, under a lambda : the lambda
+// runs only when called, so each `Node {}` takes one more level only on demand. The
+// literal inside the lambda reaches the default it sits in, and calls a thunk of it
+// instead of expanding it again. A trait named `default` with a member named after
+// the field shares no name with that thunk.
+
+Node :: struct {
+    depth: i32 = 0
+    child: fn(i32) -> Node = (d: i32) -> Node { .depth = d }
+}
+
+default :: trait {
+    child :: fn(self) -> i32
+}
+
+Node implements default {
+    child :: fn(self) -> i32 = self.depth + 10
+}
+
+field_default_builds_its_struct :: fn() -> void {
+    root :: Node {}
+    grandchild :: root.child(1).child(2)
+    println("${root.depth} ${grandchild.depth} ${default.child(grandchild)}")
+}
+
+// ---- field_default_array_per_instance ------------------------------------------
+
+// A field default is evaluated at each literal that leaves the field out: every
+// instance gets an array of its own, and a push through one leaves the others
+// empty. That holds for two literals, for one literal run twice, and for a
+// default that names a module constant, which reads a fresh value built again by
+// the constant's accessor: the array the constant holds grows in the copy alone.
+
+Log :: struct {
+    lines: string[*] = []
+}
+
+EMPTY :: Log {}
+
+Tagged :: struct {
+    tags: Log = EMPTY
+}
+
+field_default_array_per_instance :: fn() -> void {
+    a :: Log {}
+    b :: Log {}
+    a.lines.push("first")
+    println("two literals: ${a.lines.len()} ${b.lines.len()}")
+
+    logs: Log[*]: []
+    for _ in 0..<2 {
+        logs.push(Log {})
+    }
+    logs[0].lines.push("x")
+    println("one literal run twice: ${logs[0].lines.len()} ${logs[1].lines.len()}")
+
+    c :: Tagged {}
+    d :: Tagged {}
+    c.tags.lines.push("t")
+    println("a module constant: ${c.tags.lines.len()} ${d.tags.lines.len()} ${EMPTY.lines.len()}")
+}
+
+// ---- field_before_ufcs ---------------------------------------------------------
+
+// A struct field comes before a fn of its name; called, a field that holds no
+// function leaves the name to the fns (`c.count()`).
+
+Handler :: struct { cb: fn(i32) -> i32 }
+cb :: fn(h: Handler, x: i32) -> i32 = x - 1
+
+Sized :: struct { size: i32 }
+size :: fn(p: Sized) -> i32 = 99
+
+Counter :: struct { count: i32 }
+count :: fn(c: Counter) -> i32 = c.count * 10
+
+field_before_ufcs :: fn() -> void {
+    h :: Handler { .cb = (x) -> x * 2 }
+    println("field call ${h.cb(21)}")
+    p :: Sized { .size = 1 }
+    println("field read ${p.size}")
+    c :: Counter { .count = 4 }
+    println("fn call ${c.count()}")
+}
+
+// ---- union_field_before_ufcs ---------------------------------------------------
+
+// A union's common field comes before a fn of its name, as a struct's does; called,
+// a common field that holds no function leaves the name to the fns (`u.name()`).
+
+Circle :: struct { name: string, r: i32 }
+Square :: struct { name: string, s: i32 }
+
+name :: fn(u: Circle | Square) -> string = "free fn"
+
+Pick :: struct { pick: fn() -> string, w: i32 }
+Pass :: struct { pick: fn() -> string, h: i32 }
+
+pick :: fn(u: Pick | Pass) -> string = "free pick"
+
+union_field_before_ufcs :: fn() -> void {
+    u: Circle | Square: Square { .name = "sq", .s = 4 }
+    println("field read ${u.name}")
+    println("fn call ${u.name()}")
+    v: Pick | Pass: Pass { .pick = () -> "field pick", .h = 1 }
+    println("field call ${v.pick()}")
+}
+
+// ---- internal_field ------------------------------------------------------------
+
+// A field marked `@internal` is private to its module, where every access stays legal:
+// construction (the field's default applies), reads and writes. An access from another
+// module is T3054.
+
+Tally :: struct {
+    label: string
+    @internal
+    count: i32 = 0
+}
+
+// Same-module helpers: `@internal` does not restrict these.
+bump :: fn(c: Tally) -> void { c.count = c.count + 1 }
+
+internal_field :: fn() -> void {
+    c :: Tally { .label = "hits" }   // construct via the field's default
+    bump(c)
+    bump(c)
+    bump(c)
+    println("${c.label}: ${c.count}")  // same-module read, OK
+}
+
+// ---- self_ref_struct -----------------------------------------------------------
+
+// A generic struct whose field refers to its own type (`Link<T> | null`): a
+// three-node chain built back to front, then walked from `head` until the
+// `null` link, printing every value in order.
+
+export Link :: struct<T> {
+    value: T
+    next:  Link<T> | null
+}
+
+self_ref_struct :: fn() -> void {
+    tail :: Link<i32> { .value = 30, .next = null }
+    mid  :: Link<i32> { .value = 20, .next = tail }
+    head :: Link<i32> { .value = 10, .next = mid }
+    cursor: Link<i32> | null = head
+    for cursor != null {
+        println("value = ${cursor.value}")
+        cursor = cursor.next
+    }
+}
+
+// ---- parcel_contents -----------------------------------------------------------
+
+// A value read out of a struct or an array that does not escape, then returned, does escape:
+// it is allocated on the heap, where the next allocation of the caller leaves it whole.
+
+Gift :: struct { value: i32 }
+Parcel :: struct { contents: Gift }
+
+unwrap :: fn() -> Gift {
+    gift :: Gift { .value = 42 }
+    parcel :: Parcel { .contents = gift }
+    return parcel.contents
+}
+
+first_of_batch :: fn() -> Gift {
+    gift :: Gift { .value = 77 }
+    batch :: [gift]
+    return batch[0]
+}
+
+parcel_contents :: fn() -> void {
+    a :: unwrap()
+    scratch :: Gift { .value = 2 }
+    b :: first_of_batch()
+    println("unwrapped: ${a.value} scratch: ${scratch.value} batch: ${b.value}")
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- struct_decl")
+    struct_decl()
+    println("-- struct_defaults")
+    struct_defaults()
+    println("-- struct_spread")
+    struct_spread()
+    println("-- struct_param_before_its_declaration")
+    println("result ${struct_param_before_its_declaration()}")
+    println("-- field_default_lambda_captures")
+    field_default_lambda_captures()
+    println("-- field_default_builds_its_struct")
+    field_default_builds_its_struct()
+    println("-- field_default_array_per_instance")
+    field_default_array_per_instance()
+    println("-- field_before_ufcs")
+    field_before_ufcs()
+    println("-- union_field_before_ufcs")
+    union_field_before_ufcs()
+    println("-- internal_field")
+    internal_field()
+    println("-- self_ref_struct")
+    self_ref_struct()
+    println("-- parcel_contents")
+    parcel_contents()
+    return 0
+}

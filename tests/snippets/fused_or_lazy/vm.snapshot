@@ -1,0 +1,24 @@
+# stdout
+-- fusion_destructure_filtered
+lazy indexed.filter: 0:10 2:30
+fused indexed.filter: 0:10 2:30
+-- fusion_stages_change_type
+lazy: 1 2 3
+fused: 1 2 3
+-- fusion_recursive_generator
+countdown(3): 3 2 1 | 3 2 1
+-- fusion_generic_generator_nested
+lazy: 1p 1zz 2p 2zz 9p 9zz
+fused: 1p 1zz 2p 2zz 9p 9zz
+-- erased_iter_combinator
+sum=21 drain=2 d0=15 d1=18
+-- iter_combinators
+slice mid len=4
+slice over len=0
+slice tail len=2
+result 238
+-- iter_filter_is
+tricks=7 cats=1 first=tom
+numbers=3 direct=2
+# exit
+0

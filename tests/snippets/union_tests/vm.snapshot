@@ -1,0 +1,40 @@
+# stdout
+-- match_expr
+positive non-positive hi nothing
+-- union_array_param
+2 2 4
+-- is_union_runtime
+true
+true
+false
+-- union_scalar_equality
+true false false
+false false true
+true true false true false
+-- enum_compared_beside_null
+false true false
+true true false
+false false true
+-- null_blockres
+got string
+-- null_meets_an_equals_bound
+scalars : true true false
+content : true false
+structs : true false
+generic : true false false true
+-- match_arm_narrows_scrutinee
+P.x = 42
+Q.y = hello
+null
+-- match_struct_pattern_in_union
+(3, 4)
+null
+-- union_computed_u64
+four=42
+forty=402
+zero=-1
+-- error_union_widen
+str hello
+plain
+# exit
+0

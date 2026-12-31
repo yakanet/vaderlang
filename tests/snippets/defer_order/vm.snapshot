@@ -1,0 +1,38 @@
+# stdout
+-- defer_block
+hi
+nested
+inner cleanup
+void trailing: body
+void trailing: deferred
+value trailing: computed
+value trailing: deferred
+value trailing: got 7
+outer cleanup
+-- defer_after_return_value
+work call
+defer call
+1
+1
+note void
+defer void
+work nested
+defer inner
+defer outer
+1
+-- defer_capture_param
+running task
+exit task with code=7
+bumping by 3
+bumping by 4
+counter.hits=7
+hello world
+-- defer_on_panic
+starting
+inner cleanup
+middle cleanup
+outer cleanup
+# stderr
+vader: trap: i32.div by zero: 1 / 0
+# exit
+134

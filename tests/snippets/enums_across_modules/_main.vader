@@ -1,0 +1,88 @@
+// Enums declared in another module: their data, their width, and two of one name.
+
+module "snippet"
+
+A :: import "snippet/alpha"
+B :: import "snippet/beta"
+import "snippet/codes"
+Failures :: import "snippet/failures"
+P :: import "snippet/palette"
+import "std/collections"
+import "std/console"
+
+// ---- variant_data_through_namespace_alias --------------------------------------
+
+// The data of a variant, read by converting it to the struct it carries, when
+// both the struct and the enum are reached through a namespace alias:
+// `P.Shade(P.Color.Blue)` is a conversion, as `Shade(Color.Blue)` is.
+
+variant_data_through_namespace_alias :: fn() -> void {
+    shade :: P.Shade(P.Color.Blue)
+    println("${shade.name} ${shade.level}")
+}
+
+// ---- enum_variant_data_cross_module --------------------------------------------
+
+// Reading an imported enum's variant data (`c.id`), converting it (`Info(c)`), and
+// converting an imported struct to itself (`Info(x)`): the name of an imported struct is a
+// conversion in value position.
+
+enum_variant_data_cross_module :: fn() -> void {
+    c :: Code.Second
+    println("${c.id}: ${c.message}")
+    println(Info(c).id)
+    x :: Info { .id = "a", .message = "b" }
+    println(Info(x).message)
+}
+
+// ---- enum_width_in_union_through_namespace_alias -------------------------------
+
+// An enum of a written width keeps it inside a union alias reached through a namespace
+// import: `else is Failures.Failure` tests the code as the byte it is.
+
+enum_width_in_union_through_namespace_alias :: fn() -> void {
+    for k in 0..<3 {
+        got :: Failures.look_up(k) else is Failures.Failure {
+            if got is Failures.FailureMessage {
+                println("message ${got.text}")
+            } else {
+                println("code ${i32(got)}")
+            }
+            continue
+        }
+        println("found ${got.id}")
+    }
+}
+
+// ---- generic_enum_same_name ----------------------------------------------------
+
+// Two enums with variant data share a name across modules. A generic instance
+// keeps such an enum concrete, and its mangle and dedupe key name the module :
+// otherwise `as_int(B.Status.Beta)` would run the `A.Status` body and read the
+// wrong value table, and the two maps would share one set of methods.
+
+as_int :: fn<T>(v: T) -> i64 = i64(v)
+
+generic_enum_same_name :: fn() -> void {
+    println("${as_int(A.Status.Alpha)} ${as_int(B.Status.Beta)}")
+    by_alpha :: Map<A.Status, i64> {}
+    by_beta :: Map<B.Status, i64> {}
+    by_alpha[.Omega] = i64(A.Status.Omega)
+    by_beta[.Gamma] = i64(B.Status.Gamma)
+    by_beta[.Beta] = as_int(B.Status.Beta)
+    println("${by_alpha[.Omega] else -1} ${by_beta[.Gamma] else -1} ${by_beta[.Beta] else -1}")
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- variant_data_through_namespace_alias")
+    variant_data_through_namespace_alias()
+    println("-- enum_variant_data_cross_module")
+    enum_variant_data_cross_module()
+    println("-- enum_width_in_union_through_namespace_alias")
+    enum_width_in_union_through_namespace_alias()
+    println("-- generic_enum_same_name")
+    generic_enum_same_name()
+    return 0
+}

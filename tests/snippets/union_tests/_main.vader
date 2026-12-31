@@ -1,0 +1,267 @@
+// Unions: what `is`, `match` and `==` answer on a value of each variant, and how one union
+// goes into another.
+
+module "snippet"
+
+import "std/console"
+
+// ---- match_expr ----------------------------------------------------------------
+
+export classify :: fn(x: i32 | string | null) -> string {
+    return match x {
+        is i32 if x > 0 -> "positive"
+        is i32 -> "non-positive"
+        is string -> x
+        is null -> "nothing"
+    }
+}
+
+match_expr :: fn() -> void {
+    println("${classify(5)} ${classify(-1)} ${classify("hi")} ${classify(null)}")
+}
+
+// ---- union_array_param ---------------------------------------------------------
+
+// An array type stands anywhere in a union, not only first (`string | u8[]`), and an `is`
+// test narrows to it.
+
+byte_count :: fn(x: string | u8[]) -> i64 {
+    if x is string { return x.bytes().len() }
+    return x.len()
+}
+
+union_array_param :: fn() -> void {
+    a: u8[*]: [1, 2, 3, 4]
+    println("${byte_count("hi")} ${byte_count("hi".bytes())} ${byte_count(a)}")
+}
+
+// ---- is_union_runtime ----------------------------------------------------------
+
+// `x is A | B` as a boolean, in an expression and as the condition of an `if`: true for a
+// value of either variant.
+
+Cat  :: struct { name:  string }
+Dog  :: struct { sound: string }
+Fish :: struct { fins:  i32 }
+
+is_pet :: fn(v: Cat | Dog | Fish) -> bool = v is Cat | Dog
+
+is_union_runtime :: fn() -> void {
+    println("${is_pet(Cat { .name = "felix" })}")
+    println("${is_pet(Dog { .sound = "woof" })}")
+    println("${is_pet(Fish { .fins = 4 })}")
+}
+
+// ---- union_scalar_equality -----------------------------------------------------
+
+// `==` / `!=` between a union and a scalar of one of its variants : the scalar
+// is boxed as it would be entering the union, and the two boxes compare by tag
+// and payload, so `null` is never equal to a zero, whose payload is the same
+// word.
+
+Direction :: enum { North, East }
+
+maybe_direction :: fn(found: bool) -> Direction | null = if found { .East } else { null }
+
+maybe_count :: fn(found: bool) -> i32 | null = if found { 0 } else { null }
+
+union_scalar_equality :: fn() -> void {
+    v :: maybe_direction(true)
+    none :: maybe_direction(false)
+    println("${v == .East} ${v == .North} ${v != .East}")
+    println("${none == .North} ${Direction.North == none} ${none != .North}")
+    zero :: maybe_count(true)
+    missing :: maybe_count(false)
+    println("${zero == 0} ${0 == zero} ${missing == 0} ${missing != 0} ${zero == 1}")
+}
+
+// ---- enum_compared_beside_null -------------------------------------------------
+
+// A bare `.Variant` compared with a value that may be null: the enum of the
+// variant comes from the union the other operand has, as from a plain enum, on
+// either side of the comparison.
+
+Color :: enum { Red, Green }
+
+pick :: fn(n: i32) -> Color | null {
+    if n == 0 {
+        return null
+    }
+    if n == 1 {
+        return .Red
+    }
+    return .Green
+}
+
+enum_compared_beside_null :: fn() -> void {
+    for n in 0..<3 {
+        c :: pick(n)
+        println("${c == .Red} ${c != .Green} ${.Green == c}")
+    }
+}
+
+// ---- null_blockres -------------------------------------------------------------
+
+// An `if` whose two branches are `null` gives a value of type `null`, held as a box.
+
+null_from_branches :: fn(c: bool) -> string | null {
+    x :: if c { null } else { null }
+    if x == null {
+        return "got null"
+    }
+    return null
+}
+
+null_blockres :: fn() -> void {
+    match null_from_branches(true) {
+        is string -> println("got string")
+        is null -> println("nothing")
+    }
+}
+
+// ---- null_meets_an_equals_bound ------------------------------------------------
+
+// `null` implements `Equals`: a `T | null` meets the bound when `T` does, so an array
+// of them is searched and compared by its contents.
+
+Point :: struct { x: i32 }
+
+Point implements Equals -> self.x == other.x
+
+same :: fn<T: Equals>(a: T, b: T) -> bool = a == b
+
+null_meets_an_equals_bound :: fn() -> void {
+    counts: (i32 | null)[]: [1, null]
+    println("scalars : ${null in counts} ${1 in counts} ${2 in counts}")
+    println("content : ${counts.content_equals([1, null])} ${counts.content_equals([null, 1])}")
+    points: (Point | null)[]: [Point { .x = 1 }, null]
+    println("structs : ${null in points} ${points.contains(Point { .x = 2 })}")
+    none: Point | null: null
+    some: Point | null: Point { .x = 1 }
+    println("generic : ${same(none, none)} ${same(none, some)} ${same(some, none)} ${same(some, some)}")
+}
+
+// ---- match_arm_narrows_scrutinee -----------------------------------------------
+
+// Each arm reads the scrutinee narrowed in place to its variant: `a.x` in the
+// `is P` arm is a typed field load, not a read through the union box. The arms
+// cover two structs and `null`, in a `match` that yields the value. An arm
+// pattern binds no name (P1037), and the narrowing needs none.
+
+P :: struct { x: i32 }
+Q :: struct { y: string }
+
+show :: fn(a: P | Q | null) -> string = match a {
+    is null -> "null"
+    is P    -> "P.x = ${a.x}"
+    is Q    -> "Q.y = ${a.y}"
+}
+
+match_arm_narrows_scrutinee :: fn() -> void {
+    println(show(P { .x = 42 }))
+    println(show(Q { .y = "hello" }))
+    println(show(null))
+}
+
+// ---- match_struct_pattern_in_union ---------------------------------------------
+
+// A struct pattern in an arm, `is Dot { x, y }`, on a union: the fields are read off the
+// variant the arm narrows to.
+
+Dot :: struct { x: i32, y: i32 }
+
+describe :: fn(value: Dot | null) -> string {
+    out :: match value {
+        is null -> "null"
+        is Dot { x, y } -> "(${x}, ${y})"
+    }
+    return out
+}
+
+match_struct_pattern_in_union :: fn() -> void {
+    println(describe(Dot { .x = 3, .y = 4 }))
+    println(describe(null))
+}
+
+// ---- union_computed_u64 --------------------------------------------------------
+
+// A `u64` computed at run time, returned through a union (`u64 | Err`) and tested by a
+// `match`: the VM holds a computed one and a small literal at two widths, and `is u64` takes
+// both.
+
+Err :: struct {
+    msg: string
+}
+
+// Computed, so held at 64 bits however small the value is.
+scale :: fn(factor: u64) -> u64 | Err {
+    if factor == u64(0) { return Err { .msg = "zero" } }
+    return factor * u64(10) + u64(2)
+}
+
+show_scaled :: fn(factor: u64) -> i32 {
+    match n :: scale(factor) {
+        is u64 -> { return i32(n) }
+        is Err -> { return -1 }
+    }
+}
+
+union_computed_u64 :: fn() -> void {
+    println("four=${show_scaled(u64(4))}")
+    println("forty=${show_scaled(u64(40))}")
+    println("zero=${show_scaled(u64(0))}")
+}
+
+// ---- error_union_widen ---------------------------------------------------------
+
+// `A | string` goes into `Error | string`, since `A` implements `Error`: the value stays as
+// it is. Past a guard on `Error`, what is left is the `string`.
+
+A :: struct { a: i32 }
+A implements Error { message :: fn(self) -> string = "a:${self.a}" }
+B :: struct { b: i32 }
+B implements Error { message :: fn(self) -> string = "b:${self.b}" }
+
+widen :: fn(v: A | string) -> Error | string = v
+
+only_string :: fn(s: string) -> string = s
+tail_string :: fn(x: A | B | string) -> string {
+    if x is Error { return "was-error" }
+    return only_string(x)
+}
+
+error_union_widen :: fn() -> void {
+    match e :: widen("hello") {
+        is Error  -> println("err ${e.message()}")
+        is string -> println("str ${e}")
+    }
+    println(tail_string("plain"))
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- match_expr")
+    match_expr()
+    println("-- union_array_param")
+    union_array_param()
+    println("-- is_union_runtime")
+    is_union_runtime()
+    println("-- union_scalar_equality")
+    union_scalar_equality()
+    println("-- enum_compared_beside_null")
+    enum_compared_beside_null()
+    println("-- null_blockres")
+    null_blockres()
+    println("-- null_meets_an_equals_bound")
+    null_meets_an_equals_bound()
+    println("-- match_arm_narrows_scrutinee")
+    match_arm_narrows_scrutinee()
+    println("-- match_struct_pattern_in_union")
+    match_struct_pattern_in_union()
+    println("-- union_computed_u64")
+    union_computed_u64()
+    println("-- error_union_widen")
+    error_union_widen()
+    return 0
+}

@@ -1,0 +1,35 @@
+# stdout
+-- distinct_into_backing
+coerced
+unwrapped
+-- distinct_equality_either_side
+left  : true false false
+right : true false false
+both  : true false false
+-- distinct_reference_equality
+true false false
+true false
+[1, 2]
+-- distinct_orders_as_backing
+string : false true true
+struct : true false true
+-- distinct_wide_literal
+4000000000
+4609434218613702656
+-- permission_flags
+2
+6
+4
+true
+false
+8
+true
+false
+-- distinct_collections
+result 42
+-- slot_from_hours
+7
+# stderr
+vader: panic: value out of range: not in `Hour` (0..=23)
+# exit
+134

@@ -1,0 +1,39 @@
+# stdout
+-- arith
+result 5
+-- scalar_call
+result 49
+-- scalar_locals
+10 13
+-- scalar_control
+result 142
+-- cross_decl
+result 30
+-- precedence_parens
+result 7
+-- not_paren
+result 7
+-- if_branches
+positive negative zero
+-- if_without_else_stmt
+not matched
+-- if_paren_subexpr_cond
+paren subexpr cond
+c-style paren cond
+bare cond
+struct-lit-in-paren cond
+-- loop
+sum 1..5 = 15
+-- match_range_pattern
+result 3542
+-- struct_point
+result 17
+-- struct_heap
+result 7
+-- tuple_read_after_join
+result 14
+-- divide_by_zero_runtime
+# stderr
+vader: trap: i32.div by zero: 100 / 0
+# exit
+134

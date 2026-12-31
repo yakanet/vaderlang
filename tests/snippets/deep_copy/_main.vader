@@ -1,7 +1,7 @@
 // `deep_copy` copies every struct and array a value reaches, once: two
 // references to one object reach one copy, a cycle stays a cycle, a view is
 // copied as the elements it shows, and a constant's copy may be written. A value
-// tasks share is kept: `deep_copy_keeps_a_shared_task`.
+// tasks share is kept (`task_forms`).
 
 module "snippet"
 

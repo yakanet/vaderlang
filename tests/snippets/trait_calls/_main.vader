@@ -1,0 +1,260 @@
+// Traits: calls on a bounded type parameter, on a value held as the trait and on a primitive,
+// defaults an impl inherits, and an empty trait told apart by `is`.
+
+module "snippet"
+
+import "std/console"
+
+// ---- trait_dispatch_param ------------------------------------------------------
+
+// Trait-method dispatch on a bounded type param: `fn<T: Hash>(x: T)`.
+// `x.hash()` resolves at mono time to the concrete type's `hash` impl.
+
+export hash_twice :: fn<T: Hash>(x: T) -> u64 {
+    return x.hash() + x.hash()
+}
+
+trait_dispatch_param :: fn() -> i32 {
+    n :: hash_twice(7)
+    return i32(n)
+}
+
+// ---- numeric_add_trait ---------------------------------------------------------
+
+// Numeric primitives implement `Add`, `Sub`, `Mul` and `Div` in `std/core`, each member the
+// native operator on its parameters: a call under `<T: Add>` lowers as that operator
+// (`i32.add`, `f64.mul`, ...).
+
+double :: fn<T: Add>(x: T) -> T = x.add(x)
+
+triple :: fn<T: Add>(x: T) -> T = x.add(x).add(x)
+
+numeric_add_trait :: fn() -> i32 {
+    a :: double(7)              // 14
+    b :: triple(8)              // 24
+    c :: double(2)              // 4
+    return a + b + c            // 42
+}
+
+// ---- trait_virtual_dispatch ----------------------------------------------------
+
+// Dispatch on a receiver typed by a trait: one `virtual.call` of the member, which runs the
+// impl of the type the boxed value is tagged with.
+
+export ParseErr :: struct { msg: string }
+export NetErr   :: struct { reason: string }
+
+ParseErr implements Error -> "parse: ${self.msg}"
+NetErr implements Error -> "net: ${self.reason}"
+
+export report :: fn(e: Error) -> string {
+    return e.message()
+}
+
+trait_virtual_dispatch :: fn() -> void {
+    println(report(ParseErr { .msg = "bad token" }))
+    println(report(NetErr   { .reason = "timeout" }))
+}
+
+// ---- primitive_hash_eq ---------------------------------------------------------
+
+primitive_hash_eq :: fn() -> void {
+    a: i32: 42
+    b: i32: 42
+    c: i32: 7
+    println("hash(a) = ${a.hash()}")
+    println("a == b : ${a.equals(b)}")
+    println("a == c : ${a.equals(c)}")
+
+    n: i64: 100
+    println("hash(n) = ${n.hash()}")
+}
+
+// ---- marker_trait_impl ---------------------------------------------------------
+
+// A trait that requires nothing is implemented with an empty body, and a value held as it
+// is told apart by `is`.
+
+Marker :: trait {}
+
+User :: struct {
+    name: string
+}
+
+User implements Marker {}
+
+Empty :: struct {}
+
+Empty implements Marker {}
+
+name_of :: fn(marked: Marker) -> string {
+    if marked is User {
+        return marked.name
+    }
+    return "?"
+}
+
+marker_trait_impl :: fn() -> void {
+    println("${name_of(User { .name = "vader" })} ${name_of(Empty {})}")
+}
+
+// ---- trait_nothing_implements --------------------------------------------------
+
+// A call through a trait that nothing implements: no receiver ever reaches it,
+// yet the call has to balance the operand stack like any other, whether it
+// returns nothing or a value.
+
+Listener :: trait {
+    heard :: fn(self, n: i32) -> void {}
+    weight :: fn(self) -> i32 = 1
+}
+
+tell :: fn(listeners: Listener[], n: i32) -> i32 {
+    total := 0
+    for l in listeners {
+        l.heard(n)
+        total += l.weight()
+    }
+    return total
+}
+
+trait_nothing_implements :: fn() -> void {
+    nobody: Listener[]: []
+    println("total ${tell(nobody, 3)}")
+}
+
+// ---- trait_default_on_array_variant --------------------------------------------
+
+// A member an array impl inherits from its trait's default body, called on a
+// union that holds an array: the array variant dispatches to the inherited member
+// as to one the impl writes.
+
+Sized :: trait {
+    size :: fn(self) -> i32
+    describe :: fn(self) -> string = "size ${self.size()}"
+}
+
+A :: struct { n: i32 }
+
+A implements Sized {
+    size :: fn(self) -> i32 = self.n
+}
+
+T[] implements<T> Sized {
+    size :: fn(self) -> i32 = i32(self.len())
+}
+
+show :: fn(x: A | i32[]) -> string = x.describe()
+
+trait_default_on_array_variant :: fn() -> void {
+    println(show(A { .n = 3 }))
+    println(show([1, 2, 3, 4]))
+    xs :: [5, 6]
+    println(xs.describe())
+}
+
+// ---- trait_obj_array_set -------------------------------------------------------
+
+// A value written into an array of a trait is boxed under its own type, a struct or a
+// distinct over a primitive: a call on the element then runs that type's impl.
+
+Shape :: trait { area :: fn(self) -> i32 }
+
+// distinct-primitive impl (the tricky case: a box, not a header-bearing ref)
+Square :: i32
+Square implements Shape { area :: fn(self) -> i32 = i32(self) * i32(self) }
+
+// struct impl
+Circle :: struct { r: i32 }
+Circle implements Shape { area :: fn(self) -> i32 = 3 * self.r * self.r }
+
+trait_obj_array_set :: fn() -> void {
+    shapes: Shape[*]: []
+    shapes.push(Square(2))
+    shapes.push(Circle { .r = 10 })
+    shapes[0] = Square(5)              // subscript-set, distinct-primitive value
+    shapes[1] = Circle { .r = 4 }      // subscript-set, struct value
+    for s in shapes {
+        println("${s.area()}")
+    }
+}
+
+// ---- array_impls_inherit_one_default -------------------------------------------
+
+// Two array impls of a generic trait inherit one default: each call reaches the
+// default read at its own impl's arguments, whichever impl is declared first.
+
+Tag :: trait<T: Display> {
+    raw :: fn(self) -> T
+    label :: fn(self, x: T) -> string = "${self.raw()}:${x}"
+}
+
+i32[] implements Tag<i32> {
+    raw :: fn(self) -> i32 = i32(self.len())
+}
+
+string[] implements Tag<string> {
+    raw :: fn(self) -> string = "s${self.len()}"
+}
+
+array_impls_inherit_one_default :: fn() -> void {
+    counts: i32[*]: [1, 2, 3]
+    words: string[*]: ["p", "q"]
+    println(counts.label(40))
+    println(words.label("zz"))
+}
+
+// ---- trait_impl_on_function_type -----------------------------------------------
+
+// A trait implemented on a function type: a function, a lambda and a closure
+// answer its method, beside a struct that implements it too.
+
+Handler :: trait {
+    handle :: fn(self, x: i32) -> i32
+}
+
+(fn(i32) -> i32) implements Handler {
+    handle :: fn(self, x: i32) -> i32 = self(x)
+}
+
+Doubled :: struct {}
+
+Doubled implements Handler {
+    handle :: fn(self, x: i32) -> i32 = x * 2
+}
+
+run :: fn(h: Handler) -> i32 = h.handle(2)
+
+plus_one :: fn(x: i32) -> i32 = x + 1
+
+trait_impl_on_function_type :: fn() -> void {
+    k :: 7
+    println("${run(plus_one)} ${run((x: i32) -> x * 10)} ${run((x: i32) -> x * k)}")
+    println("${run(Doubled {})}")
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- trait_dispatch_param")
+    println("result ${trait_dispatch_param()}")
+    println("-- numeric_add_trait")
+    println("result ${numeric_add_trait()}")
+    println("-- trait_virtual_dispatch")
+    trait_virtual_dispatch()
+    println("-- primitive_hash_eq")
+    primitive_hash_eq()
+    println("-- marker_trait_impl")
+    marker_trait_impl()
+    println("-- trait_nothing_implements")
+    trait_nothing_implements()
+    println("-- trait_default_on_array_variant")
+    trait_default_on_array_variant()
+    println("-- trait_obj_array_set")
+    trait_obj_array_set()
+    println("-- array_impls_inherit_one_default")
+    array_impls_inherit_one_default()
+    println("-- trait_impl_on_function_type")
+    trait_impl_on_function_type()
+    return 0
+}

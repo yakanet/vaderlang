@@ -1,7 +1,0 @@
-# stdout
-type-arg size=1
-type-arg size=8
-key size=1
-value size=8
-# exit
-0

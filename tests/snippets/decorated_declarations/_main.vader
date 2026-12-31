@@ -1,0 +1,190 @@
+// Decorators a library or a program declares, set on a field, a variant, a parameter and a
+// function, and the traits `@auto` gives.
+
+module "snippet"
+
+import "std/console"
+
+// ---- command_option_parameter_decorator ----------------------------------------
+
+// Declared decorators on function parameters: one with an argument, two on one
+// parameter. They change nothing in the function, which is called and runs as if
+// its parameters carried none.
+
+/// The help a command-line option shows.
+Help :: decorator(.Parameter) {
+    text: string
+}
+
+/// An option whose value is never echoed.
+Secret :: decorator(.Parameter) {}
+
+connect :: fn(
+    @Help("the host to reach") host: string,
+    @Help("the access token") @Secret token: string,
+    timeout: i32 = 30,
+) -> string = "${host}:${timeout} (${token.byte_len()})"
+
+command_option_parameter_decorator :: fn() -> void {
+    println(connect("example.org", "abc"))
+}
+
+// ---- json_name_field_decorator -------------------------------------------------
+
+// Declared decorators above struct fields: one per field, a qualified one, beside
+// `@internal`. They change nothing in the struct, whose values are built and read
+// as if the fields carried none.
+
+/// The key a field takes in JSON.
+JsonName :: decorator(.Field) {
+    name: string
+}
+
+/// A field left out of JSON.
+JsonSkip :: decorator(.Field) {}
+
+User :: struct {
+    @JsonName("user_id")
+    id: i32
+    name: string
+    @internal
+    @JsonSkip
+    password: string = ""
+}
+
+json_name_field_decorator :: fn() -> void {
+    u :: User { .id = 7, .name = "vader" }
+    println("${u.id} ${u.name} ${u.password.byte_len()}")
+}
+
+// ---- status_reason_variant_decorator -------------------------------------------
+
+// Declared decorators above enum variants: one with an argument, two stacked.
+// They change nothing in the enum, whose values compare and convert as if the
+// variants carried none.
+
+/// The reason phrase a status gives.
+Reason :: decorator(.Variant) {
+    text: string
+}
+
+/// A status a client may retry.
+Retryable :: decorator(.Variant) {}
+
+Status :: enum(u16) {
+    @Reason("OK")
+    Ok          = 200,
+    @Reason("Not Found")
+    NotFound    = 404,
+    @Retryable
+    @Reason("Service Unavailable")
+    Unavailable = 503,
+}
+
+status_reason_variant_decorator :: fn() -> void {
+    s :: Status.NotFound
+    println("${i32(s)} ${s == .NotFound} ${i32(Status.Unavailable)}")
+}
+
+// ---- route_decorator_declared --------------------------------------------------
+
+// A decorator declaration: a struct-like type named after `decorator`, its parentheses
+// naming where it may be written and whether it repeats. Nothing here writes `@Route`; the
+// type is an ordinary one, so a value of it is built and read like any struct's.
+
+Method :: enum { Get, Post }
+
+/// A route of the HTTP server.
+Route :: decorator(.Function, repeatable = true) {
+    method: Method
+    path: string
+    tags: string[*] = []
+}
+
+/// A mark with no data, written anywhere.
+Marker :: decorator {}
+
+describe :: fn(r: Route) -> string {
+    verb :: if r.method == .Get { "GET" } else { "POST" }
+    return "${verb} ${r.path} ${r.tags.len()}"
+}
+
+route_decorator_declared :: fn() -> void {
+    println(describe(Route { .method = .Get, .path = "/users/{id}" }))
+    println(describe(Route { .method = .Post, .path = "/users", .tags = ["admin"] }))
+    _ :: Marker {}
+}
+
+// ---- route_methods_variadic ----------------------------------------------------
+
+// A declared decorator whose last field is variadic: the positional arguments
+// left after `path` fill `methods`, none leaves it `[]`, and a named argument
+// gives it whole.
+
+/// A request method.
+Verb :: enum {
+    Get,
+    Post,
+    Put,
+}
+
+/// Where a handler answers, and to which methods.
+Routes :: decorator(.Function) {
+    path: string
+    ...methods: Verb[*]
+}
+
+@Routes("/users", .Get, .Post)
+list_users :: fn() -> string = "users"
+
+@Routes("/ping")
+ping :: fn() -> string = "pong"
+
+@Routes("/items", methods = [.Put])
+put_item :: fn() -> string = "item"
+
+route_methods_variadic :: fn() -> void {
+    println(list_users())
+    println(ping())
+    println(put_item())
+}
+
+// ---- auto_beside_a_type_named_display ------------------------------------------
+
+// A type may be named `Display`, which hides the trait of the prelude:
+// `@auto(Display)` still gives the enum that trait, the one `${...}` renders through.
+
+Display :: struct {
+    width: i32
+}
+
+@auto(Display)
+Side :: enum {
+    Left,
+    Right,
+}
+
+auto_beside_a_type_named_display :: fn() -> void {
+    screen :: Display { .width = 80 }
+    for side in [Side.Left, Side.Right] {
+        println("${side} of ${screen.width}")
+    }
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- command_option_parameter_decorator")
+    command_option_parameter_decorator()
+    println("-- json_name_field_decorator")
+    json_name_field_decorator()
+    println("-- status_reason_variant_decorator")
+    status_reason_variant_decorator()
+    println("-- route_decorator_declared")
+    route_decorator_declared()
+    println("-- route_methods_variadic")
+    route_methods_variadic()
+    println("-- auto_beside_a_type_named_display")
+    auto_beside_a_type_named_display()
+    return 0
+}

@@ -1,0 +1,334 @@
+// Lambdas, closures and functions held as values: what they capture, how each is called,
+// and how a function type is named. The `defer` case, which ends on a division by zero,
+// comes last.
+
+module "snippet"
+
+import "std/console"
+import "std/iter"
+
+// ---- closure_callback ----------------------------------------------------------
+
+export apply :: fn(f: fn(i32) -> i32, x: i32) -> i32 {
+    return f(x)
+}
+
+closure_callback :: fn() -> i32 {
+    bias :: 100
+    biased :: fn(x: i32) -> i32 {
+        return x + bias
+    }
+    return apply(biased, 23)
+}
+
+// ---- closure_in_generic_fn -----------------------------------------------------
+
+// A lambda inside the body of a generic fn is lifted with the instance that holds it:
+// `run_id__i32` is made after the walk of the module, and its `__lambda_*` joins the module
+// too, where the closure finds it.
+
+apply_to :: fn<T>(x: T, f: fn(T) -> T) -> T = f(x)
+
+run_id :: fn<T>(x: T) -> T {
+    id :: (v: T) -> v
+    return apply_to(x, id)
+}
+
+closure_in_generic_fn :: fn() -> void {
+    println("${run_id(7)}")
+}
+
+// ---- lambda_spread_capture -----------------------------------------------------
+
+// A lambda that reads a local only through a struct spread still captures it.
+
+Point :: struct {
+    x: i32
+    y: i32
+}
+
+lambda_spread_capture :: fn() -> void {
+    p :: Point { .x = 1, .y = 2 }
+    moved :: () -> { Point { ...p, .x = 10 } }
+    q :: moved()
+    println("${q.x} ${q.y}")
+}
+
+// ---- unused_lambda_param -------------------------------------------------------
+
+// A lambda that never reads one of its parameters still takes it: the lifted
+// fn keeps every declared parameter, so it matches the closure calling
+// convention (env + params) that `call.indirect` uses. The resolver records a
+// lambda parameter where it is declared, not at its first use.
+
+apply_i32 :: fn(x: i32, f: fn(i32) -> i32) -> i32 = f(x)
+
+unused_lambda_param :: fn() -> i32 {
+    // `v` is never read in the body.
+    println("${apply_i32(5, fn(v: i32) { return 7 })}")   // 7
+    // a lambda that reads its param, as the control.
+    println("${apply_i32(5, fn(v: i32) { return v + 1 })}") // 6
+    return 0
+}
+
+// ---- local_fn_expression_body --------------------------------------------------
+
+// A function declared inside a body takes an expression body `= expr`, as a
+// top-level one does, with or without its return type, and so does a function
+// literal passed as an argument.
+
+local_fn_expression_body :: fn() -> void {
+    double :: fn(y: i32) -> i32 = y * 2
+    halve :: fn(y: i32) = y / 2
+    println("${double(21)} ${halve(9)}")
+    total :: [1, 2, 3].map(fn(x: i32) -> i32 = x * 10).sum()
+    println("${total}")
+}
+
+// ---- const_block_closure -------------------------------------------------------
+
+// A module constant whose value is a block that declares locals and returns a lambda
+// capturing one of them: the lambda reaches it as it would in a function.
+
+make_adder :: {
+    base :: 10
+    (n: i32) -> base + n
+}
+
+const_block_closure :: fn() -> void {
+    add :: make_adder
+    println("${add(5)}")    // 15
+    println("${add(90)}")   // 100
+}
+
+// ---- map_named_callback --------------------------------------------------------
+
+// A named fn is a valid callback for a generic combinator: `rs.map(keys)` with
+// `keys :: fn(Rec) -> string[*]`, as the lambda `(r) -> keys(r)` is.
+
+Rec :: struct { name: string }
+
+keys :: fn(r: Rec) -> string[*] = [r.name, "${r.name}!"]
+
+same :: fn(r: Rec) -> Rec = r
+
+map_named_callback :: fn() -> void {
+    rs :: [Rec { .name = "a" }, Rec { .name = "b" }]
+    ks :: rs.map(keys).collect()
+    println("named: ${ks.len()} ${ks[1][0]} ${ks[1][1]}")
+    ls :: rs.map((r) -> keys(r)).collect()
+    println("lambda: ${ls.len()} ${ls[0][1]}")
+    ss :: rs.map(same).collect()
+    println("struct: ${ss[1].name}")
+}
+
+// ---- scalarised_fn_taken_as_value ----------------------------------------------
+
+// A function whose return the value ABI scalarises, reached both ways: called directly, and
+// taken as a value.
+//
+// It stays under its own name and signature, the shape `fn.ref` is compiled against, and its
+// scalarised form is a copy under another mangle. The wrapper calls that copy, never itself,
+// though the two share the symbol a callee can be resolved by.
+
+pair :: fn(x: i32) -> [i32, i32] = [x, x + 1]
+
+scalarised_fn_taken_as_value :: fn() -> i32 {
+    [a, b] :: pair(10)
+    f :: pair
+    [c, d] :: f(20)
+    println("direct a=${a} b=${b}")
+    println("value  c=${c} d=${d}")
+    return a + b + c + d
+}
+
+// ---- fn_value_local ------------------------------------------------------------
+
+// A named fn used as a value, then called through that value, one labelled line per holder.
+//
+// A local bound to a named fn (`f :: add`) is resolved at the call: `f(2, 3)` is a direct
+// call to `add`. Held anywhere else, the value is a `fn.ref` and the call through it a
+// `call.indirect`: a parameter (`call_with(inc, 41)`), an element of an array literal
+// (`fs[0](7)`), a struct field (`o.op(4, 5)`).
+
+export Op :: struct {
+    op: fn(i32, i32) -> i32
+}
+
+export add :: fn(a: i32, b: i32) -> i32 = a + b
+
+export mul :: fn(a: i32, b: i32) -> i32 = a * b
+
+export inc :: fn(x: i32) -> i32 = x + 1
+
+export double :: fn(x: i32) -> i32 = x * 2
+
+export call_with :: fn(g: fn(i32) -> i32, x: i32) -> i32 = g(x)
+
+fn_value_local :: fn() -> void {
+    f :: add
+    println("local: ${f(2, 3)}")
+    println("argument: ${call_with(inc, 41)}")
+    fs :: [inc, double]
+    println("array: ${fs[0](7) + fs[1](3)}")
+    o :: Op { .op = mul }
+    println("field: ${o.op(4, 5)}")
+}
+
+// ---- generic_lambda_binder_order -----------------------------------------------
+
+// Two lambda arguments where the second is what binds `T`: the first, whose `[]` needs `T`,
+// is typed once the second has bound it.
+zip_with :: fn<T>(make: fn() -> T[*], probe: fn(T) -> i64) -> i64 {
+    rows :: make()
+    total: i64 = 0
+    for r in rows {
+        total += probe(r)
+    }
+    return total
+}
+
+generic_lambda_binder_order :: fn() -> void {
+    // The first lambda carries no element type; only the second binds `T`.
+    empty :: zip_with(() -> [], (s: string) -> s.len())
+
+    // Same shape with elements, so the result also proves the binding is right.
+    filled_in :: zip_with(() -> ["ab", "cde"], (s: string) -> s.len())
+
+    println("empty=${empty} filled=${filled_in}")
+}
+
+// ---- function_type_alias -------------------------------------------------------
+
+// A signature with no body names a function type: an alias stands wherever the
+// type does, a parameter, a return, a typed local, an argument of another alias,
+// and a generic alias takes its arguments in angles.
+
+Request :: struct { path: string }
+
+Handler :: fn(Request) -> i64
+
+Middleware :: fn(Handler) -> Handler
+
+Tick :: fn() -> void
+
+Mapper<T> :: fn(T) -> T
+
+serve :: fn(h: Handler, r: Request) -> i64 = h(r)
+
+logged :: fn(h: Handler) -> Handler = (r) -> h(r) + 1000
+
+twice :: fn(m: Mapper<i32>, x: i32) -> i32 = m(m(x))
+
+function_type_alias :: fn() -> void {
+    h: Handler: (r) -> r.path.byte_len()
+    mw: Middleware: logged
+    t: Tick: () -> println("tick")
+    t()
+    println("${serve(h, Request { .path = "/abc" })} ${serve(mw(h), Request { .path = "/x" })}")
+    println("${twice((x) -> x * 3, 2)}")
+}
+
+// ---- capture_loop_var ----------------------------------------------------------
+
+// Capturing a for-in loop variable, or a lambda's own parameter, gives each
+// closure the value of its own iteration / call rather than the final one :
+// nothing reassigns these bindings (a loop variable cannot be, T3041), so the
+// env copies the value the closure was made with. The binding sites are the
+// ones that aren't plain `let` locals : for-in element bindings, the range
+// counter, the fused iterator-chain (map / filter) bindings, and a lambda
+// parameter captured by a further-nested lambda. The strongest shape, closures
+// stashed during the loop and invoked afterward, pins the per-iteration
+// semantics.
+
+tenfold :: fn(v: i32) -> i32 = v * 10
+is_even :: fn(v: i32) -> bool = v % 2 == 0
+
+capture_loop_var :: fn() -> void {
+    // Array loop var captured into closures invoked AFTER the loop.
+    labels :: ["a", "b", "c"]
+    thunks: (fn() -> void)[*]: []
+    for label in labels {
+        thunks.push(() -> { println("thunk ${label}") })
+    }
+    for t in thunks { t() }
+
+    // Range counter captured by a `defer` (fires at end of each iteration).
+    for i in 0..<3 {
+        defer { println("range defer i=${i}") }
+        println("range body i=${i}")
+    }
+
+    // Fused map chain : loop var captured into stashed closures.
+    mapped: (fn() -> void)[*]: []
+    for y in (0..<3).map(tenfold) {
+        mapped.push(() -> { println("mapped ${y}") })
+    }
+    for t in mapped { t() }
+
+    // Fused filter chain : loop var captured by a `defer`.
+    for z in (0..<5).filter(is_even) {
+        defer { println("filtered defer z=${z}") }
+    }
+
+    // A lambda's own parameter captured by a further-nested lambda.
+    apply :: (n: i64) -> {
+        twice :: () -> { println("nested n=${n}") }
+        twice()
+    }
+    apply(7)
+    apply(8)
+}
+
+// ---- defer_in_lambda -----------------------------------------------------------
+
+defer_in_lambda :: fn() -> i32 {
+    x :: "captured-x"
+    f :: () -> {
+        defer println("lambda inner cleanup")
+        defer println("uses outer ${x}")
+        println("lambda body")
+    }
+    f()
+    println("--- now panic case ---")
+    n :: 5
+    do_panic :: fn() -> i32 {
+        defer println("panic defer in lambda saw ${x}")
+        println("about to boom")
+        return n / (n - n)
+    }
+    println("result=${do_panic()}")
+    return 0
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- closure_callback")
+    println("result ${closure_callback()}")
+    println("-- closure_in_generic_fn")
+    closure_in_generic_fn()
+    println("-- lambda_spread_capture")
+    lambda_spread_capture()
+    println("-- unused_lambda_param")
+    println("result ${unused_lambda_param()}")
+    println("-- local_fn_expression_body")
+    local_fn_expression_body()
+    println("-- const_block_closure")
+    const_block_closure()
+    println("-- map_named_callback")
+    map_named_callback()
+    println("-- scalarised_fn_taken_as_value")
+    println("result ${scalarised_fn_taken_as_value()}")
+    println("-- fn_value_local")
+    fn_value_local()
+    println("-- generic_lambda_binder_order")
+    generic_lambda_binder_order()
+    println("-- function_type_alias")
+    function_type_alias()
+    println("-- capture_loop_var")
+    capture_loop_var()
+    println("-- defer_in_lambda")
+    println("result ${defer_in_lambda()}")
+    return 0
+}

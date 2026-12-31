@@ -1,0 +1,255 @@
+// Values computed at build time: constants, tables, `@assert`, and the copies of a body
+// that `@comptime for` emits.
+
+module "snippet"
+
+import "std/console"
+import "std/math"
+
+// ---- comptime_const ------------------------------------------------------------
+
+// `@comptime` decls are evaluated at compile time and baked into the lowered
+// IR as literals: arithmetic, a string concatenation, and a call to a user fn
+// of the same module (`square(3)`). None of it runs at runtime.
+
+export square :: fn(x: i32) -> i32 {
+    return x * x
+}
+
+export ANSWER: i32: @comptime (40 + 2) * 1
+
+export GREETING: string: @comptime "hello, " + "world"
+
+export NINE: i32: @comptime square(3)
+
+comptime_const :: fn() -> i32 {
+    println("greeting: ${GREETING}")
+    println("nine:     ${NINE}")
+    return ANSWER
+}
+
+// ---- comptime_for --------------------------------------------------------------
+
+// `@comptime for x in <list> { ... }` walks a list known at compile time (`@type_args`,
+// `@fields`, an array literal) and emits one copy of the body per element, `x` standing for
+// that element: `@size_of(t)`, `f.name` and `f.type` are constants in each copy. The two
+// type arguments differ in size (1 and 8), so each copy shows which one it got.
+
+Pair :: struct<K, V> {
+    key:   K
+    value: V
+}
+
+comptime_for :: fn() -> void {
+    @comptime for t in @type_args(Pair<u8, i64>) {
+        println("type-arg size=${@size_of(t)}")
+    }
+    @comptime for f in @fields(Pair<u8, i64>) {
+        println("${f.name} size=${@size_of(f.type)}")
+    }
+}
+
+// ---- comptime_for_closures -----------------------------------------------------
+
+// A `defer` or a lambda inside an unrolled `@comptime for` reads the loop
+// variable as the literal of its own copy of the body: it has no runtime slot to
+// capture. Nested lambdas see it too, and a runtime local is still captured
+// beside it.
+
+comptime_for_closures :: fn() -> void {
+    @comptime for x in [1, 2, 3] {
+        defer println("deferred ${x}")
+        println("body ${x}")
+    }
+    total := 0
+    @comptime for x in [10, 20] {
+        add :: (n: i32) -> n + x
+        total = add(total)
+    }
+    println("total ${total}")
+    base :: 100
+    @comptime for x in [1, 2] {
+        outer :: () -> {
+            inner :: () -> base + x
+            return inner()
+        }
+        println("nested ${outer()}")
+    }
+}
+
+// ---- comptime_for_jumps --------------------------------------------------------
+
+// A `@comptime for` is unrolled: no loop is left of it. Its `continue` leaves
+// the copy of the body it is in and goes on with the next one, its `break`
+// leaves every copy (never the runtime loop around the unrolled one) and the
+// copy's defers run on the way out.
+
+comptime_for_jumps :: fn() -> void {
+    for i in 0..<2 {
+        @comptime for x in [1, 2, 3] {
+            if x == 2 {
+                continue
+            }
+            println("continue: ${i}:${x}")
+        }
+    }
+    for i in 0..<2 {
+        @comptime for x in [1, 2, 3] {
+            defer println("  defer of a copy, round ${i}")
+            if x == 2 {
+                break
+            }
+            println("break: ${i}:${x}")
+        }
+        println("after round ${i}")
+    }
+}
+
+// ---- comptime_loop_returns_null ------------------------------------------------
+
+// A `@comptime` value whose function holds a loop is baked on the comptime VM,
+// which calls that function as its outermost frame. The function returns an
+// `S | null` built at one of its returns, the shape the build hands back as
+// separate values; the comptime VM must still receive a plain `null`.
+
+Point :: struct {
+    x: i32
+    y: i32
+}
+
+first_beyond_ten :: fn() -> Point | null {
+    i := 0
+    for i < 5 {
+        if i > 10 {
+            return Point { .x = i, .y = i * 2 }
+        }
+        i += 1
+    }
+    return null
+}
+
+BEYOND :: @comptime first_beyond_ten()
+
+comptime_loop_returns_null :: fn() -> void {
+    println("nothing beyond ten: ${BEYOND == null}")
+}
+
+// ---- comptime_table_copy_large -------------------------------------------------
+
+// A `@comptime` table that the program writes into is copied at its binding: one
+// call of the runtime copies its image in the data pool, whatever its size (300
+// elements here, more than an 8-bit count holds).
+
+squares :: fn() -> i32[*] {
+    out: i32[*]: []
+    for i in 0..<300 {
+        out.push(i * i)
+    }
+    return out
+}
+
+TABLE: i32[]: @comptime squares()
+
+comptime_table_copy_large :: fn() -> void {
+    table :: TABLE
+    table[0] = -1
+    println("${table.len()} ${table[0]} ${table[299]} ${TABLE[0]}")
+}
+
+// ---- const_array_basic ---------------------------------------------------------
+
+// A module-level array constant is frozen. Reading through it works, and it passes
+// to a parameter that only reads it, as a local does.
+
+DIGITS :: [10, 20, 30]
+
+read_first :: fn(a: i32[]) -> i32 {
+    return a[0]
+}
+
+const_array_basic :: fn() -> void {
+    local :: [40, 50]
+    println("first=${read_first(DIGITS)} ${read_first(local)}")
+}
+
+// ---- const_never_read ----------------------------------------------------------
+
+// Constants nothing reads: a struct, an array of structs, a nested array, a struct holding
+// a struct. The bytecode prune drops their entries with the struct types only they named, so
+// the native emit never looks one up.
+
+Corner :: struct {
+    x: i32
+    y: i32
+}
+
+Segment :: struct {
+    from: Corner
+    to: Corner
+}
+
+ORIGIN :: Corner { .x = 0, .y = 0 }
+
+CORNERS :: [Corner { .x = 1, .y = 1 }, Corner { .x = 2, .y = 2 }]
+
+GRID :: [[Corner { .x = 3, .y = 3 }]]
+
+DIAGONAL :: Segment {
+    .from = Corner { .x = 0, .y = 0 },
+    .to = Corner { .x = 4, .y = 4 },
+}
+
+const_never_read :: fn() -> void {
+    println("built")
+}
+
+// ---- const_imported_from_std ---------------------------------------------------
+
+// A constant exported by a standard-library module (`PI` from `std/math`), read in an
+// expression of this module: its value is inlined at each read site (lower snapshot).
+
+const_imported_from_std :: fn() -> void {
+    println("${PI}")
+    println("${PI * 2.0}")
+}
+
+// ---- decorator_assert ----------------------------------------------------------
+
+// `@assert(cond)` is a top-level assertion checked at build time: the program builds only
+// when the condition evaluates to `true`.
+
+@assert(2 + 2 == 4)
+@assert(40 + 2 == 42)
+
+DOUBLE :: fn(x: i32) -> i32 { return x * 2 }
+
+@assert(DOUBLE(21) == 42)
+
+decorator_assert :: fn() -> void {
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- comptime_const")
+    println("result ${comptime_const()}")
+    println("-- comptime_for")
+    comptime_for()
+    println("-- comptime_for_closures")
+    comptime_for_closures()
+    println("-- comptime_for_jumps")
+    comptime_for_jumps()
+    println("-- comptime_loop_returns_null")
+    comptime_loop_returns_null()
+    println("-- comptime_table_copy_large")
+    comptime_table_copy_large()
+    println("-- const_array_basic")
+    const_array_basic()
+    println("-- const_never_read")
+    const_never_read()
+    println("-- const_imported_from_std")
+    const_imported_from_std()
+    println("-- decorator_assert")
+    decorator_assert()
+    return 0
+}

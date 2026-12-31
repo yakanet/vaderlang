@@ -1,0 +1,411 @@
+# Lower
+
+## snippet
+  storage
+    const CRT: CLibrary  data pool #2, element 0
+    const DIGITS: u8[]  data pool #3
+    const HELPER: CLibrary  data pool #1, element 0
+    const LIBC: CLibrary  data pool #0, element 0
+  snippet.twice :: fn(value: i32) -> i32  // snippet$twice
+  snippet.extern_own_c_through_a_library :: fn() -> void {  // snippet$extern_own_c_through_a_library
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "twice: ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.twice(21))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+  }
+  snippet.add_i32 :: fn(a: i32, b: i32) -> i32  // snippet$add_i32
+  snippet.c_strlen :: fn(s: string) -> u64  // snippet$c_strlen
+  snippet.c_strnlen :: fn(s: string, max: u64) -> u64  // snippet$c_strnlen
+  snippet.extern_native_basic :: fn() -> void {  // snippet$extern_native_basic
+      sum: i32 = snippet.add_i32(40, 2)
+      n: u64 = snippet.c_strlen("hello, world")
+      bounded: u64 = snippet.c_strnlen("hello, world", u64(5))
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(81))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "add=")
+          __off_1 = std.core.write_int(__buf_0, __off_1, sum)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " strlen=")
+          __off_1 = std.core.write_unsigned(__buf_0, __off_1, n)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " strnlen=")
+          __off_1 = std.core.write_unsigned(__buf_0, __off_1, bounded)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+  }
+  snippet.upper :: fn(c: i32) -> i32  // snippet$upper
+  snippet.absolute :: fn(x: i64) -> i64  // snippet$absolute
+  snippet.clibrary_headers :: fn() -> void {  // snippet$clibrary_headers
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.upper(97))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.absolute(i64(-5)))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+  }
+  snippet.magnitude_of_u32 :: fn(x: u32) -> i64  // snippet$magnitude_of_u32
+  snippet.magnitude_of_i8 :: fn(x: i8) -> i64  // snippet$magnitude_of_i8
+  snippet.parse_u8 :: fn(text: string) -> u8  // snippet$parse_u8
+  snippet.parse_i8 :: fn(text: string) -> i8  // snippet$parse_i8
+  snippet.parse_u16 :: fn(text: string) -> u16  // snippet$parse_u16
+  snippet.parse_i16 :: fn(text: string) -> i16  // snippet$parse_i16
+  snippet.extern_integer_widths :: fn() -> void {  // snippet$extern_integer_widths
+      big: u32 = 3000000000
+      small: i8 = -5
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.magnitude_of_u32(big))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.magnitude_of_i8(small))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(83))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_unsigned(__buf_2, __off_3, snippet.parse_u8("300"))
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, snippet.parse_i8("200"))
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_unsigned(__buf_2, __off_3, snippet.parse_u16("70000"))
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, snippet.parse_i16("40000"))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+  }
+  snippet.abs_sign :: fn(x: Sign) -> i32  // snippet$abs_sign
+  snippet.labs_wide :: fn(x: Wide) -> i64  // snippet$labs_wide
+  snippet.extern_enum_param :: fn() -> void {  // snippet$extern_enum_param
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(62))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.abs_sign(Sign(-3)))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.abs_sign(Sign(5)))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.abs_sign(Sign(6)))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_int(__buf_2, __off_3, snippet.labs_wide(Wide(0)))
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, snippet.labs_wide(Wide(200)))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+  }
+  snippet.measure :: fn(s: u8[]) -> u64 {  // snippet$measure
+      snippet$measure$extern_import(s, u64(@array.len(s)))
+  }
+  snippet.c_length_passes_the_array_length :: fn() -> void {  // snippet$c_length_passes_the_array_length
+      bytes: u8[] = [u8(97), u8(98), u8(99), u8(0), u8(100), u8(101)] :u8[]
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(62))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_unsigned(__buf_0, __off_1, snippet.measure(bytes))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_unsigned(__buf_0, __off_1, snippet.measure(bytes[4..<6]))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_unsigned(__buf_0, __off_1, snippet.measure([] :u8[]))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+  }
+  snippet.sum_bytes :: fn(data: u8[], count: i32) -> i32 {  // snippet$sum_bytes
+      if (i64(count) < i64(0)) || (@array.len(data) < i64(count)) {
+          std_core$Runtime$panic("`sum_bytes`: `data` holds fewer elements than `count` says, or `count` is negative")
+      }
+      snippet$sum_bytes$extern_import(data, count)
+  }
+  snippet.count_letter :: fn(text: string, letter: char) -> i32  // snippet$count_letter
+  snippet.extern_read_only_char_pointer :: fn() -> void {  // snippet$extern_read_only_char_pointer
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(30))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "constant: ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.sum_bytes(snippet.DIGITS, 4))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(26))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, "view: ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, snippet.sum_bytes(std_core$Runtime$bytes("AB"), 2))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(29))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, "letters: ")
+          __off_5 = std.core.write_int(__buf_4, __off_5, snippet.count_letter("banana", 'a'))
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+  }
+  snippet.fill :: fn(out: u8[], size: u64) -> i32  // snippet$fill
+  snippet.extern_crossing_on_target_body :: fn() -> void {  // snippet$extern_crossing_on_target_body
+      out: u8[] = @array.repeat([u8(0)] :u8[], 4)
+      written: i32 = snippet.fill(out, u64(4))
+      std.console.println<string>({
+          __p_0: string = std_core$Runtime$bytes_to_string(out[0..<written])
+          __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22) +% std_core$Intrinsic$byte_len(__p_0))
+          __off_2: i64 = 0
+          __off_2 = std.core.write_int(__buf_1, __off_2, written)
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, ": ")
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, __p_0)
+          std.core.finish_buffer(__buf_1, __off_2)
+      } :string)
+  }
+  snippet.apply_or_default :: fn(transform: fn(i32) -> i32 | null, value: i32) -> i32  // snippet$apply_or_default
+  snippet.length_or_default :: fn(text: null | string) -> i32  // snippet$length_or_default
+  snippet.doubled :: fn(x: i32) -> i32 {  // snippet$doubled
+      x * 2
+  }
+  snippet.extern_absent_argument :: fn() -> void {  // snippet$extern_absent_argument
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(37))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "with a callback: ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.apply_or_default(snippet.doubled, 21))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(29))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, "without: ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, snippet.apply_or_default(null, 21))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      maybe: null | string = "four"
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(79))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, "text ")
+          __off_5 = std.core.write_int(__buf_4, __off_5, snippet.length_or_default("hello"))
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, ", null ")
+          __off_5 = std.core.write_int(__buf_4, __off_5, snippet.length_or_default(null))
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, ", held ")
+          __off_5 = std.core.write_int(__buf_4, __off_5, snippet.length_or_default(maybe))
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+      maybe = null
+      std.console.println<string>({
+          __buf_6: Buffer = std_core$Intrinsic$new_byte_buffer(i64(30))
+          __off_7: i64 = 0
+          __off_7 = std.core.write_string_at(__buf_6, __off_7, "held null ")
+          __off_7 = std.core.write_int(__buf_6, __off_7, snippet.length_or_default(maybe))
+          std.core.finish_buffer(__buf_6, __off_7)
+      } :string)
+  }
+  snippet.c_malloc :: fn(n: u64) -> CPointer  // snippet$c_malloc
+  snippet.c_free :: fn(p: CPointer) -> void  // snippet$c_free
+  snippet.c_pointer_as_word :: fn() -> void {  // snippet$c_pointer_as_word
+      p: CPointer = snippet.c_malloc(u64(16))
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(10))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "live=")
+          __off_1 = std.core.write_bool(__buf_0, __off_1, (i64(p) != i64(0)) && (i64(p) != i64(-1)))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, "readings_agree=")
+          __off_3 = std.core.write_bool(__buf_2, __off_3, u64(p) == u64(i64(p)))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      snippet.c_free(p)
+  }
+  snippet.name_colours :: fn(names: (CPointer | null)[], count: i32) -> void {  // snippet$name_colours
+      if (i64(count) < i64(0)) || (@array.len(names) < i64(count)) {
+          std_core$Runtime$panic("`name_colours`: `names` holds fewer elements than `count` says, or `count` is negative")
+      }
+      snippet$name_colours$extern_import(names, count)
+  }
+  snippet.extern_pointer_cells_typed :: fn() -> void {  // snippet$extern_pointer_cells_typed
+      names: (CPointer | null)[] = [null, null, null] :(CPointer | null)[]
+      snippet.name_colours(names, 3)
+      filled: i32 = 0
+      {
+          __for_arr_0: (CPointer | null)[] = names
+          __for_len_1: i64 = @array.len(__for_arr_0)
+          __for_i_2: i64 = 0
+          for __for_i_2 < __for_len_1 {
+              name: CPointer | null = __for_arr_0[__for_i_2]
+              if !(name is null) {
+                  filled = filled + 1
+              }
+          } @step {
+              __for_i_2 = __for_i_2 +% i64(1)
+          }
+      }
+      std.console.println<string>({
+          __buf_3: Buffer = std_core$Intrinsic$new_byte_buffer(i64(28))
+          __off_4: i64 = 0
+          __off_4 = std.core.write_string_at(__buf_3, __off_4, "filled: ")
+          __off_4 = std.core.write_int(__buf_3, __off_4, filled)
+          std.core.finish_buffer(__buf_3, __off_4)
+      } :string)
+  }
+  snippet.Div :: struct { quot: i32, rem: i32 }  // snippet$Div
+  snippet.c_abs :: fn(x: i32) -> i32  // snippet$c_abs
+  snippet.fill_div :: fn(d: Div, quot: i32, rem: i32) -> void  // snippet$fill_div
+  snippet.c_struct_layout :: fn() -> void {  // snippet$c_struct_layout
+      d: Div = Div { .quot = 0, .rem = 0 }
+      snippet.fill_div(d, -7, 3)
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(75))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "quot=")
+          __off_1 = std.core.write_int(__buf_0, __off_1, d.quot)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " abs=")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.c_abs(d.quot))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " rem=")
+          __off_1 = std.core.write_int(__buf_0, __off_1, d.rem)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+  }
+  snippet.Pair :: struct { quot: char, rem: i32 }  // snippet$Pair
+  snippet.zero_pair :: fn(p: Pair, byte: i32, n: i64) -> CPointer  // snippet$zero_pair
+  snippet.c_struct_char_field :: fn() -> void {  // snippet$c_struct_char_field
+      p: Pair = Pair { .quot = 'A', .rem = 7 }
+      std.console.println<string>({
+          __p_0: string = std.core.char.to_string(p.quot)
+          __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(37) +% std_core$Intrinsic$byte_len(__p_0))
+          __off_2: i64 = 0
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, "before quot=")
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, __p_0)
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, " rem=")
+          __off_2 = std.core.write_int(__buf_1, __off_2, p.rem)
+          std.core.finish_buffer(__buf_1, __off_2)
+      } :string)
+      snippet.zero_pair(p, 0, i64(8))
+      std.console.println<string>({
+          __buf_3: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
+          __off_4: i64 = 0
+          __off_4 = std.core.write_string_at(__buf_3, __off_4, "after quot=")
+          __off_4 = std.core.write_bool(__buf_3, __off_4, p.quot == '\0')
+          __off_4 = std.core.write_string_at(__buf_3, __off_4, " rem=")
+          __off_4 = std.core.write_int(__buf_3, __off_4, p.rem)
+          std.core.finish_buffer(__buf_3, __off_4)
+      } :string)
+  }
+  snippet.name_of :: fn(key: i32) -> string  // snippet$name_of
+  snippet.maybe_name_of :: fn(key: i32) -> null | string  // snippet$maybe_name_of
+  snippet.extern_null_string_refused :: fn() -> void {  // snippet$extern_null_string_refused
+      std.console.println<string>(concat_2("name 1: ", snippet.name_of(1)))
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "maybe name 2 is null: ")
+          __off_1 = std.core.write_bool(__buf_0, __off_1, snippet.maybe_name_of(2) is null)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>(concat_2("name 2: ", snippet.name_of(2)))
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      std.console.println<string>("-- extern_own_c_through_a_library")
+      snippet.extern_own_c_through_a_library()
+      std.console.println<string>("-- extern_native_basic")
+      snippet.extern_native_basic()
+      std.console.println<string>("-- clibrary_headers")
+      snippet.clibrary_headers()
+      std.console.println<string>("-- extern_integer_widths")
+      snippet.extern_integer_widths()
+      std.console.println<string>("-- extern_enum_param")
+      snippet.extern_enum_param()
+      std.console.println<string>("-- c_length_passes_the_array_length")
+      snippet.c_length_passes_the_array_length()
+      std.console.println<string>("-- extern_read_only_char_pointer")
+      snippet.extern_read_only_char_pointer()
+      std.console.println<string>("-- extern_crossing_on_target_body")
+      snippet.extern_crossing_on_target_body()
+      std.console.println<string>("-- extern_absent_argument")
+      snippet.extern_absent_argument()
+      std.console.println<string>("-- c_pointer_as_word")
+      snippet.c_pointer_as_word()
+      std.console.println<string>("-- extern_pointer_cells_typed")
+      snippet.extern_pointer_cells_typed()
+      std.console.println<string>("-- c_struct_layout")
+      snippet.c_struct_layout()
+      std.console.println<string>("-- c_struct_char_field")
+      snippet.c_struct_char_field()
+      std.console.println<string>("-- extern_null_string_refused")
+      snippet.extern_null_string_refused()
+      return 0
+  }
+  snippet$measure$extern_import :: fn(s: u8[], maxlen: u64) -> u64
+  snippet$sum_bytes$extern_import :: fn(data: u8[], count: i32) -> i32
+  snippet$name_colours$extern_import :: fn(names: (CPointer | null)[], count: i32) -> void
+  std_core$Runtime$panic :: fn(msg: string) -> void
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  snippet$Sign$Equals$equals :: fn(self: Sign, other: Sign) -> bool {
+      self == other
+  }
+  snippet$Wide$Equals$equals :: fn(self: Wide, other: Wide) -> bool {
+      self == other
+  }
+  snippet$Sign$Equals$equals$guard :: fn(self: Sign, other: Any) -> bool {
+      (other is Sign) && snippet$Sign$Equals$equals(self, Sign(other))
+  }
+  snippet$Wide$Equals$equals$guard :: fn(self: Wide, other: Any) -> bool {
+      (other is Wide) && snippet$Wide$Equals$equals(self, Wide(other))
+  }
+  vtable std.core.Equals.equals for Sign  snippet$Sign$Equals$equals$guard
+  vtable std.core.Equals.equals for Wide  snippet$Wide$Equals$equals$guard
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.char.to_string  // std_core$char$Display$to_string
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.utf8_encode  // std_core$utf8_encode
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+    struct std.core.CArchive  // std_core$CArchive
+    struct std.core.CFramework  // std_core$CFramework
+    struct std.core.CLibrary  // std_core$CLibrary
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec

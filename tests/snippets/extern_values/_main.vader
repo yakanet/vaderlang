@@ -1,0 +1,347 @@
+// What crosses to C and back: integers, strings, arrays, structs and pointers, by the C type
+// each declaration writes. The NULL string, which stops the program, comes last.
+
+module "snippet"
+
+import "std/console"
+
+// The C library of the platform.
+LIBC :: CLibrary { .headers = ["<stdlib.h>", "<string.h>"] }
+
+// The functions of `helper.c`.
+HELPER: CLibrary: CLibrary { .headers = ["helper.h"] }
+
+// ---- extern_own_c_through_a_library --------------------------------------------
+
+// A `CLibrary` that names no library of its own declares functions of the
+// program itself: the C it brings (`helper.c`) defines `twice`, which both
+// engines find, as they do for an `@extern` with no library.
+
+@extern(HELPER, "twice")
+twice :: fn(value: i32) -> i32
+
+extern_own_c_through_a_library :: fn() -> void {
+    println("twice: ${twice(21)}")
+}
+
+// ---- extern_native_basic -------------------------------------------------------
+
+// Three C functions: `add_i32` from `helper.c`, `strlen` and `strnlen` from the C library,
+// under names of their own. Those two spell their `size_t` with `@c(type = ...)`, on the
+// result and on the parameter. A native build links the functions; the VM finds them in the
+// running process.
+
+@extern(HELPER) add_i32 :: fn(a: i32, b: i32) -> i32
+@extern(LIBC, "strlen")
+c_strlen :: fn(s: string) -> @c(type = "size_t") u64
+
+@extern(LIBC, "strnlen")
+c_strnlen :: fn(s: string, @c(type = "size_t") max: u64) -> @c(type = "size_t") u64
+
+extern_native_basic :: fn() -> void {
+    sum :: add_i32(40, 2)
+    n :: c_strlen("hello, world")
+    bounded :: c_strnlen("hello, world", 5)
+    println("add=${sum} strlen=${n} strnlen=${bounded}")
+}
+
+// ---- clibrary_headers ----------------------------------------------------------
+
+// A `CLibrary` that lists two headers: each `@extern` naming it gets both
+// included, and the compiler writes no prototype of its own. `toupper` is
+// declared by `<ctype.h>` only, `imaxabs` by `<inttypes.h>` only, so a header
+// left out fails the native build on an undeclared function.
+
+CRT :: CLibrary {
+    .name = "",
+    .headers = ["<ctype.h>", "<inttypes.h>"],
+}
+
+@extern(CRT, "toupper")
+upper :: fn(c: i32) -> i32
+
+@extern(CRT, "imaxabs")
+absolute :: fn(x: i64) -> i64
+
+clibrary_headers :: fn() -> void {
+    println("${upper('a')} ${absolute(-5)}")
+}
+
+// ---- extern_integer_widths -----------------------------------------------------
+
+// An integer crosses at the width its declaration writes, on both engines.
+// `llabs` takes a `long long`: a `u32` above 2^31 reaches it extended by zeros,
+// as C converts it, and an `i8` by its sign. `atoi` returns an `int`: read as a
+// `u8`, an `i8`, a `u16` or an `i16`, it is cut to that width, as the shim's C
+// conversion cuts it.
+
+@extern(LIBC, "llabs")
+magnitude_of_u32 :: fn(x: u32) -> i64
+
+@extern(LIBC, "llabs")
+magnitude_of_i8 :: fn(x: i8) -> i64
+
+@extern(LIBC, "atoi")
+parse_u8 :: fn(text: string) -> u8
+
+@extern(LIBC, "atoi")
+parse_i8 :: fn(text: string) -> i8
+
+@extern(LIBC, "atoi")
+parse_u16 :: fn(text: string) -> u16
+
+@extern(LIBC, "atoi")
+parse_i16 :: fn(text: string) -> i16
+
+extern_integer_widths :: fn() -> void {
+    big: u32: 3000000000
+    small: i8: -5
+    println("${magnitude_of_u32(big)} ${magnitude_of_i8(small)}")
+    println("${parse_u8("300")} ${parse_i8("200")} ${parse_u16("70000")} ${parse_i16("40000")}")
+}
+
+// ---- extern_enum_param ---------------------------------------------------------
+
+// An enum with a written width crosses as the integer its variant stores, at that width:
+// `After` follows `Plus` and stores 6, not its rank. `abs` and `labs` echo the value back.
+
+Sign :: enum(i32) {
+    Minus = -3,
+    Plus  = 5,
+    After,
+}
+
+Wide :: enum(u8) {
+    Small,
+    Big   = 200,
+}
+
+@extern(LIBC, "abs")
+abs_sign :: fn(x: Sign) -> i32
+
+@extern(LIBC, "labs")
+labs_wide :: fn(x: Wide) -> i64
+
+extern_enum_param :: fn() -> void {
+    println("${abs_sign(.Minus)} ${abs_sign(.Plus)} ${abs_sign(.After)}")
+    println("${labs_wide(.Small)} ${labs_wide(.Big)}")
+}
+
+// ---- c_length_passes_the_array_length ------------------------------------------
+
+// `@c_length` leaves the count of `strnlen` out of the call, which passes the length of the
+// array: the NUL at 3 stops the first count, the slice after it holds none and counts whole.
+
+@extern(LIBC, "strnlen")
+measure :: fn(s: u8[], @c(type = "size_t") maxlen: u64 = @c_length(s)) -> @c(type = "size_t") u64
+
+c_length_passes_the_array_length :: fn() -> void {
+    bytes: u8[]: ['a', 'b', 'c', 0, 'd', 'e']
+    println("${measure(bytes)} ${measure(bytes[4..<6])} ${measure([])}")
+}
+
+// ---- extern_read_only_char_pointer ---------------------------------------------
+
+// A `char *` C only reads, which its prototype does not declare `const`:
+// `@c(.Reads)` says so, and the native build hands C a pointer without `const`.
+// A constant and a `bytes()` view cross as they are, since C writes neither.
+
+DIGITS: u8[]: [1, 2, 3, 4]
+
+@extern(HELPER)
+sum_bytes :: fn(@c(.Reads, length = count) data: u8[], count: i32) -> i32
+
+@extern(HELPER)
+count_letter :: fn(@c(.Reads) text: string, letter: char) -> i32
+
+extern_read_only_char_pointer :: fn() -> void {
+    println("constant: ${sum_bytes(DIGITS, 4)}")
+    println("view: ${"AB".bytes().sum_bytes(2)}")
+    println("letters: ${"banana".count_letter('a')}")
+}
+
+// ---- extern_crossing_on_target_body --------------------------------------------
+
+// The `@c` of an `@extern` that is the body of a `@target` group crosses with
+// it: C writes `out` through a `char *`, and `size` is the `size_t` the
+// native build checks. Both are written on the body, not on the declaration.
+
+@target
+fill :: fn(out: u8[], size: u64) -> i32
+
+@target(.Darwin, .Linux, .Windows)
+@extern(HELPER, "fill")
+fill :: fn(@c(.Writes) out: u8[], @c(type = "size_t") size: u64) -> i32
+
+extern_crossing_on_target_body :: fn() -> void {
+    out: u8[]: [0] * 4
+    written :: fill(out, 4)
+    println("${written}: ${bytes_to_string(out[0..<written])}")
+}
+
+// ---- extern_absent_argument ----------------------------------------------------
+
+// A callback or a string C can do without is declared beside `null`: a `null`
+// argument reaches C as NULL, a named function as its address, and a string as
+// its bytes.
+
+@extern(HELPER)
+apply_or_default :: fn(transform: (fn(i32) -> i32) | null, value: i32) -> i32
+
+@extern(HELPER)
+length_or_default :: fn(text: string | null) -> i32
+
+doubled :: fn(x: i32) -> i32 = x * 2
+
+extern_absent_argument :: fn() -> void {
+    println("with a callback: ${apply_or_default(doubled, 21)}")
+    println("without: ${apply_or_default(null, 21)}")
+    maybe: string | null = "four"
+    println("text ${length_or_default("hello")}, null ${length_or_default(null)}, held ${length_or_default(maybe)}")
+    maybe = null
+    println("held null ${length_or_default(maybe)}")
+}
+
+// ---- c_pointer_as_word ---------------------------------------------------------
+
+// A foreign pointer read as an integer, which tells apart the failures that are not NULL: a
+// Win32 `HANDLE` reports one as `INVALID_HANDLE_VALUE` (-1) and `mmap` as `MAP_FAILED` (-1),
+// neither of which a `CPointer | null` can see. `malloc` stands for them, since every target
+// has it.
+
+@extern(LIBC, "malloc")
+c_malloc :: fn(n: u64) -> CPointer
+
+@extern(LIBC, "free")
+c_free :: fn(p: CPointer) -> void
+
+c_pointer_as_word :: fn() -> void {
+    p :: c_malloc(16)
+    // A successful `malloc` is neither NULL nor the -1 sentinel, so both
+    // readings hold, and the signed and unsigned readings agree on the address.
+    println("live=${i64(p) != 0 && i64(p) != -1}")
+    println("readings_agree=${u64(p) == u64(i64(p))}")
+    c_free(p)
+}
+
+// ---- extern_pointer_cells_typed ------------------------------------------------
+
+// An array of `CPointer | null` whose C type is written: it crosses as a copy of
+// C pointers, so `type` names a pointer, checked against the header's prototype
+// at its width, never at the width of what holds one in Vader.
+
+@extern(HELPER)
+name_colours :: fn(
+    @c(.Writes, type = "const char *", length = count) names: (CPointer | null)[],
+    count: i32,
+) -> void
+
+extern_pointer_cells_typed :: fn() -> void {
+    names: (CPointer | null)[]: [null, null, null]
+    name_colours(names, 3)
+    filled: i32 = 0
+    for name in names {
+        if name != null {
+            filled += 1
+        }
+    }
+    println("filled: ${filled}")
+}
+
+// ---- c_struct_layout -----------------------------------------------------------
+
+// A Vader struct that mirrors a C one crosses as an address, and the emitted C carries the
+// `_Static_assert` lines of its layout.
+//
+// `div_t` is the mirrored type because both its members are `int`, 32 bits on every target:
+// `long` and `time_t` are not. `helper.h` brings it in.
+
+/// Mirror of C's `div_t`: a quotient and a remainder.
+@c_struct(HELPER, "div_t")
+Div :: struct {
+    quot: i32
+    rem:  i32
+}
+
+@extern(LIBC, "abs") c_abs :: fn(x: i32) -> i32
+
+@extern(HELPER) fill_div :: fn(@c(.Writes) d: Div, quot: i32, rem: i32) -> void
+
+c_struct_layout :: fn() -> void {
+    d :: Div { .quot = 0, .rem = 0 }
+    fill_div(d, -7, 3)
+    println("quot=${d.quot} abs=${c_abs(d.quot)} rem=${d.rem}")
+}
+
+// ---- c_struct_char_field -------------------------------------------------------
+
+// A `char` field in a `@c_struct` mirror crosses and comes back as a `char`, on the VM and
+// natively. The members of `div_t` are `int`, four bytes, as a Vader `char` is.
+
+@c_struct(LIBC, "div_t")
+Pair :: struct {
+    quot: char
+    rem:  i32
+}
+
+@extern(LIBC, "memset")
+zero_pair :: fn(@c(.Writes) p: Pair, byte: i32, n: i64) -> CPointer
+
+c_struct_char_field :: fn() -> void {
+    p :: Pair { .quot = 'A', .rem = 7 }
+    println("before quot=${p.quot} rem=${p.rem}")
+    zero_pair(p, 0, 8)
+    // Still a `char` after the round trip, not an integer wearing its place.
+    println("after quot=${p.quot == '\u{0}'} rem=${p.rem}")
+}
+
+// ---- extern_null_string_refused ------------------------------------------------
+
+// A `string` result says C never returns NULL there: a NULL stops the program.
+// Declared `string | null`, the same NULL comes back as null.
+
+@extern(HELPER)
+name_of :: fn(key: i32) -> string
+
+@extern(HELPER, "name_of")
+maybe_name_of :: fn(key: i32) -> string | null
+
+extern_null_string_refused :: fn() -> void {
+    println("name 1: ${name_of(1)}")
+    println("maybe name 2 is null: ${maybe_name_of(2) == null}")
+    println("name 2: ${name_of(2)}")
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- extern_own_c_through_a_library")
+    extern_own_c_through_a_library()
+    println("-- extern_native_basic")
+    extern_native_basic()
+    println("-- clibrary_headers")
+    clibrary_headers()
+    println("-- extern_integer_widths")
+    extern_integer_widths()
+    println("-- extern_enum_param")
+    extern_enum_param()
+    println("-- c_length_passes_the_array_length")
+    c_length_passes_the_array_length()
+    println("-- extern_read_only_char_pointer")
+    extern_read_only_char_pointer()
+    println("-- extern_crossing_on_target_body")
+    extern_crossing_on_target_body()
+    println("-- extern_absent_argument")
+    extern_absent_argument()
+    println("-- c_pointer_as_word")
+    c_pointer_as_word()
+    println("-- extern_pointer_cells_typed")
+    extern_pointer_cells_typed()
+    println("-- c_struct_layout")
+    c_struct_layout()
+    println("-- c_struct_char_field")
+    c_struct_char_field()
+    println("-- extern_null_string_refused")
+    extern_null_string_refused()
+    return 0
+}

@@ -1,0 +1,18 @@
+# stdout
+-- deep_copy_keeps_a_shared_task
+kept 2 3
+same true false 7
+-- task_closures_keep_their_cells
+30
+200
+-- void_task_joins_as_done
+worked
+done
+worked
+done
+worked
+worked
+done
+done
+# exit
+0

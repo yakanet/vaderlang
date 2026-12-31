@@ -1,5 +1,0 @@
-# stdout
-lazy indexed.filter: 0:10 2:30
-fused indexed.filter: 0:10 2:30
-# exit
-0

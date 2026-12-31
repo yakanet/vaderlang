@@ -1,0 +1,16 @@
+# stdout
+-- variant_data_through_namespace_alias
+blue 7
+-- enum_variant_data_cross_module
+X0002: second
+X0002
+b
+-- enum_width_in_union_through_namespace_alias
+found 1
+code 1
+message gone
+-- generic_enum_same_name
+404 1000
+405 1001 1000
+# exit
+0

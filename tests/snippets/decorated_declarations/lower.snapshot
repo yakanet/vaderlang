@@ -1,0 +1,235 @@
+# Lower
+
+## snippet
+  snippet.Help :: struct { text: string }  // snippet$Help
+  snippet.Secret :: struct {}  // snippet$Secret
+  snippet.connect :: fn(host: string, token: string, timeout: i32) -> string {  // snippet$connect
+      {
+          __p_0: string = host
+          __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(44) +% std_core$Intrinsic$byte_len(__p_0))
+          __off_2: i64 = 0
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, __p_0)
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, ":")
+          __off_2 = std.core.write_int(__buf_1, __off_2, timeout)
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, " (")
+          __off_2 = std.core.write_int(__buf_1, __off_2, std_core$Intrinsic$byte_len(token))
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, ")")
+          std.core.finish_buffer(__buf_1, __off_2)
+      } :string
+  }
+  snippet.command_option_parameter_decorator :: fn() -> void {  // snippet$command_option_parameter_decorator
+      std.console.println<string>(snippet.connect("example.org", "abc", 30))
+  }
+  snippet.JsonName :: struct { name: string }  // snippet$JsonName
+  snippet.JsonSkip :: struct {}  // snippet$JsonSkip
+  snippet.User :: struct { id: i32, name: string, password: string }  // snippet$User
+  snippet.json_name_field_decorator :: fn() -> void {  // snippet$json_name_field_decorator
+      u: User = User {
+          .id = 7,
+          .name = "vader",
+          .password = "",
+      }
+      std.console.println<string>({
+          __p_0: i32 = u.id
+          __p_1: string = u.name
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(42) +% std_core$Intrinsic$byte_len(__p_1))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_int(__buf_2, __off_3, __p_0)
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, __p_1)
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, std_core$Intrinsic$byte_len(u.password))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+  }
+  snippet.Reason :: struct { text: string }  // snippet$Reason
+  snippet.Retryable :: struct {}  // snippet$Retryable
+  snippet.status_reason_variant_decorator :: fn() -> void {  // snippet$status_reason_variant_decorator
+      s: Status = 404
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(47))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, i32(s))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_bool(__buf_0, __off_1, s == Status(404))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, i32(Status(503)))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+  }
+  snippet.Route :: struct { method: Method, path: string, tags: string[*] }  // snippet$Route
+  snippet.Marker :: struct {}  // snippet$Marker
+  snippet.describe :: fn(r: Route) -> string {  // snippet$describe
+      verb: string = if r.method == Method(0) { "GET" } else { "POST" }
+      return {
+          __p_0: string = verb
+          __p_1: string = r.path
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22) +% (std_core$Intrinsic$byte_len(__p_0) +% std_core$Intrinsic$byte_len(__p_1)))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, __p_0)
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, __p_1)
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, @array.len(r.tags))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string
+  }
+  snippet.route_decorator_declared :: fn() -> void {  // snippet$route_decorator_declared
+      std.console.println<string>(snippet.describe(Route {
+          .method = Method(0),
+          .path = "/users/{id}",
+          .tags = [] :string[*],
+      }))
+      std.console.println<string>(snippet.describe(Route {
+          .method = Method(1),
+          .path = "/users",
+          .tags = ["admin"] :string[*],
+      }))
+      _: Marker = Marker {}
+  }
+  snippet.Routes :: struct { path: string, methods: Verb[*] }  // snippet$Routes
+  snippet.list_users :: fn() -> string {  // snippet$list_users
+      "users"
+  }
+  snippet.ping :: fn() -> string {  // snippet$ping
+      "pong"
+  }
+  snippet.put_item :: fn() -> string {  // snippet$put_item
+      "item"
+  }
+  snippet.route_methods_variadic :: fn() -> void {  // snippet$route_methods_variadic
+      std.console.println<string>(snippet.list_users())
+      std.console.println<string>(snippet.ping())
+      std.console.println<string>(snippet.put_item())
+  }
+  snippet.Display :: struct { width: i32 }  // snippet$Display
+  snippet.auto_beside_a_type_named_display :: fn() -> void {  // snippet$auto_beside_a_type_named_display
+      screen: Display = Display { .width = 80 }
+      {
+          __for_arr_0: Side[2] = [Side(0), Side(1)] :Side[2]
+          __for_len_1: i64 = @array.len(__for_arr_0)
+          __for_i_2: i64 = 0
+          for __for_i_2 < __for_len_1 {
+              side: Side = __for_arr_0[__for_i_2]
+              std.console.println<string>({
+                  __p_3: string = snippet.Side.to_string(side)
+                  __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(24) +% std_core$Intrinsic$byte_len(__p_3))
+                  __off_5: i64 = 0
+                  __off_5 = std.core.write_string_at(__buf_4, __off_5, __p_3)
+                  __off_5 = std.core.write_string_at(__buf_4, __off_5, " of ")
+                  __off_5 = std.core.write_int(__buf_4, __off_5, screen.width)
+                  std.core.finish_buffer(__buf_4, __off_5)
+              } :string)
+          } @step {
+              __for_i_2 = __for_i_2 +% i64(1)
+          }
+      }
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      std.console.println<string>("-- command_option_parameter_decorator")
+      snippet.command_option_parameter_decorator()
+      std.console.println<string>("-- json_name_field_decorator")
+      snippet.json_name_field_decorator()
+      std.console.println<string>("-- status_reason_variant_decorator")
+      snippet.status_reason_variant_decorator()
+      std.console.println<string>("-- route_decorator_declared")
+      snippet.route_decorator_declared()
+      std.console.println<string>("-- route_methods_variadic")
+      snippet.route_methods_variadic()
+      std.console.println<string>("-- auto_beside_a_type_named_display")
+      snippet.auto_beside_a_type_named_display()
+      return 0
+  }
+  snippet.Side.to_string :: fn(self: Side) -> string {  // snippet$Side$std_core$Display$to_string
+      {
+          if self == Side(0) {
+              "Left"
+          } else if self == Side(1) {
+              "Right"
+          } else {
+              @unreachable("non-exhaustive match (T3013 should have caught this)")
+          } :string
+      } :string
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  snippet$Status$Equals$equals :: fn(self: Status, other: Status) -> bool {
+      self == other
+  }
+  snippet$Method$Equals$equals :: fn(self: Method, other: Method) -> bool {
+      self == other
+  }
+  snippet$Verb$Equals$equals :: fn(self: Verb, other: Verb) -> bool {
+      self == other
+  }
+  snippet$Side$Equals$equals :: fn(self: Side, other: Side) -> bool {
+      self == other
+  }
+  snippet$Status$Equals$equals$guard :: fn(self: Status, other: Any) -> bool {
+      (other is Status) && snippet$Status$Equals$equals(self, Status(other))
+  }
+  snippet$Method$Equals$equals$guard :: fn(self: Method, other: Any) -> bool {
+      (other is Method) && snippet$Method$Equals$equals(self, Method(other))
+  }
+  snippet$Verb$Equals$equals$guard :: fn(self: Verb, other: Any) -> bool {
+      (other is Verb) && snippet$Verb$Equals$equals(self, Verb(other))
+  }
+  snippet$Side$Equals$equals$guard :: fn(self: Side, other: Any) -> bool {
+      (other is Side) && snippet$Side$Equals$equals(self, Side(other))
+  }
+  vtable std.core.Display.to_string for Side  snippet.Side.to_string  // snippet$Side$std_core$Display$to_string
+  vtable std.core.Equals.equals for Method  snippet$Method$Equals$equals$guard
+  vtable std.core.Equals.equals for Side  snippet$Side$Equals$equals$guard
+  vtable std.core.Equals.equals for Status  snippet$Status$Equals$equals$guard
+  vtable std.core.Equals.equals for Verb  snippet$Verb$Equals$equals$guard
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.connect  // system_posix$connect
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec
+  system/windows
+    fn system.windows.connect  // system_windows$connect
+    fn system_windows$SocketHandle$Equals$equals
+    fn system_windows$SocketHandle$Equals$equals$guard

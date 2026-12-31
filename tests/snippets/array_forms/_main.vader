@@ -1,0 +1,381 @@
+// Arrays: reads, writes, copies, appends and loops, on elements of each kind.
+
+module "snippet"
+
+import "std/console"
+
+// ---- array_ops -----------------------------------------------------------------
+
+// The operations on a heap `i32[]`: a literal (`array.new`), an index write, a `push` that
+// grows the array, index reads and `len`. Elements sit in raw `i32` slots. The result is
+// 10 + 99 + 40 + 4 = 153.
+
+array_ops :: fn() -> i32 {
+    xs: i32[*]: [10, 20, 30]
+    xs[1] = 99
+    xs.push(40)
+    return xs[0] + xs[1] + xs[3] + i32(xs.len())
+}
+
+// ---- array_iter ----------------------------------------------------------------
+
+array_iter :: fn() -> void {
+    arr :: [10, 20, 30, 40]
+    sum := 0
+    for x in arr {
+        sum = sum + x
+    }
+    println("sum = ${sum}")
+
+    // an empty array iterates 0 times
+    empty: i32[*]: []
+    n := 0
+    for empty {
+        n += 1
+    }
+    println("count = ${n}")
+}
+
+// ---- spread_destructure --------------------------------------------------------
+
+spread_destructure :: fn() -> void {
+    arr :: [10, 20, 30, 40, 50]
+
+    [first, ...rest] :: arr
+    println("first=${first} rest.len=${rest.len()}")
+    for x in rest { println("  ${x}") }
+
+    [a, b, ...tail] :: arr
+    println("a=${a} b=${b} tail.len=${tail.len()}")
+
+    // wildcards combine with rest
+    [_, _, _, ...short] :: arr
+    println("short.len=${short.len()}")
+    for x in short { println("  ${x}") }
+
+    // const-binding form (`::`) destructures the same way
+    [c_first, ...c_rest] :: arr
+    println("c_first=${c_first} c_rest.len=${c_rest.len()}")
+
+    // rest captures an empty tail when the leading bindings consume every slot
+    [only, ...empty] :: [99]
+    println("only=${only} empty.len=${empty.len()}")
+}
+
+// ---- array_of_union ------------------------------------------------------------
+
+export Node :: struct<T> {
+    value: T
+    next:  Node<T> | null
+}
+
+array_of_union :: fn() -> void {
+    arr: (Node<i32> | null)[*]: []
+    arr.push(null)
+    arr.push(Node<i32> { .value = 42, .next = null })
+    println("len = ${arr.len()}")
+    cell :: arr[1]
+    match cell {
+        is null    -> println("none")
+        is Node<i32> -> println("got value")
+    }
+}
+
+// ---- for_over_if_with_literal_branch -------------------------------------------
+
+// A `for` over an `if` whose branches are an array field and an array literal:
+// the two branches join into one array type, and the loop walks whichever the
+// condition picks.
+
+Disc :: struct { n: i32 }
+Slab :: struct { m: i32 }
+Shape :: Disc | Slab
+Group :: struct { items: Shape[*] }
+
+count :: fn(g: Group, one: Shape, many: bool) -> i32 {
+    total := 0
+    for s in if many { g.items } else { [one] } {
+        total += 1
+    }
+    return total
+}
+
+for_over_if_with_literal_branch :: fn() -> void {
+    g :: Group { .items = [Disc { .n = 1 }, Slab { .m = 2 }] }
+    println("${count(g, Disc { .n = 0 }, true)}")
+    println("${count(g, Slab { .m = 0 }, false)}")
+}
+
+// ---- fixed_array_filled_by_repeat ----------------------------------------------
+
+// A repetition with a literal count fills a `T[N]`: a local, a pattern of two
+// elements, and a field default.
+
+Board :: struct {
+    cells: u8[4] = [0] * 4
+}
+
+fixed_array_filled_by_repeat :: fn() -> void {
+    ones: u8[4]: [1] * 4
+    pairs: i32[6]: [1, 2] * 3
+    board :: Board {}
+    board.cells[2] = 9
+    println("ones ${ones.len()} last ${ones[3]}")
+    println("pairs ${pairs.len()} last ${pairs[5]}")
+    println("board ${board.cells[0]} ${board.cells[2]}")
+}
+
+// ---- fixed_array_named_type ----------------------------------------------------
+
+// A fixed array takes a name as any type does: `Date :: i32[3]` declares a
+// distinct type over `i32[3]`, which carries an impl of its own, and `@alias`
+// names the array itself. An index of a value keeps reading as an index.
+
+Total :: trait {
+    total :: fn(self) -> i32
+}
+
+Date :: i32[3]
+
+Date implements Total {
+    total :: fn(self) -> i32 = self[0] + self[1] + self[2]
+}
+
+@alias
+Triple :: i32[3]
+
+fixed_array_named_type :: fn() -> void {
+    d :: Date([2026, 12, 13])
+    t: Triple: [1, 2, 3]
+    xs :: [10, 20, 30, 40]
+    x :: xs[3]
+    println("date total ${d.total()}, year ${d[0]}")
+    println("triple of ${t.len()}, x ${x}")
+}
+
+// ---- counts_below_zero ---------------------------------------------------------
+
+// A count, an offset or a slice bound below 0 counts as 0, on the VM and in a
+// native build alike : repeating an array a negative number of times gives an
+// empty one, a slice from a negative bound starts at the first element, and a
+// copy of a negative count copies nothing.
+
+counts_below_zero :: fn(argv: string[]) -> void {
+    below: i64: i64(argv.len()) - 2
+    xs :: [10, 20, 30]
+    println("repeat ${([7] * below).len()}")
+    println("slice ${xs[below..<2].len()} ${xs[below..<2][0]}")
+    println("bytes '${"hello".byte_slice(below, 2)}'")
+    ys :: [1, 2, 3]
+    xs.copy_to(below, ys, below, below)
+    println("copy ${ys[0]} ${ys[1]} ${ys[2]}")
+}
+
+// ---- inventory_restock ---------------------------------------------------------
+
+// An element written from a local keeps the value it was given when the local is assigned
+// again: the shelf holds the 10 that was stored, not the 15 of the local.
+
+inventory_restock :: fn() -> void {
+    shelf: i32[]: [0, 0, 0]
+    aisle :: 1
+    stock := 10
+    shelf[aisle] = stock
+    stock = stock + 5
+    on_shelf :: shelf[aisle]
+    println("on shelf: ${on_shelf}, in hand: ${stock}")
+}
+
+// ---- defer_write_between_array_reads -------------------------------------------
+
+// A deferred block runs when its scope ends, between the reads around that scope: an
+// element it writes there is what the read after the scope sees.
+
+read_around_defer :: fn(xs: i32[], i: i64) -> i32 {
+    before :: xs[i]
+    {
+        defer {
+            xs[i] = 99
+        }
+    }
+    after :: xs[i]
+    return before + after
+}
+
+defer_write_between_array_reads :: fn() -> void {
+    println("${read_around_defer([1, 2], 0)}")
+}
+
+// ---- array_index_read_write ----------------------------------------------------
+
+// Indexed reads and writes on arrays of each element kind. `i32`, `i64` and
+// `f64` arrays use the typed slot loads and stores, a slice view reads at its
+// offset into the array it views, and a `string[]` goes through the generic
+// array get and set (bytecode snapshot).
+
+array_index_read_write :: fn() -> void {
+    // i32 get + set
+    xs: i32[]: [1, 2, 3]
+    xs[1] = xs[0] + xs[2]
+    println("xs=${xs[0]},${xs[1]},${xs[2]}")
+
+    // i64 get + set
+    ls: i64[]: [10, 20, 30]
+    ls[2] = ls[0] + ls[1]
+    println("ls2=${ls[2]}")
+
+    // f64 get + set
+    fs: f64[]: [1.5, 2.5]
+    fs[0] = fs[1] * 2.0
+    println("fs0=${fs[0] == 5.0}")
+
+    // a slice view: index 0 reads xs[1]
+    view :: xs[1..<3]
+    println("view=${view[0]},${view[1]}")
+
+    // string[]: the generic array get and set
+    ss: string[]: ["a", "b"]
+    ss[0] = ss[1]
+    println("ss0=${ss[0]}")
+}
+
+// ---- array_push_all_const ------------------------------------------------------
+
+// `push_all` from a module constant whose elements are structs that hold an array: each is
+// copied whole, at the stride of the destination.
+//
+// `dst` keeps the elements of `ITEMS`, which a write could reach through their nested
+// arrays, so each use of `ITEMS` reads a fresh table built by its accessor.
+
+Inner :: struct {
+    tag: string
+}
+
+Item :: struct {
+    name:  string
+    inner: Inner[*]
+}
+
+ITEMS: Item[]: [
+    Item { .name = "first", .inner = [Inner { .tag = "a" }] },
+    Item { .name = "second", .inner = [] },
+]
+
+array_push_all_const :: fn() -> void {
+    dst: Item[*]: []
+    dst.push_all(ITEMS)
+    println("len=${dst.len()}")
+    for it in dst {
+        println("${it.name} inner=${it.inner.len()}")
+    }
+
+    // Appending twice must not lose the first batch: the copy has to land past
+    // the existing length, at the destination's stride.
+    dst.push_all(ITEMS)
+    println("doubled=${dst.len()}")
+    println("last=${dst[3].name}")
+}
+
+// ---- array_copy_to_const -------------------------------------------------------
+
+// `copy_to` from the same constant into an array already allocated: the elements land at the
+// stride of the destination, and a slot out of the range copied stays as it was.
+
+array_copy_to_const :: fn() -> void {
+    dst: Item[]: [
+        Item { .name = "x", .inner = [] },
+        Item { .name = "y", .inner = [] },
+    ]
+    ITEMS.copy_to(0, dst, 0, 2)
+    for it in dst {
+        println("${it.name} inner=${it.inner.len()}")
+    }
+
+    // One element, into the second slot.
+    room: Item[]: [
+        Item { .name = "keep", .inner = [] },
+        Item { .name = "overwrite", .inner = [] },
+    ]
+    ITEMS.copy_to(1, room, 1, 1)
+    println("${room[0].name} then ${room[1].name}")
+}
+
+// ---- void_wrapper_drops_what_an_intrinsic_returns ------------------------------
+
+// A function whose whole body calls a member of `Intrinsic` on its parameters
+// forwards to it only when it also returns what the member returns. `pop` drops
+// the element `array_remove_last` hands back, so a call to it stays a call: run
+// in a loop, it leaves nothing behind on the way round.
+
+pop :: fn(xs: i32[*]) -> void {
+    Intrinsic.array_remove_last(xs)
+}
+
+void_wrapper_drops_what_an_intrinsic_returns :: fn() -> void {
+    xs: i32[*]: [1, 2, 3, 4, 5]
+    for xs.len() > 2 {
+        pop(xs)
+    }
+    println("${xs.len()} left, the last is ${xs[xs.len() - 1]}")
+}
+
+// ---- array_from_user_mul -------------------------------------------------------
+
+// A `Mul` of the program that yields an array from a struct runs its own member ;
+// `*` on an array, concrete or generic, repeats it.
+
+Vec :: struct {
+    x: i32
+    y: i32
+}
+
+Vec implements Mul<i32, i32[*]> {
+    mul :: fn(self, k: i32) -> i32[*] = [self.x * k, self.y * k]
+}
+
+repeat_twice :: fn<T>(xs: T[]) -> T[*] = xs * 2
+
+array_from_user_mul :: fn() -> void {
+    v :: Vec { .x = 1, .y = 2 }
+    println("${v * 3}")
+    println("${[7, 9] * 2}")
+    reserved: i32[]: [] * 4
+    println("${reserved.len()}")
+    println("${repeat_twice(["a"])}")
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn(argv: string[]) -> i32 {
+    println("-- array_ops")
+    println("result ${array_ops()}")
+    println("-- array_iter")
+    array_iter()
+    println("-- spread_destructure")
+    spread_destructure()
+    println("-- array_of_union")
+    array_of_union()
+    println("-- for_over_if_with_literal_branch")
+    for_over_if_with_literal_branch()
+    println("-- fixed_array_filled_by_repeat")
+    fixed_array_filled_by_repeat()
+    println("-- fixed_array_named_type")
+    fixed_array_named_type()
+    println("-- counts_below_zero")
+    counts_below_zero(argv)
+    println("-- inventory_restock")
+    inventory_restock()
+    println("-- defer_write_between_array_reads")
+    defer_write_between_array_reads()
+    println("-- array_index_read_write")
+    array_index_read_write()
+    println("-- array_push_all_const")
+    array_push_all_const()
+    println("-- array_copy_to_const")
+    array_copy_to_const()
+    println("-- void_wrapper_drops_what_an_intrinsic_returns")
+    void_wrapper_drops_what_an_intrinsic_returns()
+    println("-- array_from_user_mul")
+    array_from_user_mul()
+    return 0
+}

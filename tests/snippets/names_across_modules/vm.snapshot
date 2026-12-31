@@ -1,0 +1,57 @@
+# stdout
+-- overloads_across_wildcard_imports
+4.0
+3.0
+8.0
+12.0
+-- overloads_through_namespace_alias
+8
+8.25
+5
+4.0
+3.0
+8.0
+-- explicit_type_argument_on_imported_fn
+9000000000
+200
+text
+-- struct_literal_of_another_module
+high <hi> 3
+high made 2
+-- struct_default_cross_module
+name=x id=99
+result 99
+-- import_modifiers
+result 40
+-- narrow_imported_map
+42
+result 0
+-- impl_short_form_of_shadowed_trait
+24
+-- iter_terminal_namesakes
+-1
+-1
+false
+1
+99
+-- union_of_distincts_sibling_file
+21.5 C
+offline
+-- implicit_member_through_alias
+halt
+stop 3
+go 7
+none
+-- main_outside_the_entry
+report on harbour
+entry
+-- field_from_core_not_libs
+result 0
+-- import_rename_sibling_files
+a
+b
+cd
+e
+result 0
+# exit
+0

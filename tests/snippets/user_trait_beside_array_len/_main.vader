@@ -2,7 +2,6 @@
 // `std/core`: the standard library, which does not see that trait, keeps calling
 // its own `len` (the map below goes through it). Reached through a bound, the
 // program's member answers.
-// Expected: prints "42" then "2", exits 0.
 
 module "snippet"
 

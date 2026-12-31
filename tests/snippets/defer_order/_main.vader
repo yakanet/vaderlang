@@ -1,0 +1,161 @@
+// `defer`: when each one runs, after the value returned is computed, on the way out of a
+// block and on a panic, which comes last.
+
+module "snippet"
+
+import "std/console"
+
+// ---- defer_block ---------------------------------------------------------------
+
+// `defer` runs when its block exits, innermost block first.
+//   - a function-level `defer`, and one inside a nested `{ ... }` block
+//   - a void function whose trailing expression is itself void takes no
+//     temporary to protect it from the drain: one would leave a `void` local
+//     read back onto the stack before `return`, which the VM reads as "this
+//     frame returned something"
+//   - a value trailing expression still gets its temporary: the drain runs
+//     after the value is computed, and before it escapes
+
+compute :: fn() -> i32 {
+    println("value trailing: computed")
+    return 7
+}
+
+void_trailing :: fn() -> void {
+    defer println("void trailing: deferred")
+    println("void trailing: body")
+}
+
+value_trailing :: fn() -> i32 {
+    defer println("value trailing: deferred")
+    compute()
+}
+
+defer_block :: fn() -> void {
+    defer println("outer cleanup")
+    println("hi")
+    {
+        defer println("inner cleanup")
+        println("nested")
+    }
+    void_trailing()
+    println("value trailing: got ${value_trailing()}")
+}
+
+// ---- defer_after_return_value --------------------------------------------------
+
+// `return <value>` computes its value before the pending defers run: a call in
+// the value runs first, and a defer that writes a local the value reads cannot
+// change what is returned. Covers a void value and a return that leaves two
+// scopes' defers.
+
+work :: fn(tag: string) -> i32 {
+    println("work ${tag}")
+    return 1
+}
+
+note :: fn(tag: string) -> void {
+    println("note ${tag}")
+}
+
+returns_a_call :: fn() -> i32 {
+    defer println("defer call")
+    return work("call")
+}
+
+returns_a_local :: fn() -> i32 {
+    n := 1
+    defer n = 2
+    return n
+}
+
+returns_a_void_call :: fn() -> void {
+    defer println("defer void")
+    return note("void")
+}
+
+returns_from_a_nested_block :: fn(go: bool) -> i32 {
+    defer println("defer outer")
+    if go {
+        defer println("defer inner")
+        return work("nested")
+    }
+    return 0
+}
+
+defer_after_return_value :: fn() -> void {
+    println("${returns_a_call()}")
+    println("${returns_a_local()}")
+    returns_a_void_call()
+    println("${returns_from_a_nested_block(true)}")
+}
+
+// ---- defer_capture_param -------------------------------------------------------
+
+// The body of a `defer` or of a lambda captures the parameters it reads or writes through.
+// Nothing here reassigns one, so each is copied into the env as it arrived; a reassigned one
+// is held in a cell (`closure_sees_rebound_capture`). Three shapes: a `defer` reading a
+// parameter, a `defer` writing a struct through one, and a lambda reading one.
+
+Counter :: struct { hits: i64 = 0 }
+
+// defer reads a scalar param
+log_at_exit :: fn(label: string, code: i64) -> void {
+    defer { println("exit ${label} with code=${code}") }
+    println("running ${label}")
+}
+
+// defer mutates an outer struct through a captured param ref
+bump_at_exit :: fn(counter: Counter, by: i64) -> void {
+    defer { counter.hits = counter.hits + by }
+    println("bumping by ${by}")
+}
+
+// lambda captures a param
+make_greeter :: fn(name: string) -> void {
+    greet :: () -> { println("hello ${name}") }
+    greet()
+}
+
+defer_capture_param :: fn() -> void {
+    log_at_exit("task", 7)
+    counter :: Counter {}
+    bump_at_exit(counter, 3)
+    bump_at_exit(counter, 4)
+    println("counter.hits=${counter.hits}")
+    make_greeter("world")
+}
+
+// ---- defer_on_panic ------------------------------------------------------------
+
+// `defer` runs on panic unwind. Each `defer X` pushes a closure on the frame's
+// defer stack (`defer.push`), and every normal exit drains them in LIFO order
+// (`defer.pop_exec`). When a panic trips (here an integer division by zero),
+// the runtime runs the defers still pending on the frame before propagating.
+//
+// The panic shows in the snapshot's `# stderr` part; the `# stdout` part holds
+// the cleanup lines the defers print on the unwind path.
+
+defer_on_panic :: fn() -> i32 {
+    defer println("outer cleanup")
+    defer println("middle cleanup")
+    defer println("inner cleanup")
+    println("starting")
+    boom := 1
+    boom = boom / 0
+    return boom
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- defer_block")
+    defer_block()
+    println("-- defer_after_return_value")
+    defer_after_return_value()
+    println("-- defer_capture_param")
+    defer_capture_param()
+    println("-- defer_on_panic")
+    println("result ${defer_on_panic()}")
+    return 0
+}

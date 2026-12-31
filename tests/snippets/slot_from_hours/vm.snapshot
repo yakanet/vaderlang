@@ -1,6 +1,0 @@
-# stdout
-7
-# stderr
-vader: panic: value out of range: not in `Hour` (0..=23)
-# exit
-134

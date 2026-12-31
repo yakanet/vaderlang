@@ -1,0 +1,272 @@
+// Strings and characters: operators, order, hash, escapes, and the codepoints an index or
+// a loop steps through. The index past the end, which stops the program, comes last.
+
+module "snippet"
+
+import "std/console"
+import "std/string"
+import "std/testing"
+
+// ---- strings -------------------------------------------------------------------
+
+export plain :: "hello"
+export escaped :: "a\nb\tc"
+export raw :: r"C:\Users\path"
+export multi :: """
+line one
+line two
+"""
+
+strings :: fn() -> void {
+    println("[${plain}] [${escaped}] [${raw}] [${multi}]")
+    println("${plain.byte_len()} ${escaped.byte_len()} ${raw.byte_len()} ${multi.byte_len()}")
+}
+
+// ---- string_ops ----------------------------------------------------------------
+
+// `+`, interpolation and `==` on strings. Strings are interned atoms, so `==` compares
+// atoms (`string.eq`), and `"hello, " + name` and `"${greeting}!"` call the same
+// synthesised `concat_2`.
+
+string_ops :: fn() -> i32 {
+    name :: "world"
+    greeting :: "hello, " + name
+    full :: "${greeting}!"
+    if full == "hello, world!" {
+        println(full)
+        return 0
+    }
+    return 1
+}
+
+// ---- string_repeat -------------------------------------------------------------
+
+// `s * n` calls the `Mul<i64>` impl of `std/core`, where `*` on two numbers is a machine
+// op: a count of 0 and below, the empty string, a multi-byte string, a count held in a
+// narrower integer, and `*` binding tighter than `+`.
+
+string_repeat :: fn() -> void {
+    width: i32: 3
+    println("ab" * 3)
+    println("é" * 2)
+    println("[${"x" * 0}][${"x" * -1}][${"" * 4}]")
+    println("-" * width + "|")
+}
+
+// ---- string_ordering -----------------------------------------------------------
+
+// `string implements Comparable` : `<` / `<=` / `>` / `>=` order two strings by
+// their bytes, which in UTF-8 is codepoint order, a proper prefix first. The
+// operator, `compare`, a generic `T: Comparable` and a comptime constant all give the
+// same order.
+
+less :: fn<T: Comparable>(a: T, b: T) -> bool = a < b
+
+BAKED :: @comptime "apple" < "banana"
+
+string_ordering :: fn() -> void {
+    println("operators : ${"a" < "b"} ${"b" < "a"} ${"a" <= "a"} ${"a" >= "b"} ${"b" > "a"}")
+    println("prefix    : ${"" < "a"} ${"ab" < "abc"} ${"abc" > "ab"} ${"" <= ""}")
+    println("bytes     : ${"Z" < "a"} ${"zz" < "zèbre"} ${"é" > "z"}")
+    println("compare   : ${"a".compare("b")} ${"b".compare("a")} ${"x".compare("x")}")
+    println("generic   : ${less("ant", "bee")} ${less("bee", "ant")}")
+    println("comptime  : ${BAKED}")
+    assert_lt("ant", "bee")
+}
+
+// ---- string_loop_method_call ---------------------------------------------------
+
+// The variable of `for c in s` is a `char`, so a function of this module taking a `char`
+// is called on it in method form.
+
+is_vowel :: fn(c: char) -> bool = c == 'a' || c == 'e' || c == 'é' || c == 'o'
+
+string_loop_method_call :: fn() -> void {
+    vowels := 0
+    for c in "héllo, vader" {
+        if c.is_vowel() {
+            vowels += 1
+        }
+    }
+    println(vowels)
+}
+
+// ---- string_chars_held_as_iterator ---------------------------------------------
+
+// A string's characters held as an `Iterator<char>` and walked by a `for`: the
+// loop steps through the trait's vtable, so `StringChars`, a stdlib implementor
+// that nothing in the program calls directly, has to be in it. "héllo" is five
+// characters over six bytes.
+
+string_chars_held_as_iterator :: fn() -> void {
+    chars: Iterator<char>: "héllo".chars()
+    count := 0
+    for c in chars {
+        count += 1
+    }
+    println("${count}")
+}
+
+// ---- as_string_roundtrip -------------------------------------------------------
+
+as_string_roundtrip :: fn() -> void {
+    // ASCII round-trip: bytes() then back.
+    println("vader".bytes().bytes_to_string())
+
+    // Multi-byte UTF-8 round-trips exactly (2- and 3-byte codepoints).
+    println("héllo café 你好".bytes().bytes_to_string())
+
+    // A slice of a byte view, back to a string: the bytes 1..<4 of "abcde" are b, c, d.
+    println("abcde".bytes()[i64(1)..<i64(4)].bytes_to_string())
+
+    // Empty view -> empty string.
+    e :: "".bytes().bytes_to_string()
+    println("[${e}]")
+}
+
+// ---- char_literal_escapes ------------------------------------------------------
+
+// Char literals and their escapes: plain ASCII (`'{'`, `'='`), `\n`, `\\` and
+// `\'`, each read back as its codepoint through `i32(c)`, and `==` between two
+// chars.
+
+char_literal_escapes :: fn() -> void {
+    a :: '{'
+    nl :: '\n'
+    bs :: '\\'
+    sq :: '\''
+    println("a=${i32(a)}")          // 123
+    println("nl=${i32(nl)}")        // 10
+    println("bs=${i32(bs)}")        // 92
+    println("sq=${i32(sq)}")        // 39
+    b :: '='
+    println("eq=${b == '='}")      // true
+}
+
+// ---- concat_literal_fold -------------------------------------------------------
+
+// Adjacent literal leaves of a `+` / `${}` chain fold at lower time.
+//
+// `lower_concat_chain` merges each run of adjacent `LoweredStringLit` leaves
+// and drops the empty ones, so an all-literal chain collapses to ONE literal
+// (no `concat_N` call, no buffer, no run-time intern) and a mixed chain has
+// one operand per run of literals. Read `lower.snapshot` for the shape:
+// `all_literals` must carry no call at all, and `mixed` must reach `concat_3`
+// (not `concat_5`).
+
+// Every leaf is known here : the whole chain becomes one interned literal.
+all_literals :: fn() -> string = "a" + "bcd" + "efgh" + "ijklm"
+
+// Five leaves collapse to three : `["ab", x, "cd"]`.
+mixed :: fn(x: string) -> string = "a" + "b" + x + "c" + "d"
+
+// The empty parts write nothing, so they carry no operand.
+with_empties :: fn(x: string) -> string = "" + x + ""
+
+// An empty literal BETWEEN two literals must not break the run.
+empty_inside_run :: fn() -> string = "e" + "" + "f"
+
+// Nothing survives the drop, so the fallback literal does.
+all_empty :: fn() -> string = "" + ""
+
+// An interpolation's text parts are leaves of the same chain.
+interpolated :: fn(x: string) -> string = "<${x}>"
+
+concat_literal_fold :: fn() -> void {
+    x :: "Z"
+    println(all_literals())
+    println(mixed(x))
+    println(with_empties(x))
+    println(empty_inside_run())
+    println("[" + all_empty() + "]")
+    println(interpolated(x))
+}
+
+// ---- string_hash_is_the_same_on_every_target -----------------------------------
+
+// A string's hash is one value whatever computes it: the runtime of a native
+// program or of the VM, that of a component, the compiler for a constant. The
+// lengths reach each branch of the hash: none, under 4 bytes, up to 16, one block
+// of 16 and more, blocks of 48.
+
+SEED :: "abcdefghijklmnopqrstuvwxyz0123456789-_ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+LENGTHS: i64[]: [0, 1, 3, 4, 8, 15, 16, 17, 32, 33, 48, 49, 64]
+
+KNOWN: u64: @comptime "content".hash()
+
+string_hash_is_the_same_on_every_target :: fn() -> void {
+    for n in LENGTHS {
+        println("${n}: ${SEED[0..<n].hash()}")
+    }
+    doubled :: SEED + SEED
+    println("${doubled.byte_len()}: ${doubled.hash()}")
+    other :: "${SEED}${SEED}"
+    println("${other.byte_len()}: ${other.hash() == doubled.hash()}")
+    println("${KNOWN == "content".hash()}")
+}
+
+// ---- string_index_invalid_utf8 -------------------------------------------------
+
+// Over malformed UTF-8, `s.len()`, `s[i]`, `s[lo..<hi]` and `for c in s` step through the
+// same codepoints, on the VM as natively. A stray continuation byte is one U+FFFD of one
+// byte; a lead byte cut short by the end is one U+FFFD over the bytes it has.
+
+string_index_invalid_utf8 :: fn() -> void {
+    s :: bytes_to_string([0x61, 0xA9, 0x62, 0x63, 0x64, 0xE2, 0x82])
+    println(s.len())
+    for i in 0..<s.len() {
+        println(u32(s[i]))
+    }
+    walked: i64 = 0
+    for _ in s {
+        walked += 1
+    }
+    println(walked)
+    println(s[1..<3].byte_len())
+    println(s[2..<10].byte_len())
+    println(s[4..<2].byte_len())
+}
+
+// ---- string_index_out_of_range -------------------------------------------------
+
+// An index past the last codepoint of a string stops the program on both backends: the
+// walk behind `s[i]` (`std/core/utf8.vader`) stops at the string's length, and reading the
+// byte there raises `byte index out of bounds`.
+
+string_index_out_of_range :: fn() -> void {
+    word :: "abc"
+    idx: i64: 10
+    ch :: word[idx]
+    println("${i32(ch)}")
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- strings")
+    strings()
+    println("-- string_ops")
+    println("result ${string_ops()}")
+    println("-- string_repeat")
+    string_repeat()
+    println("-- string_ordering")
+    string_ordering()
+    println("-- string_loop_method_call")
+    string_loop_method_call()
+    println("-- string_chars_held_as_iterator")
+    string_chars_held_as_iterator()
+    println("-- as_string_roundtrip")
+    as_string_roundtrip()
+    println("-- char_literal_escapes")
+    char_literal_escapes()
+    println("-- concat_literal_fold")
+    concat_literal_fold()
+    println("-- string_hash_is_the_same_on_every_target")
+    string_hash_is_the_same_on_every_target()
+    println("-- string_index_invalid_utf8")
+    string_index_invalid_utf8()
+    println("-- string_index_out_of_range")
+    string_index_out_of_range()
+    return 0
+}

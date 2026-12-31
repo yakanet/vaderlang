@@ -1,0 +1,196 @@
+// Distinct types: what each takes from its backing, and what it answers itself. The value
+// out of range, which stops the program, comes last.
+
+module "snippet"
+
+import "std/console"
+
+// ---- distinct_into_backing -----------------------------------------------------
+
+// A distinct that converts to its own backing: `string(self)` in the body of `into` unwraps
+// the value, it does not call `into` again.
+Tag :: string
+
+Tag implements Into<string> {
+    into :: fn(self) -> string = string(self)
+}
+
+takes :: fn(s: string) -> string = s
+
+distinct_into_backing :: fn() -> void {
+    println(takes(Tag("coerced")))
+    println(string(Tag("unwrapped")))
+}
+
+// ---- distinct_equality_either_side ---------------------------------------------
+
+// A distinct with an `Equals` of its own compares through it on either side of
+// `==` : `"readme" == p` reads the string as a `Path`, as `p == "readme"` does,
+// and between two `Path` values too. The impl compares lengths, so the built-in
+// string equality would answer otherwise on every `true` below.
+
+Path :: string
+
+Path implements Equals -> string(self).byte_len() == string(other).byte_len()
+
+distinct_equality_either_side :: fn() -> void {
+    p :: Path("abcdef")
+    println("left  : ${p == "readme"} ${p != "readme"} ${p == "abc"}")
+    println("right : ${"readme" == p} ${"readme" != p} ${"abc" == p}")
+    println("both  : ${p == Path("readme")} ${p != Path("readme")} ${p == Path("abc")}")
+}
+
+// ---- distinct_reference_equality -----------------------------------------------
+
+// A distinct type over a struct or an array compares through its own `Equals`, a
+// struct's backing `Equals` otherwise, never by the reference it wraps. `Row`
+// opts its array into `==`, unwrapping it (`i32[](self)`) for `content_equals` ;
+// `Color` borrows `Rgb`'s.
+
+Rgb :: struct {
+    r: i32
+}
+
+Rgb implements Equals -> self.r == other.r
+
+Color :: Rgb
+
+Row :: i32[*]
+
+Row implements Equals -> i32[*](self).content_equals(i32[*](other))
+
+distinct_reference_equality :: fn() -> void {
+    println("${Row([1, 2]) == Row([1, 2])} ${Row([1, 2]) == Row([2, 1])} ${Row([1]) != Row([1])}")
+    one :: Color(Rgb { .r = 1 })
+    println("${one == Color(Rgb { .r = 1 })} ${one == Color(Rgb { .r = 2 })}")
+    println("${i32[*](Row([1, 2]))}")
+}
+
+// ---- distinct_orders_as_backing ------------------------------------------------
+
+// A distinct with no `Comparable` of its own orders as its backing does (a
+// `string` by its bytes, a struct through the struct's impl) and never by the
+// handle it holds.
+
+Name :: string
+
+Grey :: struct {
+    r: i32
+}
+
+Grey implements Comparable -> self.r - other.r
+
+Tint :: Grey
+
+distinct_orders_as_backing :: fn() -> void {
+    banana :: Name("banana")
+    apple :: Name("apple")
+    println("string : ${banana < apple} ${apple < banana} ${banana < "zz"}")
+    dim :: Tint(Grey { .r = 1 })
+    bright :: Tint(Grey { .r = 2 })
+    println("struct : ${dim < bright} ${bright < dim} ${dim >= dim}")
+}
+
+// ---- distinct_wide_literal -----------------------------------------------------
+
+// A free literal handed to a distinct's constructor takes the width of the distinct's
+// backing: `Wide(4000000000)` with `Wide :: i64` is an `i64` literal.
+
+Wide :: i64
+
+distinct_wide_literal :: fn() -> void {
+    w :: Wide(4000000000)
+    println("${i64(w)}")
+    bits :: Wide(4609434218613702656)
+    println("${i64(bits)}")
+}
+
+// ---- permission_flags ----------------------------------------------------------
+
+// A distinct with no impl of its own takes every operator of its backing: arithmetic,
+// comparison, equality and bitwise ones on a `u32`, `in` on an array.
+
+Permissions :: u32
+
+// Array-backed -> `in` falls back to the array `Contains` blanket.
+Palette :: u8[*]
+
+permission_flags :: fn() -> void {
+    r :: Permissions(0b110)         // read + write
+    w :: Permissions(0b010)         // write
+    println("${r & w}")             // bitwise AND -> 2
+    println("${r | w}")             // bitwise OR  -> 6
+    println("${r ^ w}")             // bitwise XOR -> 4
+    println("${r > w}")             // comparison  -> true
+    println("${r == w}")            // equality    -> false
+    println("${r + w}")             // arithmetic  -> 8
+
+    pal: Palette: [10, 20, 30]     // array-literal coercion to the distinct
+    println("${20 in pal}")         // membership  -> true (array Contains fallback)
+    println("${99 in pal}")         // false
+}
+
+// ---- distinct_collections ------------------------------------------------------
+
+// A newtype in collections and unions: an array of `UserId` stored as its
+// backing, and a `UserId | null` narrowed by a null test. 10 + 20 + 12.
+
+UserId :: i64
+
+sum_ids :: fn(ids: UserId[]) -> i32 {
+    total := 0
+    for id in ids {
+        total = total + i32(i64(id))
+    }
+    return total
+}
+
+unwrap_or :: fn(x: UserId | null, fallback: i32) -> i32 {
+    if x == null {
+        return fallback
+    }
+    return i32(i64(x))
+}
+
+distinct_collections :: fn() -> i32 {
+    ids: UserId[]: [UserId(10), UserId(20)]
+    present :: unwrap_or(UserId(12), -1)
+    return sum_ids(ids) + present
+}
+
+// ---- slot_from_hours -----------------------------------------------------------
+
+// A distinct over a range converts as the range does : `Slot(x)` checks `x` against
+// `0..=23` and stops the program outside, as `Hour(x)` does.
+
+Hour :: Int in 0..=23
+Slot :: Hour
+
+slot_of :: fn(x: i32) -> Slot = Slot(x)
+
+slot_from_hours :: fn() -> void {
+    println("${i32(slot_of(7))}")
+    println("${i32(slot_of(40))}")
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- distinct_into_backing")
+    distinct_into_backing()
+    println("-- distinct_equality_either_side")
+    distinct_equality_either_side()
+    println("-- distinct_reference_equality")
+    distinct_reference_equality()
+    println("-- distinct_orders_as_backing")
+    distinct_orders_as_backing()
+    println("-- distinct_wide_literal")
+    distinct_wide_literal()
+    println("-- permission_flags")
+    permission_flags()
+    println("-- distinct_collections")
+    println("result ${distinct_collections()}")
+    println("-- slot_from_hours")
+    slot_from_hours()
+    return 0
+}

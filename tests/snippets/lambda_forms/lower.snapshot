@@ -1,0 +1,686 @@
+# Lower
+
+## snippet
+  storage
+    const make_adder: fn(i32) -> i32  inline
+  snippet.apply :: fn(f: fn(i32) -> i32, x: i32) -> i32 {  // snippet$apply
+      return f(x)
+  }
+  snippet.closure_callback :: fn() -> i32 {  // snippet$closure_callback
+      bias: i32 = 100
+      biased: fn(i32) -> i32 = @closure(__lambda_snippet_0, __lambda_env_snippet_1 { .cap_0 = bias })
+      return snippet.apply(biased, 23)
+  }
+  snippet.closure_in_generic_fn :: fn() -> void {  // snippet$closure_in_generic_fn
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.run_id<i32>(7))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+  }
+  snippet.Point :: struct { x: i32, y: i32 }  // snippet$Point
+  snippet.lambda_spread_capture :: fn() -> void {  // snippet$lambda_spread_capture
+      p: Point = Point { .x = 1, .y = 2 }
+      moved: __lambda_env_snippet_3 = __lambda_env_snippet_3 { .cap_0 = p }
+      q: Point = __lambda_snippet_2(moved)
+      std.console.println<string>({
+          __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
+          __off_2: i64 = 0
+          __off_2 = std.core.write_int(__buf_1, __off_2, q.x)
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, " ")
+          __off_2 = std.core.write_int(__buf_1, __off_2, q.y)
+          std.core.finish_buffer(__buf_1, __off_2)
+      } :string)
+  }
+  snippet.apply_i32 :: fn(x: i32, f: fn(i32) -> i32) -> i32 {  // snippet$apply_i32
+      f(x)
+  }
+  snippet.unused_lambda_param :: fn() -> i32 {  // snippet$unused_lambda_param
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.apply_i32(5, __lambda_snippet_4))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_int(__buf_2, __off_3, snippet.apply_i32(5, __lambda_snippet_5))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      return 0
+  }
+  snippet.local_fn_expression_body :: fn() -> void {  // snippet$local_fn_expression_body
+      double: fn(i32) -> i32 = __lambda_snippet_6
+      halve: fn(i32) -> i32 = __lambda_snippet_7
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, __lambda_snippet_6(21))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, __lambda_snippet_7(9))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      total: i32 = {
+          __fuse_arr_2: i32[3] = [1, 2, 3] :i32[3]
+          f: fn(i32) -> i32 = __lambda_snippet_8
+          s: i32 = std_core$i32$Zero$zero()
+          {
+              __fuse_len_0: i64 = @array.len(__fuse_arr_2)
+              __fuse_i_1: i64 = 0
+              for __fuse_i_1 < __fuse_len_0 {
+                  x: i32 = __fuse_arr_2[__fuse_i_1]
+                  x: i32 = __lambda_snippet_8(x)
+                  s = s + x
+              } @step {
+                  __fuse_i_1 = __fuse_i_1 +% i64(1)
+              }
+          }
+          s
+      }
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_int(__buf_4, __off_5, total)
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+  }
+  snippet.make_adder: fn(i32) -> i32: {
+      base: i32 = 10
+      @closure(__lambda_snippet_9, __lambda_env_snippet_10 { .cap_0 = base })
+  }  // snippet$make_adder
+  snippet.const_block_closure :: fn() -> void {  // snippet$const_block_closure
+      add: fn(i32) -> i32 = snippet.make_adder
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, add(5))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_int(__buf_2, __off_3, add(90))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+  }
+  snippet.Rec :: struct { name: string }  // snippet$Rec
+  snippet.keys :: fn(r: Rec) -> string[*] {  // snippet$keys
+      [r.name, concat_2(r.name, "!")] :string[*]
+  }
+  snippet.same :: fn(r: Rec) -> Rec {  // snippet$same
+      r
+  }
+  snippet.map_named_callback :: fn() -> void {  // snippet$map_named_callback
+      rs: Rec[2] = [Rec { .name = "a" }, Rec { .name = "b" }] :Rec[2]
+      ks: string[*][*] = {
+          __fuse_arr_0: Rec[2] = rs
+          f: fn(Rec) -> string[] = snippet.keys
+          out: string[][*] = @array.reserve(@array.len(__fuse_arr_0))
+          {
+              __fuse_len_0: i64 = @array.len(__fuse_arr_0)
+              __fuse_i_1: i64 = 0
+              for __fuse_i_1 < __fuse_len_0 {
+                  x: Rec = __fuse_arr_0[__fuse_i_1]
+                  x: string[] = snippet.keys(x)
+                  @array.push(out, x)
+              } @step {
+                  __fuse_i_1 = __fuse_i_1 +% i64(1)
+              }
+          }
+          out
+      }
+      std.console.println<string>({
+          __p_2: i64 = @array.len(ks)
+          __p_3: string = ks[1][0]
+          __p_4: string = ks[1][1]
+          __buf_5: Buffer = std_core$Intrinsic$new_byte_buffer(i64(29) +% (std_core$Intrinsic$byte_len(__p_3) +% std_core$Intrinsic$byte_len(__p_4)))
+          __off_6: i64 = 0
+          __off_6 = std.core.write_string_at(__buf_5, __off_6, "named: ")
+          __off_6 = std.core.write_int(__buf_5, __off_6, __p_2)
+          __off_6 = std.core.write_string_at(__buf_5, __off_6, " ")
+          __off_6 = std.core.write_string_at(__buf_5, __off_6, __p_3)
+          __off_6 = std.core.write_string_at(__buf_5, __off_6, " ")
+          __off_6 = std.core.write_string_at(__buf_5, __off_6, __p_4)
+          std.core.finish_buffer(__buf_5, __off_6)
+      } :string)
+      ls: string[*][*] = {
+          __fuse_arr_7: Rec[2] = rs
+          f: fn(Rec) -> string[] = __lambda_snippet_11
+          out: string[][*] = @array.reserve(@array.len(__fuse_arr_7))
+          {
+              __fuse_len_0: i64 = @array.len(__fuse_arr_7)
+              __fuse_i_1: i64 = 0
+              for __fuse_i_1 < __fuse_len_0 {
+                  x: Rec = __fuse_arr_7[__fuse_i_1]
+                  x: string[] = __lambda_snippet_11(x)
+                  @array.push(out, x)
+              } @step {
+                  __fuse_i_1 = __fuse_i_1 +% i64(1)
+              }
+          }
+          out
+      }
+      std.console.println<string>({
+          __p_9: i64 = @array.len(ls)
+          __p_10: string = ls[0][1]
+          __buf_11: Buffer = std_core$Intrinsic$new_byte_buffer(i64(29) +% std_core$Intrinsic$byte_len(__p_10))
+          __off_12: i64 = 0
+          __off_12 = std.core.write_string_at(__buf_11, __off_12, "lambda: ")
+          __off_12 = std.core.write_int(__buf_11, __off_12, __p_9)
+          __off_12 = std.core.write_string_at(__buf_11, __off_12, " ")
+          __off_12 = std.core.write_string_at(__buf_11, __off_12, __p_10)
+          std.core.finish_buffer(__buf_11, __off_12)
+      } :string)
+      ss: Rec[*] = {
+          __fuse_arr_13: Rec[2] = rs
+          f: fn(Rec) -> Rec = snippet.same
+          out: Rec[*] = @array.reserve(@array.len(__fuse_arr_13))
+          {
+              __fuse_len_0: i64 = @array.len(__fuse_arr_13)
+              __fuse_i_1: i64 = 0
+              for __fuse_i_1 < __fuse_len_0 {
+                  x: Rec = __fuse_arr_13[__fuse_i_1]
+                  x: Rec = snippet.same(x)
+                  @array.push_cached(out, x)
+              } @step {
+                  __fuse_i_1 = __fuse_i_1 +% i64(1)
+              }
+          }
+          out
+      }
+      std.console.println<string>(concat_2("struct: ", ss[1].name))
+  }
+  snippet.pair :: fn(x: i32) -> [i32, i32] {  // snippet$pair
+      [x, x + 1] :[i32, i32]
+  }
+  snippet.scalarised_fn_taken_as_value :: fn() -> i32 {  // snippet$scalarised_fn_taken_as_value
+      __tup_0: [i32, i32] = snippet.pair(10)
+      a: i32 = __tup_0._0
+      b: i32 = __tup_0._1
+      f: fn(i32) -> [i32, i32] = snippet.pair
+      __tup_1: [i32, i32] = snippet.pair(20)
+      c: i32 = __tup_1._0
+      d: i32 = __tup_1._1
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(52))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, "direct a=")
+          __off_3 = std.core.write_int(__buf_2, __off_3, a)
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " b=")
+          __off_3 = std.core.write_int(__buf_2, __off_3, b)
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(52))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, "value  c=")
+          __off_5 = std.core.write_int(__buf_4, __off_5, c)
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, " d=")
+          __off_5 = std.core.write_int(__buf_4, __off_5, d)
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+      return ((a + b) + c) + d
+  }
+  snippet.Op :: struct { op: fn(i32, i32) -> i32 }  // snippet$Op
+  snippet.add :: fn(a: i32, b: i32) -> i32 {  // snippet$add
+      a + b
+  }
+  snippet.mul :: fn(a: i32, b: i32) -> i32 {  // snippet$mul
+      a * b
+  }
+  snippet.inc :: fn(x: i32) -> i32 {  // snippet$inc
+      x + 1
+  }
+  snippet.double :: fn(x: i32) -> i32 {  // snippet$double
+      x * 2
+  }
+  snippet.call_with :: fn(g: fn(i32) -> i32, x: i32) -> i32 {  // snippet$call_with
+      g(x)
+  }
+  snippet.fn_value_local :: fn() -> void {  // snippet$fn_value_local
+      f: fn(i32, i32) -> i32 = snippet.add
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "local: ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.add(2, 3))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(30))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, "argument: ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, snippet.call_with(snippet.inc, 41))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      fs: (fn(i32) -> i32)[2] = [snippet.inc, snippet.double] :(fn(i32) -> i32)[2]
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, "array: ")
+          __off_5 = std.core.write_int(__buf_4, __off_5, fs[0](7) + fs[1](3))
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+      o: Op = Op { .op = snippet.mul }
+      std.console.println<string>({
+          __buf_6: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
+          __off_7: i64 = 0
+          __off_7 = std.core.write_string_at(__buf_6, __off_7, "field: ")
+          __off_7 = std.core.write_int(__buf_6, __off_7, o.op(4, 5))
+          std.core.finish_buffer(__buf_6, __off_7)
+      } :string)
+  }
+  snippet.generic_lambda_binder_order :: fn() -> void {  // snippet$generic_lambda_binder_order
+      empty: i64 = snippet.zip_with<string>(__lambda_snippet_12, __lambda_snippet_13)
+      filled_in: i64 = snippet.zip_with<string>(__lambda_snippet_14, __lambda_snippet_15)
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(54))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "empty=")
+          __off_1 = std.core.write_int(__buf_0, __off_1, empty)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " filled=")
+          __off_1 = std.core.write_int(__buf_0, __off_1, filled_in)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+  }
+  snippet.Request :: struct { path: string }  // snippet$Request
+  snippet.serve :: fn(h: fn(Request) -> i64, r: Request) -> i64 {  // snippet$serve
+      h(r)
+  }
+  snippet.logged :: fn(h: fn(Request) -> i64) -> fn(Request) -> i64 {  // snippet$logged
+      @closure(__lambda_snippet_16, __lambda_env_snippet_17 { .cap_0 = h })
+  }
+  snippet.twice :: fn(m: fn(i32) -> i32, x: i32) -> i32 {  // snippet$twice
+      m(m(x))
+  }
+  snippet.function_type_alias :: fn() -> void {  // snippet$function_type_alias
+      h: fn(Request) -> i64 = __lambda_snippet_18
+      mw: fn(fn(Request) -> i64) -> fn(Request) -> i64 = snippet.logged
+      t: fn() -> void = __lambda_snippet_19
+      __lambda_snippet_19()
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.serve(h, Request { .path = "/abc" }))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.serve(snippet.logged(h), Request { .path = "/x" }))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_int(__buf_2, __off_3, snippet.twice(__lambda_snippet_20, 2))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+  }
+  snippet.tenfold :: fn(v: i32) -> i32 {  // snippet$tenfold
+      v * 10
+  }
+  snippet.is_even :: fn(v: i32) -> bool {  // snippet$is_even
+      (v % 2) == 0
+  }
+  snippet.capture_loop_var :: fn() -> void {  // snippet$capture_loop_var
+      labels: string[3] = ["a", "b", "c"] :string[3]
+      thunks: (fn() -> void)[*] = @array.reserve(@array.len(labels))
+      {
+          __for_arr_0: string[3] = labels
+          __for_len_1: i64 = @array.len(__for_arr_0)
+          __for_i_2: i64 = 0
+          for __for_i_2 < __for_len_1 {
+              label: string = __for_arr_0[__for_i_2]
+              @array.push(thunks, @closure(__lambda_snippet_21, __lambda_env_snippet_22 { .cap_0 = label }))
+          } @step {
+              __for_i_2 = __for_i_2 +% i64(1)
+          }
+      }
+      {
+          __for_arr_4: (fn() -> void)[*] = thunks
+          __for_len_5: i64 = @array.len(__for_arr_4)
+          __for_i_6: i64 = 0
+          for __for_i_6 < __for_len_5 {
+              t: fn() -> void = __for_arr_4[__for_i_6]
+              t()
+          } @step {
+              __for_i_6 = __for_i_6 +% i64(1)
+          }
+      }
+      {
+          i: i32 = 0
+          for i < 3 {
+              @defer_push(@closure(__defer_snippet_23, __defer_env_snippet_24 { .cap_0 = i }))
+              std.console.println<string>({
+                  __buf_8: Buffer = std_core$Intrinsic$new_byte_buffer(i64(33))
+                  __off_9: i64 = 0
+                  __off_9 = std.core.write_string_at(__buf_8, __off_9, "range body i=")
+                  __off_9 = std.core.write_int(__buf_8, __off_9, i)
+                  std.core.finish_buffer(__buf_8, __off_9)
+              } :string)
+              @defer_run(1)
+          } @step {
+              i = i +% 1
+          }
+      }
+      mapped: (fn() -> void)[*] = @array.reserve(i64(3))
+      {
+          f: fn(i32) -> i32 = snippet.tenfold
+          x: i32 = 0
+          for x < 3 {
+              y: i32 = snippet.tenfold(x)
+              @array.push(mapped, @closure(__lambda_snippet_25, __lambda_env_snippet_26 { .cap_0 = y }))
+          } @step {
+              x = x +% 1
+          }
+      }
+      {
+          __for_arr_11: (fn() -> void)[*] = mapped
+          __for_len_12: i64 = @array.len(__for_arr_11)
+          __for_i_13: i64 = 0
+          for __for_i_13 < __for_len_12 {
+              t: fn() -> void = __for_arr_11[__for_i_13]
+              t()
+          } @step {
+              __for_i_13 = __for_i_13 +% i64(1)
+          }
+      }
+      {
+          pred: fn(i32) -> bool = snippet.is_even
+          x: i32 = 0
+          for x < 5 {
+              if snippet.is_even(x) {
+                  z: i32 = x
+                  @defer_push(@closure(__defer_snippet_27, __defer_env_snippet_28 { .cap_0 = z }))
+                  @defer_run(1)
+              }
+          } @step {
+              x = x +% 1
+          }
+      }
+      apply: fn(i64) -> void = __lambda_snippet_29
+      __lambda_snippet_29(i64(7))
+      __lambda_snippet_29(i64(8))
+  }
+  snippet.defer_in_lambda :: fn() -> i32 {  // snippet$defer_in_lambda
+      x: string = "captured-x"
+      f: __lambda_env_snippet_33 = __lambda_env_snippet_33 { .cap_0 = x }
+      __lambda_snippet_32(f)
+      std.console.println<string>("--- now panic case ---")
+      n: i32 = 5
+      do_panic: __lambda_env_snippet_39 = __lambda_env_snippet_39 { .cap_0 = x, .cap_1 = n }
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, "result=")
+          __off_3 = std.core.write_int(__buf_2, __off_3, __lambda_snippet_38(do_panic))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      return 0
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      std.console.println<string>("-- closure_callback")
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "result ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.closure_callback())
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>("-- closure_in_generic_fn")
+      snippet.closure_in_generic_fn()
+      std.console.println<string>("-- lambda_spread_capture")
+      snippet.lambda_spread_capture()
+      std.console.println<string>("-- unused_lambda_param")
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, "result ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, snippet.unused_lambda_param())
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      std.console.println<string>("-- local_fn_expression_body")
+      snippet.local_fn_expression_body()
+      std.console.println<string>("-- const_block_closure")
+      snippet.const_block_closure()
+      std.console.println<string>("-- map_named_callback")
+      snippet.map_named_callback()
+      std.console.println<string>("-- scalarised_fn_taken_as_value")
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, "result ")
+          __off_5 = std.core.write_int(__buf_4, __off_5, snippet.scalarised_fn_taken_as_value())
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+      std.console.println<string>("-- fn_value_local")
+      snippet.fn_value_local()
+      std.console.println<string>("-- generic_lambda_binder_order")
+      snippet.generic_lambda_binder_order()
+      std.console.println<string>("-- function_type_alias")
+      snippet.function_type_alias()
+      std.console.println<string>("-- capture_loop_var")
+      snippet.capture_loop_var()
+      std.console.println<string>("-- defer_in_lambda")
+      std.console.println<string>({
+          __buf_6: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
+          __off_7: i64 = 0
+          __off_7 = std.core.write_string_at(__buf_6, __off_7, "result ")
+          __off_7 = std.core.write_int(__buf_6, __off_7, snippet.defer_in_lambda())
+          std.core.finish_buffer(__buf_6, __off_7)
+      } :string)
+      return 0
+  }
+  __lambda_env_snippet_1 :: struct { cap_0: i32 }
+  __lambda_snippet_0 :: fn(__env_0: __lambda_env_snippet_1, x: i32) -> i32 {
+      return x + __env_0.cap_0
+  }
+  __lambda_env_snippet_3 :: struct { cap_0: Point }
+  __lambda_snippet_2 :: fn(__env_0: __lambda_env_snippet_3) -> Point {
+      {
+          __spread_0: Point = __env_0.cap_0
+          Point { .x = 10, .y = __spread_0.y }
+      } :Point
+  }
+  __lambda_snippet_4 :: fn(v: i32) -> i32 {
+      return 7
+  }
+  __lambda_snippet_5 :: fn(v: i32) -> i32 {
+      return v + 1
+  }
+  __lambda_snippet_6 :: fn(y: i32) -> i32 {
+      y * 2
+  }
+  __lambda_snippet_7 :: fn(y: i32) -> i32 {
+      y / 2
+  }
+  __lambda_snippet_8 :: fn(x: i32) -> i32 {
+      x * 10
+  }
+  __lambda_env_snippet_10 :: struct { cap_0: i32 }
+  __lambda_snippet_9 :: fn(__env_0: __lambda_env_snippet_10, n: i32) -> i32 {
+      __env_0.cap_0 + n
+  }
+  __lambda_snippet_11 :: fn(r: Rec) -> string[*] {
+      snippet.keys(r)
+  }
+  __lambda_snippet_12 :: fn() -> string[*] {
+      [] :string[*]
+  }
+  __lambda_snippet_13 :: fn(s: string) -> i64 {
+      std.core.len(s)
+  }
+  __lambda_snippet_14 :: fn() -> string[*] {
+      ["ab", "cde"] :string[*]
+  }
+  __lambda_snippet_15 :: fn(s: string) -> i64 {
+      std.core.len(s)
+  }
+  __lambda_env_snippet_17 :: struct { cap_0: fn(Request) -> i64 }
+  __lambda_snippet_16 :: fn(__env_0: __lambda_env_snippet_17, r: Request) -> i64 {
+      __env_0.cap_0(r) + i64(1000)
+  }
+  __lambda_snippet_18 :: fn(r: Request) -> i64 {
+      std_core$Intrinsic$byte_len(r.path)
+  }
+  __lambda_snippet_19 :: fn() -> void {
+      std.console.println<string>("tick")
+  }
+  __lambda_snippet_20 :: fn(x: i32) -> i32 {
+      x * 3
+  }
+  __lambda_env_snippet_22 :: struct { cap_0: string }
+  __lambda_snippet_21 :: fn(__env_3: __lambda_env_snippet_22) -> void {
+      std.console.println<string>(concat_2("thunk ", __env_3.cap_0))
+  }
+  __defer_env_snippet_24 :: struct { cap_0: i32 }
+  __defer_snippet_23 :: fn(__env_7: __defer_env_snippet_24) -> void {
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(34))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "range defer i=")
+          __off_1 = std.core.write_int(__buf_0, __off_1, __env_7.cap_0)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+  }
+  __lambda_env_snippet_26 :: struct { cap_0: i32 }
+  __lambda_snippet_25 :: fn(__env_10: __lambda_env_snippet_26) -> void {
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "mapped ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, __env_10.cap_0)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+  }
+  __defer_env_snippet_28 :: struct { cap_0: i32 }
+  __defer_snippet_27 :: fn(__env_14: __defer_env_snippet_28) -> void {
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(37))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "filtered defer z=")
+          __off_1 = std.core.write_int(__buf_0, __off_1, __env_14.cap_0)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+  }
+  __lambda_env_snippet_31 :: struct { cap_0: i64 }
+  __lambda_snippet_30 :: fn(__env_0: __lambda_env_snippet_31) -> void {
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(29))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "nested n=")
+          __off_1 = std.core.write_int(__buf_0, __off_1, __env_0.cap_0)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+  }
+  __lambda_snippet_29 :: fn(n: i64) -> void {
+      twice: __lambda_env_snippet_31 = __lambda_env_snippet_31 { .cap_0 = n }
+      __lambda_snippet_30(twice)
+  }
+  __defer_env_snippet_35 :: struct {}
+  __defer_snippet_34 :: fn(__env_0: __defer_env_snippet_35) -> void {
+      std.console.println<string>("lambda inner cleanup")
+  }
+  __defer_env_snippet_37 :: struct { cap_0: string }
+  __defer_snippet_36 :: fn(__env_1: __defer_env_snippet_37) -> void {
+      std.console.println<string>(concat_2("uses outer ", __env_1.cap_0))
+  }
+  __lambda_env_snippet_33 :: struct { cap_0: string }
+  __lambda_snippet_32 :: fn(__env_0: __lambda_env_snippet_33) -> void {
+      @defer_push(@closure(__defer_snippet_34, __defer_env_snippet_35 {}))
+      @defer_push(@closure(__defer_snippet_36, __defer_env_snippet_37 { .cap_0 = __env_0.cap_0 }))
+      std.console.println<string>("lambda body")
+      @defer_run(2)
+  }
+  __defer_env_snippet_41 :: struct { cap_0: string }
+  __defer_snippet_40 :: fn(__env_0: __defer_env_snippet_41) -> void {
+      std.console.println<string>(concat_2("panic defer in lambda saw ", __env_0.cap_0))
+  }
+  __lambda_env_snippet_39 :: struct { cap_0: string, cap_1: i32 }
+  __lambda_snippet_38 :: fn(__env_1: __lambda_env_snippet_39) -> i32 {
+      @defer_push(@closure(__defer_snippet_40, __defer_env_snippet_41 { .cap_0 = __env_1.cap_0 }))
+      std.console.println<string>("about to boom")
+      {
+          __result_1: i32 = __env_1.cap_1 / (__env_1.cap_1 - __env_1.cap_1)
+          @defer_run(1)
+          return __result_1
+      }
+  }
+  snippet.zip_with<string> :: fn(make: fn() -> string[*], probe: fn(string) -> i64) -> i64 {  // snippet$zip_with__string
+      rows: string[*] = make()
+      total: i64 = 0
+      {
+          __for_arr_0: string[*] = rows
+          __for_len_1: i64 = @array.len(__for_arr_0)
+          __for_i_2: i64 = 0
+          for __for_i_2 < __for_len_1 {
+              r: string = __for_arr_0[__for_i_2]
+              total = total + probe(r)
+          } @step {
+              __for_i_2 = __for_i_2 +% i64(1)
+          }
+      }
+      return total
+  }
+  snippet.apply_to<i32> :: fn(x: i32, f: fn(i32) -> i32) -> i32 {  // snippet$apply_to__i32
+      f(x)
+  }
+  snippet.run_id<i32> :: fn(x: i32) -> i32 {  // snippet$run_id__i32
+      id: fn(i32) -> i32 = __lambda_snippet_42
+      return snippet.apply_to<i32>(x, id)
+  }
+  __lambda_snippet_42 :: fn(v: i32) -> i32 {
+      v
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.ascii_prefix  // std_core$ascii_prefix
+    fn std.core.decode_tail  // std_core$decode_tail
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.is_utf8_continuation  // std_core$is_utf8_continuation
+    fn std.core.len  // std_core$len_1
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    fn std_core$i32$Zero$zero
+    struct std.core.Buffer  // std_core$Buffer
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec

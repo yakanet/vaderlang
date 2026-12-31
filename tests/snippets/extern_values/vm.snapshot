@@ -1,0 +1,43 @@
+# stdout
+-- extern_own_c_through_a_library
+twice: 42
+-- extern_native_basic
+add=42 strlen=12 strnlen=5
+-- clibrary_headers
+65 5
+-- extern_integer_widths
+3000000000 5
+44 -56 4464 -25536
+-- extern_enum_param
+3 5 6
+0 200
+-- c_length_passes_the_array_length
+3 2 0
+-- extern_read_only_char_pointer
+constant: 10
+view: 131
+letters: 3
+-- extern_crossing_on_target_body
+2: ok
+-- extern_absent_argument
+with a callback: 42
+without: -1
+text 5, null -1, held 4
+held null -1
+-- c_pointer_as_word
+live=true
+readings_agree=true
+-- extern_pointer_cells_typed
+filled: 3
+-- c_struct_layout
+quot=-7 abs=7 rem=3
+-- c_struct_char_field
+before quot=A rem=7
+after quot=true rem=0
+-- extern_null_string_refused
+name 1: one
+maybe name 2 is null: true
+# stderr
+vader: trap: `name_of` returned NULL, which its declaration does not allow
+# exit
+134

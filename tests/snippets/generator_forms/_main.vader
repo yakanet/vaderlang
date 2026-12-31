@@ -1,0 +1,210 @@
+// Generators and iterators: what may stand around a `yield`, what a generator keeps from one
+// to the next, and the bounds of a range walked by `next`.
+
+module "snippet"
+
+import "std/console"
+
+// ---- generator_break -----------------------------------------------------------
+
+// `break` and `continue` across a `yield` suspension point.
+
+positives_until_big :: fn(xs: i32[]) -> Iterator<i32> {
+    for x in xs {
+        if x < 0 { continue }
+        yield x
+        if x > 100 { break }
+    }
+}
+
+generator_break :: fn() -> void {
+    for v in positives_until_big([-1, 7, 200, 9]) { println("${v}") }
+}
+
+// ---- generator_closure_capture -------------------------------------------------
+
+// A generator local captured by a closure, read at every yield point: nothing reassigns
+// `base`, so the closure holds its value and the frame carries the closure across
+// suspension. A reassigned one keeps a cell (`closure_sees_rebound_capture`).
+
+gen :: fn(seed: i32) -> Iterator<i32> {
+    base :: seed * 10
+    addbase :: fn(x: i32) -> i32 { return x + base }
+    for i in 0..<3 { yield addbase(i) }
+}
+
+generator_closure_capture :: fn() -> void {
+    it :: gen(1)
+    total := 0
+    for v in it { total = total + v }
+    println("${total}")     // (0+10) + (1+10) + (2+10) = 33
+}
+
+// ---- generator_escapes ---------------------------------------------------------
+
+// An escaping generator (stored in a local before consumption) keeps the
+// boxed state-machine path: the fused-inline fast path only fires on a direct
+// `for x in gen(...)`.
+
+count_up :: fn(n: i32) -> Iterator<i32> {
+    for i in 0..<n { yield i }
+}
+
+pairs :: fn(xs: i32[], ys: i32[]) -> Iterator<i32> {
+    for x in xs {
+        for y in ys { yield x + y }
+    }
+}
+
+generator_escapes :: fn() -> void {
+    it :: count_up(4)
+    for x in it { println("c ${x}") }
+    p :: pairs([1, 2], [10, 20])
+    for v in p { println("p ${v}") }
+}
+
+// ---- generator_struct_elem -----------------------------------------------------
+
+// A generator whose element type is a struct, flattened from nested arrays.
+
+Decl :: struct { name: string, id: i32 }
+FileMod :: struct { decls: Decl[*] }
+
+concat_decls :: fn(files: FileMod[]) -> Iterator<Decl> {
+    for f in files {
+        for d in f.decls { yield d }
+    }
+}
+
+generator_struct_elem :: fn() -> void {
+    files :: [
+        FileMod { .decls = [Decl { .name = "a", .id = 1 }, Decl { .name = "b", .id = 2 }] },
+        FileMod { .decls = [] },
+        FileMod { .decls = [Decl { .name = "c", .id = 3 }] },
+    ]
+    for d in concat_decls(files) { println("${d.name}=${d.id}") }
+}
+
+// ---- generator_yield_in_value --------------------------------------------------
+
+// A `yield` makes its fn a generator wherever it sits in the body: inside the
+// value of a binding, inside a block passed as an argument.
+
+keep :: fn(x: i32) -> i32 = x
+
+evens :: fn(n: i32) -> Iterator<i32> {
+    for i in 0..<n {
+        _ :: if i % 2 == 0 {
+            yield i
+            1
+        } else {
+            0
+        }
+    }
+}
+
+squares :: fn(n: i32) -> Iterator<i32> {
+    for i in 1..=n {
+        _ :: keep({
+            yield i * i
+            i
+        })
+    }
+}
+
+generator_yield_in_value :: fn() -> void {
+    for v in evens(5) {
+        println("${v}")
+    }
+    for v in squares(3) {
+        println("${v}")
+    }
+}
+
+// ---- generator_label_jumps -----------------------------------------------------
+
+// `break i` / `continue i`, targeting the OUTER loop by its iteration variable,
+// across a `yield` in an escaping generator (stored in a local, so the state
+// machine runs, not fusion). The block split resolves each jump to the loop it
+// names, not to the innermost one: `break i` ends the whole loop nest after
+// `0, 1`, and `continue i` advances the outer loop (`0, 10, 20`). Resolved to
+// the inner loop, `break i` acts as `continue i`, and `continue i` spins forever.
+
+break_outer :: fn() -> Iterator<i32> {
+    for i in 0..<3 {
+        for j in 0..<3 {
+            yield i * 10 + j
+            if j == 1 {
+                break i
+            }
+        }
+    }
+}
+
+continue_outer :: fn() -> Iterator<i32> {
+    for i in 0..<3 {
+        for j in 0..<3 {
+            if j == 1 {
+                continue i
+            }
+            yield i * 10 + j
+        }
+    }
+}
+
+generator_label_jumps :: fn() -> void {
+    broken :: break_outer()
+    for v in broken {
+        println("break i:    ${v}")
+    }
+    continued :: continue_outer()
+    for v in continued {
+        println("continue i: ${v}")
+    }
+}
+
+// ---- range_iterator_bounds -----------------------------------------------------
+
+// A range walked through `Iterator<T>` runs `Range.next`, not the counted loop a range
+// written in a `for` becomes: exclusive and inclusive bounds, a single value, empty ranges
+// either way round, and an inclusive range ending at the greatest value of its type, which
+// stops without stepping past it.
+
+listed :: fn<T: Display>(it: Iterator<T>) -> string {
+    out := ""
+    for x in it {
+        out = out + "${x} "
+    }
+    return "[${out}]"
+}
+
+range_iterator_bounds :: fn() -> void {
+    println(listed(0..<5))
+    println(listed(0..=4))
+    println(listed(3..=3))
+    println(listed(3..<3))
+    println(listed(4..=3))
+    println(listed(5..<3))
+    top: u8: 253
+    println(listed(top..=255))
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- generator_break")
+    generator_break()
+    println("-- generator_closure_capture")
+    generator_closure_capture()
+    println("-- generator_escapes")
+    generator_escapes()
+    println("-- generator_struct_elem")
+    generator_struct_elem()
+    println("-- generator_yield_in_value")
+    generator_yield_in_value()
+    println("-- generator_label_jumps")
+    generator_label_jumps()
+    println("-- range_iterator_bounds")
+    range_iterator_bounds()
+    return 0
+}

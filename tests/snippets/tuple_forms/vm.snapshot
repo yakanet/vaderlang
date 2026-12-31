@@ -1,0 +1,31 @@
+# stdout
+-- tuple_comptime
+dim 10x20
+origin (0.0, 0.0) = origin
+span 5000000000 over 3
+reach 5000000000 in 4
+result 10
+-- tuple_destructure_after_narrow
+a=10 b=20
+result 30
+-- tuple_generic_swap
+first=one second=1
+-- closure_returning_tuple
+9 20
+result 0
+-- tuple_match_union
+n=42 s=match
+no result
+-- destructuring_assignment
+literal: a=10 b=20
+swap:    a=20 b=10
+tuple:   n=7 s=seven
+mixed:   box.x=30 arr[1]=40
+rotate:  p=3 q=1 r=2
+map:     k=30 z=40
+capture: c1=50 c2=60
+skip:    s=seven
+rest:    head=1 xs=2 [3, 4]
+empty:   p=7 q=8 none=0 all=2
+# exit
+0

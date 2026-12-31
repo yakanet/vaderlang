@@ -1,0 +1,23 @@
+# stdout
+-- fn_decl
+5 Hello Hi
+-- decorators_ok
+result 0
+-- expr_bodied_fn
+49
+7.2
+10.0
+51
+42
+7.5
+hello
+-- expr_bodied_recursive_typed
+fact(5)=120 fib(10)=55
+-- impl_method_forward_use
+bumped=42
+-- extern_refused_declared
+declared, never used
+-- target_group_left_unused
+built without a body for the host
+# exit
+0

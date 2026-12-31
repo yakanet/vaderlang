@@ -1,0 +1,156 @@
+// Vader functions whose address crosses to C, which calls them back, and C functions taken
+// as Vader values. The NULL handle, which stops the program, comes last.
+
+module "snippet"
+
+import "std/console"
+import "std/runtime"
+
+HELPER :: CLibrary { .headers = ["helper.h"] }
+
+// ---- extern_callback_nullable_pointer ------------------------------------------
+
+// A callback parameter that C may pass NULL: declared `CPointer | null`, it
+// receives null for NULL and the pointer otherwise, on both engines.
+
+@extern(HELPER) some_context :: fn() -> CPointer
+
+@extern(HELPER) visit_twice :: fn(visit: fn(CPointer | null) -> i32, context: CPointer) -> i32
+
+present :: fn(context: CPointer | null) -> i32 = if context == null { 0 } else { 1 }
+
+extern_callback_nullable_pointer :: fn() -> void {
+    println("visited: ${visit_twice(present, some_context())}")
+}
+
+// ---- extern_constant_lent_after_a_callback -------------------------------------
+
+// A module constant lent to C once a Vader function's address has crossed: from
+// then on a lend pins what it lends, and a constant, which lives outside the
+// heap and never moves, is lent as it is. Its header is read-only: the lend
+// must not write it.
+
+@extern(HELPER) count_matching :: fn(@c(length = count) items: i32[], count: i64, keep: fn(i32) -> i32) -> i32
+
+EVENS_AND_ODDS: i32[]: [1, 2, 3, 4, 5, 6]
+
+is_even :: fn(x: i32) -> i32 = if x % 2 == 0 { 1 } else { 0 }
+
+extern_constant_lent_after_a_callback :: fn() -> void {
+    println("even: ${count_matching(EVENS_AND_ODDS, 6, is_even)}")
+    println("again: ${count_matching(EVENS_AND_ODDS, 6, is_even)}")
+}
+
+// ---- extern_taken_as_a_value ---------------------------------------------------
+
+// An `@extern` taken as a value: passed where a `fn` goes, stored, and lent to C
+// as a callback. Each names a Vader function that calls the `@extern`; a call of
+// the `@extern` itself stays a direct call.
+
+@extern(HELPER) negate :: fn(x: i32) -> i32
+
+@extern(HELPER) apply_to :: fn(f: fn(i32) -> i32, x: i32) -> i32
+
+twice :: fn(f: fn(i32) -> i32, x: i32) -> i32 = f(f(x))
+
+extern_taken_as_a_value :: fn() -> void {
+    println("called: ${negate(3)}")
+    println("passed: ${twice(negate, 4)}")
+    stored: (fn(i32) -> i32)[]: [negate]
+    println("stored: ${stored[0](5)}")
+    println("lent to C: ${apply_to(negate, 6)}")
+}
+
+// ---- extern_callback_beside_an_output ------------------------------------------
+
+// A callback beside an output: the call returns the output after C's result, so
+// the binding lowers through a Vader function around the import, and the
+// callback crosses that function as the address the call took from the named
+// function, never as a fn value.
+//
+// `halve` forces a collection from inside the foreign call: the address sits in
+// a parameter of the Vader function around the import, which must not be a slot
+// the collector reads as an object.
+
+halve :: fn(x: i32) -> i32 {
+    collect()
+    return x / 2
+}
+
+@extern(HELPER) visit_squares :: fn(n: i32, visit: fn(i32) -> i32, @c(.Out) total: i32) -> i32
+
+extern_callback_beside_an_output :: fn() -> void {
+    for _r in 0..<2 {
+        [visited, total] :: visit_squares(4, halve)
+        println("visited ${visited}, total ${total}")
+    }
+}
+
+// ---- extern_callback -----------------------------------------------------------
+
+// The callee receives the address of a Vader function, the function's own emitted symbol,
+// and calls it.
+//
+// The callback of `apply_twice` is not the only argument, so its address lands in a local
+// slot, which must not be a root of the collector: it reads the header of the object a root
+// points to, and code has none. `bump` forces a collection from inside the C call, and the
+// loop runs the whole shape twice, so a slot the collector wrote would be used again.
+
+double_it :: fn(x: i32) -> i32 = x * 2
+
+bump :: fn(x: i32) -> i32 {
+    collect()
+    return x + 1
+}
+
+@extern(HELPER) call_twice :: fn(f: fn(i32) -> i32) -> i32
+
+@extern(HELPER) apply_twice :: fn(base: i32, f: fn(i32) -> i32, scale: i32) -> i32
+
+extern_callback :: fn() -> void {
+    println("only argument: ${call_twice(double_it)}")
+    total: i32 = 0
+    for _r in 0..<2 {
+        total += apply_twice(10, bump, 3)
+    }
+    println("argument in a slot, GC inside: ${total}")
+}
+
+// ---- extern_null_handle_refused ------------------------------------------------
+
+// A pointer result declared without `| null`, a distinct type over `CPointer`
+// included, says C never returns NULL there: a NULL stops the program.
+// Declared `Handle | null`, the same NULL comes back as null.
+
+Handle :: CPointer
+
+@extern(HELPER)
+handle_of :: fn(key: i32) -> Handle
+
+@extern(HELPER, "handle_of")
+maybe_handle_of :: fn(key: i32) -> Handle | null
+
+extern_null_handle_refused :: fn() -> void {
+    println("handle 1 found: ${maybe_handle_of(1) == handle_of(1)}")
+    println("maybe handle 2 is null: ${maybe_handle_of(2) == null}")
+    println("asking for handle 2")
+    handle_of(2)
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- extern_callback_nullable_pointer")
+    extern_callback_nullable_pointer()
+    println("-- extern_constant_lent_after_a_callback")
+    extern_constant_lent_after_a_callback()
+    println("-- extern_taken_as_a_value")
+    extern_taken_as_a_value()
+    println("-- extern_callback_beside_an_output")
+    extern_callback_beside_an_output()
+    println("-- extern_callback")
+    extern_callback()
+    println("-- extern_null_handle_refused")
+    extern_null_handle_refused()
+    return 0
+}

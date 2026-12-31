@@ -1,0 +1,482 @@
+# Lower
+
+## snippet
+  storage
+    const EMPTY: Log  data pool #0, element 0, copied by __copy__snippet_Log for a use that reads it fresh
+  snippet.Point :: struct { x: f64, y: f64 }  // snippet$Point
+  snippet.struct_decl :: fn() -> void {  // snippet$struct_decl
+      p: Point = Point { .x = 1.5, .y = -2.0 }
+      l: List<i32> = List<i32> { .items = [1, 2, 3] :i32[*], .len = u32(3) }
+      std.console.println<string>({
+          __p_0: string = std.core.f64.to_string(p.x)
+          __p_1: string = std.core.f64.to_string(p.y)
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(43) +% (std_core$Intrinsic$byte_len(__p_0) +% std_core$Intrinsic$byte_len(__p_1)))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, __p_0)
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, __p_1)
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, @array.len(l.items))
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_unsigned(__buf_2, __off_3, l.len)
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+  }
+  snippet.Settings :: struct { name: string, timeout: i32, debug: bool }  // snippet$Settings
+  snippet.struct_defaults :: fn() -> void {  // snippet$struct_defaults
+      s1: Settings = Settings {
+          .name = "minimal",
+          .timeout = 30,
+          .debug = false,
+      }
+      s2: Settings = Settings {
+          .name = "loud",
+          .timeout = 30,
+          .debug = true,
+      }
+      s3: Settings = Settings {
+          .name = "tight",
+          .timeout = 5,
+          .debug = true,
+      }
+      std.console.println<string>({
+          __p_0: string = s1.name
+          __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(42) +% std_core$Intrinsic$byte_len(__p_0))
+          __off_2: i64 = 0
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, __p_0)
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, ": timeout=")
+          __off_2 = std.core.write_int(__buf_1, __off_2, s1.timeout)
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, " debug=")
+          __off_2 = std.core.write_bool(__buf_1, __off_2, s1.debug)
+          std.core.finish_buffer(__buf_1, __off_2)
+      } :string)
+      std.console.println<string>({
+          __p_3: string = s2.name
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(42) +% std_core$Intrinsic$byte_len(__p_3))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, __p_3)
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, ": timeout=")
+          __off_5 = std.core.write_int(__buf_4, __off_5, s2.timeout)
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, " debug=")
+          __off_5 = std.core.write_bool(__buf_4, __off_5, s2.debug)
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+      std.console.println<string>({
+          __p_6: string = s3.name
+          __buf_7: Buffer = std_core$Intrinsic$new_byte_buffer(i64(42) +% std_core$Intrinsic$byte_len(__p_6))
+          __off_8: i64 = 0
+          __off_8 = std.core.write_string_at(__buf_7, __off_8, __p_6)
+          __off_8 = std.core.write_string_at(__buf_7, __off_8, ": timeout=")
+          __off_8 = std.core.write_int(__buf_7, __off_8, s3.timeout)
+          __off_8 = std.core.write_string_at(__buf_7, __off_8, " debug=")
+          __off_8 = std.core.write_bool(__buf_7, __off_8, s3.debug)
+          std.core.finish_buffer(__buf_7, __off_8)
+      } :string)
+  }
+  snippet.P :: struct { a: i32, b: i32, c: i32 }  // snippet$P
+  snippet.struct_spread :: fn() -> void {  // snippet$struct_spread
+      base: P = P {
+          .a = 1,
+          .b = 2,
+          .c = 3,
+      }
+      upd: P = {
+          __spread_0: P = base
+          P {
+              .a = __spread_0.a,
+              .b = 99,
+              .c = __spread_0.c,
+          }
+      }
+      std.console.println<string>({
+          __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(74))
+          __off_2: i64 = 0
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, "base: a=")
+          __off_2 = std.core.write_int(__buf_1, __off_2, base.a)
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, " b=")
+          __off_2 = std.core.write_int(__buf_1, __off_2, base.b)
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, " c=")
+          __off_2 = std.core.write_int(__buf_1, __off_2, base.c)
+          std.core.finish_buffer(__buf_1, __off_2)
+      } :string)
+      std.console.println<string>({
+          __buf_3: Buffer = std_core$Intrinsic$new_byte_buffer(i64(74))
+          __off_4: i64 = 0
+          __off_4 = std.core.write_string_at(__buf_3, __off_4, "upd:  a=")
+          __off_4 = std.core.write_int(__buf_3, __off_4, upd.a)
+          __off_4 = std.core.write_string_at(__buf_3, __off_4, " b=")
+          __off_4 = std.core.write_int(__buf_3, __off_4, upd.b)
+          __off_4 = std.core.write_string_at(__buf_3, __off_4, " c=")
+          __off_4 = std.core.write_int(__buf_3, __off_4, upd.c)
+          std.core.finish_buffer(__buf_3, __off_4)
+      } :string)
+      other: P = P {
+          .a = 10,
+          .b = 20,
+          .c = 30,
+      }
+      merged: P = {
+          __spread_5: P = base
+          __spread_6: P = other
+          P {
+              .a = __spread_6.a,
+              .b = 7,
+              .c = __spread_6.c,
+          }
+      }
+      std.console.println<string>({
+          __buf_7: Buffer = std_core$Intrinsic$new_byte_buffer(i64(76))
+          __off_8: i64 = 0
+          __off_8 = std.core.write_string_at(__buf_7, __off_8, "merged: a=")
+          __off_8 = std.core.write_int(__buf_7, __off_8, merged.a)
+          __off_8 = std.core.write_string_at(__buf_7, __off_8, " b=")
+          __off_8 = std.core.write_int(__buf_7, __off_8, merged.b)
+          __off_8 = std.core.write_string_at(__buf_7, __off_8, " c=")
+          __off_8 = std.core.write_int(__buf_7, __off_8, merged.c)
+          std.core.finish_buffer(__buf_7, __off_8)
+      } :string)
+  }
+  snippet.handle :: fn(b: Box) -> i32 {  // snippet$handle
+      b.v
+  }
+  snippet.Box :: struct { v: i32 }  // snippet$Box
+  snippet.struct_param_before_its_declaration :: fn() -> i32 {  // snippet$struct_param_before_its_declaration
+      return snippet.handle(Box { .v = 7 })
+  }
+  snippet.Recipe :: struct { make: fn() -> i32 }  // snippet$Recipe
+  snippet.apply :: fn(f: fn(i32) -> i32, n: i32) -> i32 {  // snippet$apply
+      f(n)
+  }
+  snippet.field_default_lambda_captures :: fn() -> void {  // snippet$field_default_lambda_captures
+      recipe: Recipe = Recipe { .make = __lambda_snippet_0 }
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, recipe.make())
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+  }
+  snippet.Node :: struct { depth: i32, child: fn(i32) -> Node }  // snippet$Node
+  snippet.Node.child :: fn(self: Node) -> i32 {  // snippet$Node$default$child
+      self.depth + 10
+  }
+  snippet.field_default_builds_its_struct :: fn() -> void {  // snippet$field_default_builds_its_struct
+      root: Node = Node { .depth = 0, .child = __lambda_snippet_3 }
+      grandchild: Node = root.child(1).child(2)
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(62))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, root.depth)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, grandchild.depth)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.Node.child(grandchild))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+  }
+  snippet.Log :: struct { lines: string[*] }  // snippet$Log
+  __copy__snippet_Log :: fn(value: Log) -> Log
+  snippet.Tagged :: struct { tags: Log }  // snippet$Tagged
+  snippet.field_default_array_per_instance :: fn() -> void {  // snippet$field_default_array_per_instance
+      a: Log = Log { .lines = [] :string[*] }
+      b: Log = Log { .lines = [] :string[*] }
+      @array.push(a.lines, "first")
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(55))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "two literals: ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, @array.len(a.lines))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, @array.len(b.lines))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      logs: Log[*] = @array.reserve(i64(2))
+      {
+          _: i32 = 0
+          for _ < 2 {
+              @array.push(logs, Log { .lines = [] :string[*] })
+          } @step {
+              _ = _ +% 1
+          }
+      }
+      @array.push(logs[0].lines, "x")
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(64))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, "one literal run twice: ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, @array.len(logs[0].lines))
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, @array.len(logs[1].lines))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      c: Tagged = Tagged { .tags = @fresh(snippet.EMPTY) }
+      d: Tagged = Tagged { .tags = @fresh(snippet.EMPTY) }
+      @array.push(c.tags.lines, "t")
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(81))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, "a module constant: ")
+          __off_5 = std.core.write_int(__buf_4, __off_5, @array.len(c.tags.lines))
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, " ")
+          __off_5 = std.core.write_int(__buf_4, __off_5, @array.len(d.tags.lines))
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, " ")
+          __off_5 = std.core.write_int(__buf_4, __off_5, @array.len(snippet.EMPTY.lines))
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+  }
+  snippet.Handler :: struct { cb: fn(i32) -> i32 }  // snippet$Handler
+  snippet.cb :: fn(h: Handler, x: i32) -> i32 {  // snippet$cb
+      x - 1
+  }
+  snippet.Sized :: struct { size: i32 }  // snippet$Sized
+  snippet.size :: fn(p: Sized) -> i32 {  // snippet$size
+      99
+  }
+  snippet.Counter :: struct { count: i32 }  // snippet$Counter
+  snippet.count :: fn(c: Counter) -> i32 {  // snippet$count
+      c.count * 10
+  }
+  snippet.field_before_ufcs :: fn() -> void {  // snippet$field_before_ufcs
+      h: Handler = Handler { .cb = __lambda_snippet_5 }
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(31))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "field call ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, h.cb(21))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      p: Sized = Sized { .size = 1 }
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(31))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, "field read ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, p.size)
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      c: Counter = Counter { .count = 4 }
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(28))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, "fn call ")
+          __off_5 = std.core.write_int(__buf_4, __off_5, snippet.count(c))
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+  }
+  snippet.Circle :: struct { name: string, r: i32 }  // snippet$Circle
+  snippet.Square :: struct { name: string, s: i32 }  // snippet$Square
+  snippet.name :: fn(u: Circle | Square) -> string {  // snippet$name
+      "free fn"
+  }
+  snippet.Pick :: struct { pick: fn() -> string, w: i32 }  // snippet$Pick
+  snippet.Pass :: struct { pick: fn() -> string, h: i32 }  // snippet$Pass
+  snippet.pick :: fn(u: Pass | Pick) -> string {  // snippet$pick
+      "free pick"
+  }
+  snippet.union_field_before_ufcs :: fn() -> void {  // snippet$union_field_before_ufcs
+      u: Circle | Square = Square { .name = "sq", .s = 4 }
+      std.console.println<string>(concat_2("field read ", u.name))
+      std.console.println<string>(concat_2("fn call ", snippet.name(u)))
+      v: Pass | Pick = Pass { .pick = __lambda_snippet_6, .h = 1 }
+      std.console.println<string>(concat_2("field call ", v.pick()))
+  }
+  snippet.Tally :: struct { label: string, count: i32 }  // snippet$Tally
+  snippet.bump :: fn(c: Tally) -> void {  // snippet$bump
+      c.count = c.count + 1
+  }
+  snippet.internal_field :: fn() -> void {  // snippet$internal_field
+      c: Tally = Tally { .label = "hits", .count = 0 }
+      snippet.bump(c)
+      snippet.bump(c)
+      snippet.bump(c)
+      std.console.println<string>({
+          __p_0: string = c.label
+          __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22) +% std_core$Intrinsic$byte_len(__p_0))
+          __off_2: i64 = 0
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, __p_0)
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, ": ")
+          __off_2 = std.core.write_int(__buf_1, __off_2, c.count)
+          std.core.finish_buffer(__buf_1, __off_2)
+      } :string)
+  }
+  snippet.self_ref_struct :: fn() -> void {  // snippet$self_ref_struct
+      tail: Link<i32> = Link<i32> { .value = 30, .next = null }
+      mid: Link<i32> = Link<i32> { .value = 20, .next = tail }
+      head: Link<i32> = Link<i32> { .value = 10, .next = mid }
+      cursor: Link<i32> | null = head
+      for !(cursor is null) {
+          std.console.println<string>({
+              __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(28))
+              __off_1: i64 = 0
+              __off_1 = std.core.write_string_at(__buf_0, __off_1, "value = ")
+              __off_1 = std.core.write_int(__buf_0, __off_1, Link<i32>(cursor).value)
+              std.core.finish_buffer(__buf_0, __off_1)
+          } :string)
+          cursor = Link<i32>(cursor).next
+      }
+  }
+  snippet.Gift :: struct { value: i32 }  // snippet$Gift
+  snippet.Parcel :: struct { contents: Gift }  // snippet$Parcel
+  snippet.unwrap :: fn() -> Gift {  // snippet$unwrap
+      gift: Gift = Gift { .value = 42 }
+      parcel: Parcel = Parcel { .contents = gift }
+      return parcel.contents
+  }
+  snippet.first_of_batch :: fn() -> Gift {  // snippet$first_of_batch
+      gift: Gift = Gift { .value = 77 }
+      batch: Gift[1] = [gift] :Gift[1]
+      return batch[0]
+  }
+  snippet.parcel_contents :: fn() -> void {  // snippet$parcel_contents
+      a: Gift = snippet.unwrap()
+      scratch: Gift = Gift { .value = 2 }
+      b: Gift = snippet.first_of_batch()
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(89))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "unwrapped: ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, a.value)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " scratch: ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, scratch.value)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " batch: ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, b.value)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      std.console.println<string>("-- struct_decl")
+      snippet.struct_decl()
+      std.console.println<string>("-- struct_defaults")
+      snippet.struct_defaults()
+      std.console.println<string>("-- struct_spread")
+      snippet.struct_spread()
+      std.console.println<string>("-- struct_param_before_its_declaration")
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "result ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.struct_param_before_its_declaration())
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>("-- field_default_lambda_captures")
+      snippet.field_default_lambda_captures()
+      std.console.println<string>("-- field_default_builds_its_struct")
+      snippet.field_default_builds_its_struct()
+      std.console.println<string>("-- field_default_array_per_instance")
+      snippet.field_default_array_per_instance()
+      std.console.println<string>("-- field_before_ufcs")
+      snippet.field_before_ufcs()
+      std.console.println<string>("-- union_field_before_ufcs")
+      snippet.union_field_before_ufcs()
+      std.console.println<string>("-- internal_field")
+      snippet.internal_field()
+      std.console.println<string>("-- self_ref_struct")
+      snippet.self_ref_struct()
+      std.console.println<string>("-- parcel_contents")
+      snippet.parcel_contents()
+      return 0
+  }
+  __lambda_env_snippet_2 :: struct { cap_0: i32 }
+  __lambda_snippet_1 :: fn(__env_0: __lambda_env_snippet_2, n: i32) -> i32 {
+      n * __env_0.cap_0
+  }
+  __lambda_snippet_0 :: fn() -> i32 {
+      k: i32 = 4
+      scale: fn(i32) -> i32 = @closure(__lambda_snippet_1, __lambda_env_snippet_2 { .cap_0 = k })
+      return snippet.apply(scale, 3)
+  }
+  __lambda_snippet_3 :: fn(d: i32) -> Node {
+      Node { .depth = d, .child = snippet$Node$child$$default() }
+  }
+  __lambda_snippet_5 :: fn(x: i32) -> i32 {
+      x * 2
+  }
+  __lambda_snippet_6 :: fn() -> string {
+      "field pick"
+  }
+  snippet.List<i32> :: struct { items: i32[*], len: u32 }  // snippet$List__i32
+  snippet.Link<i32> :: struct { value: i32, next: Link<i32> | null }  // snippet$Link__i32
+  __lambda_snippet_4 :: fn(d: i32) -> Node {
+      Node { .depth = d, .child = snippet$Node$child$$default() }
+  }
+  snippet$Node$child$$default :: fn() -> fn(i32) -> Node {
+      __lambda_snippet_4
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  vtable snippet.default.child for Node  snippet.Node.child  // snippet$Node$default$child
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    const POW5_128: u64[]  data pool #1
+    fn std.core.b2u  // std_core$b2u
+    fn std.core.chosen  // std_core$chosen
+    fn std.core.decimal_exponent  // std_core$decimal_exponent
+    fn std.core.decimal_width  // std_core$decimal_width
+    fn std.core.f64.to_string  // std_core$f64$Display$to_string
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.floor_log10_pow2  // std_core$floor_log10_pow2
+    fn std.core.floor_log10_three_quarters_pow2  // std_core$floor_log10_three_quarters_pow2
+    fn std.core.floor_log2_pow10  // std_core$floor_log2_pow10
+    fn std.core.format_f64  // std_core$format_f64
+    fn std.core.insert_point  // std_core$insert_point
+    fn std.core.minus_shifted  // std_core$minus_shifted
+    fn std.core.plus_shifted  // std_core$plus_shifted
+    fn std.core.power_of_ten  // std_core$power_of_ten
+    fn std.core.render  // std_core$render
+    fn std.core.round_to_odd  // std_core$round_to_odd
+    fn std.core.shifted  // std_core$shifted
+    fn std.core.shortest_between  // std_core$shortest_between
+    fn std.core.shortest_f64  // std_core$shortest_f64
+    fn std.core.shortest_f64_at  // std_core$shortest_f64_at
+    fn std.core.umul128  // std_core$umul128
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_decimal  // std_core$write_decimal
+    fn std.core.write_digits  // std_core$write_digits
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std.core.write_zeros  // std_core$write_zeros
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.read  // system_posix$read
+    fn system.posix.write  // system_posix$write
+    fn system_posix$Fd$Equals$equals
+    fn system_posix$Fd$Equals$equals$guard
+    struct system.posix.Timespec  // system_posix$Timespec
+  system/windows
+    fn system_windows$SocketHandle$Equals$equals
+    fn system_windows$SocketHandle$Equals$equals$guard

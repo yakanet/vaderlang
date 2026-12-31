@@ -67,5 +67,5 @@ test_sanitise_ident_passes_through_clean :: fn() -> void {
 
 @test
 test_sanitise_ident_replaces_slashes_and_dots :: fn() -> void {
-    assert_eq(sanitise_ident("tests/snippets/arith.vader"), "tests_snippets_arith_vader")
+    assert_eq(sanitise_ident("tests/snippets/hello.vader"), "tests_snippets_hello_vader")
 }

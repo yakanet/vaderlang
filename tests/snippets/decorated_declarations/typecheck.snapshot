@@ -1,0 +1,186 @@
+# Typecheck
+
+## tests/snippets/decorated_declarations
+  FnDecl         auto_beside_a_type_named_display :: fn() -> void
+  FnDecl         command_option_parameter_decorator :: fn() -> void
+  FnDecl         connect              :: fn(string, string, i32) -> string
+  FnDecl         describe             :: fn(Route) -> string
+  StructDecl     Display              :: Display
+  StructDecl     Help                 :: Help
+  FnDecl         json_name_field_decorator :: fn() -> void
+  StructDecl     JsonName             :: JsonName
+  StructDecl     JsonSkip             :: JsonSkip
+  FnDecl         list_users           :: fn() -> string
+  FnDecl         main                 :: fn() -> i32
+  StructDecl     Marker               :: Marker
+  EnumDecl       Method               :: Method
+  FnDecl         ping                 :: fn() -> string
+  FnDecl         put_item             :: fn() -> string
+  StructDecl     Reason               :: Reason
+  StructDecl     Retryable            :: Retryable
+  StructDecl     Route                :: Route
+  FnDecl         route_decorator_declared :: fn() -> void
+  FnDecl         route_methods_variadic :: fn() -> void
+  StructDecl     Routes               :: Routes
+  StructDecl     Secret               :: Secret
+  EnumDecl       Side                 :: Side
+  EnumDecl       Status               :: Status
+  FnDecl         status_reason_variant_decorator :: fn() -> void
+  StructDecl     User                 :: User
+  EnumDecl       Verb                 :: Verb
+  expr 101:23   SeqLitExpr     :: string[*]
+  expr 108:13   IfExpr         :: string
+  expr 108:16   BinaryExpr     :: bool
+  expr 108:16   FieldExpr      :: Method
+  expr 108:16   IdentExpr      :: Route
+  expr 108:28   DotVariantExpr :: Method
+  expr 108:35   StringLitExpr  :: string
+  expr 108:50   StringLitExpr  :: string
+  expr 109:12   StringLitExpr  :: string
+  expr 109:15   IdentExpr      :: string
+  expr 109:23   FieldExpr      :: string
+  expr 109:23   IdentExpr      :: Route
+  expr 109:33   CallExpr       :: i64
+  expr 109:33   FieldExpr      :: fn() -> i64
+  expr 109:33   FieldExpr      :: string[*]
+  expr 109:33   IdentExpr      :: Route
+  expr 113:13   CallExpr       :: string
+  expr 113:13   IdentExpr      :: fn(Route) -> string
+  expr 113:22   StructLitExpr  :: Route
+  expr 113:40   DotVariantExpr :: Method
+  expr 113:5    CallExpr       :: void
+  expr 113:5    IdentExpr      :: fn(T) -> void
+  expr 113:54   StringLitExpr  :: string
+  expr 114:13   CallExpr       :: string
+  expr 114:13   IdentExpr      :: fn(Route) -> string
+  expr 114:22   StructLitExpr  :: Route
+  expr 114:40   DotVariantExpr :: Method
+  expr 114:5    CallExpr       :: void
+  expr 114:5    IdentExpr      :: fn(T) -> void
+  expr 114:55   StringLitExpr  :: string
+  expr 114:73   SeqLitExpr     :: string[*]
+  expr 114:74   StringLitExpr  :: string
+  expr 115:10   StructLitExpr  :: Marker
+  expr 132:21   DotVariantExpr :: DecoratorTarget
+  expr 137:19   DotVariantExpr :: Verb
+  expr 137:25   DotVariantExpr :: Verb
+  expr 137:9    StringLitExpr  :: string
+  expr 138:32   StringLitExpr  :: string
+  expr 140:9    StringLitExpr  :: string
+  expr 141:26   StringLitExpr  :: string
+  expr 143:29   SeqLitExpr     :: Verb[*]
+  expr 143:30   DotVariantExpr :: Verb
+  expr 143:9    StringLitExpr  :: string
+  expr 144:30   StringLitExpr  :: string
+  expr 147:13   CallExpr       :: string
+  expr 147:13   IdentExpr      :: fn() -> string
+  expr 147:5    CallExpr       :: void
+  expr 147:5    IdentExpr      :: fn(T) -> void
+  expr 148:13   CallExpr       :: string
+  expr 148:13   IdentExpr      :: fn() -> string
+  expr 148:5    CallExpr       :: void
+  expr 148:5    IdentExpr      :: fn(T) -> void
+  expr 149:13   CallExpr       :: string
+  expr 149:13   IdentExpr      :: fn() -> string
+  expr 149:5    CallExpr       :: void
+  expr 149:5    IdentExpr      :: fn(T) -> void
+  expr 15:19    DotVariantExpr :: DecoratorTarget
+  expr 168:15   StructLitExpr  :: Display
+  expr 169:17   SeqLitExpr     :: Side[2]
+  expr 169:18   FieldExpr      :: Side
+  expr 169:18   IdentExpr      :: Side
+  expr 169:29   FieldExpr      :: Side
+  expr 169:29   IdentExpr      :: Side
+  expr 170:17   StringLitExpr  :: string
+  expr 170:20   IdentExpr      :: Side
+  expr 170:31   FieldExpr      :: i32
+  expr 170:31   IdentExpr      :: Display
+  expr 170:9    CallExpr       :: void
+  expr 170:9    IdentExpr      :: fn(T) -> void
+  expr 177:13   StringLitExpr  :: string
+  expr 177:5    CallExpr       :: void
+  expr 177:5    IdentExpr      :: fn(T) -> void
+  expr 178:5    CallExpr       :: void
+  expr 178:5    IdentExpr      :: fn() -> void
+  expr 179:13   StringLitExpr  :: string
+  expr 179:5    CallExpr       :: void
+  expr 179:5    IdentExpr      :: fn(T) -> void
+  expr 180:5    CallExpr       :: void
+  expr 180:5    IdentExpr      :: fn() -> void
+  expr 181:13   StringLitExpr  :: string
+  expr 181:5    CallExpr       :: void
+  expr 181:5    IdentExpr      :: fn(T) -> void
+  expr 182:5    CallExpr       :: void
+  expr 182:5    IdentExpr      :: fn() -> void
+  expr 183:13   StringLitExpr  :: string
+  expr 183:5    CallExpr       :: void
+  expr 183:5    IdentExpr      :: fn(T) -> void
+  expr 184:5    CallExpr       :: void
+  expr 184:5    IdentExpr      :: fn() -> void
+  expr 185:13   StringLitExpr  :: string
+  expr 185:5    CallExpr       :: void
+  expr 185:5    IdentExpr      :: fn(T) -> void
+  expr 186:5    CallExpr       :: void
+  expr 186:5    IdentExpr      :: fn() -> void
+  expr 187:13   StringLitExpr  :: string
+  expr 187:5    CallExpr       :: void
+  expr 187:5    IdentExpr      :: fn(T) -> void
+  expr 188:5    CallExpr       :: void
+  expr 188:5    IdentExpr      :: fn() -> void
+  expr 20:21    DotVariantExpr :: DecoratorTarget
+  expr 23:11    StringLitExpr  :: string
+  expr 24:11    StringLitExpr  :: string
+  expr 26:15    StringLitExpr  :: string
+  expr 26:18    IdentExpr      :: string
+  expr 26:26    IdentExpr      :: i32
+  expr 26:38    CallExpr       :: i64
+  expr 26:38    FieldExpr      :: fn() -> i64
+  expr 26:38    IdentExpr      :: string
+  expr 29:13    CallExpr       :: string
+  expr 29:13    IdentExpr      :: fn(string, string, i32) -> string
+  expr 29:21    StringLitExpr  :: string
+  expr 29:36    StringLitExpr  :: string
+  expr 29:5     CallExpr       :: void
+  expr 29:5     IdentExpr      :: fn(T) -> void
+  expr 39:23    DotVariantExpr :: DecoratorTarget
+  expr 44:23    DotVariantExpr :: DecoratorTarget
+  expr 47:15    StringLitExpr  :: string
+  expr 4:38     MatchExpr      :: string
+  expr 4:44     IdentExpr      :: Side
+  expr 52:24    StringLitExpr  :: string
+  expr 56:10    StructLitExpr  :: User
+  expr 56:34    StringLitExpr  :: string
+  expr 57:13    StringLitExpr  :: string
+  expr 57:16    FieldExpr      :: i32
+  expr 57:16    IdentExpr      :: User
+  expr 57:24    FieldExpr      :: string
+  expr 57:24    IdentExpr      :: User
+  expr 57:34    CallExpr       :: i64
+  expr 57:34    FieldExpr      :: fn() -> i64
+  expr 57:34    FieldExpr      :: string
+  expr 57:34    IdentExpr      :: User
+  expr 57:5     CallExpr       :: void
+  expr 57:5     IdentExpr      :: fn(T) -> void
+  expr 5:14     StringLitExpr  :: string
+  expr 67:21    DotVariantExpr :: DecoratorTarget
+  expr 6:15     StringLitExpr  :: string
+  expr 72:24    DotVariantExpr :: DecoratorTarget
+  expr 75:13    StringLitExpr  :: string
+  expr 77:13    StringLitExpr  :: string
+  expr 80:13    StringLitExpr  :: string
+  expr 85:10    FieldExpr      :: Status
+  expr 85:10    IdentExpr      :: Status
+  expr 86:13    StringLitExpr  :: string
+  expr 86:16    CallExpr       :: i32
+  expr 86:16    IdentExpr      :: type
+  expr 86:20    IdentExpr      :: Status
+  expr 86:26    BinaryExpr     :: bool
+  expr 86:26    IdentExpr      :: Status
+  expr 86:31    DotVariantExpr :: Status
+  expr 86:44    CallExpr       :: i32
+  expr 86:44    IdentExpr      :: type
+  expr 86:48    FieldExpr      :: Status
+  expr 86:48    IdentExpr      :: Status
+  expr 86:5     CallExpr       :: void
+  expr 86:5     IdentExpr      :: fn(T) -> void
+  expr 98:20    DotVariantExpr :: DecoratorTarget

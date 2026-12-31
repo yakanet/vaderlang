@@ -1,0 +1,17 @@
+// `pick` stands in an imported module on purpose: its body is walked early, while the type
+// of `v`, which the map's `at` returns, is not known yet.
+
+module "snippet/lib"
+
+import "std/collections"
+
+export Wrap  :: struct { items: i32[*] }
+export Out   :: struct { first: i32 }
+export Thing :: Wrap | i32
+
+export pick :: fn(m: Map<i32, Thing>, k: i32) -> Out | null {
+    v :: m[k]
+    if v is null { return null }
+    if !(v is Wrap) { return null }
+    return Out { .first = v.items[0] }
+}

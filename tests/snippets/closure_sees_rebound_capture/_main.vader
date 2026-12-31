@@ -1,11 +1,11 @@
 // A capture something rebinds lives in a heap cell that the closure shares with
 // the code around it, so each side sees the other's assignments. A capture nothing
-// rebinds is copied into the env instead (`capture_loop_var`,
-// `defer_capture_param`) ; these are the bindings that keep their cell : a
-// parameter reassigned after a closure captured it, at fn entry and inside a
-// lambda ; a local the closure itself increments ; and a generator parameter
+// rebinds is copied into the env instead (the cases `capture_loop_var` of
+// `lambda_forms` and `defer_capture_param` of `defer_order`). The bindings here keep
+// their cell: a parameter reassigned after a closure captured it, at fn entry and
+// inside a lambda; a local the closure itself increments; and a generator parameter
 // reassigned between yields, whose cell the generator's frame carries across each
-// suspension. A `for ... in` variable is never one : nothing but the loop rebinds it.
+// suspension. A `for ... in` variable never does: nothing but the loop rebinds it.
 
 module "snippet"
 

@@ -1,0 +1,257 @@
+// Names that come from another module or another file of this one: overloads, aliases,
+// exclusions, namesakes, and the types and constants of what is declared there.
+
+module "snippet"
+
+Animals :: import "snippet/animals"
+import "snippet/circle"
+import "snippet/db"
+import "snippet/forms"
+import "snippet/lib"
+import "snippet/nodes"
+O :: import "snippet/ops"
+Report :: import "snippet/report"
+S :: import "snippet/shapes"
+import "snippet/square"
+import "snippet/toolkit" { legacy_render as _, compute_bounding_box as bbox }
+import "snippet/util"
+Z :: import "snippet/zoo"
+import "std/collections"
+import "std/console"
+import "std/iter" { find as _, any_match as _, collect as _, count as _ }
+M :: import "std/math"
+import "std/string" { trim as tidy }
+
+// ---- overloads_across_wildcard_imports -----------------------------------------
+
+// Two wildcard imports each export an `area`, on different types : the two
+// overload, and a bare call picks one by its argument as the method form does,
+// with that one's defaults and parameter names.
+
+overloads_across_wildcard_imports :: fn() -> void {
+    println("${area(Square { .side = 2.0 })}")
+    println("${area(Circle { .radius = 1.0 })}")
+    println("${area(Square { .side = 2.0 }, scale = 2.0)}")
+    println("${Circle { .radius = 2.0 }.area()}")
+}
+
+// ---- overloads_through_namespace_alias -----------------------------------------
+
+// A call through a namespace alias picks among the member's overloads by its
+// argument, as a bare call does, and takes the picked one's defaults and
+// parameter names.
+
+overloads_through_namespace_alias :: fn() -> void {
+    println("${M.max(3, 8)}")
+    println("${M.max(3.5, 8.25)}")
+    println("${M.abs(-5)}")
+    println("${S.area(S.Square { .side = 2.0 })}")
+    println("${S.area(S.Circle { .radius = 1.0 })}")
+    println("${S.area(S.Square { .side = 2.0 }, scale = 2.0)}")
+}
+
+// ---- explicit_type_argument_on_imported_fn -------------------------------------
+
+// An explicit type argument on a generic function another module declares binds
+// that function's own parameter : `println<i64>` takes a value past `i32`, and
+// `println<u8>` prints a byte as a number.
+
+explicit_type_argument_on_imported_fn :: fn() -> void {
+    println<i64>(9000000000)
+    println<u8>(200)
+    println<string>("text")
+}
+
+// ---- struct_literal_of_another_module ------------------------------------------
+
+// A struct literal of a struct declared in another module, whose field types
+// name what this module does not import: each field takes the type its own
+// module gives it, whether written, converted by `into`, or copied by a spread.
+
+struct_literal_of_another_module :: fn() -> void {
+    built :: Config {
+        .level = make().level,
+        .label = "hi",
+        .count = 3,
+    }
+    println(describe(built))
+    copied :: Config { ...make(), .count = 2 }
+    println(describe(copied))
+}
+
+// ---- struct_default_cross_module -----------------------------------------------
+
+// A literal of a struct from another module that leaves out a field whose default names a
+// constant of that module (`id: i64 = DEFAULT_ID`): the default is read there.
+
+struct_default_cross_module :: fn() -> i32 {
+    n :: Node { .name = "x" }       // .id omitted -> default DEFAULT_ID (=99)
+    println("name=${n.name} id=${n.id}")
+    return i32(n.id)
+}
+
+// ---- import_modifiers ----------------------------------------------------------
+
+// `import "p" { ... }`, WILDCARD of p plus modifiers: `legacy_render as _`
+// drops it from scope, `compute_bounding_box as bbox` renames it, and every
+// other export (`draw`) stays in scope via the wildcard.
+
+import_modifiers :: fn() -> i32 = draw() + bbox()
+
+// ---- narrow_imported_map -------------------------------------------------------
+
+// Guards on a value read from a map narrow it in the body of another module: `pick` rules
+// out `null` and everything but `Wrap`, then reads `v.items[0]`.
+
+narrow_imported_map :: fn() -> i32 {
+    m :: Map<i32, Thing> {}
+    m[1] = Wrap { .items = [42, 7] }
+    r :: pick(m, 1)
+    if r is null {
+        println("null")
+        return 1
+    }
+    println("${r.first}")
+    return 0
+}
+
+// ---- impl_short_form_of_shadowed_trait -----------------------------------------
+
+// A short-form impl (`Type implements Trait -> expr`) fills the trait its module sees. Two
+// modules each declare an `Animal`; the one of `zoo` has a default for `kind`, the one of
+// `animals` does not: without the default, the result is 4 instead of 24.
+
+impl_short_form_of_shadowed_trait :: fn() -> void {
+    d :: Z.Dog { .name = "rex" }
+    println("${Z.describe(d) + Animals.zero()}")
+}
+
+// ---- iter_terminal_namesakes ---------------------------------------------------
+
+// A module's own `find` / `any_match` / `collect` / `count` over a fusible chain
+// is called as written: what is inlined is the callee the call resolves to, so
+// each local fn here answers a sentinel std's would never give (std: 4, 4, true,
+// 4, 4).
+
+find :: fn(it: Iterator<i32>, pred: fn(i32) -> bool) -> i32 = -1
+any_match :: fn(it: Iterator<i32>, pred: fn(i32) -> bool) -> bool = false
+collect :: fn(it: Iterator<i32>) -> i32[*] = [0]
+count :: fn(it: Iterator<i32>) -> i64 = 99
+
+iter_terminal_namesakes :: fn() -> void {
+    xs :: [1, 2, 3, 4]
+    println("${xs.map((x: i32) -> x * 2).find((x: i32) -> x > 2)}")        // -1
+    println("${find(xs.map((x: i32) -> x * 2), (x: i32) -> x > 2)}")       // -1
+    println("${xs.map((x: i32) -> x * 2).any_match((x: i32) -> x > 0)}")   // false
+    println("${xs.map((x: i32) -> x * 2).collect().len()}")                // 1
+    println("${xs.map((x: i32) -> x + 1).count()}")                        // 99
+}
+
+// ---- union_of_distincts_sibling_file -------------------------------------------
+
+// A union of distincts used from another file of its module, one that is typed first:
+// `Reading :: Celsius | Label` names a type once its two members, which `values.vader`
+// declares after it, are registered.
+
+describe_reading :: fn(r: Reading) -> string = match r {
+    is Celsius -> "${f64(r)} C"
+    is Label   -> string(r)
+}
+
+union_of_distincts_sibling_file :: fn() -> void {
+    readings: Reading[]: [Celsius(21.5), Label("offline")]
+    for r in readings {
+        println(describe_reading(r))
+    }
+}
+
+// ---- implicit_member_through_alias ---------------------------------------------
+
+// `is .X` tests the member of the scrutinee's union named `X`, however it is in scope:
+// `.Halt` and `.Go` are reached only through the alias `O`, and `.Stop` is `O.Stop`, not the
+// prelude's `Stop` of the same name. A nullable scrutinee holds the members of its union.
+
+describe_op :: fn(op: O.Op | null) -> string = match op {
+    is .Halt -> "halt"
+    is .Stop -> "stop ${op.code}"
+    is .Go   -> "go ${op.steps}"
+    is null  -> "none"
+}
+
+implicit_member_through_alias :: fn() -> void {
+    println(describe_op(O.Halt {}))
+    println(describe_op(O.Stop { .code = 3 }))
+    println(describe_op(O.Go { .steps = 7 }))
+    println(describe_op(null))
+}
+
+// ---- main_outside_the_entry ----------------------------------------------------
+
+// The program starts at the `main` of its entry: the one of a module it imports is a function
+// like any other, with a signature of its own, called by its name.
+
+main_outside_the_entry :: fn() -> void {
+    Report.main("harbour")
+    println("entry")
+}
+
+// ---- field_from_core_not_libs --------------------------------------------------
+
+// `Field` is exported by both wildcard-imported modules and by `std/core`: the bare name is
+// the one of `std/core`, with no ambiguity.
+
+// Only the `Field` of `std/core` has a `type`, after its `name`.
+TYPE_INDEX :: @field_index(Field, "type")
+
+field_from_core_not_libs :: fn() -> i32 = i32(TYPE_INDEX) - 1
+
+// ---- import_rename_sibling_files -----------------------------------------------
+
+// Import bindings belong to the file that writes them. This file renames
+// `trim` to `tidy` ; `other.vader` declares its own fn `tidy(i32)` next to the
+// same rename, and `third.vader` renames `trim` to `tidy` again. Nothing
+// clashes, across files or within one : the module fn keeps the bare name with
+// each rename as an overload of it, and each file reaches its own rename by
+// UFCS.
+
+import_rename_sibling_files :: fn() -> i32 {
+    println(tidy("  a  "))
+    println(" b ".tidy())
+    println(third())
+    println(fourth())
+    return twice(3) - 6
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- overloads_across_wildcard_imports")
+    overloads_across_wildcard_imports()
+    println("-- overloads_through_namespace_alias")
+    overloads_through_namespace_alias()
+    println("-- explicit_type_argument_on_imported_fn")
+    explicit_type_argument_on_imported_fn()
+    println("-- struct_literal_of_another_module")
+    struct_literal_of_another_module()
+    println("-- struct_default_cross_module")
+    println("result ${struct_default_cross_module()}")
+    println("-- import_modifiers")
+    println("result ${import_modifiers()}")
+    println("-- narrow_imported_map")
+    println("result ${narrow_imported_map()}")
+    println("-- impl_short_form_of_shadowed_trait")
+    impl_short_form_of_shadowed_trait()
+    println("-- iter_terminal_namesakes")
+    iter_terminal_namesakes()
+    println("-- union_of_distincts_sibling_file")
+    union_of_distincts_sibling_file()
+    println("-- implicit_member_through_alias")
+    implicit_member_through_alias()
+    println("-- main_outside_the_entry")
+    main_outside_the_entry()
+    println("-- field_from_core_not_libs")
+    println("result ${field_from_core_not_libs()}")
+    println("-- import_rename_sibling_files")
+    println("result ${import_rename_sibling_files()}")
+    return 0
+}

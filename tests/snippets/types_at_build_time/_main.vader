@@ -1,0 +1,193 @@
+// Types as values the compiler reads: what `@type_args`, `@fields`, `@field` and `@type_of`
+// answer, and the names a type can be given.
+
+module "snippet"
+
+import "std/console"
+
+// ---- comptime_type_value -------------------------------------------------------
+
+// A type is a value the compiler computes : a `@comptime` constant holds the one a function
+// picks, an `if` chooses one for a constant, and `@type_of(x)` reads the static type of `x`
+// without evaluating it. Every use of one folds, so no function that returns a type is
+// emitted.
+
+@alias alias_int :: i32
+
+BIG :: true
+
+pick :: fn(big: bool) -> type = if big { u64 } else { u8 }
+
+PICKED :: @comptime pick(BIG)
+CHOSEN :: @comptime if BIG { i16 } else { i8 }
+
+comptime_type_value :: fn() -> void {
+    println("${@size_of(PICKED)} ${PICKED == u64} ${PICKED == u8}")
+    println("${@size_of(CHOSEN)} ${CHOSEN == i16}")
+    println("${alias_int == i32} ${@type_of(42) == alias_int} ${@type_of("hello") == string}")
+}
+
+// ---- comptime_constant_names_a_type --------------------------------------------
+
+// A constant whose `@comptime` value is a type stands for that type where a type
+// is read, as an argument of `@size_of` here.
+
+BYTE :: @comptime u8
+WORD :: @comptime u16
+
+comptime_constant_names_a_type :: fn() -> void {
+    println("${@size_of(BYTE)} ${@size_of(WORD)}")
+}
+
+// ---- intrinsic_type_args -------------------------------------------------------
+
+// `@type_args(T)` lists a generic instance's type arguments, sibling of `@fields(T)`; a
+// non-generic type has none. A `@comptime for` walks the list, and `.len()` counts it,
+// both at compile time: a `string` is 4 bytes, the width of its interned atom id.
+
+Pair :: struct<K, V> {
+    key:   K
+    value: V
+}
+
+Wrapper :: struct {
+    inner: i32
+}
+
+intrinsic_type_args :: fn() -> void {
+    @comptime for t in @type_args(Pair<string, i64>) {
+        println("pair-arg size=${@size_of(t)}")
+    }
+    println("counts ${@type_args(Wrapper).len()} ${@type_args(Pair<string, i64>).len()}")
+}
+
+// ---- intrinsic_fields ----------------------------------------------------------
+
+// `@fields(T)` lists a struct's fields, each with its name and its declared type, for a
+// `@comptime for` to walk: a struct with no type parameter, and a generic instance, where
+// `Entry<string, i64>` reports `value` as 8 bytes and `key` as 4, the width of a string's
+// interned atom id.
+
+LabelledPoint :: struct {
+    x:     i32
+    y:     i32
+    label: string
+}
+
+Entry :: struct<K, V> {
+    key:   K
+    value: V
+}
+
+intrinsic_fields :: fn() -> void {
+    @comptime for f in @fields(LabelledPoint) {
+        println("${f.name} size=${@size_of(f.type)}")
+    }
+    @comptime for f in @fields(Entry<string, i64>) {
+        println("pair.${f.name} size=${@size_of(f.type)}")
+    }
+}
+
+// ---- intrinsic_field_access ----------------------------------------------------
+
+// `@field(x, "name")`: dynamic field access keyed by a comptime string.
+// The name is a string literal at the call site, or the `f.name` of a
+// `@comptime for f in @fields(T, Trait)`, whose body is copied once per field.
+
+User :: struct {
+    name: string
+    age:  i32
+}
+
+derive_print :: fn(self: User) -> void {
+    @comptime for f in @fields(User, Display) {
+        println("${f.name}: ${@field(self, f.name)}")
+    }
+}
+
+intrinsic_field_access :: fn() -> void {
+    u :: User { .name = "alice", .age = 30 }
+    // A literal name reads as `u.name` does.
+    println("static: ${@field(u, "name")} (${@field(u, "age")})")
+    derive_print(u)
+}
+
+// ---- type_of_argument_unevaluated ----------------------------------------------
+
+// `@type_of(x)` reads the static type of `x` and never runs it: the call inside
+// prints nothing and writes nothing, so it does not count as lending the module
+// constant to a function that modifies it (no T3072).
+
+Box :: struct {
+    n: i32
+}
+
+BOX :: Box { .n = 1 }
+
+bump :: fn(b: Box) -> Box {
+    println("bump ran")
+    b.n = b.n + 1
+    return b
+}
+
+type_of_argument_unevaluated :: fn() -> void {
+    width :: @size_of(@type_of(bump(BOX)))
+    println("width ${width}, n ${BOX.n}")
+}
+
+// ---- let_type_alias ------------------------------------------------------------
+
+// `t :: <type-expr>` inside a fn body is a local type alias: it takes no
+// runtime slot, and type-position uses (`@size_of(t)`) read the aliased type.
+// A primitive, a union and an array type are covered. A type picked by a
+// conditional (`t :: if c { i32 } else { i64 }`) is T3035.
+
+let_type_alias :: fn() -> void {
+    t          :: i32
+    big_t      :: i64
+    union_t    :: i32 | string
+    array_t    :: i32[*]
+
+    println("size i32      = ${@size_of(t)}")
+    println("size i64      = ${@size_of(big_t)}")
+    println("size union    = ${@size_of(union_t)}")
+    println("size array    = ${@size_of(array_t)}")
+}
+
+// ---- type_alias_declared_with_alias --------------------------------------------
+
+// `@alias name :: <type>` declares a transparent type alias (without `@alias`, a primitive
+// on the right makes a distinct type), and `@size_of` on the alias reads the aliased type:
+// a `string` is 4 bytes, the width of its interned atom id.
+
+@alias byte_int    :: i32
+@alias byte_long   :: i64
+@alias byte_string :: string
+
+type_alias_declared_with_alias :: fn() -> void {
+    println("size i32     = ${@size_of(byte_int)}")
+    println("size i64     = ${@size_of(byte_long)}")
+    println("size string  = ${@size_of(byte_string)}")
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- comptime_type_value")
+    comptime_type_value()
+    println("-- comptime_constant_names_a_type")
+    comptime_constant_names_a_type()
+    println("-- intrinsic_type_args")
+    intrinsic_type_args()
+    println("-- intrinsic_fields")
+    intrinsic_fields()
+    println("-- intrinsic_field_access")
+    intrinsic_field_access()
+    println("-- type_of_argument_unevaluated")
+    type_of_argument_unevaluated()
+    println("-- let_type_alias")
+    let_type_alias()
+    println("-- type_alias_declared_with_alias")
+    type_alias_declared_with_alias()
+    return 0
+}

@@ -1,0 +1,22 @@
+# stdout
+-- impl_of_imported_trait
+7
+-- into_across_modules
+42
+31.5
+-- into_between_same_named_types
+42
+-- impl_member_takes_its_trait_return
+4 square
+circle round
+-- impl_of_a_namespaced_trait
+7 14 21 8 7 kg
+-- trait_default_signature_in_its_module
+unit 9
+scaled 81
+double 18
+-- two_traits_of_one_name
+a 1
+b 1
+# exit
+0

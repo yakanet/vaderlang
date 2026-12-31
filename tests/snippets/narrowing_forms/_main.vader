@@ -1,0 +1,238 @@
+// What a condition proves about a value, and where: in the rest of the condition, in the
+// branch, after a guard, in a lambda.
+
+module "snippet"
+
+import "std/abort"
+import "std/console"
+
+// ---- conjunction_narrowing -----------------------------------------------------
+
+// `is T` narrows across `&&`: in the operands to its right, and in the branch taken.
+
+Circle :: struct { radius: i32 }
+Square :: struct { side: i32 }
+
+// `shape.radius` in BOTH the `&&` right operand and the then-block only
+// type-checks if `shape` narrows to `Circle` across the `&&`.
+classify :: fn(shape: Circle | Square) -> string {
+    if shape is Circle && shape.radius > 0 {
+        return "circle r=${shape.radius}"
+    }
+    return "other"
+}
+
+conjunction_narrowing :: fn() -> void {
+    println(classify(Circle { .radius = 5 }))   // circle r=5
+    println(classify(Square { .side = 3 }))     // other
+    println(classify(Circle { .radius = 0 }))   // other
+}
+
+// ---- const_narrowed_by_null_check ----------------------------------------------
+
+// A module constant set by a call is built again at each read. A null check that
+// narrows the constant reaches the reads after it: the field read below takes the
+// struct out of the union the call returns.
+
+Diagonal :: struct {
+    x: i32
+    y: i32
+}
+
+first_on_diagonal :: fn() -> Diagonal | null {
+    for i in 1..<4 {
+        if i * i > 3 {
+            return Diagonal { .x = i, .y = i }
+        }
+    }
+    return null
+}
+
+FOUND :: first_on_diagonal()
+
+const_narrowed_by_null_check :: fn() -> void {
+    if FOUND != null {
+        println("found at ${FOUND.x}, ${FOUND.y}")
+    }
+}
+
+// ---- noreturn_guard_narrow -----------------------------------------------------
+
+// A guard that calls a `@no_return` function narrows what follows, as one that returns does:
+// past `if b == null { panic(...) }`, `b.v` reads the field of a `Box`.
+
+Box :: struct { v: i32 }
+
+unwrap :: fn(b: Box | null) -> i32 {
+    if b == null { panic("nil box") }
+    return b.v
+}
+
+// Mixed form: a real statement followed by the trailing `@no_return` call,
+// the trailing expr must still drive the narrowing.
+unwrap_logged :: fn(b: Box | null) -> i32 {
+    if b == null {
+        println("nil box")
+        panic("nil box")
+    }
+    return b.v
+}
+
+noreturn_guard_narrow :: fn() -> void {
+    println("v=${unwrap(Box { .v = 42 })}")
+    println("logged=${unwrap_logged(Box { .v = 7 })}")
+}
+
+// ---- guard_narrows_like_else ---------------------------------------------------
+
+// A guard (`if cond { return }`) narrows what follows it as an `else` would: the
+// same reading of `!`, `&&` and `||` at any depth. Past
+// `if !(pet is Cat || pet is Dog) { return }` the pet is a `Cat | Dog`, and once a
+// guard has ruled `Cat` out, a test of `Cat | Dog` holds a `Dog`.
+
+Cat  :: struct { name: string }
+Dog  :: struct { name: string, tricks: i32 }
+Fish :: struct { tank: string }
+
+furry_name :: fn(pet: Cat | Dog | Fish) -> string {
+    if !(pet is Cat || pet is Dog) {
+        return "-"
+    }
+    return pet.name
+}
+
+tricks_of :: fn(pet: Cat | Dog | Fish) -> i32 {
+    if pet is Cat {
+        return 0
+    }
+    if pet is Cat | Dog {
+        return pet.tricks
+    }
+    return -1
+}
+
+guard_narrows_like_else :: fn() -> void {
+    cat :: Cat { .name = "Tom" }
+    dog :: Dog { .name = "Rex", .tricks = 3 }
+    fish :: Fish { .tank = "blue" }
+    println("${furry_name(cat)} ${furry_name(dog)} ${furry_name(fish)}")
+    println("${tricks_of(cat)} ${tricks_of(dog)} ${tricks_of(fish)}")
+}
+
+// ---- chained_divergent_narrow --------------------------------------------------
+
+// A chain of guards ending in `!(x is T) { return }`: each narrows `x` within the type the
+// ones before it left, so the field access that follows reads a `T`.
+
+Meta   :: struct { m: i32 }
+Unres  :: struct { u: i32 }
+FnLike :: struct { params: i32 }
+Other  :: struct { o: i32 }
+Shape  :: Meta | Unres | FnLike | Other
+
+// Three divergent guards (mirror of infer_call's TypeMetaType / UnresolvedType
+// / !FnType chain), then read FnLike's field on the narrowed value.
+params_of :: fn(t: Shape) -> i32 {
+    if t is Meta  { return -1 }
+    if t is Unres { return -2 }
+    if !(t is FnLike) { return -3 }
+    return t.params
+}
+
+chained_divergent_narrow :: fn() -> i32 {
+    a :: params_of(FnLike { .params = 42 })
+    b :: params_of(Other { .o = 9 })
+    println("fnlike=${a} other=${b}")
+    return a
+}
+
+// ---- narrowing_or_compound -----------------------------------------------------
+
+// What a condition implies flows through `!`, `&&` and `||` at any depth :
+// the right operand of `||` sees the left's FALSE outcome, a `||` nested in a
+// `&&` still narrows the then-block, and `!(a || b)` narrows to what neither
+// operand matched.
+
+P :: struct { a: i32 }
+
+A :: struct { n: i32 }
+B :: struct { n: i32 }
+C :: struct { s: string }
+
+// `y.a` type-checks : the right operand runs only when `y == null` was false.
+null_or_positive :: fn(y: P | null) -> bool = y == null || y.a > 0
+
+// The then-block sees `y` as `A | B`.
+first_two :: fn(y: A | B | C, p: bool) -> i32 {
+    if (y is A || y is B) && p {
+        return y.n
+    }
+    return 0
+}
+
+// The then-block sees `y` as `C`.
+neither :: fn(y: A | B | C) -> string {
+    if !(y is A || y is B) {
+        return y.s
+    }
+    return "-"
+}
+
+narrowing_or_compound :: fn() -> void {
+    println("${null_or_positive(null)} ${null_or_positive(P { .a = 2 })} ${null_or_positive(P { .a = -1 })}")
+    println("${first_two(A { .n = 7 }, true)} ${first_two(B { .n = 8 }, true)} ${first_two(C { .s = "c" }, true)}")
+    println("${neither(C { .s = "c" })} ${neither(A { .n = 1 })}")
+}
+
+// ---- match_binding_capture -----------------------------------------------------
+
+// A lambda inside an arm captures the `match x :: ...` binding. Nothing can rebind
+// it, so the env holds a copy of its value, and the lambda of each arm reads it
+// narrowed to that arm's type.
+
+Vector :: struct { x: i32, y: i32 }
+
+deferred :: fn(p: Vector | i32) -> fn() -> i32 {
+    return match v :: p {
+        is Vector -> { fn() -> i32 { return v.x + v.y } }
+        is i32   -> { fn() -> i32 { return v * 2 } }
+    }
+}
+
+// The binding is read directly in one arm and captured in another.
+mixed :: fn(p: Vector | i32) -> i32 {
+    thunk :: match v :: p {
+        is Vector -> { fn() -> i32 { return v.x } }
+        is i32   -> { fn() -> i32 { return v } }
+    }
+    return thunk()
+}
+
+match_binding_capture :: fn() -> void {
+    g :: deferred(Vector { .x = 3, .y = 4 })
+    println("${g()}")
+    h :: deferred(21)
+    println("${h()}")
+    println("${mixed(Vector { .x = 9, .y = 1 })}")
+    println("${mixed(5)}")
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- conjunction_narrowing")
+    conjunction_narrowing()
+    println("-- const_narrowed_by_null_check")
+    const_narrowed_by_null_check()
+    println("-- noreturn_guard_narrow")
+    noreturn_guard_narrow()
+    println("-- guard_narrows_like_else")
+    guard_narrows_like_else()
+    println("-- chained_divergent_narrow")
+    println("result ${chained_divergent_narrow()}")
+    println("-- narrowing_or_compound")
+    narrowing_or_compound()
+    println("-- match_binding_capture")
+    match_binding_capture()
+    return 0
+}

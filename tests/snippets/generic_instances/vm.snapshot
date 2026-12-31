@@ -1,0 +1,63 @@
+# stdout
+-- generic_fn_primitive_and_struct
+result 22
+-- generic_impl_via_generic_fn
+5
+result 5
+-- generic_box_primitives
+u8=200 bool=true char=Z f32=3.5 f64=2.25
+i16=-1000 u16=50000 i64=9000000000 u64=42 i32=-7 str=hi
+via=200,true,Z,3.5,-1000,9000000000,hi
+-- generic_array_producer
+4 9 2 8
+-- generic_return_binds_typaram
+i32    2 7 8
+string 1 hi
+-- generic_helper_chain
+42
+ok
+-- transitive_mono
+5
+3
+-- generic_argument_from_constant
+1 4 6 8
+-- type_param_bound_by_constant_and_local
+1 2 4 4 2 4
+-- into_bound_on_parameter_named_t
+4 m
+5 m
+-- into_distinct_instantiations
+user_42
+43
+-- map_field_and_generic_param
+field: x=7
+generic parameter: len=2
+result 0
+-- reflection_through_a_type_parameter
+Point struct 8 3 false
+Label struct 8 1 true
+i32 primitive 4 0 true
+8 4
+-- sort_scores
+2
+3
+7
+12
+14
+18
+23
+29
+33
+41
+47
+50
+56
+64
+69
+71
+80
+88
+90
+95
+# exit
+0

@@ -1,0 +1,224 @@
+// Chains consumed where they are written (fused) and through a value held first (lazy), which
+// print the same, then the combinators of `std/iter` on each kind of source.
+
+module "snippet"
+
+import "std/console"
+import "std/iter"
+
+// ---- fusion_destructure_filtered -----------------------------------------------
+
+// `for [x, i] in xs.indexed().filter(p)`: the fused loop destructures each element of a
+// layered chain, against the same chain bound lazily to a local first.
+
+not_twenty :: fn(p: [i32, i64]) -> bool {
+    [x, _] :: p
+    return x != 20
+}
+
+fusion_destructure_filtered :: fn() -> void {
+    lazy := ""
+    it :: [10, 20, 30].indexed().filter(not_twenty)
+    for [x, i] in it {
+        lazy = lazy + " ${i}:${x}"
+    }
+    println("lazy indexed.filter:${lazy}")
+    fused := ""
+    for [x, i] in [10, 20, 30].indexed().filter(not_twenty) {
+        fused = fused + " ${i}:${x}"
+    }
+    println("fused indexed.filter:${fused}")
+}
+
+// ---- fusion_stages_change_type -------------------------------------------------
+
+// Two inlined `map`s whose elements have different types,
+// `[1, 22, 333].map(to_text).map(text_len)`: each keeps its own slots. The lazy half, the
+// reference, prints first.
+
+to_text :: fn(x: i32) -> string = "${x}"
+
+text_len :: fn(s: string) -> i64 = s.byte_len()
+
+fusion_stages_change_type :: fn() -> void {
+    lazy := ""
+    it :: [1, 22, 333].map(to_text).map(text_len)
+    for n in it {
+        lazy = lazy + " ${n}"
+    }
+    println("lazy:${lazy}")
+    fused := ""
+    for n in [1, 22, 333].map(to_text).map(text_len) {
+        fused = fused + " ${n}"
+    }
+    println("fused:${fused}")
+}
+
+// ---- fusion_recursive_generator ------------------------------------------------
+
+// A generator that consumes itself. The outer call is inlined; the recursive call, met
+// inside its own inlined body, is not: it takes the lazy path, a state machine, where a
+// local declared in an `if` after a `yield` still lives in the state.
+
+countdown :: fn(n: i32) -> Iterator<i32> {
+    if n > 0 {
+        yield n
+        for x in countdown(n - 1) {
+            yield x
+        }
+    }
+}
+
+fusion_recursive_generator :: fn() -> void {
+    fused := ""
+    for v in countdown(3) {
+        fused = fused + " ${v}"
+    }
+    lazy := ""
+    it :: countdown(3)
+    for v in it {
+        lazy = lazy + " ${v}"
+    }
+    println("countdown(3):${fused} |${lazy}")
+}
+
+// ---- fusion_generic_generator_nested -------------------------------------------
+
+// One generic generator inlined twice, at `i32` then at `string`, nested: each instance
+// keeps its own parameter `last`, which the trailing `yield last` reads. The lazy half, the
+// reference, prints first.
+
+each_then :: fn<T>(xs: T[], last: T) -> Iterator<T> {
+    for x in xs {
+        yield x
+    }
+    yield last
+}
+
+fusion_generic_generator_nested :: fn() -> void {
+    lazy := ""
+    outer :: each_then([1, 2], 9)
+    for a in outer {
+        inner :: each_then(["p"], "zz")
+        for b in inner {
+            lazy = lazy + " ${a}${b}"
+        }
+    }
+    println("lazy:${lazy}")
+    fused := ""
+    for a in each_then([1, 2], 9) {
+        for b in each_then(["p"], "zz") {
+            fused = fused + " ${a}${b}"
+        }
+    }
+    println("fused:${fused}")
+}
+
+// ---- erased_iter_combinator ----------------------------------------------------
+
+// A combinator is called in method form on any `Iterator<T>`: a parameter, the result of an
+// `into`, a value held boxed. `it.map(f)` runs the free function `map`, since the trait has
+// no such member.
+
+triple  :: fn(x: i32) -> i32 = x * 3
+keep_hi :: fn(x: i32) -> bool = x > 6
+
+// `.map` / `.filter` on the erased `Iterator<i32>` param: a chain + a terminal.
+sum_tripled_hi :: fn(it: Iterator<i32>) -> i32 {
+    total := 0
+    for x in it.map(triple).filter(keep_hi) {
+        total = total + x
+    }
+    return total
+}
+
+drain :: fn(it: Iterator<i32>) -> i32[*] {
+    return it.map(triple).collect()
+}
+
+erased_iter_combinator :: fn() -> void {
+    // 1,2,3,4 -> x3 -> 3,6,9,12 -> keep >6 -> 9,12 -> sum 21
+    s :: sum_tripled_hi([1, 2, 3, 4])
+    d :: drain([5, 6])
+    println("sum=${s} drain=${d.len()} d0=${d[0]} d1=${d[1]}")
+}
+
+// ---- iter_combinators ----------------------------------------------------------
+
+iter_combinators :: fn() -> i32 {
+    nums :: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+
+    // map: square 1..=5 -> [1, 4, 9, 16, 25] -> sum 55
+    squares :: map([1, 2, 3, 4, 5], (x: i32) -> x * x).collect()
+    s1 :: sum(squares)
+
+    // filter: keep evens of 1..=10 -> [2, 4, 6, 8, 10] -> sum 30
+    evens :: filter(nums, (x: i32) -> x % 2 == 0).collect()
+    s2 :: sum(evens)
+
+    // fold: product of 1..=5 -> 120
+    p :: fold([1, 2, 3, 4, 5], 1, (acc: i32, x: i32) -> acc * x)
+
+    // first 3 of 1..=10 via slice -> [1, 2, 3] -> sum 6
+    first :: nums[0..<3]
+    s3 :: sum(first)
+
+    // last 3 of 1..=10 via tail slice -> [8, 9, 10] -> sum 27
+    rest :: nums[7..<nums.len()]
+    s4 :: sum(rest)
+
+    // Slices are clamped to the array:
+    // nums[3..<7]=[4,5,6,7]; nums[100..200]=[]; nums[8..999]=[9,10].
+    println("slice mid len=${nums[3..<7].len()}")
+    println("slice over len=${nums[100..<200].len()}")
+    println("slice tail len=${nums[8..<999].len()}")
+
+    return s1 + s2 + p + s3 + s4
+}
+
+// ---- iter_filter_is ------------------------------------------------------------
+
+// `filter_is<U>()` keeps the elements that are a `U`, typed as `U`. Its `U` is
+// written at the call and carried by no operand, so the fusion takes it from the
+// call's recorded type arguments: over an array, `lower.snapshot` must show one
+// indexed loop with the `is` test inside, no `Iterator.next` call.
+
+Cat :: struct { name: string }
+Dog :: struct { tricks: i32 }
+
+total_tricks :: fn(pets: (Cat | Dog)[]) -> i32 {
+    n: i32 = 0
+    for d in pets.filter_is<Dog>() {
+        n += d.tricks
+    }
+    return n
+}
+
+iter_filter_is :: fn() -> void {
+    pets: (Cat | Dog)[]: [Cat { .name = "tom" }, Dog { .tricks = 3 }, Dog { .tricks = 4 }]
+    names :: pets.filter_is<Cat>().map((c: Cat) -> c.name).collect()
+    mixed: (i32 | string | f64)[]: [1, "a", 2.5, 3]
+    println("tricks=${total_tricks(pets)} cats=${names.len()} first=${names[0]}")
+    direct :: filter_is<Dog>(pets).count()
+    println("numbers=${mixed.filter_is<i32 | f64>().count()} direct=${direct}")
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- fusion_destructure_filtered")
+    fusion_destructure_filtered()
+    println("-- fusion_stages_change_type")
+    fusion_stages_change_type()
+    println("-- fusion_recursive_generator")
+    fusion_recursive_generator()
+    println("-- fusion_generic_generator_nested")
+    fusion_generic_generator_nested()
+    println("-- erased_iter_combinator")
+    erased_iter_combinator()
+    println("-- iter_combinators")
+    println("result ${iter_combinators()}")
+    println("-- iter_filter_is")
+    iter_filter_is()
+    return 0
+}
