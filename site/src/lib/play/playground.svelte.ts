@@ -2,6 +2,7 @@
 // came of it. The worker and the toolchain, 1.2 MB compressed, are fetched at the first
 // run, not when the page opens.
 
+import { OLDEST_BROWSERS } from '#lib/platform.js';
 import type { Stage } from './stages.js';
 import type { Answer, Input, Request } from './worker.js';
 import PlaygroundWorker from './worker.js?worker';
@@ -15,8 +16,7 @@ type Printed = { stream: 'stdin' | 'stdout' | 'stderr'; text: string };
 /** What the compiler made of the program, or, when not `found`, what it said instead. */
 type StageText = { found: boolean; text: string };
 
-const TOO_OLD =
-	'This browser is too old to run programs: it takes Chrome 137, Firefox 153 or Safari 27.';
+const TOO_OLD = `This browser is too old to run programs: it takes ${OLDEST_BROWSERS}.`;
 
 function end_text({ cut, succeeded, milliseconds }: Extract<Answer, { kind: 'done' }>) {
 	if (cut) return 'Stopped: the program prints too much.';

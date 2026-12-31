@@ -1,0 +1,164 @@
+// examples/raycaster/window/window_raylib: what the raylib bodies of
+// `window.vader` share: the textures, the sounds, the keys, and where the picture
+// sits in the window.
+//
+// raylib has one window and one audio device per process: what is loaded in them
+// is kept in singletons, read once `open_window` returned.
+
+module "window"
+
+import "engine"
+import "std/abort"
+import "std/collections"
+import "std/math"
+Ray :: import "raylib"
+
+// ---- the picture ----------------------------------------------------------
+
+// What `darken` lays over the picture.
+SHADE :: Ray.Color {
+    .r = 0,
+    .g = 0,
+    .b = 0,
+    .a = 160,
+}
+
+// The texture the picture is sent to.
+@singleton
+screen :: fn() -> Ray.Texture = Ray.load_blank_texture(VIEW_WIDTH, VIEW_HEIGHT)
+
+// Where the window shows the picture: as large as fits, centred, black around it.
+fitted_view :: fn() -> Ray.Rectangle {
+    width :: f32(Ray.get_screen_width())
+    height :: f32(Ray.get_screen_height())
+    scale :: min(width / f32(VIEW_WIDTH), height / f32(VIEW_HEIGHT))
+    return Ray.Rectangle {
+        .x = (width - f32(VIEW_WIDTH) * scale) / 2.0,
+        .y = (height - f32(VIEW_HEIGHT) * scale) / 2.0,
+        .width = f32(VIEW_WIDTH) * scale,
+        .height = f32(VIEW_HEIGHT) * scale,
+    }
+}
+
+// Draw the whole of `texture` scaled to fill `place`.
+draw_whole :: fn(texture: Ray.Texture, place: Ray.Rectangle) -> void {
+    whole :: Ray.Rectangle {
+        .x = 0.0,
+        .y = 0.0,
+        .width = f32(texture.width),
+        .height = f32(texture.height),
+    }
+    corner :: Ray.Vector2 { .x = 0.0, .y = 0.0 }
+    Ray.draw_texture_pro(texture, whole, place, corner, 0.0, Ray.WHITE)
+}
+
+// `size` HUD pixels, in the window's pixels for `view`.
+scaled :: fn(view: Ray.Rectangle, size: i32) -> i32 =
+    i32(f32(size) * view.height / f32(HUD_HEIGHT))
+
+// The window column `x` HUD pixels from `view`'s left edge.
+across :: fn(view: Ray.Rectangle, x: i32) -> i32 = i32(view.x) + view.scaled(x)
+
+// The window row `y` HUD pixels below `view`'s top edge.
+down :: fn(view: Ray.Rectangle, y: i32) -> i32 = i32(view.y) + view.scaled(y)
+
+// ---- the keys -------------------------------------------------------------
+
+// Every key the game reads.
+KEYS: Key[]: [
+    .W,
+    .A,
+    .S,
+    .D,
+    .Up,
+    .Down,
+    .Left,
+    .Right,
+    .Space,
+    .Enter,
+    .Escape,
+    .F11,
+]
+
+// The name raylib gives `key`.
+raylib_key :: fn(key: Key) -> Ray.KeyboardKey = match key {
+    .W      -> .W
+    .A      -> .A
+    .S      -> .S
+    .D      -> .D
+    .Up     -> .Up
+    .Down   -> .Down
+    .Left   -> .Left
+    .Right  -> .Right
+    .Space  -> .Space
+    .Enter  -> .Enter
+    .Escape -> .Escape
+    .F11    -> .F11
+}
+
+// Whether a key went down this frame, any key of the keyboard.
+any_key_pressed :: fn() -> bool {
+    pressed := false
+    for Ray.get_key_pressed() != 0 {
+        pressed = true
+    }
+    return pressed
+}
+
+// The characters typed this frame, letters in lower case; none when `counted` is
+// false. A key held down types its character again and again, which would toggle
+// the full screen or a door on every repeat: the characters count only on a frame
+// where a key went down.
+typed_characters :: fn(counted: bool) -> char[*] {
+    typed: char[*]: []
+    for {
+        code :: Ray.get_char_pressed()
+        if code == 0 {
+            return typed
+        }
+        if counted {
+            typed.push(lower_case(code))
+        }
+    }
+}
+
+// The character `code` stands for, an upper-case ASCII letter as its lower case.
+lower_case :: fn(code: i32) -> char {
+    if code >= 'A' && code <= 'Z' {
+        return char(u32(code + 32))
+    }
+    return char(u32(code))
+}
+
+// ---- the icons and the sounds ---------------------------------------------
+
+// The icons drawn so far, as textures.
+@singleton
+textures :: fn() -> Map<Icon, Ray.Texture> = Map<Icon, Ray.Texture> {}
+
+// The texture of `icon`.
+texture_of :: fn(icon: Icon) -> Ray.Texture =
+    textures().get_or_put_with(icon, () -> load_icon(icon))
+
+// A new texture of `icon`, one pixel per texel of its sprite.
+load_icon :: fn(icon: Icon) -> Ray.Texture {
+    picture :: icon_frame(icon)
+    texture :: Ray.load_blank_texture(picture.width, picture.height)
+    Ray.update_texture(texture, picture.pixels)
+    return texture
+}
+
+// The sounds loaded so far, one per noise: two noises with the same recording play
+// over each other instead of cutting each other short.
+@singleton
+sounds :: fn() -> Map<Noise, Ray.Sound> = Map<Noise, Ray.Sound> {}
+
+// The sound of `noise`, decoded for the audio device, which must be open.
+sound_of :: fn(noise: Noise) -> Ray.Sound =
+    sounds().get_or_put_with(noise, () -> decode_sound(noise.recording()))
+
+// The sound in the WAV file `data`. The files are the build's, so one that does
+// not decode is a broken build.
+decode_sound :: fn(data: u8[]) -> Ray.Sound =
+    Ray.load_sound_from_memory(".wav", data)
+        else panic("a sound baked into the program does not decode")

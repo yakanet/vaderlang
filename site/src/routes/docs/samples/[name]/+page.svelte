@@ -1,6 +1,7 @@
 <script lang="ts">
 	import DocsPage from '#lib/DocsPage.svelte';
 	import { GITHUB } from '#lib/links.js';
+	import Raycaster from '#lib/Raycaster.svelte';
 	import Tabs from '#lib/Tabs.svelte';
 
 	let { data } = $props();
@@ -18,6 +19,9 @@
 	<p class="where">
 		<a href="{GITHUB}/tree/main/examples/{data.title}">examples/{data.title}</a> in the repository.
 	</p>
+	{#if data.game}
+		<Raycaster {...data.game} />
+	{/if}
 	<!-- Each sample opens on its source. -->
 	{#key data.href}
 		<Tabs labels={views} label="Program">

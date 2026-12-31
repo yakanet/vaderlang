@@ -107,13 +107,18 @@ export class Page {
 		throw new Error(`Chrome did not open ${url}, exit code ${browser.exitCode}:\n${fs.readFileSync(log, 'utf8')}`);
 	}
 
+	/** Send the command `method` of the DevTools protocol, and give what it answers. */
+	command(method: string, params: object) {
+		const id = ++this.#last;
+		const answered = new Promise<any>((resolve) => this.#waiting.set(id, resolve));
+		this.#socket.send(JSON.stringify({ id, method, params }));
+		return answered;
+	}
+
 	/** What `expression` is worth in the page, awaited. */
 	async evaluate(expression: string) {
-		const id = ++this.#last;
 		const params = { expression, awaitPromise: true, returnByValue: true };
-		const answered = new Promise<any>((resolve) => this.#waiting.set(id, resolve));
-		this.#socket.send(JSON.stringify({ id, method: 'Runtime.evaluate', params }));
-		const { result, exceptionDetails } = await answered;
+		const { result, exceptionDetails } = await this.command('Runtime.evaluate', params);
 		if (exceptionDetails) throw new Error(JSON.stringify(exceptionDetails));
 		return result.value;
 	}

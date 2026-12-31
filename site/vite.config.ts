@@ -47,8 +47,9 @@ function runes_of({ filename }: { filename: string }) {
 export default defineConfig({
 	// The page starts the worker of the playground as a module, in `dev` too.
 	worker: { format: 'es' },
-	// The runtime of the browser, which the worker runs the compiler on, is outside the site.
-	server: { fs: { allow: ['../runtime/browser'] } },
+	// Outside the site: the runtime of the browser, which the worker runs the compiler on, and
+	// the page of the game a sample plays.
+	server: { fs: { allow: ['../runtime/browser', '../examples/raycaster'] } },
 	plugins: [
 		api_references(),
 		sveltekit({
@@ -60,7 +61,8 @@ export default defineConfig({
 			csp: {
 				directives: {
 					'default-src': ['self'],
-					'script-src': ['self', theme_script_hash()],
+					// WebAssembly runs in the page of the raycaster; `eval` stays refused.
+					'script-src': ['self', 'wasm-unsafe-eval', theme_script_hash()],
 					// The components place things with `style` attributes.
 					'style-src': ['self', 'unsafe-inline'],
 					// GitHub names the latest release.

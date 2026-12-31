@@ -1,0 +1,200 @@
+// examples/raycaster/window: what the game asks of the machine it runs on: a
+// window to show its pictures in, the keyboard, the mouse and the sounds.
+//
+// Each function has two bodies. The one beside its declaration is written with
+// raylib, for a native build; `window_browser.vader` holds those of a web page.
+// The game says where the HUD goes in pixels of a window `HUD_WIDTH` by
+// `HUD_HEIGHT`, whatever the size of the real one.
+
+module "window"
+
+import "engine"
+import "std/collections"
+import "std/iter"
+Page :: import "demo:raycaster/window@0.1.0"
+Ray :: import "raylib"
+
+/// The width of the pictures the window shows, scaled up as large as fits.
+export VIEW_WIDTH: i32: 960
+/// The height of the pictures the window shows.
+export VIEW_HEIGHT: i32: 540
+
+// The size the places and the sizes of the HUD are given for. It is the size of a
+// native window when it opens, until the user resizes it or fills the screen.
+HUD_WIDTH: i32: 1280
+HUD_HEIGHT: i32: 720
+
+/// A key the game reads. A letter names a key by where it sits on a US keyboard,
+/// whatever the layout prints on it: `W` is the key an AZERTY keyboard labels Z.
+export Key :: Page.Key
+
+/// The keyboard and the mouse, over one frame.
+export Input :: struct {
+    /// Seconds since the frame before.
+    seconds: f64
+    /// The keys held down: two of them make a diagonal.
+    held: Key[]
+    /// The keys that went down since the frame before.
+    pressed: Key[]
+    /// The characters typed since the frame before, letters in lower case: what the
+    /// keys type in the keyboard's layout. A key held down types its character once.
+    typed: char[]
+    /// How far the mouse moved to the right, in pixels.
+    mouse_x: f64
+    /// Whether the fire button is held: the left one of the mouse or, natively, Ctrl.
+    firing: bool
+    /// Whether the user closed the window.
+    closing: bool
+}
+
+// ---- the window -----------------------------------------------------------
+
+/// Open the window and the audio device. The other functions of this module need
+/// it open.
+///
+/// @param title  what the window's bar shows.
+/// @return       false when no window could be opened.
+@target
+export open_window :: fn(title: string) -> bool {
+    Ray.set_config_flags(Ray.FLAG_WINDOW_RESIZABLE)
+    Ray.init_window(HUD_WIDTH, HUD_HEIGHT, title)
+    if !Ray.is_window_ready() {
+        return false
+    }
+    // Escape pauses the game: it does not close the window.
+    Ray.set_exit_key(.Null)
+    Ray.init_audio_device()
+    Ray.set_master_volume(VOLUME)
+    Ray.set_target_fps(60)
+    // Decoded now, not in the frame that plays the first of them.
+    for noise in NOISES {
+        _ :: sound_of(noise)
+    }
+    return true
+}
+
+/// Close the window and the audio device.
+@target
+export close_window :: fn() -> void {
+    for sound in sounds().values() {
+        Ray.unload_sound(sound)
+    }
+    for texture in textures().values() {
+        Ray.unload_texture(texture)
+    }
+    Ray.unload_texture(screen())
+    Ray.close_audio_device()
+    Ray.close_window()
+}
+
+/// Show `pixels`, a picture `VIEW_WIDTH` by `VIEW_HEIGHT`. What the `draw_*`
+/// functions add before `next_frame` goes over it.
+///
+/// @param pixels  one RGBA pixel per `u32`, red in the low byte, row by row.
+@target
+export show :: fn(pixels: u32[]) -> void {
+    Ray.update_texture(screen(), pixels)
+    Ray.begin_drawing()
+    Ray.clear_background(Ray.BLACK)
+    screen().draw_whole(fitted_view())
+}
+
+/// Wait for the next frame, once this one was shown (`show`).
+///
+/// @return  what the user did meanwhile.
+@target
+export next_frame :: fn() -> Input {
+    Ray.end_drawing()
+    any_pressed :: any_key_pressed()
+    return Input {
+        .seconds = f64(Ray.get_frame_time()),
+        .held = KEYS.filter((key) -> Ray.is_key_down(key.raylib_key())).collect(),
+        .pressed = KEYS.filter((key) -> Ray.is_key_pressed(key.raylib_key())).collect(),
+        .typed = typed_characters(any_pressed),
+        .mouse_x = f64(Ray.get_mouse_delta().x),
+        .firing = Ray.is_mouse_button_down(.Left) || Ray.is_key_down(.LeftControl),
+        .closing = Ray.window_should_close(),
+    }
+}
+
+/// Hold the mouse in the window, its cursor hidden, so that it turns the view, or
+/// let it go.
+@target
+export hold_mouse :: fn(held: bool) -> void {
+    if held {
+        Ray.disable_cursor()
+        return
+    }
+    Ray.enable_cursor()
+}
+
+/// Fill the screen, or leave it.
+@target
+export toggle_full_screen :: fn() -> void = Ray.toggle_borderless_windowed()
+
+/// Save what the window shows as the image file `name`: in the working directory,
+/// or among the downloads of a browser.
+///
+/// @param name  a file name whose extension is `.png`.
+@target
+export save_picture :: fn(name: string) -> void = Ray.take_screenshot(name)
+
+// ---- the HUD --------------------------------------------------------------
+
+/// Darken the picture shown, so that the text over it reads.
+@target
+export darken :: fn() -> void = Ray.draw_rectangle_rec(fitted_view(), SHADE)
+
+/// Draw `text`.
+///
+/// @param x     its left edge, in HUD pixels from the left of the picture.
+/// @param y     its top, in HUD pixels from the top of the picture.
+/// @param size  the height of a line, in HUD pixels.
+@target
+export draw_text :: fn(text: string, x: i32, y: i32, size: i32) -> void {
+    view :: fitted_view()
+    Ray.draw_text(text, view.across(x), view.down(y), view.scaled(size), Ray.RAYWHITE)
+}
+
+/// Draw `text` centred across the picture.
+///
+/// @param y     its top, in HUD pixels from the top of the picture.
+/// @param size  the height of a line, in HUD pixels.
+@target
+export draw_centred :: fn(text: string, y: i32, size: i32) -> void {
+    view :: fitted_view()
+    pixels :: view.scaled(size)
+    left :: i32(view.x + view.width / 2.0) - Ray.measure_text(text, pixels) / 2
+    Ray.draw_text(text, left, view.down(y), pixels, Ray.RAYWHITE)
+}
+
+/// Draw `icon` in a square.
+///
+/// @param x     its left edge, in HUD pixels from the left of the picture.
+/// @param y     its top, in HUD pixels from the top of the picture.
+/// @param size  its side, in HUD pixels.
+@target
+export draw_icon :: fn(icon: Icon, x: i32, y: i32, size: i32) -> void {
+    view :: fitted_view()
+    place :: Ray.Rectangle {
+        .x = f32(view.across(x)),
+        .y = f32(view.down(y)),
+        .width = f32(view.scaled(size)),
+        .height = f32(view.scaled(size)),
+    }
+    texture_of(icon).draw_whole(place)
+}
+
+/// Whether the user plays with a keyboard and a mouse, and not with their fingers.
+@target
+export has_keyboard :: fn() -> bool = true
+
+/// How many frames were shown over the last second.
+@target
+export frame_rate :: fn() -> i32 = Ray.get_fps()
+
+// ---- the sounds -----------------------------------------------------------
+
+/// Play the sound of `noise`.
+@target
+export play_noise :: fn(noise: Noise) -> void = Ray.play_sound(sound_of(noise))

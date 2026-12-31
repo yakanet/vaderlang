@@ -1,5 +1,5 @@
 // Files of a folder over HTTP, as the host of the site serves them: for the tests, and for
-// the API references beside the site in `dev`.
+// the API references beside the site in `dev`. A route that serves a file asks its type here.
 
 import type { ServerResponse } from 'node:http';
 import fs from 'node:fs';
@@ -11,7 +11,9 @@ const TYPES: Record<string, string> = {
 	'.css': 'text/css',
 	'.json': 'application/json',
 	'.svg': 'image/svg+xml',
+	'.txt': 'text/plain; charset=utf-8',
 	'.wasm': 'application/wasm',
+	'.webp': 'image/webp',
 	'.woff2': 'font/woff2'
 };
 
@@ -26,7 +28,10 @@ export function file_at(folder: string, pathname: string) {
 	return file;
 }
 
+/** The content type of `file`, by its extension. */
+export const content_type = (file: string) => TYPES[path.extname(file)] ?? 'application/octet-stream';
+
 export function send_file(response: ServerResponse, file: string) {
-	response.setHeader('content-type', TYPES[path.extname(file)] ?? 'application/octet-stream');
+	response.setHeader('content-type', content_type(file));
 	response.end(fs.readFileSync(file));
 }

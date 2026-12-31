@@ -1,6 +1,7 @@
 // tools/cli_tests/examples/examples: the examples that open a window build
 // natively, as the projects their `vader.json` describe, against the archive
-// `third_party/raylib` ships for this host.
+// `third_party/raylib` ships for this host; the one that runs in a page as well
+// builds for a browser.
 //
 // They are not run: they open a window. On a host with no archive in
 // `third_party/raylib/lib/`, there is nothing to link them with, and the tests
@@ -39,4 +40,13 @@ test_the_sprite_example_builds_natively :: fn() -> void {
 @test
 test_the_windowed_raycaster_builds_natively :: fn() -> void {
     assert_builds("raycaster", ["--entry=raycaster"])
+}
+
+@test
+test_the_raycaster_builds_for_a_page :: fn() -> void {
+    folder :: scratch_dir("raycaster_page")
+    out :: "--out=${folder}/raycaster.wasm"
+    argv :: ["build", "--target=browser-wasm32", "--entry=raycaster", out, "examples/raycaster"]
+    built :: succeeded(run_vader(argv, RunOptions { .timeout = LONG_TIMEOUT }))
+        else panic(built.message())
 }

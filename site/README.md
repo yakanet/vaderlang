@@ -43,6 +43,13 @@ build/vader build --release --target=wasi-wasm32 --out=build/playground.wasm vad
 
 `npm run dev` and `npm run build` take it from there; `dev` looks for it when it starts.
 
+The page of the raycaster (`/docs/samples/raycaster/`) plays the game once it is built, and
+shows its picture alone otherwise:
+
+```sh
+build/vader build --release --target=browser-wasm32 --entry=raycaster examples/raycaster
+```
+
 `dev` serves the API references too, once built from the root of the repository:
 
 ```sh
