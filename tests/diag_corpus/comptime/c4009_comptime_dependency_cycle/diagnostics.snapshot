@@ -1,3 +1,7 @@
-[6:13] error[T3034] recursive expression-bodied function requires an explicit `-> Type` annotation: the `@comptime` value reads itself; give the constant a type
-[6:8] error[C4009] comptime evaluation depends on itself: A -> B -> A
-[8:13] error[T3034] recursive expression-bodied function requires an explicit `-> Type` annotation: the `@comptime` value reads itself; give the constant a type
+[11:13] error[T3034] recursive expression-bodied function requires an explicit `-> Type` annotation: the `@comptime` value reads itself; give the constant a type
+[15:8] error[C4009] comptime evaluation depends on itself: C -> D -> C
+[19:8] error[C4009] comptime evaluation depends on itself: E -> F -> E
+[27:8] error[C4009] comptime evaluation depends on itself: G -> G
+[31:1] error[C4009] comptime evaluation depends on itself: LIB -> LIB
+[9:13] error[T3034] recursive expression-bodied function requires an explicit `-> Type` annotation: the `@comptime` value reads itself; give the constant a type
+[9:8] error[C4009] comptime evaluation depends on itself: A -> B -> A

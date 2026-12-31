@@ -1,1 +1,3 @@
-[5:6] error[T3099] a constant cannot depend on its own value: `B` is read while its own value is typed
+[15:10] error[T3099] a constant cannot depend on its own value: `FIRST` is read while its own value is typed
+[25:11] error[T3099] a constant cannot depend on its own value: `SECOND` is read while its own value is typed
+[7:6] error[T3099] a constant cannot depend on its own value: `B` is read while its own value is typed

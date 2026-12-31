@@ -1,0 +1,19 @@
+// R2037: a body of a `@target` group takes its visibility and every decorator but `@extern`
+// from the bare declaration. An `export` on a body would make the public surface depend on
+// the platform, and a decorator there would be dropped without a word.
+module "main"
+
+@target
+size :: fn() -> i32 = 0
+
+@target(.Linux, .Darwin, .Windows)
+@singleton
+size :: fn() -> i32 = 1
+
+@target
+tag :: fn() -> i32 = 0
+
+@target(.Linux)
+export tag :: fn() -> i32 = 1
+
+main :: fn() -> i32 = size() + tag()

@@ -1,1 +1,3 @@
-[8:2] error[T3142] this decorator is not declared for this place: `@Route` applies to a top-level function, not to a struct
+[14:2] error[T3142] this decorator is not declared for this place: `@Route` applies to a top-level function, not to a struct
+[16:6] error[T3142] this decorator is not declared for this place: `@Route` applies to a top-level function, not to a struct field
+[20:2] error[T3142] this decorator is not declared for this place: `@JsonName` applies to a struct field, not to a top-level function

@@ -1,0 +1,3 @@
+[14:25] error[T3052] exported declaration exposes a non-exported type: exported `consume` takes a parameter of type `Secret`, which is not exported from its module ; export `Secret` or make `consume` private
+[16:26] error[T3052] exported declaration exposes a non-exported type: exported `reveal` returns `Secret`, which is not exported from its module ; export `Secret` or make `reveal` private
+[9:13] error[T3052] exported declaration exposes a non-exported type: exported `Config` exposes a field of type `Secret`, which is not exported from its module ; export `Secret` or make `Config` private

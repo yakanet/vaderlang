@@ -1,1 +1,0 @@
-[5:51] error[T3017] operator not defined for these operand types: comparison operator on T expects T, found {integer}

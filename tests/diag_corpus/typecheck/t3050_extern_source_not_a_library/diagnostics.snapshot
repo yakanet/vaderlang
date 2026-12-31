@@ -1,3 +1,6 @@
-[12:9] error[T3050] invalid `@extern` declaration: `library` is not a constant ; the source is a `CLibrary` or a `WasmInterface` constant
-[15:9] error[T3050] invalid `@extern` declaration: `NOT_A_LIBRARY` is a `i32`, not a `CLibrary` or a `WasmInterface`
-[9:9] error[T3050] invalid `@extern` declaration: the source is a `CLibrary` or a `WasmInterface` constant, as in `@extern(RAYLIB, "InitWindow")`
+[21:9] error[T3050] invalid `@extern` declaration: the source is a `CLibrary` or a `WasmInterface` constant, as in `@extern(RAYLIB, "InitWindow")`
+[24:9] error[T3050] invalid `@extern` declaration: `library` is not a constant ; the source is a `CLibrary` or a `WasmInterface` constant
+[27:9] error[T3050] invalid `@extern` declaration: `NOT_A_LIBRARY` is a `i32`, not a `CLibrary` or a `WasmInterface`
+[30:9] error[T3050] invalid `@extern` declaration: `L` exports no `NOPE` ; the source is a `CLibrary` or a `WasmInterface` constant
+[33:9] error[T3050] invalid `@extern` declaration: the source is a `CLibrary` or a `WasmInterface` constant, as in `@extern(RAYLIB, "InitWindow")`
+[36:11] error[T3050] invalid `@extern` declaration: `NOT_A_LIBRARY` is a `i32`, not a `CLibrary`

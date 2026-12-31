@@ -1,5 +1,11 @@
-// `Route` is declared for functions only: written on a struct, T3142.
+// T3142: a decorator the program declares, written on a place its declaration does not
+// name: `Route`, for functions, on a struct and on a field, and `JsonName`, for fields, on
+// a function.
 module "snippet"
+
+JsonName :: decorator(.Field) {
+    name: string
+}
 
 Route :: decorator(.Function) {
     path: string
@@ -7,7 +13,11 @@ Route :: decorator(.Function) {
 
 @Route("/users")
 User :: struct {
+    @Route("/users/id")
     id: i32
 }
 
-main :: fn() -> i32 = User { .id = 0 }.id
+@JsonName("id")
+user_id :: fn(u: User) -> i32 = u.id
+
+main :: fn() -> i32 = user_id(User { .id = 0 })

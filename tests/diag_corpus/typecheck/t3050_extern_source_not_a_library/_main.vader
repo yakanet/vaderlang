@@ -1,10 +1,22 @@
-// T3050: where an `@extern` comes from is a `CLibrary` or a `WasmInterface` constant: a
-// string naming a library, a function and a constant of another type are refused.
+// T3050: an `@extern` comes from a `CLibrary` or a `WasmInterface` constant, and a
+// `@c_struct` from a `CLibrary` one, whose headers declare the C type. Either is named alone
+// or through a namespace alias, as `L.LIBC` is. A string naming a library, a function, a
+// constant of another type, a name the module does not export and the field of a constant
+// are refused.
 module "snippet"
+
+L :: import "snippet/lib"
 
 NOT_A_LIBRARY :: 42
 
 library :: fn() -> i32 = 1
+
+Config :: struct { library: CLibrary }
+
+CONFIG :: Config { .library = CLibrary { .headers = ["<stdlib.h>"] } }
+
+@extern(L.LIBC, "abs")
+accepted :: fn(x: i32) -> i32
 
 @extern("c", "abs")
 from_a_string :: fn(x: i32) -> i32
@@ -15,6 +27,18 @@ from_a_function :: fn(x: i32) -> i32
 @extern(NOT_A_LIBRARY, "abs")
 from_an_integer :: fn(x: i32) -> i32
 
+@extern(L.NOPE, "abs")
+from_no_export :: fn(x: i32) -> i32
+
+@extern(CONFIG.library, "abs")
+from_a_field :: fn(x: i32) -> i32
+
+@c_struct(NOT_A_LIBRARY, "z_stream")
+export Stream :: struct {
+    avail_in: u32
+}
+
 main :: fn() -> i32 {
-    return from_a_string(-1) + from_a_function(-1) + from_an_integer(-1) + library()
+    refused :: from_a_string(-1) + from_a_function(-1) + from_an_integer(-1)
+    return accepted(-1) + refused + from_no_export(-1) + from_a_field(-1) + library()
 }

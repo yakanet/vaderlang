@@ -1,6 +1,7 @@
-[10:50] error[T3001] type mismatch: expected `Color`, got `string`
-[11:50] error[T3001] type mismatch: expected `{integer}`, got `Color`
-[12:48] error[T3001] type mismatch: expected `Color`, got `{char}`
-[13:62] error[T3001] type mismatch: expected `Color`, got `Fruit`
-[14:62] error[T3001] type mismatch: expected `[i32, string]`, got `string`
-[9:54] error[T3001] type mismatch: expected `Fruit`, got `Color`
+[11:54] error[T3001] type mismatch: expected `Fruit`, got `Color`
+[12:50] error[T3001] type mismatch: expected `Color`, got `string`
+[13:50] error[T3001] type mismatch: expected `{integer}`, got `Color`
+[14:48] error[T3001] type mismatch: expected `Color`, got `{char}`
+[15:62] error[T3001] type mismatch: expected `Color`, got `Fruit`
+[16:62] error[T3001] type mismatch: expected `[i32, string]`, got `string`
+[17:62] error[T3001] type mismatch: expected `Handle`, got `i64`

@@ -1,10 +1,12 @@
-// `==` between two types no value of which can be equal: two enums, an enum or a
-// tuple beside another kind. `kept` compares a distinct with its backing.
+// T3001: `==` between two types no value of which can be equal: two enums, an enum or a
+// tuple beside another kind, a distinct over a `CPointer` beside an integer (`i64(h)`
+// converts it). `kept` compares a distinct with its backing.
 module "snippet"
 
 export Fruit :: enum { Apple, Pear }
 export Color :: enum { Red, Blue }
 export Shade :: Color
+export Handle :: CPointer
 
 export two_enums :: fn(f: Fruit, c: Color) -> bool = f == c
 export enum_and_string :: fn(c: Color) -> bool = c == "red"
@@ -12,6 +14,7 @@ export enum_and_number :: fn(c: Color) -> bool = 0 != c
 export enum_and_char :: fn(c: Color) -> bool = c == 'r'
 export distinct_and_enum :: fn(s: Shade, f: Fruit) -> bool = s == f
 export tuple_and_string :: fn(pair: [i32, string]) -> bool = pair == "x"
+export pointer_and_number :: fn(h: Handle, n: i64) -> bool = h == n
 
 export kept :: fn(s: Shade, c: Color) -> bool = s == c && c != s && c == .Red
 

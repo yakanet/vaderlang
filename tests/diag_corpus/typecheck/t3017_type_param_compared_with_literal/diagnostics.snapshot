@@ -1,1 +1,2 @@
-[5:49] error[T3017] operator not defined for these operand types: operator == on T expects T, found {integer}
+[6:49] error[T3017] operator not defined for these operand types: operator == on T expects T, found {integer}
+[8:54] error[T3017] operator not defined for these operand types: comparison operator on T expects T, found {integer}

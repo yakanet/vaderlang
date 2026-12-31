@@ -1,2 +1,0 @@
-[11:10] error[T3099] a constant cannot depend on its own value: `FIRST` is read while its own value is typed
-[21:11] error[T3099] a constant cannot depend on its own value: `SECOND` is read while its own value is typed

@@ -1,1 +1,2 @@
+[13:5] warning[W0014] match arm or alternative can never be taken, since an earlier one already covers it: every `i32` is matched by an earlier arm
 [7:5] warning[W0014] match arm or alternative can never be taken, since an earlier one already covers it: every `string` is matched by an earlier arm

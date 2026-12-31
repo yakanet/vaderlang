@@ -1,11 +1,39 @@
-// C4009: two `@comptime` constants whose values name each other form a cycle,
-// reported once with its path. A constant that reads itself also needs a type
-// (T3034).
+// C4009: a constant computed at compile time whose value depends on itself, reported once per
+// cycle with its path:
+// - `A` and `B` name each other, which also leaves them without a type (T3034);
+// - `C` and `D` name each other as the argument of a call;
+// - `E` and `F` read each other through the bodies of functions, `G` itself, and so does
+//   the library an `@extern` names.
 module "snippet"
 
 export A :: @comptime B + 1
 
 export B :: @comptime A + 1
+
+twice :: fn(n: i32) -> i32 = n * 2
+
+export C: i32: @comptime twice(D)
+
+export D: i32: @comptime twice(C)
+
+export E: i32: @comptime plus_f()
+
+export F: i32: @comptime plus_e()
+
+plus_f :: fn() -> i32 = F + 1
+
+plus_e :: fn() -> i32 = E + 1
+
+export G: i32: @comptime next()
+
+next :: fn() -> i32 = G + 1
+
+LIB: CLibrary: CLibrary { .name = library_name() }
+
+library_name :: fn() -> string = LIB.name
+
+@extern(LIB, "abs")
+export c_abs :: fn(x: i32) -> i32
 
 main :: fn() -> i32 {
     return A

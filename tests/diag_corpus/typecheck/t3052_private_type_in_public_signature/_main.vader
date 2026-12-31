@@ -1,0 +1,18 @@
+// T3052: an exported declaration that exposes a type its module does not export, which a
+// caller in another module could not name: the type of a field, of a parameter, of a
+// result. An `@internal` field is not exposed.
+module "snippet"
+
+Secret :: struct { value: i32 }
+
+export Config :: struct {
+    secret: Secret
+    @internal
+    hidden: Secret
+}
+
+export consume :: fn(s: Secret) -> i32 = s.value
+
+export reveal :: fn() -> Secret = Secret { .value = 1 }
+
+main :: fn() -> i32 = 0

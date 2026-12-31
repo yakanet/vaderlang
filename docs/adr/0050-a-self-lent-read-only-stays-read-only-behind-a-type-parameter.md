@@ -77,7 +77,7 @@ a read-only *view* of the `T` that stands for it.**
 Measured on 2026-10-08 against `995a7fc57`:
 
 - **The compiler tree needs no edit. On 848 programs, one diagnostic message changes:**
-  `t3017_bounded_comparison_free_literal` now reads "expects `readonly T`".
+  `t3017_type_param_compared_with_literal` now reads "expects `readonly T`".
 - **Two snippets now write `-> Self!` on their constructors**:
   `trait_static_member` and `several_impls_of_one_trait`. Their generics returned the
   constructed value at the caller's rights.

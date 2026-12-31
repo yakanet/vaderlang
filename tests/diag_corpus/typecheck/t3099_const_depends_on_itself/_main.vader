@@ -1,11 +1,29 @@
-// A const read inside its own value, here through another const : its value would
-// need itself first. T3099, at the read that closes the cycle.
+// T3099: a constant read inside its own value, which would need itself first:
+// - through another constant, at the read that closes the cycle;
+// - through the default of a field a struct literal leaves out, at the literal;
+// - through the default of a literal that default builds, at the outer literal.
 module "snippet"
 
 A :: B + 1
 
 B :: A + 1
 
+Counter :: struct {
+    start: i32 = FIRST
+}
+
+FIRST :: Counter {}.start
+
+Inner :: struct {
+    start: i32 = SECOND
+}
+
+Outer :: struct {
+    inner: Inner = Inner {}
+}
+
+SECOND :: Outer {}.inner.start
+
 main :: fn() -> i32 {
-    return A
+    return A + FIRST + SECOND
 }
