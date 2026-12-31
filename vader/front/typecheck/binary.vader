@@ -1072,8 +1072,17 @@ check_equality :: fn(
         )
         // The lowering dispatches from the left operand.
         record_site(typed, e, .Operator, equality_callee(left, right, typed))
+    } else if !comparable && !compares_through_backings(left, right) {
+        diags.push(typecheck_error(.TypeMismatch, e.span, expected_got(left, right)))
     }
     return TY_BOOL
+}
+
+// Whether a value of `left` may equal one of `right`, each distinct read as its backing.
+compares_through_backings :: fn(left: Type, right: Type) -> bool {
+    a :: strip_distinct(left)
+    b :: strip_distinct(right)
+    return is_assignable(a, b) || is_assignable(b, a)
 }
 
 /// `a === b` / `a !== b` : the same object, never an equal value, reference §*Identity*.

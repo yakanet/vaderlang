@@ -13,6 +13,8 @@ b == '/'                        // true for b: u8: 47: the literal takes the typ
 
 n == 1.5                        // error: n is an i32, 1.5 a float
 Meters(5) == Seconds(5)         // error: two distinct types, though both are over i64
+Color.Red == Fruit.Apple        // error: two enums
+Color.Red == 0                  // error: an enum is not its integer
 ```
 
 | Type | `==` |

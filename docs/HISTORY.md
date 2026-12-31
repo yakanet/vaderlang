@@ -1739,6 +1739,10 @@ Closed by a review of the whole file, each entry replayed or read in the code at
 
 ## Archived from TODO.md, 2026-12-31
 
+### Typecheck and lowering
+
+- [x] **`==` between two kinds no rule covers is accepted**, **closed 2026-12-31** (found 2026-10-26): `A.Red == B.Red`, an enum or a tuple beside another kind are T3001; a distinct still compares with its backing.
+
 ### Mid-IR and VM
 
 - [x] **`%` on `f64` emits the integer remainder**, **closed 2026-12-31** (found 2026-10-25): it calls `float_remainder` of `std/core`, written in Vader, so every target gives the same bits; the remainder is exact and has the sign of the dividend.
