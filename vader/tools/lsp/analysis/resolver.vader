@@ -222,7 +222,7 @@ export first_in_files :: fn(
             continue
         }
         uri :: state.uri_of(file)
-        index :: state.index_for(uri) else build_index(uri, src, state.position_encoding)
+        index :: state.index_for(uri) else build_index(uri, src, state.client.position_encoding)
         found :: query(index) else continue
         return ExternalHit {
             .uri,

@@ -48,7 +48,7 @@ export handle_virt_definition :: fn(state: ServerState, params: JsonValue) -> Js
     whole :: line_span(li, i32(target), target_start, line_end(text, target_start))
     clicked :: cursor.words[cursor.word]
     origin :: line_span(li, cursor.line, clicked.start, clicked.end)
-    return definition_json(state.definition_link_support, origin, uri, whole, whole)
+    return definition_json(state.client.definition_links, origin, uri, whole, whole)
 }
 
 // The function whose `fn` header is the last one at or above `line`.

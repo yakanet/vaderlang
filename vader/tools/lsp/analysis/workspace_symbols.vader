@@ -239,7 +239,7 @@ disk_symbols :: fn(
         return []
     }
     uri :: path.to_uri().to_string()
-    return symbols_of(build_index(uri, source, state.position_encoding), path, module)
+    return symbols_of(build_index(uri, source, state.client.position_encoding), path, module)
 }
 
 // The top-level declarations and type members `idx` indexes, when its file

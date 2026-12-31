@@ -48,7 +48,7 @@ export handle_inlay_hint :: fn(state: ServerState, params: JsonValue) -> JsonVal
     ctx :: HintCtx {
         .typed = result.typed,
         .content = sf.content,
-        .li = new_line_index(sf.content, state.position_encoding),
+        .li = new_line_index(sf.content, state.client.position_encoding),
     }
     for decl in sf.program.decls {
         collect_hints(decl, ctx, hints)

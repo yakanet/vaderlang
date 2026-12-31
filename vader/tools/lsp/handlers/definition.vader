@@ -249,7 +249,7 @@ chosen_member :: fn(
         return null
     }
     uri :: state.uri_of(at.file)
-    index :: state.index_for(uri) else build_index(uri, src, state.position_encoding)
+    index :: state.index_for(uri) else build_index(uri, src, state.client.position_encoding)
     // By position, not by name : the overloads share it.
     target :: index.entry_at_offset(at.offset) else return null
     return ExternalHit {
@@ -444,5 +444,5 @@ def_response :: fn(
     clicked :: if origin == null { null } else { origin.span_to_range_json(origin_li) }
     full :: full_span.span_to_range_json(target_li)
     name :: name_span.span_to_range_json(target_li)
-    return definition_json(state.definition_link_support, clicked, uri, full, name)
+    return definition_json(state.client.definition_links, clicked, uri, full, name)
 }

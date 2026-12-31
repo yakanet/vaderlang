@@ -1,7 +1,7 @@
 // vader/tools/lsp/handlers/formatting: `textDocument/formatting` handler.
 //
 // Whole-document formatting through the existing `vader/tools/fmt` formatter. Pulls
-// the open document's current text from the server's `docs` overlay, runs
+// the document's current text from the server (`source_for`), runs
 // `format_source`, and returns a single `TextEdit` that replaces the whole
 // document with the formatted output. A document that doesn't parse yields no
 // edits (we never reformat an unparseable buffer).

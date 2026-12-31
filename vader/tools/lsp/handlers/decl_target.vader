@@ -108,7 +108,7 @@ open_or_built_index :: fn(state: ServerState, path: string) -> DocIndex {
     if open != null {
         return open
     }
-    return build_index(uri, state.source_for_path(path), state.position_encoding)
+    return build_index(uri, state.source_for_path(path), state.client.position_encoding)
 }
 
 // A call or type hierarchy item for `decl`, declared in `path` : the whole

@@ -74,7 +74,7 @@ export handle_will_rename_files :: fn(state: ServerState, params: JsonValue) -> 
     if edits.private_uses.len() > 0 {
         show_warning(private_uses_warning(edits.private_uses))
     }
-    if state.defers_moved_edits {
+    if state.client.defers_moved_edits {
         hold_moved_edits(state, edits.changes, renamed)
     }
     if edits.changes.is_empty() {
@@ -140,7 +140,7 @@ hold_moved_edits :: fn(
 /// @param state   the server state.
 /// @param params  the notification params (`files`, each a `uri`).
 export handle_did_create_files :: fn(state: ServerState, params: JsonValue) -> void {
-    if !state.apply_edit_support {
+    if !state.client.apply_edit {
         return
     }
     changes :: Map<string, JsonValue[*]> {}

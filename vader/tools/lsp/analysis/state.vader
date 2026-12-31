@@ -1,8 +1,8 @@
-// vader/tools/lsp/analysis/state: open-document tracking.
+// vader/tools/lsp/analysis/state: the state of the server, and the notifications that
+// change it.
 //
-// The client pushes the file content via `didOpen` / `didChange` /
-// `didClose` notifications. Semantic tokens read from the doc table ;
-// goto-def + hover read from the per-document index built in parallel.
+// The client pushes the file content via `didOpen` / `didChange` / `didClose`: each
+// open document holds its text and the index made from it (`open_document.vader`).
 
 module "vader/tools/lsp/analysis"
 
@@ -88,30 +88,24 @@ export UnionCache :: struct {
     project:    LoadedProject
 }
 
-/// Semantic tokens sent for a document, under the result id they were sent with.
-export SentTokens :: struct {
-    id:   string
-    /// The 5-tuples, as the protocol carries them.
-    data: i32[*]
-}
-
-/// One LSP server instance's document table. The single shared state is
-/// passed to every handler ; no globals.
+/// The state of one LSP server instance, passed to every handler ; no globals.
 export ServerState :: struct {
-    /// uri -> current document text. Empty string for closed documents.
-    docs:                       Map<string, string>
+    /// uri -> a document the client has open.
+    documents:                  Map<string, OpenDocument> = Map<string, OpenDocument> {}
+    /// What the client can do.
+    client:                     ClientCapabilities = ClientCapabilities {}
     /// Last load+typecheck, reused across typed requests. `null` after didOpen /
     /// didClose and after `flush_dirty_diagnostics` rebuilds it ; deliberately
     /// KEPT (stale) across a didChange, so the typed requests that arrive
     /// mid-edit-burst don't each re-typecheck the project: the burst's single
     /// rebuild happens once it settles. See `typed_project_for` +
     /// `flush_dirty_diagnostics`.
-    cache:                      ProjectCache | null
+    cache:                      ProjectCache | null = null
     /// The entry `cache` displaced, kept so alternating between two files does
     /// not reload on every request. Invalidated with `cache`, always: a stale
     /// second slot is the same defect as a stale first one, twice as hard to
     /// notice.
-    cache_prev:                 ProjectCache | null
+    cache_prev:                 ProjectCache | null = null
     /// The folder of a project (or of a document of none) -> what its open
     /// documents share: one load and the modules typed so far
     /// (`shared_projects.vader`).
@@ -121,9 +115,9 @@ export ServerState :: struct {
     /// serve both the targeted diagnostics and the navigation over every body.
     /// Filled LAZILY, on the first request that needs it, so an editing session
     /// that never navigates never pays for it.
-    union_cache:                UnionCache | null
+    union_cache:                UnionCache | null = null
     /// The last find-usages past the document's project ; null after any edit.
-    usages:                     UsagesCache | null
+    usages:                     UsagesCache | null = null
     /// The folder the client opened, from `initialize` ; the working directory
     /// when it names none.
     workspace_root:             string
@@ -132,31 +126,17 @@ export ServerState :: struct {
     folder_listings:            FolderListings = FolderListings {}
     /// path -> the symbols of a workspace file read from the disk, and its
     /// modification time then (`workspace_symbols`).
-    symbols:                    Map<string, FileSymbols>
-    /// uri -> per-document goto-def + hover index. Rebuilt on every
-    /// didOpen / didChange ; entry is removed (not just emptied) on
-    /// didClose so a stale index never serves a closed-doc request.
-    indices:                    Map<string, DocIndex>
-    /// uri -> "diagnostics need a (re)publish". Set by `handle_did_change` and by
-    /// a driven project settling on new roots, removed by `handle_did_close`
-    /// (suppresses a closed doc), drained by
-    /// `flush_dirty_diagnostics` once an edit burst settles (see
-    /// vader/tools/lsp/main.vader). Decouples the per-keystroke typecheck from the
-    /// quiescent-window typecheck: the whole point of the debounce.
-    dirty:                      Map<string, bool>
+    symbols:                    Map<string, FileSymbols> = Map<string, FileSymbols> {}
+    /// The documents whose diagnostics need a (re)publish, in the order they were
+    /// marked ; a document closed loses its mark. `flush_dirty_diagnostics` drains them
+    /// once an edit burst settles (see vader/tools/lsp/main.vader). Decouples the
+    /// per-keystroke typecheck from the quiescent-window typecheck: the whole point of
+    /// the debounce.
+    dirty:                      Set<string> = Set<string> {}
     /// The open documents an edit of another may have changed, in the order they
     /// are analysed and published again while nothing else waits
     /// (`run_background`).
     background:                 string[*] = []
-    /// uri -> the files the last analysis of the document read, its own among
-    /// them: saving one publishes the document again (`handle_did_save`).
-    analysed_files:             Map<string, Set<string>> = Map<string, Set<string>> {}
-    /// uri -> the diagnostics last published for the document, whose fixes the
-    /// quick-fixes offer.
-    published:                  Map<string, Diagnostic[*]> = Map<string, Diagnostic[*]> {}
-    /// uri -> the semantic tokens last sent for the document, which a
-    /// `semanticTokens/full/delta` request diffs against.
-    semantic_tokens_sent:       Map<string, SentTokens> = Map<string, SentTokens> {}
     /// How many semantic token results were sent: the last result id.
     semantic_tokens_results:    i64 = 0
     /// The roots the host names, searched before a project's own: what the
@@ -164,61 +144,16 @@ export ServerState :: struct {
     /// alike : `--library-root` alone, when given. Empty otherwise, and the roots
     /// are then the ones `vader build` would search for the same file.
     include_flags:              string[*]
-    /// True when the client advertised
-    /// `capabilities.textDocument.definition.linkSupport = true` in
-    /// `initialize`. Drives the definition response shape: `LocationLink[]`
-    /// when supported (lets the editor underline the exact origin
-    /// range on Ctrl/Cmd-hover), `Location` otherwise.
-    definition_link_support:    bool
-    /// The `character` counting unit negotiated at `initialize`
-    /// (`general.positionEncodings`). Every byte <-> (line, character)
-    /// conversion routes through a `LineIndex` built with this. Defaults to
-    /// `Utf16`: the LSP protocol default when the client offers nothing.
-    position_encoding:          PositionEncoding
-    /// True when the client advertised
-    /// `capabilities.workspace.inlayHint.refreshSupport = true`. Lets the server
-    /// push `workspace/inlayHint/refresh` after a rebuild so the client
-    /// re-requests hints computed against the pre-edit source (e.g. right after
-    /// a format edit): otherwise their positions stay stale until the next edit.
-    inlay_refresh_support:      bool
-    /// True when the client advertised
-    /// `capabilities.workspace.semanticTokens.refreshSupport = true`: the server
-    /// then asks for the tokens again once a rebuild has typed the project, which
-    /// resolves the names the document imports.
-    semantic_tokens_refresh_support: bool = false
-    /// True when the client advertised
-    /// `capabilities.workspace.didChangeWatchedFiles.dynamicRegistration = true`:
-    /// the server can then ask to hear of the files changed outside the editor
-    /// (`register_file_watchers`).
-    watched_files_support:      bool
-    /// True when the client advertised `capabilities.workspace.applyEdit`: the
-    /// server can then edit a file it did not get a request about (the `module`
-    /// line of a file created, `handle_did_create_files`).
-    apply_edit_support:         bool = false
-    /// True when the client applies an edit it did not ask for and reports a
-    /// rename done (`capabilities.workspace.fileOperations.didRename`): the edits
-    /// of the files a rename moves then wait for `workspace/didRenameFiles`
-    /// (`handle_will_rename_files`).
-    defers_moved_edits:         bool = false
     /// The edits of the files the last `workspace/willRenameFiles` moves, by the
     /// path each file takes, until `workspace/didRenameFiles` finds them there.
     pending_moved_edits:        Map<string, JsonValue[*]> = Map<string, JsonValue[*]> {}
     /// Monotonic id for server-INITIATED requests (the `*/refresh` pushes, the
     /// watcher registration). The client's response is ignored, so uniqueness
     /// is the only requirement.
-    next_request_id:            i64
-    /// uri -> an open `.virt` document read back by the bytecode reader. Filled on
-    /// the first request that needs it, dropped on every didOpen / didChange /
-    /// didClose of that document : a large dump takes a noticeable fraction of a
-    /// second to read, and the editor asks for hints on every scroll.
-    virt_listings:              Map<string, Virt.VirtListing | Virt.VirtParseError>
-    /// uri -> the line index of an open `.virt` document, rebuilt on every didOpen
-    /// / didChange : each request on it converts a position, and indexing a large
-    /// dump costs milliseconds.
-    virt_line_indices:          Map<string, LineIndex>
+    next_request_id:            i64 = 1
     /// project folder -> what the server knows of a project its `build.vader`
     /// describes: the roots registered, the `vader info` run in flight.
-    driven:                     Map<string, DrivenProject>
+    driven:                     Map<string, DrivenProject> = Map<string, DrivenProject> {}
     /// The project folders the user was told hold both a `build.vader` and a
     /// `vader.json` (`is_decided`), forgotten once one of them goes.
     undecided:                  Set<string> = Set<string> {}
@@ -240,42 +175,19 @@ export ServerState :: struct {
     universe:                   Universe | null = null
 }
 
-export new_state :: fn(library_root: string) -> ServerState {
-    return ServerState {
-        .docs                    = Map<string, string> {},
-        .cache                   = null,
-        .cache_prev              = null,
-        .union_cache             = null,
-        .usages                  = null,
-        .workspace_root          = current_working_directory(),
-        .symbols                 = Map<string, FileSymbols> {},
-        .indices                 = Map<string, DocIndex> {},
-        .dirty                   = Map<string, bool> {},
-        .include_flags           = if library_root.byte_len() > 0 { [library_root] } else { [] },
-        .definition_link_support = false,
-        .position_encoding       = .Utf16,
-        .inlay_refresh_support   = false,
-        .watched_files_support   = false,
-        .next_request_id         = 1,
-        .virt_listings           = Map<string, Virt.VirtListing | Virt.VirtParseError> {},
-        .virt_line_indices       = Map<string, LineIndex> {},
-        .driven                  = Map<string, DrivenProject> {},
-    }
+export new_state :: fn(library_root: string) -> ServerState = ServerState {
+    .workspace_root = current_working_directory(),
+    .include_flags = if library_root.byte_len() > 0 { [library_root] } else { [] },
 }
-
-/// True for a `.virt` document: the text bytecode. The server keeps its text
-/// and answers hovers and inlay hints over its ops (`handle_virt_hover`,
-/// `handle_virt_inlay_hint`), but never analyses it as Vader source.
-///
-/// @param uri  a document uri.
-export is_virt_uri :: fn(uri: string) -> bool = uri.ends_with(".virt")
 
 /// The line index of the open `.virt` document at `uri`: its text is the
 /// index's `source` ; null when no such document is open.
 ///
 /// @param uri  a `.virt` document uri.
-export virt_line_index_for :: fn(self: ServerState, uri: string) -> LineIndex | null =
-    self.virt_line_indices[uri]
+export virt_line_index_for :: fn(self: ServerState, uri: string) -> LineIndex | null {
+    open :: open_virt_document(self, uri) else return null
+    return open.line_index
+}
 
 /// The open `.virt` document at `uri` read back by the bytecode reader ; null
 /// when no such document is open or the reader refuses it. Read once per
@@ -283,18 +195,26 @@ export virt_line_index_for :: fn(self: ServerState, uri: string) -> LineIndex | 
 ///
 /// @param uri  a `.virt` document uri.
 export virt_listing_for :: fn(self: ServerState, uri: string) -> Virt.VirtListing | null {
-    if self.virt_listings[uri] == null {
-        li :: self.virt_line_indices[uri] else return null
-        self.virt_listings[uri] = Virt.parse_virt_listing(li.source)
+    open :: open_virt_document(self, uri) else return null
+    if open.listing == null {
+        open.listing = Virt.parse_virt_listing(open.line_index.source)
     }
-    listing :: self.virt_listings[uri]
+    listing :: open.listing
     return if listing is Virt.VirtListing { listing } else { null }
+}
+
+// The open `.virt` document at `uri`, null when no such document is open.
+open_virt_document :: fn(self: ServerState, uri: string) -> VirtDocument | null {
+    open :: self.documents[uri] else return null
+    content :: open.content
+    return if content is VirtDocument { content } else { null }
 }
 
 /// Look up the current text of `uri`, or `null` if the client never
 /// opened it (or closed it since).
 export source_for :: fn(self: ServerState, uri: string) -> string | null {
-    return self.docs[uri]
+    open :: self.documents[uri] else return null
+    return open.text
 }
 
 /// Text of the file at `path`, preferring the open-document overlay (so unsaved
@@ -305,8 +225,8 @@ export source_for :: fn(self: ServerState, uri: string) -> string | null {
 ///
 export source_for_path :: fn(self: ServerState, path: string) -> string {
     file :: self.opened_path(path)
-    open :: self.docs[file.to_uri().to_string()]
-    if open is string { 
+    open :: self.source_for(file.to_uri().to_string())
+    if open != null {
         return open
     }
     disk :: read_file_string(file)
@@ -320,11 +240,11 @@ export source_for_path :: fn(self: ServerState, path: string) -> string {
 /// document's own, or one built from the disk source. The single resolution
 /// point for encoding a cross-file span's `character` offsets.
 export line_index_for_path :: fn(self: ServerState, path: string) -> LineIndex {
-    open :: self.indices[self.opened_path(path).to_uri().to_string()]
+    open :: self.index_for(self.opened_path(path).to_uri().to_string())
     if open != null {
         return open.line_index
     }
-    return new_line_index(self.source_for_path(path), self.position_encoding)
+    return new_line_index(self.source_for_path(path), self.client.position_encoding)
 }
 
 /// The 1-based line and codepoint column a `Span` gives the LSP position
@@ -337,11 +257,12 @@ export line_index_for_path :: fn(self: ServerState, path: string) -> LineIndex {
 export span_point :: fn(self: ServerState, path: string, line: i32, character: i32) -> [i32, i32] =
     [line + 1, lsp_span_column(self.line_index_for_path(path), line, character)]
 
-/// Look up the per-document index for `uri`. Returns `null` when the
-/// document was never opened, or after didClose. The two callers
-/// (definition + hover) both swallow `null` into a JsonNull response.
+/// The index of the open document `uri`, null when no Vader source is open there: it
+/// was never opened, it was closed, or it is a `.virt` document.
 export index_for :: fn(self: ServerState, uri: string) -> DocIndex | null {
-    return self.indices[uri]
+    open :: self.documents[uri] else return null
+    content :: open.content
+    return if content is DocIndex { content } else { null }
 }
 
 /// The typed project of `file_path` when one is cached already, null otherwise:
@@ -365,8 +286,8 @@ export warm_typed_project :: fn(self: ServerState, file_path: string) -> Project
 
 /// Load + typecheck the project rooted at `file_path`, reusing the cache when
 /// no document changed since (the cache is cleared on every didOpen /
-/// didChange / didClose). Module files are read through the in-memory `docs`
-/// overlay first, so the result reflects unsaved edits, not the last-saved
+/// didChange / didClose). Module files are read through the overlay of the
+/// open documents first, so the result reflects unsaved edits, not the last-saved
 /// file. The four typed handlers (hover, diagnostics, inlay, signature) all
 /// route through here, so a burst of requests between two edits pays a single
 /// load+typecheck.
@@ -539,7 +460,7 @@ learn_expanded_copies :: fn(self: ServerState, loaded: LoadedProject, entry: str
                 write_text(copy, source.content)
             }
         }
-        open :: self.docs[copy.to_uri().to_string()] else continue
+        open :: self.source_for(copy.to_uri().to_string()) else continue
         if open != source.content && !holds(copy, source.content) {
             write_text(copy, source.content)
         }
@@ -567,26 +488,30 @@ export source_file_for_path :: fn(
 
 /// Build a filesystem-path -> current-text overlay from every open document,
 /// for the resolver to consult before the disk, to discover modules as to read
-/// them. `docs` is keyed by uri ; the loader reads by path, so each key gives
+/// them. `documents` is keyed by uri ; the loader reads by path, so each key gives
 /// way to its path. An empty document is left to the disk.
 ///
 /// @param self  the server state, holding the open documents.
 export doc_overlay :: fn(self: ServerState) -> Map<string, string> {
     overlay :: Map<string, string> {}
-    for [uri, text] in self.docs {
+    for [uri, open] in self.documents {
         path :: path_of_uri(uri) else continue
-        if text != "" {
-            overlay[path] = text
+        if open.text != "" {
+            overlay[path] = open.text
         }
     }
     return overlay
 }
 
-// A `.virt` document's text arrived : index its lines now, read it back on the
-// first request that needs the module.
-track_virt_document :: fn(self: ServerState, uri: string, text: string) -> void {
-    self.virt_listings.remove(uri)
-    self.virt_line_indices[uri] = new_line_index(text, self.position_encoding)
+// Take `text` as the text of the document `uri`, open from now on if it was not.
+take_text :: fn(self: ServerState, uri: string, text: string) -> void {
+    content :: read_content(uri, text, self.client.position_encoding)
+    open :: self.documents[uri] else {
+        self.documents[uri] = OpenDocument { .text, .content }
+        return
+    }
+    open.text = text
+    open.content = content
 }
 
 /// `textDocument/didOpen` handler. Params shape:
@@ -596,12 +521,10 @@ export handle_did_open :: fn(self: ServerState, params: JsonValue) -> void {
     uri :: position_uri(params)
     if uri.byte_len() == 0 { return }
     text :: get_string(td, "text")
-    self.docs[uri] = text
+    take_text(self, uri, text)
     if is_virt_uri(uri) {
-        track_virt_document(self, uri, text)
         return
     }
-    self.indices[uri] = build_index(uri, text, self.position_encoding)
     forget_analyses(self)
     note_changed_document(self, uri)
     publish_diagnostics_for_uri(self, uri, run_the_vm = true)
@@ -615,13 +538,12 @@ export handle_did_save :: fn(self: ServerState, params: JsonValue) -> void {
     uri :: position_uri(params)
     path :: path_of_uri(uri) else return
     describe_again_if_driver(self, path)
-    if !(uri in self.docs) || is_virt_uri(uri) {
+    if uri !in self.documents || is_virt_uri(uri) {
         return
     }
     // Only a document matching the disk bakes on the VM. A pending mark would
     // publish it again without those values.
-    if uri in self.dirty {
-        self.dirty.remove(uri)
+    if self.dirty.remove(uri) {
         forget_analyses(self)
     }
     publish_diagnostics_for_uri(self, uri, run_the_vm = true)
@@ -634,15 +556,15 @@ export handle_did_save :: fn(self: ServerState, params: JsonValue) -> void {
 // background instead (`queue_readers`), since each costs an analysis of its own.
 mark_readers :: fn(self: ServerState, changed: string, path: string) -> void {
     for uri in readers_of_file(self, changed, path) {
-        self.dirty[uri] = true
+        self.dirty.add(uri)
     }
 }
 
 // The open documents but `changed` whose last analysis read the file `path`.
 readers_of_file :: fn(self: ServerState, changed: string, path: string) -> string[] {
     readers: string[*]: []
-    for [uri, files] in self.analysed_files {
-        if uri != changed && files.contains(path) {
+    for [uri, open] in self.documents {
+        if uri != changed && path in open.analysed_files {
             readers.push(uri)
         }
     }
@@ -694,16 +616,14 @@ export handle_did_change :: fn(self: ServerState, params: JsonValue) -> void {
     if changes !is JsonArray {
         return
     }
-    text := self.docs[uri] else ""
+    text := self.source_for(uri) else ""
     for change in changes.items {
-        text = apply_change(text, change, self.position_encoding)
+        text = apply_change(text, change, self.client.position_encoding)
     }
-    self.docs[uri] = text
+    take_text(self, uri, text)
     if is_virt_uri(uri) {
-        track_virt_document(self, uri, text)
         return
     }
-    self.indices[uri] = build_index(uri, text, self.position_encoding)
     note_changed_document(self, uri)
     // The sites of a find-usages moved with the text.
     self.usages = null
@@ -711,7 +631,7 @@ export handle_did_change :: fn(self: ServerState, params: JsonValue) -> void {
     // cache so requests during the edit burst don't each re-typecheck ;
     // just mark diagnostics dirty. The single rebuild + publish fires
     // at the burst settle point via `flush_dirty_diagnostics`.
-    self.dirty[uri] = true
+    self.dirty.add(uri)
 }
 
 /// `textDocument/didClose` handler. Drops the document and pushes an empty
@@ -734,7 +654,7 @@ differs_from_disk :: fn(self: ServerState, uri: string) -> bool {
     if is_virt_uri(uri) {
         return false
     }
-    text :: self.docs[uri] else return false
+    text :: self.source_for(uri) else return false
     path :: path_of_uri(uri) else return false
     disk :: read_file_string(path) else return true
     return text != disk
@@ -742,30 +662,23 @@ differs_from_disk :: fn(self: ServerState, uri: string) -> bool {
 
 // Forget the document at `uri` and clear its diagnostics on the client.
 drop_document :: fn(self: ServerState, uri: string) -> void {
-    // Removed rather than blanked: a blanked entry still answers as a real one.
-    self.docs.remove(uri)
+    self.documents.remove(uri)
     if is_virt_uri(uri) {
-        self.virt_line_indices.remove(uri)
-        self.virt_listings.remove(uri)
         return
     }
     forget_analyses(self)
     close_shared_document(self, uri)
-    self.dirty.remove(uri)
-    self.analysed_files.remove(uri)
-    self.published.remove(uri)
-    self.semantic_tokens_sent.remove(uri)
-    self.indices.remove(uri)
+    _ :: self.dirty.remove(uri)
     clear_diagnostics_for_uri(uri)
 }
 
-/// Recompute + publish diagnostics for every document a didChange marked dirty
+/// Recompute + publish diagnostics for every document marked dirty
 /// since the last flush, then clear the dirty set. The event loop
 /// (vader/tools/lsp/main.vader) calls this once an edit burst settles, so the project
 /// is type-checked once per quiescent window instead of once per keystroke.
 /// Nulls the cache before each publish so diagnostics reflect the current text,
 /// not the stale typed project served during the burst. A doc closed mid-burst
-/// is simply absent: `handle_did_close` removes its key.
+/// is simply absent: `handle_did_close` removes its mark.
 ///
 /// A message that arrives between two documents stops the flush: each takes an
 /// analysis of its own, a save can mark every document that imports the file,
@@ -774,12 +687,12 @@ drop_document :: fn(self: ServerState, uri: string) -> void {
 export flush_dirty_diagnostics :: fn(self: ServerState) -> void {
     // Taken out first: publishing can mark documents again (a driven project
     // settling on its roots), and those marks are the next flush's.
-    uris :: self.dirty.keys().collect()
+    uris :: self.dirty.collect()
     self.dirty.clear()
     for i in 0..<uris.len() {
         if i > 0 && poll_pending(0) {
             for left in i..<uris.len() {
-                self.dirty[uris[left]] = true
+                self.dirty.add(uris[left])
             }
             break
         }
@@ -792,12 +705,12 @@ export flush_dirty_diagnostics :: fn(self: ServerState) -> void {
     // pre-edit source: most visibly right after a format edit, where every
     // position shifts. Ask the client to re-request them (LSP §3.17). Without
     // this the hints hang at their old positions until an unrelated edit.
-    if uris.len() > 0 && self.inlay_refresh_support {
+    if uris.len() > 0 && self.client.inlay_refresh {
         send_inlay_hint_refresh(self)
     }
     // The tokens a client fetched during the edit only knew the file: the names
     // it imports resolve against the typed project the rebuild just cached.
-    if uris.len() > 0 && self.semantic_tokens_refresh_support {
+    if uris.len() > 0 && self.client.semantic_tokens_refresh {
         send_request(self, "workspace/semanticTokens/refresh", JsonNull {})
     }
 }
@@ -855,7 +768,7 @@ send_request :: fn(self: ServerState, method: string, params: JsonValue) -> void
 ///
 /// @param self  the server state, holding the client's capabilities.
 export register_file_watchers :: fn(self: ServerState) -> void {
-    if !self.watched_files_support {
+    if !self.client.watched_files {
         return
     }
     watchers: JsonValue[*]: []
@@ -895,7 +808,7 @@ export handle_did_change_watched_files :: fn(self: ServerState, params: JsonValu
     for change in changes.items {
         uri :: canonical_uri(get_string(change, "uri"))
         path :: path_of_uri(uri) else continue
-        if self.docs[uri] != null {
+        if uri in self.documents {
             if !is_deletion(change, path) {
                 continue
             }
@@ -911,10 +824,10 @@ export handle_did_change_watched_files :: fn(self: ServerState, params: JsonValu
     self.projects.clear()
     self.union_cache = null
     self.wit_stage = WitStage {}
-    for [uri, _] in self.docs {
+    for [uri, _] in self.documents {
         path :: path_of_uri(uri) else continue
         if !is_virt_uri(uri) && touches_document(changed, path) {
-            self.dirty[uri] = true
+            self.dirty.add(uri)
         }
     }
 }
@@ -963,7 +876,7 @@ export has_background :: fn(self: ServerState) -> bool = !self.background.is_emp
 export run_background :: fn(self: ServerState) -> void {
     uri :: self.background[0]
     path :: path_of_uri(uri)
-    if path is UriError || !(uri in self.docs) || uri in self.dirty {
+    if path is UriError || uri !in self.documents || uri in self.dirty {
         _ :: self.background.remove_where((u) -> u == uri)
         return
     }
@@ -976,12 +889,7 @@ export run_background :: fn(self: ServerState) -> void {
     publish_diagnostics_for_uri(self, uri)
 }
 
-/// True iff a didChange has left some document's diagnostics pending a publish.
+/// True iff some document's diagnostics are pending a publish.
 /// Drives the debounce gate in the event loop.
-export has_dirty :: fn(self: ServerState) -> bool {
-    for [_, needs_publish] in self.dirty {
-        if needs_publish { return true }
-    }
-    return false
-}
+export has_dirty :: fn(self: ServerState) -> bool = !self.dirty.is_empty()
 

@@ -1,0 +1,37 @@
+// vader/tools/lsp/analysis/client_capabilities: what the client can do.
+
+module "vader/tools/lsp/analysis"
+
+import "vader/tools/lsp/protocol"
+
+/// What the client said at `initialize` that it can do (`client_capabilities_of`). The
+/// defaults are what the protocol has the server assume of a client that says nothing.
+export ClientCapabilities :: struct {
+    /// `textDocument.definition.linkSupport`. Drives the definition response shape:
+    /// `LocationLink[]` when supported (lets the editor underline the exact origin
+    /// range on Ctrl/Cmd-hover), `Location` otherwise.
+    definition_links: bool = false
+    /// The `character` counting unit negotiated (`general.positionEncodings`). Every
+    /// byte <-> (line, character) conversion routes through a `LineIndex` built with
+    /// this.
+    position_encoding: PositionEncoding = .Utf16
+    /// `workspace.inlayHint.refreshSupport`. Lets the server push
+    /// `workspace/inlayHint/refresh` after a rebuild so the client re-requests hints
+    /// computed against the pre-edit source (e.g. right after a format edit):
+    /// otherwise their positions stay stale until the next edit.
+    inlay_refresh: bool = false
+    /// `workspace.semanticTokens.refreshSupport`: the server then asks for the tokens
+    /// again once a rebuild has typed the project, which resolves the names the
+    /// document imports.
+    semantic_tokens_refresh: bool = false
+    /// `workspace.didChangeWatchedFiles.dynamicRegistration`: the server can then ask
+    /// to hear of the files changed outside the editor (`register_file_watchers`).
+    watched_files: bool = false
+    /// `workspace.applyEdit`: the server can then edit a file it did not get a request
+    /// about (the `module` line of a file created, `handle_did_create_files`).
+    apply_edit: bool = false
+    /// The client applies an edit it did not ask for and reports a rename done
+    /// (`workspace.fileOperations.didRename`): the edits of the files a rename moves
+    /// then wait for `workspace/didRenameFiles` (`handle_will_rename_files`).
+    defers_moved_edits: bool = false
+}

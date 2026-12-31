@@ -1,0 +1,69 @@
+// vader/tools/lsp/analysis/open_document: what the server keeps of a document the
+// client has open.
+//
+// A document is dropped whole on didClose (`drop_document`): what a handler
+// remembers of one goes here rather than in a table of `ServerState`, where it would
+// outlive it.
+
+module "vader/tools/lsp/analysis"
+
+import "std/collections"
+import "std/string"
+import "toolchain/diagnostics"
+import "vader/tools/lsp/protocol"
+
+Virt :: import "vader/front/virt"
+
+/// A document the client has open.
+export OpenDocument :: struct {
+    /// The text the client sees, its unsaved edits included.
+    text: string
+    /// What the server reads in that text, made again on every didOpen / didChange:
+    /// the goto-def and hover index of a Vader source, or the lines of a `.virt`.
+    content: DocIndex | VirtDocument
+    /// The files the last analysis of the document read, its own among them: saving
+    /// one publishes the document again (`handle_did_save`).
+    analysed_files: Set<string> = Set<string> {}
+    /// The diagnostics last published, whose fixes the quick-fixes offer.
+    published: Diagnostic[*] = []
+    /// The semantic tokens last sent, which a `semanticTokens/full/delta` request
+    /// diffs against.
+    semantic_tokens_sent: SentTokens | null = null
+}
+
+/// The text of a `.virt` document, the text bytecode.
+export VirtDocument :: struct {
+    /// Each request on the document converts a position, and indexing a large dump
+    /// costs milliseconds.
+    line_index: LineIndex
+    /// The document read back by the bytecode reader, or its refusal ; null until the
+    /// first request that needs it. A large dump takes a noticeable fraction of a
+    /// second to read, and the editor asks for hints on every scroll.
+    listing: Virt.VirtListing | Virt.VirtParseError | null = null
+}
+
+/// Semantic tokens sent for a document, under the result id they were sent with.
+export SentTokens :: struct {
+    id: string
+    /// The 5-tuples, as the protocol carries them.
+    data: i32[*]
+}
+
+/// True for a `.virt` document: the text bytecode. The server keeps its text
+/// and answers hovers and inlay hints over its ops (`handle_virt_hover`,
+/// `handle_virt_inlay_hint`), but never analyses it as Vader source.
+///
+/// @param uri  a document uri.
+export is_virt_uri :: fn(uri: string) -> bool = uri.ends_with(".virt")
+
+// What the server reads in `text`, the text of the document `uri`.
+read_content :: fn(
+    uri: string,
+    text: string,
+    encoding: PositionEncoding,
+) -> DocIndex | VirtDocument {
+    if is_virt_uri(uri) {
+        return VirtDocument { .line_index = new_line_index(text, encoding) }
+    }
+    return build_index(uri, text, encoding)
+}

@@ -53,7 +53,7 @@ export handle_code_action :: fn(state: ServerState, params: JsonValue) -> JsonVa
         .program = sf.program,
         .importable = (name) -> importable_into(state, file_path, cached.project, name),
     }
-    li :: new_line_index(sf.content, state.position_encoding)
+    li :: new_line_index(sf.content, state.client.position_encoding)
 
     items: JsonValue[*]: []
     items.push_all(quick_fixes(state, uri, params, sf.content, li))
@@ -83,10 +83,10 @@ quick_fixes :: fn(
     if uri in state.dirty || !asks_for(params, "quickfix") {
         return out
     }
-    published :: state.published[uri] else return out
+    open :: state.documents[uri] else return out
     first :: range_field(params, "start", "line")
     last :: range_field(params, "end", "line")
-    for d in published {
+    for d in open.published {
         if d.primary.end.line - 1 < first || d.primary.start.line - 1 > last {
             continue
         }

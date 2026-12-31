@@ -18,9 +18,7 @@ import "vader/support/version"
 import "vader/tools/lsp/analysis"
 import "vader/tools/lsp/protocol"
 
-/// Build the response payload for `initialize` and remember the
-/// client-side capability flags that downstream handlers care about
-/// (today : `textDocument.definition.linkSupport`).
+/// Build the response payload for `initialize` and remember what the client can do.
 ///
 /// Capabilities advertised :
 ///   - `textDocumentSync` incremental (a `didChange` sends the ranges it
@@ -32,21 +30,19 @@ import "vader/tools/lsp/protocol"
 /// @param params  the JSON params block from the request.
 /// @return        the JSON value to ship back as the `result` field.
 export handle_initialize :: fn(state: ServerState, params: JsonValue) -> JsonValue {
-    state.definition_link_support = read_definition_link_support(params)
-    state.inlay_refresh_support = read_inlay_refresh_support(params)
-    state.semantic_tokens_refresh_support = read_semantic_tokens_refresh_support(params)
-    state.watched_files_support = read_watched_files_support(params)
-    state.apply_edit_support = read_apply_edit_support(params)
-    state.defers_moved_edits = state.apply_edit_support && read_did_rename_support(params)
-    state.position_encoding = negotiate_position_encoding(params)
+    client :: client_capabilities_of(params)
+    state.client = client
     root :: workspace_root_of(params)
     if root != null {
         state.workspace_root = root
     }
-    log_info("vader-lsp: client.linkSupport=${state.definition_link_support} positionEncoding=${position_encoding_kind(state.position_encoding)}")
+    encoding :: position_encoding_kind(client.position_encoding)
+    log_info(
+        "vader-lsp: client.linkSupport=${client.definition_links} positionEncoding=${encoding}",
+    )
     log_info(toolchain_home_line())
 
-    capabilities :: server_capabilities(state.position_encoding)
+    capabilities :: server_capabilities(client.position_encoding)
 
     server_info :: Map<string, JsonValue> {}
     server_info["name"]    = JsonString("vader-lsp")
@@ -56,6 +52,20 @@ export handle_initialize :: fn(state: ServerState, params: JsonValue) -> JsonVal
     result["capabilities"] = capabilities
     result["serverInfo"]   = JsonObject { .entries = server_info }
     return JsonObject { .entries = result }
+}
+
+// What the client says it can do in `params`, those of `initialize`.
+client_capabilities_of :: fn(params: JsonValue) -> ClientCapabilities {
+    apply_edit :: read_apply_edit_support(params)
+    return ClientCapabilities {
+        .definition_links = read_definition_link_support(params),
+        .position_encoding = negotiate_position_encoding(params),
+        .inlay_refresh = read_inlay_refresh_support(params),
+        .semantic_tokens_refresh = read_semantic_tokens_refresh_support(params),
+        .watched_files = read_watched_files_support(params),
+        .apply_edit,
+        .defers_moved_edits = apply_edit && read_did_rename_support(params),
+    }
 }
 
 // What `$VADER_HOME` did to this session, logged once at startup.

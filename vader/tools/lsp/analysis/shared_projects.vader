@@ -135,7 +135,7 @@ export note_changed_document :: fn(self: ServerState, uri: string) -> void {
 /// project with no document left goes. Its file is to be read again, from the
 /// disk.
 ///
-/// @param uri  a document's URI, already out of `self.docs`.
+/// @param uri  a document's URI, already out of `self.documents`.
 export close_shared_document :: fn(self: ServerState, uri: string) -> void {
     path :: path_of_uri(uri) else return
     gone: string[*]: []
