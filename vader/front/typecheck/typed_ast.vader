@@ -4,10 +4,7 @@
 // expression / local / decl / param types, struct & trait decls, narrowing
 // stacks, cross-module type caches, and so on, each populated by its
 // producing pass (`decl.vader`, `stmt.vader`, `field.vader`, `narrow.vader`,
-// the orchestrator, ...). Most tables are span-keyed (`line:col`), the same
-// convention as `vader/front/resolver/body.vader::ResolvedFile.idents` ; the
-// id-stable tables (`expr_types` by `Expr.id`, `decl_types` by `Symbol.id`)
-// note their key in their own field doc.
+// the orchestrator, ...). Its fields say what each table is keyed by.
 
 module "vader/front/typecheck"
 
@@ -398,17 +395,15 @@ export VariadicArguments :: struct {
     elements: AST.Expr[*]
 }
 
-/// Per-module typechecker output. Every span-keyed side-table uses the
-/// `i64` key produced by `scope.node.span.hash()`: packed
-/// `(line << 32) | column`. Consumers walk the resolved AST and look
-/// up types by span.
+/// Per-module typechecker output. A table keyed by an `i64` takes a node id, by an
+/// `i32` a symbol id, both unique in a project ; by a `u64`, a `Span.hash()`.
 export TypedProgram :: struct {
     /// The upstream resolver's output for this module.
     resolved: ResolvedModule
 
     /// Type of every value-position expression. Keyed by `Expr.id`, minted
     /// by `assign_node_ids` at parse time.
-    expr_types: Map<i64, Type>
+    expr_types: Map<i64, Type> = Map<i64, Type> {}
 
     /// Target type of every implicit `.into()` coercion, keyed by the
     /// coerced value expression's `Expr.id`. Written by `coerce.vader::
@@ -419,13 +414,13 @@ export TypedProgram :: struct {
     /// ghost `.into()` at the value's end, and by the lowering where a value's
     /// slot type is not at hand (`lower_converted`, a destructured leaf) ; the
     /// `into` that runs is the one the call-site record names.
-    into_coercions: Map<i64, Type>
+    into_coercions: Map<i64, Type> = Map<i64, Type> {}
 
     /// Type of every `:=` / `::` local binding, keyed by binding span
     /// (the span on `SimpleBinding` / `RestBinding`, not the LetStmt)
     /// via `Span.hash()`: the file's string hash folded with the start
     /// line/column (`lib/toolchain/span/span.vader`).
-    local_types: Map<u64, Type>
+    local_types: Map<u64, Type> = Map<u64, Type> {}
 
     /// The `:=` / `::` locals whose type is not written, keyed as `local_types` :
     /// such a local holds the type of its first value, and a T3063 on a write to it
@@ -439,13 +434,13 @@ export TypedProgram :: struct {
     /// lowerer reads to pick the buffer's element kind, so leaving it at `?[]`
     /// allocates a BOXED buffer that the (now concrete) reads and writes access
     /// as packed elements. Only empty-array bindings are recorded.
-    empty_array_inits: Map<u64, i64>
+    empty_array_inits: Map<u64, i64> = Map<u64, i64> {}
 
     /// Type of every top-level decl (FnDecl, StructDecl, ConstDecl...).
     /// Keyed by `Symbol.id`, globally unique within a `LoadedProject`: a
     /// span would collide across the files of a module (two decls at the
     /// same `(line, col)`).
-    decl_types: Map<i32, Type>
+    decl_types: Map<i32, Type> = Map<i32, Type> {}
 
     /// The C shape of an `@extern` whose call has another, keyed like
     /// `decl_types`: every parameter in the order C takes them, and C's own
@@ -456,11 +451,11 @@ export TypedProgram :: struct {
     /// body, keyed by the member's node id: a member has no resolver `Symbol`, and
     /// one declared for an impl from its trait is written nowhere, so its span
     /// keys nothing.
-    impl_method_decl_types: Map<i64, Type>
+    impl_method_decl_types: Map<i64, Type> = Map<i64, Type> {}
 
     /// Type of every fn / lambda parameter, keyed by `FnParam.span`
     /// via `Span.hash()`.
-    param_types: Map<u64, Type>
+    param_types: Map<u64, Type> = Map<u64, Type> {}
 
     /// The parameters whose default is `@call_site()`, keyed like `param_types`:
     /// a release build reads each as `null`.
@@ -470,7 +465,7 @@ export TypedProgram :: struct {
     /// fn signatures, struct field types, etc. Keyed by the expression's
     /// own span via `Span.hash()` so downstream passes can reuse what
     /// `type_from_expr` already computed.
-    type_expr_types: Map<u64, Type>
+    type_expr_types: Map<u64, Type> = Map<u64, Type> {}
 
     /// `StructDecl` keyed by the symbol's id. Populated by `decl.vader`
     /// while it mints struct types, for what a declaration says beyond its
@@ -478,7 +473,7 @@ export TypedProgram :: struct {
     /// Project-wide once `broadcast_struct_decls`
     /// runs: one instance every module shares, so iterating it yields every
     /// module's structs, and only `declare_module` may write it.
-    struct_decls: Map<i32, AST.StructDecl>
+    struct_decls: Map<i32, AST.StructDecl> = Map<i32, AST.StructDecl> {}
 
     /// How many expressions were typed as a type or as a list of types, the callee of a
     /// conversion (`u64(x)`) left out. A module with none, and no `type` written, hands no
@@ -493,20 +488,20 @@ export TypedProgram :: struct {
     /// `TraitDecl` keyed by the symbol's id. Same shape as
     /// `struct_decls` ; consumed by orchestrate's T3036 check. Project-wide and
     /// shared once `cross_publish_trait_decls` runs.
-    trait_decls: Map<i32, AST.TraitDecl>
+    trait_decls: Map<i32, AST.TraitDecl> = Map<i32, AST.TraitDecl> {}
 
     /// `Symbol.id -> FnDecl` for every top-level fn (and impl method).
     /// Lets call-site code reach the fn's `type_params` (with bounds)
     /// without re-walking the AST. Populated at `declare_module` time, then
     /// project-wide and shared once `cross_publish_fn_decls` runs, so nothing
     /// else may write it: a module's own fns are its `resolved.fn_overloads`.
-    fn_decls: Map<i32, AST.FnDecl>
+    fn_decls: Map<i32, AST.FnDecl> = Map<i32, AST.FnDecl> {}
 
     /// Owner module of each trait: used when resolving trait method
     /// signatures so cross-module `Iterator<T>.next` types `T` against
     /// std/core's resolved.idents, not the entry's. Keyed by the
     /// trait's Symbol id, populated and shared alongside `trait_decls`.
-    trait_decl_owners: Map<i32, ResolvedModule>
+    trait_decl_owners: Map<i32, ResolvedModule> = Map<i32, ResolvedModule> {}
 
     /// The impls of the whole project, the same set in every module of it.
     impl_tables: ImplTables = ImplTables {}
@@ -515,28 +510,23 @@ export TypedProgram :: struct {
     /// Grouped because they are one machine: an entry in `bindings` is only
     /// live while its generation in `kill_gens` still matches, so a reader
     /// that consults one without the other is wrong. See `NarrowState`.
-    narrow: NarrowState
+    narrow: NarrowState = NarrowState {}
 
-    /// Per-ImportBinding redirect table : `Symbol.id -> ImportTarget`.
-    /// Populated by `vader/front/resolver/wire.vader::wire_imports` ; null
-    /// for single-module pipelines where no wire pass ran. When set,
-    /// `infer_ident` / `infer_field` consult it to follow named
-    /// imports to their concrete export symbol's type.
-    import_targets: ImportTargetTable | null
+    /// What each import binding names, by the binding's symbol id
+    /// (`vader/front/resolver/wire.vader::wire_imports`) ; empty for a module
+    /// checked alone.
+    import_targets: ImportTargetTable = ImportTargetTable {}
 
-    /// Cross-module type cache : `Symbol.id -> declared Type` for
-    /// every external symbol reachable via `import_targets`.
-    /// Populated by the multi-module orchestrator after typing each
-    /// module's decls. `type_of_symbol` falls back to this when the
-    /// per-module `decl_types[sym.defined_at.hash()]` misses (the
-    /// symbol's `defined_at` is in another module).
-    external_types: Map<i32, Type>
+    /// The declared type of the symbols of other modules, by symbol id: what
+    /// `type_of_symbol` reads when `decl_types` has no entry. Filled once every
+    /// module is declared.
+    external_types: Map<i32, Type> = Map<i32, Type> {}
 
     /// Per-namespace export tables : `module_id -> field_name -> Type`.
     /// Populated alongside `external_types` for every namespace
     /// `name :: import "p"` binding. Consumed by `field.vader` so
     /// `mod.foo` accesses can resolve to the export's concrete type.
-    namespace_exports: Map<string, Map<string, Type>>
+    namespace_exports: Map<string, Map<string, Type>> = Map<string, Map<string, Type>> {}
 
     /// Exported FN members per namespace, every overload in declaration order :
     /// `module_id -> fn_name -> candidates`. Populated alongside
@@ -544,28 +534,25 @@ export TypedProgram :: struct {
     /// namespace-qualified call (`mod.foo(...)`) picks among them as a bare call
     /// does (`call.vader::pick_overload`), then reorders named args and fills
     /// omitted defaults from the declaration it picked.
-    namespace_fn_overloads: Map<string, Map<string, FnCandidate[*]>>
+    namespace_fn_overloads: Map<string, Map<string, FnCandidate[*]>> =
+        Map<string, Map<string, FnCandidate[*]>> {}
 
-    /// `std/core` exported symbols indexed by name. Populated by
-    /// the orchestrator after loading core, consumed by passes that
-    /// need to refer to core types (Range, Field, Display, Error,
-    /// Iterator, ...) without going through a user-side import.
     /// Well-known `std/core` struct symbols synthesised without a source span
     /// (`Range` for `a..b`, `Field` for `@fields`). Populated once from core by
     /// the orchestrator.
-    range_symbol: Symbol | null
-    field_symbol: Symbol | null
+    range_symbol: Symbol | null = null
+    field_symbol: Symbol | null = null
     /// `std/core`'s `SourceLocation`, what `@call_site()` gives.
     source_location_symbol: Symbol | null = null
     /// `std/core`'s `Equals` trait symbol: the trait every enum implements with
     /// no impl (`has_builtin_impl`). Populated once from core by the orchestrator.
-    equals_symbol: Symbol | null
+    equals_symbol: Symbol | null = null
     /// `std/core`'s `Iterator` trait symbol: the trait a `generator`'s state
     /// struct is a value of. Populated once from core by the orchestrator.
-    iterator_symbol: Symbol | null
+    iterator_symbol: Symbol | null = null
     /// `std/core`'s `DecoratorTarget` enum symbol: the type of the places a
     /// decorator declaration names. Populated once from core by the orchestrator.
-    decorator_target_symbol: Symbol | null
+    decorator_target_symbol: Symbol | null = null
     /// `std/core`'s `Intrinsic` trait symbol: the operations the compiler
     /// serves with an op, whose members are called on the trait. Populated once
     /// from core by the orchestrator.
@@ -581,7 +568,7 @@ export TypedProgram :: struct {
     /// The decorators of the compiler `std/core` declares, keyed by name: where a
     /// compiler decorator is written, its declaration says the places it takes.
     /// Populated once from core by the orchestrator.
-    compiler_decorator_symbols: Map<string, Symbol>
+    compiler_decorator_symbols: Map<string, Symbol> = Map<string, Symbol> {}
     /// The `std/runtime/scheduler` functions the compiler calls : one record for
     /// the whole project, null when it never loads the scheduler. It then runs on
     /// one thread, and a value built on first use needs no gate.
@@ -605,7 +592,8 @@ export TypedProgram :: struct {
     /// `TypedProgram` covers a whole module: two files of one module may import
     /// different modules, or the same one under different modifier lists, and
     /// neither may lend its names to the other.
-    imported_fn_overloads: Map<string, Map<string, FnCandidate[*]>>
+    imported_fn_overloads: Map<string, Map<string, FnCandidate[*]>> =
+        Map<string, Map<string, FnCandidate[*]>> {}
 
     /// The module of each file whose default values are checked here: a default an
     /// imported function declares resolves its `x.f()` as its own file does
@@ -622,7 +610,7 @@ export TypedProgram :: struct {
     /// type to harvest type-param bindings before substituting the
     /// return type: the curried fn keeps the un-substituted
     /// signature for display.
-    ufcs_receiver_types: Map<i64, Type>
+    ufcs_receiver_types: Map<i64, Type> = Map<i64, Type> {}
 
     /// Callee id -> the fn typecheck chose for the call : the fn a UFCS `x.f(...)`
     /// dispatched to (keyed by the `FieldExpr`), the overload a direct call to
@@ -634,35 +622,35 @@ export TypedProgram :: struct {
     /// the winner later gives a second answer to a question already answered,
     /// from a different candidate set : a search over every loaded module reaches
     /// fns this file imports only behind a namespace alias, or not at all.
-    chosen_fns: Map<i64, FnCandidate>
+    chosen_fns: Map<i64, FnCandidate> = Map<i64, FnCandidate> {}
 
     /// `FieldExpr` id -> the impl method a call `x.m(...)` dispatched to. Read by
     /// tooling: the lowerer finds the impl member from the receiver itself.
-    chosen_impl_methods: Map<i64, ImplMethod>
+    chosen_impl_methods: Map<i64, ImplMethod> = Map<i64, ImplMethod> {}
 
     /// `FieldExpr` id -> the members a callee is offered by several impls of one
     /// trait (`Add<f64>`, `Add<Vec2>`) ; the call picks among them by its arguments.
-    overloaded_members: Map<i64, ImplMethod[]>
+    overloaded_members: Map<i64, ImplMethod[]> = Map<i64, ImplMethod[]> {}
 
     /// Integer literal id -> a literal `check_expr` left free that does not fit the
     /// `i32` it defaults to: T3066 unless a later context repins it
     /// (`report_literals_past_default`).
-    literals_past_default: Map<i64, AST.IntLitExpr>
+    literals_past_default: Map<i64, AST.IntLitExpr> = Map<i64, AST.IntLitExpr> {}
 
     /// `FieldExpr` id -> the static member a `Type.member` access names. Read by
     /// the lowerer, which calls the owner's impl member directly, with no
     /// receiver.
-    static_members: Map<i64, StaticMember>
+    static_members: Map<i64, StaticMember> = Map<i64, StaticMember> {}
 
     /// Type-parameter symbol id -> the traits of its bound. A project check
     /// shares ONE table across every module (`broadcast_type_param_bounds`), so a
     /// call reaches the bounds of an imported callee (T3006).
-    type_param_bound_traits: Map<i32, TypeParamBound>
+    type_param_bound_traits: Map<i32, TypeParamBound> = Map<i32, TypeParamBound> {}
 
     /// Struct symbol id -> the bounds its declaration puts on its type arguments,
     /// shared across modules like `type_param_bound_traits`. A struct literal meets
     /// them (T3006).
-    struct_bounds: Map<i32, ArgBound[*]>
+    struct_bounds: Map<i32, ArgBound[*]> = Map<i32, ArgBound[*]> {}
 
     /// The call whose `FieldExpr` callee is being typed: `T.zero()` for `T.zero`. Set
     /// by the call right before it types its callee, so a member access can tell a
@@ -703,7 +691,8 @@ export TypedProgram :: struct {
     /// struct's fields from here, not from its `StructDecl`: the declarations fill it
     /// with the fields each struct writes, `expand_struct_spreads` with those it
     /// receives. Project-wide and shared alongside `struct_decls`.
-    struct_fields: Map<i32, Map<string, StructFieldInfo>>
+    struct_fields: Map<i32, Map<string, StructFieldInfo>> =
+        Map<i32, Map<string, StructFieldInfo>> {}
 
     /// The bases a struct spreads, by the struct's symbol id, resolved in its module ;
     /// a struct that spreads nothing has no entry. Shared alongside `struct_decls`,
@@ -721,13 +710,13 @@ export TypedProgram :: struct {
     /// popped when it returns. Lets `check_return` (called via the
     /// recursive expression path where the ctx arg is `null`) still
     /// validate against the fn's declared return type. Mutable.
-    current_fn_ctx: FnContext | null
+    current_fn_ctx: FnContext | null = null
 
     /// Every `generator`'s state struct and element, keyed by the hash of its
     /// declaration's name span: one entry per declaration, so two overloads of a
     /// name are two generators. Written into every module by
     /// `register_generator_iter_impls`; read through `generator_state_of`.
-    generator_states: Map<u64, GeneratorState>
+    generator_states: Map<u64, GeneratorState> = Map<u64, GeneratorState> {}
     /// Whether each fn body `yield`s, by `FnDecl` node id: filled on the first
     /// `fn_is_generator` asked of this module.
     generator_bodies: Map<i64, bool> = Map<i64, bool> {}
@@ -738,10 +727,10 @@ export TypedProgram :: struct {
     /// RHS is a structural type expression and the binding is
     /// immutable. Consumed at use sites: `@size_of(t)` and friends
     /// fold to a literal when the ident resolves to a key here.
-    let_type_aliases: Map<i32, Type>
+    let_type_aliases: Map<i32, Type> = Map<i32, Type> {}
 
     /// Const Symbol.id -> its declaration, from which the const walk finds its entry.
-    const_decls: Map<i32, AST.ConstDecl>
+    const_decls: Map<i32, AST.ConstDecl> = Map<i32, AST.ConstDecl> {}
 
     /// `@extern` or `@c_struct` node id -> the `CLibrary` constant it names, as
     /// the typecheck accepted it (`check_extern_source`,
@@ -763,37 +752,37 @@ export TypedProgram :: struct {
 
     /// Enum Symbol.id -> its declaration, from which the lowerer builds the enum's
     /// variant data and value tables.
-    enum_decls: Map<i32, AST.EnumDecl>
+    enum_decls: Map<i32, AST.EnumDecl> = Map<i32, AST.EnumDecl> {}
 
-    /// Generic fn AST-node id -> true when its body needs each instance's real
+    /// The generic fns, by node id, whose body needs each instance's real
     /// types (`keep_instances_concrete`) : a trait dispatch on a type-param (no
     /// vtable resolves a `virtual.call` on an erased `ref _` receiver), or a free
     /// fn looked up from a receiver or argument that names one (`Any` names no
     /// fn, and infers no callee type argument). The lowerer's `fn_instance_flavor`
     /// then keeps those instances CONCRETE instead of erasing every type-param to
     /// `Any`. Keyed by node id (not name) so overloaded generics don't collide.
-    fn_needs_concrete_instances: Map<i64, bool>
+    fn_needs_concrete_instances: Set<i64> = Set<i64> {}
 
-    /// Generic fn AST-node id -> true when its body tests a type parameter at run
+    /// The generic fns, by node id, whose body tests a type parameter at run
     /// time (`x is U`), or hands its own to a fn that does
     /// (`propagate_type_param_observation`) : its instances stay concrete
     /// (`fn_instance_flavor`). Apart from `fn_needs_concrete_instances`, whose
     /// trait dispatch an erased caller reaches through the value's tag : only an
     /// observation climbs to the callers.
-    fn_observes_type_params: Map<i64, bool>
+    fn_observes_type_params: Set<i64> = Set<i64> {}
 
     /// Generic fn AST-node id -> the tests of its body naming one of its type
     /// parameters, checked again at each instance (`check_type_param_tests`).
-    type_param_tests: Map<i64, TypeParamTest[*]>
+    type_param_tests: Map<i64, TypeParamTest[*]> = Map<i64, TypeParamTest[*]> {}
     /// The default bodies the impls of the module inherit, whose tests are checked again
     /// at what each impl binds (`check_type_param_tests`).
     inherited_defaults: InheritedDefault[*] = []
 
-    /// `FieldExpr.id` -> true when `v.x` reads a field of an enum value's
+    /// The `FieldExpr` ids where `v.x` reads a field of an enum value's
     /// variant data rather than naming a variant (`Enum.Variant`). The lowerer
     /// reads the variant-data table for these and folds every other enum-typed
     /// field access to the variant's integer.
-    enum_data_reads: Map<i64, bool>
+    enum_data_reads: Set<i64> = Set<i64> {}
 
     /// Argument id -> the argument, when it fits its parameter only by widening an
     /// array element: `Circle[]` into `(Circle | null)[]`. A receiver counts as an
@@ -802,10 +791,10 @@ export TypedProgram :: struct {
     /// effect summary checks once every module is typed.
     widened_arguments: Map<i64, WidenedArgument> = Map<i64, WidenedArgument> {}
 
-    /// For-in iterable id -> true when the loop walks the values of the type the
+    /// The ids of the for-in iterables whose loop walks the values of the type the
     /// iterable names (`for h in Hour`, `for d in Weekday` ; `walked_type`), rather
     /// than iterating a value.
-    walked_types: Map<i64, bool> = Map<i64, bool> {}
+    walked_types: Set<i64> = Set<i64> {}
 
     /// `.Variant` id, an expression's or a pattern's -> the type of the slot it
     /// was checked against, whether the variant resolved or not: the expected
@@ -813,12 +802,10 @@ export TypedProgram :: struct {
     dot_variant_slots: Map<i64, Type> = Map<i64, Type> {}
 
     /// Walk-global stack of enclosing loops, pushed around each loop body by
-    /// `check_for`. Unlike `FnContext.loop_depth` (not threaded through the
-    /// expression checker, so lost inside `if`/`match` branch blocks), this
-    /// survives arbitrary expression nesting. `check_loop_jump` scans it to
-    /// resolve a `break <name>` / `continue <name>` to the loop whose iteration
-    /// variable (or label) is `<name>`: innermost-first. Its `.len()` is also
-    /// the loop-nesting depth, if ever needed.
+    /// `check_for` and emptied for a body that runs later (`enter_later_body`).
+    /// `check_loop_jump` scans it to resolve a `break <name>` / `continue <name>`
+    /// to the loop whose iteration variable (or label) is `<name>`:
+    /// innermost-first ; empty, no jump is legal.
     loop_stack: EnclosingLoop[*] = []
     /// Non-zero where W0016 must not advise the bare `.Variant`: in the arguments of
     /// an OVERLOADED call, whose candidate the enum prefix picked, so the bare form
@@ -831,16 +818,16 @@ export TypedProgram :: struct {
     /// The lowerer reads it to stamp `LoweredLoop.label` (only for targeted loops:
     /// untargeted loops keep their pristine `ForStmt.label`). Written
     /// idempotently, so it survives the multi-module walks.
-    loop_target_labels: Map<i64, string>
+    loop_target_labels: Map<i64, string> = Map<i64, string> {}
 
     /// A jump that names a labelled loop by its iteration variable: jump id -> the
     /// loop's label, which it is lowered under.
-    jump_labels: Map<i64, string>
+    jump_labels: Map<i64, string> = Map<i64, string> {}
 
     /// Every `break` / `continue` -> the `ForStmt.id` of the loop it targets,
     /// written bare or by name. The fusion reads it: a jump out of a body spliced
     /// into a producer's code may have to land elsewhere than its loop.
-    jump_targets: Map<i64, i64>
+    jump_targets: Map<i64, i64> = Map<i64, i64> {}
 
     /// The consts of the module `walk_bodies` is walking, so a read of one before
     /// its turn types it then (`settle_const_read`).
@@ -934,63 +921,12 @@ export FreshReads :: struct {
     constants: Set<i32> = Set<i32> {}
 }
 
-/// Create an empty `TypedProgram` bound to `resolved`. All side-tables
-/// start empty ; the passes fill them in as they walk.
 /// An argument that fits its parameter only by widening an array element.
 export WidenedArgument :: struct {
     /// How many arrays deep the element differs: 1 for `Circle[]` into
     /// `(Circle | null)[]`, 2 for `Circle[][]` into `(Circle | null)[][]`.
     depth: i32
     span: Span
-}
-
-new_typed_program :: fn(resolved: ResolvedModule) = TypedProgram {
-    .resolved,
-    .expr_types                  = Map<i64, Type> {},
-    .loop_target_labels          = Map<i64, string> {},
-    .jump_targets                = Map<i64, i64> {},
-    .jump_labels                 = Map<i64, string> {},
-    .into_coercions              = Map<i64, Type> {},
-    .local_types                 = Map<u64, Type> {},
-    .empty_array_inits           = Map<u64, i64> {},
-    .decl_types                  = Map<i32, Type> {},
-    .impl_method_decl_types      = Map<i64, Type> {},
-    .param_types                 = Map<u64, Type> {},
-    .type_expr_types             = Map<u64, Type> {},
-    .struct_decls                = Map<i32, AST.StructDecl> {},
-    .trait_decls                 = Map<i32, AST.TraitDecl> {},
-    .fn_decls                    = Map<i32, AST.FnDecl> {},
-    .trait_decl_owners           = Map<i32, ResolvedModule> {},
-    .narrow                      = NarrowState {},
-    .import_targets              = null,
-    .external_types              = Map<i32, Type> {},
-    .namespace_exports           = Map<string, Map<string, Type>> {},
-    .namespace_fn_overloads      = Map<string, Map<string, FnCandidate[*]>> {},
-    .range_symbol                = null,
-    .field_symbol                = null,
-    .equals_symbol               = null,
-    .iterator_symbol             = null,
-    .decorator_target_symbol     = null,
-    .compiler_decorator_symbols  = Map<string, Symbol> {},
-    .imported_fn_overloads       = Map<string, Map<string, FnCandidate[*]>> {},
-    .ufcs_receiver_types         = Map<i64, Type> {},
-    .chosen_fns                  = Map<i64, FnCandidate> {},
-    .chosen_impl_methods         = Map<i64, ImplMethod> {},
-    .overloaded_members          = Map<i64, ImplMethod[]> {},
-    .literals_past_default       = Map<i64, AST.IntLitExpr> {},
-    .static_members              = Map<i64, StaticMember> {},
-    .type_param_bound_traits     = Map<i32, TypeParamBound> {},
-    .struct_bounds               = Map<i32, ArgBound[*]> {},
-    .struct_fields               = Map<i32, Map<string, StructFieldInfo>> {},
-    .current_fn_ctx              = null,
-    .generator_states            = Map<u64, GeneratorState> {},
-    .let_type_aliases            = Map<i32, Type> {},
-    .const_decls                 = Map<i32, AST.ConstDecl> {},
-    .enum_decls                  = Map<i32, AST.EnumDecl> {},
-    .fn_needs_concrete_instances = Map<i64, bool> {},
-    .fn_observes_type_params     = Map<i64, bool> {},
-    .type_param_tests            = Map<i64, TypeParamTest[*]> {},
-    .enum_data_reads             = Map<i64, bool> {},
 }
 
 /// An empty project.
@@ -1005,14 +941,14 @@ export new_typed_project :: fn(fresh: FreshReads) -> TypedProject = TypedProject
 /// Avoids re-running the parser+resolver pipeline for tests that only
 /// need to exercise the side-table writes.
 export empty_typed_program :: fn() -> TypedProgram =
-    new_typed_program(ResolvedModule { .path = "test", .display_path = "test" })
+    TypedProgram { .resolved = ResolvedModule { .path = "test", .display_path = "test" } }
 
 // ---- tests ----------------------------------------------------------------
 
 import "std/testing"
 
 @test
-test_new_typed_program_has_empty_tables :: fn() -> void {
+test_empty_typed_program_has_empty_tables :: fn() -> void {
     tp :: empty_typed_program()
     assert_eq(tp.expr_types.len(), 0)
     assert_eq(tp.local_types.len(), 0)

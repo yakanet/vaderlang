@@ -1,7 +1,8 @@
 // vader/front/typecheck/control_stmt: `return`, `yield`, `break`, `continue` and `defer`.
 //
-// Each is checked against the surrounding fn's `FnContext`: the type a value
-// returns or yields to, the loop a jump leaves, what a `defer` body may do.
+// `return`, `yield` and `defer` are checked against the surrounding fn's
+// `FnContext`: the type a value returns or yields to, what a `defer` body may do.
+// A jump is checked against the loops around it, `TypedProgram.loop_stack`.
 
 module "vader/front/typecheck"
 
@@ -118,15 +119,13 @@ check_loop_jump :: fn(
     jump_id: i64,
     label: string | null,
     typed: TypedProgram,
-    ctx: FnContext | null,
     diags: Diagnostic[*],
 ) -> void {
     // A bare `break`/`continue` targets the innermost loop (no diagnostic: reader
     // clarity is served by the LSP go-to-loop). A `break <name>` must resolve to an
-    // enclosing loop by its iteration variable (preferred) or its label ; the walk-
-    // global `loop_stack` survives `if`/`match` nesting, mirroring `loop_depth`.
+    // enclosing loop by its iteration variable (preferred) or its label.
     if label == null {
-        if typed.loop_stack.len() > 0 {
+        if !typed.loop_stack.is_empty() {
             typed.jump_targets[jump_id] = typed.loop_stack[typed.loop_stack.len() - 1].for_id
         }
     } else {
@@ -159,23 +158,7 @@ check_loop_jump :: fn(
             }
         }
     }
-    // T3015: `break`/`continue` outside any loop. Kept on `ctx.loop_depth`. A null
-    // ctx is an expression-nested block (`x else break`), where the walk-global loop
-    // stack answers instead ; lambdas do not reset that stack, so it can miss a
-    // jump written in a lambda inside a loop.
-    if ctx is null {
-        if label == null && typed.loop_stack.len() == 0 {
-            diags.push(
-                typecheck_error(
-                    .BreakContinueOutsideLoop,
-                    span,
-                    "`break` / `continue` only allowed inside a loop",
-                ),
-            )
-        }
-        return
-    }
-    if ctx.loop_depth == 0 {
+    if typed.loop_stack.is_empty() {
         diags.push(
             typecheck_error(
                 .BreakContinueOutsideLoop,
@@ -242,7 +225,6 @@ defer_body_context :: fn(ctx: FnContext | null) -> FnContext | null {
     }
     return FnContext {
         ...ctx,
-        .loop_depth = 0,
         .is_generator = false,
         .yield_type = null,
         .in_defer = true,
@@ -263,4 +245,20 @@ test_return_value_mismatch_emits_T3020 :: fn() -> void {
 test_return_bare_in_non_void_emits_T3020 :: fn() -> void {
     out :: check_source_bodies("f :: fn() -> i32 { return }")
     assert(has_code(out.diags, "T3020"), "expected T3020 on bare return in non-void fn")
+}
+
+@test
+test_a_return_in_a_loop_of_a_lambda_gives_its_type :: fn() -> void {
+    src :: """
+apply :: fn<U>(f: fn() -> U) -> U = f()
+f :: fn() -> void {
+    found :: apply(() -> {
+        for true {
+            return 1
+        }
+        return null
+    })
+}
+"""
+    assert_eq(check_source_bodies(src).diags.len(), 0)
 }

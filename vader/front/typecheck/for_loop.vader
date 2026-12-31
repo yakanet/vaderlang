@@ -6,6 +6,7 @@
 
 module "vader/front/typecheck"
 
+import "std/collections"
 AST :: import "toolchain/ast"
 import "toolchain/diagnostics"
 import "toolchain/span"
@@ -86,8 +87,7 @@ check_for :: fn(
     // so a `break <name>` / `continue <name>` in the body resolves against its
     // iteration variable (or label). Balanced push / remove_last.
     typed.loop_stack.push(EnclosingLoop { .for_id = s.id, .binding, .label = s.label })
-    inner_ctx :: bump_loop_depth(ctx)
-    check_block(s.body, null, typed, diags, inner_ctx)
+    check_block(s.body, null, typed, diags, ctx)
     warn_discarded_trailing(s.body, typed, diags)
     pop_narrows(body_narrows, typed)
     typed.loop_stack.remove_last()
@@ -162,7 +162,7 @@ walked_type :: fn(iter: AST.Expr, typed: TypedProgram, diags: Diagnostic[*]) -> 
     }
     if walks_values(t, typed) {
         record_site(typed, iter, .IterNext, BUILTIN_CALLEE)
-        typed.walked_types[iter.id] = true
+        typed.walked_types.add(iter.id)
         return t
     }
     detail :: "a `for` over a type walks an integer type within `i64` or an enum"
@@ -179,13 +179,6 @@ walks_values :: fn(t: Type, typed: TypedProgram) -> bool {
     }
     values :: integer_values(t) else return false
     return !values.hi_open
-}
-
-bump_loop_depth :: fn(ctx: FnContext | null) -> FnContext | null {
-    if ctx is null {
-        return null
-    }
-    return FnContext { ...ctx, .loop_depth = ctx.loop_depth + 1 }
 }
 
 // ---- iterable elements ----------------------------------------------------

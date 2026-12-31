@@ -47,7 +47,7 @@ propagate_type_param_observation :: fn(
         for [caller, _] in typed.call_sites.calls_in_fn {
             node :: forwarding.nodes[caller] else continue
             if forwarding.observing[node] {
-                typed.fn_observes_type_params[caller] = true
+                typed.fn_observes_type_params.add(caller)
             }
         }
     }
@@ -97,7 +97,7 @@ forwarding_graph :: fn(
         .holders = Map<i32, TypedProgram> {},
     }
     for [_, typed] in seeds {
-        for [id, _] in typed.fn_observes_type_params {
+        for id in typed.fn_observes_type_params {
             node :: node_of(forwarding, id)
             forwarding.observing[node] = true
         }

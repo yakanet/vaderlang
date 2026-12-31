@@ -199,7 +199,7 @@ try_lower_enum_field :: fn(ctx: FnLowerCtx, expr: FieldExpr, type: Type) -> Lowe
     if enum_type !is EnumType {
         return null
     }
-    if ctx.typed.enum_data_reads[expr.id] != null {
+    if expr.id in ctx.typed.enum_data_reads {
         slot :: lower_enum_data_slot(ctx, lower_expr(ctx, expr.target), enum_type, expr.span)
         return LoweredFieldAccess {
             .span = expr.span, .type, .target = slot, .field = expr.field,

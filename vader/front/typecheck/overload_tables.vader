@@ -79,8 +79,7 @@ file_overload_table :: fn(
 // param, in the file that bound it. `symbol_targets` is module-wide, so the
 // owning file comes from the local symbol's own span.
 push_renamed_imports :: fn(entry_typed: TypedProgram) -> void {
-    targets :: entry_typed.import_targets else return
-    for [sym_id, st] in targets.symbol_targets {
+    for [sym_id, st] in entry_typed.import_targets.symbol_targets {
         ty :: entry_typed.external_types[st.symbol.id] else continue
         if ty !is FnType {
             continue

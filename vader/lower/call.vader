@@ -11,7 +11,6 @@ import "vader/front/typecheck"
 import "vader/core/symbol"
 import "vader/core/types"
 import "vader/front/comptime"
-import "vader/front/resolver"
 import "toolchain/span"
 
 // Call lowering : routes through the method form (`try_lower_method_call`) and
@@ -241,24 +240,16 @@ as_ident :: fn(expr: Expr) -> IdentExpr | null {
 
 // Resolve `<namespace>.<name>` to the member's REAL symbol in the namespace's
 // target module, so emit indexes the call by the member's true id (matching the
-// direct-import path via `follow_import_binding`). A bare `id=0` placeholder
+// direct-import path via `declared_symbol`). A bare `id=0` placeholder
 // resolved to NEITHER `function_index_by_symbol_id` (id 0) NOR
 // `function_index_by_mangle` (the fn is reserved under `<module>$<name>`, never
 // the bare name) -> unresolved-callee panic at emit. Falls back to the bare
 // placeholder when the target module / member can't be located (recovery path).
 resolve_namespace_member :: fn(ctx: FnLowerCtx, namespace_symbol: Symbol, name: string) -> Symbol {
-    targets :: ctx.typed.import_targets
-    if targets is ImportTargetTable {
-        mod_id :: targets.namespace_targets[namespace_symbol.id]
-        if mod_id != null {
-            mod :: ctx.project.loaded.modules[mod_id]
-            if mod != null {
-                member :: mod.collected.symbols[name]
-                if member is Symbol { return member }
-            }
-        }
-    }
-    return named_fn_symbol(ctx, name)
+    mod_id :: ctx.typed.import_targets.namespace_targets[namespace_symbol.id]
+        else return named_fn_symbol(ctx, name)
+    mod :: ctx.project.loaded.modules[mod_id] else return named_fn_symbol(ctx, name)
+    return mod.collected.symbols[name] else named_fn_symbol(ctx, name)
 }
 
 // Fold a const symbol to its lowered value : a comptime-baked scalar inlines

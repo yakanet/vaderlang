@@ -1767,7 +1767,7 @@ declared_type :: fn(src: string, name: string) -> string {
     parsed :: parse_source(with_integers(src), "t.vader")
     factory :: SymbolFactory {}
     rm :: resolve_module(parsed.program, "t", factory)
-    typed :: new_typed_program(rm)
+    typed :: TypedProgram { .resolved = rm }
     diags: Diagnostic[*]: []
     declare_module(parsed.program.decls, rm, typed, diags)
     for s in rm.symbols {

@@ -11,6 +11,7 @@
 
 module "vader/front/typecheck"
 
+import "std/collections"
 import "vader/core/types"
 
 /// Per-fn-body state: pushed by `check_fn_body`, consumed by `ReturnStmt`
@@ -18,8 +19,6 @@ import "vader/core/types"
 export FnContext :: struct {
     /// Type the body must return. `void` for fns without a `-> T` clause.
     return_type: Type
-    /// Loop depth: `break` / `continue` legal only when > 0.
-    loop_depth: i32
     /// AST node id of the fn whose body is being checked. Lets deep
     /// expression checks (e.g. bounded trait-method dispatch in
     /// `field.vader`) attribute a finding back to the enclosing fn via
@@ -57,30 +56,12 @@ export FnContext :: struct {
     ensures: GuardContract | null = null
 }
 
-new_fn_context :: fn(return_type: Type) -> FnContext {
-    return FnContext {
-        .return_type,
-        .loop_depth = 0,
-    }
-}
-
 // Keep the generic instances of the fn whose body is being checked concrete rather
 // than erased (`T` -> `Any`), see `TypedProgram.fn_needs_concrete_instances`. Each
 // call site says why its construct needs the instance's real types.
 keep_instances_concrete :: fn(typed: TypedProgram) -> void {
     fctx :: typed.current_fn_ctx else return
     if fctx.fn_id != 0 {
-        typed.fn_needs_concrete_instances[fctx.fn_id] = true
+        typed.fn_needs_concrete_instances.add(fctx.fn_id)
     }
-}
-
-// ---- tests ----------------------------------------------------------------
-
-import "std/testing"
-
-@test
-test_new_fn_context_holds_return_type :: fn() -> void {
-    ctx :: new_fn_context(TY_I32)
-    assert(equals_type(ctx.return_type, TY_I32), "the return type is i32")
-    assert_eq(ctx.loop_depth, 0)
 }

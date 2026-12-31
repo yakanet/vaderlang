@@ -524,7 +524,7 @@ try_lower_for_in_raw_array :: fn(
 try_lower_for_over_type :: fn(
     ctx: FnLowerCtx, walk: ElementWalk,
 ) -> LoweredStmt | null {
-    if ctx.typed.walked_types[walk.iter.id] == null {
+    if walk.iter.id !in ctx.typed.walked_types {
         return null
     }
     walked :: ctx.types.raw_expr_type(walk.iter)

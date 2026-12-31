@@ -269,16 +269,12 @@ imported_fn_sigs :: fn(
     visible: Map<string, TypedProgram>,
 ) -> ImportedFnSig[] {
     out: ImportedFnSig[*]: []
-    targets :: tp.import_targets
-    if targets !is ImportTargetTable {
-        return out
-    }
     for [sym_id, info] in loaded.collected.imports {
         if info.imported_name is null {
             continue
         }
         // namespace import, not a free-fn binding
-        st :: targets.symbol_targets[sym_id] else continue
+        st :: tp.import_targets.symbol_targets[sym_id] else continue
         owner :: visible[st.module_id] else continue
         ty :: owner.decl_types[st.symbol.id]
         if ty is FnType {

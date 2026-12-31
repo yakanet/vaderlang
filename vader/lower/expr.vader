@@ -253,7 +253,7 @@ lower_ident :: fn(ctx: FnLowerCtx, ident: IdentExpr, type: Type) -> LoweredExpr 
             // Named import-binding redirect : `import "p" { foo as bar }`
             // means every `bar` reference dumps with the target's
             // identity.
-            final_sym :: follow_import_binding(ctx, symbol)
+            final_sym :: declared_symbol(symbol, ctx.typed)
             // A fn used as a VALUE (passed as a `fn(...)` arg, stored, etc.)
             // lowers to a `FnRef`. If it's a non-generic stdlib free fn,
             // harvest it so `materialize_nongeneric_imported_fns` emits its body:

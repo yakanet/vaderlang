@@ -330,7 +330,7 @@ freeing_callee :: fn(ctx: FnLowerCtx, named: Expr) -> LoweredExpr {
     if symbol.kind != .Fn && symbol.kind != .ImportBinding {
         return lower_expr(ctx, named)
     }
-    target :: follow_import_binding(ctx, symbol)
+    target :: declared_symbol(symbol, ctx.typed)
     return fn_reference(ctx, target, named.span, ctx.types.expr_type(named))
 }
 

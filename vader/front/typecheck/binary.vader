@@ -1447,7 +1447,7 @@ impl_param_diagnostic :: fn(tested: Type, span: Span) = typecheck_error(
 observe_type_params :: fn(typed: TypedProgram) -> void {
     ctx :: typed.current_fn_ctx else return
     if ctx.fn_id != 0 {
-        typed.fn_observes_type_params[ctx.fn_id] = true
+        typed.fn_observes_type_params.add(ctx.fn_id)
     }
 }
 

@@ -879,7 +879,7 @@ try_enum_variant_dispatch :: fn(
     if !names_enum_type(e.target, typed) {
         data_field :: enum_data_field(target_ty, e, typed, diags)
         if data_field != null {
-            typed.enum_data_reads[e.id] = true
+            typed.enum_data_reads.add(e.id)
             return data_field
         }
         hint :: if target_ty.indices[e.field] != null {
@@ -994,8 +994,7 @@ report_namespace_alias_method :: fn(
     typed: TypedProgram,
     diags: Diagnostic[*],
 ) -> bool {
-    targets :: typed.import_targets else return false
-    for [sym_id, mod_id] in targets.namespace_targets {
+    for [sym_id, mod_id] in typed.import_targets.namespace_targets {
         exports :: typed.namespace_fn_overloads[mod_id] else continue
         overloads :: exports[e.field] else continue
         // Same receiver test the UFCS dispatch itself runs: an alias exporting
@@ -2018,8 +2017,7 @@ export namespace_base_mod_id :: fn(base: AST.Expr, typed: TypedProgram) -> strin
     if sym.kind != .ImportBinding {
         return null
     }
-    targets :: typed.import_targets else return null
-    return targets.namespace_targets[sym.id]
+    return typed.import_targets.namespace_targets[sym.id]
 }
 
 /// The declaration a member access names through a namespace alias: `Point` in

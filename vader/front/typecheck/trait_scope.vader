@@ -223,8 +223,7 @@ scope_repair :: fn(e: AST.FieldExpr, trait_sym: Symbol, typed: TypedProgram) -> 
 // The namespace alias the module whose folder is `module` is imported under ;
 // null when it is not.
 namespace_alias_of :: fn(module: string, typed: TypedProgram) -> Symbol | null {
-    targets :: typed.import_targets else return null
-    for [sym_id, target] in targets.namespace_targets {
+    for [sym_id, target] in typed.import_targets.namespace_targets {
         if target == module {
             return import_binding_by_id(sym_id, typed)
         }

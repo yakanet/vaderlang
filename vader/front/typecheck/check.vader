@@ -34,7 +34,7 @@ export check_module :: fn(
     resolved: ResolvedModule,
     diags: Diagnostic[*],
 ) -> CheckResult {
-    typed :: new_typed_program(resolved)
+    typed :: TypedProgram { .resolved }
     record_type_param_bounds(resolved, typed.type_param_bound_traits)
     declare_module(program.decls, resolved, typed, diags)
     expand_struct_spreads(typed, diags)

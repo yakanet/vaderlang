@@ -20,7 +20,7 @@ import "vader/front/resolver"
 
 /// Check every statement in `block`, then type the trailing expression
 /// (or `void` when none). Writes the block's type into `expr_types`.
-/// `ctx` carries the surrounding fn's return type + loop depth ;
+/// `ctx` carries the surrounding fn's return type ;
 /// pass `null` for stand-alone block exprs.
 check_block :: fn(
     block: AST.BlockExpr,
@@ -103,10 +103,10 @@ check_stmt :: fn(
         }
         is AST.ForStmt               -> { check_for(stmt, typed, diags, ctx) }
         is AST.BreakStmt             -> {
-            check_loop_jump(stmt.span, stmt.id, stmt.label, typed, ctx, diags)
+            check_loop_jump(stmt.span, stmt.id, stmt.label, typed, diags)
         }
         is AST.ContinueStmt          -> {
-            check_loop_jump(stmt.span, stmt.id, stmt.label, typed, ctx, diags)
+            check_loop_jump(stmt.span, stmt.id, stmt.label, typed, diags)
         }
         is AST.DeferStmt             -> { check_defer(stmt, typed, diags, ctx) }
     }
@@ -166,7 +166,6 @@ check_fn_body :: fn(
     }
     ctx :: FnContext {
         .return_type,
-        .loop_depth = 0,
         .fn_id = fn_decl.id,
         .is_generator,
         .yield_type,

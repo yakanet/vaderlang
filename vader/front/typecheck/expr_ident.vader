@@ -47,10 +47,8 @@ infer_ident :: fn(e: AST.IdentExpr, typed: TypedProgram) -> Type {
 ///
 /// @param sym    a symbol a name resolves to in `typed`.
 /// @param typed  the module the name is written in.
-export declared_symbol :: fn(sym: Symbol, typed: TypedProgram) -> Symbol {
-    targets :: typed.import_targets else return sym
-    return resolve_import_redirect(sym, targets)
-}
+export declared_symbol :: fn(sym: Symbol, typed: TypedProgram) -> Symbol =
+    resolve_import_redirect(sym, typed.import_targets)
 
 /// Look up the value-position type of a resolved symbol via `typed`'s
 /// side-tables. Public so other passes (call, field, ...) can reach

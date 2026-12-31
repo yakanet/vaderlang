@@ -142,7 +142,7 @@ check_project_modules :: fn(
         rm.compositions = compositions
         rm.chosen_target = project.chosen_target
         rm.late_bodies = late_bodies[id] else rm.late_bodies
-        typed :: new_typed_program(rm)
+        typed :: TypedProgram { .resolved = rm }
         typed.impl_tables = impl_tables
         per_module[id] = typed
     }
@@ -415,9 +415,10 @@ late_bodies_by_module :: fn(project: LoadedProject) -> Map<string, Set<i64>> {
 }
 
 empty_fallback :: fn(project: LoadedProject) -> TypedProgram {
-    loaded :: project.modules[project.entry] else return new_typed_program(ResolvedModule { .path = "", .display_path = "" })
+    loaded :: project.modules[project.entry]
+        else return TypedProgram { .resolved = ResolvedModule { .path = "", .display_path = "" } }
     rm :: resolve_module(loaded.module.files[0].program, project.entry, project.factory)
-    return new_typed_program(rm)
+    return TypedProgram { .resolved = rm }
 }
 
 /// For every Symbol id appearing in `import_targets` as a
@@ -430,17 +431,7 @@ populate_external_types :: fn(
     project: LoadedProject,
     per_module: Map<string, TypedProgram>,
 ) -> void {
-    if entry_typed.import_targets !is null {
-        populate_from(entry_typed.import_targets, entry_typed, project, per_module)
-    }
-}
-
-populate_from :: fn(
-    targets: ImportTargetTable,
-    entry_typed: TypedProgram,
-    project: LoadedProject,
-    per_module: Map<string, TypedProgram>,
-) -> void {
+    targets :: entry_typed.import_targets
     for [_, st] in targets.symbol_targets {
         external :: lookup_external_type(st, per_module)
         if external !is null {

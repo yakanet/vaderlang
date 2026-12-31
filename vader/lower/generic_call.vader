@@ -12,22 +12,7 @@ import "toolchain/ast"
 import "vader/front/typecheck"
 import "vader/core/symbol"
 import "vader/core/types"
-import "vader/front/resolver"
 import "toolchain/span"
-
-/// Chase an `ImportBinding` symbol through `import_targets.symbol_targets`
-/// to its concrete export target. Returns the original symbol when it
-/// isn't an ImportBinding, or when the target lookup fails (let the
-/// caller's kind-check filter the wrong shape).
-follow_import_binding :: fn(ctx: FnLowerCtx, sym: Symbol) -> Symbol {
-    if sym.kind != .ImportBinding { return sym }
-    targets :: ctx.typed.import_targets else return sym
-    if targets is ImportTargetTable {
-        st :: targets.symbol_targets[sym.id] else return sym
-        if st is SymbolTarget { return st.symbol }
-    }
-    return sym
-}
 
 // A call to a top-level generic fn lowers to a direct call to its monomorphized
 // instance, at the type arguments the typecheck recorded (`emit_generic_fn_call`).
@@ -36,7 +21,7 @@ try_lower_generic_fn_call :: fn(ctx: FnLowerCtx, call: CallExpr, type: Type) -> 
     // An overloaded name binds to its first declaration ; the overload the
     // typecheck picked is the one this call instantiates.
     fn_sym :: recorded_fn_symbol(ctx, call)
-        else follow_import_binding(ctx, resolve_ident(ctx, callee_ident.span) else return null)
+        else declared_symbol(resolve_ident(ctx, callee_ident.span) else return null, ctx.typed)
     if fn_sym.kind != .Fn { return null }
     callee_ty :: ctx.types.expr_type(callee_ident)
     if callee_ty !is FnType {
