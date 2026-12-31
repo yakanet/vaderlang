@@ -49,19 +49,20 @@ vtable std_core$Equals.equals 2 9
 vtable std_core$Equals.equals 4 10
 vtable std_core$Equals.equals 7 11
 vtable std_core$Equals.equals 27 12
-vtable std_core$Equals.equals 17 16
-vtable std_core$Equals.equals 18 17
-vtable std_core$Equals.equals 6 18
-vtable std_core$Equals.equals 16 19
-vtable std_core$Equals.equals 12 20
-vtable std_core$Equals.equals 19 21
-vtable std_core$Equals.equals 20 22
-vtable std_core$Equals.equals 21 23
-vtable std_core$Equals.equals 22 24
-vtable std_core$Equals.equals 23 25
-vtable std_core$Equals.equals 3 26
-vtable std_core$Equals.equals 24 27
-vtable std_core$Equals.equals 11 28
+vtable std_core$Equals.equals 17 17
+vtable std_core$Equals.equals 18 18
+vtable std_core$Equals.equals 6 19
+vtable std_core$Equals.equals 16 20
+vtable std_core$Equals.equals 12 21
+vtable std_core$Equals.equals 19 22
+vtable std_core$Equals.equals 20 23
+vtable std_core$Equals.equals 21 24
+vtable std_core$Equals.equals 22 25
+vtable std_core$Equals.equals 23 26
+vtable std_core$Equals.equals 3 27
+vtable std_core$Equals.equals 24 28
+vtable std_core$Equals.equals 11 29
+vtable std_core$Equals.equals 0 30
 vtable std_core$Equals.equals 5 2
 export main 3
 
@@ -422,7 +423,7 @@ fn 3 snippet$main () -> i32
   local.get 7   ; __buf_0
   local.get 8   ; __off_1
   call 13   ; std_core$finish_buffer
-  call 32   ; std_console$println__string
+  call 34   ; std_console$println__string
   i64.const 17
   buffer.new
   local.set 5   ; s3
@@ -491,7 +492,7 @@ fn 3 snippet$main () -> i32
   local.get 5   ; s3
   local.get 8   ; __off_1
   call 13   ; std_core$finish_buffer
-  call 32   ; std_console$println__string
+  call 34   ; std_console$println__string
   i64.const 5
   retag 16   ; i64
   local.set 13   ; n1
@@ -532,7 +533,7 @@ fn 3 snippet$main () -> i32
   local.get 5   ; s3
   local.get 8   ; __off_1
   call 13   ; std_core$finish_buffer
-  call 32   ; std_console$println__string
+  call 34   ; std_console$println__string
   local.get 0   ; p
   local.set 5   ; s3
   null.const
@@ -661,7 +662,7 @@ fn 3 snippet$main () -> i32
   local.get 10   ; $cast_25
   local.get 8   ; __off_1
   call 13   ; std_core$finish_buffer
-  call 32   ; std_console$println__string
+  call 34   ; std_console$println__string
   i64.const 17
   buffer.new
   local.set 5   ; s3
@@ -707,7 +708,7 @@ fn 3 snippet$main () -> i32
   local.get 5   ; s3
   local.get 8   ; __off_1
   call 13   ; std_core$finish_buffer
-  call 32   ; std_console$println__string
+  call 34   ; std_console$println__string
   i64.const 11
   buffer.new
   local.set 5   ; s3
@@ -755,7 +756,7 @@ fn 3 snippet$main () -> i32
   local.get 5   ; s3
   local.get 8   ; __off_1
   call 13   ; std_core$finish_buffer
-  call 32   ; std_console$println__string
+  call 34   ; std_console$println__string
   i64.const 5
   buffer.new
   local.set 5   ; s3
@@ -831,7 +832,7 @@ fn 3 snippet$main () -> i32
   local.get 5   ; s3
   local.get 8   ; __off_1
   call 13   ; std_core$finish_buffer
-  call 32   ; std_console$println__string
+  call 34   ; std_console$println__string
   i32.const 0
   retag 27   ; snippet$Color
   local.set 13   ; n1
@@ -868,7 +869,7 @@ fn 3 snippet$main () -> i32
   local.get 3   ; s1
   local.get 8   ; __off_1
   call 13   ; std_core$finish_buffer
-  call 32   ; std_console$println__string
+  call 34   ; std_console$println__string
   f64.const 0.0 0
   f64.const 0.0 0
   f64.div
@@ -991,7 +992,7 @@ fn 3 snippet$main () -> i32
   local.get 3   ; s1
   local.get 8   ; __off_1
   call 13   ; std_core$finish_buffer
-  call 32   ; std_console$println__string
+  call 34   ; std_console$println__string
   local.get 0   ; p
   struct.new 7   ; snippet$Box__AnyObject
   local.set 0   ; p
@@ -1048,7 +1049,7 @@ fn 3 snippet$main () -> i32
   local.get 3   ; s1
   local.get 8   ; __off_1
   call 13   ; std_core$finish_buffer
-  call 32   ; std_console$println__string
+  call 34   ; std_console$println__string
   i32.const 1
   i32.const 2
   struct.new 5   ; __Tuple_i32_i32_3103e027
@@ -1074,7 +1075,7 @@ fn 3 snippet$main () -> i32
   local.get 2   ; r
   local.get 8   ; __off_1
   call 13   ; std_core$finish_buffer
-  call 32   ; std_console$println__string
+  call 34   ; std_console$println__string
   i32.const 0
   return
 end
@@ -1280,7 +1281,12 @@ fn 15 std_core$write_bool (ref,i64,bool) -> i64
   return
 end
 
-fn 16 std_core$i8$Equals$equals$guard (i8,any) -> bool
+fn 16 std_core$null$Equals$equals (null,null) -> bool
+  bool.const true
+  return
+end
+
+fn 17 std_core$i8$Equals$equals$guard (i8,any) -> bool
   local $cast_4 i8
   local.get 1   ; arg 1
   type_check 17   ; i8
@@ -1297,7 +1303,7 @@ fn 16 std_core$i8$Equals$equals$guard (i8,any) -> bool
   return
 end
 
-fn 17 std_core$i16$Equals$equals$guard (i16,any) -> bool
+fn 18 std_core$i16$Equals$equals$guard (i16,any) -> bool
   local $cast_4 i16
   local.get 1   ; arg 1
   type_check 18   ; i16
@@ -1314,7 +1320,7 @@ fn 17 std_core$i16$Equals$equals$guard (i16,any) -> bool
   return
 end
 
-fn 18 std_core$i32$Equals$equals$guard (i32,any) -> bool
+fn 19 std_core$i32$Equals$equals$guard (i32,any) -> bool
   local $cast_4 i32
   local.get 1   ; arg 1
   type_check 6   ; i32
@@ -1331,7 +1337,7 @@ fn 18 std_core$i32$Equals$equals$guard (i32,any) -> bool
   return
 end
 
-fn 19 std_core$i64$Equals$equals$guard (i64,any) -> bool
+fn 20 std_core$i64$Equals$equals$guard (i64,any) -> bool
   local $cast_4 i64
   local.get 1   ; arg 1
   type_check 16   ; i64
@@ -1348,7 +1354,7 @@ fn 19 std_core$i64$Equals$equals$guard (i64,any) -> bool
   return
 end
 
-fn 20 std_core$u8$Equals$equals$guard (u8,any) -> bool
+fn 21 std_core$u8$Equals$equals$guard (u8,any) -> bool
   local $cast_4 u8
   local.get 1   ; arg 1
   type_check 12   ; u8
@@ -1365,7 +1371,7 @@ fn 20 std_core$u8$Equals$equals$guard (u8,any) -> bool
   return
 end
 
-fn 21 std_core$u16$Equals$equals$guard (u16,any) -> bool
+fn 22 std_core$u16$Equals$equals$guard (u16,any) -> bool
   local $cast_4 u16
   local.get 1   ; arg 1
   type_check 19   ; u16
@@ -1382,7 +1388,7 @@ fn 21 std_core$u16$Equals$equals$guard (u16,any) -> bool
   return
 end
 
-fn 22 std_core$u32$Equals$equals$guard (u32,any) -> bool
+fn 23 std_core$u32$Equals$equals$guard (u32,any) -> bool
   local $cast_4 u32
   local.get 1   ; arg 1
   type_check 20   ; u32
@@ -1399,7 +1405,7 @@ fn 22 std_core$u32$Equals$equals$guard (u32,any) -> bool
   return
 end
 
-fn 23 std_core$u64$Equals$equals$guard (u64,any) -> bool
+fn 24 std_core$u64$Equals$equals$guard (u64,any) -> bool
   local $cast_4 u64
   local.get 1   ; arg 1
   type_check 21   ; u64
@@ -1416,7 +1422,7 @@ fn 23 std_core$u64$Equals$equals$guard (u64,any) -> bool
   return
 end
 
-fn 24 std_core$f32$Equals$equals$guard (f32,any) -> bool
+fn 25 std_core$f32$Equals$equals$guard (f32,any) -> bool
   local $cast_4 f32
   local.get 1   ; arg 1
   type_check 22   ; f32
@@ -1433,7 +1439,7 @@ fn 24 std_core$f32$Equals$equals$guard (f32,any) -> bool
   return
 end
 
-fn 25 std_core$f64$Equals$equals$guard (f64,any) -> bool
+fn 26 std_core$f64$Equals$equals$guard (f64,any) -> bool
   local $cast_4 f64
   local.get 1   ; arg 1
   type_check 23   ; f64
@@ -1450,7 +1456,7 @@ fn 25 std_core$f64$Equals$equals$guard (f64,any) -> bool
   return
 end
 
-fn 26 std_core$bool$Equals$equals$guard (bool,any) -> bool
+fn 27 std_core$bool$Equals$equals$guard (bool,any) -> bool
   local $cast_4 bool
   local.get 1   ; arg 1
   type_check 3   ; bool
@@ -1467,7 +1473,7 @@ fn 26 std_core$bool$Equals$equals$guard (bool,any) -> bool
   return
 end
 
-fn 27 std_core$char$Equals$equals$guard (char,any) -> bool
+fn 28 std_core$char$Equals$equals$guard (char,any) -> bool
   local $cast_4 char
   local.get 1   ; arg 1
   type_check 24   ; char
@@ -1484,7 +1490,7 @@ fn 27 std_core$char$Equals$equals$guard (char,any) -> bool
   return
 end
 
-fn 28 std_core$string$Equals$equals$guard (string,any) -> bool
+fn 29 std_core$string$Equals$equals$guard (string,any) -> bool
   local $cast_4 string
   local.get 1   ; arg 1
   type_check 11   ; string
@@ -1501,7 +1507,24 @@ fn 28 std_core$string$Equals$equals$guard (string,any) -> bool
   return
 end
 
-fn 29 std_console$write (u8,string) -> void
+fn 30 std_core$null$Equals$equals$guard (null,any) -> bool
+  local $cast_4 null
+  local.get 1   ; arg 1
+  type_check 0   ; null
+  if $L0 void
+    local.get 1   ; arg 1
+    ref.cast 0   ; null
+    local.set 2   ; $cast_4
+    local.get 0   ; arg 0
+    local.get 2   ; $cast_4
+    call 16   ; std_core$null$Equals$equals
+    return
+  end $L0
+  bool.const false
+  return
+end
+
+fn 31 std_console$write (u8,string) -> void
   local buf ref
   local sent i64
   local $len_7 i64
@@ -1511,7 +1534,7 @@ fn 29 std_console$write (u8,string) -> void
   local $cast_16 i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 30   ; std_console$write_text
+  call 32   ; std_console$write_text
   if $L0 void
     return
   end $L0
@@ -1539,7 +1562,7 @@ fn 29 std_console$write (u8,string) -> void
       local.set 6   ; chunk
       local.get 0   ; arg 0
       local.get 6   ; chunk
-      call 31   ; std_console$write_bytes
+      call 33   ; std_console$write_bytes
       local.tee 7   ; n
       i32.const 0
       i32.le
@@ -1559,12 +1582,12 @@ fn 29 std_console$write (u8,string) -> void
   return
 end
 
-fn 30 std_console$write_text (u8,string) -> bool
+fn 32 std_console$write_text (u8,string) -> bool
   bool.const false
   return
 end
 
-fn 31 std_console$write_bytes (u8,ref) -> i32
+fn 33 std_console$write_bytes (u8,ref) -> i32
   local fd i32
   local written i64
   local.get 0   ; arg 0
@@ -1579,7 +1602,7 @@ fn 31 std_console$write_bytes (u8,ref) -> i32
   end $L0
   local.get 2   ; fd
   local.get 1   ; arg 1
-  call 33   ; system_posix$write
+  call 35   ; system_posix$write
   local.tee 3   ; written
   i64.const 0
   i64.lt
@@ -1602,7 +1625,7 @@ fn 31 std_console$write_bytes (u8,ref) -> i32
   return
 end
 
-fn 32 std_console$println__string (string) -> void
+fn 34 std_console$println__string (string) -> void
   local $call_3 string
   local.get 0   ; arg 0
   string.const 5   ; "\n"
@@ -1610,11 +1633,11 @@ fn 32 std_console$println__string (string) -> void
   local.set 1   ; $call_3
   i32.const 0
   local.get 1   ; $call_3
-  call 29   ; std_console$write
+  call 31   ; std_console$write
   return
 end
 
-fn 33 system_posix$write (i32,ref) -> i64
+fn 35 system_posix$write (i32,ref) -> i64
   local $cast_3 u64
   local.get 1   ; arg 1
   array.len

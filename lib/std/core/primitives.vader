@@ -253,6 +253,7 @@ f64    implements Equals -> self == other
 bool   implements Equals -> self == other
 char   implements Equals -> self == other
 string implements Equals -> self == other
+null   implements Equals -> true
 
 // ---- Hash -----------------------------------------------------------------
 //

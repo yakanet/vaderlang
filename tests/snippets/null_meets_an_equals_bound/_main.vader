@@ -1,0 +1,24 @@
+// `null` implements `Equals`: a `T | null` meets the bound when `T` does, so an array
+// of them is searched and compared by its contents.
+
+module "snippet"
+
+import "std/console"
+
+Point :: struct { x: i32 }
+
+Point implements Equals -> self.x == other.x
+
+same :: fn<T: Equals>(a: T, b: T) -> bool = a == b
+
+main :: fn() -> i32 {
+    counts: (i32 | null)[]: [1, null]
+    println("scalars : ${null in counts} ${1 in counts} ${2 in counts}")
+    println("content : ${counts.content_equals([1, null])} ${counts.content_equals([null, 1])}")
+    points: (Point | null)[]: [Point { .x = 1 }, null]
+    println("structs : ${null in points} ${points.contains(Point { .x = 2 })}")
+    none: Point | null: null
+    some: Point | null: Point { .x = 1 }
+    println("generic : ${same(none, none)} ${same(none, some)} ${same(some, none)} ${same(some, some)}")
+    return 0
+}

@@ -858,6 +858,8 @@ static uint64_t std_core$i8$Hash$hash(int8_t l0);
 static int64_t std_core$insert_point(void* l0, int64_t l1, int32_t l2, int32_t l3);
 static void std_core$minus_shifted(uint64_t l0, uint64_t l1, uint64_t l2, uint64_t l3, uint64_t* __o0, uint64_t* __o1);
 static vader_string_t std_core$null$Display$to_string(vader_box_t l0);
+static bool std_core$null$Equals$equals(vader_box_t l0, vader_box_t l1);
+static bool std_core$null$Equals$equals$guard(vader_box_t l0, vader_box_t l1);
 static void std_core$plus_shifted(uint64_t l0, uint64_t l1, uint64_t l2, uint64_t l3, uint64_t* __o0, uint64_t* __o1);
 static void std_core$power_of_ten(int32_t l0, uint64_t* __o0, uint64_t* __o1);
 static vader_string_t std_core$render(uint64_t l0, int32_t l1, bool l2);
@@ -1766,6 +1768,10 @@ static vader_string_t std_core$f64$Display$to_string(double l0) {
 	vader_string_t t0;
 	t0 = std_core$format_f64(l0);
 	return t0;
+}
+
+static bool std_core$null$Equals$equals(vader_box_t l0, vader_box_t l1) {
+	return true;
 }
 
 static uint64_t std_core$i8$Hash$hash(int8_t l0) {
@@ -2793,6 +2799,17 @@ static bool std_core$string$Equals$equals$guard(vader_string_t l0, vader_box_t l
 	return false;
 }
 
+static bool std_core$null$Equals$equals$guard(vader_box_t l0, vader_box_t l1) {
+	vader_box_t l2;
+	bool t0;
+	if (l1.tag == 0u) {
+		l2 = l1;
+		t0 = std_core$null$Equals$equals(l0, l2);
+		return t0;
+	}
+	return false;
+}
+
 static bool std_collections$Map$std_core$Contains$contains__Any__bool(void* l0, vader_box_t l1) {
 	bool t0;
 	t0 = std_collections$contains_key__Any__bool(l0, l1);
@@ -3303,6 +3320,7 @@ static bool std_core$Equals$equals$$dispatch(vader_box_t recv, vader_box_t a0) {
 		case 6u: return std_core$bool$Equals$equals$guard(recv.payload.b, a0);
 		case 36u: return std_core$char$Equals$equals$guard(((uint32_t) recv.payload.i), a0);
 		case 3u: return std_core$string$Equals$equals$guard(recv.payload.s, a0);
+		case 0u: return std_core$null$Equals$equals$guard(recv, a0);
 		case 28u: return std_time$Duration$Equals$equals$guard(((int64_t) recv.payload.i), a0);
 		default: vader_unreachable("vtable miss in std_core$Equals.equals");
 	}

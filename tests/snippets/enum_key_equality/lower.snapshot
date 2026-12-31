@@ -236,6 +236,7 @@
     fn std.core.i64.equals  // std_core$i64$Equals$equals
     fn std.core.i8.equals  // std_core$i8$Equals$equals
     fn std.core.matches_at  // std_core$matches_at
+    fn std.core.null.equals  // std_core$null$Equals$equals
     fn std.core.string.contains  // std_core$string$Contains$contains
     fn std.core.string.equals  // std_core$string$Equals$equals
     fn std.core.u16.equals  // std_core$u16$Equals$equals
@@ -263,6 +264,7 @@
     fn std_core$i32$Equals$equals$guard
     fn std_core$i64$Equals$equals$guard
     fn std_core$i8$Equals$equals$guard
+    fn std_core$null$Equals$equals$guard
     fn std_core$string$Equals$equals$guard
     fn std_core$u16$Equals$equals$guard
     fn std_core$u32$Equals$equals$guard

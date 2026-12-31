@@ -87,6 +87,9 @@
   snippet.Box<null | string>.kind :: fn(self: Box<null | string>) -> string {  // snippet$Box$Shape$kind__null___string
       "box"
   }
+  snippet.Box<null | string>.equals :: fn(self: Box<null | string>, other: Box<null | string>) -> bool {  // snippet$Box$std_core$Equals$equals__null___string
+      @vcall(std.core.Equals.equals, self.held, other.held)
+  }
   snippet.Box<i32> :: struct { held: i32 }  // snippet$Box__i32
   snippet.Box<i32>.kind :: fn(self: Box<i32>) -> string {  // snippet$Box$Shape$kind__i32
       "box"
@@ -121,6 +124,9 @@
   snippet$Box$std_core$Equals$equals__Any$guard :: fn(self: Box<Any>, other: Any) -> bool {
       (other is Box<Any>) && snippet.Box<Any>.equals(self, Box<Any>(other))
   }
+  snippet$Box$std_core$Equals$equals__null___string$guard :: fn(self: Box<null | string>, other: Any) -> bool {
+      (other is Box<null | string>) && snippet.Box<null | string>.equals(self, Box<null | string>(other))
+  }
   snippet$Box$std_core$Equals$equals__i32$guard :: fn(self: Box<i32>, other: Any) -> bool {
       (other is Box<i32>) && snippet.Box<i32>.equals(self, Box<i32>(other))
   }
@@ -133,6 +139,7 @@
   vtable std.core.Equals.equals for Box<Any>  snippet$Box$std_core$Equals$equals__Any$guard
   vtable std.core.Equals.equals for Box<AnyObject>  snippet$Box$std_core$Equals$equals__AnyObject$guard
   vtable std.core.Equals.equals for Box<i32>  snippet$Box$std_core$Equals$equals__i32$guard
+  vtable std.core.Equals.equals for Box<null | string>  snippet$Box$std_core$Equals$equals__null___string$guard
   vtable std.core.Equals.equals for Label  snippet$Label$std_core$Equals$equals$guard
   vtable std.core.Equals.equals for Point  snippet$Point$std_core$Equals$equals$guard
 
@@ -153,6 +160,7 @@
     fn std.core.i32.equals  // std_core$i32$Equals$equals
     fn std.core.i64.equals  // std_core$i64$Equals$equals
     fn std.core.i8.equals  // std_core$i8$Equals$equals
+    fn std.core.null.equals  // std_core$null$Equals$equals
     fn std.core.string.equals  // std_core$string$Equals$equals
     fn std.core.u16.equals  // std_core$u16$Equals$equals
     fn std.core.u32.equals  // std_core$u32$Equals$equals
@@ -174,6 +182,7 @@
     fn std_core$i32$Equals$equals$guard
     fn std_core$i64$Equals$equals$guard
     fn std_core$i8$Equals$equals$guard
+    fn std_core$null$Equals$equals$guard
     fn std_core$string$Equals$equals$guard
     fn std_core$u16$Equals$equals$guard
     fn std_core$u32$Equals$equals$guard

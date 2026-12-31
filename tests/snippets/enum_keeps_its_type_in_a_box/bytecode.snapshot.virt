@@ -98,19 +98,20 @@ vtable std_core$Display.to_string 24 32
 vtable std_core$Display.to_string 25 33
 vtable std_core$Equals.equals 3 14
 vtable std_core$Equals.equals 7 15
-vtable std_core$Equals.equals 19 63
-vtable std_core$Equals.equals 20 64
-vtable std_core$Equals.equals 12 65
-vtable std_core$Equals.equals 17 66
-vtable std_core$Equals.equals 4 67
-vtable std_core$Equals.equals 21 68
-vtable std_core$Equals.equals 22 69
-vtable std_core$Equals.equals 18 70
-vtable std_core$Equals.equals 24 71
-vtable std_core$Equals.equals 25 72
-vtable std_core$Equals.equals 10 73
-vtable std_core$Equals.equals 23 74
-vtable std_core$Equals.equals 5 75
+vtable std_core$Equals.equals 19 64
+vtable std_core$Equals.equals 20 65
+vtable std_core$Equals.equals 12 66
+vtable std_core$Equals.equals 17 67
+vtable std_core$Equals.equals 4 68
+vtable std_core$Equals.equals 21 69
+vtable std_core$Equals.equals 22 70
+vtable std_core$Equals.equals 18 71
+vtable std_core$Equals.equals 24 72
+vtable std_core$Equals.equals 25 73
+vtable std_core$Equals.equals 10 74
+vtable std_core$Equals.equals 23 75
+vtable std_core$Equals.equals 5 76
+vtable std_core$Equals.equals 0 77
 export main 6
 
 fn 0 snippet$name_of (any) -> string
@@ -252,7 +253,7 @@ fn 6 snippet$main () -> i32
   string.const 5   ; " "
   local.get 1   ; $call_5
   call 11   ; concat_3
-  call 87   ; std_console$println__string
+  call 89   ; std_console$println__string
   i32.const 0
   retag 3   ; snippet$Color
   call 1   ; snippet$kind_of
@@ -265,11 +266,11 @@ fn 6 snippet$main () -> i32
   string.const 5   ; " "
   local.get 1   ; $call_5
   call 11   ; concat_3
-  call 87   ; std_console$println__string
+  call 89   ; std_console$println__string
   i32.const 2
   retag 3   ; snippet$Color
   call 2   ; snippet$render
-  call 87   ; std_console$println__string
+  call 89   ; std_console$println__string
   i32.const 0
   retag 3   ; snippet$Color
   i32.const 0
@@ -321,7 +322,7 @@ fn 6 snippet$main () -> i32
   local.get 3   ; __buf_0
   local.get 4   ; __off_1
   call 16   ; std_core$finish_buffer
-  call 87   ; std_console$println__string
+  call 89   ; std_console$println__string
   i32.const 1
   retag 3   ; snippet$Color
   string.const 6   ; "x"
@@ -330,7 +331,7 @@ fn 6 snippet$main () -> i32
   i32.const 0
   array.get 33   ; union[]
   call 4   ; snippet$cell_of
-  call 87   ; std_console$println__string
+  call 89   ; std_console$println__string
   array.new 31 0   ; string[]
   local.set 3   ; __buf_0
   array.new 33 0   ; union[]
@@ -349,10 +350,10 @@ fn 6 snippet$main () -> i32
   string.const 7   ; "sky"
   i32.const 2
   retag 3   ; snippet$Color
-  call 77   ; std_collections$Map$std_core$IndexSet$set_at__string__snippet_Color___string
+  call 79   ; std_collections$Map$std_core$IndexSet$set_at__string__snippet_Color___string
   local.get 3   ; __buf_0
   string.const 7   ; "sky"
-  call 76   ; std_collections$Map$std_core$Index$at__string__snippet_Color___string
+  call 78   ; std_collections$Map$std_core$Index$at__string__snippet_Color___string
   local.tee 8   ; __fallback_2
   type_check 0   ; null
   if $L0 void
@@ -365,34 +366,34 @@ fn 6 snippet$main () -> i32
   end $L0
   local.get 9   ; if_res
   call 4   ; snippet$cell_of
-  call 87   ; std_console$println__string
+  call 89   ; std_console$println__string
   i32.const 0
   retag 3   ; snippet$Color
   struct.new 15   ; snippet$Holder
   struct.get 15 0   ; snippet$Holder.cell
   call 4   ; snippet$cell_of
-  call 87   ; std_console$println__string
+  call 89   ; std_console$println__string
   i32.const 1
   struct.new 13   ; __lambda_env_snippet_1
   call 9   ; __lambda_snippet_0
-  call 87   ; std_console$println__string
+  call 89   ; std_console$println__string
   i32.const 0
   call 5   ; snippet$pick
   call 4   ; snippet$cell_of
-  call 87   ; std_console$println__string
+  call 89   ; std_console$println__string
   i32.const 1
   retag 3   ; snippet$Color
   call 4   ; snippet$cell_of
-  call 87   ; std_console$println__string
+  call 89   ; std_console$println__string
   string.const 9   ; "leaf"
   retag 5   ; string
   call 4   ; snippet$cell_of
-  call 87   ; std_console$println__string
+  call 89   ; std_console$println__string
   data.const 0 33   ; pool[0] union[]
   i32.const 0
   array.get 33   ; union[]
   call 4   ; snippet$cell_of
-  call 87   ; std_console$println__string
+  call 89   ; std_console$println__string
   i32.const 0
   return
 end
@@ -695,54 +696,54 @@ end
 fn 20 std_core$i8$Display$to_string (i8) -> string
   local.get 0   ; arg 0
   i8.to_i64
-  call 34   ; std_core$format_signed
+  call 35   ; std_core$format_signed
   return
 end
 
 fn 21 std_core$i16$Display$to_string (i16) -> string
   local.get 0   ; arg 0
   i16.to_i64
-  call 34   ; std_core$format_signed
+  call 35   ; std_core$format_signed
   return
 end
 
 fn 22 std_core$i32$Display$to_string (i32) -> string
   local.get 0   ; arg 0
   i32.to_i64
-  call 34   ; std_core$format_signed
+  call 35   ; std_core$format_signed
   return
 end
 
 fn 23 std_core$i64$Display$to_string (i64) -> string
   local.get 0   ; arg 0
-  call 34   ; std_core$format_signed
+  call 35   ; std_core$format_signed
   return
 end
 
 fn 24 std_core$u8$Display$to_string (u8) -> string
   local.get 0   ; arg 0
   u8.to_i64
-  call 35   ; std_core$format_unsigned
+  call 36   ; std_core$format_unsigned
   return
 end
 
 fn 25 std_core$u16$Display$to_string (u16) -> string
   local.get 0   ; arg 0
   u16.to_i64
-  call 35   ; std_core$format_unsigned
+  call 36   ; std_core$format_unsigned
   return
 end
 
 fn 26 std_core$u32$Display$to_string (u32) -> string
   local.get 0   ; arg 0
   u32.to_i64
-  call 35   ; std_core$format_unsigned
+  call 36   ; std_core$format_unsigned
   return
 end
 
 fn 27 std_core$u64$Display$to_string (u64) -> string
   local.get 0   ; arg 0
-  call 35   ; std_core$format_unsigned
+  call 36   ; std_core$format_unsigned
   return
 end
 
@@ -758,7 +759,7 @@ end
 
 fn 29 std_core$char$Display$to_string (char) -> string
   local.get 0   ; arg 0
-  call 36   ; std_core$utf8_encode
+  call 37   ; std_core$utf8_encode
   call.import 1   ; std_core$Runtime$bytes_to_string
   return
 end
@@ -775,17 +776,22 @@ end
 
 fn 32 std_core$f32$Display$to_string (f32) -> string
   local.get 0   ; arg 0
-  call 37   ; std_core$format_f32
+  call 38   ; std_core$format_f32
   return
 end
 
 fn 33 std_core$f64$Display$to_string (f64) -> string
   local.get 0   ; arg 0
-  call 38   ; std_core$format_f64
+  call 39   ; std_core$format_f64
   return
 end
 
-fn 34 std_core$format_signed (i64) -> string
+fn 34 std_core$null$Equals$equals (null,null) -> bool
+  bool.const true
+  return
+end
+
+fn 35 std_core$format_signed (i64) -> string
   local neg bool
   local ndigits i64
   local m i64
@@ -895,7 +901,7 @@ fn 34 std_core$format_signed (i64) -> string
   return
 end
 
-fn 35 std_core$format_unsigned (u64) -> string
+fn 36 std_core$format_unsigned (u64) -> string
   local ndigits i64
   local m u64
   local buf ref
@@ -971,7 +977,7 @@ fn 35 std_core$format_unsigned (u64) -> string
   return
 end
 
-fn 36 std_core$utf8_encode (char) -> ref
+fn 37 std_core$utf8_encode (char) -> ref
   local cp u32
   local out ref
   local $shr_13 u32
@@ -1140,7 +1146,7 @@ fn 36 std_core$utf8_encode (char) -> ref
   return
 end
 
-fn 37 std_core$format_f32 (f32) -> string
+fn 38 std_core$format_f32 (f32) -> string
   local bits u32
   local sign bool
   local significand u64
@@ -1203,17 +1209,17 @@ fn 37 std_core$format_f32 (f32) -> string
   end $L3
   local.get 3   ; significand
   local.get 4   ; biased
-  call 39   ; std_core$shortest_f32
+  call 40   ; std_core$shortest_f32
   local.set 5   ; exponent
   local.set 3   ; significand
   local.get 3   ; significand
   local.get 5   ; exponent
   local.get 2   ; sign
-  call 40   ; std_core$render
+  call 41   ; std_core$render
   return
 end
 
-fn 38 std_core$format_f64 (f64) -> string
+fn 39 std_core$format_f64 (f64) -> string
   local bits u64
   local sign bool
   local significand u64
@@ -1273,17 +1279,17 @@ fn 38 std_core$format_f64 (f64) -> string
   end $L3
   local.get 3   ; significand
   local.get 1   ; bits
-  call 41   ; std_core$shortest_f64
+  call 42   ; std_core$shortest_f64
   local.set 4   ; exponent
   local.set 1   ; bits
   local.get 1   ; bits
   local.get 4   ; exponent
   local.get 2   ; sign
-  call 40   ; std_core$render
+  call 41   ; std_core$render
   return
 end
 
-fn 39 std_core$shortest_f32 (u64,u64) -> (u64,i32)
+fn 40 std_core$shortest_f32 (u64,u64) -> (u64,i32)
   local c u64
   local q i32
   local $cast_21 u64
@@ -1295,7 +1301,7 @@ fn 39 std_core$shortest_f32 (u64,u64) -> (u64,i32)
   if $L0 void
     i32.const -149
     local.get 0   ; arg 0
-    call 42   ; std_core$shortest_f32_at
+    call 43   ; std_core$shortest_f32_at
     local.set 3   ; q
     local.set 2   ; c
     local.get 2   ; c
@@ -1348,7 +1354,7 @@ fn 39 std_core$shortest_f32 (u64,u64) -> (u64,i32)
   end $L1
   local.get 3   ; q
   local.get 2   ; c
-  call 42   ; std_core$shortest_f32_at
+  call 43   ; std_core$shortest_f32_at
   local.set 6   ; $call_elem_38
   local.set 2   ; c
   local.get 6   ; $call_elem_38
@@ -1358,7 +1364,7 @@ fn 39 std_core$shortest_f32 (u64,u64) -> (u64,i32)
   return
 end
 
-fn 40 std_core$render (u64,i32,bool) -> string
+fn 41 std_core$render (u64,i32,bool) -> string
   local mantissa u64
   local exp i32
   local buf ref
@@ -1403,7 +1409,7 @@ fn 40 std_core$render (u64,i32,bool) -> string
     local.get 6   ; off
     local.get 3   ; mantissa
     local.get 4   ; exp
-    call 43   ; std_core$write_decimal
+    call 44   ; std_core$write_decimal
     local.set 7   ; $call_21
     local.get 5   ; buf
     local.get 7   ; $call_21
@@ -1414,7 +1420,7 @@ fn 40 std_core$render (u64,i32,bool) -> string
   local.get 6   ; off
   local.get 3   ; mantissa
   local.get 4   ; exp
-  call 43   ; std_core$write_decimal
+  call 44   ; std_core$write_decimal
   local.set 7   ; $call_21
   local.get 5   ; buf
   local.get 7   ; $call_21
@@ -1422,7 +1428,7 @@ fn 40 std_core$render (u64,i32,bool) -> string
   return
 end
 
-fn 41 std_core$shortest_f64 (u64,u64) -> (u64,i32)
+fn 42 std_core$shortest_f64 (u64,u64) -> (u64,i32)
   local c u64
   local q i32
   local $cast_21 u64
@@ -1434,7 +1440,7 @@ fn 41 std_core$shortest_f64 (u64,u64) -> (u64,i32)
   if $L0 void
     i32.const -1074
     local.get 0   ; arg 0
-    call 44   ; std_core$shortest_f64_at
+    call 45   ; std_core$shortest_f64_at
     local.set 3   ; q
     local.set 2   ; c
     local.get 2   ; c
@@ -1487,7 +1493,7 @@ fn 41 std_core$shortest_f64 (u64,u64) -> (u64,i32)
   end $L1
   local.get 3   ; q
   local.get 2   ; c
-  call 44   ; std_core$shortest_f64_at
+  call 45   ; std_core$shortest_f64_at
   local.set 6   ; $call_elem_38
   local.set 2   ; c
   local.get 6   ; $call_elem_38
@@ -1497,7 +1503,7 @@ fn 41 std_core$shortest_f64 (u64,u64) -> (u64,i32)
   return
 end
 
-fn 42 std_core$shortest_f32_at (i32,u64) -> (u64,i32)
+fn 43 std_core$shortest_f32_at (i32,u64) -> (u64,i32)
   local scaled u64
   local regular bool
   local k i32
@@ -1525,10 +1531,10 @@ fn 42 std_core$shortest_f32_at (i32,u64) -> (u64,i32)
   end $L0
   local.get 0   ; arg 0
   local.get 3   ; regular
-  call 45   ; std_core$decimal_exponent
+  call 46   ; std_core$decimal_exponent
   local.tee 4   ; k
   i32.checked_neg
-  call 46   ; std_core$floor_log2_pow10
+  call 47   ; std_core$floor_log2_pow10
   local.set 5   ; $call_14
   local.get 0   ; arg 0
   local.get 5   ; $call_14
@@ -1539,7 +1545,7 @@ fn 42 std_core$shortest_f32_at (i32,u64) -> (u64,i32)
   local.set 6   ; h
   local.get 4   ; k
   i32.checked_neg
-  call 47   ; std_core$power_of_ten
+  call 48   ; std_core$power_of_ten
   drop
   i64.const 1
   u64.checked_add
@@ -1560,17 +1566,17 @@ fn 42 std_core$shortest_f32_at (i32,u64) -> (u64,i32)
   local.set 2   ; scaled
   local.get 7   ; g
   local.get 2   ; scaled
-  call 48   ; std_core$umul128
+  call 49   ; std_core$umul128
   local.set 9   ; product_low
   local.set 2   ; scaled
   local.get 2   ; scaled
-  call 49   ; std_core$round_to_odd_f32
+  call 50   ; std_core$round_to_odd_f32
   local.set 10   ; value
   local.get 2   ; scaled
   local.get 9   ; product_low
   local.get 7   ; g
   local.get 8   ; below_shift
-  call 50   ; std_core$minus_shifted
+  call 51   ; std_core$minus_shifted
   drop
   local.set 8   ; below_shift
   local.get 6   ; h
@@ -1581,14 +1587,14 @@ fn 42 std_core$shortest_f32_at (i32,u64) -> (u64,i32)
   local.get 9   ; product_low
   local.get 7   ; g
   local.get 6   ; h
-  call 51   ; std_core$plus_shifted
+  call 52   ; std_core$plus_shifted
   drop
   local.set 2   ; scaled
   local.get 8   ; below_shift
-  call 49   ; std_core$round_to_odd_f32
+  call 50   ; std_core$round_to_odd_f32
   local.set 6   ; h
   local.get 2   ; scaled
-  call 49   ; std_core$round_to_odd_f32
+  call 50   ; std_core$round_to_odd_f32
   local.set 2   ; scaled
   local.get 1   ; arg 1
   i64.const 1
@@ -1599,7 +1605,7 @@ fn 42 std_core$shortest_f32_at (i32,u64) -> (u64,i32)
   local.get 2   ; scaled
   local.get 7   ; g
   local.get 4   ; k
-  call 52   ; std_core$shortest_between
+  call 53   ; std_core$shortest_between
   local.set 5   ; $call_14
   local.set 2   ; scaled
   local.get 5   ; $call_14
@@ -1609,7 +1615,7 @@ fn 42 std_core$shortest_f32_at (i32,u64) -> (u64,i32)
   return
 end
 
-fn 43 std_core$write_decimal (ref,i64,u64,i32) -> i64
+fn 44 std_core$write_decimal (ref,i64,u64,i32) -> i64
   local k i32
   local n i32
   local $add_checked_14 i64
@@ -1619,7 +1625,7 @@ fn 43 std_core$write_decimal (ref,i64,u64,i32) -> i64
   local if_res u8
   local $cast_62 u64
   local.get 2   ; arg 2
-  call 53   ; std_core$decimal_width
+  call 54   ; std_core$decimal_width
   local.set 4   ; k
   local.get 3   ; arg 3
   local.get 4   ; k
@@ -1655,13 +1661,13 @@ fn 43 std_core$write_decimal (ref,i64,u64,i32) -> i64
       local.get 0   ; arg 0
       local.get 6   ; $add_checked_14
       local.get 7   ; $unop_18
-      call 55   ; std_core$write_zeros
+      call 56   ; std_core$write_zeros
       local.set 6   ; $add_checked_14
       local.get 0   ; arg 0
       local.get 6   ; $add_checked_14
       local.get 2   ; arg 2
       local.get 4   ; k
-      call 54   ; std_core$write_digits
+      call 55   ; std_core$write_digits
       return
     end $L1
   end $L0
@@ -1669,7 +1675,7 @@ fn 43 std_core$write_decimal (ref,i64,u64,i32) -> i64
   local.get 1   ; arg 1
   local.get 2   ; arg 2
   local.get 4   ; k
-  call 54   ; std_core$write_digits
+  call 55   ; std_core$write_digits
   local.set 6   ; $add_checked_14
   local.get 4   ; k
   local.get 5   ; n
@@ -1686,7 +1692,7 @@ fn 43 std_core$write_decimal (ref,i64,u64,i32) -> i64
       local.get 0   ; arg 0
       local.get 6   ; $add_checked_14
       local.get 7   ; $unop_18
-      call 55   ; std_core$write_zeros
+      call 56   ; std_core$write_zeros
       local.set 8   ; zeroed
       local.get 0   ; arg 0
       local.get 8   ; zeroed
@@ -1718,7 +1724,7 @@ fn 43 std_core$write_decimal (ref,i64,u64,i32) -> i64
       local.get 1   ; arg 1
       local.get 4   ; k
       local.get 5   ; n
-      call 56   ; std_core$insert_point
+      call 57   ; std_core$insert_point
       return
     end $L5
   end $L4
@@ -1730,7 +1736,7 @@ fn 43 std_core$write_decimal (ref,i64,u64,i32) -> i64
     local.get 1   ; arg 1
     local.get 4   ; k
     i32.const 1
-    call 56   ; std_core$insert_point
+    call 57   ; std_core$insert_point
     local.set 8   ; zeroed
   else
     local.get 6   ; $add_checked_14
@@ -1790,7 +1796,7 @@ fn 43 std_core$write_decimal (ref,i64,u64,i32) -> i64
   return
 end
 
-fn 44 std_core$shortest_f64_at (i32,u64) -> (u64,i32)
+fn 45 std_core$shortest_f64_at (i32,u64) -> (u64,i32)
   local scaled u64
   local regular bool
   local k i32
@@ -1823,10 +1829,10 @@ fn 44 std_core$shortest_f64_at (i32,u64) -> (u64,i32)
   end $L0
   local.get 0   ; arg 0
   local.get 3   ; regular
-  call 45   ; std_core$decimal_exponent
+  call 46   ; std_core$decimal_exponent
   local.tee 4   ; k
   i32.checked_neg
-  call 46   ; std_core$floor_log2_pow10
+  call 47   ; std_core$floor_log2_pow10
   local.set 5   ; $call_14
   local.get 0   ; arg 0
   local.get 5   ; $call_14
@@ -1837,7 +1843,7 @@ fn 44 std_core$shortest_f64_at (i32,u64) -> (u64,i32)
   local.set 6   ; h
   local.get 4   ; k
   i32.checked_neg
-  call 47   ; std_core$power_of_ten
+  call 48   ; std_core$power_of_ten
   local.set 8   ; low
   local.set 7   ; high
   local.get 3   ; regular
@@ -1856,37 +1862,37 @@ fn 44 std_core$shortest_f64_at (i32,u64) -> (u64,i32)
   local.set 2   ; scaled
   local.get 7   ; high
   local.get 2   ; scaled
-  call 48   ; std_core$umul128
+  call 49   ; std_core$umul128
   local.set 11   ; upper_low
   local.set 10   ; upper_high
   local.get 8   ; low
   local.get 2   ; scaled
-  call 48   ; std_core$umul128
+  call 49   ; std_core$umul128
   local.set 12   ; lower_low
   local.set 2   ; scaled
   local.get 10   ; upper_high
   local.get 11   ; upper_low
   local.get 2   ; scaled
-  call 57   ; std_core$round_to_odd
+  call 58   ; std_core$round_to_odd
   local.set 13   ; value
   local.get 10   ; upper_high
   local.get 11   ; upper_low
   local.get 7   ; high
   local.get 9   ; below_shift
-  call 50   ; std_core$minus_shifted
+  call 51   ; std_core$minus_shifted
   local.set 15   ; below_upper_low
   local.set 14   ; below_upper_high
   local.get 2   ; scaled
   local.get 12   ; lower_low
   local.get 8   ; low
   local.get 9   ; below_shift
-  call 50   ; std_core$minus_shifted
+  call 51   ; std_core$minus_shifted
   drop
   local.set 9   ; below_shift
   local.get 14   ; below_upper_high
   local.get 15   ; below_upper_low
   local.get 9   ; below_shift
-  call 57   ; std_core$round_to_odd
+  call 58   ; std_core$round_to_odd
   local.set 9   ; below_shift
   local.get 6   ; h
   i64.const 1
@@ -1896,7 +1902,7 @@ fn 44 std_core$shortest_f64_at (i32,u64) -> (u64,i32)
   local.get 11   ; upper_low
   local.get 7   ; high
   local.get 14   ; below_upper_high
-  call 51   ; std_core$plus_shifted
+  call 52   ; std_core$plus_shifted
   local.set 11   ; upper_low
   local.set 7   ; high
   local.get 11   ; upper_low
@@ -1909,13 +1915,13 @@ fn 44 std_core$shortest_f64_at (i32,u64) -> (u64,i32)
   local.get 12   ; lower_low
   local.get 8   ; low
   local.get 6   ; h
-  call 51   ; std_core$plus_shifted
+  call 52   ; std_core$plus_shifted
   drop
   local.set 2   ; scaled
   local.get 7   ; high
   local.get 10   ; upper_high
   local.get 2   ; scaled
-  call 57   ; std_core$round_to_odd
+  call 58   ; std_core$round_to_odd
   local.set 2   ; scaled
   local.get 1   ; arg 1
   i64.const 1
@@ -1926,7 +1932,7 @@ fn 44 std_core$shortest_f64_at (i32,u64) -> (u64,i32)
   local.get 2   ; scaled
   local.get 6   ; h
   local.get 4   ; k
-  call 52   ; std_core$shortest_between
+  call 53   ; std_core$shortest_between
   local.set 5   ; $call_14
   local.set 2   ; scaled
   local.get 5   ; $call_14
@@ -1936,19 +1942,19 @@ fn 44 std_core$shortest_f64_at (i32,u64) -> (u64,i32)
   return
 end
 
-fn 45 std_core$decimal_exponent (i32,bool) -> i32
+fn 46 std_core$decimal_exponent (i32,bool) -> i32
   local.get 1   ; arg 1
   if $L0 void
     local.get 0   ; arg 0
-    call 58   ; std_core$floor_log10_pow2
+    call 59   ; std_core$floor_log10_pow2
     return
   end $L0
   local.get 0   ; arg 0
-  call 59   ; std_core$floor_log10_three_quarters_pow2
+  call 60   ; std_core$floor_log10_three_quarters_pow2
   return
 end
 
-fn 46 std_core$floor_log2_pow10 (i32) -> i32
+fn 47 std_core$floor_log2_pow10 (i32) -> i32
   local.get 0   ; arg 0
   i32.to_i64
   i64.const 913124641741
@@ -1959,7 +1965,7 @@ fn 46 std_core$floor_log2_pow10 (i32) -> i32
   return
 end
 
-fn 47 std_core$power_of_ten (i32) -> (u64,u64)
+fn 48 std_core$power_of_ten (i32) -> (u64,u64)
   local $cast_4 i64
   local high u64
   local $data_const_10 ref
@@ -2009,7 +2015,7 @@ fn 47 std_core$power_of_ten (i32) -> (u64,u64)
   local.get 4   ; low
   i64.const 0
   i64.eq
-  call 60   ; std_core$b2u
+  call 61   ; std_core$b2u
   local.set 5   ; $shl_16
   local.get 2   ; high
   local.get 5   ; $shl_16
@@ -2034,7 +2040,7 @@ fn 47 std_core$power_of_ten (i32) -> (u64,u64)
   return
 end
 
-fn 48 std_core$umul128 (u64,u64) -> (u64,u64)
+fn 49 std_core$umul128 (u64,u64) -> (u64,u64)
   local a_lo u64
   local a_hi u64
   local b_lo u64
@@ -2122,7 +2128,7 @@ fn 48 std_core$umul128 (u64,u64) -> (u64,u64)
   return
 end
 
-fn 49 std_core$round_to_odd_f32 (u64) -> u64
+fn 50 std_core$round_to_odd_f32 (u64) -> u64
   local $shr_2 u64
   local $shr_8 u64
   local.get 0   ; arg 0
@@ -2143,13 +2149,13 @@ fn 49 std_core$round_to_odd_f32 (u64) -> u64
   return
 end
 
-fn 50 std_core$minus_shifted (u64,u64,u64,u64) -> (u64,u64)
+fn 51 std_core$minus_shifted (u64,u64,u64,u64) -> (u64,u64)
   local shifted_high u64
   local shifted_low u64
   local $call_12 u64
   local.get 2   ; arg 2
   local.get 3   ; arg 3
-  call 61   ; std_core$shifted
+  call 62   ; std_core$shifted
   local.set 5   ; shifted_low
   local.set 4   ; shifted_high
   local.get 0   ; arg 0
@@ -2159,7 +2165,7 @@ fn 50 std_core$minus_shifted (u64,u64,u64,u64) -> (u64,u64)
   local.get 1   ; arg 1
   local.get 5   ; shifted_low
   u64.lt
-  call 60   ; std_core$b2u
+  call 61   ; std_core$b2u
   local.set 6   ; $call_12
   local.get 4   ; shifted_high
   local.get 6   ; $call_12
@@ -2174,13 +2180,13 @@ fn 50 std_core$minus_shifted (u64,u64,u64,u64) -> (u64,u64)
   return
 end
 
-fn 51 std_core$plus_shifted (u64,u64,u64,u64) -> (u64,u64)
+fn 52 std_core$plus_shifted (u64,u64,u64,u64) -> (u64,u64)
   local shifted_high u64
   local shifted_low u64
   local $call_14 u64
   local.get 2   ; arg 2
   local.get 3   ; arg 3
-  call 61   ; std_core$shifted
+  call 62   ; std_core$shifted
   local.set 5   ; shifted_low
   local.set 4   ; shifted_high
   local.get 1   ; arg 1
@@ -2194,7 +2200,7 @@ fn 51 std_core$plus_shifted (u64,u64,u64,u64) -> (u64,u64)
   local.get 5   ; shifted_low
   local.get 1   ; arg 1
   u64.lt
-  call 60   ; std_core$b2u
+  call 61   ; std_core$b2u
   local.set 6   ; $call_14
   local.get 4   ; shifted_high
   local.get 6   ; $call_14
@@ -2203,7 +2209,7 @@ fn 51 std_core$plus_shifted (u64,u64,u64,u64) -> (u64,u64)
   return
 end
 
-fn 52 std_core$shortest_between (u64,u64,u64,u64,i32) -> (u64,i32)
+fn 53 std_core$shortest_between (u64,u64,u64,u64,i32) -> (u64,i32)
   local down u64
   local short_down u64
   local short_up u64
@@ -2295,7 +2301,7 @@ fn 52 std_core$shortest_between (u64,u64,u64,u64,i32) -> (u64,i32)
     local.get 8   ; $add_checked_16
     local.get 15   ; up_in
     local.get 16   ; $eq_54
-    call 62   ; std_core$chosen
+    call 63   ; std_core$chosen
     local.get 4   ; arg 4
     return
   end $L1
@@ -2313,12 +2319,12 @@ fn 52 std_core$shortest_between (u64,u64,u64,u64,i32) -> (u64,i32)
   local.get 7   ; short_up
   local.get 11   ; short_up_in
   local.get 12   ; or_res
-  call 62   ; std_core$chosen
+  call 63   ; std_core$chosen
   local.get 4   ; arg 4
   return
 end
 
-fn 53 std_core$decimal_width (u64) -> i32
+fn 54 std_core$decimal_width (u64) -> i32
   local width i32
   local m u64
   local.get 0   ; arg 0
@@ -2352,7 +2358,7 @@ fn 53 std_core$decimal_width (u64) -> i32
   return
 end
 
-fn 54 std_core$write_digits (ref,i64,u64,i32) -> i64
+fn 55 std_core$write_digits (ref,i64,u64,i32) -> i64
   local n u64
   local $cast_5 i64
   local i i64
@@ -2403,7 +2409,7 @@ fn 54 std_core$write_digits (ref,i64,u64,i32) -> i64
   return
 end
 
-fn 55 std_core$write_zeros (ref,i64,i32) -> i64
+fn 56 std_core$write_zeros (ref,i64,i32) -> i64
   local i i32
   local $cast_6 i64
   local $add_checked_7 i64
@@ -2441,7 +2447,7 @@ fn 55 std_core$write_zeros (ref,i64,i32) -> i64
   return
 end
 
-fn 56 std_core$insert_point (ref,i64,i32,i32) -> i64
+fn 57 std_core$insert_point (ref,i64,i32,i32) -> i64
   local $cast_4 i64
   local $add_checked_8 i64
   local $cast_10 i64
@@ -2481,7 +2487,7 @@ fn 56 std_core$insert_point (ref,i64,i32,i32) -> i64
   return
 end
 
-fn 57 std_core$round_to_odd (u64,u64,u64) -> u64
+fn 58 std_core$round_to_odd (u64,u64,u64) -> u64
   local z u64
   local $shr_8 u64
   local.get 1   ; arg 1
@@ -2511,7 +2517,7 @@ fn 57 std_core$round_to_odd (u64,u64,u64) -> u64
   return
 end
 
-fn 58 std_core$floor_log10_pow2 (i32) -> i32
+fn 59 std_core$floor_log10_pow2 (i32) -> i32
   local.get 0   ; arg 0
   i32.to_i64
   i64.const 661971961083
@@ -2522,7 +2528,7 @@ fn 58 std_core$floor_log10_pow2 (i32) -> i32
   return
 end
 
-fn 59 std_core$floor_log10_three_quarters_pow2 (i32) -> i32
+fn 60 std_core$floor_log10_three_quarters_pow2 (i32) -> i32
   local.get 0   ; arg 0
   i32.to_i64
   i64.const 661971961083
@@ -2535,7 +2541,7 @@ fn 59 std_core$floor_log10_three_quarters_pow2 (i32) -> i32
   return
 end
 
-fn 60 std_core$b2u (bool) -> u64
+fn 61 std_core$b2u (bool) -> u64
   local.get 0   ; arg 0
   if $L0 void
     i64.const 1
@@ -2545,7 +2551,7 @@ fn 60 std_core$b2u (bool) -> u64
   return
 end
 
-fn 61 std_core$shifted (u64,u64) -> (u64,u64)
+fn 62 std_core$shifted (u64,u64) -> (u64,u64)
   local $sub_checked_3 u64
   local $shl_5 u64
   i64.const 64
@@ -2565,7 +2571,7 @@ fn 61 std_core$shifted (u64,u64) -> (u64,u64)
   return
 end
 
-fn 62 std_core$chosen (u64,u64,bool,u64,bool,bool) -> u64
+fn 63 std_core$chosen (u64,u64,bool,u64,bool,bool) -> u64
   local middle u64
   local.get 2   ; arg 2
   local.get 4   ; arg 4
@@ -2608,7 +2614,7 @@ fn 62 std_core$chosen (u64,u64,bool,u64,bool,bool) -> u64
   return
 end
 
-fn 63 std_core$i8$Equals$equals$guard (i8,any) -> bool
+fn 64 std_core$i8$Equals$equals$guard (i8,any) -> bool
   local $cast_4 i8
   local.get 1   ; arg 1
   type_check 19   ; i8
@@ -2625,7 +2631,7 @@ fn 63 std_core$i8$Equals$equals$guard (i8,any) -> bool
   return
 end
 
-fn 64 std_core$i16$Equals$equals$guard (i16,any) -> bool
+fn 65 std_core$i16$Equals$equals$guard (i16,any) -> bool
   local $cast_4 i16
   local.get 1   ; arg 1
   type_check 20   ; i16
@@ -2642,7 +2648,7 @@ fn 64 std_core$i16$Equals$equals$guard (i16,any) -> bool
   return
 end
 
-fn 65 std_core$i32$Equals$equals$guard (i32,any) -> bool
+fn 66 std_core$i32$Equals$equals$guard (i32,any) -> bool
   local $cast_4 i32
   local.get 1   ; arg 1
   type_check 12   ; i32
@@ -2659,7 +2665,7 @@ fn 65 std_core$i32$Equals$equals$guard (i32,any) -> bool
   return
 end
 
-fn 66 std_core$i64$Equals$equals$guard (i64,any) -> bool
+fn 67 std_core$i64$Equals$equals$guard (i64,any) -> bool
   local $cast_4 i64
   local.get 1   ; arg 1
   type_check 17   ; i64
@@ -2676,7 +2682,7 @@ fn 66 std_core$i64$Equals$equals$guard (i64,any) -> bool
   return
 end
 
-fn 67 std_core$u8$Equals$equals$guard (u8,any) -> bool
+fn 68 std_core$u8$Equals$equals$guard (u8,any) -> bool
   local $cast_4 u8
   local.get 1   ; arg 1
   type_check 4   ; u8
@@ -2693,7 +2699,7 @@ fn 67 std_core$u8$Equals$equals$guard (u8,any) -> bool
   return
 end
 
-fn 68 std_core$u16$Equals$equals$guard (u16,any) -> bool
+fn 69 std_core$u16$Equals$equals$guard (u16,any) -> bool
   local $cast_4 u16
   local.get 1   ; arg 1
   type_check 21   ; u16
@@ -2710,7 +2716,7 @@ fn 68 std_core$u16$Equals$equals$guard (u16,any) -> bool
   return
 end
 
-fn 69 std_core$u32$Equals$equals$guard (u32,any) -> bool
+fn 70 std_core$u32$Equals$equals$guard (u32,any) -> bool
   local $cast_4 u32
   local.get 1   ; arg 1
   type_check 22   ; u32
@@ -2727,7 +2733,7 @@ fn 69 std_core$u32$Equals$equals$guard (u32,any) -> bool
   return
 end
 
-fn 70 std_core$u64$Equals$equals$guard (u64,any) -> bool
+fn 71 std_core$u64$Equals$equals$guard (u64,any) -> bool
   local $cast_4 u64
   local.get 1   ; arg 1
   type_check 18   ; u64
@@ -2744,7 +2750,7 @@ fn 70 std_core$u64$Equals$equals$guard (u64,any) -> bool
   return
 end
 
-fn 71 std_core$f32$Equals$equals$guard (f32,any) -> bool
+fn 72 std_core$f32$Equals$equals$guard (f32,any) -> bool
   local $cast_4 f32
   local.get 1   ; arg 1
   type_check 24   ; f32
@@ -2761,7 +2767,7 @@ fn 71 std_core$f32$Equals$equals$guard (f32,any) -> bool
   return
 end
 
-fn 72 std_core$f64$Equals$equals$guard (f64,any) -> bool
+fn 73 std_core$f64$Equals$equals$guard (f64,any) -> bool
   local $cast_4 f64
   local.get 1   ; arg 1
   type_check 25   ; f64
@@ -2778,7 +2784,7 @@ fn 72 std_core$f64$Equals$equals$guard (f64,any) -> bool
   return
 end
 
-fn 73 std_core$bool$Equals$equals$guard (bool,any) -> bool
+fn 74 std_core$bool$Equals$equals$guard (bool,any) -> bool
   local $cast_4 bool
   local.get 1   ; arg 1
   type_check 10   ; bool
@@ -2795,7 +2801,7 @@ fn 73 std_core$bool$Equals$equals$guard (bool,any) -> bool
   return
 end
 
-fn 74 std_core$char$Equals$equals$guard (char,any) -> bool
+fn 75 std_core$char$Equals$equals$guard (char,any) -> bool
   local $cast_4 char
   local.get 1   ; arg 1
   type_check 23   ; char
@@ -2812,7 +2818,7 @@ fn 74 std_core$char$Equals$equals$guard (char,any) -> bool
   return
 end
 
-fn 75 std_core$string$Equals$equals$guard (string,any) -> bool
+fn 76 std_core$string$Equals$equals$guard (string,any) -> bool
   local $cast_4 string
   local.get 1   ; arg 1
   type_check 5   ; string
@@ -2829,23 +2835,40 @@ fn 75 std_core$string$Equals$equals$guard (string,any) -> bool
   return
 end
 
-fn 76 std_collections$Map$std_core$Index$at__string__snippet_Color___string (ref,string) -> any
-  local.get 0   ; arg 0
+fn 77 std_core$null$Equals$equals$guard (null,any) -> bool
+  local $cast_4 null
   local.get 1   ; arg 1
-  call 83   ; std_collections$get__string__snippet_Color___string
+  type_check 0   ; null
+  if $L0 void
+    local.get 1   ; arg 1
+    ref.cast 0   ; null
+    local.set 2   ; $cast_4
+    local.get 0   ; arg 0
+    local.get 2   ; $cast_4
+    call 34   ; std_core$null$Equals$equals
+    return
+  end $L0
+  bool.const false
   return
 end
 
-fn 77 std_collections$Map$std_core$IndexSet$set_at__string__snippet_Color___string (ref,string,any) -> void
+fn 78 std_collections$Map$std_core$Index$at__string__snippet_Color___string (ref,string) -> any
+  local.get 0   ; arg 0
+  local.get 1   ; arg 1
+  call 85   ; std_collections$get__string__snippet_Color___string
+  return
+end
+
+fn 79 std_collections$Map$std_core$IndexSet$set_at__string__snippet_Color___string (ref,string,any) -> void
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   local.get 2   ; arg 2
-  call 82   ; std_collections$put__string__snippet_Color___string
+  call 84   ; std_collections$put__string__snippet_Color___string
   drop
   return
 end
 
-fn 78 std_collections$first_slot (u64,i64) -> i64
+fn 80 std_collections$first_slot (u64,i64) -> i64
   local.get 0   ; arg 0
   u64.to_i64
   local.get 1   ; arg 1
@@ -2853,7 +2876,7 @@ fn 78 std_collections$first_slot (u64,i64) -> i64
   return
 end
 
-fn 79 std_collections$next_slot (i64,u64,i64) -> i64
+fn 81 std_collections$next_slot (i64,u64,i64) -> i64
   local $mul_4 i64
   local $cast_5 i64
   local.get 0   ; arg 0
@@ -2873,7 +2896,7 @@ fn 79 std_collections$next_slot (i64,u64,i64) -> i64
   return
 end
 
-fn 80 std_collections$rehash__string__snippet_Color___string (ref,i64) -> void
+fn 82 std_collections$rehash__string__snippet_Color___string (ref,i64) -> void
   local if_res i64
   local fresh ref
   local e i64
@@ -2934,7 +2957,7 @@ fn 80 std_collections$rehash__string__snippet_Color___string (ref,i64) -> void
       string.hash
       local.tee 6   ; perturb
       local.get 2   ; if_res
-      call 78   ; std_collections$first_slot
+      call 80   ; std_collections$first_slot
       local.set 7   ; s
       loop $L5 void
         local.get 3   ; fresh
@@ -2950,7 +2973,7 @@ fn 80 std_collections$rehash__string__snippet_Color___string (ref,i64) -> void
           local.get 7   ; s
           local.get 6   ; perturb
           local.get 2   ; if_res
-          call 79   ; std_collections$next_slot
+          call 81   ; std_collections$next_slot
           local.set 7   ; s
           br $L5
         end $L6
@@ -2992,7 +3015,7 @@ fn 80 std_collections$rehash__string__snippet_Color___string (ref,i64) -> void
   return
 end
 
-fn 81 std_collections$grow_index__string__snippet_Color___string (ref) -> void
+fn 83 std_collections$grow_index__string__snippet_Color___string (ref) -> void
   local new_count i64
   local $mul_checked_5 i64
   local $mul_checked_7 i64
@@ -3022,11 +3045,11 @@ fn 81 std_collections$grow_index__string__snippet_Color___string (ref) -> void
   end $L0
   local.get 0   ; arg 0
   local.get 1   ; new_count
-  call 80   ; std_collections$rehash__string__snippet_Color___string
+  call 82   ; std_collections$rehash__string__snippet_Color___string
   return
 end
 
-fn 82 std_collections$put__string__snippet_Color___string (ref,string,any) -> bool
+fn 84 std_collections$put__string__snippet_Color___string (ref,string,any) -> bool
   local first_tomb i64
   local empty i64
   local perturb u64
@@ -3054,7 +3077,7 @@ fn 82 std_collections$put__string__snippet_Color___string (ref,string,any) -> bo
     local.set 6   ; $field_13
     local.get 5   ; perturb
     local.get 6   ; $field_13
-    call 78   ; std_collections$first_slot
+    call 80   ; std_collections$first_slot
     local.set 6   ; $field_13
     loop $L1 void
       local.get 0   ; arg 0
@@ -3111,7 +3134,7 @@ fn 82 std_collections$put__string__snippet_Color___string (ref,string,any) -> bo
         local.get 6   ; $field_13
         local.get 5   ; perturb
         local.get 9   ; $field_36
-        call 79   ; std_collections$next_slot
+        call 81   ; std_collections$next_slot
         local.set 6   ; $field_13
         br $L1
       end $L2
@@ -3175,7 +3198,7 @@ fn 82 std_collections$put__string__snippet_Color___string (ref,string,any) -> bo
   i64.ge
   if $L7 void
     local.get 0   ; arg 0
-    call 81   ; std_collections$grow_index__string__snippet_Color___string
+    call 83   ; std_collections$grow_index__string__snippet_Color___string
     bool.const true
     return
   end $L7
@@ -3222,7 +3245,7 @@ fn 82 std_collections$put__string__snippet_Color___string (ref,string,any) -> bo
   return
 end
 
-fn 83 std_collections$get__string__snippet_Color___string (ref,string) -> any
+fn 85 std_collections$get__string__snippet_Color___string (ref,string) -> any
   local perturb u64
   local $field_9 i64
   local slot i32
@@ -3246,7 +3269,7 @@ fn 83 std_collections$get__string__snippet_Color___string (ref,string) -> any
   local.set 3   ; $field_9
   local.get 2   ; perturb
   local.get 3   ; $field_9
-  call 78   ; std_collections$first_slot
+  call 80   ; std_collections$first_slot
   local.set 3   ; $field_9
   loop $L1 void
     local.get 0   ; arg 0
@@ -3293,7 +3316,7 @@ fn 83 std_collections$get__string__snippet_Color___string (ref,string) -> any
       local.get 3   ; $field_9
       local.get 2   ; perturb
       local.get 6   ; $field_31
-      call 79   ; std_collections$next_slot
+      call 81   ; std_collections$next_slot
       local.set 3   ; $field_9
       br $L1
     end $L2
@@ -3302,7 +3325,7 @@ fn 83 std_collections$get__string__snippet_Color___string (ref,string) -> any
   return
 end
 
-fn 84 std_console$write (u8,string) -> void
+fn 86 std_console$write (u8,string) -> void
   local buf ref
   local sent i64
   local $len_7 i64
@@ -3312,7 +3335,7 @@ fn 84 std_console$write (u8,string) -> void
   local $cast_16 i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 85   ; std_console$write_text
+  call 87   ; std_console$write_text
   if $L0 void
     return
   end $L0
@@ -3340,7 +3363,7 @@ fn 84 std_console$write (u8,string) -> void
       local.set 6   ; chunk
       local.get 0   ; arg 0
       local.get 6   ; chunk
-      call 86   ; std_console$write_bytes
+      call 88   ; std_console$write_bytes
       local.tee 7   ; n
       i32.const 0
       i32.le
@@ -3360,12 +3383,12 @@ fn 84 std_console$write (u8,string) -> void
   return
 end
 
-fn 85 std_console$write_text (u8,string) -> bool
+fn 87 std_console$write_text (u8,string) -> bool
   bool.const false
   return
 end
 
-fn 86 std_console$write_bytes (u8,ref) -> i32
+fn 88 std_console$write_bytes (u8,ref) -> i32
   local fd i32
   local written i64
   local.get 0   ; arg 0
@@ -3380,7 +3403,7 @@ fn 86 std_console$write_bytes (u8,ref) -> i32
   end $L0
   local.get 2   ; fd
   local.get 1   ; arg 1
-  call 88   ; system_posix$write
+  call 90   ; system_posix$write
   local.tee 3   ; written
   i64.const 0
   i64.lt
@@ -3403,7 +3426,7 @@ fn 86 std_console$write_bytes (u8,ref) -> i32
   return
 end
 
-fn 87 std_console$println__string (string) -> void
+fn 89 std_console$println__string (string) -> void
   local $call_3 string
   local.get 0   ; arg 0
   string.const 24   ; "\n"
@@ -3411,11 +3434,11 @@ fn 87 std_console$println__string (string) -> void
   local.set 1   ; $call_3
   i32.const 0
   local.get 1   ; $call_3
-  call 84   ; std_console$write
+  call 86   ; std_console$write
   return
 end
 
-fn 88 system_posix$write (i32,ref) -> i64
+fn 90 system_posix$write (i32,ref) -> i64
   local $cast_3 u64
   local.get 1   ; arg 1
   array.len

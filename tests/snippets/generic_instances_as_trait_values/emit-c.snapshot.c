@@ -94,6 +94,8 @@ static bool snippet$Box$std_core$Equals$equals__AnyObject(void* l0, void* l1);
 static bool snippet$Box$std_core$Equals$equals__AnyObject$guard(void* l0, vader_box_t l1);
 static bool snippet$Box$std_core$Equals$equals__i32(void* l0, void* l1);
 static bool snippet$Box$std_core$Equals$equals__i32$guard(void* l0, vader_box_t l1);
+static bool snippet$Box$std_core$Equals$equals__null___string(void* l0, void* l1);
+static bool snippet$Box$std_core$Equals$equals__null___string$guard(void* l0, vader_box_t l1);
 static bool snippet$Label$std_core$Equals$equals(void* l0, void* l1);
 static bool snippet$Label$std_core$Equals$equals$guard(void* l0, vader_box_t l1);
 static vader_string_t snippet$Pair$Shape$kind__i32__AnyObject(void* l0);
@@ -115,6 +117,8 @@ static bool std_core$i16$Equals$equals$guard(int16_t l0, vader_box_t l1);
 static bool std_core$i32$Equals$equals$guard(int32_t l0, vader_box_t l1);
 static bool std_core$i64$Equals$equals$guard(int64_t l0, vader_box_t l1);
 static bool std_core$i8$Equals$equals$guard(int8_t l0, vader_box_t l1);
+static bool std_core$null$Equals$equals(vader_box_t l0, vader_box_t l1);
+static bool std_core$null$Equals$equals$guard(vader_box_t l0, vader_box_t l1);
 static bool std_core$string$Equals$equals$guard(vader_string_t l0, vader_box_t l1);
 static bool std_core$u16$Equals$equals$guard(uint16_t l0, vader_box_t l1);
 static bool std_core$u32$Equals$equals$guard(uint32_t l0, vader_box_t l1);
@@ -547,6 +551,14 @@ static vader_string_t snippet$Box$Shape$kind__null___string(void* l0) {
 	return 5u;
 }
 
+static bool snippet$Box$std_core$Equals$equals__null___string(void* l0, void* l1) {
+	vader_box_t l2;
+	bool t0;
+	l2 = (((vader_obj_header_t*) l0)->type_index == 14u ? ((vader_struct_snippet$Box__Any_t*) l0)->f_held : ((vader_struct_snippet$Box__null___string_t*) l0)->f_held);
+	t0 = std_core$Equals$equals$$dispatch(l2, (((vader_obj_header_t*) l1)->type_index == 14u ? ((vader_struct_snippet$Box__Any_t*) l1)->f_held : ((vader_struct_snippet$Box__null___string_t*) l1)->f_held));
+	return t0;
+}
+
 static vader_string_t snippet$Box$Shape$kind__i32(void* l0) {
 	return 5u;
 }
@@ -624,6 +636,17 @@ static bool snippet$Box$std_core$Equals$equals__Any$guard(void* l0, vader_box_t 
 	return false;
 }
 
+static bool snippet$Box$std_core$Equals$equals__null___string$guard(void* l0, vader_box_t l1) {
+	void* l2;
+	bool t0;
+	if (l1.tag == 15u) {
+		l2 = l1.payload.obj;
+		t0 = snippet$Box$std_core$Equals$equals__null___string(l0, l2);
+		return t0;
+	}
+	return false;
+}
+
 static bool snippet$Box$std_core$Equals$equals__i32$guard(void* l0, vader_box_t l1) {
 	void* l2;
 	bool t0;
@@ -633,6 +656,10 @@ static bool snippet$Box$std_core$Equals$equals__i32$guard(void* l0, vader_box_t 
 		return t0;
 	}
 	return false;
+}
+
+static bool std_core$null$Equals$equals(vader_box_t l0, vader_box_t l1) {
+	return true;
 }
 
 static bool std_core$i8$Equals$equals$guard(int8_t l0, vader_box_t l1) {
@@ -748,6 +775,17 @@ static bool std_core$string$Equals$equals$guard(vader_string_t l0, vader_box_t l
 	if (l1.tag == 3u) {
 		l2 = l1.payload.s;
 		return l0 == l2;
+	}
+	return false;
+}
+
+static bool std_core$null$Equals$equals$guard(vader_box_t l0, vader_box_t l1) {
+	vader_box_t l2;
+	bool t0;
+	if (l1.tag == 0u) {
+		l2 = l1;
+		t0 = std_core$null$Equals$equals(l0, l2);
+		return t0;
 	}
 	return false;
 }
@@ -969,6 +1007,7 @@ static bool std_core$Equals$equals$$dispatch(vader_box_t recv, vader_box_t a0) {
 		case 5u: return snippet$Label$std_core$Equals$equals$guard(recv.payload.obj, a0);
 		case 13u: return snippet$Box$std_core$Equals$equals__AnyObject$guard(recv.payload.obj, a0);
 		case 14u: return snippet$Box$std_core$Equals$equals__Any$guard(recv.payload.obj, a0);
+		case 15u: return snippet$Box$std_core$Equals$equals__null___string$guard(recv.payload.obj, a0);
 		case 16u: return snippet$Box$std_core$Equals$equals__i32$guard(recv.payload.obj, a0);
 		case 21u: return std_core$i8$Equals$equals$guard(((int8_t) recv.payload.i), a0);
 		case 22u: return std_core$i16$Equals$equals$guard(((int16_t) recv.payload.i), a0);
@@ -983,6 +1022,7 @@ static bool std_core$Equals$equals$$dispatch(vader_box_t recv, vader_box_t a0) {
 		case 4u: return std_core$bool$Equals$equals$guard(recv.payload.b, a0);
 		case 29u: return std_core$char$Equals$equals$guard(((uint32_t) recv.payload.i), a0);
 		case 3u: return std_core$string$Equals$equals$guard(recv.payload.s, a0);
+		case 0u: return std_core$null$Equals$equals$guard(recv, a0);
 		default: vader_unreachable("vtable miss in std_core$Equals.equals");
 	}
 	vader_unreachable("vtable miss in std_core$Equals.equals");

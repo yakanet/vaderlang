@@ -60,7 +60,7 @@ remainder(7, 2)                  // error: i32 does not implement Rem
 | Trait | Implemented by |
 |-------|----------------|
 | `Display` | Every primitive, and `null` (§*`Display` trait*). |
-| `Equals` | Every primitive: the integers, the floats, `bool`, `char` and `string`. |
+| `Equals` | Every primitive: the integers, the floats, `bool`, `char` and `string`, and `null`. |
 | `Hash`, `Comparable` | The integers, `char` and `string`. |
 | `Step` | The integers and `char`. |
 | `Add`, `Sub`, `Mul`, `Div` | Every numeric primitive. |

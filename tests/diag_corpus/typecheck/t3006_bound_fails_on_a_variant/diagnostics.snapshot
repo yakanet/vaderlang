@@ -1,2 +1,2 @@
-[8:47] error[T3006] trait not satisfied: type parameter `T` of `same` requires `Equals`, and `i32 | null` does not implement it, because its variant `null` does not
-[9:50] error[T3006] trait not satisfied: type parameter `T` of `same` requires `Equals`, and `i32 | Point` does not implement it, because its variant `Point` does not ; write `Equals` in an `@auto(...)` above `Point`
+[11:46] error[T3006] trait not satisfied: type parameter `T` of `hashed` requires `Hash`, and `i32 | null` does not implement it, because its variant `null` does not
+[12:50] error[T3006] trait not satisfied: type parameter `T` of `same` requires `Equals`, and `i32 | Point` does not implement it, because its variant `Point` does not ; write `Equals` in an `@auto(...)` above `Point`

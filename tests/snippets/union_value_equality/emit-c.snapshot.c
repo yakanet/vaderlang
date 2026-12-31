@@ -85,6 +85,8 @@ static bool std_core$i16$Equals$equals$guard(int16_t l0, vader_box_t l1);
 static bool std_core$i32$Equals$equals$guard(int32_t l0, vader_box_t l1);
 static bool std_core$i64$Equals$equals$guard(int64_t l0, vader_box_t l1);
 static bool std_core$i8$Equals$equals$guard(int8_t l0, vader_box_t l1);
+static bool std_core$null$Equals$equals(vader_box_t l0, vader_box_t l1);
+static bool std_core$null$Equals$equals$guard(vader_box_t l0, vader_box_t l1);
 static bool std_core$string$Equals$equals$guard(vader_string_t l0, vader_box_t l1);
 static bool std_core$u16$Equals$equals$guard(uint16_t l0, vader_box_t l1);
 static bool std_core$u32$Equals$equals$guard(uint32_t l0, vader_box_t l1);
@@ -785,6 +787,10 @@ static int64_t std_core$write_bool(void* l0, int64_t l1, bool l2) {
 	return t0;
 }
 
+static bool std_core$null$Equals$equals(vader_box_t l0, vader_box_t l1) {
+	return true;
+}
+
 static bool std_core$i8$Equals$equals$guard(int8_t l0, vader_box_t l1) {
 	int8_t l2;
 	if (l1.tag == 17u) {
@@ -902,6 +908,17 @@ static bool std_core$string$Equals$equals$guard(vader_string_t l0, vader_box_t l
 	return false;
 }
 
+static bool std_core$null$Equals$equals$guard(vader_box_t l0, vader_box_t l1) {
+	vader_box_t l2;
+	bool t0;
+	if (l1.tag == 0u) {
+		l2 = l1;
+		t0 = std_core$null$Equals$equals(l0, l2);
+		return t0;
+	}
+	return false;
+}
+
 static void std_console$write(uint8_t l0, vader_string_t l1) {
 	void* l2 = NULL;
 	void* l6 = NULL;
@@ -1012,6 +1029,7 @@ static bool std_core$Equals$equals$$dispatch(vader_box_t recv, vader_box_t a0) {
 		case 3u: return std_core$bool$Equals$equals$guard(recv.payload.b, a0);
 		case 24u: return std_core$char$Equals$equals$guard(((uint32_t) recv.payload.i), a0);
 		case 11u: return std_core$string$Equals$equals$guard(recv.payload.s, a0);
+		case 0u: return std_core$null$Equals$equals$guard(recv, a0);
 		case 5u: return snippet$Pair$std_core$Equals$equals(recv.payload.obj, a0.payload.obj);
 		default: vader_unreachable("vtable miss in std_core$Equals.equals");
 	}

@@ -1,11 +1,14 @@
-// A union fails a bound by one of its variants, which the message names.
+// A union fails a bound by one of its variants, which the message names. `null` meets
+// `Equals`, not `Hash`.
 module "snippet"
 
 export Point :: struct { x: i32 }
 
 same :: fn<T: Equals>(a: T, b: T) -> bool = a == b
 
-export of_null :: fn(a: i32 | null) -> bool = same(a, a)
+hashed :: fn<T: Hash>(a: T) -> u64 = a.hash()
+
+export of_null :: fn(a: i32 | null) -> u64 = hashed(a)
 export of_struct :: fn(a: i32 | Point) -> bool = same(a, a)
 
 main :: fn() -> i32 {

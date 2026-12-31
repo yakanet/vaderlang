@@ -1,0 +1,7 @@
+# stdout
+scalars : true true false
+content : true false
+structs : true false
+generic : true false false true
+# exit
+0
