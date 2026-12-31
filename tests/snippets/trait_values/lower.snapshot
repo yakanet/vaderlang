@@ -1,0 +1,626 @@
+# Lower
+
+## snippet
+  storage
+    const SHAPES: Shape[]  data pool #0
+  snippet.Tag :: struct { id: i32 }  // snippet$Tag
+  snippet.Tag.hash :: fn(self: Tag) -> u64 {  // snippet$Tag$std_core$Hash$hash
+      u64(self.id)
+  }
+  snippet.Tag.equals :: fn(self: Tag, other: Tag) -> bool {  // snippet$Tag$std_core$Equals$equals
+      self.id == other.id
+  }
+  snippet.Tag.fingerprint :: fn(self: Tag) -> u64 {  // snippet$Tag$Hashable$fingerprint
+      u64(self.id) * u64(31)
+  }
+  snippet.trait_composition :: fn() -> void {  // snippet$trait_composition
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(32))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "fingerprint ")
+          __off_1 = std.core.write_unsigned(__buf_0, __off_1, snippet.fingerprint_of<Tag>(Tag { .id = 2 }))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+  }
+  snippet.Pair :: struct { p: i32 }  // snippet$Pair
+  snippet$Pair$Mix$mix :: fn(self: Pair, other: i32) -> string {
+      "pair i32"
+  }
+  snippet$Pair$Mix$twice :: fn(self: Pair, other: i32) -> string {
+      concat_2(snippet$Pair$Mix$mix(self, other), ":i32")
+  }
+  snippet$Pair$Mix$mix$1 :: fn(self: Pair, other: Pair) -> string {
+      "pair self"
+  }
+  snippet$Pair$Mix$twice$1 :: fn(self: Pair, other: Pair) -> string {
+      concat_2(snippet$Pair$Mix$mix$1(self, other), ":Pair")
+  }
+  snippet.trait_default_argument_picks_its_impl :: fn() -> void {  // snippet$trait_default_argument_picks_its_impl
+      b: Box<i32> = Box<i32> { .v = 1 }
+      std.console.println<string>(snippet$Box$Mix$twice__i32$1(b, Box<i32> { .v = 2 }))
+      std.console.println<string>(snippet$Box$Mix$twice__i32(b, 3))
+      p: Pair = Pair { .p = 1 }
+      std.console.println<string>(snippet$Pair$Mix$twice$1(p, p))
+      std.console.println<string>(snippet$Pair$Mix$twice(p, 3))
+  }
+  snippet.Point :: struct { x: i32 }  // snippet$Point
+  snippet$i32$Floor$lowest :: fn() -> i32 {
+      -5
+  }
+  snippet$i32$Floor$floor :: fn() -> i32 {
+      snippet$i32$Floor$lowest()
+  }
+  snippet.i32.reset :: fn(self: i32) -> i32 {  // snippet$i32$Floor$reset
+      snippet$i32$Floor$lowest()
+  }
+  snippet$Point$Floor$lowest :: fn() -> Point {
+      Point { .x = 1 }
+  }
+  snippet$Point$Floor$floor :: fn() -> Point {
+      snippet$Point$Floor$lowest()
+  }
+  snippet.Point.reset :: fn(self: Point) -> Point {  // snippet$Point$Floor$reset
+      snippet$Point$Floor$lowest()
+  }
+  snippet$Day$Floor$lowest :: fn() -> Day {
+      Day(1)
+  }
+  snippet$Day$Floor$floor :: fn() -> Day {
+      snippet$Day$Floor$lowest()
+  }
+  snippet.Day.reset :: fn(self: Day) -> Day {  // snippet$Day$Floor$reset
+      snippet$Day$Floor$lowest()
+  }
+  snippet.trait_default_returns_self :: fn() -> void {  // snippet$trait_default_returns_self
+      p: Point = Point { .x = 4 }
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet$i32$Floor$floor())
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.i32.reset(7))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_int(__buf_2, __off_3, snippet$Point$Floor$floor().x)
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, snippet.Point.reset(p).x)
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(11))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_bool(__buf_4, __off_5, snippet$Day$Floor$floor() == Day(1))
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, " ")
+          __off_5 = std.core.write_bool(__buf_4, __off_5, snippet.Day.reset(Day(2)) == Day(1))
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+  }
+  snippet.i32.tag :: fn(self: i32) -> i32 {  // snippet$i32$Tagger$tag
+      self * 10
+  }
+  snippet.trait_dispatch_bounded :: fn() -> void {  // snippet$trait_dispatch_bounded
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(40))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "user trait on i32:  ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.apply_tag<i32>(7))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      nums: i32[6] = [1, 2, 3, 2, 5, 2] :i32[6]
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(40))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, "hash+equals i32:    ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, snippet.count_matching<i32>(nums, 2))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      words: string[5] = ["foo", "bar", "foo", "baz", "foo"] :string[5]
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(40))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, "hash+equals string: ")
+          __off_5 = std.core.write_int(__buf_4, __off_5, snippet.count_matching<string>(words, "foo"))
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+      std.console.println<string>({
+          __buf_6: Buffer = std_core$Intrinsic$new_byte_buffer(i64(25))
+          __off_7: i64 = 0
+          __off_7 = std.core.write_string_at(__buf_6, __off_7, "equals same:        ")
+          __off_7 = std.core.write_bool(__buf_6, __off_7, snippet.are_eq<i32>(1, 1))
+          std.core.finish_buffer(__buf_6, __off_7)
+      } :string)
+      std.console.println<string>({
+          __buf_8: Buffer = std_core$Intrinsic$new_byte_buffer(i64(25))
+          __off_9: i64 = 0
+          __off_9 = std.core.write_string_at(__buf_8, __off_9, "equals different:   ")
+          __off_9 = std.core.write_bool(__buf_8, __off_9, snippet.are_eq<i32>(1, 2))
+          std.core.finish_buffer(__buf_8, __off_9)
+      } :string)
+  }
+  snippet.Place :: struct { x: i32 }  // snippet$Place
+  snippet.Line :: struct { y: i32 }  // snippet$Line
+  snippet.Both :: struct {}  // snippet$Both
+  snippet$Both$Source$get :: fn(self: Both) -> Place {
+      Place { .x = 1 }
+  }
+  snippet$Both$Source$get$1 :: fn(self: Both) -> Line {
+      Line { .y = 2 }
+  }
+  snippet$Both$Source$get$2 :: fn(self: Both) -> i32 {
+      3
+  }
+  snippet.point_of :: fn(s: Source<Place>) -> i32 {  // snippet$point_of
+      @vcall(snippet$Source__snippet_Place.get, s).x
+  }
+  snippet.line_of :: fn(s: Source<Line>) -> i32 {  // snippet$line_of
+      @vcall(snippet$Source__snippet_Line.get, s).y
+  }
+  snippet.i32_of :: fn(s: Source<i32>) -> i32 {  // snippet$i32_of
+      @vcall(snippet$Source__i32.get, s)
+  }
+  snippet$Both$Converts$convert :: fn(self: Both, from: bool) -> string {
+      "from a bool"
+  }
+  snippet$Both$Converts$convert$1 :: fn(self: Both, from: i32) -> string {
+      "from an i32"
+  }
+  snippet.by_default :: fn(c: Converts<i32>) -> string {  // snippet$by_default
+      @vcall(snippet$Converts__i32__string.convert, c, 1)
+  }
+  snippet.written_out :: fn(c: Converts<i32, string>) -> string {  // snippet$written_out
+      @vcall(snippet$Converts__i32__string.convert, c, 1)
+  }
+  snippet.trait_value_of_a_generic_receiver :: fn() -> void {  // snippet$trait_value_of_a_generic_receiver
+      both: Both = Both {}
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(62))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.point_of(both))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.line_of(both))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.i32_of(both))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      point: Held<Place> = Held<AnyObject> { .value = Place { .x = 4 } }
+      line: Held<Line> = Held<AnyObject> { .value = Line { .y = 5 } }
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(62))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_int(__buf_2, __off_3, snippet.point_of(point))
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, snippet.line_of(line))
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, snippet.i32_of(Held<i32> { .value = 6 }))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      std.console.println<string>(snippet.by_default(both))
+      std.console.println<string>(snippet.written_out(both))
+  }
+  snippet.Ints :: struct { n: i32 }  // snippet$Ints
+  snippet.Strings :: struct { n: i32 }  // snippet$Strings
+  snippet.Ints.name :: fn(self: Ints) -> string {  // snippet$Ints$Probe$name
+      "ints"
+  }
+  snippet.Ints.holds :: fn(self: Ints, x: Crate<i32> | Crate<string>) -> string {  // snippet$Ints$Probe$holds
+      {
+          if x is Crate<i32> { concat_2(snippet.Ints.name(self), " holds it") } else { concat_2(snippet.Ints.name(self), " does not") } :string
+      } :string
+  }
+  snippet.Strings.name :: fn(self: Strings) -> string {  // snippet$Strings$Probe$name
+      "strings"
+  }
+  snippet.Strings.holds :: fn(self: Strings, x: Crate<i32> | Crate<string>) -> string {  // snippet$Strings$Probe$holds
+      {
+          if x is Crate<string> { concat_2(snippet.Strings.name(self), " holds it") } else { concat_2(snippet.Strings.name(self), " does not") } :string
+      } :string
+  }
+  snippet.default_method_matches_its_type_argument :: fn() -> void {  // snippet$default_method_matches_its_type_argument
+      ints: Ints = Ints { .n = 1 }
+      strings: Strings = Strings { .n = 2 }
+      number: Crate<i32> | Crate<string> = Crate<i32> { .v = 3 }
+      text: Crate<i32> | Crate<string> = Crate<string> { .v = "x" }
+      std.console.println<string>(snippet.Ints.holds(ints, number))
+      std.console.println<string>(snippet.Strings.holds(strings, number))
+      std.console.println<string>(snippet.Ints.holds(ints, text))
+      std.console.println<string>(snippet.Strings.holds(strings, text))
+  }
+  snippet.[i32, i32].dispatch :: fn(self: [i32, i32]) -> i32 {  // snippet$_i32__i32_$Marker$dispatch
+      self._0 + self._1
+  }
+  snippet.Word :: struct { n: i32 }  // snippet$Word
+  snippet.Word.Marker :: fn(self: Word) -> i32 {  // snippet$Word$_i32__i32_$Marker
+      self.n
+  }
+  snippet.member_spelled_like_a_dispatcher :: fn() -> void {  // snippet$member_spelled_like_a_dispatcher
+      pair: [i32, i32] = [1, 2] :[i32, i32]
+      marker: Marker = pair
+      word: _i32__i32_ = Word { .n = 4 }
+      std.console.println<i32>(@vcall(snippet.Marker.dispatch, marker))
+      std.console.println<i32>(@vcall(snippet._i32__i32_.Marker, word))
+  }
+  snippet.Cat :: struct { name: string }  // snippet$Cat
+  snippet.Stray :: struct {}  // snippet$Stray
+  snippet.Cat.label :: fn(self: Cat) -> string {  // snippet$Cat$Named$label
+      concat_2("cat ", self.name)
+  }
+  snippet.Stray.label :: fn(self: Stray) -> string {  // snippet$Stray$Named$label
+      "stray"
+  }
+  snippet.Cat.into :: fn(self: Cat) -> Named {  // snippet$Cat$std_core$Into$into
+      Stray {}
+  }
+  snippet.Holder :: struct { pet: Named }  // snippet$Holder
+  snippet.show :: fn(n: Named) -> string {  // snippet$show
+      @vcall(snippet.Named.label, n)
+  }
+  snippet.adopt :: fn(c: Cat) -> Named {  // snippet$adopt
+      c
+  }
+  snippet.into_trait_already_implemented :: fn() -> void {  // snippet$into_trait_already_implemented
+      tom: Cat = Cat { .name = "Tom" }
+      declared: Named = tom
+      std.console.println<string>(@vcall(snippet.Named.label, declared))
+      std.console.println<string>(snippet.show(tom))
+      std.console.println<string>(@vcall(snippet.Named.label, snippet.adopt(tom)))
+      std.console.println<string>(@vcall(snippet.Named.label, tom))
+      converted: Named = snippet.Cat.into(tom)
+      std.console.println<string>(@vcall(snippet.Named.label, converted))
+  }
+  snippet.Circle :: struct { r: i32 }  // snippet$Circle
+  snippet.Square :: struct { side: i32 }  // snippet$Square
+  snippet.Circle.area :: fn(self: Circle) -> i32 {  // snippet$Circle$Shape$area
+      (self.r * self.r) * 3
+  }
+  snippet.Square.area :: fn(self: Square) -> i32 {  // snippet$Square$Shape$area
+      self.side * self.side
+  }
+  snippet.const_trait_array :: fn() -> void {  // snippet$const_trait_array
+      total: i32 = 0
+      {
+          __for_arr_0: Shape[] = snippet.SHAPES
+          __for_len_1: i64 = @array.len(__for_arr_0)
+          __for_i_2: i64 = 0
+          for __for_i_2 < __for_len_1 {
+              s: Shape = __for_arr_0[__for_i_2]
+              total = total + @vcall(snippet.Shape.area, s)
+          } @step {
+              __for_i_2 = __for_i_2 +% i64(1)
+          }
+      }
+      std.console.println<string>({
+          __buf_3: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
+          __off_4: i64 = 0
+          __off_4 = std.core.write_int(__buf_3, __off_4, @array.len(snippet.SHAPES))
+          __off_4 = std.core.write_string_at(__buf_3, __off_4, " ")
+          __off_4 = std.core.write_int(__buf_3, __off_4, total)
+          std.core.finish_buffer(__buf_3, __off_4)
+      } :string)
+  }
+  snippet.sum_iter :: fn(it: Iterator<i32>) -> i32 {  // snippet$sum_iter
+      total: i32 = 0
+      {
+          __iter_0: Iterator<i32> = it
+          for {
+              __step_1: i32 | Stop = @vcall(std.core.Iterator.next, __iter_0)
+              if __step_1 is Stop {
+                  break
+              } else {
+                  x: i32 = i32(__step_1)
+                  total = total + x
+              }
+          }
+      }
+      return total
+  }
+  snippet.is_l :: fn(c: char) -> bool {  // snippet$is_l
+      return c == 'l'
+  }
+  snippet.count_ls :: fn(s: string) -> i64 {  // snippet$count_ls
+      return {
+          __fuse_iter_0: StringChars = std.string.chars(s)
+          pred: fn(char) -> bool = snippet.is_l
+          total: i64 = 0
+          {
+              for {
+                  __fuse_step_0: char | Stop = std.string.StringChars.next(__fuse_iter_0)
+                  if __fuse_step_0 is Stop {
+                      break
+                  } else {
+                      x: char = char(__fuse_step_0)
+                      if snippet.is_l(x) {
+                          _: char = x
+                          total = total + i64(1)
+                      }
+                  }
+              }
+          }
+          total
+      } :i64
+  }
+  snippet.for_in_iter_trait :: fn() -> void {  // snippet$for_in_iter_trait
+      a: i32 = {
+          total: i32 = 0
+          {
+              x: i32 = 0
+              for x < 5 {
+                  total = total + x
+              } @step {
+                  x = x +% 1
+              }
+          }
+          total
+      }
+      b: i32 = {
+          __fuse_arr_1: i32[*] = [10, 20, 30] :i32[*]
+          total: i32 = 0
+          {
+              __fuse_len_0: i64 = @array.len(__fuse_arr_1)
+              __fuse_i_1: i64 = 0
+              for __fuse_i_1 < __fuse_len_0 {
+                  x: i32 = __fuse_arr_1[__fuse_i_1]
+                  total = total + x
+              } @step {
+                  __fuse_i_1 = __fuse_i_1 +% i64(1)
+              }
+          }
+          total
+      }
+      std.console.println<string>({
+          __buf_3: Buffer = std_core$Intrinsic$new_byte_buffer(i64(33))
+          __off_4: i64 = 0
+          __off_4 = std.core.write_string_at(__buf_3, __off_4, "range sum  = ")
+          __off_4 = std.core.write_int(__buf_3, __off_4, a)
+          std.core.finish_buffer(__buf_3, __off_4)
+      } :string)
+      std.console.println<string>({
+          __buf_5: Buffer = std_core$Intrinsic$new_byte_buffer(i64(33))
+          __off_6: i64 = 0
+          __off_6 = std.core.write_string_at(__buf_5, __off_6, "array sum  = ")
+          __off_6 = std.core.write_int(__buf_5, __off_6, b)
+          std.core.finish_buffer(__buf_5, __off_6)
+      } :string)
+      n: i64 = snippet.count_ls("hello, world!")
+      std.console.println<string>({
+          __buf_7: Buffer = std_core$Intrinsic$new_byte_buffer(i64(33))
+          __off_8: i64 = 0
+          __off_8 = std.core.write_string_at(__buf_7, __off_8, "l count    = ")
+          __off_8 = std.core.write_int(__buf_7, __off_8, n)
+          std.core.finish_buffer(__buf_7, __off_8)
+      } :string)
+  }
+  snippet.i32.describe :: fn(self: i32) -> string {  // snippet$i32$Describe$describe
+      {
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(34))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "the answer is ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, self)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string
+  }
+  snippet.i64.describe :: fn(self: i64) -> string {  // snippet$i64$Describe$describe
+      prefix: string = "i64="
+      return {
+          __p_0: string = prefix
+          __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20) +% std_core$Intrinsic$byte_len(__p_0))
+          __off_2: i64 = 0
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, __p_0)
+          __off_2 = std.core.write_int(__buf_1, __off_2, self)
+          std.core.finish_buffer(__buf_1, __off_2)
+      } :string
+  }
+  snippet.i32.tagged :: fn(self: i32) -> u64 {  // snippet$i32$Tagged$tagged
+      u64(self)
+  }
+  snippet.sam_impl :: fn() -> void {  // snippet$sam_impl
+      x: i32 = 42
+      y: i64 = 7
+      std.console.println<string>(snippet.i32.describe(x))
+      std.console.println<string>(snippet.i64.describe(y))
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_unsigned(__buf_0, __off_1, snippet.i32.tagged(x))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      std.console.println<string>("-- trait_composition")
+      snippet.trait_composition()
+      std.console.println<string>("-- trait_default_argument_picks_its_impl")
+      snippet.trait_default_argument_picks_its_impl()
+      std.console.println<string>("-- trait_default_returns_self")
+      snippet.trait_default_returns_self()
+      std.console.println<string>("-- trait_dispatch_bounded")
+      snippet.trait_dispatch_bounded()
+      std.console.println<string>("-- trait_value_of_a_generic_receiver")
+      snippet.trait_value_of_a_generic_receiver()
+      std.console.println<string>("-- default_method_matches_its_type_argument")
+      snippet.default_method_matches_its_type_argument()
+      std.console.println<string>("-- member_spelled_like_a_dispatcher")
+      snippet.member_spelled_like_a_dispatcher()
+      std.console.println<string>("-- into_trait_already_implemented")
+      snippet.into_trait_already_implemented()
+      std.console.println<string>("-- const_trait_array")
+      snippet.const_trait_array()
+      std.console.println<string>("-- for_in_iter_trait")
+      snippet.for_in_iter_trait()
+      std.console.println<string>("-- sam_impl")
+      snippet.sam_impl()
+      return 0
+  }
+  snippet.Box<i32> :: struct { v: i32 }  // snippet$Box__i32
+  snippet$Box$Mix$mix__i32 :: fn(self: Box<i32>, other: i32) -> string {
+      "arg i32"
+  }
+  snippet$Box$Mix$twice__i32 :: fn(self: Box<i32>, other: i32) -> string {
+      concat_2(snippet$Box$Mix$mix__i32(self, other), ":i32")
+  }
+  snippet$Box$Mix$mix__i32$1 :: fn(self: Box<i32>, other: Box<i32>) -> string {
+      "self"
+  }
+  snippet$Box$Mix$twice__i32$1 :: fn(self: Box<i32>, other: Box<i32>) -> string {
+      concat_2(snippet$Box$Mix$mix__i32$1(self, other), ":Box<i32>")
+  }
+  snippet.Held<Place> :: struct { value: AnyObject }  // snippet$Held__snippet_Place
+  snippet.Held<AnyObject>.get :: fn(self: Held<AnyObject>) -> AnyObject {  // snippet$Held$Source$get__AnyObject
+      self.value
+  }
+  snippet.Held<i32> :: struct { value: i32 }  // snippet$Held__i32
+  snippet.Held<i32>.get :: fn(self: Held<i32>) -> i32 {  // snippet$Held$Source$get__i32
+      self.value
+  }
+  snippet.Crate<i32> :: struct { v: i32 }  // snippet$Crate__i32
+  snippet.Crate<string> :: struct { v: string }  // snippet$Crate__string
+  snippet.apply_tag<i32> :: fn(x: i32) -> i32 {  // snippet$apply_tag__i32
+      snippet.i32.tag(x) + snippet.i32.tag(x)
+  }
+  snippet.count_matching<i32> :: fn(items: i32[], target: i32) -> i32 {  // snippet$count_matching__i32
+      n: i32 = 0
+      {
+          __for_arr_0: i32[] = items
+          __for_len_1: i64 = @array.len(__for_arr_0)
+          __for_i_2: i64 = 0
+          for __for_i_2 < __for_len_1 {
+              x: i32 = __for_arr_0[__for_i_2]
+              if (std.core.i32.hash(x) == std.core.i32.hash(target)) && (x == target) {
+                  n = n + 1
+              }
+          } @step {
+              __for_i_2 = __for_i_2 +% i64(1)
+          }
+      }
+      return n
+  }
+  snippet.count_matching<string> :: fn(items: string[], target: string) -> i32 {  // snippet$count_matching__string
+      n: i32 = 0
+      {
+          __for_arr_0: string[] = items
+          __for_len_1: i64 = @array.len(__for_arr_0)
+          __for_i_2: i64 = 0
+          for __for_i_2 < __for_len_1 {
+              x: string = __for_arr_0[__for_i_2]
+              if (std_core$Intrinsic$string_hash(x) == std_core$Intrinsic$string_hash(target)) && (x == target) {
+                  n = n + 1
+              }
+          } @step {
+              __for_i_2 = __for_i_2 +% i64(1)
+          }
+      }
+      return n
+  }
+  snippet.are_eq<i32> :: fn(a: i32, b: i32) -> bool {  // snippet$are_eq__i32
+      a == b
+  }
+  snippet.fingerprint_of<Tag> :: fn(x: Tag) -> u64 {  // snippet$fingerprint_of__snippet_Tag
+      snippet.Tag.fingerprint(x)
+  }
+  snippet.Held<AnyObject> :: struct { value: AnyObject }  // snippet$Held__AnyObject
+  snippet.Held<Line> :: struct { value: AnyObject }  // snippet$Held__snippet_Line
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  std_core$Runtime$panic :: fn(msg: string) -> void
+  snippet$Day$Equals$equals :: fn(self: Day, other: Day) -> bool {
+      self == other
+  }
+  snippet$Tag$std_core$Equals$equals$guard :: fn(self: Tag, other: Any) -> bool {
+      (other is Tag) && snippet.Tag.equals(self, Tag(other))
+  }
+  snippet$Day$Equals$equals$guard :: fn(self: Day, other: Any) -> bool {
+      (other is Day) && snippet$Day$Equals$equals(self, Day(other))
+  }
+  vtable snippet.Converts.convert (and snippet$Converts__i32__string) for Both  snippet$Both$Converts$convert$1
+  vtable snippet.Converts.convert for Both  snippet$Both$Converts$convert
+  vtable snippet.Describe.describe for i32  snippet.i32.describe  // snippet$i32$Describe$describe
+  vtable snippet.Describe.describe for i64  snippet.i64.describe  // snippet$i64$Describe$describe
+  vtable snippet.Floor.reset for Day  snippet.Day.reset  // snippet$Day$Floor$reset
+  vtable snippet.Floor.reset for Point  snippet.Point.reset  // snippet$Point$Floor$reset
+  vtable snippet.Floor.reset for i32  snippet.i32.reset  // snippet$i32$Floor$reset
+  vtable snippet.Hashable.fingerprint for Tag  snippet.Tag.fingerprint  // snippet$Tag$Hashable$fingerprint
+  vtable snippet.Marker.dispatch for [i32, i32]  snippet.[i32, i32].dispatch  // snippet$_i32__i32_$Marker$dispatch
+  vtable snippet.Mix.mix for Box<i32>  snippet$Box$Mix$mix__i32
+  vtable snippet.Mix.mix for Box<i32>  snippet$Box$Mix$mix__i32$1
+  vtable snippet.Mix.mix for Pair  snippet$Pair$Mix$mix
+  vtable snippet.Mix.mix for Pair  snippet$Pair$Mix$mix$1
+  vtable snippet.Mix.twice for Box<i32>  snippet$Box$Mix$twice__i32
+  vtable snippet.Mix.twice for Box<i32>  snippet$Box$Mix$twice__i32$1
+  vtable snippet.Mix.twice for Pair  snippet$Pair$Mix$twice
+  vtable snippet.Mix.twice for Pair  snippet$Pair$Mix$twice$1
+  vtable snippet.Named.label for Cat  snippet.Cat.label  // snippet$Cat$Named$label
+  vtable snippet.Named.label for Stray  snippet.Stray.label  // snippet$Stray$Named$label
+  vtable snippet.Probe.holds for Ints  snippet.Ints.holds  // snippet$Ints$Probe$holds
+  vtable snippet.Probe.holds for Strings  snippet.Strings.holds  // snippet$Strings$Probe$holds
+  vtable snippet.Probe.name for Ints  snippet.Ints.name  // snippet$Ints$Probe$name
+  vtable snippet.Probe.name for Strings  snippet.Strings.name  // snippet$Strings$Probe$name
+  vtable snippet.Shape.area for Circle  snippet.Circle.area  // snippet$Circle$Shape$area
+  vtable snippet.Shape.area for Square  snippet.Square.area  // snippet$Square$Shape$area
+  vtable snippet.Source.get (and snippet$Source__i32) for Both  snippet$Both$Source$get$2
+  vtable snippet.Source.get (and snippet$Source__i32) for Held<i32>  snippet.Held<i32>.get  // snippet$Held$Source$get__i32
+  vtable snippet.Source.get (and snippet$Source__snippet_Line) for Both  snippet$Both$Source$get$1
+  vtable snippet.Source.get (and snippet$Source__snippet_Place) for Both  snippet$Both$Source$get
+  vtable snippet.Source.get (and snippet$Source__snippet_Place, snippet$Source__snippet_Line) for Held<AnyObject>  snippet.Held<AnyObject>.get  // snippet$Held$Source$get__AnyObject
+  vtable snippet.Tagged.tagged for i32  snippet.i32.tagged  // snippet$i32$Tagged$tagged
+  vtable snippet.Tagger.tag for i32  snippet.i32.tag  // snippet$i32$Tagger$tag
+  vtable snippet._i32__i32_.Marker for Word  snippet.Word.Marker  // snippet$Word$_i32__i32_$Marker
+  vtable std.core.Equals.equals for Day  snippet$Day$Equals$equals$guard
+  vtable std.core.Equals.equals for Tag  snippet$Tag$std_core$Equals$equals$guard
+  vtable std.core.Hash.hash for Tag  snippet.Tag.hash  // snippet$Tag$std_core$Hash$hash
+  vtable std.core.Into.into for Cat  snippet.Cat.into  // snippet$Cat$std_core$Into$into
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<i32>  // std_console$println__i32
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.decode_tail  // std_core$decode_tail
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.i32.hash  // std_core$i32$Hash$hash
+    fn std.core.is_utf8_continuation  // std_core$is_utf8_continuation
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+    struct std.core.Stop  // std_core$Stop
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/string
+    fn std.string.StringChars.next  // std_string$StringChars$std_core$Iterator$next
+    fn std.string.chars  // std_string$chars
+    struct std.string.StringChars  // std_string$StringChars
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec

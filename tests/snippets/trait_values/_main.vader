@@ -1,0 +1,461 @@
+// Traits held as values, used as bounds, composed, and with defaults: which impl a call
+// reaches.
+
+module "snippet"
+
+import "std/console"
+import "std/iter"
+import "std/string"
+
+// ---- trait_composition ---------------------------------------------------------
+
+// Trait composition, in its two declaration shapes:
+//   `Foo :: trait<T> = A & B & C`        pure alias, no own methods
+//   `Foo :: trait<T> : A & B { ... }`    requires + own methods
+// plus a single-trait alias. The `=` aliases are only declared. `Hashable`, the second
+// shape, serves as a bound: `fingerprint_of` reaches the impl of its own method through
+// `T: Hashable`.
+
+@allow_unused
+Numeric :: trait<T> = Add & Sub & Mul
+
+Hashable :: trait<T> : Hash & Equals {
+    fingerprint :: fn(self: T) -> u64
+}
+
+@allow_unused
+Aliased :: trait<T> = Numeric
+
+Tag :: struct { id: i32 }
+
+Tag implements Hash {
+    hash :: fn(self) -> u64 = u64(self.id)
+}
+
+Tag implements Equals {
+    equals :: fn(self, other: Tag) -> bool = self.id == other.id
+}
+
+Tag implements Hashable {
+    fingerprint :: fn(self) -> u64 = u64(self.id) * 31
+}
+
+fingerprint_of :: fn<T: Hashable>(x: T) -> u64 = x.fingerprint()
+
+trait_composition :: fn() -> void {
+    println("fingerprint ${fingerprint_of(Tag { .id = 2 })}")
+}
+
+// ---- trait_default_argument_picks_its_impl -------------------------------------
+
+// A trait whose parameter defaults to `Self`, implemented twice on one type: once
+// at an explicit argument, once at the default. A default body calling a member
+// of the trait reaches the impl at its own argument, the defaulted one included,
+// on a plain type as on each instance of a generic one.
+
+Mix :: trait<Rhs = Self> {
+    mix :: fn(self, other: Rhs) -> string
+    twice :: fn(self, other: Rhs) -> string = "${self.mix(other)}:${@type_name(Rhs)}"
+}
+
+Box :: struct<T> { v: T }
+Pair :: struct { p: i32 }
+
+Box<T> implements<T> Mix<T> {
+    mix :: fn(self, other: T) -> string = "arg ${@type_name(T)}"
+}
+
+Box<T> implements<T> Mix {
+    mix :: fn(self, other: Box<T>) -> string = "self"
+}
+
+Pair implements Mix<i32> {
+    mix :: fn(self, other: i32) -> string = "pair i32"
+}
+
+Pair implements Mix {
+    mix :: fn(self, other: Pair) -> string = "pair self"
+}
+
+trait_default_argument_picks_its_impl :: fn() -> void {
+    b :: Box<i32> { .v = 1 }
+    println(b.twice(Box<i32> { .v = 2 }))
+    println(b.twice(3))
+    p :: Pair { .p = 1 }
+    println(p.twice(p))
+    println(p.twice(3))
+}
+
+// ---- trait_default_returns_self ------------------------------------------------
+
+// A trait default whose signature names `Self` is cloned into each impl with that
+// impl's `Self` : three impls, a static default calling a static member through
+// `Self` and an instance default returning `Self`, each read at its own type.
+
+Floor :: trait {
+    lowest :: fn() -> Self
+    floor :: fn() -> Self = Self.lowest()
+    reset :: fn(self) -> Self = Self.lowest()
+}
+
+Point :: struct {
+    x: i32
+}
+
+Day :: enum { Mon, Tue, Wed }
+
+i32 implements Floor {
+    lowest :: fn() -> i32 = -5
+}
+
+Point implements Floor {
+    lowest :: fn() -> Point = Point { .x = 1 }
+}
+
+Day implements Floor {
+    lowest :: fn() -> Day = .Tue
+}
+
+trait_default_returns_self :: fn() -> void {
+    p :: Point { .x = 4 }
+    println("${i32.floor()} ${7.reset()}")
+    println("${Point.floor().x} ${p.reset().x}")
+    println("${Day.floor() == .Tue} ${Day.Wed.reset() == .Tue}")
+}
+
+// ---- trait_dispatch_bounded ----------------------------------------------------
+
+// A trait method called on a bounded type parameter dispatches to the impl
+// that the call site's substitution picks: the mono pass materialises the
+// instance, and the lowerer turns each member call into a direct call to the
+// specialised fn, never an erased `virtual.call`.
+// - a user trait (`Tagger`) implemented on `i32`, under `T: Tagger`: user
+//   traits take the same path as built-in ones;
+// - `T: Hash & Equals`, instantiated on `i32` and on `string`: `x.hash()` and
+//   `x.equals(target)` reach each type's own impl;
+// - `T: Equals` behind `==`.
+
+export Tagger :: trait {
+    tag :: fn(self) -> i32
+}
+
+i32 implements Tagger {
+    tag :: fn(self) -> i32 = self * 10
+}
+
+export apply_tag :: fn<T: Tagger>(x: T) -> i32 = x.tag() + x.tag()
+
+export count_matching :: fn<T: Hash & Equals>(items: T[], target: T) -> i32 {
+    n := 0
+    for x in items {
+        if x.hash() == target.hash() && x.equals(target) {
+            n += 1
+        }
+    }
+    return n
+}
+
+export are_eq :: fn<T: Equals>(a: T, b: T) -> bool = a == b
+
+trait_dispatch_bounded :: fn() -> void {
+    println("user trait on i32:  ${apply_tag(7)}")
+
+    nums :: [1, 2, 3, 2, 5, 2]
+    println("hash+equals i32:    ${count_matching(nums, 2)}")
+    words :: ["foo", "bar", "foo", "baz", "foo"]
+    println("hash+equals string: ${count_matching(words, "foo")}")
+
+    println("equals same:        ${are_eq(1, 1)}")
+    println("equals different:   ${are_eq(1, 2)}")
+}
+
+// ---- trait_value_of_a_generic_receiver -----------------------------------------
+
+// `Both` implements `Source` at several arguments, so a value of `Source<Place>`
+// dispatches by the instance. A `Held<Place>`, whose argument erases, still finds its
+// impl there, and an instance is the same whether or not it writes a default argument.
+
+Place :: struct { x: i32 }
+Line :: struct { y: i32 }
+
+Source :: trait<T> { get :: fn(self) -> T }
+
+Both :: struct {}
+Both implements Source<Place> { get :: fn(self) -> Place = Place { .x = 1 } }
+Both implements Source<Line> { get :: fn(self) -> Line = Line { .y = 2 } }
+Both implements Source<i32> { get :: fn(self) -> i32 = 3 }
+
+Held :: struct<T> { value: T }
+Held<T> implements<T> Source<T> { get :: fn(self) -> T = self.value }
+
+point_of :: fn(s: Source<Place>) -> i32 = s.get().x
+line_of :: fn(s: Source<Line>) -> i32 = s.get().y
+i32_of :: fn(s: Source<i32>) -> i32 = s.get()
+
+Converts :: trait<From, To = string> { convert :: fn(self, from: From) -> To }
+
+Both implements Converts<bool> { convert :: fn(self, from: bool) -> string = "from a bool" }
+Both implements Converts<i32> { convert :: fn(self, from: i32) -> string = "from an i32" }
+
+by_default :: fn(c: Converts<i32>) -> string = c.convert(1)
+written_out :: fn(c: Converts<i32, string>) -> string = c.convert(1)
+
+trait_value_of_a_generic_receiver :: fn() -> void {
+    both :: Both {}
+    println("${point_of(both)} ${line_of(both)} ${i32_of(both)}")
+    point :: Held<Place> { .value = Place { .x = 4 } }
+    line :: Held<Line> { .value = Line { .y = 5 } }
+    println("${point_of(point)} ${line_of(line)} ${i32_of(Held<i32> { .value = 6 })}")
+    println(by_default(both))
+    println(written_out(both))
+}
+
+// ---- default_method_matches_its_type_argument ----------------------------------
+
+// A trait's default method, inherited by two impls with different type
+// arguments, tests a value against `Crate<T>` : each impl's copy tests against
+// its own argument, although both copies come from one source pattern.
+
+Crate :: struct<T> { v: T }
+
+Probe :: trait<T> {
+    name :: fn(self) -> string
+    // @partial: the union's other variant depends on the impl's argument.
+    holds :: fn(self, x: Crate<i32> | Crate<string>) -> string = @partial match x {
+        is Crate<T> -> "${self.name()} holds it"
+        _         -> "${self.name()} does not"
+    }
+}
+
+Ints :: struct { n: i32 }
+Strings :: struct { n: i32 }
+
+Ints implements Probe<i32> {
+    name :: fn(self) -> string = "ints"
+}
+
+Strings implements Probe<string> {
+    name :: fn(self) -> string = "strings"
+}
+
+default_method_matches_its_type_argument :: fn() -> void {
+    ints :: Ints { .n = 1 }
+    strings :: Strings { .n = 2 }
+    number: Crate<i32> | Crate<string>: Crate<i32> { .v = 3 }
+    text: Crate<i32> | Crate<string>: Crate<string> { .v = "x" }
+    println(ints.holds(number))
+    println(strings.holds(number))
+    println(ints.holds(text))
+    println(strings.holds(text))
+}
+
+// ---- member_spelled_like_a_dispatcher ------------------------------------------
+
+// A member and a dispatcher whose names would meet but for the empty part that
+// ends a dispatcher's name: the member `dispatch` of `[i32, i32] implements
+// Marker` is `snippet$_i32__i32_$Marker$dispatch`, and the method `Marker` of
+// the trait `_i32__i32_` (the spelling of the tuple target in a member's name)
+// dispatches through `snippet$_i32__i32_$Marker$$dispatch`.
+
+Marker :: trait {
+    dispatch :: fn(self) -> i32
+}
+
+[i32, i32] implements Marker {
+    dispatch :: fn(self) -> i32 = self.0 + self.1
+}
+
+_i32__i32_ :: trait {
+    Marker :: fn(self) -> i32
+}
+
+Word :: struct {
+    n: i32
+}
+
+Word implements _i32__i32_ {
+    Marker :: fn(self) -> i32 = self.n
+}
+
+member_spelled_like_a_dispatcher :: fn() -> void {
+    pair: [i32, i32]: [1, 2]
+    marker: Marker: pair
+    word: _i32__i32_: Word { .n = 4 }
+    println(marker.dispatch())
+    println(word.Marker())
+}
+
+// ---- into_trait_already_implemented --------------------------------------------
+
+// A type that implements a trait enters a slot of that trait as itself, even when
+// it also converts `into` the trait: the conversion runs only when called by name.
+
+Named :: trait {
+    label :: fn(self) -> string
+}
+
+Cat :: struct { name: string }
+Stray :: struct {}
+
+Cat implements Named {
+    label :: fn(self) -> string = "cat ${self.name}"
+}
+
+Stray implements Named {
+    label :: fn(self) -> string = "stray"
+}
+
+Cat implements Into<Named> {
+    into :: fn(self) -> Named = Stray {}
+}
+
+Holder :: struct { pet: Named }
+
+show :: fn(n: Named) -> string = n.label()
+
+adopt :: fn(c: Cat) -> Named = c
+
+into_trait_already_implemented :: fn() -> void {
+    tom :: Cat { .name = "Tom" }
+    declared: Named: tom
+    println(declared.label())
+    println(show(tom))
+    println(adopt(tom).label())
+    println(Holder { .pet = tom }.pet.label())
+    converted: Named: tom.into()
+    println(converted.label())
+}
+
+// ---- const_trait_array ---------------------------------------------------------
+
+// A const read under a trait type : its entry in the data pool holds `Circle` and
+// `Square` values, while the read itself names only `Shape[]`. Each baked struct
+// keeps its type for the native emit, which takes the static's layout from it.
+
+Shape :: trait {
+    area :: fn(self) -> i32
+}
+
+Circle :: struct {
+    r: i32
+}
+
+Square :: struct {
+    side: i32
+}
+
+Circle implements Shape {
+    area :: fn(self) -> i32 = self.r * self.r * 3
+}
+
+Square implements Shape {
+    area :: fn(self) -> i32 = self.side * self.side
+}
+
+SHAPES: Shape[]: [Circle { .r = 1 }, Square { .side = 2 }]
+
+const_trait_array :: fn() -> void {
+    total := 0
+    for s in SHAPES {
+        total += s.area()
+    }
+    println("${SHAPES.len()} ${total}")
+}
+
+// ---- for_in_iter_trait ---------------------------------------------------------
+
+// `for x in it` where `it` is typed by the trait `Iterator<T>` calls `next()` through a
+// virtual call, whatever the value is: a `Range`, an array's iterator, a struct that
+// implements the trait. `it.filter(...)` reaches the function of `std/iter` that takes one.
+
+sum_iter :: fn(it: Iterator<i32>) -> i32 {
+    total := 0
+    for x in it {
+        total = total + x
+    }
+    return total
+}
+
+// Count items via a chained `Iterator<T>`-receiver call. UFCS picks the
+// lazy `filter :: fn<T>(self: Iterator<T>, ...) -> Iterator<T>`
+// overload, then std/iter's `count` consumes the chain without allocating an
+// intermediate array.
+is_l :: fn(c: char) -> bool { return c == 'l' }
+count_ls :: fn(s: string) -> i64 {
+    return s.chars().filter(is_l).count()
+}
+
+for_in_iter_trait :: fn() -> void {
+    a :: sum_iter(0..<5)               // 0+1+2+3+4 = 10
+    b :: sum_iter([10, 20, 30])        // T[] -> Iterator<T> coercion
+    println("range sum  = ${a}")
+    println("array sum  = ${b}")
+
+    n :: count_ls("hello, world!")
+    println("l count    = ${n}")
+}
+
+// ---- sam_impl ------------------------------------------------------------------
+
+// The short form of an impl, on primitives: a trait with one method needs neither its name
+// nor its signature, which come from the trait. The traits are the program's own, since
+// `Display` and `Hash` already have an impl on a primitive (R2030).
+
+Describe :: trait {
+    describe :: fn(self) -> string
+}
+
+// A `-> u64` trait, mirroring the shape of the prelude's `Hash`.
+Tagged :: trait {
+    tagged :: fn(self) -> u64
+}
+
+// Arrow form: single-expression body. The compiler synthesises
+// `describe :: fn(self) -> string { return "..." }` from `Describe`.
+i32 implements Describe -> "the answer is ${self}"
+
+// Block form: multi-statement, signature still synthesised.
+i64 implements Describe {
+    prefix: string: "i64="
+    return "${prefix}${self}"
+}
+
+// Arrow form on a `-> u64` trait: the synthesised signature follows the
+// trait's single method without redeclaring it.
+i32 implements Tagged -> u64(self)
+
+sam_impl :: fn() -> void {
+    x: i32: 42
+    y: i64: 7
+    println(x.describe())
+    println(y.describe())
+    println("${x.tagged()}")
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- trait_composition")
+    trait_composition()
+    println("-- trait_default_argument_picks_its_impl")
+    trait_default_argument_picks_its_impl()
+    println("-- trait_default_returns_self")
+    trait_default_returns_self()
+    println("-- trait_dispatch_bounded")
+    trait_dispatch_bounded()
+    println("-- trait_value_of_a_generic_receiver")
+    trait_value_of_a_generic_receiver()
+    println("-- default_method_matches_its_type_argument")
+    default_method_matches_its_type_argument()
+    println("-- member_spelled_like_a_dispatcher")
+    member_spelled_like_a_dispatcher()
+    println("-- into_trait_already_implemented")
+    into_trait_already_implemented()
+    println("-- const_trait_array")
+    const_trait_array()
+    println("-- for_in_iter_trait")
+    for_in_iter_trait()
+    println("-- sam_impl")
+    sam_impl()
+    return 0
+}

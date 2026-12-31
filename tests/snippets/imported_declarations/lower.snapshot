@@ -1,0 +1,796 @@
+# Lower
+
+## snippet
+  snippet.label :: fn(x: i32) -> string {  // snippet$label
+      {
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "caller ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, x)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string
+  }
+  snippet.tripled :: fn(p: Price) -> i32 {  // snippet$tripled
+      -1
+  }
+  snippet.kind :: fn(p: Price) -> string {  // snippet$kind
+      "caller"
+  }
+  snippet.Price.label_of :: fn(self: Price) -> string {  // snippet$snippet_util$Price$Labelled$label_of
+      "caller"
+  }
+  snippet.default_value_from_another_module :: fn() -> void {  // snippet$default_value_from_another_module
+      std.console.println<string>(snippet.util.named(snippet.util.label(7)))
+      std.console.println<string>(snippet.label(1))
+      std.console.println<string>(snippet.util.greet(snippet.base.greeting()))
+      std.console.println<string>(snippet.labels.tagged(snippet.labels.tag()))
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.util.apply(4, __lambda_snippet_0))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_int(__buf_2, __off_3, snippet.util.apply(4, __lambda_snippet_1))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_int(__buf_4, __off_5, snippet.util.total([1, 2, 3] :i32[*], __lambda_snippet_2))
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+      std.console.println<string>(snippet.util.turns(__lambda_snippet_3))
+      std.console.println<string>(concat_2("namespace, omitted: ", snippet.labels.salute("Bob", "Hi")))
+      std.console.println<string>(concat_2("namespace, positional: ", snippet.labels.salute("Eve", "Hello")))
+      std.console.println<string>(concat_2("namespace, named: ", snippet.labels.salute("Al", "Yo")))
+      std.console.println<string>({
+          __p_6: i32 = snippet.util.public_method(snippet.util.doubled(Price { .cents = 7, .margin = 5 }))
+          __p_7: i32 = snippet.util.private_method(snippet.util.tripled(Price { .cents = 7, .margin = 5 }))
+          __p_8: string = snippet.util.overloaded_method(snippet.util.kind(Price { .cents = 7, .margin = 5 }))
+          __buf_9: Buffer = std_core$Intrinsic$new_byte_buffer(i64(51) +% std_core$Intrinsic$byte_len(__p_8))
+          __off_10: i64 = 0
+          __off_10 = std.core.write_string_at(__buf_9, __off_10, "methods: ")
+          __off_10 = std.core.write_int(__buf_9, __off_10, __p_6)
+          __off_10 = std.core.write_string_at(__buf_9, __off_10, " ")
+          __off_10 = std.core.write_int(__buf_9, __off_10, __p_7)
+          __off_10 = std.core.write_string_at(__buf_9, __off_10, " ")
+          __off_10 = std.core.write_string_at(__buf_9, __off_10, __p_8)
+          std.core.finish_buffer(__buf_9, __off_10)
+      } :string)
+      std.console.println<string>({
+          __p_11: string = snippet.util.shadowed_method(snippet.util.label_of(Price { .cents = 7, .margin = 5 }))
+          __p_12: string = snippet.util.own_before_imported(snippet.util.shared(1))
+          __buf_13: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22) +% (std_core$Intrinsic$byte_len(__p_11) +% std_core$Intrinsic$byte_len(__p_12)))
+          __off_14: i64 = 0
+          __off_14 = std.core.write_string_at(__buf_13, __off_14, __p_11)
+          __off_14 = std.core.write_string_at(__buf_13, __off_14, " ")
+          __off_14 = std.core.write_string_at(__buf_13, __off_14, __p_12)
+          __off_14 = std.core.write_string_at(__buf_13, __off_14, " ")
+          __off_14 = std.core.write_int(__buf_13, __off_14, snippet.util.internal_field(6))
+          std.core.finish_buffer(__buf_13, __off_14)
+      } :string)
+      std.console.println<string>({
+          __p_15: i32 = snippet.tripled(Price { .cents = 7, .margin = 5 })
+          __p_16: string = snippet.kind(Price { .cents = 7, .margin = 5 })
+          __p_17: string = snippet.Price.label_of(Price { .cents = 7, .margin = 5 })
+          __buf_18: Buffer = std_core$Intrinsic$new_byte_buffer(i64(40) +% (std_core$Intrinsic$byte_len(__p_16) +% std_core$Intrinsic$byte_len(__p_17)))
+          __off_19: i64 = 0
+          __off_19 = std.core.write_string_at(__buf_18, __off_19, "the caller's own: ")
+          __off_19 = std.core.write_int(__buf_18, __off_19, __p_15)
+          __off_19 = std.core.write_string_at(__buf_18, __off_19, " ")
+          __off_19 = std.core.write_string_at(__buf_18, __off_19, __p_16)
+          __off_19 = std.core.write_string_at(__buf_18, __off_19, " ")
+          __off_19 = std.core.write_string_at(__buf_18, __off_19, __p_17)
+          std.core.finish_buffer(__buf_18, __off_19)
+      } :string)
+  }
+  snippet.Book :: struct { title: string }  // snippet$Book
+  snippet.Book.name :: fn(self: Book) -> string {  // snippet$Book$snippet_shelf$Named$name
+      self.title
+  }
+  snippet.impl_inherits_struct_bound :: fn() -> void {  // snippet$impl_inherits_struct_bound
+      s: Sorted<Book> = Sorted<AnyObject> { .item = Book { .title = "dune" } }
+      p: Pair<Book> = Pair<AnyObject> { .left = Book { .title = "emma" } }
+      tiny: Sorted<Book> = Sorted<AnyObject> { .item = Book { .title = "ubu" } }
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(83))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.Sorted<AnyObject>.size(s))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.Sorted<AnyObject>.width(s))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.measure<Book>(tiny))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.Pair<AnyObject>.size(p))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+  }
+  snippet.count :: fn(words: Map<string, i32>) -> i64 {  // snippet$count
+      std.collections.len<string, i32>(words)
+  }
+  snippet.item_of :: fn(box: Box<string>) -> string {  // snippet$item_of
+      box.item
+  }
+  snippet.namespace_generic_instance :: fn() -> void {  // snippet$namespace_generic_instance
+      words: Map<string, i32> = Map<string, i32> {
+          .ekeys = [] :string[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+      std.collections.Map<string, i32>.set_at(words, "a", 1)
+      std.collections.Map<string, i32>.set_at(words, "b", 2)
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.count(words))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      box: Box<string> = Box<string> { .item = "book" }
+      std.console.println<string>(concat_3(snippet.item_of(box), " ", snippet.crates.unwrap<string>(box)))
+      none: i32 | null = null
+      some: i32 | null = 7
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_int(__buf_4, __off_5, {
+              __fallback_2: i32 | null = none
+              if __fallback_2 is null { 0 } else { i32(__fallback_2) } :i32
+          } :i32)
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, " ")
+          __off_5 = std.core.write_int(__buf_4, __off_5, {
+              __fallback_3: i32 | null = some
+              if __fallback_3 is null { 0 } else { i32(__fallback_3) } :i32
+          } :i32)
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+      crate: Crate<i32> = snippet.crates.empty<i32>(3)
+      std.console.println<string>(snippet.Crate<i32>.label(crate))
+  }
+  snippet.span_until :: fn(open: Hour, close: i64) -> i64 {  // snippet$span_until
+      if (close < i64(0)) || (close > i64(23)) {
+          std_core$Runtime$panic({
+              __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(33))
+              __off_1: i64 = 0
+              __off_1 = std.core.write_string_at(__buf_0, __off_1, "not an hour: ")
+              __off_1 = std.core.write_int(__buf_0, __off_1, close)
+              std.core.finish_buffer(__buf_0, __off_1)
+          } :string)
+      }
+      return close - open
+  }
+  snippet.hour_label :: fn(h: Hour) -> string {  // snippet$hour_label
+      {
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_unsigned(__buf_0, __off_1, h)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "h")
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string
+  }
+  snippet.opening_hours_checked :: fn() -> void {  // snippet$opening_hours_checked
+      readings: i64[] = [i64(8), i64(12), i64(14), i64(19)] :i64[]
+      open: i64 = readings[0]
+      snippet.clock.require_hour(open)
+      lunch: i64 = readings[1]
+      snippet.clock.require_hour(lunch)
+      afternoon: i64 = readings[2]
+      snippet.clock.require_hour(afternoon)
+      close: i64 = readings[3]
+      hours: i64 = snippet.span_until(open, close)
+      std.console.println<string>(concat_7(snippet.hour_label(open), " to ", snippet.hour_label(lunch), ", ", snippet.hour_label(afternoon), " to ", snippet.hour_label(close)))
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(31))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "open ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, hours)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " hours")
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+  }
+  snippet.rest :: fn(d: Weekend) -> string {  // snippet$rest
+      {
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(25))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "rest ")
+          __off_1 = std.core.write_unsigned(__buf_0, __off_1, d)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string
+  }
+  snippet.work :: fn(d: 0..=4) -> string {  // snippet$work
+      {
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(25))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "work ")
+          __off_1 = std.core.write_unsigned(__buf_0, __off_1, d)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string
+  }
+  snippet.plan :: fn(d: Weekday) -> string {  // snippet$plan
+      if snippet.days.is_weekend(d) {
+          return snippet.rest(d)
+      }
+      return snippet.work(d)
+  }
+  snippet.shift :: fn(d: Weekday) -> string {  // snippet$shift
+      if !snippet.days.is_workday(d) {
+          return snippet.rest(d)
+      }
+      return snippet.work(d)
+  }
+  snippet.welcome :: fn(d: Weekday) -> string {  // snippet$welcome
+      if snippet.days.is_monday(d) {
+          return {
+              __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
+              __off_1: i64 = 0
+              __off_1 = std.core.write_string_at(__buf_0, __off_1, "monday ")
+              __off_1 = std.core.write_unsigned(__buf_0, __off_1, d)
+              std.core.finish_buffer(__buf_0, __off_1)
+          } :string
+      }
+      return {
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(24))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, "day ")
+          __off_3 = std.core.write_unsigned(__buf_2, __off_3, d)
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string
+  }
+  snippet.weekend_contract :: fn() -> void {  // snippet$weekend_contract
+      std.console.println<string>(concat_7(snippet.plan(Weekday(6)), " ", snippet.plan(Weekday(3)), " ", snippet.shift(Weekday(5)), " ", snippet.shift(Weekday(0))))
+      std.console.println<string>(concat_3(snippet.welcome(Weekday(0)), " ", snippet.welcome(Weekday(4))))
+  }
+  snippet.ufcs_on_an_imported_fn :: fn() -> i32 {  // snippet$ufcs_on_an_imported_fn
+      path: string = concat_2(std.env.temp_dir(), "/vader_ufcs_import_probe")
+      wrote: void = {
+          __fallback_0: IOError | void = std.fs.write_file(path, "0123456789")
+          wrote: IOError | void = __fallback_0
+          if __fallback_0 is IOError {
+              {
+                  std.console.println<string>(concat_2("setup failed: ", IOError(wrote).msg))
+                  return 1
+              }
+          } else {
+              void(__fallback_0)
+          }
+      }
+      r: IOError | string = std.fs.read_file_string(path, i64(16777216))
+      if r is string {
+          std.console.println<string>({
+              __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(37))
+              __off_2: i64 = 0
+              __off_2 = std.core.write_string_at(__buf_1, __off_2, "defaulted: ")
+              __off_2 = std.core.write_int(__buf_1, __off_2, std.core.len(string(r)))
+              __off_2 = std.core.write_string_at(__buf_1, __off_2, " bytes")
+              std.core.finish_buffer(__buf_1, __off_2)
+          } :string)
+      }
+      bound: IOError | string = std.fs.read_file_string(path, i64(4))
+      if bound is IOError {
+          std.console.println<string>(concat_2("bound 4:   ", IOError(bound).msg))
+      }
+      named: IOError | string = std.fs.read_file_string(path, i64(4))
+      if named is IOError {
+          std.console.println<string>(concat_2("named 4:   ", IOError(named).msg))
+      }
+      removed: IOError | void = std.fs.remove(path, RemoveOptions { .recursive = false, .force = false })
+      if removed is IOError {
+          std.console.println<string>(concat_2("cleanup failed: ", IOError(removed).msg))
+      }
+      return 0
+  }
+  snippet.default_naming_a_std_constant :: fn() -> i32 {  // snippet$default_naming_a_std_constant
+      path: string = concat_2(std.env.temp_dir(), "/vader_default_naming_a_std_constant")
+      wrote: void = {
+          __fallback_0: IOError | void = std.fs.write_file(path, "0123456789")
+          wrote: IOError | void = __fallback_0
+          if __fallback_0 is IOError {
+              {
+                  std.console.println<string>(concat_2("setup failed: ", IOError(wrote).msg))
+                  return 1
+              }
+          } else {
+              void(__fallback_0)
+          }
+      }
+      @defer_push(@closure(__defer_snippet_6, __defer_env_snippet_7 { .cap_0 = path }))
+      bare: IOError | string = std.fs.read_file_string(path, i64(16777216))
+      if bare is string {
+          std.console.println<string>({
+              __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(26))
+              __off_3: i64 = 0
+              __off_3 = std.core.write_string_at(__buf_2, __off_3, "bare: ")
+              __off_3 = std.core.write_int(__buf_2, __off_3, std.core.len(string(bare)))
+              std.core.finish_buffer(__buf_2, __off_3)
+          } :string)
+      }
+      ufcs: IOError | string = std.fs.read_file_string(path, i64(16777216))
+      if ufcs is string {
+          std.console.println<string>({
+              __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(26))
+              __off_5: i64 = 0
+              __off_5 = std.core.write_string_at(__buf_4, __off_5, "ufcs: ")
+              __off_5 = std.core.write_int(__buf_4, __off_5, std.core.len(string(ufcs)))
+              std.core.finish_buffer(__buf_4, __off_5)
+          } :string)
+      }
+      explicit: IOError | string = std.fs.read_file_string(path, i64(4))
+      if explicit is IOError {
+          std.console.println<string>(concat_2("explicit 4: ", IOError(explicit).msg))
+      }
+      {
+          @defer_run(1)
+          return 0
+      }
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      std.console.println<string>("-- default_value_from_another_module")
+      snippet.default_value_from_another_module()
+      std.console.println<string>("-- impl_inherits_struct_bound")
+      snippet.impl_inherits_struct_bound()
+      std.console.println<string>("-- namespace_generic_instance")
+      snippet.namespace_generic_instance()
+      std.console.println<string>("-- opening_hours_checked")
+      snippet.opening_hours_checked()
+      std.console.println<string>("-- weekend_contract")
+      snippet.weekend_contract()
+      std.console.println<string>("-- ufcs_on_an_imported_fn")
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "result ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.ufcs_on_an_imported_fn())
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>("-- default_naming_a_std_constant")
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, "result ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, snippet.default_naming_a_std_constant())
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      return 0
+  }
+  __lambda_snippet_0 :: fn(n: i32) -> i32 {
+      snippet.util.scale(n)
+  }
+  __lambda_snippet_1 :: fn(n: i32) -> i32 {
+      n + 1
+  }
+  __lambda_snippet_2 :: fn(items: i32[*]) -> i32 {
+      sum: i32 = 0
+      {
+          __for_arr_0: i32[*] = items
+          __for_len_1: i64 = @array.len(__for_arr_0)
+          __for_i_2: i64 = 0
+          for __for_i_2 < __for_len_1 {
+              item: i32 = __for_arr_0[__for_i_2]
+              step: i32 = {
+                  __scrut_3: i32 = item * 2
+                  doubled: i32 = __scrut_3
+                  if __scrut_3 == 2 { 100 } else { doubled } :i32
+              }
+              sum = sum + step
+          } @step {
+              __for_i_2 = __for_i_2 +% i64(1)
+          }
+      }
+      return sum
+  }
+  __lambda_env_snippet_5 :: struct { cap_0: i32 }
+  __lambda_snippet_4 :: fn(__env_0: __lambda_env_snippet_5) -> i32 {
+      __env_0.cap_0
+  }
+  __lambda_snippet_3 :: fn() -> (fn() -> i32)[*] {
+      out: (fn() -> i32)[*] = @array.reserve(i64(3))
+      {
+          i: i32 = 0
+          for i < 3 {
+              @array.push(out, @closure(__lambda_snippet_4, __lambda_env_snippet_5 { .cap_0 = i }))
+          } @step {
+              i = i +% 1
+          }
+      }
+      return out
+  }
+  __defer_env_snippet_7 :: struct { cap_0: string }
+  __defer_snippet_6 :: fn(__env_1: __defer_env_snippet_7) -> void {
+      std.fs.remove(__env_1.cap_0, RemoveOptions { .recursive = false, .force = false })
+  }
+  snippet.Sorted<AnyObject>.size :: fn(self: Sorted<AnyObject>) -> i64 {  // snippet$snippet_shelf$Sorted$Size$size__AnyObject
+      std.core.len(@vcall(snippet.shelf.Named.name, self.item))
+  }
+  snippet.Sorted<AnyObject>.width :: fn(self: Sorted<AnyObject>) -> i64 {  // snippet$snippet_shelf$Sorted$Width$width__AnyObject
+      std.core.len(@vcall(snippet.shelf.Named.name, self.item)) * i64(2)
+  }
+  snippet.Pair<Book> :: struct { left: AnyObject }  // snippet$Pair__snippet_Book
+  snippet.Pair<AnyObject>.size :: fn(self: Pair<AnyObject>) -> i64 {  // snippet$Pair$Size$size__AnyObject
+      std.core.len(@vcall(snippet.shelf.Named.name, self.left))
+  }
+  snippet.Crate<i32>.label :: fn(self: Crate<i32>) -> string {  // snippet$snippet_crates$Crate$Described$label__i32
+      {
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(29))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "crate of ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, self.item)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string
+  }
+  snippet.measure<Book> :: fn(s: Sorted<AnyObject>) -> i64 {  // snippet$measure__AnyObject
+      snippet.Sorted<AnyObject>.size(s)
+  }
+  snippet.Pair<AnyObject> :: struct { left: AnyObject }  // snippet$Pair__AnyObject
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  concat_3 :: fn(p0: string, p1: string, p2: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c2)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_intern_string(buf, c2)
+  }
+  concat_7 :: fn(p0: string, p1: string, p2: string, p3: string, p4: string, p5: string, p6: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      c3: i64 = c2 +% std_core$Intrinsic$byte_len(p3)
+      c4: i64 = c3 +% std_core$Intrinsic$byte_len(p4)
+      c5: i64 = c4 +% std_core$Intrinsic$byte_len(p5)
+      c6: i64 = c5 +% std_core$Intrinsic$byte_len(p6)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c6)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_write_string(buf, c2, p3)
+      std_core$Intrinsic$buffer_write_string(buf, c3, p4)
+      std_core$Intrinsic$buffer_write_string(buf, c4, p5)
+      std_core$Intrinsic$buffer_write_string(buf, c5, p6)
+      std_core$Intrinsic$buffer_intern_string(buf, c6)
+  }
+  std_core$Runtime$panic :: fn(msg: string) -> void
+  __c_struct_at_system_posix_LinuxDirent :: fn(address: i64) -> LinuxDirent
+  vtable snippet.Described.label for Crate<i32>  snippet.Crate<i32>.label  // snippet$snippet_crates$Crate$Described$label__i32
+  vtable snippet.Labelled.label_of for Price  snippet.Price.label_of  // snippet$snippet_util$Price$Labelled$label_of
+  vtable snippet.Size.size for Pair<AnyObject>  snippet.Pair<AnyObject>.size  // snippet$Pair$Size$size__AnyObject
+  vtable snippet.Size.size for Sorted<AnyObject>  snippet.Sorted<AnyObject>.size  // snippet$snippet_shelf$Sorted$Size$size__AnyObject
+  vtable snippet.Width.width for Sorted<AnyObject>  snippet.Sorted<AnyObject>.width  // snippet$snippet_shelf$Sorted$Width$width__AnyObject
+  vtable snippet.shelf.Named.name for Book  snippet.Book.name  // snippet$Book$snippet_shelf$Named$name
+
+## snippet/base
+  snippet.base.greeting :: fn() -> string {  // snippet_base$greeting
+      "hello"
+  }
+
+## snippet/clock
+  snippet.clock.require_hour :: fn(h: i64) -> void {  // snippet_clock$require_hour
+      if (h < i64(0)) || (h > i64(23)) {
+          std_core$Runtime$panic({
+              __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(33))
+              __off_1: i64 = 0
+              __off_1 = std.core.write_string_at(__buf_0, __off_1, "not an hour: ")
+              __off_1 = std.core.write_int(__buf_0, __off_1, h)
+              std.core.finish_buffer(__buf_0, __off_1)
+          } :string)
+      }
+  }
+
+## snippet/crates
+  snippet.crates.Box<string> :: struct { item: string }  // snippet_crates$Box__string
+  snippet.crates.Crate<i32> :: struct { item: i32 }  // snippet_crates$Crate__i32
+  snippet.crates.unwrap<string> :: fn(b: Box<string>) -> string {  // snippet_crates$unwrap__string
+      b.item
+  }
+  snippet.crates.empty<i32> :: fn(item: i32) -> Crate<i32> {  // snippet_crates$empty__i32
+      Crate<i32> { .item = item }
+  }
+
+## snippet/days
+  snippet.days.is_weekend :: fn(d: Weekday) -> bool {  // snippet_days$is_weekend
+      d >= u8(5)
+  }
+  snippet.days.is_workday :: fn(d: Weekday) -> bool {  // snippet_days$is_workday
+      if d >= u8(5) {
+          return false
+      }
+      return true
+  }
+  snippet.days.is_monday :: fn(d: Weekday) -> bool {  // snippet_days$is_monday
+      d == u8(0)
+  }
+
+## snippet/labels
+  snippet.labels.tagged :: fn(s: string) -> string {  // snippet_labels$tagged
+      s
+  }
+  snippet.labels.tag :: fn() -> string {  // snippet_labels$tag
+      "tagged"
+  }
+  snippet.labels.salute :: fn(name: string, prefix: string) -> string {  // snippet_labels$salute
+      concat_3(prefix, ", ", name)
+  }
+
+## snippet/shelf
+  snippet.shelf.Sorted<Book> :: struct { item: AnyObject }  // snippet_shelf$Sorted__snippet_Book
+  snippet.shelf.Sorted<AnyObject> :: struct { item: AnyObject }  // snippet_shelf$Sorted__AnyObject
+
+## snippet/util
+  snippet.util.named :: fn(s: string) -> string {  // snippet_util$named
+      s
+  }
+  snippet.util.label :: fn(x: i32) -> string {  // snippet_util$label
+      {
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(25))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "item ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, x)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string
+  }
+  snippet.util.greet :: fn(s: string) -> string {  // snippet_util$greet
+      s
+  }
+  snippet.util.apply :: fn(x: i32, f: fn(i32) -> i32) -> i32 {  // snippet_util$apply
+      f(x)
+  }
+  snippet.util.scale :: fn(x: i32) -> i32 {  // snippet_util$scale
+      x * 10
+  }
+  snippet.util.total :: fn(xs: i32[*], f: fn(i32[*]) -> i32) -> i32 {  // snippet_util$total
+      f(xs)
+  }
+  snippet.util.turns :: fn(make: fn() -> (fn() -> i32)[*]) -> string {  // snippet_util$turns
+      sb: string = ""
+      {
+          __for_arr_0: (fn() -> i32)[*] = make()
+          __for_len_1: i64 = @array.len(__for_arr_0)
+          __for_i_2: i64 = 0
+          for __for_i_2 < __for_len_1 {
+              f: fn() -> i32 = __for_arr_0[__for_i_2]
+              sb = concat_2(sb, {
+                  __buf_3: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+                  __off_4: i64 = 0
+                  __off_4 = std.core.write_int(__buf_3, __off_4, f())
+                  std.core.finish_buffer(__buf_3, __off_4)
+              } :string)
+          } @step {
+              __for_i_2 = __for_i_2 +% i64(1)
+          }
+      }
+      return sb
+  }
+  snippet.util.public_method :: fn(v: i32) -> i32 {  // snippet_util$public_method
+      v
+  }
+  snippet.util.doubled :: fn(p: Price) -> i32 {  // snippet_util$doubled
+      p.cents * 2
+  }
+  snippet.util.private_method :: fn(v: i32) -> i32 {  // snippet_util$private_method
+      v
+  }
+  snippet.util.tripled :: fn(p: Price) -> i32 {  // snippet_util$tripled
+      p.cents * 3
+  }
+  snippet.util.overloaded_method :: fn(v: string) -> string {  // snippet_util$overloaded_method
+      v
+  }
+  snippet.util.kind :: fn(p: Price) -> string {  // snippet_util$kind
+      "price"
+  }
+  snippet.util.shadowed_method :: fn(v: string) -> string {  // snippet_util$shadowed_method
+      v
+  }
+  snippet.util.label_of :: fn(p: Price) -> string {  // snippet_util$label_of
+      "util"
+  }
+  snippet.util.own_before_imported :: fn(v: string) -> string {  // snippet_util$own_before_imported
+      v
+  }
+  snippet.util.shared :: fn(n: i32) -> string {  // snippet_util$shared
+      {
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(25))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "util ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, n)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string
+  }
+  snippet.util.internal_field :: fn(v: i32) -> i32 {  // snippet_util$internal_field
+      v
+  }
+  snippet.util.Price :: struct { cents: i32, margin: i32 }  // snippet_util$Price
+
+## lowered in dependencies
+  wasi:cli/types@0.3.0
+    fn wasi_0cli_types_10_23_20$ErrorCode$Equals$equals
+    fn wasi_0cli_types_10_23_20$ErrorCode$Equals$equals$guard
+  wasi:clocks/system-clock@0.3.0
+    struct wasi:clocks.system-clock@0.3.0.Instant  // wasi_0clocks_system_3clock_10_23_20$Instant
+  wasi:filesystem/types@0.3.0
+    fn wasi_0filesystem_types_10_23_20$DescriptorTypeCase$Equals$equals
+    fn wasi_0filesystem_types_10_23_20$DescriptorTypeCase$Equals$equals$guard
+    fn wasi_0filesystem_types_10_23_20$ErrorCodeCase$Equals$equals
+    fn wasi_0filesystem_types_10_23_20$ErrorCodeCase$Equals$equals$guard
+    struct wasi:filesystem.types@0.3.0.Descriptor  // wasi_0filesystem_types_10_23_20$Descriptor
+    struct wasi:filesystem.types@0.3.0.DescriptorStat  // wasi_0filesystem_types_10_23_20$DescriptorStat
+    struct wasi:filesystem.types@0.3.0.DescriptorTypeOther  // wasi_0filesystem_types_10_23_20$DescriptorTypeOther
+    struct wasi:filesystem.types@0.3.0.ErrorCodeOther  // wasi_0filesystem_types_10_23_20$ErrorCodeOther
+  std/collections
+    fn std.collections.Map<string, i32>.at  // std_collections$Map$std_core$Index$at__string__i32
+    fn std.collections.Map<string, i32>.contains  // std_collections$Map$std_core$Contains$contains__string__i32
+    fn std.collections.Map<string, i32>.into  // std_collections$Map$std_core$Into$into__string__i32
+    fn std.collections.Map<string, i32>.set_at  // std_collections$Map$std_core$IndexSet$set_at__string__i32
+    fn std.collections.contains_key<string, i32>  // std_collections$contains_key__string__i32
+    fn std.collections.first_slot  // std_collections$first_slot
+    fn std.collections.get<string, i32>  // std_collections$get__string__i32
+    fn std.collections.grow_index<string, i32>  // std_collections$grow_index__string__i32
+    fn std.collections.len<string, i32>  // std_collections$len__string__i32
+    fn std.collections.next_slot  // std_collections$next_slot
+    fn std.collections.put<string, i32>  // std_collections$put__string__i32
+    fn std.collections.rehash<string, i32>  // std_collections$rehash__string__i32
+    fn std_collections$__gen_state_std_collections_0$Iterator$next
+    struct std.collections.Map<string, i32>  // std_collections$Map__string__i32
+    struct std_collections$__gen_state_std_collections_0
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.ascii_prefix  // std_core$ascii_prefix
+    fn std.core.decode_tail  // std_core$decode_tail
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.index_of<u8>  // std_core$index_of__u8
+    fn std.core.is_empty  // std_core$is_empty_1
+    fn std.core.is_utf8_continuation  // std_core$is_utf8_continuation
+    fn std.core.len  // std_core$len_1
+    fn std.core.matches_at  // std_core$matches_at
+    fn std.core.string_until_nul  // std_core$string_until_nul
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+    struct std.core.CResource  // std_core$CResource
+    struct std.core.Stop  // std_core$Stop
+    struct std.core.WasmFuture<ErrorCodeCase | ErrorCodeOther | void>  // std_core$WasmFuture__wasi_0filesystem_types_10_23_20_ErrorCodeCase___wasi_0filesystem_types_10_23_20_ErrorCodeOther___void
+    struct std.core.WasmReadable<u8>  // std_core$WasmReadable__u8
+  std/env
+    fn std.env.get_env  // std_env$get_env
+    fn std.env.temp_dir  // std_env$temp_dir
+    fn std.env.temp_dir_of  // std_env$temp_dir_of
+  std/fs
+    const FILE_CLOSED: IOError  data pool #1, element 0
+    const NUL_IN_PATH: IOError  data pool #0, element 0
+    fn __defer_std_fs_0
+    fn __defer_std_fs_2
+    fn std.fs.File.write  // std_fs$File$std_io$Writer$write
+    fn std.fs.access_mode  // std_fs$access_mode
+    fn std.fs.close  // std_fs$close
+    fn std.fs.create  // std_fs$create
+    fn std.fs.fd_of  // std_fs$fd_of
+    fn std.fs.has_nul  // std_fs$has_nul
+    fn std.fs.in_evaluation_directory  // std_fs$in_evaluation_directory
+    fn std.fs.in_working_directory  // std_fs$in_working_directory
+    fn std.fs.invalid_options  // std_fs$invalid_options
+    fn std.fs.is_a_directory  // std_fs$is_a_directory
+    fn std.fs.is_directory_descriptor  // std_fs$is_directory_descriptor
+    fn std.fs.kind_of_dirent  // std_fs$kind_of_dirent
+    fn std.fs.kind_of_mode  // std_fs$kind_of_mode
+    fn std.fs.list_dir  // std_fs$list_dir
+    fn std.fs.open  // std_fs$open
+    fn std.fs.open_flags  // std_fs$open_flags
+    fn std.fs.probe  // std_fs$probe
+    fn std.fs.read_dir  // std_fs$read_dir
+    fn std.fs.read_file_bytes  // std_fs$read_file_bytes
+    fn std.fs.read_file_string  // std_fs$read_file_string
+    fn std.fs.read_into  // std_fs$read_into
+    fn std.fs.reads_whole  // std_fs$reads_whole
+    fn std.fs.refusal_of  // std_fs$refusal_of
+    fn std.fs.remove  // std_fs$remove
+    fn std.fs.remove_directory  // std_fs$remove_directory
+    fn std.fs.stat_record  // std_fs$stat_record
+    fn std.fs.system_close  // std_fs$system_close
+    fn std.fs.system_open  // std_fs$system_open
+    fn std.fs.system_read  // std_fs$system_read
+    fn std.fs.system_remove  // std_fs$system_remove
+    fn std.fs.system_remove_directory  // std_fs$system_remove_directory
+    fn std.fs.system_size  // std_fs$system_size
+    fn std.fs.system_write  // std_fs$system_write
+    fn std.fs.write_file  // std_fs$write_file
+    fn std_fs$EntryKind$Equals$equals
+    fn std_fs$EntryKind$Equals$equals$guard
+    struct __defer_env_std_fs_1
+    struct __defer_env_std_fs_3
+    struct std.fs.File  // std_fs$File
+    struct std.fs.ListedEntry  // std_fs$ListedEntry
+    struct std.fs.OpenOptions  // std_fs$OpenOptions
+    struct std.fs.RemoveOptions  // std_fs$RemoveOptions
+    struct std.fs.StatRecord  // std_fs$StatRecord
+    struct std.fs.WasiFile  // std_fs$WasiFile
+    struct std.fs.WasiRead  // std_fs$WasiRead
+  std/io
+    fn std.io.bytes_of  // std_io$bytes_of
+    fn std.io.classified_error  // std_io$classified_error
+    fn std.io.describe_io_error_kind  // std_io$describe_io_error_kind
+    fn std.io.errno_kind  // std_io$errno_kind
+    fn std.io.failure_unless  // std_io$failure_unless
+    fn std.io.io_error_of  // std_io$io_error_of
+    fn std.io.last_io_error  // std_io$last_io_error
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+    struct std.io.IOError  // std_io$IOError
+  std/numbers
+    fn std_numbers$Notation$Equals$equals
+    fn std_numbers$Notation$Equals$equals$guard
+    fn std_numbers$SignMode$Equals$equals
+    fn std_numbers$SignMode$Equals$equals$guard
+  std/path
+    fn std.path.is_absolute_on  // std_path$is_absolute_on
+    fn std.path.is_anchored  // std_path$is_anchored
+    fn std.path.is_ascii_letter  // std_path$is_ascii_letter
+    fn std.path.join_on  // std_path$join_on
+    fn std.path.next_separator  // std_path$next_separator
+    fn std.path.prefix_length  // std_path$prefix_length
+    fn std.path.root_length  // std_path$root_length
+    fn std.path.to_path  // std_path$to_path
+    fn std.path.without_trailing_separators  // std_path$without_trailing_separators
+    fn std_path$Path$Equals$equals
+    fn std_path$Path$Equals$equals$guard
+  std/string
+    fn std.string.ends_with  // std_string$ends_with
+    fn std.string.starts_with  // std_string$starts_with
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Instant$Equals$equals
+    fn std_time$Instant$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.closedir  // system_posix$closedir
+    fn system.posix.modified_at  // system_posix$modified_at
+    fn system.posix.nanoseconds_of_timespec  // system_posix$nanoseconds_of_timespec
+    fn system.posix.opendir  // system_posix$opendir
+    fn system.posix.read  // system_posix$read
+    fn system.posix.readdir  // system_posix$readdir
+    fn system.posix.write  // system_posix$write
+    fn system_posix$Fd$Equals$equals
+    fn system_posix$Fd$Equals$equals$guard
+    struct system.posix.LinuxDirent  // system_posix$LinuxDirent
+    struct system.posix.LinuxX86Stat  // system_posix$LinuxX86Stat
+    struct system.posix.Timespec  // system_posix$Timespec
+  system/windows
+    fn system.windows.write_file  // system_windows$write_file
+    fn system_windows$SocketHandle$Equals$equals
+    fn system_windows$SocketHandle$Equals$equals$guard

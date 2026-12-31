@@ -1,0 +1,199 @@
+// Structs, resources and strings that C hands out, keeps or takes back. The NULL string,
+// which stops the program, comes last.
+
+module "snippet"
+
+import "std/console"
+
+HELPER :: CLibrary { .headers = ["helper.h"] }
+
+// ---- c_struct_lent_result ------------------------------------------------------
+
+// A `@c_struct` C returns by address and keeps, as `readdir` keeps its
+// `struct dirent`: `@c(.Lent)` copies it into a fresh mirror before the next call
+// overwrites it, and a NULL is `null`.
+//
+// The mirror is a prefix of `struct entry`: it stops before `extra`, which a
+// struct C only lends may leave out.
+
+@c_struct(HELPER, "struct entry")
+Entry :: struct {
+    id: i64
+    kind: u8
+    name: u8[16]
+}
+
+@extern(HELPER)
+entry_next :: fn(@c(.Writes) cursor: i32[]) -> @c(.Lent) Entry | null
+
+c_struct_lent_result :: fn() -> void {
+    cursor: i32[]: [0]
+    kept: Entry[*]: []
+    for {
+        entry :: entry_next(cursor) else break
+        kept.push(entry)
+    }
+    for e in kept {
+        println("${e.id} kind=${e.kind} name=${e.name[0..<5]}")
+    }
+    println("entries: ${kept.len()}, cursor ${cursor[0]}")
+}
+
+// ---- c_struct_padding ----------------------------------------------------------
+
+// `@c_pad`: a mirror holds the place of a C padding member under a name of its
+// own. The native build neither copies nor asserts it, so `hole` and `tail`
+// need not repeat `__reserved_a` and `__reserved_c`; the offsets of `b` and of
+// the end of the struct still check where they sit. The padding is not printed:
+// `vader run` hands C the block itself, and reads back what C wrote there.
+
+@c_struct(HELPER, "struct gap")
+Gap :: struct {
+    a:    i32 = 0
+    @c_pad
+    hole: i32 = 0
+    b:    i64 = 0
+    c:    u32 = 0
+    @c_pad
+    tail: u32 = 0
+}
+
+@extern(HELPER)
+fill_gap :: fn(@c(.Writes) g: Gap) -> void
+
+@extern(HELPER)
+sum_gap :: fn(g: Gap) -> i64
+
+c_struct_padding :: fn() -> void {
+    g :: Gap {}
+    fill_gap(g)
+    println("a=${g.a} b=${g.b} c=${g.c}")
+    println("sum=${sum_gap(Gap { .a = 4, .b = 50, .c = 600 })}")
+}
+
+// ---- c_resource_taken_back -----------------------------------------------------
+
+// A resource C hands out as a result or through an output: each call passes its
+// address, and the function whose parameter is `@c(.Frees)` takes it back. A NULL
+// is `null` where the declaration admits it, and that function may admit one.
+
+Counter :: CResource
+
+@extern(HELPER)
+counter_new :: fn(start: i32) -> Counter | null
+
+@extern(HELPER)
+counter_open :: fn(start: i32, @c(.Out) counter: Counter | null) -> i32
+
+@extern(HELPER)
+counter_next :: fn(counter: Counter) -> i32
+
+@extern(HELPER)
+counter_close :: fn(@c(.Frees) counter: Counter | null) -> void
+
+@extern(HELPER)
+counter_live :: fn() -> i32
+
+c_resource_taken_back :: fn() -> i32 {
+    first :: counter_new(10) else return 1
+    println("first: ${counter_next(first)}, ${counter_next(first)}")
+    [rc, second] :: counter_open(20)
+    if second == null {
+        return 2
+    }
+    println("second (${rc}): ${counter_next(second)}")
+    println("live: ${counter_live()}")
+    counter_close(first)
+    counter_close(second)
+    counter_close(null)
+    println("refused is null: ${counter_new(-1) == null}")
+    println("live: ${counter_live()}")
+    return 0
+}
+
+// ---- extern_variadic_ellipsis --------------------------------------------------
+
+// A `...` written alone among the parameters of an `@extern` marks where the
+// variadic part of the C prototype starts: each parameter after it goes through
+// `...`, one declaration per argument list. Written last, it declares a call
+// that passes nothing there. It sits beside a `@c` on the fixed parameters, and
+// a Vader function gives an argument its one value.
+
+@extern(HELPER, "format_into")
+format_ints :: fn(
+    @c(.Writes, length = size) buf: u8[],
+    size: u64,
+    format: string,
+    ...,
+    a: i32,
+    b: i32,
+) -> i32
+
+format_pair :: fn(buf: u8[], size: u64, a: i32, b: i32) -> i32 =
+    format_ints(buf, size, "%d|%d", a, b)
+
+@extern(HELPER, "format_into")
+format_real :: fn(@c(.Writes, length = size) buf: u8[], size: u64, format: string, ..., x: f64) -> i32
+
+@extern(HELPER, "format_into")
+format_plain :: fn(@c(.Writes, length = size) buf: u8[], size: u64, format: string, ...) -> i32
+
+// The text C wrote: `written` bytes of `buf`.
+text_of :: fn(buf: u8[], written: i32) -> string = bytes_to_string(buf[0..<i64(written)])
+
+extern_variadic_ellipsis :: fn() -> void {
+    buf: u8[]: [0] * 32
+    pair :: format_pair(buf, 32, 7, -2)
+    println("pair ${text_of(buf, pair)}")
+    real :: format_real(buf, 32, "%.2f", 2.5)
+    println("real ${text_of(buf, real)}")
+    plain :: format_plain(buf, 32, "plain")
+    println("plain ${text_of(buf, plain)}")
+}
+
+// ---- extern_result_freed -------------------------------------------------------
+
+// A string result C allocates (`@c(free_with = f)`): the call copies it, gives it back
+// to C through `f`, and returns the copy. A NULL is `null` for a result declared
+// `string | null`, and stops the program for a `string` one.
+
+@extern(HELPER)
+release :: fn(p: CPointer) -> void
+
+@extern(HELPER)
+released :: fn() -> i32
+
+@extern(HELPER)
+make_greeting :: fn(name: string) -> @c(free_with = release) string
+
+@extern(HELPER, "lookup_name")
+maybe_name :: fn(key: i32) -> @c(free_with = release) string | null
+
+@extern(HELPER, "lookup_name")
+name_of :: fn(key: i32) -> @c(free_with = release) string
+
+extern_result_freed :: fn() -> void {
+    println(make_greeting("vader"))
+    println("released: ${released()}")
+    println("name 1: ${maybe_name(1) else "none"}")
+    println("name 2: ${maybe_name(2) else "none"}")
+    println("released: ${released()}")
+    println("asking for name 2")
+    println(name_of(2))
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- c_struct_lent_result")
+    c_struct_lent_result()
+    println("-- c_struct_padding")
+    c_struct_padding()
+    println("-- c_resource_taken_back")
+    println("result ${c_resource_taken_back()}")
+    println("-- extern_variadic_ellipsis")
+    extern_variadic_ellipsis()
+    println("-- extern_result_freed")
+    extern_result_freed()
+    return 0
+}

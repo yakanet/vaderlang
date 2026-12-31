@@ -1,0 +1,107 @@
+// Names the system holds, a file or a variable, come back as they were written, whatever
+// characters they hold.
+
+module "snippet"
+
+import "std/console"
+import "std/env"
+import "std/fs"
+import "std/io"
+import "std/testing"
+
+// ---- unicode_path_roundtrip ----------------------------------------------------
+
+// A path whose characters do not fit the ANSI code page of a Windows system, which the `W`
+// entry points take whole; POSIX passes UTF-8 bytes straight down. The directory itself is
+// not printed, since it differs per machine.
+
+unicode_path_roundtrip :: fn() -> i32 {
+    path :: "${temp_dir()}/vader_héllo_zoé_日本.txt"
+    written :: write_file(path, [104, 101, 108, 108, 111]) else is Error {
+        println("write failed: ${written.message()}")
+        return 1
+    }
+    read_back :: read_file_bytes(path, READ_LIMIT_DEFAULT) else {
+        println("read failed: ${read_back.message()}")
+        return 1
+    }
+    println("roundtrip=${read_back.len() == 5}")
+    println("exists=${exists(path)}")
+    _ :: remove(path)
+    println("removed=${!exists(path)}")
+    return 0
+}
+
+// ---- read_dir_unicode_roundtrip ------------------------------------------------
+
+// `read_dir` hands back a name that the calls taking a path can reopen, whatever the ANSI
+// code page of the system.
+//
+// It writes into `temp_dir()` itself rather than a folder of its own: the answer does not
+// depend on what a previous run left behind.
+
+read_dir_unicode_roundtrip :: fn() -> i32 {
+    name :: "vader_rd_café_日本.txt"
+    path :: "${temp_dir()}/${name}"
+    written :: write_file(path, [104, 105]) else is Error {
+        println("write failed: ${written.message()}")
+        return 1
+    }
+    entries :: read_dir(temp_dir()) else {
+        println("read_dir failed: ${entries.msg}")
+        return 1
+    }
+    listed := false
+    reopened := false
+    for e in entries {
+        if e != name {
+            continue
+        }
+        listed = true
+        reopened = read_file_bytes("${temp_dir()}/${e}", READ_LIMIT_DEFAULT) !is IOError
+    }
+    println("listed=${listed}")
+    println("reopened=${reopened}")
+    _ :: remove(path)
+    return 0
+}
+
+// ---- environment_set_and_list --------------------------------------------------
+
+// A variable set, replaced, listed, emptied, then removed; a name no variable can take is
+// refused.
+
+environment_set_and_list :: fn() -> void {
+    name :: "VADER_SNIPPET_ENV"
+    assert_succeeds(set_env(name, "first"))
+    assert_succeeds(set_env(name, "été"))
+    value :: get_env(name) else "unset"
+    println("get: ${value}")
+    for v in env_vars() {
+        if v.name == name {
+            println("listed: ${v.value}")
+        }
+    }
+    assert_succeeds(set_env(name, ""))
+    empty :: get_env(name) else "unset"
+    println("empty: [${empty}]")
+    _ :: unset_env(name)
+    after :: get_env(name) else "unset"
+    println("after unset: ${after}")
+    refused :: set_env("A=B", "x")
+    if refused is IOError {
+        println("refused: ${refused.kind}")
+    }
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- unicode_path_roundtrip")
+    println("result ${unicode_path_roundtrip()}")
+    println("-- read_dir_unicode_roundtrip")
+    println("result ${read_dir_unicode_roundtrip()}")
+    println("-- environment_set_and_list")
+    environment_set_and_list()
+    return 0
+}

@@ -1,0 +1,68 @@
+# stdout
+-- for_loop
+10 7 5
+-- loop_break_by_var
+scan 0,0
+scan 0,1
+scan 1,0
+scan 1,1
+sift 1
+sift 4
+-- custom_iter
+5
+4
+3
+2
+1
+-- custom_iter_generic
+126
+-- iterator_terminals
+5
+15
+true
+false
+3
+-- iter_zip_chain
+count=3
+clone[0]=10
+a=1
+b=2
+c=3
+j=1
+j=2
+j=3
+j=4
+j=5
+0: apple
+1: banana
+2: cherry
+b=1
+b=10
+b=2
+b=20
+b=3
+b=30
+-- zip_loop_push
+push: 3 10 90
+struct field: a:10,1
+struct field: b:20,2
+struct field: c:30,3
+-- loops_poll_for_collection
+12 3
+-- chain_struct_field_read
+len=3
+a=1
+b=2
+c=3
+x2 a=2
+x2 b=4
+kept b=2
+kept c=3
+direct a=1
+direct b=2
+direct c=3
+explicit a=1
+explicit b=2
+explicit c=3
+# exit
+0

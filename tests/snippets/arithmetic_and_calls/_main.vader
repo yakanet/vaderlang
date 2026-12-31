@@ -81,6 +81,31 @@ cross_decl :: fn() -> i32 {
     return C
 }
 
+// ---- expressions ---------------------------------------------------------------
+
+export add_named :: fn(x: i32, y: i32) -> i32 {
+    return x + y
+}
+
+export demo :: fn() -> string {
+    a :: 1 + 2 * 3
+    b :: (1 + 2) * 3
+    c :: -a + b
+    d :: !true && false || true
+    e :: 0..<10
+    arr :: [1, 2, 3]
+    f :: arr[0]
+    h :: add_named(1, 2)
+    i :: add_named(x = 10, y = 20)
+    cond :: true
+    j :: if (cond) { 1 } else { 2 }
+    return "${a} ${b} ${c} ${d} ${9 in e} ${10 in e} ${f} ${h} ${i} ${j}"
+}
+
+expressions :: fn() -> void {
+    println("${demo()} ${add_named(2, 40)}")
+}
+
 // ---- precedence_parens ---------------------------------------------------------
 
 // Parentheses that hold a precedence, which `vader fmt` keeps. Comparisons, `is` and `in`
@@ -301,6 +326,8 @@ main :: fn() -> i32 {
     println("result ${scalar_control()}")
     println("-- cross_decl")
     println("result ${cross_decl()}")
+    println("-- expressions")
+    expressions()
     println("-- precedence_parens")
     println("result ${precedence_parens()}")
     println("-- not_paren")

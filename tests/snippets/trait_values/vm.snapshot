@@ -1,0 +1,49 @@
+# stdout
+-- trait_composition
+fingerprint 62
+-- trait_default_argument_picks_its_impl
+self:Box<i32>
+arg i32:i32
+pair self:Pair
+pair i32:i32
+-- trait_default_returns_self
+-5 -5
+1 1
+true true
+-- trait_dispatch_bounded
+user trait on i32:  140
+hash+equals i32:    3
+hash+equals string: 3
+equals same:        true
+equals different:   false
+-- trait_value_of_a_generic_receiver
+1 2 3
+4 5 6
+from an i32
+from an i32
+-- default_method_matches_its_type_argument
+ints holds it
+strings does not
+ints does not
+strings holds it
+-- member_spelled_like_a_dispatcher
+3
+4
+-- into_trait_already_implemented
+cat Tom
+cat Tom
+cat Tom
+cat Tom
+stray
+-- const_trait_array
+2 7
+-- for_in_iter_trait
+range sum  = 10
+array sum  = 60
+l count    = 3
+-- sam_impl
+the answer is 42
+i64=7
+42
+# exit
+0

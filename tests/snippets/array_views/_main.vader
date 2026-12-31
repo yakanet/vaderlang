@@ -1,0 +1,347 @@
+// The kinds of array, the views a range takes of one, and what a clear, a comparison and a
+// conversion do to them.
+
+module "snippet"
+
+import "std/console"
+
+// ---- array_kinds ---------------------------------------------------------------
+
+// The three kinds of array. A dynamic `i32[*]` grows, a fixed `i32[3]` keeps
+// the length its type says, and both go where a slice `i32[]` is expected: the
+// function written once for every length reads them through it.
+
+total :: fn(xs: i32[]) -> i32 {
+    sum: i32 = 0
+    for x in xs {
+        sum += x
+    }
+    return sum
+}
+
+grow :: fn(xs: i32[*], x: i32) -> void = xs.push(x)
+
+array_kinds :: fn() -> void {
+    dynamic: i32[*]: [1, 2, 3]
+    grow(dynamic, 4)
+    fixed: i32[3]: [10, 20, 30]
+    fixed[1] = 21
+    println("dynamic ${total(dynamic)} len ${dynamic.len()}")
+    println("fixed ${total(fixed)} len ${fixed.len()} first ${fixed[0]}")
+    println("slice ${total(dynamic[1..<3])}")
+    pairs: i32[2][]: [[1, 2], [3, 4]]
+    println("pairs ${pairs.len()} ${total(pairs[1])}")
+}
+
+// ---- array_kinds_kept_through_self ---------------------------------------------
+
+// An impl on a slice serves an array of any kind, whose `Self` is the slice: a member
+// called on an `i32[*]` gives an `i32[]`, a bound takes the slice. One on `T[]` keeps the
+// kind of the elements. A generic member may name the argument of its trait in its own
+// bound.
+
+Dup :: trait { dup :: fn(self) -> Self }
+
+Keep :: trait { keep :: fn(self) -> Self }
+
+i32[] implements Dup { dup :: fn(self) -> i32[] = self[0..<1] }
+
+T[] implements<T> Keep { keep :: fn(self) -> T[] = self }
+
+kept :: fn<T: Keep>(x: T) -> T = x.keep()
+
+twice :: fn<T: Dup>(x: T) -> T = x.dup()
+
+Source :: trait<T> { get :: fn(self) -> T }
+Feeder :: trait<T> { feed :: fn<U: Source<T>>(self, from: U) -> T }
+
+Seven :: struct {}
+Seven implements Source<i32> -> 7
+
+Doubles :: struct {}
+Doubles implements Feeder<i32> { feed :: fn<U: Source<i32>>(self, from: U) -> i32 = from.get() * 2 }
+
+held :: fn(x: Iterator<i32[*]> | string) -> string = if x is Iterator<i32[]> { "rows" } else { x }
+
+array_kinds_kept_through_self :: fn() -> void {
+    grown: i32[*]: [1, 2]
+    grown.push(3)
+    direct :: grown.dup()
+    bound :: twice<i32[]>(grown)
+    println("${direct.len()} ${bound.len()} ${grown.len()}")
+    println("${Doubles {}.feed(Seven {})}")
+    rows: i32[*][]: kept<i32[*][]>([grown])
+    rows[0].push(4)
+    println("${rows[0].len()}")
+    println(held("none"))
+}
+
+// ---- array_kinds_share_identity ------------------------------------------------
+
+// A value of any kind of an array tests as the slice of its elements.
+//
+// A literal is a `u8[3]`, a pushed array a `u8[*]`, a range of it a `u8[]`: each
+// passes `is u8[]`, and a union lists one variant for all three, so a match
+// picks the same arm whatever kind the value was built as.
+
+describe :: fn(v: u8[] | string | i32[*]) -> string = match v {
+    is u8[]   -> "bytes ${v.len()}"
+    is string -> "string"
+    is i32[*] -> "ints ${v.len()}"
+}
+
+array_kinds_share_identity :: fn() -> void {
+    fixed: u8[3]: [1, 2, 3]
+    grown: u8[*]: [4, 5]
+    grown.push(6)
+    window :: grown[0..<2]
+    println(describe(fixed))
+    println(describe(grown))
+    println(describe(window))
+    println(describe("x"))
+    ints: i32[*]: [7]
+    println(describe(ints))
+    held: u8[] | string: fixed
+    if held is u8[] {
+        println("held as a slice of ${held.len()}")
+    }
+}
+
+// ---- array_slice ---------------------------------------------------------------
+
+// Array slicing: `arr[r]` with a range index returns the elements of the
+// half-open range `[r.start, r.end)`, or of the closed `[r.start, r.end]` for a
+// `..=` range. The typechecker dispatches on the *type* of the index: any
+// `Range<integer>` takes the slice path, so a literal range, a let-bound range
+// value and `i64` bounds all work. An empty range (`arr[i..<i]`) gives a
+// zero-length array.
+
+array_slice :: fn() -> void {
+    arr: i32[]: [10, 20, 30, 40, 50]
+
+    // half-open literal range
+    s1 :: arr[1..<4]
+    println("s1.len = ${s1.len()}")
+    for v in s1 { println("  ${v}") }
+
+    // inclusive literal range
+    s2 :: arr[0..=2]
+    println("s2.len = ${s2.len()}")
+    for v in s2 { println("  ${v}") }
+
+    // let-bound range value
+    r :: 2..<5
+    s3 :: arr[r]
+    println("s3.len = ${s3.len()}")
+    for v in s3 { println("  ${v}") }
+
+    // i64-typed bounds
+    n: i64: 3
+    s4 :: arr[0..<n]
+    println("s4.len = ${s4.len()}")
+    for v in s4 { println("  ${v}") }
+
+    // empty slice
+    s5 :: arr[2..<2]
+    println("s5.len = ${s5.len()}")
+}
+
+// ---- array_view_aliasing -------------------------------------------------------
+
+// `arr[r]` is a zero-copy view onto the parent's backing buffer.
+// Writes through the view alias the parent (Go-style). A view never
+// grows: `.clone()` gives an owning copy, which grows and writes on
+// its own.
+
+array_view_aliasing :: fn() -> void {
+    arr :: [10, 20, 30, 40, 50]
+    view :: arr[1..<4]               // view = [20, 30, 40], aliases arr[1..4]
+    view[1] = 99                     // writes through ; arr now [10, 20, 99, 40, 50]
+
+    println("after view[1]=99")
+    println("arr[0]=${arr[0]}")
+    println("arr[1]=${arr[1]}")
+    println("arr[2]=${arr[2]}")
+    println("arr[3]=${arr[3]}")
+    println("arr[4]=${arr[4]}")
+    println("view[0]=${view[0]}")
+    println("view[1]=${view[1]}")
+    println("view[2]=${view[2]}")
+
+    indep :: view.clone()
+    indep.push(-1)                   // the copy grows ; arr unchanged
+    indep[0] = -2                    // mutates indep only
+    println("after indep mutations")
+    println("indep[0]=${indep[0]}")
+    println("indep[1]=${indep[1]}")
+    println("indep[2]=${indep[2]}")
+    println("indep[3]=${indep[3]}")
+    println("arr[1]=${arr[1]}")
+    println("view[0]=${view[0]}")
+}
+
+// ---- array_slice_gc_frame ------------------------------------------------------
+
+// A function whose only op that allocates is a slice keeps its parameters where a
+// collection finds them: `leaf` reads `x` and `arr` after each slice, in a loop long enough
+// for minor collections to run.
+
+Foo :: struct { v: i32 }
+
+leaf :: fn(x: Foo, arr: i32[]) -> i32 {
+    acc := 0
+    for _ in 0..<5000 {
+        s :: arr[0..<3]
+        acc = acc + x.v + i32(s.len())
+    }
+    return acc
+}
+
+array_slice_gc_frame :: fn() -> i32 {
+    arr: i32[]: [10, 20, 30, 40, 50]
+    x :: Foo { .v = 7 }
+    r :: leaf(x, arr)
+    expected :: 5000 * (7 + 3)
+    if r == expected {
+        println("OK")
+        return 0
+    }
+    println("BAD ${r}")
+    return 1
+}
+
+// ---- array_content_comparison --------------------------------------------------
+
+// An array has no `==` : comparing two walks them, which the method names say.
+// `content_equals` compares in order, `is_permutation_of` in any order with the
+// same multiplicities, `contains_all` and `is_disjoint` compare as sets. `===`
+// stays the identity test.
+
+Point :: struct {
+    x: i32
+}
+
+Point implements Equals -> self.x == other.x
+
+array_content_comparison :: fn() -> void {
+    a :: [1, 2, 3]
+    b :: [1, 2, 3]
+    println("in order    : ${a.content_equals(b)} ${a.content_equals([3, 2, 1])} ${a === b}")
+    pair :: [1, 2, 2]
+    println(
+        "any order   : ${pair.is_permutation_of([2, 1, 2])} ${pair.is_permutation_of([1, 1, 2])}",
+    )
+    println("contains    : ${a.contains_all([3, 1, 3])} ${a.contains_all([2, 4])}")
+    println("disjoint    : ${a.is_disjoint([4, 5])} ${a.is_disjoint([5, 3])}")
+    points :: [Point { .x = 1 }, Point { .x = 2 }]
+    println("through Eq  : ${points.content_equals([Point { .x = 1 }, Point { .x = 2 }])}")
+    negative_zero: f64: -0.0
+    println("IEEE        : ${[0.0].content_equals([negative_zero])}")
+}
+
+// ---- array_clear_refill --------------------------------------------------------
+
+// `clear()` then refill, twice over: a local array and a singleton's.
+//
+// A clear shrinks the length of the buffer along with the array's, so the next `push`
+// does not take the array for a view and detach it into a larger buffer. `remove_last`
+// follows the same rule. The array a singleton hands out is the shared instance, so a clear
+// or a pop through one call is seen by the next.
+//
+// The counts are the subject. `seen()` cycles 129 pushes then clears, so 5000 passes leave
+// 5000 - 38 * 129 = 98.
+
+@singleton
+seen :: fn() -> string[*] = []
+
+array_clear_refill :: fn() -> void {
+    local: i32[*]: []
+    for i in 0..<200 {
+        local.push(i)
+        if local.len() > 4 {
+            local.clear()
+        }
+    }
+    println("local=${local.len()}")
+
+    for i in 0..<5000 {
+        seen().push("step ${i}")
+        if seen().len() > 128 {
+            seen().clear()
+        }
+    }
+    println("module=${seen().len()}")
+
+    seen().push("x")
+    seen().push("y")
+    popped :: seen().remove_last()
+    println("popped=${popped else "<null>"} left=${seen().len()}")
+
+    // A clear must not disturb a genuine slice view of the same elements.
+    src: i32[*]: [1, 2, 3, 4, 5]
+    view :: src[1..<3]
+    src.clear()
+    println("view=${view.len()} src=${src.len()}")
+}
+
+// ---- array_literal_into_iterator -----------------------------------------------
+
+// An array literal in an `Iterator<E>` slot is an `E[]` the slot converts: an
+// empty one included, which nothing else gives an element type, and its
+// elements take `E` (`[1, 2]` into an `Iterator<i64>`), a generic `E` too.
+
+empty :: fn() -> Iterator<i32> = []
+
+nothing :: fn<T>(x: T) -> Iterator<T> = []
+
+count_it :: fn<T>(it: Iterator<T>) -> i32 {
+    n := 0
+    for _ in it {
+        n = n + 1
+    }
+    return n
+}
+
+total_of :: fn(it: Iterator<i64>) -> i64 {
+    sum: i64 = 0
+    for x in it {
+        sum = sum + x
+    }
+    return sum
+}
+
+array_literal_into_iterator :: fn() -> void {
+    n := 0
+    for x in empty() {
+        n = n + x
+    }
+    println("${n}")
+    println("${total_of([])} ${total_of([1, 2, 3])}")
+    wide: Iterator<i64>: [4_000_000_000, 5]
+    println("${total_of(wide)}")
+    println("${count_it(nothing("a"))} ${count_it([1, 2])} ${count_it(["x"])}")
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- array_kinds")
+    array_kinds()
+    println("-- array_kinds_kept_through_self")
+    array_kinds_kept_through_self()
+    println("-- array_kinds_share_identity")
+    array_kinds_share_identity()
+    println("-- array_slice")
+    array_slice()
+    println("-- array_view_aliasing")
+    array_view_aliasing()
+    println("-- array_slice_gc_frame")
+    println("result ${array_slice_gc_frame()}")
+    println("-- array_content_comparison")
+    array_content_comparison()
+    println("-- array_clear_refill")
+    array_clear_refill()
+    println("-- array_literal_into_iterator")
+    array_literal_into_iterator()
+    return 0
+}

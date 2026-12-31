@@ -9,6 +9,8 @@ result 49
 result 142
 -- cross_decl
 result 30
+-- expressions
+7 9 2 true true false 1 3 30 1 42
 -- precedence_parens
 result 7
 -- not_paren

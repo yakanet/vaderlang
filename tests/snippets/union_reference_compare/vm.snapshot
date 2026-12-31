@@ -1,7 +1,0 @@
-# stdout
-const === const: true
-fresh === const: false
-null === null: true
-square !== const: true
-# exit
-0

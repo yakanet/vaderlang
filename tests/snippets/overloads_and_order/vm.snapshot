@@ -1,0 +1,54 @@
+# stdout
+-- overload_called_without_arguments
+[0, 1, 2]
+2 times, hello you, 3 times
+1 5
+5 0
+-- overload_first_param
+box 42
+bag hi
+box 42
+bag hi
+min(3, 5)     = 3
+min(3.5, 5.0) = 3.5
+max(-2, 8)    = 8
+abs(-7)       = 7
+abs(-7.5)     = 7.5
+clamp(15, 0, 10)      = 10
+clamp(1.5, 0.0, 1.0)  = 1.0
+-- overloads_of_different_arity
+a twice, a twice
+a x3, a x3
+a, 2 and 3 twice
+a, 2, 1
+a x4, a twice
+a at 0 and 2, a at 0 and 2, a !
+a value, a value, a text
+-- ufcs_union_receiver
+circle(5)
+square(4)
+a.area = 75
+b.area = 16
+-- interpolation_parts_run_in_order
+  int 1
+  str b
+  bool true
+  str d
+  int 5
+1 b true d 5
+1 bumped 2
+result 0
+-- operand_order_in_slice
+x
+coll
+in: yes
+x
+coll
+not in: yes
+x
+set: yes
+target
+range
+slice: 2
+# exit
+0

@@ -1,6 +1,0 @@
-# stdout
-partial, uncovered variants: weekend weekday
-partial, wildcard: weekend weekday
-unreachable: red green
-# exit
-0

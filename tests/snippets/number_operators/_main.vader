@@ -1,0 +1,241 @@
+// The operators on numbers, integer and float: what each gives at the edge of its type, at
+// run time as when a constant folds.
+
+module "snippet"
+
+import "std/console"
+
+// ---- scalar_arith --------------------------------------------------------------
+
+// Arithmetic, comparison, bitwise, shift and unary operators on `i32`, one per function,
+// each on operands where a wrong lowering shows: negative ones, an arithmetic right shift
+// of a negative value.
+
+export i_add  :: fn(a: i32, b: i32) -> i32  = a + b
+export i_sub  :: fn(a: i32, b: i32) -> i32  = a - b
+export i_mul  :: fn(a: i32, b: i32) -> i32  = a * b
+export i_band :: fn(a: i32, b: i32) -> i32  = a & b
+export i_bor  :: fn(a: i32, b: i32) -> i32  = a | b
+export i_bxor :: fn(a: i32, b: i32) -> i32  = a ^ b
+export i_shl  :: fn(a: i32, b: i32) -> i32  = a << b
+export i_shr  :: fn(a: i32, b: i32) -> i32  = a >> b
+export i_neg  :: fn(x: i32) -> i32          = -x
+export i_bnot :: fn(x: i32) -> i32          = ~x
+export i_eq   :: fn(a: i32, b: i32) -> bool = a == b
+export i_ne   :: fn(a: i32, b: i32) -> bool = a != b
+export i_lt   :: fn(a: i32, b: i32) -> bool = a < b
+export i_le   :: fn(a: i32, b: i32) -> bool = a <= b
+export i_gt   :: fn(a: i32, b: i32) -> bool = a > b
+export i_ge   :: fn(a: i32, b: i32) -> bool = a >= b
+
+scalar_arith :: fn() -> void {
+    println("${i_add(7, -3)} ${i_sub(7, -3)} ${i_mul(-6, 7)}")
+    println("${i_band(12, 10)} ${i_bor(12, 10)} ${i_bxor(12, 10)}")
+    println("${i_shl(3, 4)} ${i_shr(-64, 3)} ${i_shr(100, 2)}")
+    println("${i_neg(5)} ${i_bnot(0)} ${i_bnot(-1)}")
+    println("${i_eq(2, 2)} ${i_ne(2, 2)} ${i_lt(-1, 0)}")
+    println("${i_le(3, 3)} ${i_gt(-5, -6)} ${i_ge(0, 1)}")
+}
+
+// ---- wrapping_operators --------------------------------------------------------
+
+// `+%`, `-%` and `*%` wrap around their integer's width, at run time and when a
+// constant folds, and so do their compound forms. An 8- or 16-bit constant folds
+// to the value its width holds, as the run time narrows it.
+
+I32_TOP: i32: 2_147_483_647 +% 1
+U8_SUM: u8: 250 +% 10
+I8_SUM: i8: 120 +% 10
+U16_PRODUCT: u16: 300 *% 300
+U32_BELOW: u32: 0 -% 1
+
+wrapping_operators :: fn(argv: string[]) -> void {
+    // Read from the arguments, so the operations below run instead of folding.
+    one :: i32(argv.len())
+    top: i32: 2_147_483_647
+    println("i32 ${top +% one} ${I32_TOP}")
+    byte: u8: 250
+    println("u8 ${byte +% u8(one + 9)} ${U8_SUM}")
+    small: i8: 120
+    println("i8 ${small +% i8(one + 9)} ${I8_SUM}")
+    wide: u16: 300
+    println("u16 ${wide *% wide} ${U16_PRODUCT}")
+    zero: u32: 0
+    println("u32 ${zero -% u32(one)} ${U32_BELOW}")
+    big: u64: 0xFFFF_FFFF_FFFF_FFFF
+    println("u64 ${big *% 2} ${big +% u64(one)}")
+    acc: i64 = 9_223_372_036_854_775_807
+    acc +%= i64(one)
+    acc -%= 2
+    println("i64 ${acc}")
+    h: u32 = 2_166_136_261
+    h *%= 16_777_619
+    println("u32 hash ${h}")
+}
+
+// ---- f32_arithmetic_rounds_to_f32 ----------------------------------------------
+
+// An `f32` computes at its own precision on every backend: each `+`, `-`, `*`
+// and `/` rounds to `f32`, so does a literal and a conversion, and a chain of
+// them gives the same digits whether the value is held in a local, a field, an
+// array or a return, or folded at compile time. A 64-bit integer rounds to `f32`
+// once, from the integer.
+
+Holder :: struct {
+    v: f32
+}
+
+// Past 2^24 an `f32` steps by 2: each `+ 1.0` rounds back down.
+BIG: f32: 16777216.0
+FOLDED: f32: BIG + 1.0 + 1.0
+
+third :: fn(x: f32) -> f32 = x / 3.0
+
+grow :: fn(x: f32) -> f32 = x + 1.0 + 1.0
+
+chain :: fn(a: f32, b: f32, c: f32) -> f32 = a * b + c / a - b
+
+f32_arithmetic_rounds_to_f32 :: fn() -> void {
+    tenth: f32: 0.1
+    println("${f64(tenth)}")
+
+    held :: Holder { .v = third(1.0) }
+    println("${f64(held.v)}")
+
+    thirds: f32[]: [third(2.0)]
+    println("${f64(thirds[0])}")
+
+    println("${f64(chain(0.7, 1.3, 2.9))}")
+
+    past_mantissa: i64: 16777217
+    println("${f64(f32(past_mantissa))}")
+
+    wide: f64: 0.1
+    println("${f64(f32(wide))}")
+
+    largest: u64: 18446744073709551615
+    println("${f64(f32(largest))}")
+
+    println("${f64(FOLDED)} ${f64(grow(BIG))}")
+}
+
+// ---- float_ieee_equality -------------------------------------------------------
+
+// A float compares by IEEE 754 wherever it travels : `0.0 == -0.0`, and `nan`
+// equals nothing, itself included: in a union, an array searched with `in`, a
+// literal pattern, an erased `T: Equals`, a value typed `Equals`, a nullable
+// field, a tuple. The box that carries it never compares its bits instead.
+
+same :: fn<T: Equals>(a: T, b: T) -> bool = a == b
+
+Nullable :: struct {
+    v: f64 | null
+}
+
+// @partial: literals cover part of the variant.
+pick :: fn(u: f64 | string) -> string = @partial match u {
+    0.0 -> "zero"
+    _   -> "other"
+}
+
+float_ieee_equality :: fn() -> void {
+    nz: f64: -0.0
+    nan: f64: 0.0 / 0.0
+    u: f64 | string: nz
+    w: f64 | string: 0.0
+    n: f64 | string: nan
+    println("union    : ${u == w} ${u != w} ${n == n} ${n != n}")
+    us: (f64 | string)[]: [w]
+    println("in       : ${u in us} ${n in [n]}")
+    println("match    : ${pick(u)} ${pick(n)}")
+    println("generic  : ${same(nz, 0.0)} ${same(nan, nan)} ${same(u, w)} ${same(n, n)}")
+    e: Equals: nz
+    println("trait    : ${e.equals(0.0)}")
+    h :: Nullable { .v = nz }
+    println("nullable : ${h.v == 0.0} ${h.v != null}")
+    t :: [nz, 1]
+    println("tuple    : ${t == [0.0, 1]}")
+}
+
+// ---- float_remainder -----------------------------------------------------------
+
+// `%` on floats: exact, with the sign of the left operand, `NaN` by zero, whether it
+// is folded, written in a function that only applies it, or a compound assignment.
+
+Meters :: f64
+
+FOLDED_REMAINDER: f64: @comptime 7.5 % 2.0
+
+wrapped :: fn(angle: f64, turn: f64) -> f64 = angle % turn
+
+Angle :: struct { degrees: f32 }
+
+shown :: fn(x: f64) -> f64 {
+    println("operand  : ${x}")
+    return x
+}
+
+float_remainder :: fn() -> void {
+    a: f64: 7.5
+    b: f64: -2.0
+    println("signs    : ${a % b} ${-a % b} ${-a % 2.5}")
+    println("by zero  : ${a % 0.0}")
+    println("folded   : ${FOLDED_REMAINDER} ${wrapped(725.5, 360.0)}")
+    turn :: Angle { .degrees = 725.5 }
+    turn.degrees %= 360.0
+    println("compound : ${turn.degrees}")
+    println("distinct : ${f64(Meters(10.5) % Meters(4.0))}")
+    println("order    : ${shown(9.0) % shown(4.0)}")
+    println("large    : ${1e300 % 7.0} ${0.3 % 0.1}")
+}
+
+// ---- wide_counters -------------------------------------------------------------
+
+// Counters on 64 bits : a range written up to `u64.max`, or straddling `i64.max`,
+// keeps its exact bounds. Its values are those of the `u64` holding them, its
+// greatest is `@max`, and `in` and a conversion test them past `i64`. Arithmetic
+// on it is the `u64`'s, and a comparison with another such range narrows exactly.
+
+Counter :: Int in 0..=18_446_744_073_709_551_615
+Straddle :: Int in 9_223_372_036_854_775_800..=9_223_372_036_854_775_810
+Signed :: Int in 0..<9_223_372_036_854_775_808
+BelowEdge :: Int in 9_223_372_036_854_775_800..=9_223_372_036_854_775_809
+
+wide_counters :: fn() -> void {
+    top: Counter: 18_446_744_073_709_551_615
+    held: u64: top
+    println("${held} ${@max(Counter)} ${@max(Straddle)} ${@max(Signed)}")
+    past: u64: 9_223_372_036_854_775_809
+    if past in Straddle {
+        println("${Straddle(past)} lies past i64.max")
+    }
+    beyond: u64: 9_223_372_036_854_775_811
+    if beyond !in Straddle {
+        println("${beyond} lies past Straddle")
+    }
+    near: Straddle: 9_223_372_036_854_775_809
+    println("${top / 2} ${near - 5} ${near % 10}")
+    edge: Straddle: 9_223_372_036_854_775_810
+    if near < edge {
+        below_edge: BelowEdge: near
+        println("${below_edge} below ${edge}")
+    }
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn(argv: string[]) -> i32 {
+    println("-- scalar_arith")
+    scalar_arith()
+    println("-- wrapping_operators")
+    wrapping_operators(argv)
+    println("-- f32_arithmetic_rounds_to_f32")
+    f32_arithmetic_rounds_to_f32()
+    println("-- float_ieee_equality")
+    float_ieee_equality()
+    println("-- float_remainder")
+    float_remainder()
+    println("-- wide_counters")
+    wide_counters()
+    return 0
+}

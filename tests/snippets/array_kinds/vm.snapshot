@@ -1,7 +1,0 @@
-# stdout
-dynamic 10 len 4
-fixed 61 len 3 first 10
-slice 5
-pairs 2 7
-# exit
-0

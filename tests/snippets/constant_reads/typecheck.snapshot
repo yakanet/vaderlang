@@ -1,0 +1,354 @@
+# Typecheck
+
+## tests/snippets/constant_reads
+  FnDecl         __comptime___decorator_argument___main_0 :: fn() -> string
+  FnDecl         __comptime___decorator_argument___main_1 :: fn() -> string
+  FnDecl         __comptime___decorator_argument___main_2 :: fn() -> i32
+  FnDecl         __comptime___decorator_argument___main_3 :: fn() -> string
+  ConstDecl      __decorator_argument___main_0 :: string
+  ConstDecl      __decorator_argument___main_1 :: string
+  ConstDecl      __decorator_argument___main_2 :: i32
+  ConstDecl      __decorator_argument___main_3 :: string
+  ConstDecl      ALIAS                :: Counter
+  FnDecl         alias                :: fn() -> Counter
+  FnDecl         build                :: fn() -> Inner[1]
+  ConstDecl      BUILT                :: Inner[1]
+  FnDecl         bump                 :: fn(Counter) -> void
+  FnDecl         const_copied_where_kept :: fn() -> void
+  FnDecl         const_read_before_its_declaration :: fn() -> void
+  FnDecl         count_numeric        :: fn() -> i64
+  StructDecl     Counter              :: Counter
+  FnDecl         create_order         :: fn() -> string
+  FnDecl         decorator_value_in_body :: fn() -> void
+  FnDecl         describe             :: fn(Route) -> string
+  FnDecl         enum_variant_data_copy :: fn() -> void
+  FnDecl         first_name           :: fn() -> string
+  FnDecl         first_prime          :: fn() -> i32
+  FnDecl         forward_module_const :: fn() -> void
+  StructDecl     Holder               :: Holder
+  EnumDecl       HttpStatus           :: HttpStatus
+  StructDecl     Inner                :: Inner
+  ConstDecl      INNERS               :: Inner[1]
+  FnDecl         joined               :: fn() -> string
+  FnDecl         kind                 :: fn(string) -> string
+  ConstDecl      LIMIT                :: i32
+  FnDecl         limit_text           :: fn() -> string
+  FnDecl         list_users           :: fn() -> string
+  ConstDecl      MADE                 :: Inner
+  ConstDecl      MADE_LIST            :: Inner[1]
+  FnDecl         main                 :: fn() -> i32
+  FnDecl         make                 :: fn(i32) -> Inner
+  ConstDecl      NAMES                :: string[2]
+  ConstDecl      NUMERIC              :: string[2]
+  ConstDecl      ONE                  :: Inner
+  FnDecl         other                :: fn() -> string
+  FnDecl         prefix               :: fn(string) -> string
+  ConstDecl      PRIMES               :: i32[]
+  FnDecl         primes               :: fn() -> i32[]
+  StructDecl     Route                :: Route
+  FnDecl         route_decorator_computed_path :: fn() -> void
+  FnDecl         show                 :: fn() -> string
+  FnDecl         squares              :: fn() -> i32
+  ConstDecl      START                :: Counter
+  FnDecl         start                :: fn() -> Counter
+  ConstDecl      STARTS               :: Counter[]
+  FnDecl         starts               :: fn() -> Counter[]
+  StructDecl     StatusInfo           :: StatusInfo
+  ConstDecl      TOTAL                :: i32
+  FnDecl         versioned            :: fn(string) -> string
+  TraitDecl      Visit                :: Visit
+  StructDecl     Weighted             :: Weighted
+  expr 103:16   IdentExpr      :: string[2]
+  expr 103:5    IfExpr         :: void
+  expr 103:8    BinaryExpr     :: bool
+  expr 103:8    IdentExpr      :: string
+  expr 104:16   StringLitExpr  :: string
+  expr 106:16   IdentExpr      :: string[2]
+  expr 106:5    IfExpr         :: void
+  expr 106:8    BinaryExpr     :: bool
+  expr 106:8    IdentExpr      :: string
+  expr 107:16   StringLitExpr  :: string
+  expr 109:12   StringLitExpr  :: string
+  expr 112:32   CallExpr       :: i64
+  expr 112:32   FieldExpr      :: fn() -> i64
+  expr 112:32   IdentExpr      :: string[2]
+  expr 114:32   IdentExpr      :: string[2]
+  expr 114:32   IndexExpr      :: string
+  expr 117:12   StringLitExpr  :: string
+  expr 118:14   IdentExpr      :: string[2]
+  expr 119:15   StringLitExpr  :: string
+  expr 119:18   IdentExpr      :: string
+  expr 119:24   IdentExpr      :: string
+  expr 119:9    IdentExpr      :: string
+  expr 121:12   IdentExpr      :: string
+  expr 124:32   CallExpr       :: string
+  expr 124:32   FieldExpr      :: fn() -> string
+  expr 124:32   IdentExpr      :: i32
+  expr 126:12   SeqLitExpr     :: string[2]
+  expr 126:13   StringLitExpr  :: string
+  expr 126:20   StringLitExpr  :: string
+  expr 127:12   SeqLitExpr     :: string[2]
+  expr 127:13   StringLitExpr  :: string
+  expr 127:22   StringLitExpr  :: string
+  expr 131:13   StringLitExpr  :: string
+  expr 131:16   CallExpr       :: string
+  expr 131:16   IdentExpr      :: fn(string) -> string
+  expr 131:21   StringLitExpr  :: string
+  expr 131:31   CallExpr       :: string
+  expr 131:31   IdentExpr      :: fn(string) -> string
+  expr 131:36   StringLitExpr  :: string
+  expr 131:48   CallExpr       :: string
+  expr 131:48   IdentExpr      :: fn(string) -> string
+  expr 131:5    CallExpr       :: void
+  expr 131:5    IdentExpr      :: fn(T) -> void
+  expr 131:53   StringLitExpr  :: string
+  expr 132:13   StringLitExpr  :: string
+  expr 132:16   CallExpr       :: i64
+  expr 132:16   IdentExpr      :: fn() -> i64
+  expr 132:35   CallExpr       :: string
+  expr 132:35   IdentExpr      :: fn() -> string
+  expr 132:5    CallExpr       :: void
+  expr 132:5    IdentExpr      :: fn(T) -> void
+  expr 132:51   CallExpr       :: string
+  expr 132:51   IdentExpr      :: fn() -> string
+  expr 132:63   CallExpr       :: string
+  expr 132:63   IdentExpr      :: fn() -> string
+  expr 141:20   DotVariantExpr :: DecoratorTarget
+  expr 143:22   StringLitExpr  :: string
+  expr 144:23   SeqLitExpr     :: string[*]
+  expr 148:12   StringLitExpr  :: string
+  expr 149:17   SeqLitExpr     :: string[2]
+  expr 149:18   StringLitExpr  :: string
+  expr 149:25   IdentExpr      :: string
+  expr 150:15   BinaryExpr     :: string
+  expr 150:15   IdentExpr      :: string
+  expr 150:21   IdentExpr      :: string
+  expr 150:9    IdentExpr      :: string
+  expr 152:12   IdentExpr      :: string
+  expr 155:8    StringLitExpr  :: string
+  expr 156:32   StringLitExpr  :: string
+  expr 158:18   CallExpr       :: string
+  expr 158:18   IdentExpr      :: fn(string) -> string
+  expr 158:28   StringLitExpr  :: string
+  expr 158:49   StringLitExpr  :: string
+  expr 158:64   SeqLitExpr     :: string[*]
+  expr 158:65   StringLitExpr  :: string
+  expr 158:73   StringLitExpr  :: string
+  expr 158:8    CallExpr       :: string
+  expr 158:8    IdentExpr      :: string
+  expr 158:9    IdentExpr      :: fn() -> string
+  expr 159:34   StringLitExpr  :: string
+  expr 161:42   StringLitExpr  :: string
+  expr 161:45   FieldExpr      :: string
+  expr 161:45   IdentExpr      :: Route
+  expr 161:61   FieldExpr      :: string
+  expr 161:61   IdentExpr      :: Route
+  expr 161:75   CallExpr       :: i64
+  expr 161:75   FieldExpr      :: fn() -> i64
+  expr 161:75   FieldExpr      :: string[*]
+  expr 161:75   IdentExpr      :: Route
+  expr 164:13   CallExpr       :: string
+  expr 164:13   IdentExpr      :: fn(Route) -> string
+  expr 164:22   IntrinsicCallExpr :: Route
+  expr 164:33   IdentExpr      :: fn() -> string
+  expr 164:5    CallExpr       :: void
+  expr 164:5    IdentExpr      :: fn(T) -> void
+  expr 165:13   CallExpr       :: string
+  expr 165:13   IdentExpr      :: fn(Route) -> string
+  expr 165:22   IntrinsicCallExpr :: Route
+  expr 165:33   IdentExpr      :: fn() -> string
+  expr 165:5    CallExpr       :: void
+  expr 165:5    IdentExpr      :: fn(T) -> void
+  expr 175:23   DotVariantExpr :: DecoratorTarget
+  expr 180:37   StringLitExpr  :: string
+  expr 180:45   IdentExpr      :: string
+  expr 184:14   RangeExpr      :: Range<i32>
+  expr 185:18   BinaryExpr     :: i32
+  expr 185:18   IdentExpr      :: i32
+  expr 185:22   IdentExpr      :: i32
+  expr 185:9    BinaryExpr     :: i32
+  expr 185:9    IdentExpr      :: i32
+  expr 187:12   IdentExpr      :: i32
+  expr 190:11   CallExpr       :: string
+  expr 190:11   IdentExpr      :: string
+  expr 190:12   IdentExpr      :: fn() -> string
+  expr 190:21   CallExpr       :: string
+  expr 190:21   IdentExpr      :: fn(string) -> string
+  expr 190:28   StringLitExpr  :: string
+  expr 190:47   CallExpr       :: i32
+  expr 190:47   IdentExpr      :: i32
+  expr 190:48   IdentExpr      :: fn() -> i32
+  expr 190:57   CallExpr       :: i32
+  expr 190:57   IdentExpr      :: fn() -> i32
+  expr 191:26   StringLitExpr  :: string
+  expr 193:11   CallExpr       :: string
+  expr 193:11   IdentExpr      :: string
+  expr 193:12   IdentExpr      :: fn() -> string
+  expr 194:10   StringLitExpr  :: string
+  expr 195:12   IdentExpr      :: string
+  expr 195:5    IdentExpr      :: string
+  expr 195:9    StringLitExpr  :: string
+  expr 196:5    IdentExpr      :: string
+  expr 198:27   StringLitExpr  :: string
+  expr 201:13   CallExpr       :: string
+  expr 201:13   IdentExpr      :: fn() -> string
+  expr 201:5    CallExpr       :: void
+  expr 201:5    IdentExpr      :: fn(T) -> void
+  expr 202:13   CallExpr       :: string
+  expr 202:13   IdentExpr      :: fn() -> string
+  expr 202:5    CallExpr       :: void
+  expr 202:5    IdentExpr      :: fn(T) -> void
+  expr 217:39   StringLitExpr  :: string
+  expr 218:39   StringLitExpr  :: string
+  expr 226:10   FieldExpr      :: HttpStatus
+  expr 226:10   IdentExpr      :: HttpStatus
+  expr 227:13   CallExpr       :: StatusInfo
+  expr 227:13   IdentExpr      :: StatusInfo
+  expr 227:24   IdentExpr      :: HttpStatus
+  expr 228:5    FieldExpr      :: i32
+  expr 228:5    IdentExpr      :: StatusInfo
+  expr 229:10   StructLitExpr  :: Holder
+  expr 229:27   CallExpr       :: StatusInfo
+  expr 229:27   IdentExpr      :: StatusInfo
+  expr 229:38   IdentExpr      :: HttpStatus
+  expr 22:10    StructLitExpr  :: Counter
+  expr 230:5    FieldExpr      :: StatusInfo
+  expr 230:5    FieldExpr      :: i32
+  expr 230:5    IdentExpr      :: Holder
+  expr 231:13   StringLitExpr  :: string
+  expr 231:16   FieldExpr      :: i32
+  expr 231:16   IdentExpr      :: StatusInfo
+  expr 231:29   FieldExpr      :: StatusInfo
+  expr 231:29   FieldExpr      :: i32
+  expr 231:29   IdentExpr      :: Holder
+  expr 231:44   CallExpr       :: StatusInfo
+  expr 231:44   FieldExpr      :: i32
+  expr 231:44   IdentExpr      :: StatusInfo
+  expr 231:5    CallExpr       :: void
+  expr 231:5    IdentExpr      :: fn(T) -> void
+  expr 231:55   IdentExpr      :: HttpStatus
+  expr 231:66   FieldExpr      :: i32
+  expr 231:66   IdentExpr      :: HttpStatus
+  expr 231:76   FieldExpr      :: string
+  expr 231:76   IdentExpr      :: StatusInfo
+  expr 237:13   StringLitExpr  :: string
+  expr 237:5    CallExpr       :: void
+  expr 237:5    IdentExpr      :: fn(T) -> void
+  expr 238:5    CallExpr       :: void
+  expr 238:5    IdentExpr      :: fn() -> void
+  expr 239:13   StringLitExpr  :: string
+  expr 239:5    CallExpr       :: void
+  expr 239:5    IdentExpr      :: fn(T) -> void
+  expr 23:16    SeqLitExpr     :: i32[]
+  expr 240:5    CallExpr       :: void
+  expr 240:5    IdentExpr      :: fn() -> void
+  expr 241:13   StringLitExpr  :: string
+  expr 241:5    CallExpr       :: void
+  expr 241:5    IdentExpr      :: fn(T) -> void
+  expr 242:5    CallExpr       :: void
+  expr 242:5    IdentExpr      :: fn() -> void
+  expr 243:13   StringLitExpr  :: string
+  expr 243:5    CallExpr       :: void
+  expr 243:5    IdentExpr      :: fn(T) -> void
+  expr 244:5    CallExpr       :: void
+  expr 244:5    IdentExpr      :: fn() -> void
+  expr 245:13   StringLitExpr  :: string
+  expr 245:5    CallExpr       :: void
+  expr 245:5    IdentExpr      :: fn(T) -> void
+  expr 246:5    CallExpr       :: void
+  expr 246:5    IdentExpr      :: fn() -> void
+  expr 247:13   StringLitExpr  :: string
+  expr 247:5    CallExpr       :: void
+  expr 247:5    IdentExpr      :: fn(T) -> void
+  expr 248:5    CallExpr       :: void
+  expr 248:5    IdentExpr      :: fn() -> void
+  expr 24:20    SeqLitExpr     :: Counter[]
+  expr 24:21    IdentExpr      :: Counter
+  expr 24:28    IdentExpr      :: Counter
+  expr 25:10    IdentExpr      :: Counter
+  expr 27:28    IdentExpr      :: Counter
+  expr 29:30    IdentExpr      :: i32[]
+  expr 29:30    IndexExpr      :: i32
+  expr 31:27    IdentExpr      :: i32[]
+  expr 33:31    IdentExpr      :: Counter[]
+  expr 35:28    IdentExpr      :: Counter
+  expr 38:5     BinaryExpr     :: i32
+  expr 38:5     FieldExpr      :: i32
+  expr 38:5     IdentExpr      :: Counter
+  expr 42:10    StructLitExpr  :: Counter
+  expr 43:10    IdentExpr      :: Counter
+  expr 43:5     CallExpr       :: void
+  expr 43:5     IdentExpr      :: fn(Counter) -> void
+  expr 44:13    FieldExpr      :: i32
+  expr 44:13    IdentExpr      :: Counter
+  expr 44:5     CallExpr       :: void
+  expr 44:5     IdentExpr      :: fn(T) -> void
+  expr 45:13    CallExpr       :: Counter
+  expr 45:13    FieldExpr      :: i32
+  expr 45:13    IdentExpr      :: fn() -> Counter
+  expr 45:5     CallExpr       :: void
+  expr 45:5     IdentExpr      :: fn(T) -> void
+  expr 46:13    CallExpr       :: i32
+  expr 46:13    IdentExpr      :: fn() -> i32
+  expr 46:5     CallExpr       :: void
+  expr 46:5     IdentExpr      :: fn(T) -> void
+  expr 47:13    CallExpr       :: i32[]
+  expr 47:13    CallExpr       :: i64
+  expr 47:13    FieldExpr      :: fn() -> i64
+  expr 47:13    IdentExpr      :: fn() -> i32[]
+  expr 47:5     CallExpr       :: void
+  expr 47:5     IdentExpr      :: fn(T) -> void
+  expr 48:13    CallExpr       :: Counter[]
+  expr 48:13    CallExpr       :: i64
+  expr 48:13    FieldExpr      :: fn() -> i64
+  expr 48:13    IdentExpr      :: fn() -> Counter[]
+  expr 48:5     CallExpr       :: void
+  expr 48:5     IdentExpr      :: fn(T) -> void
+  expr 49:13    CallExpr       :: Counter
+  expr 49:13    FieldExpr      :: i32
+  expr 49:13    IdentExpr      :: fn() -> Counter
+  expr 49:5     CallExpr       :: void
+  expr 49:5     IdentExpr      :: fn(T) -> void
+  expr 64:13    StringLitExpr  :: string
+  expr 64:16    FieldExpr      :: i32
+  expr 64:16    IdentExpr      :: Inner[1]
+  expr 64:16    IndexExpr      :: Inner
+  expr 64:31    IdentExpr      :: i32
+  expr 64:40    FieldExpr      :: i32
+  expr 64:40    IdentExpr      :: Inner
+  expr 64:5     CallExpr       :: void
+  expr 64:5     IdentExpr      :: fn(T) -> void
+  expr 64:50    FieldExpr      :: i32
+  expr 64:50    IdentExpr      :: Inner[1]
+  expr 64:50    IndexExpr      :: Inner
+  expr 64:68    FieldExpr      :: i32
+  expr 64:68    IdentExpr      :: Inner[1]
+  expr 64:68    IndexExpr      :: Inner
+  expr 65:15    LambdaExpr     :: fn(Inner) -> void
+  expr 65:5     CallExpr       :: void
+  expr 65:5     FieldExpr      :: fn(fn(Inner) -> void) -> void
+  expr 65:5     IdentExpr      :: Inner
+  expr 66:17    StringLitExpr  :: string
+  expr 66:26    FieldExpr      :: i32
+  expr 66:26    IdentExpr      :: Inner
+  expr 66:9     CallExpr       :: void
+  expr 66:9     IdentExpr      :: fn(T) -> void
+  expr 70:11    SeqLitExpr     :: Inner[1]
+  expr 70:12    IdentExpr      :: Inner
+  expr 72:10    BinaryExpr     :: i32
+  expr 72:10    FieldExpr      :: i32
+  expr 72:10    IdentExpr      :: Inner
+  expr 74:14    SeqLitExpr     :: Inner[1]
+  expr 74:15    IdentExpr      :: Inner
+  expr 76:9     CallExpr       :: Inner
+  expr 76:9     IdentExpr      :: fn(i32) -> Inner
+  expr 78:8     StructLitExpr  :: Inner
+  expr 80:31    StructLitExpr  :: Inner
+  expr 80:44    IdentExpr      :: i32
+  expr 82:10    CallExpr       :: Inner[1]
+  expr 82:10    IdentExpr      :: fn() -> Inner[1]
+  expr 84:17    SeqLitExpr     :: Inner[1]
+  expr 84:18    StructLitExpr  :: Inner
+  expr 92:11    IdentExpr      :: Inner
+  expr 92:9     CallExpr       :: void
+  expr 92:9     IdentExpr      :: fn(Inner) -> void

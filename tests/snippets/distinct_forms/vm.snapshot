@@ -27,6 +27,19 @@ true
 false
 -- distinct_collections
 result 42
+-- color_mixing
+100 0 100
+3 4
+7
+200 x5
+-- distinct_unwrap_method_chain
+inline=hi
+shout=bAnAnA
+bound=ho
+freefn=he
+identity=hu
+int=42
+bool=true
 -- slot_from_hours
 7
 # stderr

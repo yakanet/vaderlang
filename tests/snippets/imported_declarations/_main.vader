@@ -1,0 +1,283 @@
+// Declarations of another module at work in this one: defaults, contracts, bounds and generic
+// types.
+
+module "snippet"
+
+import "snippet/clock"
+S :: import "snippet/crates"
+import "snippet/days"
+L :: import "snippet/labels"
+import "snippet/shelf"
+import "snippet/util"
+import "std/abort"
+C :: import "std/collections"
+import "std/console"
+import "std/env"
+import "std/fs"
+import "std/io"
+
+// ---- default_value_from_another_module -----------------------------------------
+
+// A default value written in another module: the call site fills it in, and
+// every name inside it resolves as it does in its own module, even where the
+// call site declares the same name, imports the callee through a namespace, or
+// does not import what the default names.
+//
+// Through a namespace alias (`L.salute`), the callee's declared parameters are
+// what the call is normalised against: an omitted argument takes its default,
+// and named arguments are reordered.
+//
+// A default naming a constant of a std module is covered by
+// `default_naming_a_std_constant`.
+
+label :: fn(x: i32) -> string = "caller ${x}"
+
+tripled :: fn(p: Price) -> i32 = -1
+kind :: fn(p: Price) -> string = "caller"
+
+Labelled :: trait {
+    label_of :: fn(self) -> string
+}
+
+Price implements Labelled {
+    label_of :: fn(self) -> string = "caller"
+}
+
+default_value_from_another_module :: fn() -> void {
+    println(named())
+    println(label(1))
+    println(greet())
+    println(L.tagged())
+    println("${apply(4)}")
+    println("${apply(4, (n: i32) -> n + 1)}")
+    println("${total([1, 2, 3])}")
+    println(turns())
+    println("namespace, omitted: ${L.salute("Bob")}")
+    println("namespace, positional: ${L.salute("Eve", "Hello")}")
+    println("namespace, named: ${L.salute(name = "Al", prefix = "Yo")}")
+    println("methods: ${public_method()} ${private_method()} ${overloaded_method()}")
+    println("${shadowed_method()} ${own_before_imported()} ${internal_field()}")
+    println("the caller's own: ${Price {}.tripled()} ${Price {}.kind()} ${Price {}.label_of()}")
+}
+
+// ---- impl_inherits_struct_bound ------------------------------------------------
+
+// An impl over a generic struct reaches the members of the bound the struct puts on `T`,
+// without restating it: the `size` of `Sorted<T> implements<T> Size` calls
+// `self.item.name()`, `Named` being the bound of `Sorted`. The struct is imported, through a
+// wildcard here and a namespace alias in `aliased.vader`, and a local struct does the same.
+
+Size :: trait {
+    size :: fn(self) -> i64
+}
+
+Book :: struct { title: string }
+
+Book implements Named {
+    name :: fn(self) -> string = self.title
+}
+
+Sorted<T> implements<T> Size {
+    size :: fn(self) -> i64 = self.item.name().len()
+}
+
+Pair :: struct<T: Named> {
+    left: T
+}
+
+Pair<T> implements<T> Size {
+    size :: fn(self) -> i64 = self.left.name().len()
+}
+
+measure :: fn<T: Named>(s: Sorted<T>) -> i64 = s.size()
+
+impl_inherits_struct_bound :: fn() -> void {
+    s :: Sorted<Book> { .item = Book { .title = "dune" } }
+    p :: Pair<Book> { .left = Book { .title = "emma" } }
+    tiny :: Sorted<Book> { .item = Book { .title = "ubu" } }
+    println("${s.size()} ${s.width()} ${measure(tiny)} ${p.size()}")
+}
+
+// ---- namespace_generic_instance ------------------------------------------------
+
+// A generic type reached through a namespace alias takes its type arguments
+// like one named bare: as a written type, as the head of a struct literal, as
+// a generic alias, and as the head of an impl.
+
+Described :: trait {
+    label :: fn(self) -> string
+}
+
+S.Crate<i32> implements Described {
+    label :: fn(self) -> string = "crate of ${self.item}"
+}
+
+count :: fn(words: C.Map<string, i32>) -> i64 = C.len(words)
+
+item_of :: fn(box: S.Box<string>) -> string = box.item
+
+namespace_generic_instance :: fn() -> void {
+    words :: C.Map<string, i32> {}
+    words["a"] = 1
+    words["b"] = 2
+    println("${count(words)}")
+
+    box :: S.Box<string> { .item = "book" }
+    println("${item_of(box)} ${S.unwrap(box)}")
+
+    none: S.Maybe<i32>: null
+    some: S.Maybe<i32>: 7
+    println("${none else 0} ${some else 0}")
+
+    crate :: S.empty(3)
+    println(crate.label())
+}
+
+// ---- opening_hours_checked -----------------------------------------------------
+
+// Opening hours read as integers, each checked by a function declaring
+// `@ensures(h in Hour)` : past a call written as a statement, or bound to a name,
+// the argument is an `Hour` for the rest of the block, with no conversion. The
+// contract of `require_hour` is read in the module declaring it.
+
+// The number of hours a shop opens from `open` to `close`, the latter excluded.
+@ensures(close in Hour)
+span_until :: fn(open: Hour, close: i64) -> i64 {
+    if close !in Hour {
+        panic("not an hour: ${close}")
+    }
+    return close - open
+}
+
+hour_label :: fn(h: Hour) -> string = "${h}h"
+
+opening_hours_checked :: fn() -> void {
+    readings: i64[]: [8, 12, 14, 19]
+    open :: readings[0]
+    require_hour(open)
+    lunch :: readings[1]
+    lunch.require_hour()
+    afternoon :: readings[2]
+    require_hour(afternoon)
+    close :: readings[3]
+    hours :: span_until(open, close)
+    println("${hour_label(open)} to ${hour_label(lunch)}, ${hour_label(afternoon)} to ${hour_label(close)}")
+    println("open ${hours} hours")
+}
+
+// ---- weekend_contract ----------------------------------------------------------
+
+// `@returns(cond)` exports what a predicate proves : `is_weekend` narrows `d` in
+// this module as `d in Weekend` does, its body checked against that contract in
+// its own. `is_monday`, a guard by its body alone, narrows nothing here.
+
+rest :: fn(d: Weekend) -> string = "rest ${d}"
+
+work :: fn(d: 0..=4) -> string = "work ${d}"
+
+plan :: fn(d: Weekday) -> string {
+    if is_weekend(d) {
+        return rest(d)
+    }
+    return work(d)
+}
+
+shift :: fn(d: Weekday) -> string {
+    if !d.is_workday() {
+        return rest(d)
+    }
+    return work(d)
+}
+
+welcome :: fn(d: Weekday) -> string {
+    if is_monday(d) {
+        return "monday ${d}"
+    }
+    return "day ${d}"
+}
+
+weekend_contract :: fn() -> void {
+    println("${plan(6)} ${plan(3)} ${shift(5)} ${shift(0)}")
+    println("${welcome(0)} ${welcome(4)}")
+}
+
+// ---- ufcs_on_an_imported_fn ----------------------------------------------------
+
+// A UFCS call to a function of another module, leaving out its defaulted argument: the call
+// reads the default from the declaration it picked.
+
+ufcs_on_an_imported_fn :: fn() -> i32 {
+    path :: "${temp_dir()}/vader_ufcs_import_probe"
+    wrote :: write_file(path, "0123456789") else {
+        println("setup failed: ${wrote.msg}")
+        return 1
+    }
+    // Defaulted.
+    r :: path.read_file_string()
+    if r is string {
+        println("defaulted: ${r.len()} bytes")
+    }
+    // Explicit, then named: both through the same dispatch.
+    bound :: path.read_file_string(4)
+    if bound is IOError {
+        println("bound 4:   ${bound.msg}")
+    }
+    named :: path.read_file_string(max_bytes = 4)
+    if named is IOError {
+        println("named 4:   ${named.msg}")
+    }
+    removed :: remove(path)
+    if removed is IOError {
+        println("cleanup failed: ${removed.msg}")
+    }
+    return 0
+}
+
+// ---- default_naming_a_std_constant ---------------------------------------------
+
+// A default value naming a constant of a std module: `read_file_string` defaults
+// `max_bytes` to `READ_LIMIT_DEFAULT`, which the caller does not name. Bare and method calls
+// both fill it, and an explicit argument still wins.
+
+default_naming_a_std_constant :: fn() -> i32 {
+    path :: "${temp_dir()}/vader_default_naming_a_std_constant"
+    wrote :: write_file(path, "0123456789") else {
+        println("setup failed: ${wrote.msg}")
+        return 1
+    }
+    defer remove(path)
+
+    bare :: read_file_string(path)
+    if bare is string {
+        println("bare: ${bare.len()}")
+    }
+    ufcs :: path.read_file_string()
+    if ufcs is string {
+        println("ufcs: ${ufcs.len()}")
+    }
+    explicit :: read_file_string(path, 4)
+    if explicit is IOError {
+        println("explicit 4: ${explicit.msg}")
+    }
+    return 0
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- default_value_from_another_module")
+    default_value_from_another_module()
+    println("-- impl_inherits_struct_bound")
+    impl_inherits_struct_bound()
+    println("-- namespace_generic_instance")
+    namespace_generic_instance()
+    println("-- opening_hours_checked")
+    opening_hours_checked()
+    println("-- weekend_contract")
+    weekend_contract()
+    println("-- ufcs_on_an_imported_fn")
+    println("result ${ufcs_on_an_imported_fn()}")
+    println("-- default_naming_a_std_constant")
+    println("result ${default_naming_a_std_constant()}")
+    return 0
+}

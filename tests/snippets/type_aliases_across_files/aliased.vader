@@ -1,0 +1,14 @@
+// What `_main.vader` does with the enum through a wildcard, done here through a
+// namespace alias.
+
+module "snippet"
+
+S :: import "snippet/forms"
+
+round :: fn() -> S.Form = S.Form.Round
+
+form_of :: fn(n: i32) -> S.Form = S.Form(n)
+
+kind_of :: fn(n: i32) -> S.Kind = S.Kind(n)
+
+rank :: fn(k: S.Form) -> i32 = i32(k)

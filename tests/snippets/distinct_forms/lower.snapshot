@@ -224,6 +224,95 @@
       present: i32 = snippet.unwrap_or(UserId(i64(12)), -1)
       return snippet.sum_ids(ids) + present
   }
+  snippet.Channels :: struct { r: i32, g: i32, b: i32 }  // snippet$Channels
+  snippet.Paint.add :: fn(self: Paint, other: Paint) -> Paint {  // snippet$Paint$std_core$Add$add
+      Paint {
+          .r = (self.r + other.r) / 2,
+          .g = (self.g + other.g) / 2,
+          .b = (self.b + other.b) / 2,
+      }
+  }
+  snippet.color_mixing :: fn() -> void {  // snippet$color_mixing
+      red: Paint = Paint {
+          .r = 200,
+          .g = 0,
+          .b = 0,
+      }
+      blue: Paint = Paint {
+          .r = 0,
+          .g = 0,
+          .b = 200,
+      }
+      mixed: Paint = snippet.Paint.add(red, blue)
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(62))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, mixed.r)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, mixed.g)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, mixed.b)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      p: Coord = Coord { ._0 = 3, ._1 = 4 }
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_int(__buf_2, __off_3, p._0)
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, p._1)
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      __tup_4: Coord = p
+      x: i32 = __tup_4._0
+      y: i32 = __tup_4._1
+      std.console.println<string>({
+          __buf_5: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_6: i64 = 0
+          __off_6 = std.core.write_int(__buf_5, __off_6, x + y)
+          std.core.finish_buffer(__buf_5, __off_6)
+      } :string)
+      s: Swatch = Swatch { ._0 = red, ._1 = 5 }
+      std.console.println<string>({
+          __buf_7: Buffer = std_core$Intrinsic$new_byte_buffer(i64(42))
+          __off_8: i64 = 0
+          __off_8 = std.core.write_int(__buf_7, __off_8, s._0.r)
+          __off_8 = std.core.write_string_at(__buf_7, __off_8, " x")
+          __off_8 = std.core.write_int(__buf_7, __off_8, s._1)
+          std.core.finish_buffer(__buf_7, __off_8)
+      } :string)
+  }
+  snippet.inline_trim :: fn(n: Padded) -> string {  // snippet$inline_trim
+      std.string.trim(string(n))
+  }
+  snippet.shout :: fn(n: Padded) -> Padded {  // snippet$shout
+      Padded(std.string.replace_chars_where(string(n), __lambda_snippet_0, "A"))
+  }
+  snippet.bound :: fn(n: Padded) -> string {  // snippet$bound
+      base: string = string(n)
+      return std.string.trim(base)
+  }
+  snippet.freefn :: fn(n: Padded) -> string {  // snippet$freefn
+      std.string.trim(string(n))
+  }
+  snippet.identity :: fn(s: string) -> string {  // snippet$identity
+      std.string.trim(s)
+  }
+  snippet.backed_int :: fn(c: Count) -> string {  // snippet$backed_int
+      std.core.i64.to_string(i64(c))
+  }
+  snippet.backed_bool :: fn(f: Flag) -> string {  // snippet$backed_bool
+      std.core.bool.to_string(bool(f))
+  }
+  snippet.distinct_unwrap_method_chain :: fn() -> void {  // snippet$distinct_unwrap_method_chain
+      std.console.println<string>(concat_2("inline=", snippet.inline_trim(Padded("  hi  "))))
+      std.console.println<string>(concat_2("shout=", string(snippet.shout(Padded("banana")))))
+      std.console.println<string>(concat_2("bound=", snippet.bound(Padded("  ho  "))))
+      std.console.println<string>(concat_2("freefn=", snippet.freefn(Padded("  he  "))))
+      std.console.println<string>(concat_2("identity=", snippet.identity("  hu  ")))
+      std.console.println<string>(concat_2("int=", snippet.backed_int(Count(i64(42)))))
+      std.console.println<string>(concat_2("bool=", snippet.backed_bool(Flag(true))))
+  }
   snippet.slot_of :: fn(x: i32) -> Slot {  // snippet$slot_of
       Slot({
           if (x < 0) || (x > 23) {
@@ -267,11 +356,17 @@
           __off_1 = std.core.write_int(__buf_0, __off_1, snippet.distinct_collections())
           std.core.finish_buffer(__buf_0, __off_1)
       } :string)
+      std.console.println<string>("-- color_mixing")
+      snippet.color_mixing()
+      std.console.println<string>("-- distinct_unwrap_method_chain")
+      snippet.distinct_unwrap_method_chain()
       std.console.println<string>("-- slot_from_hours")
       snippet.slot_from_hours()
       return 0
   }
-  std_core$Runtime$panic :: fn(msg: string) -> void
+  __lambda_snippet_0 :: fn(c: char) -> bool {
+      c == 'a'
+  }
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
@@ -280,10 +375,17 @@
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_intern_string(buf, c1)
   }
+  std_core$Runtime$panic :: fn(msg: string) -> void
   snippet$Tag$Equals$equals :: fn(self: Tag, other: Tag) -> bool {
       self == other
   }
   snippet$Name$Equals$equals :: fn(self: Name, other: Name) -> bool {
+      self == other
+  }
+  snippet$Padded$Equals$equals :: fn(self: Padded, other: Padded) -> bool {
+      self == other
+  }
+  snippet$Flag$Equals$equals :: fn(self: Flag, other: Flag) -> bool {
       self == other
   }
   snippet$Wide$Equals$equals :: fn(self: Wide, other: Wide) -> bool {
@@ -293,6 +395,9 @@
       self == other
   }
   snippet$UserId$Equals$equals :: fn(self: UserId, other: UserId) -> bool {
+      self == other
+  }
+  snippet$Count$Equals$equals :: fn(self: Count, other: Count) -> bool {
       self == other
   }
   snippet$Path$std_core$Equals$equals$guard :: fn(self: Path, other: Any) -> bool {
@@ -307,6 +412,12 @@
   snippet$Name$Equals$equals$guard :: fn(self: Name, other: Any) -> bool {
       (other is Name) && snippet$Name$Equals$equals(self, Name(other))
   }
+  snippet$Padded$Equals$equals$guard :: fn(self: Padded, other: Any) -> bool {
+      (other is Padded) && snippet$Padded$Equals$equals(self, Padded(other))
+  }
+  snippet$Flag$Equals$equals$guard :: fn(self: Flag, other: Any) -> bool {
+      (other is Flag) && snippet$Flag$Equals$equals(self, Flag(other))
+  }
   snippet$Wide$Equals$equals$guard :: fn(self: Wide, other: Any) -> bool {
       (other is Wide) && snippet$Wide$Equals$equals(self, Wide(other))
   }
@@ -316,8 +427,15 @@
   snippet$UserId$Equals$equals$guard :: fn(self: UserId, other: Any) -> bool {
       (other is UserId) && snippet$UserId$Equals$equals(self, UserId(other))
   }
+  snippet$Count$Equals$equals$guard :: fn(self: Count, other: Any) -> bool {
+      (other is Count) && snippet$Count$Equals$equals(self, Count(other))
+  }
+  vtable std.core.Add.add for Paint  snippet.Paint.add  // snippet$Paint$std_core$Add$add
   vtable std.core.Comparable.compare for Grey  snippet.Grey.compare  // snippet$Grey$std_core$Comparable$compare
+  vtable std.core.Equals.equals for Count  snippet$Count$Equals$equals$guard
+  vtable std.core.Equals.equals for Flag  snippet$Flag$Equals$equals$guard
   vtable std.core.Equals.equals for Name  snippet$Name$Equals$equals$guard
+  vtable std.core.Equals.equals for Padded  snippet$Padded$Equals$equals$guard
   vtable std.core.Equals.equals for Path  snippet$Path$std_core$Equals$equals$guard
   vtable std.core.Equals.equals for Permissions  snippet$Permissions$Equals$equals$guard
   vtable std.core.Equals.equals for Rgb  snippet$Rgb$std_core$Equals$equals$guard
@@ -328,6 +446,8 @@
   vtable std.core.Into.into for Tag  snippet.Tag.into  // snippet$Tag$std_core$Into$into
 
 ## lowered in dependencies
+  std/ascii
+    fn std.ascii.is_white_byte  // std_ascii$is_white_byte
   std/console
     fn std.console.println<string>  // std_console$println__string
     fn std.console.write  // std_console$write
@@ -336,12 +456,17 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
+    fn std.core.bool.to_string  // std_core$bool$Display$to_string
     fn std.core.content_equals<i32>  // std_core$content_equals__i32
+    fn std.core.decode_tail  // std_core$decode_tail
     fn std.core.finish_buffer  // std_core$finish_buffer
     fn std.core.format_signed  // std_core$format_signed
     fn std.core.i32.to_string  // std_core$i32$Display$to_string
     fn std.core.i32[].to_string  // std_core$$array$Display$to_string__i32
+    fn std.core.i64.to_string  // std_core$i64$Display$to_string
+    fn std.core.is_utf8_continuation  // std_core$is_utf8_continuation
     fn std.core.u8[].contains  // std_core$$array$Contains$contains__u8
+    fn std.core.utf8_encode  // std_core$utf8_encode
     fn std.core.write_bool  // std_core$write_bool
     fn std.core.write_int  // std_core$write_int
     fn std.core.write_string_at  // std_core$write_string_at
@@ -358,6 +483,15 @@
   std/io
     fn std_io$IOErrorKind$Equals$equals
     fn std_io$IOErrorKind$Equals$equals$guard
+  std/string
+    fn std.string.replace_chars_where  // std_string$replace_chars_where
+    fn std.string.trim  // std_string$trim
+  std/string_builder
+    fn std.string_builder.StringBuilder.to_string  // std_string__builder$StringBuilder$std_core$Display$to_string
+    fn std.string_builder.append  // std_string__builder$append
+    fn std.string_builder.append_char  // std_string__builder$append_char
+    fn std.string_builder.byte_len  // std_string__builder$byte_len
+    struct std.string_builder.StringBuilder  // std_string__builder$StringBuilder
   std/target
     fn std_target$Arch$Equals$equals
     fn std_target$Arch$Equals$equals$guard

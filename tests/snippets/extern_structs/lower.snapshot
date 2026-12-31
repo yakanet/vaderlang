@@ -1,0 +1,401 @@
+# Lower
+
+## snippet
+  storage
+    const HELPER: CLibrary  data pool #0, element 0
+  snippet.Entry :: struct { id: i64, kind: u8, name: u8[16] }  // snippet$Entry
+  snippet.entry_next :: fn(cursor: i32[]) -> Entry | null {  // snippet$entry_next
+      returned: CPointer | null = snippet$entry_next$extern_import(cursor)
+      if returned is null {
+          null
+      } else {
+          copied: Entry = __c_struct_at_snippet_Entry(i64(CPointer(returned)))
+          copied
+      } :Entry | null
+  }
+  snippet.c_struct_lent_result :: fn() -> void {  // snippet$c_struct_lent_result
+      cursor: i32[] = [0] :i32[]
+      kept: Entry[*] = [] :Entry[*]
+      for {
+          entry: Entry = {
+              __fallback_0: Entry | null = snippet.entry_next(cursor)
+              if __fallback_0 is null {
+                  break
+                  @unreachable("an `else` clause leaves")
+              } else {
+                  Entry(__fallback_0)
+              } :Entry
+          }
+          @array.push(kept, entry)
+      }
+      {
+          __for_arr_1: Entry[*] = kept
+          __for_len_2: i64 = @array.len(__for_arr_1)
+          __for_i_3: i64 = 0
+          for __for_i_3 < __for_len_2 {
+              e: Entry = __for_arr_1[__for_i_3]
+              std.console.println<string>({
+                  __p_4: i64 = e.id
+                  __p_5: u8 = e.kind
+                  __p_6: string = std.core.u8[].to_string(e.name[0..<5])
+                  __buf_7: Buffer = std_core$Intrinsic$new_byte_buffer(i64(52) +% std_core$Intrinsic$byte_len(__p_6))
+                  __off_8: i64 = 0
+                  __off_8 = std.core.write_int(__buf_7, __off_8, __p_4)
+                  __off_8 = std.core.write_string_at(__buf_7, __off_8, " kind=")
+                  __off_8 = std.core.write_unsigned(__buf_7, __off_8, __p_5)
+                  __off_8 = std.core.write_string_at(__buf_7, __off_8, " name=")
+                  __off_8 = std.core.write_string_at(__buf_7, __off_8, __p_6)
+                  std.core.finish_buffer(__buf_7, __off_8)
+              } :string)
+          } @step {
+              __for_i_3 = __for_i_3 +% i64(1)
+          }
+      }
+      std.console.println<string>({
+          __buf_9: Buffer = std_core$Intrinsic$new_byte_buffer(i64(58))
+          __off_10: i64 = 0
+          __off_10 = std.core.write_string_at(__buf_9, __off_10, "entries: ")
+          __off_10 = std.core.write_int(__buf_9, __off_10, @array.len(kept))
+          __off_10 = std.core.write_string_at(__buf_9, __off_10, ", cursor ")
+          __off_10 = std.core.write_int(__buf_9, __off_10, cursor[0])
+          std.core.finish_buffer(__buf_9, __off_10)
+      } :string)
+  }
+  snippet.Gap :: struct { a: i32, hole: i32, b: i64, c: u32, tail: u32 }  // snippet$Gap
+  snippet.fill_gap :: fn(g: Gap) -> void  // snippet$fill_gap
+  snippet.sum_gap :: fn(g: Gap) -> i64  // snippet$sum_gap
+  snippet.c_struct_padding :: fn() -> void {  // snippet$c_struct_padding
+      g: Gap = Gap {
+          .a = 0,
+          .hole = 0,
+          .b = i64(0),
+          .c = u32(0),
+          .tail = u32(0),
+      }
+      snippet.fill_gap(g)
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(68))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "a=")
+          __off_1 = std.core.write_int(__buf_0, __off_1, g.a)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " b=")
+          __off_1 = std.core.write_int(__buf_0, __off_1, g.b)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " c=")
+          __off_1 = std.core.write_unsigned(__buf_0, __off_1, g.c)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(24))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, "sum=")
+          __off_3 = std.core.write_int(__buf_2, __off_3, snippet.sum_gap(Gap {
+              .a = 4,
+              .hole = 0,
+              .b = i64(50),
+              .c = u32(600),
+              .tail = u32(0),
+          }))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+  }
+  snippet.counter_new :: fn(start: i32) -> Counter | null {  // snippet$counter_new
+      {
+          handed: CPointer | null = snippet$counter_new$extern_import(start)
+          if handed is null {
+              null
+          } else {
+              Counter {
+                  .address = handed,
+                  .freed = false,
+                  .lent = false,
+              }
+          } :Counter | null
+      } :Counter | null
+  }
+  snippet.counter_open :: fn(start: i32) -> [i32, Counter | null] {  // snippet$counter_open
+      out1: (CPointer | null)[] = [null] :(CPointer | null)[]
+      returned: i32 = snippet$counter_open$extern_import(start, out1)
+      [returned, {
+          handed: CPointer | null = out1[i64(0)]
+          if handed is null {
+              null
+          } else {
+              Counter {
+                  .address = handed,
+                  .freed = false,
+                  .lent = false,
+              }
+          } :Counter | null
+      } :Counter | null] :[i32, Counter | null]
+  }
+  snippet.counter_next :: fn(counter: Counter) -> i32 {  // snippet$counter_next
+      snippet$counter_next$extern_import({
+          if counter.freed {
+              std_core$Runtime$panic("`counter_next`: `counter`, a `Counter`, was freed already")
+          }
+          counter.address
+      } :CPointer | null)
+  }
+  snippet.counter_close :: fn(counter: Counter | null) -> void {  // snippet$counter_close
+      {
+          snippet$counter_close$extern_import(if counter is null {
+              null
+          } else {
+              {
+                  if Counter(counter).freed {
+                      std_core$Runtime$panic("`counter_close`: `counter`, a `Counter`, was freed already")
+                  }
+                  if Counter(counter).lent {
+                      std_core$Runtime$panic("`counter_close`: `counter`, a `Counter`, was only lent by C, which takes it back itself")
+                  }
+                  Counter(counter).address
+              } :CPointer | null
+          } :CPointer | null)
+          if !(counter is null) {
+              Counter(counter).freed = true
+          }
+      }
+  }
+  snippet.counter_live :: fn() -> i32  // snippet$counter_live
+  snippet.c_resource_taken_back :: fn() -> i32 {  // snippet$c_resource_taken_back
+      first: Counter = {
+          __fallback_0: Counter | null = snippet.counter_new(10)
+          if __fallback_0 is null {
+              return 1
+              @unreachable("an `else` clause leaves")
+          } else {
+              Counter(__fallback_0)
+          } :Counter
+      }
+      std.console.println<string>({
+          __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(49))
+          __off_2: i64 = 0
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, "first: ")
+          __off_2 = std.core.write_int(__buf_1, __off_2, snippet.counter_next(first))
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, ", ")
+          __off_2 = std.core.write_int(__buf_1, __off_2, snippet.counter_next(first))
+          std.core.finish_buffer(__buf_1, __off_2)
+      } :string)
+      __tup_3: [i32, Counter | null] = snippet.counter_open(20)
+      rc: i32 = __tup_3._0
+      second: Counter | null = __tup_3._1
+      if second is null {
+          return 2
+      }
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(51))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, "second (")
+          __off_5 = std.core.write_int(__buf_4, __off_5, rc)
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, "): ")
+          __off_5 = std.core.write_int(__buf_4, __off_5, snippet.counter_next(Counter(second)))
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+      std.console.println<string>({
+          __buf_6: Buffer = std_core$Intrinsic$new_byte_buffer(i64(26))
+          __off_7: i64 = 0
+          __off_7 = std.core.write_string_at(__buf_6, __off_7, "live: ")
+          __off_7 = std.core.write_int(__buf_6, __off_7, snippet.counter_live())
+          std.core.finish_buffer(__buf_6, __off_7)
+      } :string)
+      snippet.counter_close(first)
+      snippet.counter_close(Counter(second))
+      snippet.counter_close(null)
+      std.console.println<string>({
+          __buf_8: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22))
+          __off_9: i64 = 0
+          __off_9 = std.core.write_string_at(__buf_8, __off_9, "refused is null: ")
+          __off_9 = std.core.write_bool(__buf_8, __off_9, snippet.counter_new(-1) is null)
+          std.core.finish_buffer(__buf_8, __off_9)
+      } :string)
+      std.console.println<string>({
+          __buf_10: Buffer = std_core$Intrinsic$new_byte_buffer(i64(26))
+          __off_11: i64 = 0
+          __off_11 = std.core.write_string_at(__buf_10, __off_11, "live: ")
+          __off_11 = std.core.write_int(__buf_10, __off_11, snippet.counter_live())
+          std.core.finish_buffer(__buf_10, __off_11)
+      } :string)
+      return 0
+  }
+  snippet.format_ints :: fn(buf: u8[], size: u64, format: string, a: i32, b: i32) -> i32 {  // snippet$format_ints
+      if (i64(size) < i64(0)) || (@array.len(buf) < i64(size)) {
+          std_core$Runtime$panic("`format_ints`: `buf` holds fewer elements than `size` says, or `size` is negative")
+      }
+      snippet$format_ints$extern_import(buf, size, format, a, b)
+  }
+  snippet.format_pair :: fn(buf: u8[], size: u64, a: i32, b: i32) -> i32 {  // snippet$format_pair
+      snippet.format_ints(buf, size, "%d|%d", a, b)
+  }
+  snippet.format_real :: fn(buf: u8[], size: u64, format: string, x: f64) -> i32 {  // snippet$format_real
+      if (i64(size) < i64(0)) || (@array.len(buf) < i64(size)) {
+          std_core$Runtime$panic("`format_real`: `buf` holds fewer elements than `size` says, or `size` is negative")
+      }
+      snippet$format_real$extern_import(buf, size, format, x)
+  }
+  snippet.format_plain :: fn(buf: u8[], size: u64, format: string) -> i32 {  // snippet$format_plain
+      if (i64(size) < i64(0)) || (@array.len(buf) < i64(size)) {
+          std_core$Runtime$panic("`format_plain`: `buf` holds fewer elements than `size` says, or `size` is negative")
+      }
+      snippet$format_plain$extern_import(buf, size, format)
+  }
+  snippet.text_of :: fn(buf: u8[], written: i32) -> string {  // snippet$text_of
+      std_core$Runtime$bytes_to_string(buf[i64(0)..<i64(written)])
+  }
+  snippet.extern_variadic_ellipsis :: fn() -> void {  // snippet$extern_variadic_ellipsis
+      buf: u8[] = @array.repeat([u8(0)] :u8[], 32)
+      pair: i32 = snippet.format_pair(buf, u64(32), 7, -2)
+      std.console.println<string>(concat_2("pair ", snippet.text_of(buf, pair)))
+      real: i32 = snippet.format_real(buf, u64(32), "%.2f", 2.5)
+      std.console.println<string>(concat_2("real ", snippet.text_of(buf, real)))
+      plain: i32 = snippet.format_plain(buf, u64(32), "plain")
+      std.console.println<string>(concat_2("plain ", snippet.text_of(buf, plain)))
+  }
+  snippet.release :: fn(p: CPointer) -> void  // snippet$release
+  snippet.released :: fn() -> i32  // snippet$released
+  snippet.make_greeting :: fn(name: string) -> string {  // snippet$make_greeting
+      returned: CPointer | null = snippet$make_greeting$extern_import(name)
+      {
+          if returned is null {
+              std_core$Runtime$panic("`make_greeting` returned NULL, which its declaration does not allow")
+          }
+          copied: string = __c_string_at(i64(CPointer(returned)))
+          snippet.release(CPointer(returned))
+          copied
+      } :string
+  }
+  snippet.maybe_name :: fn(key: i32) -> null | string {  // snippet$maybe_name
+      returned: CPointer | null = snippet$maybe_name$extern_import(key)
+      if returned is null {
+          null
+      } else {
+          copied: string = __c_string_at(i64(CPointer(returned)))
+          snippet.release(CPointer(returned))
+          copied
+      } :null | string
+  }
+  snippet.name_of :: fn(key: i32) -> string {  // snippet$name_of
+      returned: CPointer | null = snippet$name_of$extern_import(key)
+      {
+          if returned is null {
+              std_core$Runtime$panic("`lookup_name` returned NULL, which its declaration does not allow")
+          }
+          copied: string = __c_string_at(i64(CPointer(returned)))
+          snippet.release(CPointer(returned))
+          copied
+      } :string
+  }
+  snippet.extern_result_freed :: fn() -> void {  // snippet$extern_result_freed
+      std.console.println<string>(snippet.make_greeting("vader"))
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(30))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "released: ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.released())
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>(concat_2("name 1: ", {
+          __fallback_2: null | string = snippet.maybe_name(1)
+          if __fallback_2 is null { "none" } else { string(__fallback_2) } :string
+      } :string))
+      std.console.println<string>(concat_2("name 2: ", {
+          __fallback_3: null | string = snippet.maybe_name(2)
+          if __fallback_3 is null { "none" } else { string(__fallback_3) } :string
+      } :string))
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(30))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, "released: ")
+          __off_5 = std.core.write_int(__buf_4, __off_5, snippet.released())
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+      std.console.println<string>("asking for name 2")
+      std.console.println<string>(snippet.name_of(2))
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      std.console.println<string>("-- c_struct_lent_result")
+      snippet.c_struct_lent_result()
+      std.console.println<string>("-- c_struct_padding")
+      snippet.c_struct_padding()
+      std.console.println<string>("-- c_resource_taken_back")
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "result ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.c_resource_taken_back())
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>("-- extern_variadic_ellipsis")
+      snippet.extern_variadic_ellipsis()
+      std.console.println<string>("-- extern_result_freed")
+      snippet.extern_result_freed()
+      return 0
+  }
+  snippet$entry_next$extern_import :: fn(cursor: i32[]) -> CPointer | null
+  snippet$counter_new$extern_import :: fn(start: i32) -> CPointer | null
+  snippet$counter_open$extern_import :: fn(start: i32, counter: (CPointer | null)[]) -> i32
+  snippet$counter_next$extern_import :: fn(counter: CPointer | null) -> i32
+  snippet$counter_close$extern_import :: fn(counter: CPointer | null) -> void
+  snippet$format_ints$extern_import :: fn(buf: u8[], size: u64, format: string, a: i32, b: i32) -> i32
+  snippet$format_real$extern_import :: fn(buf: u8[], size: u64, format: string, x: f64) -> i32
+  snippet$format_plain$extern_import :: fn(buf: u8[], size: u64, format: string) -> i32
+  snippet$make_greeting$extern_import :: fn(name: string) -> CPointer | null
+  snippet$maybe_name$extern_import :: fn(key: i32) -> CPointer | null
+  snippet$name_of$extern_import :: fn(key: i32) -> CPointer | null
+  __c_struct_at_snippet_Entry :: fn(address: i64) -> Entry
+  std_core$Runtime$panic :: fn(msg: string) -> void
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  __c_string_at :: fn(address: i64) -> string
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.format_unsigned  // std_core$format_unsigned
+    fn std.core.u8.to_string  // std_core$u8$Display$to_string
+    fn std.core.u8[].to_string  // std_core$$array$Display$to_string__u8
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+    struct std.core.CArchive  // std_core$CArchive
+    struct std.core.CFramework  // std_core$CFramework
+    struct std.core.CLibrary  // std_core$CLibrary
+    struct std.core.CResource  // std_core$CResource
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec

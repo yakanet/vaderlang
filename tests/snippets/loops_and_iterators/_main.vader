@@ -1,0 +1,342 @@
+// Loops, over a condition, an array, an iterator of the program or a chain of `std/iter`.
+
+module "snippet"
+
+import "std/console"
+import "std/iter"
+
+// ---- for_loop ------------------------------------------------------------------
+
+export mixed_loops :: fn(start: i32) -> i32 {
+    n := 0
+
+    // while-style: skip odd values via continue
+    i := start
+    for i < 10 {
+        i = i + 1
+        if (i % 2 != 0) {
+            continue
+        }
+        n = n + 1
+    }
+
+    // infinite loop: break out after 5 iterations
+    j := 0
+    for {
+        if (j >= 5) {
+            break
+        }
+        j = j + 1
+        n = n + 1
+    }
+
+    return n
+}
+
+for_loop :: fn() -> void {
+    println("${mixed_loops(0)} ${mixed_loops(7)} ${mixed_loops(10)}")
+}
+
+// ---- loop_break_by_var ---------------------------------------------------------
+
+// `break <var>` / `continue <var>` target an enclosing loop by its iteration
+// variable (no labels). `break row` / `continue row` reach the outer loop from
+// inside the inner one ; a bare `break` / `continue` still means the innermost.
+// Covers both the int-range fast path (`0..<n`) and the raw-array fast path.
+
+// int-range nest : `break i` exits the whole nest ; `continue i` skips to next i.
+scan :: fn() -> void {
+    for i in 0..<3 {
+        for j in 0..<3 {
+            if j == 2 { continue i }        // next i after j reaches 2
+            if i == 2 { break i }            // stop once i hits 2
+            println("scan ${i},${j}")
+        }
+    }
+}
+
+// raw-array nest : `break row` / `continue row` over the outer array loop.
+sift :: fn() -> void {
+    grid :: [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+    for row in grid {
+        for cell in row {
+            if cell == 5 { break row }       // stop the whole walk at 5
+            if cell == 2 { continue row }    // skip the rest of this row
+            println("sift ${cell}")
+        }
+    }
+}
+
+loop_break_by_var :: fn() -> void {
+    scan()
+    sift()
+}
+
+// ---- custom_iter ---------------------------------------------------------------
+
+// A countdown iterator: yields n, n-1, ..., 1, then stops.
+export Countdown :: struct {
+    current: i32
+}
+
+Countdown implements Iterator<i32> {
+    next :: fn(self) -> i32 | Stop {
+        if (self.current <= 0) {
+            return Stop {}
+        }
+        v :: self.current
+        self.current = self.current - 1
+        return v
+    }
+}
+
+custom_iter :: fn() -> void {
+    it :: Countdown { .current = 5 }
+    for x in it {
+        println("${x}")
+    }
+}
+
+// ---- custom_iter_generic -------------------------------------------------------
+
+// A generic "repeat" iterator: yields the same value `count` times.
+export Repeat :: struct<T> {
+    value:     T
+    remaining: i32
+}
+
+Repeat<T> implements<T> Iterator<T> {
+    next :: fn(self) -> T | Stop {
+        if (self.remaining <= 0) {
+            return Stop {}
+        }
+        v :: self.value
+        self.remaining = self.remaining - 1
+        return v
+    }
+}
+
+custom_iter_generic :: fn() -> void {
+    it :: Repeat<i32> { .value = 42, .remaining = 3 }
+    sum := 0
+    for x in it {
+        sum = sum + x
+    }
+    // 42 * 3 = 126
+    println("${sum}")
+}
+
+// ---- iterator_terminals --------------------------------------------------------
+
+// `count`, `last`, `is_empty` over any iterator (a range, a user struct that
+// implements `Iterator`) as free functions of std/iter: an implementation
+// provides `next` and nothing else.
+
+Remaining :: struct { remaining: i32 }
+
+Remaining implements Iterator<i32> {
+    next :: fn(self) -> i32 | Stop {
+        if self.remaining <= 0 {
+            return Stop {}
+        }
+        v :: self.remaining
+        self.remaining = self.remaining - 1
+        return v
+    }
+}
+
+iterator_terminals :: fn() -> void {
+    // Range: count drains the iterator.
+    println((0..<5).count())
+
+    // Range: last yields the inclusive end.
+    match v :: (10..=15).last() {
+        is i32  -> println(v)
+        is null -> println("none")
+    }
+
+    // is_empty: the empty range ends immediately.
+    println((0..<0).is_empty())
+    println((0..<5).is_empty())
+
+    // User struct: the same functions, over its `next`.
+    println(Remaining { .remaining = 3 }.count())
+}
+
+// ---- iter_zip_chain ------------------------------------------------------------
+
+// `std/iter` combinators over arrays. `zip`, `chain` and `indexed` consumed by
+// a `for` fuse into index loops (`chain` into two, one per array); `flat_map`
+// bound to a local first runs as its state machine.
+
+iter_zip_chain :: fn() -> void {
+    // `len` and `clone` on an array.
+    nums :: [10, 20, 30]
+    println("count=${nums.len()}")
+    cloned :: nums.clone()
+    println("clone[0]=${cloned[0]}")
+
+    // zip: parallel arrays paired into tuples, stops at shorter length.
+    keys :: ["a", "b", "c", "d"]
+    vals :: [1, 2, 3]
+    for [k, v] in zip(keys, vals) {
+        println("${k}=${v}")
+    }
+
+    // chain: concatenate two streams, consumed directly (fuses to two loops).
+    head :: [1, 2, 3]
+    tail :: [4, 5]
+    for x in chain(head, tail) {
+        println("j=${x}")
+    }
+
+    // indexed: value + index pairs.
+    fruits :: ["apple", "banana", "cherry"]
+    for [f, i] in fruits.indexed() {
+        println("${i}: ${f}")
+    }
+
+    // flat_map: each input expands to a sub-array.
+    bursts :: flat_map([1, 2, 3], (x: i32) -> [x, x * 10])
+    for n in bursts {
+        println("b=${n}")
+    }
+}
+
+// ---- zip_loop_push -------------------------------------------------------------
+
+// Loops over `zip(a, b)`.
+//   - A push in the loop keeps the array's state in locals (the push cache),
+//     as the same loop written by index does: the tuple each step yields is a
+//     value of two primitives, never an allocation.
+//   - Over an array of structs, the element's fields are read back from the
+//     yielded tuple: the struct must arrive as the reference the field read
+//     expects, not as a box.
+
+Point :: struct { x: i32, y: i32 }
+
+products :: fn(a: i32[], b: i32[]) -> i64[*] {
+    out: i64[*]: []
+    for [x, y] in zip(a, b) {
+        out.push(i64(x) * i64(y))
+    }
+    return out
+}
+
+zip_loop_push :: fn() -> void {
+    p :: products([1, 2, 3, 4], [10, 20, 30])
+    println("push: ${p.len()} ${p[0]} ${p[2]}")
+
+    labels: string[]: ["a", "b", "c"]
+    pts: Point[]: [
+        Point { .x = 10, .y = 1 },
+        Point { .x = 20, .y = 2 },
+        Point { .x = 30, .y = 3 },
+    ]
+    for [label, pt] in zip(labels, pts) {
+        println("struct field: ${label}:${pt.x},${pt.y}")
+    }
+}
+
+// ---- loops_poll_for_collection -------------------------------------------------
+
+// A loop that holds a loop, or calls a function that may allocate, polls for a
+// collection at its back-edge, in a function that already roots its slots. A
+// loop that reaches no safepoint does not, nor does a function that never
+// allocates: a poll there would cost the loop its optimisations, or the
+// function a frame.
+
+// Never allocates, so it roots nothing: its loop does not poll.
+digits :: fn(n: i64) -> i64 {
+    count: i64 = 0
+    x := n
+    for x > 0 {
+        x = x / 10
+        count += 1
+    }
+    return count
+}
+
+// Allocates, so it roots its slots. The outer loop holds a loop and polls; the
+// inner loop reaches no safepoint and does not.
+widths :: fn(rows: i64) -> i64[] {
+    out: i64[*]: []
+    for r in 0..<rows {
+        total: i64 = 0
+        for c in 0..<rows {
+            total += r * c
+        }
+        out.push(digits(total))
+    }
+    return out
+}
+
+loops_poll_for_collection :: fn() -> void {
+    w :: widths(12)
+    println("${w.len()} ${w[11]}")
+}
+
+// ---- chain_struct_field_read ---------------------------------------------------
+
+// `chain`, `map` and `filter` over an array of structs give elements of that struct, whose
+// fields are read, with no type written on the result: the element type of the array binds
+// the `T` of the `Iterator<T>` it converts to.
+
+Rec :: struct { name: string, value: i32 }
+
+chain_struct_field_read :: fn() -> void {
+    a: Rec[]: [Rec { .name = "a", .value = 1 }, Rec { .name = "b", .value = 2 }]
+    b: Rec[]: [Rec { .name = "c", .value = 3 }]
+
+    // chain : element type flows from the array args, no lambda involved.
+    merged :: chain(a, b).collect()
+    println("len=${merged.len()}")
+    for r in merged {
+        println("${r.name}=${r.value}")
+    }
+
+    // map : the lambda parameter must be `Rec`, not `T`, so `it.value` resolves.
+    doubled :: a.map((it) -> Rec { .name = it.name, .value = it.value * 2 }).collect()
+    for r in doubled {
+        println("x2 ${r.name}=${r.value}")
+    }
+
+    // filter : the predicate parameter must be `Rec` for `it.value` to resolve.
+    kept :: merged.filter((it) -> it.value >= 2).collect()
+    for r in kept {
+        println("kept ${r.name}=${r.value}")
+    }
+
+    // Looped over directly, the chain fuses, its type argument written or not: the
+    // variable of the loop is a `Rec`.
+    for m in chain(a, b) {
+        println("direct ${m.name}=${m.value}")
+    }
+    for m in chain<Rec>(a, b) {
+        println("explicit ${m.name}=${m.value}")
+    }
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- for_loop")
+    for_loop()
+    println("-- loop_break_by_var")
+    loop_break_by_var()
+    println("-- custom_iter")
+    custom_iter()
+    println("-- custom_iter_generic")
+    custom_iter_generic()
+    println("-- iterator_terminals")
+    iterator_terminals()
+    println("-- iter_zip_chain")
+    iter_zip_chain()
+    println("-- zip_loop_push")
+    zip_loop_push()
+    println("-- loops_poll_for_collection")
+    loops_poll_for_collection()
+    println("-- chain_struct_field_read")
+    chain_struct_field_read()
+    return 0
+}

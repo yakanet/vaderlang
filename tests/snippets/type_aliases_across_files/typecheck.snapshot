@@ -1,0 +1,259 @@
+# Typecheck
+
+## tests/snippets/type_aliases_across_files
+  FnDecl         alias_declaration_order :: fn() -> void
+  FnDecl         alias_union_in_array :: fn() -> void
+  FnDecl         annotate             :: fn(f64 | Note) -> string
+  FnDecl         describe             :: fn(Celsius | Tag) -> string
+  FnDecl         describe_pet         :: fn(Cat | Dog) -> string
+  FnDecl         enum_alias_variant   :: fn() -> void
+  FnDecl         form_of              :: fn(i32) -> Kind
+  FnDecl         kind_of              :: fn(i32) -> Kind
+  ConstDecl      Later                :: type
+  EnumDecl       Local                :: Local
+  ConstDecl      LocalAlias           :: type
+  FnDecl         main                 :: fn() -> i32
+  FnDecl         name                 :: fn(Kind) -> string
+  FnDecl         namespace_union_alias :: fn() -> void
+  ConstDecl      Note                 :: type
+  TypeAliasDecl  OrNote               :: Note | T
+  FnDecl         perimeter            :: fn(Circle | Square) -> i32
+  FnDecl         push_pet             :: fn((Cat | Dog)[*], Cat | Dog) -> void
+  FnDecl         rank                 :: fn(Kind) -> i32
+  ConstDecl      Reading              :: type
+  FnDecl         round                :: fn() -> Kind
+  expr 100:16   StringLitExpr  :: string
+  expr 101:16   StringLitExpr  :: string
+  expr 105:10   FieldExpr      :: Kind
+  expr 105:10   IdentExpr      :: Kind
+  expr 106:10   CallExpr       :: Kind
+  expr 106:10   IdentExpr      :: fn() -> Kind
+  expr 107:10   FieldExpr      :: Local
+  expr 107:10   IdentExpr      :: Local
+  expr 108:13   StringLitExpr  :: string
+  expr 108:16   CallExpr       :: string
+  expr 108:16   IdentExpr      :: fn(Kind) -> string
+  expr 108:21   IdentExpr      :: Kind
+  expr 108:27   CallExpr       :: string
+  expr 108:27   IdentExpr      :: fn(Kind) -> string
+  expr 108:32   IdentExpr      :: Kind
+  expr 108:38   CallExpr       :: i32
+  expr 108:38   IdentExpr      :: type
+  expr 108:42   IdentExpr      :: Local
+  expr 108:48   BinaryExpr     :: bool
+  expr 108:48   IdentExpr      :: Kind
+  expr 108:5    CallExpr       :: void
+  expr 108:5    IdentExpr      :: fn(T) -> void
+  expr 108:53   DotVariantExpr :: Kind
+  expr 109:10   CallExpr       :: Kind
+  expr 109:10   IdentExpr      :: Kind
+  expr 10:35    CallExpr       :: Kind
+  expr 10:35    FieldExpr      :: Kind
+  expr 10:42    IdentExpr      :: i32
+  expr 110:10   CallExpr       :: Kind
+  expr 110:10   IdentExpr      :: fn(i32) -> Kind
+  expr 111:10   CallExpr       :: Local
+  expr 111:10   IdentExpr      :: Local
+  expr 112:10   CallExpr       :: Kind
+  expr 112:10   IdentExpr      :: fn(i32) -> Kind
+  expr 113:13   StringLitExpr  :: string
+  expr 113:16   CallExpr       :: string
+  expr 113:16   IdentExpr      :: fn(Kind) -> string
+  expr 113:21   IdentExpr      :: Kind
+  expr 113:27   CallExpr       :: string
+  expr 113:27   IdentExpr      :: fn(Kind) -> string
+  expr 113:32   IdentExpr      :: Kind
+  expr 113:38   CallExpr       :: i32
+  expr 113:38   IdentExpr      :: type
+  expr 113:42   IdentExpr      :: Local
+  expr 113:48   CallExpr       :: string
+  expr 113:48   IdentExpr      :: fn(Kind) -> string
+  expr 113:5    CallExpr       :: void
+  expr 113:5    IdentExpr      :: fn(T) -> void
+  expr 113:53   IdentExpr      :: Kind
+  expr 113:59   CallExpr       :: i32
+  expr 113:59   IdentExpr      :: fn(Kind) -> i32
+  expr 113:64   IdentExpr      :: Kind
+  expr 119:13   StringLitExpr  :: string
+  expr 119:5    CallExpr       :: void
+  expr 119:5    IdentExpr      :: fn(T) -> void
+  expr 120:5    CallExpr       :: void
+  expr 120:5    IdentExpr      :: fn() -> void
+  expr 121:13   StringLitExpr  :: string
+  expr 121:5    CallExpr       :: void
+  expr 121:5    IdentExpr      :: fn(T) -> void
+  expr 122:5    CallExpr       :: void
+  expr 122:5    IdentExpr      :: fn() -> void
+  expr 123:13   StringLitExpr  :: string
+  expr 123:5    CallExpr       :: void
+  expr 123:5    IdentExpr      :: fn(T) -> void
+  expr 124:5    CallExpr       :: void
+  expr 124:5    IdentExpr      :: fn() -> void
+  expr 125:13   StringLitExpr  :: string
+  expr 125:5    CallExpr       :: void
+  expr 125:5    IdentExpr      :: fn(T) -> void
+  expr 126:5    CallExpr       :: void
+  expr 126:5    IdentExpr      :: fn() -> void
+  expr 12:35    CallExpr       :: Kind
+  expr 12:35    FieldExpr      :: Kind
+  expr 12:42    IdentExpr      :: i32
+  expr 14:32    CallExpr       :: i32
+  expr 14:32    IdentExpr      :: type
+  expr 14:36    IdentExpr      :: Kind
+  expr 21:40    MatchExpr      :: string
+  expr 21:46    IdentExpr      :: Celsius | Tag
+  expr 22:19    StringLitExpr  :: string
+  expr 22:22    CallExpr       :: f64
+  expr 22:22    IdentExpr      :: type
+  expr 22:26    IdentExpr      :: Celsius
+  expr 22:8     IdentExpr      :: Celsius
+  expr 23:19    StringLitExpr  :: string
+  expr 23:26    CallExpr       :: string
+  expr 23:26    IdentExpr      :: type
+  expr 23:33    IdentExpr      :: Tag
+  expr 23:8     IdentExpr      :: Tag
+  expr 26:44    MatchExpr      :: string
+  expr 26:50    IdentExpr      :: f64 | Note
+  expr 27:16    StringLitExpr  :: string
+  expr 27:19    IdentExpr      :: f64
+  expr 27:8     IdentExpr      :: f64
+  expr 28:16    StringLitExpr  :: string
+  expr 28:24    CallExpr       :: string
+  expr 28:24    IdentExpr      :: type
+  expr 28:31    IdentExpr      :: Note
+  expr 28:8     IdentExpr      :: Note
+  expr 34:13    CallExpr       :: string
+  expr 34:13    IdentExpr      :: fn(Celsius | Tag) -> string
+  expr 34:22    CallExpr       :: Celsius
+  expr 34:22    IdentExpr      :: type
+  expr 34:5     CallExpr       :: void
+  expr 34:5     IdentExpr      :: fn(T) -> void
+  expr 35:13    CallExpr       :: string
+  expr 35:13    IdentExpr      :: fn(Celsius | Tag) -> string
+  expr 35:22    CallExpr       :: Tag
+  expr 35:22    IdentExpr      :: type
+  expr 35:26    StringLitExpr  :: string
+  expr 35:5     CallExpr       :: void
+  expr 35:5     IdentExpr      :: fn(T) -> void
+  expr 36:13    CallExpr       :: string
+  expr 36:13    IdentExpr      :: fn(f64 | Note) -> string
+  expr 36:5     CallExpr       :: void
+  expr 36:5     IdentExpr      :: fn(T) -> void
+  expr 37:13    CallExpr       :: string
+  expr 37:13    IdentExpr      :: fn(f64 | Note) -> string
+  expr 37:22    CallExpr       :: Note
+  expr 37:22    IdentExpr      :: type
+  expr 37:27    StringLitExpr  :: string
+  expr 37:5     CallExpr       :: void
+  expr 37:5     IdentExpr      :: fn(T) -> void
+  expr 47:14    IdentExpr      :: Cat | Dog
+  expr 47:5     CallExpr       :: void
+  expr 47:5     FieldExpr      :: fn(Cat | Dog) -> void
+  expr 47:5     IdentExpr      :: (Cat | Dog)[*]
+  expr 51:12    MatchExpr      :: string
+  expr 51:18    IdentExpr      :: Cat | Dog
+  expr 52:12    IdentExpr      :: Cat
+  expr 52:19    StringLitExpr  :: string
+  expr 52:26    FieldExpr      :: string
+  expr 52:26    IdentExpr      :: Cat
+  expr 53:12    IdentExpr      :: Dog
+  expr 53:19    StringLitExpr  :: string
+  expr 53:26    FieldExpr      :: string
+  expr 53:26    IdentExpr      :: Dog
+  expr 58:19    SeqLitExpr     :: (Cat | Dog)[*]
+  expr 59:14    IdentExpr      :: (Cat | Dog)[*]
+  expr 59:20    StructLitExpr  :: Cat
+  expr 59:34    StringLitExpr  :: string
+  expr 59:5     CallExpr       :: void
+  expr 59:5     IdentExpr      :: fn((Cat | Dog)[*], Cat | Dog) -> void
+  expr 60:14    IdentExpr      :: (Cat | Dog)[*]
+  expr 60:20    StructLitExpr  :: Dog
+  expr 60:34    StringLitExpr  :: string
+  expr 60:5     CallExpr       :: void
+  expr 60:5     IdentExpr      :: fn((Cat | Dog)[*], Cat | Dog) -> void
+  expr 61:14    IdentExpr      :: (Cat | Dog)[*]
+  expr 62:17    CallExpr       :: string
+  expr 62:17    IdentExpr      :: fn(Cat | Dog) -> string
+  expr 62:30    IdentExpr      :: Cat | Dog
+  expr 62:9     CallExpr       :: void
+  expr 62:9     IdentExpr      :: fn(T) -> void
+  expr 74:36    IfExpr         :: i32
+  expr 74:39    BinaryExpr     :: bool
+  expr 74:39    IdentExpr      :: Circle | Square
+  expr 74:44    FieldExpr      :: Square
+  expr 74:55    BinaryExpr     :: i32
+  expr 74:59    FieldExpr      :: i32
+  expr 74:59    IdentExpr      :: Square
+  expr 74:75    BinaryExpr     :: i32
+  expr 74:79    FieldExpr      :: i32
+  expr 74:79    IdentExpr      :: Circle
+  expr 79:24    SeqLitExpr     :: (Circle | Square)[]
+  expr 79:25    StructLitExpr  :: Square
+  expr 79:49    StructLitExpr  :: Circle
+  expr 80:14    IdentExpr      :: (Circle | Square)[]
+  expr 81:17    StringLitExpr  :: string
+  expr 81:25    CallExpr       :: i32
+  expr 81:25    FieldExpr      :: fn(Circle | Square) -> i32
+  expr 81:32    IdentExpr      :: Circle | Square
+  expr 81:48    CallExpr       :: i32
+  expr 81:48    IdentExpr      :: fn(Circle | Square) -> i32
+  expr 81:58    IdentExpr      :: Circle | Square
+  expr 81:9     CallExpr       :: void
+  expr 81:9     IdentExpr      :: fn(T) -> void
+  expr 84:13    IdentExpr      :: i32
+  expr 84:5     IfExpr         :: void
+  expr 84:8     BinaryExpr     :: bool
+  expr 84:8     IdentExpr      :: Circle | i32 | Square
+  expr 85:17    StringLitExpr  :: string
+  expr 85:28    IdentExpr      :: i32
+  expr 85:9     CallExpr       :: void
+  expr 85:9     IdentExpr      :: fn(T) -> void
+  expr 8:27     FieldExpr      :: Kind
+  expr 8:27     FieldExpr      :: Kind
+  expr 99:33    MatchExpr      :: string
+  expr 99:39    IdentExpr      :: Kind
+
+## tests/snippets/type_aliases_across_files/forms
+  ConstDecl      Form                 :: type
+  EnumDecl       Kind                 :: Kind
+
+## tests/snippets/type_aliases_across_files/kinds
+  ConstDecl      Shape                :: type
+  StructDecl     Square               :: Square
+
+## tests/snippets/type_aliases_across_files/measures
+  ConstDecl      Measure              :: type
+
+## tests/snippets/type_aliases_across_files/shapes
+  StructDecl     Circle               :: Circle
+
+## tests/snippets/type_aliases_across_files/types
+  StructDecl     Cat                  :: Cat
+  StructDecl     Dog                  :: Dog
+  ConstDecl      Pet                  :: type
+
+## tests/snippets/type_aliases_across_files/units
+  ConstDecl      Celsius              :: type
+  ConstDecl      Tag                  :: type
+
+## tests/snippets/type_aliases_across_files/user
+  FnDecl         area                 :: fn(Circle | Square) -> i32
+  expr 7:38     IfExpr         :: i32
+  expr 7:41     BinaryExpr     :: bool
+  expr 7:41     IdentExpr      :: Circle | Square
+  expr 7:46     IdentExpr      :: Square
+  expr 7:55     BinaryExpr     :: i32
+  expr 7:55     FieldExpr      :: i32
+  expr 7:55     IdentExpr      :: Square
+  expr 7:64     FieldExpr      :: i32
+  expr 7:64     IdentExpr      :: Square
+  expr 7:80     BinaryExpr     :: i32
+  expr 7:80     BinaryExpr     :: i32
+  expr 7:84     FieldExpr      :: i32
+  expr 7:84     IdentExpr      :: Circle
+  expr 7:90     FieldExpr      :: i32
+  expr 7:90     IdentExpr      :: Circle
+
+# Diagnostics
+[8:27] warning[W0016] the enum name adds nothing here, since the slot already pins it and the bare variant reads the same: write `.Round`
+    fix: drop the enum name

@@ -1,0 +1,40 @@
+# stdout
+-- border_checkpoint
+heavy light sealed
+waved checked
+hold trucks trucks go cars go
+-- match_header_binding
+picked
+leaf 3
+picked
+pair 5
+picked
+pair 4
+unwrap 37
+-- match_in_lambda_argument
+circle 1
+square 1
+2
+result 0
+-- match_partial
+partial, uncovered variants: weekend weekday
+partial, wildcard: weekend weekday
+unreachable: red green
+-- match_then_nested_for_continue
+result 7
+-- match_wildcard_narrow
+hello Whiskers
+hello Rex
+no pet
+howdy Mittens
+howdy Buddy
+no pet
+-- or_pattern
+result 128
+-- struct_pattern_binds_another_name
+1 2
+big 30
+none 7
+4
+# exit
+0

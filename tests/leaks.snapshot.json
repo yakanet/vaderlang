@@ -1,16 +1,4 @@
 {
-  "custom_iter": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "custom_iter_generic": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "dot_variant_in_union": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
   "enum_match": {
     "leakedNodes": 0,
     "leakedBytes": 0
@@ -31,10 +19,6 @@
     "leakedNodes": 0,
     "leakedBytes": 0
   },
-  "generic_type_alias": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
   "hello": {
     "leakedNodes": 0,
     "leakedBytes": 0
@@ -43,31 +27,11 @@
     "leakedNodes": 0,
     "leakedBytes": 0
   },
-  "implicit_dot_variant": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
   "io_roundtrip": {
     "leakedNodes": 0,
     "leakedBytes": 0
   },
-  "iterator_terminals": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "iter_zip_chain": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
   "json_basics": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "lambda_no_fn": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "match_partial": {
     "leakedNodes": 0,
     "leakedBytes": 0
   },
@@ -79,19 +43,11 @@
     "leakedNodes": 0,
     "leakedBytes": 0
   },
-  "overload_first_param": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
   "path_basics": {
     "leakedNodes": 0,
     "leakedBytes": 0
   },
   "runtime_argv": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "sam_impl": {
     "leakedNodes": 0,
     "leakedBytes": 0
   },
@@ -104,14 +60,6 @@
     "leakedBytes": 0
   },
   "trait_box_range_iter": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "trait_composition": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
-  "trait_dispatch_bounded": {
     "leakedNodes": 0,
     "leakedBytes": 0
   },

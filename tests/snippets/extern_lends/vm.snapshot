@@ -1,0 +1,31 @@
+# stdout
+-- extern_lend_arrays
+[true, false, true]
+[é, z]
+[1.5, -2.25]
+[3.5, -0.125]
+3
+-- extern_lend_sliced_array
+early=1002 1003 1004 1005
+view=1002 1003 1004 1005
+-- extern_lend_across_callback
+array=true
+mirror=111 222 abs=5
+-- extern_callback_arguments
+C said: vader
+letters: 5
+blend: 8.0
+halve: 2.5
+both: 1
+six: 21
+-- extern_length_checked
+sum of 4: 10
+sum of 2: 3
+sum of 0: 0
+filled [7, 7, 7]
+sum of three: 6
+asking for 5
+# stderr
+vader: panic: `sum`: `values` holds fewer elements than `count` says, or `count` is negative
+# exit
+134

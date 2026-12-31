@@ -1,0 +1,4 @@
+module "snippet/shapes"
+
+/// A circle, by radius.
+export Circle :: struct { r: i32 }

@@ -1,0 +1,199 @@
+// Functions and members held as values: taken on a receiver, or written as a lambda.
+
+module "snippet"
+
+import "std/console"
+import "std/iter"
+
+// ---- method_value_array --------------------------------------------------------
+
+// An array member taken as a value : the closure runs the array's operation on
+// the array it holds, which later pushes reach. A free fn taking an `Iterator`
+// converts the array at each call, so each call iterates afresh ; on a struct
+// implementing `Iterator<i32>`, its impl binds the fn's `T`.
+
+Countdown :: struct { n: i32 }
+
+Countdown implements Iterator<i32> {
+    next :: fn(self) -> i32 | Stop {
+        if self.n <= 0 {
+            return Stop {}
+        }
+        v :: self.n
+        self.n = self.n - 1
+        return v
+    }
+}
+
+method_value_array :: fn() -> void {
+    xs: i32[*]: [1, 2, 3]
+    count :: xs.len
+    add :: xs.push
+    add(4)
+    println("len ${count()}")
+    total :: xs.sum
+    println("sum ${total()} ${total()}")
+    counted :: Countdown { .n = 3 }.sum
+    println("countdown ${counted()}")
+}
+
+// ---- method_value_free_fn ------------------------------------------------------
+
+// A free fn taken as a value on its receiver (`p.label`) : a closure over the
+// receiver, evaluated once where the value is taken. A generic one is
+// instantiated there, the receiver binding its first parameter and the slot the
+// others.
+
+Point :: struct { x: i32, y: i32 }
+
+label :: fn(p: Point) -> string = "(${p.x}, ${p.y})"
+scale :: fn(p: Point, k: i32) -> Point = Point { .x = p.x * k, .y = p.y * k }
+tag :: fn<T: Display, U: Display>(x: T, y: U) -> string = "${x}/${y}"
+
+Handler :: struct { render: fn() -> string }
+
+twice :: fn(f: fn() -> string) -> string = f() + " " + f()
+
+scaler :: fn(p: Point) -> fn(i32) -> Point {
+    return p.scale
+}
+
+method_value_free_fn :: fn() -> void {
+    p := Point { .x = 1, .y = 2 }
+    show :: p.label
+    p = Point { .x = 7, .y = 8 }
+    println("kept ${show()}")
+    println("argument ${twice(p.label)}")
+    println("returned ${scaler(p)(3).label()}")
+    h :: Handler { .render = p.label }
+    println("field ${h.render()}")
+    by_x :: [1, 2].map(p.scale).map(label).collect()
+    println("mapped ${by_x}")
+    tagged: fn(string) -> string: 5.tag
+    println("generic ${tagged("a")}")
+}
+
+// ---- method_value_impl_member --------------------------------------------------
+
+// An impl member taken as a value on its receiver. Several impls of one trait
+// offering it (`Add<i32, i32>`, `Add<f64, f64>`) : the slot's function type picks
+// one. An enum's built-in `equals` compares in place.
+
+Mark :: struct { x: i32 }
+
+Mark implements Display {
+    to_string :: fn(self) -> string = "P(${self.x})"
+}
+
+Mark implements Add<i32, i32> {
+    add :: fn(self, k: i32) -> i32 = self.x + k
+}
+
+Mark implements Add<f64, f64> {
+    add :: fn(self, k: f64) -> f64 = f64(self.x) + k
+}
+
+Color :: enum { Red, Green }
+
+method_value_impl_member :: fn() -> void {
+    p :: Mark { .x = 2 }
+    show :: p.to_string
+    println("member ${show()}")
+    plus_int: fn(i32) -> i32: p.add
+    plus_float: fn(f64) -> f64: p.add
+    println("by slot ${plus_int(3)} ${plus_float(1.5)}")
+    is_green :: Color.Green.equals
+    println("enum ${is_green(.Green)} ${is_green(.Red)}")
+}
+
+// ---- method_value_trait_dispatch -----------------------------------------------
+
+// A member taken as a value on a receiver dispatching through its trait : a trait
+// value's and a union's go through the vtable, a bounded `T`'s through the impl each
+// instance implements.
+
+Dot :: struct { x: i32 }
+
+Dot implements Display {
+    to_string :: fn(self) -> string = "P(${self.x})"
+}
+
+Label :: struct { text: string }
+
+Label implements Display {
+    to_string :: fn(self) -> string = "L(${self.text})"
+}
+
+shown :: fn(d: Display) -> fn() -> string = d.to_string
+
+rendered :: fn<T: Display>(t: T) -> string {
+    render :: t.to_string
+    return render()
+}
+
+method_value_trait_dispatch :: fn() -> void {
+    println("trait value ${shown(Dot { .x = 3 })()}")
+    println("bound ${rendered(Dot { .x = 4 })} ${rendered(5)}")
+    either: Dot | Label: Label { .text = "u" }
+    shown_either :: either.to_string
+    println("union ${shown_either()}")
+}
+
+// ---- lambda_no_fn --------------------------------------------------------------
+
+// A lambda is `params -> body`, with no `fn`: `fn` opens a declaration
+// (`name :: fn(...) -> R { ... }`) and a function type (`cb: fn(i32) -> i32`). A single
+// parameter may leave its parentheses out (`x -> x + 1`).
+
+call_it :: fn(f: fn(i32) -> i32, x: i32) -> i32 {
+    return f(x)
+}
+
+call_two :: fn(f: fn(i32, i32) -> i32, a: i32, b: i32) -> i32 {
+    return f(a, b)
+}
+
+call_none :: fn(f: fn() -> i32) -> i32 {
+    return f()
+}
+
+lambda_no_fn :: fn() -> void {
+    // Single param: no parens, expression body
+    println("inc(5) = ${call_it(x -> x + 1, 5)}")
+
+    // Single param: parens, expression body
+    println("dbl(5) = ${call_it((x) -> x * 2, 5)}")
+
+    // Single param: typed (parens required for the `:`), expression body
+    println("sqr(5) = ${call_it((x: i32) -> x * x, 5)}")
+
+    // Multi param (parens mandatory)
+    println("add(3, 4) = ${call_two((a, b) -> a + b, 3, 4)}")
+
+    // No-arg (empty parens mandatory)
+    println("forty_two() = ${call_none(() -> 42)}")
+
+    // Block body (multi-statement via block-expr): inferred via call_it's
+    // signature.
+    r :: call_it(x -> {
+        tmp :: x * x
+        tmp + 1
+    }, 3)
+    println("block(3) = ${r}")
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- method_value_array")
+    method_value_array()
+    println("-- method_value_free_fn")
+    method_value_free_fn()
+    println("-- method_value_impl_member")
+    method_value_impl_member()
+    println("-- method_value_trait_dispatch")
+    method_value_trait_dispatch()
+    println("-- lambda_no_fn")
+    lambda_no_fn()
+    return 0
+}

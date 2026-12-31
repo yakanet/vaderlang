@@ -1,0 +1,24 @@
+# stdout
+-- const_copied_where_kept
+6
+1
+2
+3
+2
+1
+-- const_read_before_its_declaration
+7 8 4 4 9
+visit 7
+-- forward_module_const
+number name other
+2 alice alice,bob, 42
+-- decorator_value_in_body
+GET /users 0
+POST /v2/orders 2
+-- route_decorator_computed_path
+show
+other
+-- enum_variant_data_copy
+5 7 404 404 Not Found
+# exit
+0

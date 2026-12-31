@@ -1,0 +1,128 @@
+// Aliases of a type, declared below their use, in another file or in another module: each
+// names the type everywhere a type is read.
+
+module "snippet"
+
+import "snippet/forms"
+k :: import "snippet/kinds"
+ms :: import "snippet/measures"
+sh :: import "snippet/shapes"
+import "snippet/types"
+import "snippet/units"
+u :: import "snippet/user"
+import "std/console"
+
+// ---- alias_declaration_order ---------------------------------------------------
+
+// A type alias resolves wherever it is declared: below the signature that names
+// it, with members another module declares (`Reading`), or generic, above the
+// alias it names in a sibling file (`OrNote`, `values.vader`).
+
+describe :: fn(r: Reading) -> string = match r {
+    is Celsius -> "${f64(r)} C"
+    is Tag     -> "tag ${string(r)}"
+}
+
+annotate :: fn(r: OrNote<f64>) -> string = match r {
+    is f64  -> "${r} C"
+    is Note -> "note ${string(r)}"
+}
+
+Reading :: Celsius | Tag
+
+alias_declaration_order :: fn() -> void {
+    println(describe(Celsius(21.5)))
+    println(describe(Tag("cold")))
+    println(annotate(18.0))
+    println(annotate(Note("windy")))
+}
+
+// ---- alias_union_in_array ------------------------------------------------------
+
+// An alias of a union declared in another module, as the element of an array: `Pet[*]` in a
+// parameter and in a local, where a function takes it and where a `match` tells its members
+// apart.
+
+push_pet :: fn(arr: Pet[*], p: Pet) -> void {
+    arr.push(p)
+}
+
+describe_pet :: fn(p: Pet) -> string {
+    return match p {
+        is Cat -> "cat ${p.name}"
+        is Dog -> "dog ${p.name}"
+    }
+}
+
+alias_union_in_array :: fn() -> void {
+    pets: Pet[*]: []
+    push_pet(pets, Cat { .name = "Whiskers" })
+    push_pet(pets, Dog { .name = "Rex" })
+    for p in pets {
+        println(describe_pet(p))
+    }
+}
+
+// ---- namespace_union_alias -----------------------------------------------------
+
+// A union alias may name a member through a namespace import:
+// `Shape :: sh.Circle | Square` (in `kinds`) is a type, not a bitwise `|` of two values. It
+// holds wherever the alias is used: from its own module, through a namespace import
+// (`k.Shape`), through a wildcard one (`user`), when declared below the fn that takes it
+// (`Later`), and named in turn by another such alias (`measures.Measure`).
+
+perimeter :: fn(s: Later) -> i32 = if s is k.Square { 4 * s.side } else { 6 * s.r }
+
+Later :: k.Square | sh.Circle
+
+namespace_union_alias :: fn() -> void {
+    shapes: k.Shape[]: [k.Square { .side = 2 }, sh.Circle { .r = 1 }]
+    for s in shapes {
+        println("area ${u.area(s)} perimeter ${perimeter(s)}")
+    }
+    m: ms.Measure: 7
+    if m is i32 {
+        println("measure ${m}")
+    }
+}
+
+// ---- enum_alias_variant --------------------------------------------------------
+
+// A name declared as an enum (`Form :: Kind`) names its variants, converts and types a slot
+// as the enum does: `Form.Square`, `Form(1)`, `k: S.Form`, through a wildcard import, a
+// namespace alias or a local alias alike. An enum reached through a namespace alias converts
+// too (`S.Kind(1)`). The alias is the sibling file's, `aliased.vader`.
+
+Local :: enum { One, Two }
+LocalAlias :: Local
+
+name :: fn(k: Kind) -> string = match k {
+    .Round  -> "round"
+    .Square -> "square"
+}
+
+enum_alias_variant :: fn() -> void {
+    a :: Form.Square
+    b :: round()
+    c :: LocalAlias.Two
+    println("${name(a)} ${name(b)} ${i32(c)} ${a == .Square}")
+    d :: Form(1)
+    e :: form_of(0)
+    f :: LocalAlias(1)
+    g :: kind_of(1)
+    println("${name(d)} ${name(e)} ${i32(f)} ${name(g)} ${rank(b)}")
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- alias_declaration_order")
+    alias_declaration_order()
+    println("-- alias_union_in_array")
+    alias_union_in_array()
+    println("-- namespace_union_alias")
+    namespace_union_alias()
+    println("-- enum_alias_variant")
+    enum_alias_variant()
+    return 0
+}

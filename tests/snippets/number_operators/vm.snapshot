@@ -1,0 +1,52 @@
+# stdout
+-- scalar_arith
+4 10 -42
+8 14 6
+48 -8 25
+-5 -1 0
+true false true
+true true false
+-- wrapping_operators
+i32 -2147483648 -2147483648
+u8 4 4
+i8 -126 -126
+u16 24464 24464
+u32 4294967295 4294967295
+u64 18446744073709551614 0
+i64 9223372036854775806
+u32 hash 84696351
+-- f32_arithmetic_rounds_to_f32
+0.10000000149011612
+0.3333333432674408
+0.6666666865348816
+3.7528574466705322
+16777216.0
+0.10000000149011612
+18446744073709552000.0
+16777216.0 16777216.0
+-- float_ieee_equality
+union    : true false false true
+in       : true false
+match    : zero other
+generic  : true false true false
+trait    : true
+nullable : true true
+tuple    : true
+-- float_remainder
+signs    : 1.5 -1.5 -0.0
+by zero  : nan
+folded   : 1.5 5.5
+compound : 5.5
+distinct : 2.5
+operand  : 9.0
+operand  : 4.0
+order    : 1.0
+large    : 1.0 0.09999999999999998
+-- wide_counters
+18446744073709551615 18446744073709551615 9223372036854775810 9223372036854775807
+9223372036854775809 lies past i64.max
+9223372036854775811 lies past Straddle
+9223372036854775807 9223372036854775804 9
+9223372036854775809 below 9223372036854775810
+# exit
+0

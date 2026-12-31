@@ -4,6 +4,7 @@
 module "snippet"
 
 import "std/console"
+import "std/string"
 
 // ---- distinct_into_backing -----------------------------------------------------
 
@@ -112,7 +113,7 @@ distinct_wide_literal :: fn() -> void {
 
 Permissions :: u32
 
-// Array-backed -> `in` falls back to the array `Contains` blanket.
+// Over an array: `in` is the array's `Contains`.
 Palette :: u8[*]
 
 permission_flags :: fn() -> void {
@@ -133,7 +134,8 @@ permission_flags :: fn() -> void {
 // ---- distinct_collections ------------------------------------------------------
 
 // A newtype in collections and unions: an array of `UserId` stored as its
-// backing, and a `UserId | null` narrowed by a null test. 10 + 20 + 12.
+// backing, and a `UserId | null` narrowed by a null test. The result is
+// 10 + 20 + 12.
 
 UserId :: i64
 
@@ -156,6 +158,93 @@ distinct_collections :: fn() -> i32 {
     ids: UserId[]: [UserId(10), UserId(20)]
     present :: unwrap_or(UserId(12), -1)
     return sum_ids(ids) + present
+}
+
+// ---- color_mixing --------------------------------------------------------------
+
+// A distinct over a struct or a tuple keeps its own impls and takes the structure of its
+// backing:
+//   - over a struct (`Paint :: Channels`): the literal `Paint { ... }`, the field `c.r`, and
+//     an `Add` of its own, the average of each channel;
+//   - over a tuple (`Coord :: [i32, i32]`): the literal `[x, y]`, `p.0` and `p.1`, and the
+//     destructuring `[x, y] :: p`;
+//   - over a tuple whose element is itself a distinct (`Swatch`).
+
+Channels :: struct {
+    r: i32
+    g: i32
+    b: i32
+}
+
+Paint :: Channels
+
+Paint implements Add<Paint, Paint> {
+    add :: fn(self, other: Paint) -> Paint = Paint {
+        .r = (self.r + other.r) / 2,
+        .g = (self.g + other.g) / 2,
+        .b = (self.b + other.b) / 2,
+    }
+}
+
+
+// The position of a pixel.
+Coord :: [i32, i32]
+
+Swatch :: [Paint, i32]
+
+color_mixing :: fn() -> void {
+    red  :: Paint { .r = 200, .g = 0, .b = 0 }
+    blue :: Paint { .r = 0, .g = 0, .b = 200 }
+    mixed :: red + blue                       // the average
+    println("${mixed.r} ${mixed.g} ${mixed.b}")   // 100 0 100
+
+    p: Coord: [3, 4]
+    println("${p.0} ${p.1}")                  // 3 4
+    [x, y] :: p                               // tuple-backed destructure
+    println("${x + y}")                       // 7
+
+    s: Swatch: [red, 5]                      // a distinct in a tuple
+    println("${s.0.r} x${s.1}")               // 200 x5
+}
+
+// ---- distinct_unwrap_method_chain ----------------------------------------------
+
+// A method called on a distinct unwrapped in place, `string(n).trim()`: the conversion gives
+// a value of the backing type, whatever that type is, and the method is looked up on it.
+
+Padded  :: string
+Count :: i64
+Flag  :: bool
+
+// A method on the unwrapped value.
+inline_trim :: fn(n: Padded) -> string = string(n).trim()
+
+// Same, with a method taking a lambda, wrapped back into the distinct.
+shout :: fn(n: Padded) -> Padded =
+    Padded(string(n).replace_chars_where((c: char) -> c == 'a', "A"))
+
+// The conversion bound first, and the call written as a function.
+bound :: fn(n: Padded) -> string {
+    base :: string(n)
+    return base.trim()
+}
+freefn :: fn(n: Padded) -> string = trim(string(n))
+
+// A conversion from `string` to `string` changes nothing.
+identity :: fn(s: string) -> string = string(s).trim()
+
+// Unwrapping is one operation whatever the backing type is: a case for each.
+backed_int :: fn(c: Count) -> string = i64(c).to_string()
+backed_bool :: fn(f: Flag) -> string = bool(f).to_string()
+
+distinct_unwrap_method_chain :: fn() -> void {
+    println("inline=${inline_trim(Padded("  hi  "))}")
+    println("shout=${string(shout(Padded("banana")))}")
+    println("bound=${bound(Padded("  ho  "))}")
+    println("freefn=${freefn(Padded("  he  "))}")
+    println("identity=${identity("  hu  ")}")
+    println("int=${backed_int(Count(42))}")
+    println("bool=${backed_bool(Flag(true))}")
 }
 
 // ---- slot_from_hours -----------------------------------------------------------
@@ -190,6 +279,10 @@ main :: fn() -> i32 {
     permission_flags()
     println("-- distinct_collections")
     println("result ${distinct_collections()}")
+    println("-- color_mixing")
+    color_mixing()
+    println("-- distinct_unwrap_method_chain")
+    distinct_unwrap_method_chain()
     println("-- slot_from_hours")
     slot_from_hours()
     return 0

@@ -1,0 +1,375 @@
+// Generic structs, traits and aliases: what an instance holds, what its type arguments
+// select, and how a default fills one.
+
+module "snippet"
+
+import "std/console"
+import "std/iter"
+
+// ---- generic_box_copied_by_spread ----------------------------------------------
+
+// A copy of a generic struct by `...` reads each field it carries over at the type
+// the instance gives it: an `i64` of a `Box<i64>` is one, not a boxed `T`. The
+// change that follows is computed, so the field carried over waits in a temp.
+
+Report :: trait {
+    report :: fn(self) -> string
+}
+
+Box :: struct<T> {
+    value: T
+    count: i32
+}
+
+Box<T> implements<T: Display> Report {
+    report :: fn(self) -> string {
+        next :: Self { ...self, .count = self.count + 1 }
+        return "${next.value} x${next.count}"
+    }
+}
+
+added :: fn<T>(box: Box<T>, more: i32) -> Box<T> = Box<T> { ...box, .count = box.count + more }
+
+generic_box_copied_by_spread :: fn() -> void {
+    println(Box<i64> { .value = 7, .count = 1 }.report())
+    println(Box<f64> { .value = 1.5, .count = 2 }.report())
+    println(Box<string> { .value = "pear", .count = 3 }.report())
+    wide :: added(Box<i64> { .value = 1 << 40, .count = 1 }, 4)
+    println("${wide.value} x${wide.count}")
+    maybe :: added(Box<i64 | null> { .value = null, .count = 1 }, 2)
+    println("${maybe.value == null} x${maybe.count}")
+}
+
+// ---- generic_call_inside_generic_body ------------------------------------------
+
+// A generic body calls generic functions on its own parameter : the call's result
+// slot binds the callee's parameters (`empty()` into a `T[]`), and a static member
+// called on the generic type takes the body's `T`.
+
+empty :: fn<U>() -> U[*] = []
+
+Make :: trait {
+    make :: fn(v: i32) -> Self
+}
+
+Bag :: struct<T> {
+    items: T[*]
+}
+
+Bag<T> implements<T> Make {
+    make :: fn(v: i32) -> Bag<T> = Bag<T> { .items = [] }
+}
+
+grow :: fn<T>(x: T) -> i32 {
+    rows: T[*]: empty()
+    rows.push(x)
+    rows.push(x)
+    return i32(rows.len())
+}
+
+fill :: fn<T>(x: T) -> i32 {
+    b: Bag<T>: Bag.make(1)
+    b.items.push(x)
+    return i32(b.items.len())
+}
+
+generic_call_inside_generic_body :: fn() -> void {
+    println(grow(5))
+    println(grow("text"))
+    println(fill(2.5))
+}
+
+// ---- generic_index_dispatch ----------------------------------------------------
+
+// The index operator dispatches through `Index` / `IndexSet` bounds, not only
+// on a concrete receiver: `c[i]` (read) and `c[i] = v` (write) on a
+// `C: Index<i64, i32>` / `C: IndexSet<i64, i32>` type parameter route to the
+// impl's `at` / `set_at`, which each instance calls directly. Direct indexing
+// on the concrete `Cell` is the baseline the generic form must match.
+
+// A tiny cell over a backing array : `at` reads a slot, `set_at` writes one.
+Cell :: struct {
+    slots: i32[*]
+}
+
+Cell implements Index<i64, i32> {
+    at :: fn(self, i: i64) -> i32 = self.slots[i]
+}
+
+Cell implements IndexSet<i64, i32> {
+    set_at :: fn(self, i: i64, v: i32) {
+        self.slots[i] = v
+    }
+}
+
+read_nth :: fn<C: Index<i64, i32>>(c: C, i: i64) -> i32 = c[i]
+
+write_nth :: fn<C: IndexSet<i64, i32>>(c: C, i: i64, v: i32) {
+    c[i] = v
+}
+
+generic_index_dispatch :: fn() -> void {
+    cell :: Cell { .slots = [10, 20, 30] }
+
+    println("direct_read=${cell[1]}")
+    cell[1] = 99
+    println("direct_after_write=${cell[1]}")
+
+    println("generic_read=${read_nth<Cell>(cell, 2)}")
+    write_nth<Cell>(cell, 2, 77)
+    println("generic_after_write=${read_nth<Cell>(cell, 2)}")
+}
+
+// ---- generic_instance_is_test --------------------------------------------------
+
+// An `is` test tells apart the instances of a generic whose type arguments are
+// primitives: `Spec<bool>` and `Spec<string>` are two layouts with two tags, and
+// a value of one never matches the other, including through a `match`.
+
+Spec :: struct<T> { name: string, dflt: T }
+
+describe :: fn(s: Spec<bool> | Spec<string>) -> string = match s {
+    is Spec<bool>   -> "${s.name} is a flag, default ${s.dflt}"
+    is Spec<string> -> "${s.name} takes a value, default ${s.dflt}"
+}
+
+generic_instance_is_test :: fn() -> void {
+    specs: (Spec<bool> | Spec<string>)[]: [
+        Spec<bool> { .name = "release", .dflt = false },
+        Spec<string> { .name = "cc", .dflt = "cc" },
+    ]
+    for s in specs {
+        if s is Spec<bool> {
+            println("if: ${s.name} bool")
+        } else if s is Spec<string> {
+            println("if: ${s.name} string")
+        }
+        println(describe(s))
+    }
+}
+
+// ---- generic_param_over_wide_union ---------------------------------------------
+
+// A type parameter left alone in a union pattern stands for every variant of the argument
+// the pattern does not name.
+//   - `filter_not_null` (`Iterator<T | null>`) over `(i32 | string | null)[]` binds
+//     `T = i32 | string` and keeps both payload kinds;
+//   - a generic fn over `(T | null)[]` returns a value of that same union;
+//   - `T | null` fed a plain `i32` drops the `null` the argument lacks and binds `T = i32`.
+
+describe_present :: fn(v: i32 | string) -> string = if v is i32 { "int ${v}" } else { "str ${v}" }
+
+first_present :: fn<T>(xs: (T | null)[]) -> T | null {
+    for x in xs {
+        if x != null {
+            return x
+        }
+    }
+    return null
+}
+
+or_zero :: fn<T>(x: T | null, zero: T) -> T = if x == null { zero } else { x }
+
+generic_param_over_wide_union :: fn() -> void {
+    mixed: (i32 | string | null)[]: [null, "a", 2, null, 3]
+    for v in mixed.filter_not_null() {
+        println(describe_present(v))
+    }
+    f :: first_present(mixed)
+    if f != null {
+        println("first ${describe_present(f)}")
+    }
+    n: i32: 7
+    println("or_zero ${or_zero(n, 0)}")
+}
+
+// ---- generic_struct_table_constant ---------------------------------------------
+
+// A module constant holding a table of a generic struct, read in a loop: the table is baked
+// once into the data pool, its elements named by the row of `Row<i32>`, and every read takes
+// it from there.
+
+Row :: struct<T> {
+    name: string
+    code: T
+}
+
+SPECS: Row<i32>[]: [
+    Row<i32> { .name = "alpha", .code = 10 },
+    Row<i32> { .name = "beta",  .code = 20 },
+    Row<i32> { .name = "gamma", .code = 30 },
+    Row<i32> { .name = "delta", .code = 40 },
+]
+
+lookup :: fn(name: string) -> i32 {
+    for s in SPECS {
+        if s.name == name { return s.code }
+    }
+    return -1
+}
+
+generic_struct_table_constant :: fn() -> void {
+    println("gamma=${lookup("gamma")}")
+    println("missing=${lookup("zeta")}")
+}
+
+// ---- generic_type_alias --------------------------------------------------------
+
+// A generic type alias, `Name<T> :: <body>`: its body is read as a type where the alias is
+// used, as `Maybe<i32>` is.
+
+export Maybe<T> :: T | null
+
+export Pair<A, B> :: A | B
+
+generic_type_alias :: fn() -> void {
+    x: Maybe<i32>: 42
+    y: Maybe<i32>: null
+
+    match x {
+        is null -> println("x is null")
+        is i32  -> println("x = ${x}")
+    }
+    match y {
+        is null -> println("y is null")
+        is i32  -> println("y = ${y}")
+    }
+
+    p: Pair<i32, string>: "hello"
+    match p {
+        is i32    -> println("pair int   = ${p}")
+        is string -> println("pair str   = ${p}")
+    }
+}
+
+// ---- impl_on_concrete_instantiations -------------------------------------------
+
+// An impl written for a concrete instantiation applies to those arguments only :
+// `Shown<i32>` and `Shown<string>` each get their own `Display`. An impl written for
+// every instantiation (`Wrap<T>`) is one erased member: `Wrap<Label>` and
+// `Wrap<Wrap<Label>>`, called directly, share it.
+
+Shown :: struct<T> { value: T }
+
+Shown<i32> implements Display {
+    to_string :: fn(self) -> string = "int ${self.value}"
+}
+
+Shown<string> implements Display {
+    to_string :: fn(self) -> string = "str ${self.value}"
+}
+
+Label :: struct { text: string }
+
+Label implements Display -> "<${self.text}>"
+
+Wrap :: struct<T> { inner: T }
+
+Wrap<T> implements<T: Display> Display -> "wrap ${self.inner}"
+
+impl_on_concrete_instantiations :: fn() -> void {
+    a :: Shown<i32> { .value = 1 }
+    b :: Shown<string> { .value = "x" }
+    println(a.to_string())
+    println(b.to_string())
+    println("${a} ${b}")
+    once :: Wrap<Label> { .inner = Label { .text = "y" } }
+    twice :: Wrap<Wrap<Label>> { .inner = once }
+    println("${once.to_string()} ${twice.to_string()}")
+}
+
+// ---- void_as_a_type_argument ---------------------------------------------------
+
+// `void` bound to a type parameter: an array of `void` holds one box per element,
+// whether written as a literal, pushed or set; a field or a parameter of type
+// `void` holds nothing, and reads back as `void` where a union expects a value,
+// called directly or through a function value.
+
+nothing :: fn() -> void {}
+
+Holder :: struct<T> {
+    value: T
+}
+
+kept :: fn<T>(x: T) -> T | null = x
+
+applied :: fn<T>(f: fn(T) -> T | null, x: T) -> T | null = f(x)
+
+held :: fn<T>(h: Holder<T>) -> T | null = h.value
+
+void_as_a_type_argument :: fn() -> void {
+    written: void[*]: [nothing(), nothing()]
+    println(written.len())
+    written.push(nothing())
+    written[0] = nothing()
+    println(written.len())
+    println(kept(written[2]) is void)
+    println(kept(nothing()) is void)
+    println(applied(kept, nothing()) is void)
+    holder :: Holder<void> { .value = nothing() }
+    holder.value = nothing()
+    println(held(holder) is void)
+}
+
+// ---- default_type_param --------------------------------------------------------
+
+// `<T = Default>`: an impl that gives fewer arguments than its trait has parameters takes
+// the defaults of the last ones, `Self` (the type of the impl) or a concrete type. Both
+// traits have a default method whose signature uses the defaulted parameter. A default body
+// is checked against the trait's bounds: adding two `Step` needs `Add`.
+
+Adder :: trait<Rhs = Self> {
+    add_to :: fn(self, other: Rhs) -> i32
+    twice :: fn(self, other: Rhs) -> i32 = self.add_to(other) + self.add_to(other)
+}
+
+N :: struct { v: i32 }
+
+N implements Adder {
+    add_to :: fn(self, other: N) -> i32 = self.v + other.v
+}
+
+Counter :: trait<Step: Add = i32> {
+    current :: fn(self) -> Step
+    bumped :: fn(self) -> Step = self.current() + self.current()
+}
+
+Tick :: struct { c: i32 }
+
+Tick implements Counter {
+    current :: fn(self) -> i32 = self.c
+}
+
+default_type_param :: fn() -> void {
+    a :: N { .v = 10 }
+    b :: N { .v = 5 }
+    println("${a.twice(b)}")      // 30: `Rhs` is `Self`, here `N`
+    t :: Tick { .c = 7 }
+    println("${t.bumped()}")      // 14: `Step` is `i32`
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- generic_box_copied_by_spread")
+    generic_box_copied_by_spread()
+    println("-- generic_call_inside_generic_body")
+    generic_call_inside_generic_body()
+    println("-- generic_index_dispatch")
+    generic_index_dispatch()
+    println("-- generic_instance_is_test")
+    generic_instance_is_test()
+    println("-- generic_param_over_wide_union")
+    generic_param_over_wide_union()
+    println("-- generic_struct_table_constant")
+    generic_struct_table_constant()
+    println("-- generic_type_alias")
+    generic_type_alias()
+    println("-- impl_on_concrete_instantiations")
+    impl_on_concrete_instantiations()
+    println("-- void_as_a_type_argument")
+    void_as_a_type_argument()
+    println("-- default_type_param")
+    default_type_param()
+    return 0
+}

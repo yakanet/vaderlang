@@ -111,7 +111,7 @@ export filled_indexed :: fn<T>(n: i64, make: fn(i64) -> T) -> T[*] {
 //
 // An array has no `==` : comparing two walks them, which these names say. `===`
 // is the identity test. `contains_all` and `is_disjoint` are tested in
-// `tests/snippets/array_content_comparison/`: their `in` cannot be materialised from
+// `tests/snippets/array_views/`: their `in` cannot be materialised from
 // inside `std/core`.
 
 /// Whether `self` and `other` hold equal elements in the same order : the same

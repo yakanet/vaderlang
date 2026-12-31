@@ -1,0 +1,29 @@
+# stdout
+-- method_value_array
+len 4
+sum 10 10
+countdown 6
+-- method_value_free_fn
+kept (1, 2)
+argument (7, 8) (7, 8)
+returned (21, 24)
+field (7, 8)
+mapped [(7, 8), (14, 16)]
+generic 5/a
+-- method_value_impl_member
+member P(2)
+by slot 5 3.5
+enum true false
+-- method_value_trait_dispatch
+trait value P(3)
+bound P(4) 5
+union L(u)
+-- lambda_no_fn
+inc(5) = 6
+dbl(5) = 10
+sqr(5) = 25
+add(3, 4) = 7
+forty_two() = 42
+block(3) = 10
+# exit
+0

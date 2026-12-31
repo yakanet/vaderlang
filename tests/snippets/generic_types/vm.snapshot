@@ -1,0 +1,51 @@
+# stdout
+-- generic_box_copied_by_spread
+7 x2
+1.5 x3
+pear x4
+1099511627776 x5
+true x3
+-- generic_call_inside_generic_body
+2
+2
+1
+-- generic_index_dispatch
+direct_read=20
+direct_after_write=99
+generic_read=30
+generic_after_write=77
+-- generic_instance_is_test
+if: release bool
+release is a flag, default false
+if: cc string
+cc takes a value, default cc
+-- generic_param_over_wide_union
+str a
+int 2
+int 3
+first str a
+or_zero 7
+-- generic_struct_table_constant
+gamma=30
+missing=-1
+-- generic_type_alias
+x = 42
+y is null
+pair str   = hello
+-- impl_on_concrete_instantiations
+int 1
+str x
+int 1 str x
+wrap <y> wrap wrap <y>
+-- void_as_a_type_argument
+2
+3
+true
+true
+true
+true
+-- default_type_param
+30
+14
+# exit
+0

@@ -1,0 +1,31 @@
+# stdout
+-- c_struct_lent_result
+100 kind=0 name=[97, 108, 112, 104, 97]
+101 kind=2 name=[98, 101, 116, 97, 0]
+102 kind=4 name=[103, 97, 109, 109, 97]
+entries: 3, cursor 3
+-- c_struct_padding
+a=1 b=20 c=300
+sum=654
+-- c_resource_taken_back
+first: 10, 11
+second (0): 20
+live: 2
+refused is null: true
+live: 0
+result 0
+-- extern_variadic_ellipsis
+pair 7|-2
+real 2.50
+plain plain
+-- extern_result_freed
+hello, vader
+released: 1
+name 1: one
+name 2: none
+released: 2
+asking for name 2
+# stderr
+vader: panic: `lookup_name` returned NULL, which its declaration does not allow
+# exit
+134

@@ -1,0 +1,41 @@
+# stdout
+-- default_value_from_another_module
+item 7
+caller 1
+hello
+tagged
+40
+5
+110
+012
+namespace, omitted: Hi, Bob
+namespace, positional: Hello, Eve
+namespace, named: Yo, Al
+methods: 14 21 price
+util util 1 6
+the caller's own: -1 caller caller
+-- impl_inherits_struct_bound
+4 8 3 4
+-- namespace_generic_instance
+2
+book book
+0 7
+crate of 3
+-- opening_hours_checked
+8h to 12h, 14h to 19h
+open 11 hours
+-- weekend_contract
+rest 6 work 3 rest 5 work 0
+monday 0 day 4
+-- ufcs_on_an_imported_fn
+defaulted: 10 bytes
+bound 4:   file too large
+named 4:   file too large
+result 0
+-- default_naming_a_std_constant
+bare: 10
+ufcs: 10
+explicit 4: file too large
+result 0
+# exit
+0

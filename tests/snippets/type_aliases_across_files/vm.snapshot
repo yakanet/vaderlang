@@ -1,0 +1,18 @@
+# stdout
+-- alias_declaration_order
+21.5 C
+tag cold
+18.0 C
+note windy
+-- alias_union_in_array
+cat Whiskers
+dog Rex
+-- namespace_union_alias
+area 4 perimeter 8
+area 3 perimeter 6
+measure 7
+-- enum_alias_variant
+square round 1 true
+square round 1 square 0
+# exit
+0

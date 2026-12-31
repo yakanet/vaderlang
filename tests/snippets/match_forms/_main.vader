@@ -1,0 +1,306 @@
+// The forms of `match`: guards, a name for the scrutinee, patterns on literals, variants and
+// structs, and matches that leave cases out.
+
+module "snippet"
+
+import "std/console"
+
+// ---- border_checkpoint ---------------------------------------------------------
+
+// The guard of an arm reads what the arm narrows, a bare name as a guard does not take the
+// arm's `->` for a lambda, and a guarded arm whose guard is false leaves the value to the
+// arms after it.
+
+Lane :: enum(u8) { Cars, Trucks }
+
+inspect :: fn(load: i32 | string) -> string {
+    return match load {
+        is i32 if load > 100 -> "heavy"
+        is i32               -> "light"
+        is string            -> load
+    }
+}
+
+wave_through :: fn(load: i32 | string, trusted: bool) -> string {
+    return match load {
+        is i32 if trusted -> "waved"
+        is i32 -> "checked"
+        is string -> "papers"
+    }
+}
+
+lane_call :: fn(l: Lane, rush: bool) -> string {
+    return match l {
+        .Trucks if rush -> "hold trucks"
+        .Trucks -> "trucks go"
+        .Cars -> "cars go"
+    }
+}
+
+border_checkpoint :: fn() -> void {
+    println("${inspect(250)} ${inspect(40)} ${inspect("sealed")}")
+    println("${wave_through(40, true)} ${wave_through(40, false)}")
+    println("${lane_call(Lane.Trucks, true)} ${lane_call(Lane.Trucks, false)} ${lane_call(Lane.Cars, false)}")
+}
+
+// ---- match_header_binding ------------------------------------------------------
+
+// `match x :: e { ... }` evaluates `e` once and names it for every arm and guard,
+// each arm narrowing the name to what its pattern matched. The name lives only in
+// the match: past it, the same name is the outer binding again.
+
+Leaf :: struct { v: i32 }
+Pair :: struct { l: i32, r: i32 }
+Tree :: Leaf | Pair
+
+Box :: struct { inner: Tree }
+
+pick :: fn(t: Tree) -> Tree {
+    println("picked")
+    return t
+}
+
+size :: fn(t: Tree) -> i32 = match s :: pick(t) {
+    is Leaf             -> s.v
+    is Pair if s.l > s.r -> s.l
+    is Pair             -> s.r
+}
+
+unwrap :: fn(b: Box) -> i32 {
+    inner :: 7
+    total :: match inner :: b.inner {
+        is Leaf -> inner.v
+        is Pair -> inner.l + inner.r
+    }
+    return total + inner
+}
+
+match_header_binding :: fn() -> void {
+    println("leaf ${size(Leaf { .v = 3 })}")
+    println("pair ${size(Pair { .l = 5, .r = 2 })}")
+    println("pair ${size(Pair { .l = 1, .r = 4 })}")
+    println("unwrap ${unwrap(Box { .inner = Pair { .l = 10, .r = 20 } })}")
+}
+
+// ---- match_in_lambda_argument --------------------------------------------------
+
+// A block passed as an argument separates its statements with newlines, as any
+// block does. The `match` below has two `is` arms and the next statement opens
+// with `[`: were the newlines inside the call's parentheses absorbed, the second
+// arm would read as `{ ... } is Square` and the destructuring as an index of the
+// line above.
+
+Circle :: struct { radius: i32 }
+Square :: struct { side: i32 }
+Shape :: Circle | Square
+
+apply :: fn(s: Shape, f: fn(Shape) -> i32) -> i32 = f(s)
+
+match_in_lambda_argument :: fn() -> i32 {
+    shapes: Shape[]: [Circle { .radius = 2 }, Square { .side = 3 }]
+    total := 0
+    for s in shapes {
+        total += apply(s, (shape) -> {
+            name := "?"
+            size := 0
+            match shape {
+                is Circle -> { name = "circle" }
+                is Square -> { name = "square" }
+            }
+            [name, size] = [name, 1]
+            println("${name} ${size}")
+            return size
+        })
+    }
+    println("${total}")
+    return 0
+}
+
+// ---- match_partial -------------------------------------------------------------
+
+// The two decorators that let a `match` leave cases out:
+//   - `@partial` on a match that leaves variants uncovered: one of them would stop the
+//     program, so the caller narrows the input first;
+//   - `@partial` with a `_` arm, "everything else does X", which raises no W0005 on a
+//     closed union;
+//   - `@unreachable` says that the variants left out cannot come: one that does stops the
+//     program under a message of its own.
+// Only covered variants flow in; each trap shows in the lowered program.
+
+Day :: enum { Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday }
+
+Color :: enum { Red, Green, Blue }
+
+// Tuesday to Friday are left uncovered.
+day_kind :: fn(d: Day) -> string = @partial match d {
+    .Saturday -> "weekend"
+    .Sunday   -> "weekend"
+    .Monday   -> "weekday"
+}
+
+weekend_or_not :: fn(d: Day) -> string = @partial match d {
+    .Saturday | .Sunday -> "weekend"
+    _                   -> "weekday"
+}
+
+// Blue is asserted impossible.
+label :: fn(c: Color) -> string = @unreachable match c {
+    .Red   -> "red"
+    .Green -> "green"
+}
+
+match_partial :: fn() -> void {
+    println("partial, uncovered variants: ${day_kind(.Saturday)} ${day_kind(.Monday)}")
+    println("partial, wildcard: ${weekend_or_not(.Sunday)} ${weekend_or_not(.Wednesday)}")
+    println("unreachable: ${label(.Red)} ${label(.Green)}")
+}
+
+// ---- match_then_nested_for_continue --------------------------------------------
+
+// A `match` over a union, two nested `if` after it, and a loop over an array whose body has
+// a `continue`: the code after the match is placed once, not once per branch
+// (`docs/adr/0027`).
+
+Duo :: struct { a: i32 }
+Wrap :: struct { b: i32 }
+U :: Duo | Wrap
+
+run :: fn(u: U, gate1: bool, gate2: bool) -> i32 {
+    items :: [1, 2, 3]
+    base := 0
+    match u {
+        is Duo -> { base = u.a }
+        is Wrap -> { base = u.b }
+    }
+    n := base
+    if gate1 {
+        if gate2 {
+            for it in items {
+                if it == 2 { continue }
+                n = n + 1
+            }
+        }
+    }
+    return n
+}
+
+match_then_nested_for_continue :: fn() -> i32 {
+    return run(Duo { .a = 5 }, true, true)
+}
+
+// ---- match_wildcard_narrow -----------------------------------------------------
+
+// Past arms that matched some variants in full, a `_` arm sees the scrutinee narrowed to
+// the others: `p` is a `Pet` there, not a `Pet | null`, and `p.name` reads the field its
+// variants share. The name of a header narrows the same way.
+
+Cat :: struct { name: string }
+Dog :: struct { name: string }
+Pet :: Cat | Dog
+
+greet_wildcard :: fn(p: Pet | null) -> string {
+    return match p {
+        is null -> "no pet"
+        _       -> "hello ${p.name}"
+    }
+}
+
+greet_binding :: fn(p: Pet | null) -> string {
+    return match pet :: p {
+        is null -> "no pet"
+        _       -> "howdy ${pet.name}"
+    }
+}
+
+match_wildcard_narrow :: fn() -> void {
+    println(greet_wildcard(Cat { .name = "Whiskers" }))
+    println(greet_wildcard(Dog { .name = "Rex" }))
+    println(greet_wildcard(null))
+
+    println(greet_binding(Cat { .name = "Mittens" }))
+    println(greet_binding(Dog { .name = "Buddy" }))
+    println(greet_binding(null))
+}
+
+// ---- or_pattern ----------------------------------------------------------------
+
+Light :: enum(u8) { Red, Yellow, Green, Off }
+
+// enum or-pattern : pipe-separated variants share one arm.
+can_go :: fn(l: Light) -> bool = match l {
+    .Green                -> true
+    .Red | .Yellow | .Off -> false
+}
+
+// literal or-pattern.
+points :: fn(roll: i32) -> i32 = match roll {
+    1 | 6     -> 10
+    2 | 3 | 4 -> 5
+    _         -> 0
+}
+
+Scalar :: i32 | string | bool
+
+// type or-pattern : `is A | B` (a union the `is` already accepts, no parens).
+kind :: fn(s: Scalar) -> i32 = match s {
+    is i32 | bool -> 1
+    is string     -> 2
+}
+
+or_pattern :: fn() -> i32 {
+    go   :: if can_go(.Green) { 100 } else { 0 }
+    stop :: if can_go(.Red)   { 0 }   else { 10 }
+    return go + stop + points(6) + points(3) + kind(true) + kind("x")
+}
+
+// ---- struct_pattern_binds_another_name -----------------------------------------
+
+// A struct pattern binds a field under another name, `is Point { x: px }`: the arm reads
+// the field through it, over a name of the same spelling outside, in the guard and in a
+// lambda as well.
+
+Point :: struct { x: i32, y: i32 }
+
+describe :: fn(p: Point | null) -> string {
+    px :: 7
+    return match p {
+        is Point { x: px, y: py } if px < 10 -> "${px} ${py}"
+        is Point { x: wide }                 -> "big ${wide}"
+        is null                              -> "none ${px}"
+    }
+}
+
+adder :: fn(p: Point | null) -> fn(i32) -> i32 = match p {
+    is Point { x: base } -> (n: i32) -> base + n
+    is null              -> (n: i32) -> n
+}
+
+struct_pattern_binds_another_name :: fn() -> void {
+    println(describe(Point { .x = 1, .y = 2 }))
+    println(describe(Point { .x = 30, .y = 2 }))
+    println(describe(null))
+    add :: adder(Point { .x = 3, .y = 0 })
+    println(add(1))
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- border_checkpoint")
+    border_checkpoint()
+    println("-- match_header_binding")
+    match_header_binding()
+    println("-- match_in_lambda_argument")
+    println("result ${match_in_lambda_argument()}")
+    println("-- match_partial")
+    match_partial()
+    println("-- match_then_nested_for_continue")
+    println("result ${match_then_nested_for_continue()}")
+    println("-- match_wildcard_narrow")
+    match_wildcard_narrow()
+    println("-- or_pattern")
+    println("result ${or_pattern()}")
+    println("-- struct_pattern_binds_another_name")
+    struct_pattern_binds_another_name()
+    return 0
+}

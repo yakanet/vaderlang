@@ -1,0 +1,207 @@
+# Typecheck
+
+## tests/snippets/system_names
+  FnDecl         environment_set_and_list :: fn() -> void
+  FnDecl         main                 :: fn() -> i32
+  FnDecl         read_dir_unicode_roundtrip :: fn() -> i32
+  FnDecl         unicode_path_roundtrip :: fn() -> i32
+  expr 100:13   StringLitExpr  :: string
+  expr 100:5    CallExpr       :: void
+  expr 100:5    IdentExpr      :: fn(T) -> void
+  expr 101:13   StringLitExpr  :: string
+  expr 101:23   CallExpr       :: i32
+  expr 101:23   IdentExpr      :: fn() -> i32
+  expr 101:5    CallExpr       :: void
+  expr 101:5    IdentExpr      :: fn(T) -> void
+  expr 102:13   StringLitExpr  :: string
+  expr 102:5    CallExpr       :: void
+  expr 102:5    IdentExpr      :: fn(T) -> void
+  expr 103:13   StringLitExpr  :: string
+  expr 103:23   CallExpr       :: i32
+  expr 103:23   IdentExpr      :: fn() -> i32
+  expr 103:5    CallExpr       :: void
+  expr 103:5    IdentExpr      :: fn(T) -> void
+  expr 104:13   StringLitExpr  :: string
+  expr 104:5    CallExpr       :: void
+  expr 104:5    IdentExpr      :: fn(T) -> void
+  expr 105:5    CallExpr       :: void
+  expr 105:5    IdentExpr      :: fn() -> void
+  expr 19:13    StringLitExpr  :: string
+  expr 19:16    CallExpr       :: Path
+  expr 19:16    IdentExpr      :: fn() -> Path
+  expr 20:16    CallExpr       :: IOError | void
+  expr 20:16    FallbackExpr   :: void
+  expr 20:16    IdentExpr      :: fn(string, string | u8[]) -> IOError | void
+  expr 20:27    IdentExpr      :: string
+  expr 20:33    SeqLitExpr     :: u8[]
+  expr 20:68    IdentExpr      :: Error
+  expr 21:17    StringLitExpr  :: string
+  expr 21:34    CallExpr       :: string
+  expr 21:34    FieldExpr      :: fn() -> string
+  expr 21:34    IdentExpr      :: Error
+  expr 21:9     CallExpr       :: void
+  expr 21:9     IdentExpr      :: fn(T) -> void
+  expr 24:18    CallExpr       :: IOError | u8[]
+  expr 24:18    FallbackExpr   :: u8[]
+  expr 24:18    IdentExpr      :: fn(string, i64) -> IOError | u8[]
+  expr 24:34    IdentExpr      :: string
+  expr 24:40    IdentExpr      :: i64
+  expr 25:17    StringLitExpr  :: string
+  expr 25:33    CallExpr       :: string
+  expr 25:33    FieldExpr      :: fn() -> string
+  expr 25:33    IdentExpr      :: IOError
+  expr 25:9     CallExpr       :: void
+  expr 25:9     IdentExpr      :: fn(T) -> void
+  expr 28:13    StringLitExpr  :: string
+  expr 28:26    BinaryExpr     :: bool
+  expr 28:26    CallExpr       :: i64
+  expr 28:26    FieldExpr      :: fn() -> i64
+  expr 28:26    IdentExpr      :: u8[]
+  expr 28:5     CallExpr       :: void
+  expr 28:5     IdentExpr      :: fn(T) -> void
+  expr 29:13    StringLitExpr  :: string
+  expr 29:23    CallExpr       :: bool
+  expr 29:23    IdentExpr      :: fn(string) -> bool
+  expr 29:30    IdentExpr      :: string
+  expr 29:5     CallExpr       :: void
+  expr 29:5     IdentExpr      :: fn(T) -> void
+  expr 30:10    CallExpr       :: IOError | void
+  expr 30:10    IdentExpr      :: fn(string, RemoveOptions) -> IOError | void
+  expr 30:17    IdentExpr      :: string
+  expr 31:13    StringLitExpr  :: string
+  expr 31:24    UnaryExpr      :: bool
+  expr 31:25    CallExpr       :: bool
+  expr 31:25    IdentExpr      :: fn(string) -> bool
+  expr 31:32    IdentExpr      :: string
+  expr 31:5     CallExpr       :: void
+  expr 31:5     IdentExpr      :: fn(T) -> void
+  expr 385:60   StructLitExpr  :: RemoveOptions
+  expr 44:13    StringLitExpr  :: string
+  expr 45:13    StringLitExpr  :: string
+  expr 45:16    CallExpr       :: Path
+  expr 45:16    IdentExpr      :: fn() -> Path
+  expr 45:30    IdentExpr      :: string
+  expr 46:16    CallExpr       :: IOError | void
+  expr 46:16    FallbackExpr   :: void
+  expr 46:16    IdentExpr      :: fn(string, string | u8[]) -> IOError | void
+  expr 46:27    IdentExpr      :: string
+  expr 46:33    SeqLitExpr     :: u8[]
+  expr 46:53    IdentExpr      :: Error
+  expr 47:17    StringLitExpr  :: string
+  expr 47:34    CallExpr       :: string
+  expr 47:34    FieldExpr      :: fn() -> string
+  expr 47:34    IdentExpr      :: Error
+  expr 47:9     CallExpr       :: void
+  expr 47:9     IdentExpr      :: fn(T) -> void
+  expr 50:16    CallExpr       :: IOError | string[*]
+  expr 50:16    FallbackExpr   :: string[*]
+  expr 50:16    IdentExpr      :: fn(string) -> IOError | string[*]
+  expr 50:25    CallExpr       :: Path
+  expr 50:25    IdentExpr      :: fn() -> Path
+  expr 51:17    StringLitExpr  :: string
+  expr 51:37    FieldExpr      :: string
+  expr 51:37    IdentExpr      :: IOError
+  expr 51:9     CallExpr       :: void
+  expr 51:9     IdentExpr      :: fn(T) -> void
+  expr 56:14    IdentExpr      :: string[*]
+  expr 57:12    BinaryExpr     :: bool
+  expr 57:12    IdentExpr      :: string
+  expr 57:17    IdentExpr      :: string
+  expr 57:9     IfExpr         :: void
+  expr 60:9     IdentExpr      :: bool
+  expr 61:20    BinaryExpr     :: bool
+  expr 61:20    CallExpr       :: IOError | u8[]
+  expr 61:20    IdentExpr      :: fn(string, i64) -> IOError | u8[]
+  expr 61:36    StringLitExpr  :: string
+  expr 61:39    CallExpr       :: Path
+  expr 61:39    IdentExpr      :: fn() -> Path
+  expr 61:53    IdentExpr      :: string
+  expr 61:58    IdentExpr      :: i64
+  expr 61:78    UnaryExpr      :: bool
+  expr 61:82    IdentExpr      :: IOError
+  expr 61:9     IdentExpr      :: bool
+  expr 63:13    StringLitExpr  :: string
+  expr 63:23    IdentExpr      :: bool
+  expr 63:5     CallExpr       :: void
+  expr 63:5     IdentExpr      :: fn(T) -> void
+  expr 64:13    StringLitExpr  :: string
+  expr 64:25    IdentExpr      :: bool
+  expr 64:5     CallExpr       :: void
+  expr 64:5     IdentExpr      :: fn(T) -> void
+  expr 65:10    CallExpr       :: IOError | void
+  expr 65:10    IdentExpr      :: fn(string, RemoveOptions) -> IOError | void
+  expr 65:17    IdentExpr      :: string
+  expr 75:13    StringLitExpr  :: string
+  expr 76:21    CallExpr       :: IOError | void
+  expr 76:21    IdentExpr      :: fn(string, string) -> IOError | void
+  expr 76:29    IdentExpr      :: string
+  expr 76:35    StringLitExpr  :: string
+  expr 76:5     CallExpr       :: void
+  expr 76:5     IdentExpr      :: fn(Error | void) -> void
+  expr 77:21    CallExpr       :: IOError | void
+  expr 77:21    IdentExpr      :: fn(string, string) -> IOError | void
+  expr 77:29    IdentExpr      :: string
+  expr 77:35    StringLitExpr  :: string
+  expr 77:5     CallExpr       :: void
+  expr 77:5     IdentExpr      :: fn(Error | void) -> void
+  expr 78:14    CallExpr       :: null | string
+  expr 78:14    FallbackExpr   :: string
+  expr 78:14    IdentExpr      :: fn(string) -> null | string
+  expr 78:22    IdentExpr      :: string
+  expr 78:33    StringLitExpr  :: string
+  expr 79:13    StringLitExpr  :: string
+  expr 79:21    IdentExpr      :: string
+  expr 79:5     CallExpr       :: void
+  expr 79:5     IdentExpr      :: fn(T) -> void
+  expr 80:14    CallExpr       :: EnvVar[*]
+  expr 80:14    IdentExpr      :: fn() -> EnvVar[*]
+  expr 81:12    BinaryExpr     :: bool
+  expr 81:12    FieldExpr      :: string
+  expr 81:12    IdentExpr      :: EnvVar
+  expr 81:22    IdentExpr      :: string
+  expr 81:9     IfExpr         :: void
+  expr 82:13    CallExpr       :: void
+  expr 82:13    IdentExpr      :: fn(T) -> void
+  expr 82:21    StringLitExpr  :: string
+  expr 82:32    FieldExpr      :: string
+  expr 82:32    IdentExpr      :: EnvVar
+  expr 85:21    CallExpr       :: IOError | void
+  expr 85:21    IdentExpr      :: fn(string, string) -> IOError | void
+  expr 85:29    IdentExpr      :: string
+  expr 85:35    StringLitExpr  :: string
+  expr 85:5     CallExpr       :: void
+  expr 85:5     IdentExpr      :: fn(Error | void) -> void
+  expr 86:14    CallExpr       :: null | string
+  expr 86:14    FallbackExpr   :: string
+  expr 86:14    IdentExpr      :: fn(string) -> null | string
+  expr 86:22    IdentExpr      :: string
+  expr 86:33    StringLitExpr  :: string
+  expr 87:13    StringLitExpr  :: string
+  expr 87:24    IdentExpr      :: string
+  expr 87:5     CallExpr       :: void
+  expr 87:5     IdentExpr      :: fn(T) -> void
+  expr 88:10    CallExpr       :: IOError | void
+  expr 88:10    IdentExpr      :: fn(string) -> IOError | void
+  expr 88:20    IdentExpr      :: string
+  expr 89:14    CallExpr       :: null | string
+  expr 89:14    FallbackExpr   :: string
+  expr 89:14    IdentExpr      :: fn(string) -> null | string
+  expr 89:22    IdentExpr      :: string
+  expr 89:33    StringLitExpr  :: string
+  expr 90:13    StringLitExpr  :: string
+  expr 90:29    IdentExpr      :: string
+  expr 90:5     CallExpr       :: void
+  expr 90:5     IdentExpr      :: fn(T) -> void
+  expr 91:16    CallExpr       :: IOError | void
+  expr 91:16    IdentExpr      :: fn(string, string) -> IOError | void
+  expr 91:24    StringLitExpr  :: string
+  expr 91:31    StringLitExpr  :: string
+  expr 92:19    IdentExpr      :: IOError
+  expr 92:5     IfExpr         :: void
+  expr 92:8     BinaryExpr     :: bool
+  expr 92:8     IdentExpr      :: IOError | void
+  expr 93:17    StringLitExpr  :: string
+  expr 93:29    FieldExpr      :: IOErrorKind
+  expr 93:29    IdentExpr      :: IOError
+  expr 93:9     CallExpr       :: void
+  expr 93:9     IdentExpr      :: fn(T) -> void

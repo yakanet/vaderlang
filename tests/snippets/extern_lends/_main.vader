@@ -1,0 +1,214 @@
+// Arrays, structs and functions lent to C, and what a collection run from a callback does to
+// them. The length refused, which stops the program, comes last.
+
+module "snippet"
+
+import "std/console"
+import "std/runtime"
+
+HELPER :: CLibrary { .headers = ["helper.h"] }
+
+// ---- extern_lend_arrays --------------------------------------------------------
+
+// An array lent to C crosses as the native array stores it, on both engines:
+// one C scalar per element, `bool`, `char` and floats included, and C's writes
+// come back into it. An empty array crosses as NULL, which `mbstowcs` reads as
+// "measure only".
+
+STRING :: CLibrary { .name = "", .headers = ["<string.h>"] }
+
+STDLIB :: CLibrary { .name = "", .headers = ["<stdlib.h>"] }
+
+@extern(STRING, "memcpy")
+copy_bools :: fn(@c(.Writes) to: bool[], from: bool[], bytes: u64) -> CPointer
+
+@extern(STRING, "memcpy")
+copy_chars :: fn(@c(.Writes) to: char[], from: char[], bytes: u64) -> CPointer
+
+@extern(STRING, "memcpy")
+copy_f32s :: fn(@c(.Writes) to: f32[], from: f32[], bytes: u64) -> CPointer
+
+@extern(STRING, "memcpy")
+copy_f64s :: fn(@c(.Writes) to: f64[], from: f64[], bytes: u64) -> CPointer
+
+@extern(STDLIB, "mbstowcs")
+to_wide :: fn(@c(.Writes) to: u32[], from: string, count: u64) -> u64
+
+extern_lend_arrays :: fn() -> void {
+    bools :: [false, false, false]
+    copy_bools(bools, [true, false, true], 3)
+    println("${bools}")
+    chars :: ['-', '-']
+    copy_chars(chars, ['é', 'z'], 8)
+    println("${chars}")
+    singles: f32[]: [0.0, 0.0]
+    copy_f32s(singles, [1.5, -2.25], 8)
+    println("${singles}")
+    doubles :: [0.0, 0.0]
+    copy_f64s(doubles, [3.5, -0.125], 16)
+    println("${doubles}")
+    println("${to_wide([], "abc", 0)}")
+}
+
+// ---- extern_lend_sliced_array --------------------------------------------------
+
+// A slice shares its parent's buffer, and a lend to C must not split them.
+//
+// Once a Vader function has escaped into C, lending an array moves its buffer
+// out of the moving generation, outside any collection, and rewrites only the
+// header it was handed. Emitted array accesses do not re-check where a buffer
+// lives, so a second header left behind would keep reading the abandoned copy.
+//
+// A shared buffer is therefore never moved by a lend, and must be still before
+// one: otherwise the collection `churn` runs in the middle of the lend moves the
+// buffer C is writing into. `early` is sliced before any function escapes, and
+// the first escape secures it; `view` is sliced after, and slicing secures it.
+
+churn :: fn(x: i32) -> void {
+    collect()
+}
+
+@extern(HELPER) slice_set_cb :: fn(cb: fn(i32) -> void) -> void
+@extern(HELPER) slice_fill :: fn(@c(.Writes) q: i32[], n: i64) -> void
+
+extern_lend_sliced_array :: fn() -> void {
+    ys: i32[]: [5, 3, 9, 1, 7, 2, 8, 4]
+    early :: ys[2..<6]
+    slice_set_cb(churn)
+    slice_fill(ys, 8)
+    println("early=${early[0]} ${early[1]} ${early[2]} ${early[3]}")
+
+    xs: i32[]: [5, 3, 9, 1, 7, 2, 8, 4]
+    view :: xs[2..<6]
+    slice_fill(xs, 8)
+    println("view=${view[0]} ${view[1]} ${view[2]} ${view[3]}")
+}
+
+// ---- extern_lend_across_callback -----------------------------------------------
+
+// The two shapes a shim hands out are secured differently.
+//
+// A lent array gives C a pointer into Vader memory, so the buffer is moved out of the moving
+// generation for the call. A mirror never gives C a Vader address (the shim marshals into
+// its own stack temporary), so what is secured is the pointer the shim writes back through,
+// rooted so the collector rewrites it.
+//
+// `collect()` in the callbacks makes this deterministic.
+
+@c_struct(HELPER, "div_t")
+Div :: struct { quot: i32, rem: i32 }
+
+collect_inside :: fn(x: i32) -> void {
+    collect()
+}
+
+@extern(HELPER) lend_set_cb :: fn(cb: fn(i32) -> void) -> void
+@extern(HELPER) lend_fill_array :: fn(@c(.Writes) q: i32[], n: i64) -> void
+@extern(HELPER) lend_fill_div :: fn(@c(.Writes) d: Div) -> void
+
+@extern(HELPER, "abs") c_abs :: fn(x: i32) -> i32
+
+extern_lend_across_callback :: fn() -> void {
+    lend_set_cb(collect_inside)
+
+    xs: i32[]: [5, 3, 9, 1, 7, 2, 8, 4]
+    lend_fill_array(xs, 8)
+    ok := true
+    for i in 0..<8 {
+        if xs[i] != 1000 + i {
+            ok = false
+        }
+    }
+    println("array=${ok}")
+
+    d :: Div { .quot = 1, .rem = 2 }
+    lend_fill_div(d)
+    println("mirror=${d.quot} ${d.rem} abs=${c_abs(-5)}")
+}
+
+// ---- extern_callback_arguments -------------------------------------------------
+
+// C calling Vader functions: a `string` C passes arrives as a copy, a float
+// between words keeps its place, an `f32` its width, and six words all arrive.
+// The same on both engines.
+
+@extern(HELPER)
+with_name :: fn(f: fn(string) -> i32) -> i32
+
+@extern(HELPER)
+blend :: fn(f: fn(f64, i32, f32) -> f64, x: f64) -> f64
+
+@extern(HELPER)
+halve :: fn(f: fn(f32) -> f32) -> f32
+
+@extern(HELPER)
+both :: fn(f: fn(bool, i32) -> bool) -> i32
+
+@extern(HELPER)
+sum_six :: fn(f: fn(i64, i64, i64, i64, i64, i64) -> i64) -> i64
+
+count_letters :: fn(text: string) -> i32 {
+    println("C said: ${text}")
+    return i32(text.byte_len())
+}
+
+mix :: fn(x: f64, n: i32, weight: f32) -> f64 = x * f64(n) + f64(weight)
+
+half :: fn(v: f32) -> f32 = v / 2.0
+
+flip :: fn(b: bool, n: i32) -> bool = !b || n > 1
+
+add_six :: fn(a: i64, b: i64, c: i64, d: i64, e: i64, f: i64) -> i64 = a + b + c + d + e + f
+
+extern_callback_arguments :: fn() -> void {
+    println("letters: ${with_name(count_letters)}")
+    println("blend: ${blend(mix, 2.5)}")
+    println("halve: ${halve(half)}")
+    println("both: ${both(flip)}")
+    println("six: ${sum_six(add_six)}")
+}
+
+// ---- extern_length_checked -----------------------------------------------------
+
+// A length declared by `@c(length = ...)` is checked before C runs: the array must hold
+// at least as many elements as the length says, and a negative length is
+// refused. The length is another parameter, of any integer type, or a literal.
+// The last call asks for more than its array holds, and stops the program.
+
+@extern(HELPER)
+sum :: fn(@c(length = count) values: i32[], count: i64) -> i32
+
+@extern(HELPER)
+fill :: fn(@c(.Writes, length = count) out: i32[], count: u64, value: i32) -> void
+
+@extern(HELPER)
+sum_of_three :: fn(@c(length = 3) values: i32[]) -> i32
+
+extern_length_checked :: fn() -> void {
+    values: i32[]: [1, 2, 3, 4]
+    println("sum of 4: ${sum(values, 4)}")
+    println("sum of 2: ${sum(values, 2)}")
+    println("sum of 0: ${sum([], 0)}")
+    filled: i32[]: [0, 0, 0]
+    fill(filled, 3, 7)
+    println("filled ${filled}")
+    println("sum of three: ${sum_of_three(values)}")
+    println("asking for 5")
+    println("${sum(values, 5)}")
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- extern_lend_arrays")
+    extern_lend_arrays()
+    println("-- extern_lend_sliced_array")
+    extern_lend_sliced_array()
+    println("-- extern_lend_across_callback")
+    extern_lend_across_callback()
+    println("-- extern_callback_arguments")
+    extern_callback_arguments()
+    println("-- extern_length_checked")
+    extern_length_checked()
+    return 0
+}

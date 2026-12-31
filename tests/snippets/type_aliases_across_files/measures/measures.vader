@@ -1,0 +1,8 @@
+// An alias naming, through a namespace import, an alias that itself names a member of a
+// namespace: it settles only once `kinds.Shape` has.
+module "snippet/measures"
+
+k :: import "snippet/kinds"
+
+/// A shape, or a bare length.
+export Measure :: k.Shape | i32

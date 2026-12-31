@@ -1,0 +1,64 @@
+# stdout
+-- union_compares_integers_by_value
+true false true true true
+five five
+true true false false
+true true
+-- union_field_narrowed_to_a_scalar
+true false
+true true 8
+-- union_field_read_after_write
+before after
+41
+older 41
+older 4
+-- union_primitive_in_array
+alias element: int 4
+alias element: int 6
+alias element: int 5
+alias element: text five
+int-only literal: int 1
+int-only literal: int 2
+int-only literal: int 3
+int-only literal: str hi
+widened argument: ten
+-- union_reference_compare
+const === const: true
+fresh === const: false
+null === null: true
+square !== const: true
+-- union_variant_narrow_mutation
+nums=4 words=3
+elems=30,40 last=added
+total=100 count=3
+-- literal_into_wide_union
+i64 7
+b is i64
+i64 9
+i64 10
+-- literal_chosen_from_a_narrowed_field
+5
+4
+true
+[5, 7, 8]
+-- dot_variant_in_union
+N
+err
+-- implicit_dot_variant
+Mon
+Mon
+Wed
+got=42
+nothing
+-- object_identity
+true false true true
+false true
+false true false
+true false true
+-- equals_across_variants
+absent point
+false
+true
+false true
+# exit
+0

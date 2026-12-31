@@ -1,0 +1,250 @@
+// Values read as constants: module constants, wherever they are declared, the arguments of a
+// decorator, and the data of an enum's variant.
+
+module "snippet"
+
+import "std/console"
+
+// ---- const_copied_where_kept ---------------------------------------------------
+
+// A module constant laid out in the data pool is one value shared by every use, so
+// a use that keeps it where a write may reach it reads a fresh value, built by an
+// accessor. `start` returns `START` and `primes` returns `PRIMES`, both of a type
+// some function of the program writes: each call builds a fresh value.
+// `first_prime` only reads its constant and keeps the shared one. A fresh value of
+// a constant whose initialiser keeps another one is fresh all the way down:
+// `starts` and `alias` build `START` again, through `STARTS` and `ALIAS`.
+
+Counter :: struct {
+    n: i32
+}
+
+START :: Counter { .n = 1 }
+PRIMES: i32[]: [2, 3, 5]
+STARTS: Counter[]: [START, START]
+ALIAS :: START
+
+start :: fn() -> Counter = START
+
+first_prime :: fn() -> i32 = PRIMES[0]
+
+primes :: fn() -> i32[] = PRIMES
+
+starts :: fn() -> Counter[] = STARTS
+
+alias :: fn() -> Counter = ALIAS
+
+bump :: fn(c: Counter) -> void {
+    c.n += 1
+}
+
+const_copied_where_kept :: fn() -> void {
+    c :: Counter { .n = 5 }
+    bump(c)
+    println(c.n)
+    println(start().n)
+    println(first_prime())
+    println(primes().len())
+    println(starts().len())
+    println(alias().n)
+}
+
+// ---- const_read_before_its_declaration -----------------------------------------
+
+// A const is typed at its first read when that comes before its declaration : a
+// const reading one declared further down, a fn reading a const that calls a fn,
+// a const calling a fn declared after it whose return its body infers.
+// A callback a trait types `fn(Self)` is written `fn(Inner)` by an impl.
+
+Inner :: struct {
+    n: i32
+}
+
+const_read_before_its_declaration :: fn() -> void {
+    println("${INNERS[0].n} ${TOTAL} ${MADE.n} ${MADE_LIST[0].n} ${BUILT[0].n}")
+    ONE.visit((x: Inner) -> {
+        println("visit ${x.n}")
+    })
+}
+
+INNERS :: [ONE]
+
+TOTAL :: ONE.n + 1
+
+MADE_LIST :: [MADE]
+
+MADE :: make(4)
+
+ONE :: Inner { .n = 7 }
+
+make :: fn(n: i32) -> Inner = Inner { .n = n }
+
+BUILT :: build()
+
+build :: fn() = [Inner { .n = 9 }]
+
+Visit :: trait {
+    visit :: fn(self, f: fn(Self) -> void) -> void
+}
+
+Inner implements Visit {
+    visit :: fn(self, f: fn(Inner) -> void) -> void {
+        f(self)
+    }
+}
+
+// ---- forward_module_const ------------------------------------------------------
+
+// A module constant used before its declaration, in every form that dispatches on its type:
+// `x in LATE`, `LATE.len()`, `for _ in LATE`, `LIMIT.to_string()`. Top-level declarations
+// have no order, so a body reads the type of a constant declared below it.
+
+kind :: fn(name: string) -> string {
+    if name in NUMERIC {
+        return "number"
+    }
+    if name in NAMES {
+        return "name"
+    }
+    return "other"
+}
+
+count_numeric :: fn() -> i64 = NUMERIC.len()
+
+first_name :: fn() -> string = NAMES[0]
+
+joined :: fn() -> string {
+    out := ""
+    for n in NAMES {
+        out = "${out}${n},"
+    }
+    return out
+}
+
+limit_text :: fn() -> string = LIMIT.to_string()
+
+NUMERIC :: ["i32", "f64"]
+NAMES   :: ["alice", "bob"]
+LIMIT   :: 42
+
+forward_module_const :: fn() -> void {
+    println("${kind("i32")} ${kind("alice")} ${kind("zzz")}")
+    println("${count_numeric()} ${first_name()} ${joined()} ${limit_text()}")
+}
+
+// ---- decorator_value_in_body ---------------------------------------------------
+
+// A function body reads the decorator written on a function of its module: every
+// field filled, the defaults included, and an argument written `@comptime`
+// computed before the program runs.
+
+Route :: decorator(.Function) {
+    path: string
+    method: string = "GET"
+    tags: string[*] = []
+}
+
+versioned :: fn(path: string) -> string {
+    out := ""
+    for part in ["/v2", path] {
+        out = out + part
+    }
+    return out
+}
+
+@Route("/users")
+list_users :: fn() -> string = "users"
+
+@Route(@comptime versioned("/orders"), method = "POST", tags = ["shop", "write"])
+create_order :: fn() -> string = "created"
+
+describe :: fn(route: Route) -> string = "${route.method} ${route.path} ${route.tags.len()}"
+
+decorator_value_in_body :: fn() -> void {
+    println(describe(@decorator(list_users, Route)))
+    println(describe(@decorator(create_order, Route)))
+}
+
+// ---- route_decorator_computed_path ---------------------------------------------
+
+// Arguments of a declared decorator written `@comptime`: a call the tree-walker
+// computes, a loop it leaves to the VM, and a block. Each becomes a hidden
+// constant the decorator reads; nothing of them reaches the program.
+
+/// Where a handler answers.
+Weighted :: decorator(.Function) {
+    path: string
+    weight: i32 = 1
+}
+
+prefix :: fn(s: string) -> string = "/api/${s}"
+
+squares :: fn() -> i32 {
+    total := 0
+    for i in 0..<4 {
+        total += i * i
+    }
+    return total
+}
+
+@Weighted(@comptime prefix("users"), weight = @comptime squares())
+show :: fn() -> string = "show"
+
+@Weighted(@comptime {
+    p := "/a"
+    p = "${p}/b"
+    p
+})
+other :: fn() -> string = "other"
+
+route_decorator_computed_path :: fn() -> void {
+    println(show())
+    println(other())
+}
+
+// ---- enum_variant_data_copy ----------------------------------------------------
+
+// The data of an enum's variant is a table every read of the variant shares. A
+// name bound to it, or a field that keeps it, holds a copy: writing the copy
+// leaves the table, and every other read of the variant, as it was.
+
+StatusInfo :: struct {
+    code: i32
+    reason: string
+}
+
+HttpStatus :: enum(StatusInfo) {
+    Ok       { .code = 200, .reason = "OK" },
+    NotFound { .code = 404, .reason = "Not Found" },
+}
+
+Holder :: struct {
+    info: StatusInfo
+}
+
+enum_variant_data_copy :: fn() -> void {
+    s :: HttpStatus.NotFound
+    info :: StatusInfo(s)
+    info.code = 5
+    h :: Holder { .info = StatusInfo(s) }
+    h.info.code = 7
+    println("${info.code} ${h.info.code} ${StatusInfo(s).code} ${s.code} ${info.reason}")
+}
+
+// ---- the cases, in order ----------------------------------------------------
+
+main :: fn() -> i32 {
+    println("-- const_copied_where_kept")
+    const_copied_where_kept()
+    println("-- const_read_before_its_declaration")
+    const_read_before_its_declaration()
+    println("-- forward_module_const")
+    forward_module_const()
+    println("-- decorator_value_in_body")
+    decorator_value_in_body()
+    println("-- route_decorator_computed_path")
+    route_decorator_computed_path()
+    println("-- enum_variant_data_copy")
+    enum_variant_data_copy()
+    return 0
+}

@@ -1,0 +1,382 @@
+# Lower
+
+## snippet
+  snippet.unicode_path_roundtrip :: fn() -> i32 {  // snippet$unicode_path_roundtrip
+      path: string = concat_2(std.env.temp_dir(), "/vader_héllo_zoé_日本.txt")
+      written: void = {
+          __fallback_0: IOError | void = std.fs.write_file(path, [u8(104), u8(101), u8(108), u8(108), u8(111)] :u8[])
+          written: IOError | void = __fallback_0
+          if __fallback_0 is Error {
+              {
+                  std.console.println<string>(concat_2("write failed: ", @vcall(std.core.Error.message, Error(written))))
+                  return 1
+              }
+          } else {
+              void(__fallback_0)
+          }
+      }
+      read_back: u8[] = {
+          __fallback_1: IOError | u8[] = std.fs.read_file_bytes(path, i64(16777216))
+          read_back: IOError | u8[] = __fallback_1
+          if __fallback_1 is IOError {
+              {
+                  std.console.println<string>(concat_2("read failed: ", std.io.IOError.message(IOError(read_back))))
+                  return 1
+              }
+          } else {
+              u8[](__fallback_1)
+          } :u8[]
+      }
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(15))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, "roundtrip=")
+          __off_3 = std.core.write_bool(__buf_2, __off_3, @array.len(read_back) == i64(5))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(12))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, "exists=")
+          __off_5 = std.core.write_bool(__buf_4, __off_5, std.fs.exists(path))
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+      _: IOError | void = std.fs.remove(path, RemoveOptions { .recursive = false, .force = false })
+      std.console.println<string>({
+          __buf_6: Buffer = std_core$Intrinsic$new_byte_buffer(i64(13))
+          __off_7: i64 = 0
+          __off_7 = std.core.write_string_at(__buf_6, __off_7, "removed=")
+          __off_7 = std.core.write_bool(__buf_6, __off_7, !std.fs.exists(path))
+          std.core.finish_buffer(__buf_6, __off_7)
+      } :string)
+      return 0
+  }
+  snippet.read_dir_unicode_roundtrip :: fn() -> i32 {  // snippet$read_dir_unicode_roundtrip
+      name: string = "vader_rd_café_日本.txt"
+      path: string = concat_3(std.env.temp_dir(), "/", name)
+      written: void = {
+          __fallback_0: IOError | void = std.fs.write_file(path, [u8(104), u8(105)] :u8[])
+          written: IOError | void = __fallback_0
+          if __fallback_0 is Error {
+              {
+                  std.console.println<string>(concat_2("write failed: ", @vcall(std.core.Error.message, Error(written))))
+                  return 1
+              }
+          } else {
+              void(__fallback_0)
+          }
+      }
+      entries: string[*] = {
+          __fallback_1: IOError | string[*] = std.fs.read_dir(std.env.temp_dir())
+          entries: IOError | string[*] = __fallback_1
+          if __fallback_1 is IOError {
+              {
+                  std.console.println<string>(concat_2("read_dir failed: ", IOError(entries).msg))
+                  return 1
+              }
+          } else {
+              string[*](__fallback_1)
+          } :string[*]
+      }
+      listed: bool = false
+      reopened: bool = false
+      {
+          __for_arr_2: string[*] = entries
+          __for_len_3: i64 = @array.len(__for_arr_2)
+          __for_i_4: i64 = 0
+          for __for_i_4 < __for_len_3 {
+              e: string = __for_arr_2[__for_i_4]
+              if e != name {
+                  continue
+              }
+              listed = true
+              reopened = !(std.fs.read_file_bytes(concat_3(std.env.temp_dir(), "/", e), i64(16777216)) is IOError)
+          } @step {
+              __for_i_4 = __for_i_4 +% i64(1)
+          }
+      }
+      std.console.println<string>({
+          __buf_5: Buffer = std_core$Intrinsic$new_byte_buffer(i64(12))
+          __off_6: i64 = 0
+          __off_6 = std.core.write_string_at(__buf_5, __off_6, "listed=")
+          __off_6 = std.core.write_bool(__buf_5, __off_6, listed)
+          std.core.finish_buffer(__buf_5, __off_6)
+      } :string)
+      std.console.println<string>({
+          __buf_7: Buffer = std_core$Intrinsic$new_byte_buffer(i64(14))
+          __off_8: i64 = 0
+          __off_8 = std.core.write_string_at(__buf_7, __off_8, "reopened=")
+          __off_8 = std.core.write_bool(__buf_7, __off_8, reopened)
+          std.core.finish_buffer(__buf_7, __off_8)
+      } :string)
+      _: IOError | void = std.fs.remove(path, RemoveOptions { .recursive = false, .force = false })
+      return 0
+  }
+  snippet.environment_set_and_list :: fn() -> void {  // snippet$environment_set_and_list
+      name: string = "VADER_SNIPPET_ENV"
+      std.testing.assert_succeeds(std.env.set_env(name, "first"))
+      std.testing.assert_succeeds(std.env.set_env(name, "été"))
+      value: string = {
+          __fallback_0: null | string = std.env.get_env(name)
+          if __fallback_0 is null { "unset" } else { string(__fallback_0) } :string
+      }
+      std.console.println<string>(concat_2("get: ", value))
+      {
+          __for_arr_1: EnvVar[*] = std.env.env_vars()
+          __for_len_2: i64 = @array.len(__for_arr_1)
+          __for_i_3: i64 = 0
+          for __for_i_3 < __for_len_2 {
+              v: EnvVar = __for_arr_1[__for_i_3]
+              if v.name == name {
+                  std.console.println<string>(concat_2("listed: ", v.value))
+              }
+          } @step {
+              __for_i_3 = __for_i_3 +% i64(1)
+          }
+      }
+      std.testing.assert_succeeds(std.env.set_env(name, ""))
+      empty: string = {
+          __fallback_4: null | string = std.env.get_env(name)
+          if __fallback_4 is null { "unset" } else { string(__fallback_4) } :string
+      }
+      std.console.println<string>(concat_3("empty: [", empty, "]"))
+      _: IOError | void = std.env.unset_env(name)
+      after: string = {
+          __fallback_5: null | string = std.env.get_env(name)
+          if __fallback_5 is null { "unset" } else { string(__fallback_5) } :string
+      }
+      std.console.println<string>(concat_2("after unset: ", after))
+      refused: IOError | void = std.env.set_env("A=B", "x")
+      if refused is IOError {
+          std.console.println<string>(concat_2("refused: ", std.io.IOErrorKind.to_string(IOError(refused).kind)))
+      }
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      std.console.println<string>("-- unicode_path_roundtrip")
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "result ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.unicode_path_roundtrip())
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>("-- read_dir_unicode_roundtrip")
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, "result ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, snippet.read_dir_unicode_roundtrip())
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      std.console.println<string>("-- environment_set_and_list")
+      snippet.environment_set_and_list()
+      return 0
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  concat_3 :: fn(p0: string, p1: string, p2: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c2)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_intern_string(buf, c2)
+  }
+  std_core$Runtime$panic :: fn(msg: string) -> void
+  __c_struct_at_system_posix_LinuxDirent :: fn(address: i64) -> LinuxDirent
+
+## lowered in dependencies
+  wasi:cli/types@0.3.0
+    fn wasi_0cli_types_10_23_20$ErrorCode$Equals$equals
+    fn wasi_0cli_types_10_23_20$ErrorCode$Equals$equals$guard
+  wasi:clocks/system-clock@0.3.0
+    struct wasi:clocks.system-clock@0.3.0.Instant  // wasi_0clocks_system_3clock_10_23_20$Instant
+  wasi:filesystem/types@0.3.0
+    fn wasi_0filesystem_types_10_23_20$DescriptorTypeCase$Equals$equals
+    fn wasi_0filesystem_types_10_23_20$DescriptorTypeCase$Equals$equals$guard
+    fn wasi_0filesystem_types_10_23_20$ErrorCodeCase$Equals$equals
+    fn wasi_0filesystem_types_10_23_20$ErrorCodeCase$Equals$equals$guard
+    struct wasi:filesystem.types@0.3.0.Descriptor  // wasi_0filesystem_types_10_23_20$Descriptor
+    struct wasi:filesystem.types@0.3.0.DescriptorStat  // wasi_0filesystem_types_10_23_20$DescriptorStat
+    struct wasi:filesystem.types@0.3.0.DescriptorTypeOther  // wasi_0filesystem_types_10_23_20$DescriptorTypeOther
+    struct wasi:filesystem.types@0.3.0.ErrorCodeOther  // wasi_0filesystem_types_10_23_20$ErrorCodeOther
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.EnvVar[].into  // std_core$$array$Into$into__std_env_EnvVar
+    fn std.core.clone<EnvVar>  // std_core$clone__std_env_EnvVar
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.first_byte_offset  // std_core$first_byte_offset
+    fn std.core.index_of<u8>  // std_core$index_of__u8
+    fn std.core.is_empty  // std_core$is_empty_1
+    fn std.core.matches_at  // std_core$matches_at
+    fn std.core.string_until_nul  // std_core$string_until_nul
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    fn std_core$__gen_state_std_core_0$Iterator$next
+    struct std.core.Buffer  // std_core$Buffer
+    struct std.core.CResource  // std_core$CResource
+    struct std.core.Stop  // std_core$Stop
+    struct std.core.WasmFuture<ErrorCodeCase | ErrorCodeOther | void>  // std_core$WasmFuture__wasi_0filesystem_types_10_23_20_ErrorCodeCase___wasi_0filesystem_types_10_23_20_ErrorCodeOther___void
+    struct std.core.WasmReadable<u8>  // std_core$WasmReadable__u8
+    struct std_core$__gen_state_std_core_0
+  std/env
+    fn std.env.by_name  // std_env$by_name
+    fn std.env.env_vars  // std_env$env_vars
+    fn std.env.get_env  // std_env$get_env
+    fn std.env.invalid_variable  // std_env$invalid_variable
+    fn std.env.is_variable_name  // std_env$is_variable_name
+    fn std.env.set_env  // std_env$set_env
+    fn std.env.system_environ_entry  // std_env$system_environ_entry
+    fn std.env.system_set_env  // std_env$system_set_env
+    fn std.env.system_unset_env  // std_env$system_unset_env
+    fn std.env.temp_dir  // std_env$temp_dir
+    fn std.env.temp_dir_of  // std_env$temp_dir_of
+    fn std.env.unset_env  // std_env$unset_env
+    struct std.env.EnvVar  // std_env$EnvVar
+  std/fs
+    const FILE_CLOSED: IOError  data pool #1, element 0
+    const NUL_IN_PATH: IOError  data pool #0, element 0
+    fn __defer_std_fs_0
+    fn __defer_std_fs_2
+    fn std.fs.File.write  // std_fs$File$std_io$Writer$write
+    fn std.fs.access_mode  // std_fs$access_mode
+    fn std.fs.close  // std_fs$close
+    fn std.fs.create  // std_fs$create
+    fn std.fs.exists  // std_fs$exists
+    fn std.fs.fd_of  // std_fs$fd_of
+    fn std.fs.has_nul  // std_fs$has_nul
+    fn std.fs.in_evaluation_directory  // std_fs$in_evaluation_directory
+    fn std.fs.in_working_directory  // std_fs$in_working_directory
+    fn std.fs.invalid_options  // std_fs$invalid_options
+    fn std.fs.is_a_directory  // std_fs$is_a_directory
+    fn std.fs.is_directory_descriptor  // std_fs$is_directory_descriptor
+    fn std.fs.kind_of_dirent  // std_fs$kind_of_dirent
+    fn std.fs.kind_of_mode  // std_fs$kind_of_mode
+    fn std.fs.list_dir  // std_fs$list_dir
+    fn std.fs.open  // std_fs$open
+    fn std.fs.open_flags  // std_fs$open_flags
+    fn std.fs.probe  // std_fs$probe
+    fn std.fs.read_dir  // std_fs$read_dir
+    fn std.fs.read_file_bytes  // std_fs$read_file_bytes
+    fn std.fs.read_into  // std_fs$read_into
+    fn std.fs.reads_whole  // std_fs$reads_whole
+    fn std.fs.refusal_of  // std_fs$refusal_of
+    fn std.fs.remove  // std_fs$remove
+    fn std.fs.remove_directory  // std_fs$remove_directory
+    fn std.fs.stat_record  // std_fs$stat_record
+    fn std.fs.system_close  // std_fs$system_close
+    fn std.fs.system_exists  // std_fs$system_exists
+    fn std.fs.system_open  // std_fs$system_open
+    fn std.fs.system_read  // std_fs$system_read
+    fn std.fs.system_remove  // std_fs$system_remove
+    fn std.fs.system_remove_directory  // std_fs$system_remove_directory
+    fn std.fs.system_size  // std_fs$system_size
+    fn std.fs.system_write  // std_fs$system_write
+    fn std.fs.write_file  // std_fs$write_file
+    fn std_fs$EntryKind$Equals$equals
+    fn std_fs$EntryKind$Equals$equals$guard
+    struct __defer_env_std_fs_1
+    struct __defer_env_std_fs_3
+    struct std.fs.File  // std_fs$File
+    struct std.fs.ListedEntry  // std_fs$ListedEntry
+    struct std.fs.OpenOptions  // std_fs$OpenOptions
+    struct std.fs.RemoveOptions  // std_fs$RemoveOptions
+    struct std.fs.StatRecord  // std_fs$StatRecord
+    struct std.fs.WasiFile  // std_fs$WasiFile
+    struct std.fs.WasiRead  // std_fs$WasiRead
+  std/io
+    fn std.io.IOError.message  // std_io$IOError$std_core$Error$message
+    fn std.io.IOErrorKind.to_string  // std_io$IOErrorKind$std_core$Display$to_string
+    fn std.io.bytes_of  // std_io$bytes_of
+    fn std.io.classified_error  // std_io$classified_error
+    fn std.io.describe_io_error_kind  // std_io$describe_io_error_kind
+    fn std.io.errno_kind  // std_io$errno_kind
+    fn std.io.failure_unless  // std_io$failure_unless
+    fn std.io.io_error_of  // std_io$io_error_of
+    fn std.io.last_io_error  // std_io$last_io_error
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+    struct std.io.IOError  // std_io$IOError
+  std/iter
+    fn std.iter.collect<EnvVar>  // std_iter$collect__std_env_EnvVar
+  std/numbers
+    fn std_numbers$Notation$Equals$equals
+    fn std_numbers$Notation$Equals$equals$guard
+    fn std_numbers$SignMode$Equals$equals
+    fn std_numbers$SignMode$Equals$equals$guard
+  std/path
+    fn std.path.is_absolute_on  // std_path$is_absolute_on
+    fn std.path.is_anchored  // std_path$is_anchored
+    fn std.path.is_ascii_letter  // std_path$is_ascii_letter
+    fn std.path.join_on  // std_path$join_on
+    fn std.path.next_separator  // std_path$next_separator
+    fn std.path.prefix_length  // std_path$prefix_length
+    fn std.path.root_length  // std_path$root_length
+    fn std.path.to_path  // std_path$to_path
+    fn std.path.without_trailing_separators  // std_path$without_trailing_separators
+    fn std_path$Path$Equals$equals
+    fn std_path$Path$Equals$equals$guard
+  std/sort
+    fn std.sort.insertion_sort_range<AnyObject>  // std_sort$insertion_sort_range__AnyObject
+    fn std.sort.merge_sort_range<EnvVar>  // std_sort$merge_sort_range__AnyObject
+    fn std.sort.sort<EnvVar>  // std_sort$sort__std_env_EnvVar
+  std/string
+    fn std.string.cut_at  // std_string$cut_at
+    fn std.string.ends_with  // std_string$ends_with
+    fn std.string.split_first  // std_string$split_first
+    fn std.string.starts_with  // std_string$starts_with
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/testing
+    fn std.testing.assert_succeeds  // std_testing$assert_succeeds
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Instant$Equals$equals
+    fn std_time$Instant$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.closedir  // system_posix$closedir
+    fn system.posix.modified_at  // system_posix$modified_at
+    fn system.posix.nanoseconds_of_timespec  // system_posix$nanoseconds_of_timespec
+    fn system.posix.opendir  // system_posix$opendir
+    fn system.posix.read  // system_posix$read
+    fn system.posix.readdir  // system_posix$readdir
+    fn system.posix.write  // system_posix$write
+    fn system_posix$Fd$Equals$equals
+    fn system_posix$Fd$Equals$equals$guard
+    struct system.posix.LinuxDirent  // system_posix$LinuxDirent
+    struct system.posix.LinuxX86Stat  // system_posix$LinuxX86Stat
+    struct system.posix.Timespec  // system_posix$Timespec
+  system/windows
+    fn system.windows.write_file  // system_windows$write_file
+    fn system_windows$SocketHandle$Equals$equals
+    fn system_windows$SocketHandle$Equals$equals$guard

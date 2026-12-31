@@ -1,0 +1,545 @@
+# Typecheck
+
+## tests/snippets/generic_types
+  FnDecl         added                :: fn(Box<T>, i32) -> Box<T>
+  TraitDecl      Adder                :: Adder<Rhs>
+  FnDecl         applied              :: fn(fn(T) -> null | T, T) -> null | T
+  StructDecl     Bag                  :: Bag<T>
+  StructDecl     Box                  :: Box<T>
+  StructDecl     Cell                 :: Cell
+  TraitDecl      Counter              :: Counter<Step>
+  FnDecl         default_type_param   :: fn() -> void
+  FnDecl         describe             :: fn(Spec<bool> | Spec<string>) -> string
+  FnDecl         describe_present     :: fn(i32 | string) -> string
+  FnDecl         empty                :: fn() -> U[*]
+  FnDecl         fill                 :: fn(T) -> i32
+  FnDecl         first_present        :: fn((null | T)[]) -> null | T
+  FnDecl         generic_box_copied_by_spread :: fn() -> void
+  FnDecl         generic_call_inside_generic_body :: fn() -> void
+  FnDecl         generic_index_dispatch :: fn() -> void
+  FnDecl         generic_instance_is_test :: fn() -> void
+  FnDecl         generic_param_over_wide_union :: fn() -> void
+  FnDecl         generic_struct_table_constant :: fn() -> void
+  FnDecl         generic_type_alias   :: fn() -> void
+  FnDecl         grow                 :: fn(T) -> i32
+  FnDecl         held                 :: fn(Holder<T>) -> null | T
+  StructDecl     Holder               :: Holder<T>
+  FnDecl         impl_on_concrete_instantiations :: fn() -> void
+  FnDecl         kept                 :: fn(T) -> null | T
+  StructDecl     Label                :: Label
+  FnDecl         lookup               :: fn(string) -> i32
+  FnDecl         main                 :: fn() -> i32
+  TraitDecl      Make                 :: Make
+  TypeAliasDecl  Maybe                :: null | T
+  StructDecl     N                    :: N
+  FnDecl         nothing              :: fn() -> void
+  FnDecl         or_zero              :: fn(null | T, T) -> T
+  TypeAliasDecl  Pair                 :: A | B
+  FnDecl         read_nth             :: fn(C, i64) -> i32
+  TraitDecl      Report               :: Report
+  StructDecl     Row                  :: Row<T>
+  StructDecl     Shown                :: Shown<T>
+  StructDecl     Spec                 :: Spec<T>
+  ConstDecl      SPECS                :: Row<i32>[]
+  StructDecl     Tick                 :: Tick
+  FnDecl         void_as_a_type_argument :: fn() -> void
+  StructDecl     Wrap                 :: Wrap<T>
+  FnDecl         write_nth            :: fn(C, i64, i32) -> void
+  expr 101:20   IdentExpr      :: i64
+  expr 101:25   IdentExpr      :: i32
+  expr 101:9    FieldExpr      :: i32[*]
+  expr 101:9    IdentExpr      :: Cell
+  expr 101:9    IndexExpr      :: i32
+  expr 105:59   IdentExpr      :: C
+  expr 105:59   IndexExpr      :: i32
+  expr 105:61   IdentExpr      :: i64
+  expr 108:12   IdentExpr      :: i32
+  expr 108:5    IdentExpr      :: C
+  expr 108:7    IdentExpr      :: i64
+  expr 112:13   StructLitExpr  :: Cell
+  expr 112:29   SeqLitExpr     :: i32[*]
+  expr 114:13   StringLitExpr  :: string
+  expr 114:28   IdentExpr      :: Cell
+  expr 114:28   IndexExpr      :: i32
+  expr 114:5    CallExpr       :: void
+  expr 114:5    IdentExpr      :: fn(T) -> void
+  expr 115:5    IdentExpr      :: Cell
+  expr 116:13   StringLitExpr  :: string
+  expr 116:35   IdentExpr      :: Cell
+  expr 116:35   IndexExpr      :: i32
+  expr 116:5    CallExpr       :: void
+  expr 116:5    IdentExpr      :: fn(T) -> void
+  expr 118:13   StringLitExpr  :: string
+  expr 118:29   CallExpr       :: i32
+  expr 118:29   IdentExpr      :: fn(C, i64) -> i32
+  expr 118:44   IdentExpr      :: Cell
+  expr 118:5    CallExpr       :: void
+  expr 118:5    IdentExpr      :: fn(T) -> void
+  expr 119:21   IdentExpr      :: Cell
+  expr 119:5    CallExpr       :: void
+  expr 119:5    IdentExpr      :: fn(C, i64, i32) -> void
+  expr 120:13   StringLitExpr  :: string
+  expr 120:36   CallExpr       :: i32
+  expr 120:36   IdentExpr      :: fn(C, i64) -> i32
+  expr 120:5    CallExpr       :: void
+  expr 120:5    IdentExpr      :: fn(T) -> void
+  expr 120:51   IdentExpr      :: Cell
+  expr 131:58   MatchExpr      :: string
+  expr 131:64   IdentExpr      :: Spec<bool> | Spec<string>
+  expr 132:24   StringLitExpr  :: string
+  expr 132:27   FieldExpr      :: string
+  expr 132:27   IdentExpr      :: Spec<bool>
+  expr 132:56   FieldExpr      :: bool
+  expr 132:56   IdentExpr      :: Spec<bool>
+  expr 132:8    GenericInstExpr :: Spec<bool>
+  expr 133:24   StringLitExpr  :: string
+  expr 133:27   FieldExpr      :: string
+  expr 133:27   IdentExpr      :: Spec<string>
+  expr 133:60   FieldExpr      :: string
+  expr 133:60   IdentExpr      :: Spec<string>
+  expr 133:8    GenericInstExpr :: Spec<string>
+  expr 137:43   SeqLitExpr     :: (Spec<bool> | Spec<string>)[]
+  expr 138:30   StringLitExpr  :: string
+  expr 138:9    StructLitExpr  :: Spec<bool>
+  expr 139:32   StringLitExpr  :: string
+  expr 139:46   StringLitExpr  :: string
+  expr 139:9    StructLitExpr  :: Spec<string>
+  expr 141:14   IdentExpr      :: (Spec<bool> | Spec<string>)[]
+  expr 142:12   BinaryExpr     :: bool
+  expr 142:12   IdentExpr      :: Spec<bool> | Spec<string>
+  expr 142:17   GenericInstExpr :: Spec<bool>
+  expr 142:9    IfExpr         :: void
+  expr 143:13   CallExpr       :: void
+  expr 143:13   IdentExpr      :: fn(T) -> void
+  expr 143:21   StringLitExpr  :: string
+  expr 143:28   FieldExpr      :: string
+  expr 143:28   IdentExpr      :: Spec<bool>
+  expr 144:16   IfExpr         :: void
+  expr 144:19   BinaryExpr     :: bool
+  expr 144:19   IdentExpr      :: Spec<string>
+  expr 144:24   GenericInstExpr :: Spec<string>
+  expr 145:13   CallExpr       :: void
+  expr 145:13   IdentExpr      :: fn(T) -> void
+  expr 145:21   StringLitExpr  :: string
+  expr 145:28   FieldExpr      :: string
+  expr 145:28   IdentExpr      :: Spec<string>
+  expr 147:17   CallExpr       :: string
+  expr 147:17   IdentExpr      :: fn(Spec<bool> | Spec<string>) -> string
+  expr 147:26   IdentExpr      :: Spec<bool> | Spec<string>
+  expr 147:9    CallExpr       :: void
+  expr 147:9    IdentExpr      :: fn(T) -> void
+  expr 160:53   IfExpr         :: string
+  expr 160:56   BinaryExpr     :: bool
+  expr 160:56   IdentExpr      :: i32 | string
+  expr 160:61   IdentExpr      :: i32
+  expr 160:67   StringLitExpr  :: string
+  expr 160:74   IdentExpr      :: i32
+  expr 160:87   StringLitExpr  :: string
+  expr 160:94   IdentExpr      :: string
+  expr 163:14   IdentExpr      :: (null | T)[]
+  expr 164:12   BinaryExpr     :: bool
+  expr 164:12   IdentExpr      :: null | T
+  expr 164:9    IfExpr         :: void
+  expr 165:20   IdentExpr      :: T
+  expr 171:47   IfExpr         :: T
+  expr 171:50   BinaryExpr     :: bool
+  expr 171:50   IdentExpr      :: null | T
+  expr 171:62   IdentExpr      :: T
+  expr 171:76   IdentExpr      :: T
+  expr 174:37   SeqLitExpr     :: (i32 | null | string)[]
+  expr 174:44   StringLitExpr  :: string
+  expr 175:14   CallExpr       :: Iterator<i32 | string>
+  expr 175:14   FieldExpr      :: fn() -> Iterator<i32 | string>
+  expr 175:14   IdentExpr      :: (i32 | null | string)[]
+  expr 176:17   CallExpr       :: string
+  expr 176:17   IdentExpr      :: fn(i32 | string) -> string
+  expr 176:34   IdentExpr      :: i32 | string
+  expr 176:9    CallExpr       :: void
+  expr 176:9    IdentExpr      :: fn(T) -> void
+  expr 178:10   CallExpr       :: i32 | null | string
+  expr 178:10   IdentExpr      :: fn((null | T)[]) -> null | T
+  expr 178:24   IdentExpr      :: (i32 | null | string)[]
+  expr 179:5    IfExpr         :: void
+  expr 179:8    BinaryExpr     :: bool
+  expr 179:8    IdentExpr      :: i32 | null | string
+  expr 180:17   StringLitExpr  :: string
+  expr 180:26   CallExpr       :: string
+  expr 180:26   IdentExpr      :: fn(i32 | string) -> string
+  expr 180:43   IdentExpr      :: i32 | string
+  expr 180:9    CallExpr       :: void
+  expr 180:9    IdentExpr      :: fn(T) -> void
+  expr 183:13   StringLitExpr  :: string
+  expr 183:24   CallExpr       :: i32
+  expr 183:24   IdentExpr      :: fn(null | T, T) -> T
+  expr 183:32   IdentExpr      :: i32
+  expr 183:5    CallExpr       :: void
+  expr 183:5    IdentExpr      :: fn(T) -> void
+  expr 197:20   SeqLitExpr     :: Row<i32>[]
+  expr 198:24   StringLitExpr  :: string
+  expr 198:5    StructLitExpr  :: Row<i32>
+  expr 199:24   StringLitExpr  :: string
+  expr 199:5    StructLitExpr  :: Row<i32>
+  expr 200:24   StringLitExpr  :: string
+  expr 200:5    StructLitExpr  :: Row<i32>
+  expr 201:24   StringLitExpr  :: string
+  expr 201:5    StructLitExpr  :: Row<i32>
+  expr 205:14   IdentExpr      :: Row<i32>[]
+  expr 206:12   BinaryExpr     :: bool
+  expr 206:12   FieldExpr      :: string
+  expr 206:12   IdentExpr      :: Row<i32>
+  expr 206:22   IdentExpr      :: string
+  expr 206:36   FieldExpr      :: i32
+  expr 206:36   IdentExpr      :: Row<i32>
+  expr 206:9    IfExpr         :: void
+  expr 212:13   StringLitExpr  :: string
+  expr 212:22   CallExpr       :: i32
+  expr 212:22   IdentExpr      :: fn(string) -> i32
+  expr 212:29   StringLitExpr  :: string
+  expr 212:5    CallExpr       :: void
+  expr 212:5    IdentExpr      :: fn(T) -> void
+  expr 213:13   StringLitExpr  :: string
+  expr 213:24   CallExpr       :: i32
+  expr 213:24   IdentExpr      :: fn(string) -> i32
+  expr 213:31   StringLitExpr  :: string
+  expr 213:5    CallExpr       :: void
+  expr 213:5    IdentExpr      :: fn(T) -> void
+  expr 229:11   IdentExpr      :: i32 | null
+  expr 229:5    MatchExpr      :: void
+  expr 230:12   IdentExpr      :: null
+  expr 230:20   CallExpr       :: void
+  expr 230:20   IdentExpr      :: fn(T) -> void
+  expr 230:28   StringLitExpr  :: string
+  expr 231:12   IdentExpr      :: i32
+  expr 231:20   CallExpr       :: void
+  expr 231:20   IdentExpr      :: fn(T) -> void
+  expr 231:28   StringLitExpr  :: string
+  expr 231:35   IdentExpr      :: i32
+  expr 233:11   IdentExpr      :: i32 | null
+  expr 233:5    MatchExpr      :: void
+  expr 234:12   IdentExpr      :: null
+  expr 234:20   CallExpr       :: void
+  expr 234:20   IdentExpr      :: fn(T) -> void
+  expr 234:28   StringLitExpr  :: string
+  expr 235:12   IdentExpr      :: i32
+  expr 235:20   CallExpr       :: void
+  expr 235:20   IdentExpr      :: fn(T) -> void
+  expr 235:28   StringLitExpr  :: string
+  expr 235:35   IdentExpr      :: i32
+  expr 238:27   StringLitExpr  :: string
+  expr 239:11   IdentExpr      :: i32 | string
+  expr 239:5    MatchExpr      :: void
+  expr 240:12   IdentExpr      :: i32
+  expr 240:22   CallExpr       :: void
+  expr 240:22   IdentExpr      :: fn(T) -> void
+  expr 240:30   StringLitExpr  :: string
+  expr 240:46   IdentExpr      :: i32
+  expr 241:12   IdentExpr      :: string
+  expr 241:22   CallExpr       :: void
+  expr 241:22   IdentExpr      :: fn(T) -> void
+  expr 241:30   StringLitExpr  :: string
+  expr 241:46   IdentExpr      :: string
+  expr 255:39   StringLitExpr  :: string
+  expr 255:46   FieldExpr      :: i32
+  expr 255:46   IdentExpr      :: Shown<i32>
+  expr 259:39   StringLitExpr  :: string
+  expr 259:46   FieldExpr      :: string
+  expr 259:46   IdentExpr      :: Shown<string>
+  expr 264:29   StringLitExpr  :: string
+  expr 264:33   FieldExpr      :: string
+  expr 264:33   IdentExpr      :: Label
+  expr 268:43   StringLitExpr  :: string
+  expr 268:51   FieldExpr      :: T
+  expr 268:51   IdentExpr      :: Wrap<T>
+  expr 26:17    StructLitExpr  :: Box<T>
+  expr 26:27    IdentExpr      :: Box<T>
+  expr 26:42    BinaryExpr     :: i32
+  expr 26:42    FieldExpr      :: i32
+  expr 26:42    IdentExpr      :: Box<T>
+  expr 271:10   StructLitExpr  :: Shown<i32>
+  expr 272:10   StructLitExpr  :: Shown<string>
+  expr 272:35   StringLitExpr  :: string
+  expr 273:13   CallExpr       :: string
+  expr 273:13   FieldExpr      :: fn() -> string
+  expr 273:13   IdentExpr      :: Shown<i32>
+  expr 273:5    CallExpr       :: void
+  expr 273:5    IdentExpr      :: fn(T) -> void
+  expr 274:13   CallExpr       :: string
+  expr 274:13   FieldExpr      :: fn() -> string
+  expr 274:13   IdentExpr      :: Shown<string>
+  expr 274:5    CallExpr       :: void
+  expr 274:5    IdentExpr      :: fn(T) -> void
+  expr 275:13   StringLitExpr  :: string
+  expr 275:16   IdentExpr      :: Shown<i32>
+  expr 275:21   IdentExpr      :: Shown<string>
+  expr 275:5    CallExpr       :: void
+  expr 275:5    IdentExpr      :: fn(T) -> void
+  expr 276:13   StructLitExpr  :: Wrap<Label>
+  expr 276:36   StructLitExpr  :: Label
+  expr 276:52   StringLitExpr  :: string
+  expr 277:14   StructLitExpr  :: Wrap<Wrap<Label>>
+  expr 277:43   IdentExpr      :: Wrap<Label>
+  expr 278:13   StringLitExpr  :: string
+  expr 278:16   CallExpr       :: string
+  expr 278:16   FieldExpr      :: fn() -> string
+  expr 278:16   IdentExpr      :: Wrap<Label>
+  expr 278:36   CallExpr       :: string
+  expr 278:36   FieldExpr      :: fn() -> string
+  expr 278:36   IdentExpr      :: Wrap<Wrap<Label>>
+  expr 278:5    CallExpr       :: void
+  expr 278:5    IdentExpr      :: fn(T) -> void
+  expr 27:16    StringLitExpr  :: string
+  expr 27:19    FieldExpr      :: T
+  expr 27:19    IdentExpr      :: Box<T>
+  expr 27:34    FieldExpr      :: i32
+  expr 27:34    IdentExpr      :: Box<T>
+  expr 294:35   IdentExpr      :: T
+  expr 296:60   CallExpr       :: null | T
+  expr 296:60   IdentExpr      :: fn(T) -> null | T
+  expr 296:62   IdentExpr      :: T
+  expr 298:43   FieldExpr      :: T
+  expr 298:43   IdentExpr      :: Holder<T>
+  expr 301:23   SeqLitExpr     :: void[*]
+  expr 301:24   CallExpr       :: void
+  expr 301:24   IdentExpr      :: fn() -> void
+  expr 301:35   CallExpr       :: void
+  expr 301:35   IdentExpr      :: fn() -> void
+  expr 302:13   CallExpr       :: i64
+  expr 302:13   FieldExpr      :: fn() -> i64
+  expr 302:13   IdentExpr      :: void[*]
+  expr 302:5    CallExpr       :: void
+  expr 302:5    IdentExpr      :: fn(T) -> void
+  expr 303:18   CallExpr       :: void
+  expr 303:18   IdentExpr      :: fn() -> void
+  expr 303:5    CallExpr       :: void
+  expr 303:5    FieldExpr      :: fn(void) -> void
+  expr 303:5    IdentExpr      :: void[*]
+  expr 304:18   CallExpr       :: void
+  expr 304:18   IdentExpr      :: fn() -> void
+  expr 304:5    IdentExpr      :: void[*]
+  expr 304:5    IndexExpr      :: void
+  expr 305:13   CallExpr       :: i64
+  expr 305:13   FieldExpr      :: fn() -> i64
+  expr 305:13   IdentExpr      :: void[*]
+  expr 305:5    CallExpr       :: void
+  expr 305:5    IdentExpr      :: fn(T) -> void
+  expr 306:13   BinaryExpr     :: bool
+  expr 306:13   CallExpr       :: null | void
+  expr 306:13   IdentExpr      :: fn(T) -> null | T
+  expr 306:18   IdentExpr      :: void[*]
+  expr 306:18   IndexExpr      :: void
+  expr 306:33   IdentExpr      :: void
+  expr 306:5    CallExpr       :: void
+  expr 306:5    IdentExpr      :: fn(T) -> void
+  expr 307:13   BinaryExpr     :: bool
+  expr 307:13   CallExpr       :: null | void
+  expr 307:13   IdentExpr      :: fn(T) -> null | T
+  expr 307:18   CallExpr       :: void
+  expr 307:18   IdentExpr      :: fn() -> void
+  expr 307:32   IdentExpr      :: void
+  expr 307:5    CallExpr       :: void
+  expr 307:5    IdentExpr      :: fn(T) -> void
+  expr 308:13   BinaryExpr     :: bool
+  expr 308:13   CallExpr       :: null | void
+  expr 308:13   IdentExpr      :: fn(fn(T) -> null | T, T) -> null | T
+  expr 308:21   IdentExpr      :: fn(void) -> null | void
+  expr 308:27   CallExpr       :: void
+  expr 308:27   IdentExpr      :: fn() -> void
+  expr 308:41   IdentExpr      :: void
+  expr 308:5    CallExpr       :: void
+  expr 308:5    IdentExpr      :: fn(T) -> void
+  expr 309:15   StructLitExpr  :: Holder<void>
+  expr 309:39   CallExpr       :: void
+  expr 309:39   IdentExpr      :: fn() -> void
+  expr 310:20   CallExpr       :: void
+  expr 310:20   IdentExpr      :: fn() -> void
+  expr 310:5    FieldExpr      :: void
+  expr 310:5    IdentExpr      :: Holder<void>
+  expr 311:13   BinaryExpr     :: bool
+  expr 311:13   CallExpr       :: null | void
+  expr 311:13   IdentExpr      :: fn(Holder<T>) -> null | T
+  expr 311:18   IdentExpr      :: Holder<void>
+  expr 311:29   IdentExpr      :: void
+  expr 311:5    CallExpr       :: void
+  expr 311:5    IdentExpr      :: fn(T) -> void
+  expr 31:52    StructLitExpr  :: Box<T>
+  expr 31:64    IdentExpr      :: Box<T>
+  expr 31:78    BinaryExpr     :: i32
+  expr 31:78    FieldExpr      :: i32
+  expr 31:78    IdentExpr      :: Box<T>
+  expr 31:90    IdentExpr      :: i32
+  expr 323:44   BinaryExpr     :: i32
+  expr 323:44   CallExpr       :: i32
+  expr 323:44   FieldExpr      :: fn(Rhs) -> i32
+  expr 323:44   IdentExpr      :: Self
+  expr 323:56   IdentExpr      :: Rhs
+  expr 323:65   CallExpr       :: i32
+  expr 323:65   FieldExpr      :: fn(Rhs) -> i32
+  expr 323:65   IdentExpr      :: Self
+  expr 323:77   IdentExpr      :: Rhs
+  expr 329:43   BinaryExpr     :: i32
+  expr 329:43   FieldExpr      :: i32
+  expr 329:43   IdentExpr      :: N
+  expr 329:52   FieldExpr      :: i32
+  expr 329:52   IdentExpr      :: N
+  expr 334:34   BinaryExpr     :: Step
+  expr 334:34   CallExpr       :: Step
+  expr 334:34   FieldExpr      :: fn() -> Step
+  expr 334:34   IdentExpr      :: Self
+  expr 334:51   CallExpr       :: Step
+  expr 334:51   FieldExpr      :: fn() -> Step
+  expr 334:51   IdentExpr      :: Self
+  expr 340:34   FieldExpr      :: i32
+  expr 340:34   IdentExpr      :: Tick
+  expr 344:10   StructLitExpr  :: N
+  expr 345:10   StructLitExpr  :: N
+  expr 346:13   StringLitExpr  :: string
+  expr 346:16   CallExpr       :: i32
+  expr 346:16   FieldExpr      :: fn(N) -> i32
+  expr 346:16   IdentExpr      :: N
+  expr 346:24   IdentExpr      :: N
+  expr 346:5    CallExpr       :: void
+  expr 346:5    IdentExpr      :: fn(T) -> void
+  expr 347:10   StructLitExpr  :: Tick
+  expr 348:13   StringLitExpr  :: string
+  expr 348:16   CallExpr       :: i32
+  expr 348:16   FieldExpr      :: fn() -> i32
+  expr 348:16   IdentExpr      :: Tick
+  expr 348:5    CallExpr       :: void
+  expr 348:5    IdentExpr      :: fn(T) -> void
+  expr 34:13    CallExpr       :: string
+  expr 34:13    FieldExpr      :: fn() -> string
+  expr 34:13    StructLitExpr  :: Box<i64>
+  expr 34:5     CallExpr       :: void
+  expr 34:5     IdentExpr      :: fn(T) -> void
+  expr 354:13   StringLitExpr  :: string
+  expr 354:5    CallExpr       :: void
+  expr 354:5    IdentExpr      :: fn(T) -> void
+  expr 355:5    CallExpr       :: void
+  expr 355:5    IdentExpr      :: fn() -> void
+  expr 356:13   StringLitExpr  :: string
+  expr 356:5    CallExpr       :: void
+  expr 356:5    IdentExpr      :: fn(T) -> void
+  expr 357:5    CallExpr       :: void
+  expr 357:5    IdentExpr      :: fn() -> void
+  expr 358:13   StringLitExpr  :: string
+  expr 358:5    CallExpr       :: void
+  expr 358:5    IdentExpr      :: fn(T) -> void
+  expr 359:5    CallExpr       :: void
+  expr 359:5    IdentExpr      :: fn() -> void
+  expr 35:13    CallExpr       :: string
+  expr 35:13    FieldExpr      :: fn() -> string
+  expr 35:13    StructLitExpr  :: Box<f64>
+  expr 35:5     CallExpr       :: void
+  expr 35:5     IdentExpr      :: fn(T) -> void
+  expr 360:13   StringLitExpr  :: string
+  expr 360:5    CallExpr       :: void
+  expr 360:5    IdentExpr      :: fn(T) -> void
+  expr 361:5    CallExpr       :: void
+  expr 361:5    IdentExpr      :: fn() -> void
+  expr 362:13   StringLitExpr  :: string
+  expr 362:5    CallExpr       :: void
+  expr 362:5    IdentExpr      :: fn(T) -> void
+  expr 363:5    CallExpr       :: void
+  expr 363:5    IdentExpr      :: fn() -> void
+  expr 364:13   StringLitExpr  :: string
+  expr 364:5    CallExpr       :: void
+  expr 364:5    IdentExpr      :: fn(T) -> void
+  expr 365:5    CallExpr       :: void
+  expr 365:5    IdentExpr      :: fn() -> void
+  expr 366:13   StringLitExpr  :: string
+  expr 366:5    CallExpr       :: void
+  expr 366:5    IdentExpr      :: fn(T) -> void
+  expr 367:5    CallExpr       :: void
+  expr 367:5    IdentExpr      :: fn() -> void
+  expr 368:13   StringLitExpr  :: string
+  expr 368:5    CallExpr       :: void
+  expr 368:5    IdentExpr      :: fn(T) -> void
+  expr 369:5    CallExpr       :: void
+  expr 369:5    IdentExpr      :: fn() -> void
+  expr 36:13    CallExpr       :: string
+  expr 36:13    FieldExpr      :: fn() -> string
+  expr 36:13    StructLitExpr  :: Box<string>
+  expr 36:36    StringLitExpr  :: string
+  expr 36:5     CallExpr       :: void
+  expr 36:5     IdentExpr      :: fn(T) -> void
+  expr 370:13   StringLitExpr  :: string
+  expr 370:5    CallExpr       :: void
+  expr 370:5    IdentExpr      :: fn(T) -> void
+  expr 371:5    CallExpr       :: void
+  expr 371:5    IdentExpr      :: fn() -> void
+  expr 372:13   StringLitExpr  :: string
+  expr 372:5    CallExpr       :: void
+  expr 372:5    IdentExpr      :: fn(T) -> void
+  expr 373:5    CallExpr       :: void
+  expr 373:5    IdentExpr      :: fn() -> void
+  expr 37:13    CallExpr       :: Box<i64>
+  expr 37:13    IdentExpr      :: fn(Box<T>, i32) -> Box<T>
+  expr 37:19    StructLitExpr  :: Box<i64>
+  expr 37:39    BinaryExpr     :: i64
+  expr 38:13    StringLitExpr  :: string
+  expr 38:16    FieldExpr      :: i64
+  expr 38:16    IdentExpr      :: Box<i64>
+  expr 38:31    FieldExpr      :: i32
+  expr 38:31    IdentExpr      :: Box<i64>
+  expr 38:5     CallExpr       :: void
+  expr 38:5     IdentExpr      :: fn(T) -> void
+  expr 39:14    CallExpr       :: Box<i64 | null>
+  expr 39:14    IdentExpr      :: fn(Box<T>, i32) -> Box<T>
+  expr 39:20    StructLitExpr  :: Box<i64 | null>
+  expr 40:13    StringLitExpr  :: string
+  expr 40:16    BinaryExpr     :: bool
+  expr 40:16    FieldExpr      :: i64 | null
+  expr 40:16    IdentExpr      :: Box<i64 | null>
+  expr 40:40    FieldExpr      :: i32
+  expr 40:40    IdentExpr      :: Box<i64 | null>
+  expr 40:5     CallExpr       :: void
+  expr 40:5     IdentExpr      :: fn(T) -> void
+  expr 49:28    SeqLitExpr     :: U[*]
+  expr 60:36    StructLitExpr  :: Bag<T>
+  expr 60:54    SeqLitExpr     :: T[*]
+  expr 64:17    CallExpr       :: T[*]
+  expr 64:17    IdentExpr      :: fn() -> U[*]
+  expr 65:15    IdentExpr      :: T
+  expr 65:5     CallExpr       :: void
+  expr 65:5     FieldExpr      :: fn(T) -> void
+  expr 65:5     IdentExpr      :: T[*]
+  expr 66:15    IdentExpr      :: T
+  expr 66:5     CallExpr       :: void
+  expr 66:5     FieldExpr      :: fn(T) -> void
+  expr 66:5     IdentExpr      :: T[*]
+  expr 67:12    CallExpr       :: i32
+  expr 67:12    IdentExpr      :: type
+  expr 67:16    CallExpr       :: i64
+  expr 67:16    FieldExpr      :: fn() -> i64
+  expr 67:16    IdentExpr      :: T[*]
+  expr 71:16    CallExpr       :: Bag<T>
+  expr 71:16    FieldExpr      :: fn(i32) -> Bag<T>
+  expr 71:16    IdentExpr      :: Bag<T>
+  expr 72:18    IdentExpr      :: T
+  expr 72:5     CallExpr       :: void
+  expr 72:5     FieldExpr      :: T[*]
+  expr 72:5     FieldExpr      :: fn(T) -> void
+  expr 72:5     IdentExpr      :: Bag<T>
+  expr 73:12    CallExpr       :: i32
+  expr 73:12    IdentExpr      :: type
+  expr 73:16    CallExpr       :: i64
+  expr 73:16    FieldExpr      :: T[*]
+  expr 73:16    FieldExpr      :: fn() -> i64
+  expr 73:16    IdentExpr      :: Bag<T>
+  expr 77:13    CallExpr       :: i32
+  expr 77:13    IdentExpr      :: fn(T) -> i32
+  expr 77:5     CallExpr       :: void
+  expr 77:5     IdentExpr      :: fn(T) -> void
+  expr 78:13    CallExpr       :: i32
+  expr 78:13    IdentExpr      :: fn(T) -> i32
+  expr 78:18    StringLitExpr  :: string
+  expr 78:5     CallExpr       :: void
+  expr 78:5     IdentExpr      :: fn(T) -> void
+  expr 79:13    CallExpr       :: i32
+  expr 79:13    IdentExpr      :: fn(T) -> i32
+  expr 79:5     CallExpr       :: void
+  expr 79:5     IdentExpr      :: fn(T) -> void
+  expr 96:37    FieldExpr      :: i32[*]
+  expr 96:37    IdentExpr      :: Cell
+  expr 96:37    IndexExpr      :: i32
+  expr 96:48    IdentExpr      :: i64
