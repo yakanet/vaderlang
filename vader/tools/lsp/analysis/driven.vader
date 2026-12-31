@@ -195,7 +195,7 @@ settle :: fn(self: ServerState, root: string, known: DrivenProject, roots: strin
     forget_project_analyses(self, root)
     for [uri, _] in self.documents {
         path :: path_of_uri(uri) else continue
-        if is_inside(path, root) {
+        if !is_virt_uri(uri) && is_inside(path, root) {
             self.dirty.add(uri)
         }
     }

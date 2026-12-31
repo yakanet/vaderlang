@@ -100,6 +100,23 @@ test_the_server_reads_the_search_roots_a_driver_declares :: fn() -> void {
 }
 
 @test
+test_a_bytecode_dump_open_in_a_driven_project_is_never_analysed :: fn() -> void {
+    dir :: rooted_project("lsp_driven_dump")
+    assert_eq(described(dir).exit, 0)
+    client :: start_client(dir, "{}", RunOptions { .cwd = dir, .env = toolchain_env() })
+    dump :: file_uri("${dir}/main.virt")
+    client.send(did_open(dump, "not a module"))
+    uri :: file_uri("${dir}/src/main.vader")
+    client.send(did_open(uri, GREETED_MAIN))
+    // Published once the roots of the project are known, with every document they
+    // mark, the dump opened before it.
+    assert_eq(published_from(client, uri, 0), "")
+    close_client(client)
+    of_the_dump :: client.session.messages.any_match((m) -> publishes_for(m, dump))
+    assert(!of_the_dump, "the dump is published")
+}
+
+@test
 test_the_server_compiles_the_driver_of_another_toolchain_in_its_own_folder :: fn() -> void {
     dir :: rooted_project("lsp_driven_other_toolchain")
     assert_eq(described(dir).exit, 0)
