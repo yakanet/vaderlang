@@ -60,14 +60,20 @@ const TYPED_ARRAYS = {
 	f64: Float64Array
 };
 
-/** @param {Type} type @param {unknown} value */
+/**
+ * @param {Type} type
+ * @param {unknown} value
+ */
 function mismatch(type, value) {
 	let got = `${typeof value} ${String(value)}`;
 	if (ArrayBuffer.isView(value)) got = value.constructor.name;
 	return new TypeError(`expected ${JSON.stringify(type)}, got ${got}`);
 }
 
-/** @param {string} type @param {Flat} flat */
+/**
+ * @param {string} type
+ * @param {Flat} flat
+ */
 function scalar_of(type, flat) {
 	switch (type) {
 		case 'bool':
@@ -91,7 +97,11 @@ function scalar_of(type, flat) {
 	}
 }
 
-/** @param {string} type @param {any} value @returns {Flat} */
+/**
+ * @param {string} type
+ * @param {any} value
+ * @returns {Flat}
+ */
 function flat_scalar(type, value) {
 	if (type === 'bool' && typeof value === 'boolean') return Number(value);
 	if (type === 'char' && typeof value === 'string' && [...value].length === 1) return Number(value.codePointAt(0));
@@ -106,7 +116,11 @@ function flat_scalar(type, value) {
 	return Number(wrapped);
 }
 
-/** @param {LinearMemory} memory @param {number} at @param {string} type */
+/**
+ * @param {LinearMemory} memory
+ * @param {number} at
+ * @param {string} type
+ */
 function load_scalar({ view }, at, type) {
 	switch (type) {
 		case 's8':
@@ -133,7 +147,12 @@ function load_scalar({ view }, at, type) {
 	}
 }
 
-/** @param {LinearMemory} memory @param {number} at @param {string} type @param {unknown} value */
+/**
+ * @param {LinearMemory} memory
+ * @param {number} at
+ * @param {string} type
+ * @param {unknown} value
+ */
 function store_scalar({ view }, at, type, value) {
 	const flat = flat_scalar(type, value);
 	const [bytes, core] = SCALARS[type];
@@ -167,7 +186,10 @@ function store_scalar({ view }, at, type, value) {
 /** @type {Map<Type, Layout>} */
 const LAYOUTS = new Map();
 
-/** @param {Type} type @returns {Layout} */
+/**
+ * @param {Type} type
+ * @returns {Layout}
+ */
 export function layout_of(type) {
 	let layout = LAYOUTS.get(type);
 	if (layout === undefined) {
@@ -177,7 +199,10 @@ export function layout_of(type) {
 	return layout;
 }
 
-/** @param {Type} type @returns {Layout} */
+/**
+ * @param {Type} type
+ * @returns {Layout}
+ */
 function laid_out(type) {
 	if (type === 'string' || type.list) return { size: 8, align: 4, flat: ['i32', 'i32'] };
 	if (typeof type === 'string') {
@@ -196,7 +221,11 @@ function laid_out(type) {
 	return variant(Object.values(type.variant));
 }
 
-/** Elements one after the other. @param {Type[]} elements @returns {Layout} */
+/**
+ * Elements one after the other.
+ * @param {Type[]} elements
+ * @returns {Layout}
+ */
 function sequence(elements) {
 	const layouts = elements.map(layout_of);
 	const align = Math.max(1, ...layouts.map((layout) => layout.align));
@@ -209,7 +238,11 @@ function sequence(elements) {
 	return { size: aligned(end, align), align, flat: layouts.flatMap((layout) => layout.flat), elements, starts };
 }
 
-/** The position of a case, then what it carries. @param {Type[]} cases @returns {Layout} */
+/**
+ * The position of a case, then what it carries.
+ * @param {Type[]} cases
+ * @returns {Layout}
+ */
 function variant(cases) {
 	const carried = cases.filter((type) => type !== null).map(layout_of);
 	const position = case_bytes(cases.length);
@@ -222,24 +255,38 @@ function variant(cases) {
 	return { size, align, flat: ['i32', ...joined], cases, payload };
 }
 
-/** The core type two cases share a position as. @param {Core} a @param {Core} b @returns {Core} */
+/**
+ * The core type two cases share a position as.
+ * @param {Core} a
+ * @param {Core} b
+ * @returns {Core}
+ */
 function join(a, b) {
 	if (a === b) return a;
 	if ([a, b].every((core) => core === 'i32' || core === 'f32')) return 'i32';
 	return 'i64';
 }
 
-/** @param {number} at @param {number} align */
+/**
+ * @param {number} at
+ * @param {number} align
+ */
 const aligned = (at, align) => Math.ceil(at / align) * align;
 
-/** The bytes of the integer that holds `bits` bits. @param {number} bits */
+/**
+ * The bytes of the integer that holds `bits` bits.
+ * @param {number} bits
+ */
 function bytes_for(bits) {
 	if (bits <= 8) return 1;
 	if (bits <= 16) return 2;
 	return 4;
 }
 
-/** The bytes that hold one of `count` cases. @param {number} count */
+/**
+ * The bytes that hold one of `count` cases.
+ * @param {number} count
+ */
 const case_bytes = (count) => bytes_for(Math.log2(count));
 
 // ---- a value and its parts ------------------------------------------------------------
@@ -250,7 +297,11 @@ function text_in(value) {
 	return value;
 }
 
-/** The numbers of a list, an array of them checked into a typed one; null for a list of another type. @param {Type} type @param {unknown} value */
+/**
+ * The numbers of a list, an array of them checked into a typed one; null for a list of another type.
+ * @param {Type} type
+ * @param {unknown} value
+ */
 function numbers_in(type, value) {
 	const Typed = TYPED_ARRAYS[type.list];
 	if (Typed === undefined) return null;
@@ -258,13 +309,21 @@ function numbers_in(type, value) {
 	return Typed.from(items_in(type, value), (item) => flat_scalar(type.list, item));
 }
 
-/** @param {Type} type @param {unknown} value @returns {unknown[]} */
+/**
+ * @param {Type} type
+ * @param {unknown} value
+ * @returns {unknown[]}
+ */
 function items_in(type, value) {
 	if (!Array.isArray(value)) throw mismatch(type, value);
 	return value;
 }
 
-/** @param {Type} type @param {any} value @returns {unknown[]} */
+/**
+ * @param {Type} type
+ * @param {any} value
+ * @returns {unknown[]}
+ */
 function elements_in(type, value) {
 	if (type.tuple) {
 		if (!Array.isArray(value) || value.length !== type.tuple.length) throw mismatch(type, value);
@@ -274,13 +333,21 @@ function elements_in(type, value) {
 	return Object.keys(type.record).map((name) => value[name]);
 }
 
-/** @param {Type} type @param {unknown[]} elements */
+/**
+ * @param {Type} type
+ * @param {unknown[]} elements
+ */
 function made_of(type, elements) {
 	if (type.tuple) return elements;
 	return Object.fromEntries(Object.keys(type.record).map((name, i) => [name, elements[i]]));
 }
 
-/** The position of the case `value` is of, and what it carries. @param {Type} type @param {any} value @returns {[number, unknown]} */
+/**
+ * The position of the case `value` is of, and what it carries.
+ * @param {Type} type
+ * @param {any} value
+ * @returns {[number, unknown]}
+ */
 function opened(type, value) {
 	if (type.option) return [Number(value != null), value];
 	let position = -1;
@@ -295,7 +362,11 @@ function opened(type, value) {
 	return [position, carried];
 }
 
-/** @param {Type} type @param {number} position @param {unknown} carried */
+/**
+ * @param {Type} type
+ * @param {number} position
+ * @param {unknown} carried
+ */
 function closed(type, position, carried) {
 	if (type.enum) return type.enum[position];
 	if (type.option) return carried;
@@ -305,11 +376,18 @@ function closed(type, position, carried) {
 	return { tag, value: carried };
 }
 
-/** @param {Type} type @param {number} bits */
+/**
+ * @param {Type} type
+ * @param {number} bits
+ */
 const flags_of = (type, bits) =>
 	Object.fromEntries(type.flags.map((/** @type {string} */ name, /** @type {number} */ i) => [name, ((bits >>> i) & 1) === 1]));
 
-/** @param {Type} type @param {any} value @returns {number} */
+/**
+ * @param {Type} type
+ * @param {any} value
+ * @returns {number}
+ */
 function bits_of(type, value) {
 	if (value === null || typeof value !== 'object') throw mismatch(type, value);
 	let bits = 0;
@@ -321,7 +399,12 @@ function bits_of(type, value) {
 	return bits;
 }
 
-/** A copy of `value`, as the program would read it; throws when it is none of `type`. @param {Type} type @param {any} value @returns {unknown} */
+/**
+ * A copy of `value`, as the program would read it; throws when it is none of `type`.
+ * @param {Type} type
+ * @param {any} value
+ * @returns {unknown}
+ */
 export function copied(type, value) {
 	if (type === 'string') return text_in(value);
 	if (typeof type === 'string') return scalar_of(type, flat_scalar(type, value));
@@ -336,7 +419,10 @@ export function copied(type, value) {
 	return closed(type, position, cases[position] && copied(cases[position], carried));
 }
 
-/** @param {Type} type @param {unknown} value */
+/**
+ * @param {Type} type
+ * @param {unknown} value
+ */
 function copied_list(type, value) {
 	const numbers = numbers_in(type, value);
 	if (numbers === null) return Array.from(items_in(type, value), (item) => copied(type.list, item));
@@ -346,7 +432,13 @@ function copied_list(type, value) {
 
 // ---- values in the memory ---------------------------------------------------------------
 
-/** The value of `type` at `at`. @param {LinearMemory} memory @param {number} at @param {Type} type @returns {unknown} */
+/**
+ * The value of `type` at `at`.
+ * @param {LinearMemory} memory
+ * @param {number} at
+ * @param {Type} type
+ * @returns {unknown}
+ */
 export function load(memory, at, type) {
 	if (type === 'string') return memory.text(memory.u32(at), memory.u32(at + 4));
 	if (typeof type === 'string') return load_scalar(memory, at, type);
@@ -359,7 +451,12 @@ export function load(memory, at, type) {
 	return closed(type, position, carried && load(memory, at + payload, carried));
 }
 
-/** @param {LinearMemory} memory @param {number} at @param {Type} element @param {number} length */
+/**
+ * @param {LinearMemory} memory
+ * @param {number} at
+ * @param {Type} element
+ * @param {number} length
+ */
 function load_list(memory, at, element, length) {
 	const { size } = layout_of(element);
 	const Typed = TYPED_ARRAYS[element];
@@ -367,7 +464,13 @@ function load_list(memory, at, element, length) {
 	return Array.from({ length }, (_, i) => load(memory, at + i * size, element));
 }
 
-/** Write `value` at `at`, what it points to in room of the program's. @param {LinearMemory} memory @param {number} at @param {Type} type @param {any} value */
+/**
+ * Write `value` at `at`, what it points to in room of the program's.
+ * @param {LinearMemory} memory
+ * @param {number} at
+ * @param {Type} type
+ * @param {any} value
+ */
 export function store(memory, at, type, value) {
 	if (type === 'string') return memory.set_string(at, text_in(value));
 	if (typeof type === 'string') return store_scalar(memory, at, type, value);
@@ -383,7 +486,12 @@ export function store(memory, at, type, value) {
 	if (cases[position] !== null) store(memory, at + payload, cases[position], carried);
 }
 
-/** @param {LinearMemory} memory @param {number} at @param {Type} type @param {any} value */
+/**
+ * @param {LinearMemory} memory
+ * @param {number} at
+ * @param {Type} type
+ * @param {any} value
+ */
 function store_list(memory, at, type, value) {
 	const numbers = numbers_in(type, value);
 	if (numbers !== null) return memory.set_numbers(at, numbers);
@@ -391,16 +499,31 @@ function store_list(memory, at, type, value) {
 	memory.set_list(at, items_in(type, value), size, (item_at, item) => store(memory, item_at, type.list, item), align);
 }
 
-/** @param {LinearMemory} memory @param {number} at @param {number} bytes */
+/**
+ * @param {LinearMemory} memory
+ * @param {number} at
+ * @param {number} bytes
+ */
 const load_unsigned = (memory, at, bytes) => Number(load_scalar(memory, at, `u${bytes * 8}`));
-/** @param {LinearMemory} memory @param {number} at @param {number} bytes @param {number} value */
+/**
+ * @param {LinearMemory} memory
+ * @param {number} at
+ * @param {number} bytes
+ * @param {number} value
+ */
 const store_unsigned = (memory, at, bytes, value) => store_scalar(memory, at, `u${bytes * 8}`, value);
 
 // ---- flat values ----------------------------------------------------------------------
 
 const scratch = new DataView(new ArrayBuffer(8));
 
-/** `flat`, held as `joined`, as the `core` it stands for. @param {Flat} flat @param {Core} joined @param {Core} core @returns {Flat} */
+/**
+ * `flat`, held as `joined`, as the `core` it stands for.
+ * @param {Flat} flat
+ * @param {Core} joined
+ * @param {Core} core
+ * @returns {Flat}
+ */
 function parted(flat, joined, core) {
 	if (joined === core) return flat;
 	scratch.setBigInt64(0, BigInt(flat), true);
@@ -411,7 +534,10 @@ function parted(flat, joined, core) {
 
 /**
  * The value of `type` at the head of `flat`, which it is taken off.
- * @param {LinearMemory} memory @param {Type} type @param {Flat[]} flat @returns {unknown}
+ * @param {LinearMemory} memory
+ * @param {Type} type
+ * @param {Flat[]} flat
+ * @returns {unknown}
  */
 export function lift(memory, type, flat) {
 	const next = () => /** @type {Flat} */ (flat.shift());
@@ -430,7 +556,12 @@ export function lift(memory, type, flat) {
 	return closed(type, position, lift(memory, carried, own));
 }
 
-/** `value`, whose type flattens to one core value. @param {Type} type @param {unknown} value @returns {Flat} */
+/**
+ * `value`, whose type flattens to one core value.
+ * @param {Type} type
+ * @param {unknown} value
+ * @returns {Flat}
+ */
 export function lower_one(type, value) {
 	if (typeof type === 'string') return flat_scalar(type, value);
 	const { elements, cases } = layout_of(type);

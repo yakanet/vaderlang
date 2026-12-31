@@ -68,7 +68,11 @@ function canonical_builtins(memory, handles, threads, table) {
 	const drop = (handle) => handles.drop(handle);
 
 	// Hand the thread an event of `set`, written at `at`; 0 when there is none.
-	/** @param {WaitableSet} set @param {number} at @returns {number} */
+	/**
+	 * @param {WaitableSet} set
+	 * @param {number} at
+	 * @returns {number}
+	 */
 	const take_event = (set, at) => {
 		const handle = [...set.members].find((member) => handles.get(member).event);
 		if (handle === undefined) return 0;
@@ -87,26 +91,40 @@ function canonical_builtins(memory, handles, threads, table) {
 			const stream = { sink: null };
 			return BigInt(handles.add(stream)) | (BigInt(handles.add(stream)) << 32n);
 		},
-		/** @param {number} writable @param {number} at @param {number} length */
+		/**
+		 * @param {number} writable
+		 * @param {number} at
+		 * @param {number} length
+		 */
 		'stream.write': (writable, at, length) => {
 			handles.get(writable).sink(memory.bytes(at, length).slice());
 			return length << 4;
 		},
-		/** @param {number} readable @param {number} at @param {number} max */
+		/**
+		 * @param {number} readable
+		 * @param {number} at
+		 * @param {number} max
+		 */
 		'stream.read': (readable, at, max) => copy_status(handles.get(readable).copy(at, max)),
 		// Only a stream that waits has a read to cancel.
 		/** @param {number} readable */
 		'stream.cancel-read': (readable) => handles.get(readable).cancel(),
 		'stream.drop-readable': drop,
 		'stream.drop-writable': drop,
-		/** @param {number} future @param {number} at */
+		/**
+		 * @param {number} future
+		 * @param {number} at
+		 */
 		'future.read': (future, at) => {
 			handles.get(future).set(at);
 			return 0;
 		},
 		'future.drop-readable': drop,
 		'waitable-set.new': () => handles.add({ members: new Set(), waiter: null }),
-		/** @param {number} waitable @param {number} set */
+		/**
+		 * @param {number} waitable
+		 * @param {number} set
+		 */
 		'waitable.join': (waitable, set) => {
 			const joining = handles.get(waitable);
 			if (handles.has(joining.set)) handles.get(joining.set).members.delete(waitable);
@@ -114,7 +132,10 @@ function canonical_builtins(memory, handles, threads, table) {
 			if (set) handles.get(set).members.add(waitable);
 		},
 		'waitable-set.wait': new WebAssembly.Suspending(
-			/** @param {number} handle @param {number} at */
+			/**
+			 * @param {number} handle
+			 * @param {number} at
+			 */
 			(handle, at) => {
 				/** @type {WaitableSet} */
 				const set = handles.get(handle);
@@ -124,12 +145,18 @@ function canonical_builtins(memory, handles, threads, table) {
 				return threads.suspend().then(() => take_event(set, at));
 			}
 		),
-		/** @param {number} handle @param {number} at */
+		/**
+		 * @param {number} handle
+		 * @param {number} at
+		 */
 		'waitable-set.poll': (handle, at) => take_event(handles.get(handle), at),
 		'waitable-set.drop': drop,
 		'subtask.cancel': () => CALL_RETURNED,
 		'subtask.drop': drop,
-		/** @param {number} slot @param {number} argument */
+		/**
+		 * @param {number} slot
+		 * @param {number} argument
+		 */
 		'thread.new-indirect': (slot, argument) => threads.create(table?.get(slot), argument),
 		/** @param {number} index */
 		'thread.resume-later': (index) => threads.resume_later(index),
@@ -223,7 +250,10 @@ const RANDOM_CHUNK = 65536;
 /** @param {LinearMemory} memory */
 const random = (memory) => ({
 	[`wasi:random/random${WASI_VERSION}`]: {
-		/** @param {bigint} length @param {number} at */
+		/**
+		 * @param {bigint} length
+		 * @param {number} at
+		 */
 		'get-random-bytes': (length, at) => {
 			const bytes = new Uint8Array(Number(length));
 			for (let from = 0; from < bytes.length; from += RANDOM_CHUNK) {

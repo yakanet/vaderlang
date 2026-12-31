@@ -75,13 +75,19 @@ function lowered(name, { params, result, async: waits }, call, memory, handles, 
 		return /** @type {any[]} */ (lift(memory, taken, flat));
 	};
 
-	/** @param {unknown} error @returns {never} */
+	/**
+	 * @param {unknown} error
+	 * @returns {never}
+	 */
 	const fail = (error) => {
 		let reason = error;
 		if (error instanceof Error) reason = error.message;
 		throw new Error(`${name}: ${reason}`, { cause: error });
 	};
-	/** @template {any[]} A, R @param {(...args: A) => R} step */
+	/**
+	 * @template {any[]} A, R
+	 * @param {(...args: A) => R} step
+	 */
 	const named =
 		(step) =>
 		(/** @type {A} */ ...args) => {
@@ -175,12 +181,18 @@ class Stop {
 	/** Why the program stops, once it says so. @type {string | undefined} */
 	#reason;
 
-	/** The first reason is the one: a defer that runs after it may stop too. @param {string} reason */
+	/**
+	 * The first reason is the one: a defer that runs after it may stop too.
+	 * @param {string} reason
+	 */
 	says(reason) {
 		this.#reason ??= reason;
 	}
 
-	/** What `start` is rejected with for `error`, which ended the program. @param {unknown} error */
+	/**
+	 * What `start` is rejected with for `error`, which ended the program.
+	 * @param {unknown} error
+	 */
 	error_for(error) {
 		if (this.#reason === undefined) return error;
 		return new Error(this.#reason, { cause: error });

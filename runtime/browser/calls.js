@@ -60,7 +60,10 @@ export class Calls {
 		});
 	}
 
-	/** The functions the arguments and the results cross through. @returns {{ signatures: Signatures, functions: Functions }} */
+	/**
+	 * The functions the arguments and the results cross through.
+	 * @returns {{ signatures: Signatures, functions: Functions }}
+	 */
 	interfaces() {
 		/** @type {Signatures[string]} */
 		const signatures = {};
@@ -82,7 +85,11 @@ export class Calls {
 		};
 	}
 
-	/** A wrong argument rejects the call, which the program never hears of. @param {string} name @param {unknown[]} args */
+	/**
+	 * A wrong argument rejects the call, which the program never hears of.
+	 * @param {string} name
+	 * @param {unknown[]} args
+	 */
 	async #call(name, args) {
 		if (this.#ended) throw this.#ended.reason;
 		const params = Object.entries(this.#published[name].params);
@@ -103,7 +110,10 @@ export class Calls {
 		});
 	}
 
-	/** The next call of the page; the first request says that `main` is over. @returns {Promise<[string, number]>} */
+	/**
+	 * The next call of the page; the first request says that `main` is over.
+	 * @returns {Promise<[string, number]>}
+	 */
 	next() {
 		if (!this.#started) {
 			this.#started = true;
@@ -116,7 +126,11 @@ export class Calls {
 		});
 	}
 
-	/** The program takes each argument once: the call keeps none it has. @param {number} number @param {number} i */
+	/**
+	 * The program takes each argument once: the call keeps none it has.
+	 * @param {number} number
+	 * @param {number} i
+	 */
 	#take(number, i) {
 		const args = this.#running.get(number)?.args ?? [];
 		const taken = args[i];
@@ -124,13 +138,19 @@ export class Calls {
 		return taken;
 	}
 
-	/** @param {number} number @param {unknown} value */
+	/**
+	 * @param {number} number
+	 * @param {unknown} value
+	 */
 	#answer(number, value) {
 		this.#running.get(number)?.resolve(value);
 		this.#running.delete(number);
 	}
 
-	/** The program has ended: no call will have its answer. @param {unknown} reason */
+	/**
+	 * The program has ended: no call will have its answer.
+	 * @param {unknown} reason
+	 */
 	#end(reason) {
 		this.#ended = { reason };
 		// No promise says it to the page.

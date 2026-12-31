@@ -51,27 +51,44 @@ export function filesystem(memory, handles, files) {
 		memory.set_u8(at, 0);
 		return CALL_RETURNED;
 	};
-	/** @param {number} at @param {number} error @param {number} payload */
+	/**
+	 * @param {number} at
+	 * @param {number} error
+	 * @param {number} payload
+	 */
 	const fail = (at, error, payload = PAYLOAD) => {
 		memory.set_u8(at, 1);
 		memory.set_u8(at + payload, error);
 		return CALL_RETURNED;
 	};
-	/** @param {number} descriptor @returns {string} */
+	/**
+	 * @param {number} descriptor
+	 * @returns {string}
+	 */
 	const path_of = (descriptor) => handles.get(descriptor).path;
-	/** @param {number} folder @param {number} at @param {number} length */
+	/**
+	 * @param {number} folder
+	 * @param {number} at
+	 * @param {number} length
+	 */
 	const path_at = (folder, at, length) => resolve_path(path_of(folder), memory.text(at, length));
 
 	/** @param {string} path */
 	const bytes_of = (path) => files.get(path)?.bytes ?? new Uint8Array(0);
-	/** @param {number} at @param {string} path */
+	/**
+	 * @param {number} at
+	 * @param {string} path
+	 */
 	const remove = (at, path) => {
 		if (files.get(path) === undefined) return fail(at, NO_ENTRY);
 		files.remove(path);
 		return succeed(at);
 	};
 
-	/** @param {number} at @param {string} path */
+	/**
+	 * @param {number} at
+	 * @param {string} path
+	 */
 	const stat = (at, path) => {
 		const node = files.get(path);
 		if (node === undefined) return fail(at, NO_ENTRY, STAT_PAYLOAD);
@@ -83,7 +100,11 @@ export function filesystem(memory, handles, files) {
 	};
 
 	// Write what comes through `stream` to the file `path`, from `offset` on.
-	/** @param {number} stream @param {string} path @param {number} offset */
+	/**
+	 * @param {number} stream
+	 * @param {string} path
+	 * @param {number} offset
+	 */
 	const write_from = (stream, path, offset) => {
 		const file = /** @type {import('./files.js').File} */ (files.get(path));
 		let end = offset;
@@ -97,7 +118,10 @@ export function filesystem(memory, handles, files) {
 		return handles.add(success(memory));
 	};
 
-	/** @param {number} at @param {[string, import('./files.js').File | null]} entry */
+	/**
+	 * @param {number} at
+	 * @param {[string, import('./files.js').File | null]} entry
+	 */
 	const set_directory_entry = (at, [name, node]) => {
 		memory.bytes(at, DIRECTORY_ENTRY_SIZE).fill(0);
 		memory.set_u8(at, descriptor_type(node));
@@ -116,18 +140,32 @@ export function filesystem(memory, handles, files) {
 		[`wasi:filesystem/types${WASI_VERSION}`]: {
 			/** @param {number} descriptor */
 			'[resource-drop]descriptor': (descriptor) => handles.drop(descriptor),
-			/** @param {number} descriptor @param {bigint} offset @param {number} at */
+			/**
+			 * @param {number} descriptor
+			 * @param {bigint} offset
+			 * @param {number} at
+			 */
 			'[method]descriptor.read-via-stream': (descriptor, offset, at) =>
 				set_reading(memory, handles, at, byte_stream(memory, bytes_of(path_of(descriptor)), Number(offset))),
-			/** @param {number} descriptor @param {number} stream @param {bigint} offset */
+			/**
+			 * @param {number} descriptor
+			 * @param {number} stream
+			 * @param {bigint} offset
+			 */
 			'[method]descriptor.write-via-stream': (descriptor, stream, offset) =>
 				write_from(stream, path_of(descriptor), Number(offset)),
-			/** @param {number} descriptor @param {number} stream */
+			/**
+			 * @param {number} descriptor
+			 * @param {number} stream
+			 */
 			'[method]descriptor.append-via-stream': (descriptor, stream) => {
 				const path = path_of(descriptor);
 				return write_from(stream, path, bytes_of(path).length);
 			},
-			/** @param {number} descriptor @param {number} at */
+			/**
+			 * @param {number} descriptor
+			 * @param {number} at
+			 */
 			'[method]descriptor.read-directory': (descriptor, at) =>
 				set_reading(
 					memory,
@@ -135,20 +173,37 @@ export function filesystem(memory, handles, files) {
 					at,
 					list_stream(files.list(path_of(descriptor)), DIRECTORY_ENTRY_SIZE, set_directory_entry)
 				),
-			/** @param {number} folder @param {number} text @param {number} length @param {number} at */
+			/**
+			 * @param {number} folder
+			 * @param {number} text
+			 * @param {number} length
+			 * @param {number} at
+			 */
 			'[method]descriptor.create-directory-at': (folder, text, length, at) => {
 				const path = path_at(folder, text, length);
 				if (files.get(path) !== undefined) return fail(at, EXIST);
 				files.make_folder(path);
 				return succeed(at);
 			},
-			/** @param {number} descriptor @param {number} at */
+			/**
+			 * @param {number} descriptor
+			 * @param {number} at
+			 */
 			'[method]descriptor.stat': (descriptor, at) => stat(at, path_of(descriptor)),
-			/** @param {number} folder @param {number} _flags @param {number} text @param {number} length @param {number} at */
+			/**
+			 * @param {number} folder
+			 * @param {number} _flags
+			 * @param {number} text
+			 * @param {number} length
+			 * @param {number} at
+			 */
 			'[method]descriptor.stat-at': (folder, _flags, text, length, at) =>
 				stat(at, path_at(folder, text, length)),
 			// Its parameters are too many to come flat: they are a record in the memory.
-			/** @param {number} params @param {number} at */
+			/**
+			 * @param {number} params
+			 * @param {number} at
+			 */
 			'[method]descriptor.open-at': (params, at) => {
 				const path = path_at(memory.u32(params), memory.u32(params + 8), memory.u32(params + 12));
 				const [flags] = memory.bytes(params + 16, 1);
@@ -161,20 +216,33 @@ export function filesystem(memory, handles, files) {
 				memory.set_u32(at + PAYLOAD, handles.add({ path }));
 				return succeed(at);
 			},
-			/** @param {number} folder @param {number} text @param {number} length @param {number} at */
+			/**
+			 * @param {number} folder
+			 * @param {number} text
+			 * @param {number} length
+			 * @param {number} at
+			 */
 			'[method]descriptor.remove-directory-at': (folder, text, length, at) => {
 				const path = path_at(folder, text, length);
 				if (files.get(path)) return fail(at, NOT_DIRECTORY);
 				if (files.list(path).length > 0) return fail(at, NOT_EMPTY);
 				return remove(at, path);
 			},
-			/** @param {number} folder @param {number} text @param {number} length @param {number} at */
+			/**
+			 * @param {number} folder
+			 * @param {number} text
+			 * @param {number} length
+			 * @param {number} at
+			 */
 			'[method]descriptor.unlink-file-at': (folder, text, length, at) => {
 				const path = path_at(folder, text, length);
 				if (files.get(path) === null) return fail(at, IS_DIRECTORY);
 				return remove(at, path);
 			},
-			/** @param {number} params @param {number} at */
+			/**
+			 * @param {number} params
+			 * @param {number} at
+			 */
 			'[method]descriptor.rename-at': (params, at) => {
 				const from = path_at(memory.u32(params), memory.u32(params + 4), memory.u32(params + 8));
 				const to = path_at(memory.u32(params + 12), memory.u32(params + 16), memory.u32(params + 20));

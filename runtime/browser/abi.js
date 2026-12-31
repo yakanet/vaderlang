@@ -49,12 +49,18 @@ export class LinearMemory {
 		return new DataView(this.#memory.buffer);
 	}
 
-	/** @param {number} at @param {number} length */
+	/**
+	 * @param {number} at
+	 * @param {number} length
+	 */
 	bytes(at, length) {
 		return new Uint8Array(this.#memory.buffer, at, length);
 	}
 
-	/** @param {number} at @param {number} length */
+	/**
+	 * @param {number} at
+	 * @param {number} length
+	 */
 	text(at, length) {
 		return decoder.decode(this.bytes(at, length));
 	}
@@ -64,27 +70,43 @@ export class LinearMemory {
 		return this.view.getUint32(at, true);
 	}
 
-	/** @param {number} at @param {number} value */
+	/**
+	 * @param {number} at
+	 * @param {number} value
+	 */
 	set_u8(at, value) {
 		this.view.setUint8(at, value);
 	}
 
-	/** @param {number} at @param {number} value */
+	/**
+	 * @param {number} at
+	 * @param {number} value
+	 */
 	set_u32(at, value) {
 		this.view.setUint32(at, value, true);
 	}
 
-	/** @param {number} at @param {number} value */
+	/**
+	 * @param {number} at
+	 * @param {number} value
+	 */
 	set_u64(at, value) {
 		this.view.setBigUint64(at, BigInt(value), true);
 	}
 
-	/** @param {number} at @param {string} text */
+	/**
+	 * @param {number} at
+	 * @param {string} text
+	 */
 	set_string(at, text) {
 		this.set_numbers(at, encoder.encode(text));
 	}
 
-	/** The numbers of a list, copied whole. @param {number} at @param {Numbers} numbers */
+	/**
+	 * The numbers of a list, copied whole.
+	 * @param {number} at
+	 * @param {Numbers} numbers
+	 */
 	set_numbers(at, numbers) {
 		const { buffer, byteOffset, byteLength, BYTES_PER_ELEMENT } = numbers;
 		const room = this.#room(BYTES_PER_ELEMENT, byteLength);
@@ -108,7 +130,10 @@ export class LinearMemory {
 		this.set_u32(at + 4, items.length);
 	}
 
-	/** @param {number} align @param {number} size */
+	/**
+	 * @param {number} align
+	 * @param {number} size
+	 */
 	#room(align, size) {
 		if (size === 0) return align;
 		return this.#realloc(0, 0, align, size);
@@ -260,7 +285,10 @@ export class LateStream extends Waitable {
 		this.#come = byte_stream(memory, new Uint8Array(0));
 	}
 
-	/** @param {number} at @param {number} max */
+	/**
+	 * @param {number} at
+	 * @param {number} max
+	 */
 	copy(at, max) {
 		const copied = this.#come.copy(at, max);
 		if (copied !== 0 || this.#ended) return copied;

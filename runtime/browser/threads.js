@@ -29,7 +29,10 @@ export class Threads {
 		this.#fail = reject;
 	});
 
-	/** Stop the program. @param {unknown} reason */
+	/**
+	 * Stop the program.
+	 * @param {unknown} reason
+	 */
 	fail(reason) {
 		this.#fail(reason);
 	}
