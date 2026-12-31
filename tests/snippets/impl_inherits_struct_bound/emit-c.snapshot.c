@@ -210,40 +210,28 @@ static int32_t snippet$main(void) {
 }
 
 static int64_t snippet$snippet_shelf$Sorted$Size$size__AnyObject(void* l0) {
-	vader_string_t t0 = 0;
+	vader_string_t t0;
 	int64_t t1;
-	static const vader_gc_shape_t gc_shape = { .nraw = 1u, .natoms = 1u };
-	void* gc_roots[2] = { &l0, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
 	t0 = snippet_shelf$Named$name$$dispatch(vader_ref_box(((vader_struct_snippet_shelf$Sorted__AnyObject_t*) l0)->f_item));
 	t1 = std_core$len_1(t0);
-	{ int64_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
+	return t1;
 }
 
 static int64_t snippet$snippet_shelf$Sorted$Width$width__AnyObject(void* l0) {
-	vader_string_t t0 = 0;
+	vader_string_t t0;
 	int64_t t1, t2;
-	static const vader_gc_shape_t gc_shape = { .nraw = 1u, .natoms = 1u };
-	void* gc_roots[2] = { &l0, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
 	t0 = snippet_shelf$Named$name$$dispatch(vader_ref_box(((vader_struct_snippet_shelf$Sorted__AnyObject_t*) l0)->f_item));
 	t1 = std_core$len_1(t0);
 	t2 = vader_chk_mul(i64, t1, INT64_C(2));
-	{ int64_t __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
+	return t2;
 }
 
 static int64_t snippet$Pair$Size$size__AnyObject(void* l0) {
-	vader_string_t t0 = 0;
+	vader_string_t t0;
 	int64_t t1;
-	static const vader_gc_shape_t gc_shape = { .nraw = 1u, .natoms = 1u };
-	void* gc_roots[2] = { &l0, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
 	t0 = snippet_shelf$Named$name$$dispatch(vader_ref_box(((vader_struct_snippet$Pair__AnyObject_t*) l0)->f_left));
 	t1 = std_core$len_1(t0);
-	{ int64_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
+	return t1;
 }
 
 static int64_t snippet$measure__AnyObject(void* l0) {

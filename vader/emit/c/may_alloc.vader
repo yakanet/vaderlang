@@ -2,10 +2,11 @@
 //
 // A function that may not reaches no GC safepoint and skips the shadow-stack
 // prologue. `op_may_collect` classifies every op, `compute_may_alloc` closes the
-// answer over the direct calls.
+// answer over the direct calls and the implementations a virtual call may run.
 
 module "vader/emit/c"
 
+import "std/collections"
 import "std/iter"
 import "vader/core/bytecode"
 import "vader/support/fixpoint"
@@ -19,28 +20,56 @@ Bc :: import "vader/core/bytecode"
 /// (`inc(x) = x + 1`, accessors, predicates) ; one that may still skips it
 /// when it is a tail forwarder (`needs_frame`). Direct allocators are the
 /// heap `struct.new`, array ops, string concat, the builder family,
-/// `make_closure`, the conservative indirect callers (`call.indirect` /
-/// `virtual.call`), and a `call.import` unless its host never collects ;
-/// transitive via any direct `call` to a fn that may: the smallest fixed
-/// point over the direct calls (`solve_reachability`).
+/// `make_closure`, the conservative `call.indirect`, and a `call.import` unless
+/// its host never collects ; transitive via any `call` to a fn that may, and any
+/// `virtual.call` whose vtable row names one: the smallest fixed point over the
+/// calls (`solve_reachability`).
 ///
 /// @param fns                 the module's functions.
+/// @param vtables             the module's vtables, which the dispatchers switch
+///                            over: a virtual call runs nothing else.
 /// @param import_may_collect  per import, whether calling it can collect
 ///                            (`imports_may_collect`).
 /// @return                    per function of `fns`, whether it may.
-compute_may_alloc :: fn(fns: BcFunction[], import_may_collect: bool[]) -> bool[*] {
+compute_may_alloc :: fn(fns: BcFunction[], vtables: VtableRow[], import_may_collect: bool[]) -> bool[*] {
+    implementations :: Map<string, i32[]> {}
+    for row in vtables {
+        implementations[row.key] = row.entries.map((e) -> e.fn_index).collect()
+    }
     may_alloc :: fns.map((f) -> fn_has_direct_alloc(f, import_may_collect)).collect()
-    solve_reachability(Graph { .successors = fns.map(direct_callees).collect() }, may_alloc)
+    successors :: fns.map((f) -> known_callees(f, implementations)).collect()
+    solve_reachability(Graph { .successors }, may_alloc)
     return may_alloc
 }
 
-// The functions `fn_decl` calls directly (`call`), once per call.
-direct_callees :: fn(fn_decl: BcFunction) -> i32[] {
+// The functions `fn_decl` may call by a `call` or a `virtual.call`, once per
+// call. A key without a row has no implementation: its call never returns.
+known_callees :: fn(fn_decl: BcFunction, implementations: Map<string, i32[]>) -> i32[*] {
     callees: i32[*]: []
-    for op in fn_decl.body.filter_is<Bc.Call>() {
-        callees.push(op.function_index)
+    for op in fn_decl.body {
+        if op is Bc.Call {
+            callees.push(op.function_index)
+        } else if op is Bc.VirtualCall {
+            callees.push_all(implementations[op.vtable_key] else [])
+        }
     }
     return callees
+}
+
+// Whether the call `op` can trigger a collection, by what it runs ; false for an
+// op that calls nothing.
+// @partial: only these ops call a function.
+call_may_collect :: fn(ctx: EmitCtx, op: Bc.Op) -> bool = @partial match op {
+    is Bc.Call         -> ctx.may_alloc[op.function_index]
+    is Bc.VirtualCall  -> virtual_call_may_collect(ctx, op.vtable_key)
+    is Bc.CallImport   -> ctx.import_may_collect[op.index]
+    is Bc.CallIndirect -> true
+    _                  -> false
+}
+
+virtual_call_may_collect :: fn(ctx: EmitCtx, key: string) -> bool {
+    row :: find_vtable_row(ctx, key) else return false
+    return row.entries.any_match((e) -> ctx.may_alloc[e.fn_index])
 }
 
 /// True when the fn builds a GC struct on the C stack (`struct.new` with the
@@ -71,11 +100,63 @@ imports_may_collect :: fn(imports: BcImport[]) -> bool[*] =
 // T3013 forces every future variant to be classified here. Keep the arms in sync
 // with the runtime: an op belongs in the `true` arm iff its emitted C reaches
 // `vader_gc_alloc` (directly or transitively). A host call answers for its host:
-// `import_may_collect` holds `service_may_collect` per import.
+// `import_may_collect` holds `service_may_collect` per import. A `call` and a
+// `virtual.call` answer false, the verdict being that of the functions they run
+// (`call_may_collect`).
 op_may_collect :: fn(op: Bc.Op, import_may_collect: bool[]) -> bool = match op {
     is Bc.StructNew -> !op.stack
     is Bc.CallImport -> import_may_collect[op.index]
-    is Bc.BufferNew | Bc.ArrayNew | Bc.ArrayPush | Bc.ArrayReserve | Bc.ArrayRepeat | Bc.ArrayPushAll | Bc.ArraySlice | Bc.BufferToString | Bc.MakeClosure | Bc.CallIndirect | Bc.VirtualCall | Bc.FnAddr -> true
+    is Bc.BufferNew | Bc.ArrayNew | Bc.ArrayPush | Bc.ArrayReserve | Bc.ArrayRepeat | Bc.ArrayPushAll | Bc.ArraySlice | Bc.BufferToString | Bc.MakeClosure | Bc.CallIndirect | Bc.FnAddr -> true
     is Bc.GlobalGet | Bc.GlobalSet -> false
-    is Bc.Unreachable | Bc.I32Const | Bc.LocalGet | Bc.LocalSet | Bc.LocalTee | Bc.StringConst | Bc.NullConst | Bc.VoidConst | Bc.BoolConst | Bc.CharConst | Bc.F64Const | Bc.I64Const | Bc.Call | Bc.FnRef | Bc.StructGet | Bc.StructSet | Bc.UnionFieldGet | Bc.UnionFieldSet | Bc.ArrayGet | Bc.ArraySet | Bc.ArrayLen | Bc.DataConst | Bc.RefCast | Bc.Retag | Bc.Convert | Bc.TypeCheck | Bc.DeferPush | Bc.DeferPopExec | Bc.I32Add | Bc.I32Sub | Bc.I32Mul | Bc.I32Div | Bc.I32Mod | Bc.I32Eq | Bc.I32Ne | Bc.I32Lt | Bc.I32Le | Bc.I32Gt | Bc.I32Ge | Bc.I32Neg | Bc.I32BitNot | Bc.I32BitAnd | Bc.I32BitOr | Bc.I32BitXor | Bc.I32Shl | Bc.I32Shr | Bc.I32ShrU | Bc.U32Div | Bc.U32Mod | Bc.U32Lt | Bc.U32Le | Bc.U32Gt | Bc.U32Ge | Bc.I64Add | Bc.I64Sub | Bc.I64Mul | Bc.I64Div | Bc.I64Mod | Bc.I64Neg | Bc.I64Eq | Bc.I64Ne | Bc.I64Lt | Bc.I64Le | Bc.I64Gt | Bc.I64Ge | Bc.U64Div | Bc.U64Mod | Bc.U64Lt | Bc.U64Le | Bc.U64Gt | Bc.U64Ge | Bc.I64Shl | Bc.I64Shr | Bc.I64ShrU | Bc.I64BitAnd | Bc.I64BitOr | Bc.I64BitXor | Bc.I64BitNot | Bc.F64Add | Bc.F64Sub | Bc.F64Mul | Bc.F64Div | Bc.F64Neg | Bc.F32Add | Bc.F32Sub | Bc.F32Mul | Bc.F32Div | Bc.F64Eq | Bc.F64Ne | Bc.F64Lt | Bc.F64Le | Bc.F64Gt | Bc.F64Ge | Bc.BoolEq | Bc.BoolNe | Bc.BoolNot | Bc.StringEq | Bc.StringNe | Bc.StringCompare | Bc.RefEq | Bc.RefNe | Bc.Drop | Bc.Block | Bc.Loop | Bc.If | Bc.Else | Bc.End | Bc.Branch | Bc.BranchIf | Bc.Return | Bc.LoadU8 | Bc.StoreU8 | Bc.LoadSlotI32 | Bc.LoadSlotI64 | Bc.LoadSlotF64 | Bc.StoreSlotI32 | Bc.StoreSlotI64 | Bc.StoreSlotF64 | Bc.MemoryCopy | Bc.BufferWriteString | Bc.F64ToBits | Bc.BitsToF64 | Bc.F32ToBits | Bc.BitsToF32 | Bc.ArrayCopy | Bc.ArrayRemoveLast | Bc.ArrayClear | Bc.CheckedArith | Bc.CheckedNeg | Bc.StringByteLen | Bc.StringByteAt | Bc.StringByteSlice | Bc.StringIsAscii | Bc.StringHash -> false
+    is Bc.Unreachable | Bc.I32Const | Bc.LocalGet | Bc.LocalSet | Bc.LocalTee | Bc.StringConst | Bc.NullConst | Bc.VoidConst | Bc.BoolConst | Bc.CharConst | Bc.F64Const | Bc.I64Const | Bc.Call | Bc.VirtualCall | Bc.FnRef | Bc.StructGet | Bc.StructSet | Bc.UnionFieldGet | Bc.UnionFieldSet | Bc.ArrayGet | Bc.ArraySet | Bc.ArrayLen | Bc.DataConst | Bc.RefCast | Bc.Retag | Bc.Convert | Bc.TypeCheck | Bc.DeferPush | Bc.DeferPopExec | Bc.I32Add | Bc.I32Sub | Bc.I32Mul | Bc.I32Div | Bc.I32Mod | Bc.I32Eq | Bc.I32Ne | Bc.I32Lt | Bc.I32Le | Bc.I32Gt | Bc.I32Ge | Bc.I32Neg | Bc.I32BitNot | Bc.I32BitAnd | Bc.I32BitOr | Bc.I32BitXor | Bc.I32Shl | Bc.I32Shr | Bc.I32ShrU | Bc.U32Div | Bc.U32Mod | Bc.U32Lt | Bc.U32Le | Bc.U32Gt | Bc.U32Ge | Bc.I64Add | Bc.I64Sub | Bc.I64Mul | Bc.I64Div | Bc.I64Mod | Bc.I64Neg | Bc.I64Eq | Bc.I64Ne | Bc.I64Lt | Bc.I64Le | Bc.I64Gt | Bc.I64Ge | Bc.U64Div | Bc.U64Mod | Bc.U64Lt | Bc.U64Le | Bc.U64Gt | Bc.U64Ge | Bc.I64Shl | Bc.I64Shr | Bc.I64ShrU | Bc.I64BitAnd | Bc.I64BitOr | Bc.I64BitXor | Bc.I64BitNot | Bc.F64Add | Bc.F64Sub | Bc.F64Mul | Bc.F64Div | Bc.F64Neg | Bc.F32Add | Bc.F32Sub | Bc.F32Mul | Bc.F32Div | Bc.F64Eq | Bc.F64Ne | Bc.F64Lt | Bc.F64Le | Bc.F64Gt | Bc.F64Ge | Bc.BoolEq | Bc.BoolNe | Bc.BoolNot | Bc.StringEq | Bc.StringNe | Bc.StringCompare | Bc.RefEq | Bc.RefNe | Bc.Drop | Bc.Block | Bc.Loop | Bc.If | Bc.Else | Bc.End | Bc.Branch | Bc.BranchIf | Bc.Return | Bc.LoadU8 | Bc.StoreU8 | Bc.LoadSlotI32 | Bc.LoadSlotI64 | Bc.LoadSlotF64 | Bc.StoreSlotI32 | Bc.StoreSlotI64 | Bc.StoreSlotF64 | Bc.MemoryCopy | Bc.BufferWriteString | Bc.F64ToBits | Bc.BitsToF64 | Bc.F32ToBits | Bc.BitsToF32 | Bc.ArrayCopy | Bc.ArrayRemoveLast | Bc.ArrayClear | Bc.CheckedArith | Bc.CheckedNeg | Bc.StringByteLen | Bc.StringByteAt | Bc.StringByteSlice | Bc.StringIsAscii | Bc.StringHash -> false
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+// A function of no parameter and no result that runs `body`.
+runs :: fn(body: Bc.Op[*]) -> BcFunction = BcFunction {
+    .name = "f",
+    .is_main = false,
+    .signature = BcSignature {
+        .params = [],
+        .results = [.Void],
+        .param_types = [],
+        .result_types = [],
+        .param_names = [],
+    },
+    .locals = [],
+    .body,
+    .debug = [],
+    .jump_table = [],
+}
+
+virtual_call :: fn(key: string) -> Bc.VirtualCall = Bc.VirtualCall {
+    .parameter_count = 1,
+    .vtable_key = key,
+    .results = [.Void],
+}
+
+// A row of `key` whose implementations are `functions`, one receiver type each.
+row_of :: fn(key: string, functions: i32[]) -> VtableRow = VtableRow {
+    .key,
+    .entries = functions
+        .map((f) -> VtableEntry { .receiver_type_index = f, .fn_index = f })
+        .collect(),
+}
+
+@test
+test_a_virtual_call_may_allocate_as_its_implementations_do :: fn() -> void {
+    allocates :: Bc.StructNew { .type_id = 0, .stack = false }
+    fns :: [
+        runs([]),
+        runs([allocates]),
+        runs([virtual_call("T.quiet")]),
+        runs([virtual_call("T.mixed")]),
+        runs([virtual_call("T.through")]),
+        runs([virtual_call("T.unimplemented")]),
+    ]
+    vtables :: [row_of("T.quiet", [0]), row_of("T.mixed", [0, 1]), row_of("T.through", [2, 3])]
+    assert_eq(compute_may_alloc(fns, vtables, []), [false, true, false, true, true, false])
 }

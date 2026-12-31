@@ -555,11 +555,7 @@ static void std_console$println__string(vader_string_t l0) {
 
 static int32_t std_iter$sum__i32(vader_box_t l0) {
 	int32_t l1, l4;
-	vader_box_t l2 = vader_box_null(), l3 = vader_box_null();
-	static const vader_gc_shape_t gc_shape = { .nrefs = 3u };
-	void* gc_roots[3] = { &l0, &l2, &l3 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
+	vader_box_t l2, l3;
 	l1 = std_core$i32$Zero$zero();
 	l2 = l0;
 	for (;;) {
@@ -567,12 +563,11 @@ static int32_t std_iter$sum__i32(vader_box_t l0) {
 		if (!(l3.tag == 5u)) {
 			l4 = ((int32_t) l3.payload.i);
 			l1 = vader_chk_add(i32, l1, l4);
-			VADER_POLL()
 			continue;
 		}
 		break;
 	}
-	{ int32_t __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
+	return l1;
 }
 
 static int64_t system_posix$write(int32_t l0, void* l1) {

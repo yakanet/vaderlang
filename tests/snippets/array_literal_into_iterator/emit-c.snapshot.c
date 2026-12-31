@@ -209,11 +209,7 @@ static vader_box_t snippet$empty(void) {
 
 static int64_t snippet$total(vader_box_t l0) {
 	int64_t l1, l4;
-	vader_box_t l2 = vader_box_null(), l3 = vader_box_null();
-	static const vader_gc_shape_t gc_shape = { .nrefs = 3u };
-	void* gc_roots[3] = { &l0, &l2, &l3 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
+	vader_box_t l2, l3;
 	l1 = INT64_C(0);
 	l2 = l0;
 	for (;;) {
@@ -221,12 +217,11 @@ static int64_t snippet$total(vader_box_t l0) {
 		if (!(l3.tag == 14u)) {
 			l4 = ((int64_t) l3.payload.i);
 			l1 = vader_chk_add(i64, l1, l4);
-			VADER_POLL()
 			continue;
 		}
 		break;
 	}
-	{ int64_t __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
+	return l1;
 }
 
 static int32_t snippet$main(void) {
@@ -250,7 +245,6 @@ static int32_t snippet$main(void) {
 		if (!(l2.tag == 14u)) {
 			l3 = ((int32_t) l2.payload.i);
 			l0 = vader_chk_add(i32, l0, l3);
-			VADER_POLL()
 			continue;
 		}
 		break;
@@ -370,24 +364,19 @@ static vader_box_t snippet$nothing__string(vader_string_t l0) {
 
 static int32_t snippet$count_it__string(vader_box_t l0) {
 	int32_t l1;
-	vader_box_t l2 = vader_box_null();
-	vader_box_t t0 = vader_box_null();
-	static const vader_gc_shape_t gc_shape = { .nrefs = 3u };
-	void* gc_roots[3] = { &l0, &l2, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
+	vader_box_t l2;
+	vader_box_t t0;
 	l1 = INT32_C(0);
 	l2 = l0;
 	for (;;) {
 		t0 = std_core$Iterator$next$$dispatch(l2);
 		if (!(t0.tag == 14u)) {
 			l1 = vader_chk_add(i32, l1, INT32_C(1));
-			VADER_POLL()
 			continue;
 		}
 		break;
 	}
-	{ int32_t __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
+	return l1;
 }
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1) {

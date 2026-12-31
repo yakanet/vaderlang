@@ -168,44 +168,30 @@ static int32_t snippet$main(void) {
 static int32_t snippet$count__i32(vader_box_t l0) {
 	int32_t l1;
 	bool l2;
-	vader_box_t t0 = vader_box_null();
-	static const vader_gc_shape_t gc_shape = { .nrefs = 2u };
-	void* gc_roots[2] = { &l0, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
+	vader_box_t t0;
 	l1 = INT32_C(0);
 	l2 = true;
 	while (l2) {
 		t0 = std_core$Iterator$next$$dispatch(l0);
 		if (t0.tag == 10u) {
 			l2 = false;
-			VADER_POLL()
 			continue;
 		}
 		l1 = vader_chk_add(i32, l1, INT32_C(1));
-		VADER_POLL()
 	}
-	{ int32_t __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
+	return l1;
 }
 
 static int32_t snippet$invoke__i32(vader_box_t l0) {
 	int32_t t0;
-	static const vader_gc_shape_t gc_shape = { .nrefs = 1u };
-	void* gc_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
 	t0 = snippet$Greeter$greet$$dispatch(l0);
-	{ int32_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+	return t0;
 }
 
 static int32_t snippet$twice__i32(vader_box_t l0) {
 	int32_t t0;
-	static const vader_gc_shape_t gc_shape = { .nrefs = 1u };
-	void* gc_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
 	t0 = snippet$Doubler$doubled$$dispatch(l0);
-	{ int32_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+	return t0;
 }
 
 static vader_box_t std_core$Range$Iterator$next__i32(void* l0) {

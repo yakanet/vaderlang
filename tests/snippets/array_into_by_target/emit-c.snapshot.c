@@ -175,12 +175,8 @@ static void* std_core$Iterator$next$$dispatch(vader_box_t recv);
 
 static int32_t snippet$drain(vader_box_t l0) {
 	int32_t l1, l4;
-	vader_box_t l2 = vader_box_null();
-	void* l3 = NULL;
-	static const vader_gc_shape_t gc_shape = { .nrefs = 2u, .nraw = 1u };
-	void* gc_roots[3] = { &l0, &l2, &l3 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
+	vader_box_t l2;
+	void* l3;
 	l1 = INT32_C(0);
 	l2 = l0;
 	for (;;) {
@@ -188,12 +184,11 @@ static int32_t snippet$drain(vader_box_t l0) {
 		if (!((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 12u))) {
 			l4 = ((vader_struct_snippet$Mon_t*) l3)->f_v;
 			l1 = vader_chk_add(i32, l1, l4);
-			VADER_POLL()
 			continue;
 		}
 		break;
 	}
-	{ int32_t __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
+	return l1;
 }
 
 static vader_string_t snippet$show(void* l0) {

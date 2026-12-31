@@ -167,7 +167,7 @@ new_ctx :: fn(m: BytecodeModule, opts: CEmitOptions, internal_fns: bool[*] = [])
         .void_tag = class_tag_of(m.types, .Void),
         .string_tag,
         .string_array_tag,
-        .may_alloc = compute_may_alloc(m.functions, import_may_collect),
+        .may_alloc = compute_may_alloc(m.functions, m.vtables, import_may_collect),
         .import_may_collect,
         .split = opts.split,
         .internal_fns,

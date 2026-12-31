@@ -159,13 +159,9 @@ static bool snippet$keep_hi(int32_t l0) {
 
 static int32_t snippet$sum_tripled_hi(vader_box_t l0) {
 	int32_t l1, l4, l5;
-	vader_box_t l2 = vader_box_null(), l3 = vader_box_null();
+	vader_box_t l2, l3;
 	int32_t t0;
 	bool t1;
-	static const vader_gc_shape_t gc_shape = { .nrefs = 3u };
-	void* gc_roots[3] = { &l0, &l2, &l3 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
 	l1 = INT32_C(0);
 	l2 = l0;
 	for (;;) {
@@ -178,12 +174,11 @@ static int32_t snippet$sum_tripled_hi(vader_box_t l0) {
 				l5 = l4;
 				l1 = vader_chk_add(i32, l1, l5);
 			}
-			VADER_POLL()
 			continue;
 		}
 		break;
 	}
-	{ int32_t __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
+	return l1;
 }
 
 static void* snippet$drain(vader_box_t l0) {
@@ -204,7 +199,6 @@ static void* snippet$drain(vader_box_t l0) {
 			t0 = ((int32_t) l3.payload.i);
 			l4 = snippet$triple(t0);
 			vader_array_push_i32((vader_array_t*) l1, l4);
-			VADER_POLL()
 			continue;
 		}
 		break;

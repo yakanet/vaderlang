@@ -859,7 +859,6 @@ static bool std_collections$put__AnyObject__string(void* l0, void* l1, vader_str
 				l5 = (l5 >> INT64_C(5));
 				l10 = ((vader_struct_std_collections$Map__AnyObject__string_t*) l0)->f_mask;
 				l6 = std_collections$next_slot(l6, l5, l10);
-				VADER_POLL()
 				continue;
 			}
 			break;
@@ -919,18 +918,14 @@ static vader_box_t std_collections$get__AnyObject__string(void* l0, void* l1) {
 	uint64_t l2;
 	int64_t l3, l5, l7;
 	int32_t l4;
-	void* l6 = NULL;
+	void* l6;
 	int64_t t0;
 	bool t1;
-	vader_box_t t2 = vader_box_null();
-	vader_string_t t3 = 0;
-	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 3u, .natoms = 1u };
-	void* gc_roots[5] = { &t2, &l0, &l1, &l6, &t3 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
+	vader_box_t t2;
+	vader_string_t t3;
 	t0 = vader_array_length(((vader_array_t*) ((vader_struct_std_collections$Map__AnyObject__string_t*) l0)->f_index));
 	if (t0 == INT64_C(0)) {
-		{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL); }
+		return vader_box_obj(0u, NULL);
 	}
 	l2 = std_core$Hash$hash$$dispatch(vader_ref_box(l1));
 	l3 = ((vader_struct_std_collections$Map__AnyObject__string_t*) l0)->f_mask;
@@ -954,18 +949,17 @@ static vader_box_t std_collections$get__AnyObject__string(void* l0, void* l1) {
 					VADER_ARRAY_CHECK_INDEX(_a2_slotarr, l5)
 					t2 = vader_array_box_slots(_a2_slotarr->buf)[vader_array_offset(_a2_slotarr) + (size_t) l5];
 					t3 = t2.payload.s;
-					{ vader_box_t __vret = vader_box_string(7u, t3); vader_gc_top = gc_frame.prev; return __vret; }
+					return vader_box_string(7u, t3);
 				}
 			}
 			l2 = (l2 >> INT64_C(5));
 			l7 = ((vader_struct_std_collections$Map__AnyObject__string_t*) l0)->f_mask;
 			l3 = std_collections$next_slot(l3, l2, l7);
-			VADER_POLL()
 			continue;
 		}
 		break;
 	}
-	{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL); }
+	return vader_box_obj(0u, NULL);
 }
 
 static void std_console$write(uint8_t l0, vader_string_t l1) {

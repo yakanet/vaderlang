@@ -985,13 +985,9 @@ static bool snippet$is_zero(void* l0) {
 
 static int32_t snippet$areas(void* l0) {
 	int32_t l1, l5;
-	void* l2 = NULL;
+	void* l2;
 	int64_t l3, l4;
-	vader_box_t t0 = vader_box_null();
-	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 2u };
-	void* gc_roots[3] = { &t0, &l0, &l2 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
+	vader_box_t t0;
 	l1 = INT32_C(0);
 	l2 = l0;
 	l3 = vader_array_length(((vader_array_t*) l2));
@@ -1004,9 +1000,8 @@ static int32_t snippet$areas(void* l0) {
 		l5 = snippet$Shape$area$$dispatch(t0);
 		l1 = vader_chk_add(i32, l1, l5);
 		l4 = (l4 + INT64_C(1));
-		VADER_POLL()
 	}
-	{ int32_t __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
+	return l1;
 }
 
 static int32_t snippet$main(void) {

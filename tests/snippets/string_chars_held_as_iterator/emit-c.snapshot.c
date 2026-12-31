@@ -148,7 +148,6 @@ static int32_t snippet$main(void) {
 		t1 = std_core$Iterator$next$$dispatch(l1);
 		if (!(t1.tag == 10u)) {
 			l0 = vader_chk_add(i32, l0, INT32_C(1));
-			VADER_POLL()
 			continue;
 		}
 		break;

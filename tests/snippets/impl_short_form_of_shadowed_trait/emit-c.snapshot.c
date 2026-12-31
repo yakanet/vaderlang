@@ -285,15 +285,11 @@ static int32_t snippet_shapes$zero(void) {
 static int32_t snippet_zoo$describe(vader_box_t l0) {
 	int32_t l1, l2;
 	int32_t t0;
-	static const vader_gc_shape_t gc_shape = { .nrefs = 1u };
-	void* gc_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
 	t0 = snippet_zoo$Animal$kind$$dispatch(l0);
 	l1 = vader_chk_mul(i32, t0, INT32_C(10));
 	l2 = snippet_zoo$Animal$legs$$dispatch(l0);
 	t0 = vader_chk_add(i32, l1, l2);
-	{ int32_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+	return t0;
 }
 
 static int32_t snippet_zoo$Dog$Animal$legs(void* l0) {

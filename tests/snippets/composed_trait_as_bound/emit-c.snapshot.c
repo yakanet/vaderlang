@@ -272,13 +272,9 @@ static int32_t snippet$main(void) {
 
 static int32_t snippet$Crate$snippet_shop$Priced$price__AnyObject(void* l0) {
 	int32_t t0, t1;
-	static const vader_gc_shape_t gc_shape = { .nraw = 1u };
-	void* gc_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
 	t0 = snippet_shop$Priced$price$$dispatch(vader_ref_box(((vader_struct_snippet$Crate__AnyObject_t*) l0)->f_held));
 	t1 = vader_chk_mul(i32, t0, INT32_C(12));
-	{ int32_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
+	return t1;
 }
 
 static int32_t snippet$$array$Boxed$size__i32(void* l0) {
@@ -290,14 +286,10 @@ static int32_t snippet$$array$Boxed$size__i32(void* l0) {
 static int32_t snippet$unit_price__snippet_Boxed(vader_box_t l0) {
 	int32_t l1, l2;
 	int32_t t0;
-	static const vader_gc_shape_t gc_shape = { .nrefs = 1u };
-	void* gc_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
 	l1 = snippet_shop$Priced$price$$dispatch(l0);
 	l2 = snippet$Boxed$size$$dispatch(l0);
 	t0 = vader_div_i32(l1, l2);
-	{ int32_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+	return t0;
 }
 
 static vader_string_t snippet$compare__snippet_Pen(void* l0, void* l1) {

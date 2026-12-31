@@ -1188,12 +1188,8 @@ static vader_string_t snippet$status(vader_box_t l0) {
 
 static double snippet$area_of(vader_box_t l0) {
 	double t0;
-	static const vader_gc_shape_t gc_shape = { .nrefs = 1u };
-	void* gc_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
 	t0 = snippet$Shape$area$$dispatch(l0);
-	{ double __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+	return t0;
 }
 
 static vader_string_t snippet$seat_or(vader_box_t l0) {
@@ -1386,12 +1382,8 @@ static int32_t snippet$main(void) {
 
 static bool snippet$same__f64___snippet_Meters(vader_box_t l0, vader_box_t l1) {
 	bool t0;
-	static const vader_gc_shape_t gc_shape = { .nrefs = 2u };
-	void* gc_roots[2] = { &l0, &l1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
 	t0 = std_core$Equals$equals$$dispatch(l0, l1);
-	{ bool __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+	return t0;
 }
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1) {
@@ -2984,7 +2976,6 @@ static bool std_collections$put__i32___snippet_Seat__bool(void* l0, vader_box_t 
 				l5 = (l5 >> INT64_C(5));
 				l10 = ((vader_struct_std_collections$Map__i32___snippet_Seat__bool_t*) l0)->f_mask;
 				l6 = std_collections$next_slot(l6, l5, l10);
-				VADER_POLL()
 				continue;
 			}
 			break;
@@ -3044,16 +3035,12 @@ static bool std_collections$contains_key__Any__bool(void* l0, vader_box_t l1) {
 	uint64_t l2;
 	int64_t l3, l5, l7;
 	int32_t l4;
-	vader_box_t l6 = vader_box_null();
+	vader_box_t l6;
 	int64_t t0;
 	bool t1;
-	static const vader_gc_shape_t gc_shape = { .nrefs = 2u, .nraw = 1u };
-	void* gc_roots[3] = { &l1, &l6, &l0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) ((vader_struct_std_collections$Map__Any__bool_t*) l0)->f_index));
 	if (t0 == INT64_C(0)) {
-		{ vader_gc_top = gc_frame.prev; return false; }
+		return false;
 	}
 	l2 = std_core$Hash$hash$$dispatch(l1);
 	l3 = ((vader_struct_std_collections$Map__Any__bool_t*) l0)->f_mask;
@@ -3072,18 +3059,17 @@ static bool std_collections$contains_key__Any__bool(void* l0, vader_box_t l1) {
 				l6 = vader_array_ref_load_box(_a1_slotarr->buf, vader_array_offset(_a1_slotarr) + (size_t) l5);
 				t1 = std_core$Equals$equals$$dispatch(l6, l1);
 				if (t1) {
-					{ vader_gc_top = gc_frame.prev; return true; }
+					return true;
 				}
 			}
 			l2 = (l2 >> INT64_C(5));
 			l7 = ((vader_struct_std_collections$Map__Any__bool_t*) l0)->f_mask;
 			l3 = std_collections$next_slot(l3, l2, l7);
-			VADER_POLL()
 			continue;
 		}
 		break;
 	}
-	{ vader_gc_top = gc_frame.prev; return false; }
+	return false;
 }
 
 static bool std_collections$add__i32___snippet_Seat(void* l0, vader_box_t l1) {

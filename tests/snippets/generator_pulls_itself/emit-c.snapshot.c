@@ -190,22 +190,18 @@ static vader_box_t snippet$countdown(int32_t l0) {
 }
 
 static int32_t snippet$pulled(void* l0) {
-	vader_box_t l1 = vader_box_null();
+	vader_box_t l1;
 	int32_t t0;
-	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 1u };
-	void* gc_roots[2] = { &l1, &l0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
 	l1 = ((vader_struct_snippet$Relay_t*) l0)->f_source;
 	if (l1.tag == 0u) {
-		{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
+		return INT32_C(0);
 	}
 	l1 = std_core$Iterator$next$$dispatch(l1);
 	if (l1.tag == 3u) {
 		t0 = ((int32_t) l1.payload.i);
-		{ int32_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+		return t0;
 	}
-	{ vader_gc_top = gc_frame.prev; return INT32_C(-1); }
+	return INT32_C(-1);
 }
 
 static vader_box_t snippet$relayed(void* l0) {
@@ -316,11 +312,7 @@ static vader_box_t snippet$$genstate_countdown$Iterator$next(void* l0) {
 static vader_box_t snippet$$genstate_relayed$Iterator$next(void* l0) {
 	int32_t l1, l2;
 	int32_t t0;
-	void* t1 = NULL;
-	static const vader_gc_shape_t gc_shape = { .nraw = 2u };
-	void* gc_roots[2] = { &l0, &t1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
+	void* t1;
 	l1 = ((vader_struct_snippet$$genstate_relayed_t*) l0)->f_state;
 	if (l1 == INT32_C(-2)) {
 		vader_host_std_core$Runtime$panic(3u);
@@ -334,7 +326,7 @@ static vader_box_t snippet$$genstate_relayed$Iterator$next(void* l0) {
 			t0 = snippet$pulled(((vader_struct_snippet$$genstate_relayed_t*) l0)->f_s0);
 			l2 = vader_chk_add(i32, t0, INT32_C(2));
 			((vader_struct_snippet$$genstate_relayed_t*) l0)->f_state = INT32_C(0);
-			{ vader_box_t __vret = vader_box_i32(3u, l2); vader_gc_top = gc_frame.prev; return __vret; }
+			return vader_box_i32(3u, l2);
 		}
 		if (!(l1 == INT32_C(2))) {
 			((vader_struct_snippet$$genstate_relayed_t*) l0)->f_state = INT32_C(-1);
@@ -342,14 +334,13 @@ static vader_box_t snippet$$genstate_relayed$Iterator$next(void* l0) {
 			vader_array_t* _a0_slotarr = ((vader_array_t*) t1);
 			VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 			t1 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) INT64_C(0));
-			{ vader_box_t __vret = vader_ref_box(t1); vader_gc_top = gc_frame.prev; return __vret; }
+			return vader_ref_box(t1);
 		}
 		t0 = snippet$pulled(((vader_struct_snippet$$genstate_relayed_t*) l0)->f_s0);
 		l1 = vader_chk_add(i32, t0, INT32_C(1));
 		((vader_struct_snippet$$genstate_relayed_t*) l0)->f_state = INT32_C(1);
-		{ vader_box_t __vret = vader_box_i32(3u, l1); vader_gc_top = gc_frame.prev; return __vret; }
+		return vader_box_i32(3u, l1);
 	}
-	vader_gc_top = gc_frame.prev;
 }
 
 static vader_string_t concat_3(vader_string_t l0, vader_string_t l1, vader_string_t l2) {

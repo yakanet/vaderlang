@@ -208,12 +208,10 @@ static int32_t snippet$main(void) {
 			l2 = vader_chk_add(i32, l2, INT32_C(1));
 			if (l10.tag == 0u) {
 				l7 = vader_chk_add(i32, l7, INT32_C(1));
-				VADER_POLL()
 				continue;
 			}
 			l11 = ((int32_t) l10.payload.i);
 			l8 = vader_chk_add(i32, l8, l11);
-			VADER_POLL()
 			continue;
 		}
 		break;

@@ -219,22 +219,14 @@ static bool std_core$Contains$contains$$dispatch(vader_box_t recv, vader_box_t a
 
 static bool snippet$same_through_trait(vader_box_t l0, vader_box_t l1) {
 	bool t0;
-	static const vader_gc_shape_t gc_shape = { .nrefs = 2u };
-	void* gc_roots[2] = { &l0, &l1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
 	t0 = std_core$Equals$equals$$dispatch(l0, l1);
-	{ bool __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+	return t0;
 }
 
 static bool snippet$has_blue(vader_box_t l0) {
 	bool t0;
-	static const vader_gc_shape_t gc_shape = { .nrefs = 1u };
-	void* gc_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
 	t0 = std_core$Contains$contains$$dispatch(l0, vader_box_i32(32u, INT32_C(2)));
-	{ bool __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+	return t0;
 }
 
 static int32_t snippet$main(void) {

@@ -90,14 +90,10 @@ static void vader_host_system_runtime$vader_end_on_broken_pipe(void) {
 
 static int32_t main$tell(void* l0, int32_t l1) {
 	int32_t l2, l7;
-	void* l3 = NULL;
+	void* l3;
 	int64_t l4, l5;
-	vader_box_t l6 = vader_box_null();
+	vader_box_t l6;
 	int32_t t0;
-	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 2u };
-	void* gc_roots[3] = { &l6, &l0, &l3 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
 	l2 = INT32_C(0);
 	l3 = l0;
 	l4 = vader_array_length(((vader_array_t*) l3));
@@ -112,9 +108,8 @@ static int32_t main$tell(void* l0, int32_t l1) {
 		l7 = t0;
 		l2 = vader_chk_add(i32, l2, l7);
 		l5 = (l5 + INT64_C(1));
-		VADER_POLL()
 	}
-	{ int32_t __vret = l2; vader_gc_top = gc_frame.prev; return __vret; }
+	return l2;
 }
 
 static int32_t main$main(void) {

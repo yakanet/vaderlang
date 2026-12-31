@@ -248,18 +248,14 @@ static void snippet$fill(vader_box_t l0) {
 }
 
 static int32_t snippet$peek(vader_box_t l0, vader_string_t l1) {
-	vader_box_t l2 = vader_box_null();
+	vader_box_t l2;
 	int32_t t0;
-	static const vader_gc_shape_t gc_shape = { .nrefs = 2u, .natoms = 1u };
-	void* gc_roots[3] = { &l0, &l2, &l1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
 	l2 = std_core$Index$at$$dispatch(l0, vader_box_string(3u, l1));
 	if (l2.tag == 0u) {
-		{ vader_gc_top = gc_frame.prev; return INT32_C(-1); }
+		return INT32_C(-1);
 	}
 	t0 = ((int32_t) l2.payload.i);
-	{ int32_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+	return t0;
 }
 
 static void snippet$put_wide(vader_box_t l0) {

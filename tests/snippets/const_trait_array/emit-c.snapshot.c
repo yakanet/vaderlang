@@ -164,7 +164,6 @@ static int32_t snippet$main(void) {
 		l4 = snippet$Shape$area$$dispatch(t0);
 		l0 = vader_chk_add(i32, l0, l4);
 		l3 = (l3 + INT64_C(1));
-		VADER_POLL()
 	}
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(41));
 	l2 = INT64_C(0);

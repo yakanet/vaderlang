@@ -955,13 +955,9 @@ static vader_string_t snippet$Book$std_core$Display$to_string(void* l0) {
 }
 
 static vader_string_t snippet$label(vader_box_t l0) {
-	vader_string_t t0 = 0;
-	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .natoms = 1u };
-	void* gc_roots[2] = { &l0, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
+	vader_string_t t0;
 	t0 = snippet$Named$name$$dispatch(l0);
-	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+	return t0;
 }
 
 static int64_t snippet$Row$std_core$Index$at(void* l0, int64_t l1) {
@@ -1035,15 +1031,11 @@ static vader_string_t snippet$Shelf$Size$show__AnyObject(void* l0) {
 }
 
 static int64_t snippet$Grid$First$first__AnyObject(void* l0) {
-	void* l1 = NULL;
-	vader_box_t t0 = vader_box_null();
-	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 2u };
-	void* gc_roots[3] = { &t0, &l0, &l1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
+	void* l1;
+	vader_box_t t0;
 	l1 = ((vader_struct_snippet$Grid__AnyObject_t*) l0)->f_row;
 	t0 = std_core$Index$at$$dispatch(vader_ref_box(l1), vader_box_i64(6u, INT64_C(0)));
-	{ int64_t __vret = ((int64_t) t0.payload.i); vader_gc_top = gc_frame.prev; return __vret; }
+	return ((int64_t) t0.payload.i);
 }
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1) {

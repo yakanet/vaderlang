@@ -128,25 +128,19 @@ static vader_box_t std_core$Iterator$next$$dispatch(vader_box_t recv);
 static int32_t snippet$walk(vader_box_t l0) {
 	int32_t l1, l4;
 	bool l2;
-	vader_box_t l3 = vader_box_null();
-	static const vader_gc_shape_t gc_shape = { .nrefs = 2u };
-	void* gc_roots[2] = { &l0, &l3 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
+	vader_box_t l3;
 	l1 = INT32_C(0);
 	l2 = true;
 	while (l2) {
 		l3 = std_core$Iterator$next$$dispatch(l0);
 		if (l3.tag == 6u) {
 			l2 = false;
-			VADER_POLL()
 			continue;
 		}
 		l4 = ((int32_t) l3.payload.i);
 		l1 = vader_chk_add(i32, l1, l4);
-		VADER_POLL()
 	}
-	{ int32_t __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
+	return l1;
 }
 
 static int32_t snippet$main(void) {

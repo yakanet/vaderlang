@@ -944,7 +944,6 @@ static bool std_collections$put__string___u8__bool(void* l0, vader_box_t l1, boo
 				l5 = (l5 >> INT64_C(5));
 				l10 = ((vader_struct_std_collections$Map__string___u8__bool_t*) l0)->f_mask;
 				l6 = std_collections$next_slot(l6, l5, l10);
-				VADER_POLL()
 				continue;
 			}
 			break;

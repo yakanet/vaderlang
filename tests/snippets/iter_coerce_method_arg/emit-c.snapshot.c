@@ -167,23 +167,18 @@ static vader_box_t std_core$Iterator$next$$dispatch(vader_box_t recv);
 
 static int32_t snippet$walk(vader_box_t l0) {
 	int32_t l1, l3;
-	vader_box_t l2 = vader_box_null();
-	static const vader_gc_shape_t gc_shape = { .nrefs = 2u };
-	void* gc_roots[2] = { &l0, &l2 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
+	vader_box_t l2;
 	l1 = INT32_C(0);
 	for (;;) {
 		l2 = std_core$Iterator$next$$dispatch(l0);
 		if (!(l2.tag == 11u)) {
 			l3 = ((int32_t) l2.payload.i);
 			l1 = vader_chk_add(i32, l1, l3);
-			VADER_POLL()
 			continue;
 		}
 		break;
 	}
-	{ int32_t __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
+	return l1;
 }
 
 static vader_box_t snippet$make_iter(void) {
@@ -204,11 +199,7 @@ static vader_box_t snippet$make_iter(void) {
 
 static int32_t snippet$Tally$Adder$add_all(void* l0, vader_box_t l1) {
 	int32_t l2, l5;
-	vader_box_t l3 = vader_box_null(), l4 = vader_box_null();
-	static const vader_gc_shape_t gc_shape = { .nrefs = 3u, .nraw = 1u };
-	void* gc_roots[4] = { &l1, &l3, &l4, &l0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
+	vader_box_t l3, l4;
 	l2 = ((vader_struct_snippet$Tally_t*) l0)->f_base;
 	l3 = l1;
 	for (;;) {
@@ -216,12 +207,11 @@ static int32_t snippet$Tally$Adder$add_all(void* l0, vader_box_t l1) {
 		if (!(l4.tag == 11u)) {
 			l5 = ((int32_t) l4.payload.i);
 			l2 = vader_chk_add(i32, l2, l5);
-			VADER_POLL()
 			continue;
 		}
 		break;
 	}
-	{ int32_t __vret = l2; vader_gc_top = gc_frame.prev; return __vret; }
+	return l2;
 }
 
 static int32_t snippet$main(void) {
@@ -308,7 +298,6 @@ static int32_t snippet$main(void) {
 		if (!(l2.tag == 11u)) {
 			l3 = ((int32_t) l2.payload.i);
 			l0 = vader_chk_add(i32, l0, l3);
-			VADER_POLL()
 			continue;
 		}
 		break;
@@ -334,7 +323,6 @@ static int32_t snippet$main(void) {
 		if (!(l2.tag == 11u)) {
 			l3 = ((int32_t) l2.payload.i);
 			l0 = vader_chk_add(i32, l0, l3);
-			VADER_POLL()
 			continue;
 		}
 		break;

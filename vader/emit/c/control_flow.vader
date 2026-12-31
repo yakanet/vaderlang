@@ -274,24 +274,17 @@ branch_condition :: fn(s: FnState, polls: bool) -> CExpression {
 
 // Whether the loop opening at `pc` holds a nested loop or a call that may reach
 // a safepoint, which makes its back-edge poll. A poll is an opaque call: in a
-// loop that reaches none it keeps `cc` from vectorising and hoisting.
+// loop that reaches none it keeps `cc` from vectorising and hoisting. An
+// allocation of the loop itself stops at its own slow path.
 loop_reaches_safepoint :: fn(s: FnState, pc: i32) -> bool {
     sc :: scope_ending_for_opener(s.scopes, pc) else return false
     for i in pc + 1..<sc.end_pc {
-        if op_reaches_safepoint(s, s.function.body[i]) {
+        op :: s.function.body[i]
+        if op is Bc.Loop || call_may_collect(s.ctx, op) {
             return true
         }
     }
     return false
-}
-
-// @partial: a safepoint in another function is reached through a call or a
-// nested loop; an allocation stops at its own slow path.
-op_reaches_safepoint :: fn(s: FnState, op: Bc.Op) -> bool = @partial match op {
-    is Bc.Loop | Bc.CallIndirect | Bc.VirtualCall -> true
-    is Bc.Call                                    -> s.ctx.may_alloc[op.function_index]
-    is Bc.CallImport                              -> s.ctx.import_may_collect[op.index]
-    _                                             -> false
 }
 
 // ---- calls ----------------------------------------------------------------

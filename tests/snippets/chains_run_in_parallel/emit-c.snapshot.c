@@ -6323,12 +6323,10 @@ static void* std_task$take__i64(void* l0, int64_t l1, int64_t l2) {
 			l6 = std_core$Iterator$next$$dispatch(((vader_struct_std_task$Stream__i64_t*) l0)->f_items);
 			if (l6.tag == 8u) {
 				((vader_struct_std_task$Stream__i64_t*) l0)->f_done = true;
-				VADER_POLL()
 				continue;
 			}
 			l7 = ((int64_t) l6.payload.i);
 			vader_array_push_i64((vader_array_t*) l4, l7);
-			VADER_POLL()
 			continue;
 		}
 		break;

@@ -658,48 +658,36 @@ static int32_t snippet$main(void) {
 }
 
 static bool snippet$Box$std_core$Equals$equals__AnyObject(void* l0, void* l1) {
-	void* l2 = NULL;
+	void* l2;
 	bool t0;
-	static const vader_gc_shape_t gc_shape = { .nraw = 3u };
-	void* gc_roots[3] = { &l0, &l1, &l2 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_snippet$Box__AnyObject_t*) l0)->f_value;
 	t0 = std_core$Equals$equals$$dispatch(vader_ref_box(l2), vader_ref_box(((vader_struct_snippet$Box__AnyObject_t*) l1)->f_value));
-	{ bool __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+	return t0;
 }
 
 static bool snippet$same_opt__AnyObject(void* l0, void* l1) {
-	void* l2 = NULL;
+	void* l2;
 	bool t0;
-	static const vader_gc_shape_t gc_shape = { .nraw = 3u };
-	void* gc_roots[3] = { &l0, &l1, &l2 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
 	if (!(l0 == NULL)) {
 		l2 = l0;
 		t0 = std_core$Equals$equals$$dispatch(vader_ref_box(l2), vader_ref_box(l1));
-		{ bool __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+		return t0;
 	}
-	{ vader_gc_top = gc_frame.prev; return false; }
+	return false;
 }
 
 static bool snippet$same_pair__AnyObject(void* l0, void* l1) {
-	void* l2 = NULL;
+	void* l2;
 	int32_t l3, l4;
 	bool t0;
-	static const vader_gc_shape_t gc_shape = { .nraw = 3u };
-	void* gc_roots[3] = { &l0, &l1, &l2 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
 	l2 = (((vader_obj_header_t*) l0)->type_index == 26u ? ((vader_struct___Tuple_Struct_snippet_Point_i32_43df0650_t*) l0)->f__0 : ((vader_struct___Tuple_AnyObject_i32_f96dca9d_t*) l0)->f__0);
 	t0 = std_core$Equals$equals$$dispatch(vader_ref_box(l2), vader_ref_box((((vader_obj_header_t*) l1)->type_index == 26u ? ((vader_struct___Tuple_Struct_snippet_Point_i32_43df0650_t*) l1)->f__0 : ((vader_struct___Tuple_AnyObject_i32_f96dca9d_t*) l1)->f__0)));
 	if (t0) {
 		l3 = (((vader_obj_header_t*) l0)->type_index == 26u ? ((vader_struct___Tuple_Struct_snippet_Point_i32_43df0650_t*) l0)->f__1 : ((vader_struct___Tuple_AnyObject_i32_f96dca9d_t*) l0)->f__1);
 		l4 = (((vader_obj_header_t*) l1)->type_index == 26u ? ((vader_struct___Tuple_Struct_snippet_Point_i32_43df0650_t*) l1)->f__1 : ((vader_struct___Tuple_AnyObject_i32_f96dca9d_t*) l1)->f__1);
-		{ bool __vret = l3 == l4; vader_gc_top = gc_frame.prev; return __vret; }
+		return l3 == l4;
 	}
-	{ vader_gc_top = gc_frame.prev; return false; }
+	return false;
 }
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1) {
@@ -747,18 +735,14 @@ static bool snippet$Label$std_core$Equals$equals$guard(void* l0, vader_box_t l1)
 }
 
 static bool snippet$Box$std_core$Equals$equals__AnyObject$guard(void* l0, vader_box_t l1) {
-	void* l2 = NULL;
+	void* l2;
 	bool t0;
-	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 2u };
-	void* gc_roots[3] = { &l1, &l0, &l2 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
 	if (l1.tag == 7u) {
 		l2 = l1.payload.obj;
 		t0 = snippet$Box$std_core$Equals$equals__AnyObject(l0, l2);
-		{ bool __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+		return t0;
 	}
-	{ vader_gc_top = gc_frame.prev; return false; }
+	return false;
 }
 
 static bool snippet$Color$Equals$equals$guard(uint8_t l0, vader_box_t l1) {

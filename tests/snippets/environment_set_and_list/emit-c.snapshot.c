@@ -1397,7 +1397,6 @@ static void* std_iter$collect__std_env_EnvVar(vader_box_t l0) {
 		if (!((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 12u))) {
 			l4 = l3;
 			vader_array_push_ref((vader_array_t*) l1, l4);
-			VADER_POLL()
 			continue;
 		}
 		break;

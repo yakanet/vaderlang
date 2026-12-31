@@ -1042,12 +1042,8 @@ static double snippet$Circle$Shape$area(void* l0) {
 
 static double snippet$area_of(void* l0) {
 	double t0;
-	static const vader_gc_shape_t gc_shape = { .nraw = 1u };
-	void* gc_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
 	t0 = snippet$Shape$area$$dispatch(vader_ref_box(l0));
-	{ double __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+	return t0;
 }
 
 static vader_string_t snippet$i32$Loud$loud(int32_t l0) {
@@ -1179,32 +1175,20 @@ static bool snippet$Odd$std_core$Contains$contains(void* l0, int64_t l1) {
 
 static bool snippet$holds(void* l0, int64_t l1) {
 	bool t0;
-	static const vader_gc_shape_t gc_shape = { .nraw = 1u };
-	void* gc_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
 	t0 = std_core$Contains$contains$$dispatch(vader_ref_box(l0), vader_box_i64(17u, l1));
-	{ bool __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+	return t0;
 }
 
 static bool snippet$lacks(void* l0, int64_t l1) {
 	bool t0;
-	static const vader_gc_shape_t gc_shape = { .nraw = 1u };
-	void* gc_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
 	t0 = std_core$Contains$contains$$dispatch(vader_ref_box(l0), vader_box_i64(17u, l1));
-	{ bool __vret = !(t0); vader_gc_top = gc_frame.prev; return __vret; }
+	return !(t0);
 }
 
 static bool snippet$holds_value(vader_box_t l0, int64_t l1) {
 	bool t0;
-	static const vader_gc_shape_t gc_shape = { .nrefs = 1u };
-	void* gc_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
 	t0 = std_core$Contains$contains$$dispatch(l0, vader_box_i64(17u, l1));
-	{ bool __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+	return t0;
 }
 
 static void* snippet$Money$std_core$Add$add(void* l0, int32_t l1) {

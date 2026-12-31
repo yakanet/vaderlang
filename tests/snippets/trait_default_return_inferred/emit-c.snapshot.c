@@ -169,12 +169,8 @@ static int32_t snippet$Strip$Shape$twice(void* l0) {
 
 static int32_t snippet$through_value(vader_box_t l0) {
 	int32_t t0;
-	static const vader_gc_shape_t gc_shape = { .nrefs = 1u };
-	void* gc_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
 	t0 = snippet$Shape$twice$$dispatch(l0);
-	{ int32_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+	return t0;
 }
 
 static int32_t snippet$main(void) {

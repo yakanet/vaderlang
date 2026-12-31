@@ -1485,22 +1485,18 @@ static vader_string_t snippet$Empty$std_core$Display$to_string(void* l0) {
 }
 
 static bool snippet$Box$std_core$Equals$equals__AnyObject(void* l0, void* l1) {
-	void* l2 = NULL;
-	void* l3 = NULL;
+	void* l2;
+	void* l3;
 	bool t0;
-	static const vader_gc_shape_t gc_shape = { .nraw = 4u };
-	void* gc_roots[4] = { &l0, &l1, &l2, &l3 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_snippet$Box__AnyObject_t*) l0)->f_item;
 	t0 = std_core$Equals$equals$$dispatch(vader_ref_box(l2), vader_ref_box(((vader_struct_snippet$Box__AnyObject_t*) l1)->f_item));
 	if (t0) {
 		l2 = ((vader_struct_snippet$Box__AnyObject_t*) l0)->f_more;
 		l3 = ((vader_struct_snippet$Box__AnyObject_t*) l1)->f_more;
 		t0 = std_core$content_equals__AnyObject(l2, l3);
-		{ bool __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+		return t0;
 	}
-	{ vader_gc_top = gc_frame.prev; return false; }
+	return false;
 }
 
 static vader_string_t snippet$Box$std_core$Display$to_string__AnyObject(void* l0) {
@@ -1683,18 +1679,14 @@ static bool snippet$Empty$std_core$Equals$equals$guard(void* l0, vader_box_t l1)
 }
 
 static bool snippet$Box$std_core$Equals$equals__AnyObject$guard(void* l0, vader_box_t l1) {
-	void* l2 = NULL;
+	void* l2;
 	bool t0;
-	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 2u };
-	void* gc_roots[3] = { &l1, &l0, &l2 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
 	if (l1.tag == 12u) {
 		l2 = l1.payload.obj;
 		t0 = snippet$Box$std_core$Equals$equals__AnyObject(l0, l2);
-		{ bool __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+		return t0;
 	}
-	{ vader_gc_top = gc_frame.prev; return false; }
+	return false;
 }
 
 static vader_string_t std_core$finish_buffer(void* l0, int64_t l1) {
@@ -2966,17 +2958,13 @@ static uint64_t std_core$chosen(uint64_t l0, uint64_t l1, bool l2, uint64_t l3, 
 
 static bool std_core$content_equals__AnyObject(void* l0, void* l1) {
 	int64_t l2, l3;
-	void* l4 = NULL;
-	void* t0 = NULL;
+	void* l4;
+	void* t0;
 	bool t1;
-	static const vader_gc_shape_t gc_shape = { .nraw = 4u };
-	void* gc_roots[4] = { &l0, &l1, &l4, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
 	l2 = vader_array_length(((vader_array_t*) l0));
 	l3 = vader_array_length(((vader_array_t*) l1));
 	if (l2 != l3) {
-		{ vader_gc_top = gc_frame.prev; return false; }
+		return false;
 	}
 	l2 = INT64_C(0);
 	l3 = vader_array_length(((vader_array_t*) l0));
@@ -2991,12 +2979,11 @@ static bool std_core$content_equals__AnyObject(void* l0, void* l1) {
 		t0 = vader_array_ref_load_obj(_a1_slotarr->buf, vader_array_offset(_a1_slotarr) + (size_t) l2);
 		t1 = std_core$Equals$equals$$dispatch(vader_ref_box(l4), vader_ref_box(t0));
 		if (!(t1)) {
-			{ vader_gc_top = gc_frame.prev; return false; }
+			return false;
 		}
 		l2 = (l2 + INT64_C(1));
-		VADER_POLL()
 	}
-	{ vader_gc_top = gc_frame.prev; return true; }
+	return true;
 }
 
 static bool std_core$content_equals__snippet_Point(void* l0, void* l1) {

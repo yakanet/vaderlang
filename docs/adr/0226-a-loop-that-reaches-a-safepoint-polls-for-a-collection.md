@@ -4,6 +4,12 @@
 
 Accepted (2026-12-14).
 
+Amended (2026-12-31): a virtual call reaches a safepoint when one of the
+implementations its dispatcher switches over may allocate, no longer always. The
+`shapes` benchmark, whose hot loop calls three methods that multiply two fields,
+had gone from 11.5 to 20.8 ms with the poll; it takes 11.6 without. An indirect
+call still counts as one, its target being unknown.
+
 ## Context
 
 With several workers, a collection that needs every worker stopped asks them,

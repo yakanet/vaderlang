@@ -4399,7 +4399,6 @@ static void* std_iter$collect__std_fs_ListedEntry(vader_box_t l0) {
 		if (!((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 20u))) {
 			l4 = l3;
 			vader_array_push_ref((vader_array_t*) l1, l4);
-			VADER_POLL()
 			continue;
 		}
 		break;
@@ -4423,7 +4422,6 @@ static void* std_iter$collect__string(vader_box_t l0) {
 		if (!(l3.tag == 20u)) {
 			l4 = l3.payload.s;
 			vader_array_push_scalar((vader_array_t*) l1, vader_box_string(5u, l4));
-			VADER_POLL()
 			continue;
 		}
 		break;

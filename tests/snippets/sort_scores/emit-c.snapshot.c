@@ -647,7 +647,6 @@ static void* std_iter$collect__i32(vader_box_t l0) {
 		if (!(l3.tag == 11u)) {
 			l4 = ((int32_t) l3.payload.i);
 			vader_array_push_i32((vader_array_t*) l1, l4);
-			VADER_POLL()
 			continue;
 		}
 		break;
