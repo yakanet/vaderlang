@@ -6,6 +6,16 @@ With a union on the right, `is` tests membership: `x is A | B`, or `x is AB` for
 
 With a trait on the right, `x is Equals` holds when the value's type implements the trait. That covers the primitives' impls and an enum's built-in `Equals` and `Hash`, and a generic impl counts only where its bounds hold. The branch where the test fails no longer holds those types: after `if v is Equals { return }` on `v: i32 | Point`, `v` is a `Point` (when `Point` has no `Equals`). A value held as a trait is tested by its struct's impls alone.
 
+The trait's arguments count: `x is Source<string>` does not hold for a type that implements `Source<i32>` alone. An argument left out takes the trait's default.
+
+A generic struct may implement the trait at its own argument, as `Box<T> implements<T> Source<T>` does. The run-time type of a `Box` says its argument when that is a primitive, an enum or a distinct type, and nothing more precise than "a `Box`" otherwise. A test that would need to know it is an error:
+
+```vader
+f :: fn(x: Tag) -> bool = x is Source<i32>      // a `Box<i32>` passes, a `Box<Point>` does not
+g :: fn(x: Tag) -> bool = x is Source<Point>    // error: a `Box<Line>` would pass too
+h :: fn(x: Box<Point> | string) -> bool = x is Source<Point>    // the union says which `Box`
+```
+
 A distinct type over an object is no value of a trait it implements itself (§*Distinct types*). Where `x` may hold one, the test narrows `x` to its variants that implement the trait, not to the trait:
 
 ```vader

@@ -1,0 +1,97 @@
+// vader/lower/trait_instance: the instances of a trait the program tells apart.
+//
+// A vtable row and a run-time `is` test go by the trait alone, which is enough as long
+// as every type has one impl of it. Two uses need the instance: a call on a value of
+// `Stage<string, i64>` when some type implements `Stage` twice, and a test of
+// `x is Src<string>` when some type implements `Src` at other arguments. The lowering
+// of each records its instance (`LoweredProject.trait_instances`), which the vtables and
+// the impl table then give rows of its own (ADR 0158).
+
+module "vader/lower"
+
+import "std/collections"
+import "std/iter"
+import "vader/core/types"
+import "vader/front/typecheck"
+import "vader/lower/ir"
+
+// Record that the state `state_ty` of a generic generator's instance, which no
+// declaration names, is an `Iterator` of `element`.
+record_generator_impl :: fn(project: LowerProjectCtx, state_ty: Type, element: Type) -> void {
+    project.generator_impls.push(TraitImpl { .receiver = state_ty, .trait_args = [element] })
+}
+
+// Give the traits' membership and the instances of `Iterator` told apart the impls of the
+// generic generators, once every body is lowered.
+add_generator_impls :: fn(project: LoweredProject, generators: TraitImpl[]) -> void {
+    for state in generators.map((g) -> g.receiver).filter_is<StructType>() {
+        add_trait_unique(project.trait_membership, state.symbol.id, ITERATOR_TRAIT_KEY)
+    }
+    for [key, instance] in project.trait_instances {
+        if instance.trait_key == ITERATOR_TRAIT_KEY {
+            project.trait_instances[key] = TraitInstance {
+                ...instance,
+                .impls = [...instance.impls, ...generators],
+            }
+        }
+    }
+}
+
+// The trait a run-time test of `check` names, its defaults included, recorded when some
+// type implements the trait at other arguments.
+tested_trait :: fn(ctx: FnLowerCtx, check: TraitType) -> TraitType {
+    instance :: asked_instance(check, ctx.typed)
+    if instance.args.is_empty() || any_contains_type_param(instance.args) {
+        return check
+    }
+    asked :: slices_within_each(instance.args)
+    if instance.impls.all_match((i) -> type_list_equals(slices_within_each(i.trait_args), asked)) {
+        return check
+    }
+    ctx.project.record_instance(instance)
+    return TraitType { ...check, .args = instance.args }
+}
+
+// The key a virtual call of `trait_key` on a value of `receiver` dispatches by: the
+// instance a trait value names, when a type that has several impls of the trait may be
+// one ; `trait_key` for any other receiver, whose tag picks the impl.
+dispatched_trait :: fn(ctx: FnLowerCtx, trait_key: string, receiver: Type) -> string {
+    if receiver !is TraitType || trait_key_of(receiver.symbol) != trait_key
+        || receiver.args.is_empty() || any_contains_type_param(receiver.args) {
+        return trait_key
+    }
+    overlaid :: ctx.project.overlaid_impls.get_or_put_with(
+        trait_key,
+        () -> overlaid_impls(ctx.typed.impl_tables.trait_impls[trait_key] else []),
+    )
+    if overlaid.is_empty() {
+        return trait_key
+    }
+    instance :: asked_instance(receiver, ctx.typed)
+    if !overlaid.any_match((i) -> may_give(i, instance.args)) {
+        return trait_key
+    }
+    return ctx.project.record_instance(instance)
+}
+
+// Those of `impls`, one trait's, written for a type another of them is written for.
+overlaid_impls :: fn(impls: TraitImpl[]) -> TraitImpl[] {
+    out: TraitImpl[*]: []
+    for [_, on_base] in impls.group_by((i) -> impl_base_key(i.receiver)) {
+        if on_base.len() > 1 {
+            out.push_all(on_base)
+        }
+    }
+    return out
+}
+
+// Whether `i` gives its trait the arguments `asked` for some instance of its receiver.
+may_give :: fn(i: TraitImpl, asked: Type[]) -> bool =
+    may_coincide_each(i.trait_args, asked_of(i.receiver, asked))
+
+// Tell `instance` apart from the other ones of its trait. Its key.
+record_instance :: fn(project: LowerProjectCtx, instance: TraitInstance) -> string {
+    key :: trait_instance_key(instance.trait_key, instance.args)
+    project.trait_instances[key] = instance
+    return key
+}

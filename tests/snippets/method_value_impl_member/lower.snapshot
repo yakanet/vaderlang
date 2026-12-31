@@ -77,8 +77,8 @@
   snippet$Color$Equals$equals$guard :: fn(self: Color, other: Any) -> bool {
       (other is Color) && snippet$Color$Equals$equals(self, Color(other))
   }
-  vtable std.core.Add.add (and std_core$Add__f64__f64) for Point  snippet$Point$std_core$Add$add$1
-  vtable std.core.Add.add (and std_core$Add__i32__i32) for Point  snippet$Point$std_core$Add$add
+  vtable std.core.Add.add for Point  snippet$Point$std_core$Add$add
+  vtable std.core.Add.add for Point  snippet$Point$std_core$Add$add$1
   vtable std.core.Display.to_string for Point  snippet.Point.to_string  // snippet$Point$std_core$Display$to_string
   vtable std.core.Equals.equals for Color  snippet$Color$Equals$equals$guard
 

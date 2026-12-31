@@ -326,10 +326,9 @@ export ImplTables :: struct {
     /// bound and is not recorded.
     impl_bounds: Map<string, BoundedImpl[*]> = Map<string, BoundedImpl[*]> {}
 
-    /// The instances a trait value dispatches by, each to its trait
-    /// (`instances_dispatched_apart`) ; null until first asked, once every impl is
-    /// recorded.
-    instances_apart: Map<string, string> | null = null
+    /// `trait_key` -> each impl of the trait, for whatever type: what tells whether a
+    /// run-time tag serves one instance of it (`may_serve_instance`).
+    trait_impls: Map<string, TraitImpl[*]> = Map<string, TraitImpl[*]> {}
 
     /// `impl_base_key` of every base an impl on one instance is written for
     /// (`Wrapper` for `Wrapper<MonType> implements ...`): the receivers whose

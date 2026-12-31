@@ -45,7 +45,7 @@ export StageBase :: struct {
 }
 
 /// Impl tables holding what `t` holds, which a later write to either leaves the
-/// other alone. The lazy `instances_apart` starts over: the tables it read move.
+/// other alone.
 ///
 /// @param t  the impl tables of the stage below.
 export clone_impl_tables :: fn(t: ImplTables) -> ImplTables = ImplTables {
@@ -54,6 +54,7 @@ export clone_impl_tables :: fn(t: ImplTables) -> ImplTables = ImplTables {
     .struct_implemented_traits = t.struct_implemented_traits.clone_lists(),
     .struct_traits_by_sym = t.struct_traits_by_sym.clone_lists(),
     .struct_trait_args = clone_trait_args(t.struct_trait_args),
+    .trait_impls = t.trait_impls.clone_lists(),
     .impl_bounds = t.impl_bounds.clone_lists(),
     .instance_impl_bases = t.instance_impl_bases.clone(),
     .has_structural_target = t.has_structural_target,
@@ -183,6 +184,7 @@ impl_tables_added :: fn(after: ImplTables, before: ImplTables) -> ImplTables {
             appended(after.struct_implemented_traits, before.struct_implemented_traits),
         .struct_traits_by_sym = appended(after.struct_traits_by_sym, before.struct_traits_by_sym),
         .struct_trait_args = trait_args,
+        .trait_impls = appended(after.trait_impls, before.trait_impls),
         .impl_bounds = appended(after.impl_bounds, before.impl_bounds),
         .instance_impl_bases = bases,
         .has_structural_target = after.has_structural_target,
@@ -206,6 +208,7 @@ add_impl_tables :: fn(into: ImplTables, c: ImplTables) -> void {
         append_lists(held, by_trait)
         into.struct_trait_args[key] = held
     }
+    append_lists(into.trait_impls, c.trait_impls)
     append_lists(into.impl_bounds, c.impl_bounds)
     for b in c.instance_impl_bases {
         into.instance_impl_bases.add(b)

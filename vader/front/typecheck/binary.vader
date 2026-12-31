@@ -1289,9 +1289,69 @@ check_is_test_target :: fn(
         if per_instance {
             note_type_param_test(typed, scrutinee, tested, span)
         } else if !shares_tag(scrutinee, span, diags) && !never_meet(scrutinee, tested, typed) {
-            misses_array_kind(scrutinee, tested, span, typed, diags)
+            is_misread_test(scrutinee, tested, span, typed, diags)
         }
     }
+}
+
+// T3087 when a `scrutinee` may pass the test of `tested` without being one. True when
+// reported. `context` follows the detail.
+is_misread_test :: fn(
+    scrutinee: Type,
+    tested: Type,
+    span: Span,
+    typed: TypedProgram,
+    diags: Diagnostic[*],
+    context: string = "",
+) -> bool = misses_array_kind(scrutinee, tested, span, typed, diags, context)
+    || misses_erased_argument(scrutinee, tested, span, typed, diags, context)
+
+// T3087 when a `scrutinee` may hold an instance of a generic struct that passes the test
+// of a trait of `tested` for another one, whose argument erases as its own: a `Box<Line>`
+// tested as a `Src<Point>`. True when reported.
+misses_erased_argument :: fn(
+    scrutinee: Type,
+    tested: Type,
+    span: Span,
+    typed: TypedProgram,
+    diags: Diagnostic[*],
+    context: string,
+) -> bool {
+    for t in (union_variants(tested) else [tested]).filter_is<TraitType>() {
+        if t.args.is_empty() {
+            continue
+        }
+        instance :: asked_instance(t, typed)
+        for held in union_variants(scrutinee) else [scrutinee] {
+            shared :: taken_for(held, t, instance, typed) else continue
+            diags.push(typecheck_error(.IsTestOnSharedInstance, span,
+                "a `${display_type(shared)}` would pass for a `${display_type(t)}` whatever its "
+                    + "type argument, which erases${context}"))
+            return true
+        }
+    }
+    return false
+}
+
+// The generic struct whose instances a value of `held` may be, one passing the test of
+// `tested`, the trait of `instance`, for another ; null when there is none.
+taken_for :: fn(
+    held: Type,
+    tested: TraitType,
+    instance: TraitInstance,
+    typed: TypedProgram,
+) -> Type | null {
+    if trait_test_admits(held, tested, typed) {
+        return null
+    }
+    if held is StructType {
+        return if may_serve_instance(held, instance) { held } else { null }
+    }
+    if held is TraitType {
+        key :: trait_key_of(held.symbol)
+        return shared_receiver(instance, (t) -> base_implements_trait(t, key, typed))
+    }
+    return if held is AnyType | TypeParamType { shared_receiver(instance, (_) -> true) } else { null }
 }
 
 // T3087 when a `scrutinee` may pass the test of `tested` with an array of another kind
@@ -1302,7 +1362,7 @@ misses_array_kind :: fn(
     span: Span,
     typed: TypedProgram,
     diags: Diagnostic[*],
-    context: string = "",
+    context: string,
 ) -> bool {
     if !any_type(tested, (t) -> t is ArrayType) {
         return false

@@ -119,7 +119,7 @@ check_inherited_tests :: fn(
 read_by_impl :: fn(t: Type, inherited: InheritedDefault) -> Type =
     substitute_self(substitute_map(t, inherited.bindings), inherited.self_type)
 
-// T3087 when the test may match an array of another kind than it names, T3151 when what
+// T3087 when the test may match a value that is not what it names, T3151 when what
 // the value holds and what is tested carry one tag. True when reported.
 is_ambiguous_test :: fn(
     scrutinee: Type,
@@ -128,7 +128,7 @@ is_ambiguous_test :: fn(
     typed: TypedProgram,
     diags: Diagnostic[*],
     context: string,
-) -> bool = misses_array_kind(scrutinee, tested, span, typed, diags, context)
+) -> bool = is_misread_test(scrutinee, tested, span, typed, diags, context)
     || shares_tag(union_of([scrutinee, tested]), span, diags, context)
 
 // Hand each noted test to every fn forwarding its own type parameters to the fn

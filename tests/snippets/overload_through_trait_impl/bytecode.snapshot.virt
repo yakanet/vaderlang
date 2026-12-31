@@ -58,12 +58,11 @@ import 4 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pip
 impl 4 std_core$Display
 impl 6 std_core$Display
 impl 8 std_core$Add
-impl 8 std_core$Add__i32__i32
-impl 8 std_core$Add__std_core_Display__string
 impl 9 std_core$Into
 impl 11 std_core$ByteAccess
 impl 25 std_core$Contains
 impl 25 std_core$Iterator
+impl 26 std_core$Iterator
 vtable std_core$Display.to_string 4 1
 vtable std_core$Display.to_string 6 4
 vtable std_core$Display.to_string 14 18

@@ -50,7 +50,7 @@
       (other is Level) && snippet_base$Level$Equals$equals(self, Level(other))
   }
   vtable std.core.Equals.equals for Level  snippet_base$Level$Equals$equals$guard
-  vtable std.core.Into.into (and std_core$Into__snippet_base_Label) for string  snippet.base.string.into  // snippet_base$string$std_core$Into$into
+  vtable std.core.Into.into for string  snippet.base.string.into  // snippet_base$string$std_core$Into$into
 
 ## snippet/util
   snippet.util.make :: fn() -> Config {  // snippet_util$make

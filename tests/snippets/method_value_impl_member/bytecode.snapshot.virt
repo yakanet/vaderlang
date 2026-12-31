@@ -37,8 +37,6 @@ import 2 extern :vader_last_errno system_runtime$vader_last_errno result_type=4 
 import 3 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 2 std_core$Display
 impl 2 std_core$Add
-impl 2 std_core$Add__i32__i32
-impl 2 std_core$Add__f64__f64
 impl 12 std_core$ByteAccess
 export main 3
 

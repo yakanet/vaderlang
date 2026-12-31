@@ -11,7 +11,7 @@ collect_vtable_entries :: fn(project: LoweredProject) -> LoweredVtableEntry[*] {
     out: LoweredVtableEntry[*]: []
     for [_, m] in project.modules {
         for d in m.decls {
-            out.push(vtable_entry_of(d) else continue)
+            out.push(vtable_entry_of(d, project.trait_instances) else continue)
         }
     }
     return out

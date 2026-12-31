@@ -53,9 +53,8 @@ export EmitterCtx :: struct {
     /// The module's global slots (`BytecodeModule.globals`), their types interned
     /// before the bodies are emitted.
     globals: BcGlobal[*] = []
-    /// The instances a trait value dispatches by, each to its trait
-    /// (`CFGProject.dispatched_instances`).
-    dispatched_instances: Map<string, string> = Map<string, string> {}
+    /// `CFGProject.trait_instances`.
+    trait_instances: Map<string, TraitInstance> = Map<string, TraitInstance> {}
     /// Type table being built. Index 0 is reserved for the `null`
     /// primitive so unboxed nulls have a well-defined tag at runtime
     /// (matches `VADER_BOX_TAG_NULL = 0` in `runtime/c/vader.h`).
@@ -332,11 +331,15 @@ export intern_cell_type :: fn(slot_type: Type, ctx: EmitterCtx) -> i32 {
     return new_index
 }
 
-// The trait a value of `t` is tested against at run time: the instance it names,
-// for a trait dispatched by instance (ADR 0158), the trait otherwise.
+// The trait a value of `t` is tested against at run time: the instance it names when
+// the program tells it apart (`CFGProject.trait_instances`), the trait otherwise.
 trait_ref_name :: fn(t: TraitType, ctx: EmitterCtx) -> string {
-    key :: trait_key_of(t.symbol)
-    return dispatched_instance_key(key, t.args, ctx.dispatched_instances) else key
+    trait_key :: trait_key_of(t.symbol)
+    if ctx.trait_instances.is_empty() || t.args.len() == 0 {
+        return trait_key
+    }
+    key :: trait_instance_key(trait_key, t.args)
+    return if key in ctx.trait_instances { key } else { trait_key }
 }
 
 /// Context-aware translation : recursively interns element / param /

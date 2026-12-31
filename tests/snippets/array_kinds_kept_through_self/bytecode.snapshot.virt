@@ -4,7 +4,7 @@ type 1 scalar void
 type 2 struct snippet$Seven {  }
 type 3 scalar i32
 type 4 union any 5,6
-type 5 ref std_core$Iterator
+type 5 ref std_core$Iterator__i32__
 type 6 scalar string
 type 7 struct snippet$Doubles {  }
 type 8 array 3
@@ -43,7 +43,7 @@ end
 
 fn 1 snippet$held (any) -> string
   local.get 0   ; arg 0
-  type_check 5   ; ref std_core$Iterator
+  type_check 5   ; ref std_core$Iterator__i32__
   if $L0 void
     string.const 0   ; "rows"
     return

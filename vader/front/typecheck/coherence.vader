@@ -146,36 +146,13 @@ reject_overlapping_impl :: fn(
 
 // Whether some instantiation makes `a` and `b` one type : a type parameter stands
 // for any type.
-may_coincide :: fn(a: Type, b: Type) -> bool {
-    if a is TypeParamType || b is TypeParamType {
-        return true
-    }
-    // @partial: the shapes holding other types compare part by part ; any other type
-    // coincides only with itself.
-    return @partial match a {
-        is StructType -> b is StructType && b.symbol.id == a.symbol.id &&
-            may_coincide_each(a.args, b.args)
-        is TraitType  -> b is TraitType && b.symbol.id == a.symbol.id &&
-            may_coincide_each(a.args, b.args)
-        is ArrayType  -> b is ArrayType && may_coincide(a.element, b.element)
-        is TupleType  -> b is TupleType && may_coincide_each(a.elements, b.elements)
-        is FnType     -> b is FnType && may_coincide_each(a.params, b.params) &&
-            may_coincide(a.return_type, b.return_type)
-        _             -> equals_type(a, b)
-    }
-}
+may_coincide :: fn(a: Type, b: Type) -> bool = coincide(a, b, any_for_a_param)
 
-may_coincide_each :: fn(a: Type[], b: Type[]) -> bool {
-    if a.len() != b.len() {
-        return false
-    }
-    for i in 0..<a.len() {
-        if !may_coincide(a[i], b[i]) {
-            return false
-        }
-    }
-    return true
-}
+/// `may_coincide`, place by place.
+export may_coincide_each :: fn(a: Type[], b: Type[]) -> bool = coincide_each(a, b, any_for_a_param)
+
+any_for_a_param :: fn(a: Type, b: Type) -> bool | null =
+    if a is TypeParamType || b is TypeParamType { true } else { null }
 
 conflict_detail :: fn(decl: AST.ImplDecl, for_ty: Type) -> string {
     if is_auto_impl(decl) {

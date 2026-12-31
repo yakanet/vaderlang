@@ -287,8 +287,6 @@
   }
   vtable std.core.Equals.equals for Distance  snippet$Distance$Equals$equals$guard
   vtable std.core.Equals.equals for Side  snippet$Side$Equals$equals$guard
-  vtable std.core.Into.into (and std_core$Into___i64__i64_) for Price  snippet$Price$std_core$Into$into
-  vtable std.core.Into.into (and std_core$Into___i64__string_) for Price  snippet$Price$std_core$Into$into$1
   vtable std.core.Into.into for Distance  snippet.Distance.into  // snippet$Distance$std_core$Into$into
   vtable std.core.Into.into for Labelled  snippet.Labelled.into  // snippet$Labelled$std_core$Into$into
   vtable std.core.Into.into for Pair<f64, bool>  snippet$Pair$std_core$Into$into__f64__bool
@@ -301,6 +299,8 @@
   vtable std.core.Into.into for Pair<i32, string>  snippet$Pair$std_core$Into$into__i32__string$1
   vtable std.core.Into.into for Pair<string, bool>  snippet$Pair$std_core$Into$into__string__bool
   vtable std.core.Into.into for Pair<string, bool>  snippet$Pair$std_core$Into$into__string__bool$1
+  vtable std.core.Into.into for Price  snippet$Price$std_core$Into$into
+  vtable std.core.Into.into for Price  snippet$Price$std_core$Into$into$1
   vtable std.core.Into.into for Reading  snippet.Reading.into  // snippet$Reading$std_core$Into$into
   vtable std.core.Into.into for Side  snippet.Side.into  // snippet$Side$std_core$Into$into
   vtable std.core.Into.into for Span  snippet.Span.into  // snippet$Span$std_core$Into$into

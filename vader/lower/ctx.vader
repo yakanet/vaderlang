@@ -137,6 +137,12 @@ LowerProjectCtx :: struct {
     /// The impl members emitted so far. Instances that erase to one body share its key.
     materialized_impl_keys: Set<string> = Set<string> {}
     reached: ReachedMembers = ReachedMembers {}
+    /// The `Iterator` each instance of a generic generator implements, by its own state.
+    generator_impls: TraitImpl[*] = []
+    /// Carried to `LoweredProject.trait_instances`.
+    trait_instances: Map<string, TraitInstance> = Map<string, TraitInstance> {}
+    /// Per trait, its impls on a type that has several of it (`overlaid_impls`).
+    overlaid_impls: Map<string, TraitImpl[]> = Map<string, TraitImpl[]> {}
 
     // ---- inlining and reports
     inlining: Inlining = Inlining {}

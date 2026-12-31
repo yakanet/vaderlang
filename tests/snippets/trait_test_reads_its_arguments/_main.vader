@@ -1,0 +1,125 @@
+// `x is Source<string>` holds for a type implementing `Source` at `string`, not at any
+// argument: for a struct, an instance of a generic one, a distinct, an enum, a scalar
+// and a generator, whether the tested value is held as a trait or as a union.
+module "snippet"
+
+import "std/console"
+import "std/iter"
+
+Point :: struct { x: i32 }
+Meters :: f64
+Color :: enum { Red, Green }
+
+Tag :: trait { tag :: fn(self) -> i32 = 0 }
+Source :: trait<T> { get :: fn(self) -> T }
+Named :: trait<T, Out = string> { name :: fn(self) -> string }
+
+Count :: struct { n: i32 }
+Count implements Source<i32> { get :: fn(self) -> i32 = self.n }
+Count implements Named<i32> { name :: fn(self) -> string = "count" }
+
+Word :: struct { s: string }
+Word implements Source<string> { get :: fn(self) -> string = self.s }
+Word implements Named<bool, i32> { name :: fn(self) -> string = "word" }
+
+Both :: struct { n: i32 }
+Both implements Source<i32> { get :: fn(self) -> i32 = self.n }
+Both implements Source<string> { get :: fn(self) -> string = "both" }
+
+Box :: struct<T> { value: T }
+Box<T> implements<T> Source<T> { get :: fn(self) -> T = self.value }
+
+Meters implements Source<i32> { get :: fn(self) -> i32 = 7 }
+Color implements Source<string> { get :: fn(self) -> string = "a color" }
+i64 implements Source<string> { get :: fn(self) -> string = "an i64" }
+
+Count implements Tag {}
+Word implements Tag {}
+Both implements Tag {}
+Meters implements Tag {}
+Color implements Tag {}
+i64 implements Tag {}
+f64 implements Tag {}
+Box<T> implements<T> Tag {}
+
+held_as_a_trait :: fn(x: Tag) -> string {
+    if x is Source<i32> {
+        return "i32 ${x.get()}"
+    }
+    if x is Source<string> {
+        return "string ${x.get()}"
+    }
+    return "neither"
+}
+
+held_as_a_union :: fn(x: Count | Word | Box<i32> | Box<string> | string | Point) -> string =
+    match x {
+        is Source<i32>    -> "i32 ${x.get()}"
+        is Source<string> -> "string ${x.get()}"
+        is string         -> "a string"
+        is Point          -> "a point"
+    }
+
+// The union says which `Box` its value may be.
+closed :: fn(x: Box<Point> | string) -> bool = x is Source<Point>
+
+at_an_instance :: fn<T, U>(x: T, _like: U) -> bool = x is Source<U>
+
+// The argument a test leaves to the trait's default counts too.
+defaults :: fn(x: Tag) -> string =
+    "${x is Named<i32>} ${x is Named<i32, string>} ${x is Named<bool>} ${x is Named<bool, i32>}"
+
+// A trait among the variants tested, alone to name its instance.
+Priced :: trait<T, Out = string> { price :: fn(self) -> string }
+Count implements Priced<i32> { price :: fn(self) -> string = "1" }
+i64 implements Priced<bool> { price :: fn(self) -> string = "2" }
+
+in_a_union :: fn(x: Tag) -> bool = x is Priced<bool> | Word
+
+one :: fn() -> Iterator<i32> { yield 1 }
+once :: fn<T>(x: T) -> Iterator<T> { yield x }
+
+elements :: fn(x: Iterator<i32> | Iterator<string> | Iterator<bool>) -> string {
+    if x is Iterator<i32> {
+        return "i32"
+    }
+    if x is Iterator<string> {
+        return "string"
+    }
+    return "bool"
+}
+
+main :: fn() -> i32 {
+    values: Tag[]: [
+        Count { .n = 1 },
+        Word { .s = "w" },
+        Both { .n = 2 },
+        Box<i32> { .value = 3 },
+        Box<string> { .value = "boxed" },
+        Box<bool> { .value = true },
+        Box<Point> { .value = Point { .x = 1 } },
+        Meters(2.0),
+        Color.Red,
+        i64(4),
+        3.5,
+    ]
+    for v in values {
+        println(held_as_a_trait(v))
+    }
+    println(held_as_a_union(Count { .n = 1 }))
+    println(held_as_a_union(Word { .s = "w" }))
+    println(held_as_a_union(Box<i32> { .value = 3 }))
+    println(held_as_a_union(Box<string> { .value = "boxed" }))
+    println(held_as_a_union("s"))
+    println(held_as_a_union(Point { .x = 1 }))
+    println("${closed(Box<Point> { .value = Point { .x = 1 } })} ${closed("s")}")
+    count :: Count { .n = 1 }
+    println("${at_an_instance(count, 1)} ${at_an_instance(count, "s")}")
+    println(defaults(count))
+    println(defaults(Word { .s = "w" }))
+    word :: Word { .s = "w" }
+    println("${in_a_union(count)} ${in_a_union(word)} ${in_a_union(i64(4))} ${in_a_union(3.5)}")
+    println("${elements(one())} ${elements(once(1))}")
+    println("${elements(once("s"))} ${elements(once(true))}")
+    return 0
+}

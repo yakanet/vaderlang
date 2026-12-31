@@ -193,7 +193,7 @@
       std_core$Intrinsic$buffer_intern_string(buf, c1)
   }
   vtable snippet.Sink.take (and snippet$Sink__i32__) for Counter  snippet$Counter$Sink$take
-  vtable snippet.Sink.take (and snippet$Sink__string) for Counter  snippet$Counter$Sink$take$1
+  vtable snippet.Sink.take for Counter  snippet$Counter$Sink$take$1
   vtable snippet.Table.rest for Grid  snippet.Grid.rest  // snippet$Grid$Table$rest
   vtable snippet.Table.rows for Grid  snippet.Grid.rows  // snippet$Grid$Table$rows
   vtable std.core.Iterator.next for Rows  snippet.Rows.next  // snippet$Rows$std_core$Iterator$next

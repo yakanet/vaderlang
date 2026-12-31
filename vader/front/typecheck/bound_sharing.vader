@@ -277,12 +277,16 @@ collect_bound_trait_types :: fn(
     return bound_type !is UnresolvedType
 }
 
+// An impl of `trait_key` for `for_ty`, at the trait arguments `args`, both in one set of
+// type parameters.
 record_struct_trait_args :: fn(
     tables: ImplTables,
     for_ty: Type,
     trait_key: string,
     args: Type[],
 ) -> void {
+    impls :: tables.trait_impls.get_or_put_with(trait_key, () -> [])
+    impls.push(TraitImpl { .receiver = for_ty, .trait_args = args })
     per_struct :: tables.struct_trait_args.get_or_put_with(
         impl_side_key(for_ty),
         () -> Map<string, Type[][*]> {},

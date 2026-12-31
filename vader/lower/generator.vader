@@ -68,7 +68,7 @@ zero_value_lit :: fn(span: Span, ty: Type) -> LoweredExpr {
 // carries its `Iterator` vtable slot: what `collect_vtable_entries` reads.
 push_generator_decls :: fn(
     fn_ctx: FnLowerCtx, state_sym: Symbol, self_sym: Symbol, state_ty: Type,
-    step_type: Type, next_body: LoweredBlock, state_fields: LoweredStructField[*],
+    element: Type, step_type: Type, next_body: LoweredBlock, state_fields: LoweredStructField[*],
 ) -> void {
     module :: fn_ctx.typed.resolved.display_path
     next_mangled :: impl_member_mangle(module, state_sym.name, TRAIT_ITERATOR, METHOD_NEXT)
@@ -85,7 +85,7 @@ push_generator_decls :: fn(
             .vtable_slot = VtableSlot {
                 .trait_key = ITERATOR_TRAIT_KEY,
                 .method = METHOD_NEXT,
-                .instance_key = null,
+                .trait_args = [element],
             },
         },
     }
@@ -140,6 +140,9 @@ lower_generator_fn :: fn(
     // consumer erases it to `Iterator<element>` before dispatch, so the runtime tag
     // (this no-arg struct) still matches the vtable row.
     state_ty :: mk_struct(state_sym, [])
+    if state_sym.kind != .GeneratorState {
+        record_generator_impl(fn_ctx.project, state_ty, element_ty)
+    }
     self_sym :: fresh_synthetic_symbol(fn_ctx, "self")
 
     shape :: resolve_step_shape(fn_ctx, element_ty)
@@ -169,7 +172,9 @@ lower_generator_fn :: fn(
     state_fields: LoweredStructField[*]: []
     for f in gb.fields { state_fields.push(f) }
     state_fields.push(LoweredStructField { .name = "state", .type = TY_I32 })
-    push_generator_decls(fn_ctx, state_sym, self_sym, state_ty, shape.type, gb_next_body(gb), state_fields)
+    push_generator_decls(
+        fn_ctx, state_sym, self_sym, state_ty, element_ty, shape.type, gb_next_body(gb), state_fields,
+    )
 
     // Rewrite `g`'s body: `return g$State { <all fields>, .state = entry }`.
     // Param fields carry the incoming args (a param in a cell is cell-wrapped here:

@@ -24,10 +24,7 @@ import 1 extern :write system_posix$write$extern_import result_type=6 param_type
 import 2 extern :vader_last_errno system_runtime$vader_last_errno result_type=3 result_c_type=int32_t library_headers=vader.h () -> i32
 import 3 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 2 snippet$Mix
-impl 2 snippet$Mix__i32
-impl 2 snippet$Mix__snippet_Pair
 impl 5 snippet$Mix
-impl 5 snippet$Mix__i32
 impl 7 std_core$ByteAccess
 export main 4
 

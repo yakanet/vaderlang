@@ -112,7 +112,7 @@ materialize_member_instance :: fn(
             owner,
             inst.mangled,
             inst.entry.trait_key,
-            impl_instance_key(inst.entry, subst, owner),
+            impl_trait_args_at(inst.entry, subst),
         ),
         .subst,
         .type_arguments = inst.type_args,

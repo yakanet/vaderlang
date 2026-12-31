@@ -1,0 +1,198 @@
+// vader/core/types/trait_instance: which types serve one instance of a trait.
+//
+// A generic impl (`Box<T> implements<T> Src<T>`) gives each instance of its receiver
+// an instance of the trait. At run time a `Box<Point>` carries the tag every `Box` of
+// an erased argument shares: it may serve any `Src<X>` whose `X` erases too, and no
+// `Src<i32>`, whose boxes keep a tag of their own. The vtable rows, the rows an `is`
+// test reads and the refusal of a test that cannot tell (T3087) all ask this file.
+
+module "vader/core/types"
+
+import "std/collections"
+import "std/iter"
+
+/// One impl of a trait: the type it is written for and the arguments it gives the
+/// trait, its defaults included, in one set of type parameters.
+export TraitImpl :: struct {
+    receiver:   Type
+    trait_args: Type[]
+}
+
+/// A trait at the arguments a type names.
+export TraitInstance :: struct {
+    trait_key: string
+    /// Its defaults included ; a default of `Self` stays `Self`, each implementing
+    /// type reading its own.
+    args:      Type[]
+    /// The impls of the trait, for any arguments.
+    impls:     TraitImpl[]
+}
+
+/// Whether a value carrying the run-time tag of `t` may be an `instance`. Only an
+/// argument that erases leaves a doubt, answered by true.
+///
+/// @param t  the type, or an erased instance of it.
+export may_serve_instance :: fn(t: Type, instance: TraitInstance) -> bool {
+    for impl_ in instance.impls {
+        bindings :: impl_bindings(impl_.receiver, t) else continue
+        given :: substitute_each_map(impl_.trait_args, told_apart(t, bindings))
+        if gives_instance(given, instance.args, t) {
+            return true
+        }
+    }
+    stored :: stored_as(t) else return false
+    return may_serve_instance(stored, instance)
+}
+
+/// Whether an impl giving its trait the arguments `given` serves the trait at `asked`.
+///
+/// @param given     the impl's trait arguments ; a type parameter stands for an
+///                  argument that erased.
+/// @param asked     the arguments asked, where `Self` is `receiver`.
+/// @param receiver  the type the impl serves.
+export gives_instance :: fn(given: Type[], asked: Type[], receiver: Type) -> bool = coincide_each(
+    given,
+    asked_of(receiver, asked),
+    (a, b) -> if a is TypeParamType | AnyType { kept_type_argument(b) == null } else { null },
+)
+
+/// The trait arguments `asked`, `Self` read as `receiver`.
+export asked_of :: fn(receiver: Type, asked: Type[]) -> Type[] =
+    asked.map((a) -> substitute_self(a, receiver)).collect()
+
+/// Whether some impl of `instance` serves it for one instance of a generic struct and
+/// shares its tag with those it does not serve: `Src<Point>` is served by a
+/// `Box<Point>`, tagged as every `Box` of a struct.
+///
+/// @param among  tells the receivers that count.
+/// @return       the receiver, or null.
+export shared_receiver :: fn(instance: TraitInstance, among: fn(Type) -> bool) -> Type | null {
+    for impl_ in instance.impls {
+        if impl_.receiver !is StructType || !type_contains_type_param(impl_.receiver) {
+            continue
+        }
+        erased := false
+        asked :: asked_of(impl_.receiver, instance.args)
+        served :: coincide_each(impl_.trait_args, asked, (a, b) -> {
+            if a !is TypeParamType {
+                return null
+            }
+            erased = erased || kept_type_argument(b) == null
+            return true
+        })
+        if served && erased && among(impl_.receiver) {
+            return impl_.receiver
+        }
+    }
+    return null
+}
+
+/// Whether `a` and `b` are one type, the kinds of their arrays aside, once `open` has
+/// answered for the pairs it decides.
+///
+/// @param open  true or false for a pair it decides, null for one to compare.
+export coincide :: fn(a: Type, b: Type, open: fn(Type, Type) -> bool | null) -> bool {
+    decided :: open(a, b)
+    if decided != null {
+        return decided
+    }
+    // @partial: the shapes holding other types compare part by part ; any other type
+    // coincides only with itself.
+    return @partial match a {
+        is StructType -> b is StructType && b.symbol.id == a.symbol.id
+            && coincide_each(a.args, b.args, open)
+        is TraitType  -> b is TraitType && b.symbol.id == a.symbol.id
+            && coincide_each(a.args, b.args, open)
+        is ArrayType  -> b is ArrayType && coincide(a.element, b.element, open)
+        is TupleType  -> b is TupleType && coincide_each(a.elements, b.elements, open)
+        is FnType     -> b is FnType && coincide_each(a.params, b.params, open)
+            && coincide(a.return_type, b.return_type, open)
+        is UnionType  -> b is UnionType && coincide_some(a, b, open)
+        _             -> equals_type(a, b)
+    }
+}
+
+/// `coincide` over two lists, place by place.
+export coincide_each :: fn(a: Type[], b: Type[], open: fn(Type, Type) -> bool | null) -> bool {
+    if a.len() != b.len() {
+        return false
+    }
+    for i in 0..<a.len() {
+        if !coincide(a[i], b[i], open) {
+            return false
+        }
+    }
+    return true
+}
+
+// Each variant of either union coincides with one of the other.
+coincide_some :: fn(a: UnionType, b: UnionType, open: fn(Type, Type) -> bool | null) -> bool =
+    a.variants.all_match((v) -> b.variants.any_match((w) -> coincide(v, w, open)))
+        && b.variants.all_match((w) -> a.variants.any_match((v) -> coincide(v, w, open)))
+
+// What an impl written for `receiver` binds its type parameters to at `t` ; null when it
+// does not cover `t`.
+impl_bindings :: fn(receiver: Type, t: Type) -> Map<i32, Type> | null {
+    if receiver is StructType && !(t is StructType && t.symbol.id == receiver.symbol.id) {
+        return null
+    }
+    bindings :: Map<i32, Type> {}
+    unify_type_param(receiver, t, bindings)
+    covers :: equals_type(slices_within(substitute_map(receiver, bindings)), slices_within(t))
+    return if covers { bindings } else { null }
+}
+
+// The bindings the tag of `t` tells. A struct's tag does not tell an argument that
+// erases ; an array's tells its element, but for one a shared body built.
+told_apart :: fn(t: Type, bindings: Map<i32, Type>) -> Map<i32, Type> {
+    told :: Map<i32, Type> {}
+    for [id, bound] in bindings {
+        erased :: bound is AnyType || t is StructType && kept_type_argument(bound) == null
+        if !erased {
+            told[id] = bound
+        }
+    }
+    return told
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+import "vader/core/symbol"
+
+@test
+test_instance_of_a_generic_receiver :: fn() -> void {
+    factory :: SymbolFactory {}
+    make :: (kind: SymbolKind, name: string) ->
+        factory.make(kind, name, "test", "test", .Private, null)
+    t :: TypeParamType { .symbol = make(.TypeParam, "T") }
+    box :: make(.Struct, "Box")
+    point :: mk_struct(make(.Struct, "Point"), [])
+    impl_ :: TraitImpl { .receiver = mk_struct(box, [t]), .trait_args = [t] }
+    source_of :: (arg: Type) -> TraitInstance {
+        .trait_key = "test\$Source",
+        .args = [arg],
+        .impls = [impl_],
+    }
+    string_type :: mk_primitive("string")
+    of_string :: mk_struct(box, [string_type])
+    erased :: mk_struct(box, [TY_ANY_OBJECT])
+
+    assert(may_serve_instance(of_string, source_of(string_type)), "a kept argument, its own")
+    assert(!may_serve_instance(of_string, source_of(TY_BOOL)), "a kept argument, another")
+    assert(!may_serve_instance(of_string, source_of(point)), "a kept argument is no erased one")
+    assert(may_serve_instance(erased, source_of(point)), "an erased argument may be the one asked")
+    assert(!may_serve_instance(erased, source_of(string_type)), "an erased argument is no kept one")
+    assert(!may_serve_instance(point, source_of(string_type)), "a type without the impl")
+
+    assert(shared_receiver(source_of(point), (_) -> true) != null, "tagged as the other boxes")
+    assert(shared_receiver(source_of(string_type), (_) -> true) == null, "tagged apart")
+}
+
+@test
+test_coincide_reads_a_union_in_any_order :: fn() -> void {
+    ints :: mk_union([TY_I32, TY_NULL])
+    same: Type: mk_union([TY_NULL, TY_I32])
+    assert(coincide(ints, same, (_, _) -> null), "the same variants")
+    assert(!coincide(ints, mk_union([TY_BOOL, TY_NULL]), (_, _) -> null), "another variant")
+}

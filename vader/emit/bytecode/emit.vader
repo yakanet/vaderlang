@@ -383,7 +383,7 @@ refuse_shared_instance :: fn(fn_name: string, t: Type) -> void {
 export emit_bytecode_from_cfg :: fn(cfg: CFGProject, module_name: string, opts: EmitOptions) -> BytecodeModule {
     ctx :: new_emitter_ctx()
     // Before any type is interned: a trait value's type reads it.
-    ctx.dispatched_instances = cfg.dispatched_instances
+    ctx.trait_instances = cfg.trait_instances
     ctx.debug_tables = opts.debug_tables
     // Pass 1: reserve CFG fns / externs / structs.
     for [_, m] in cfg.modules {
@@ -713,7 +713,28 @@ build_impl_table_from_vtable :: fn(entries: LoweredVtableEntry[], membership: Ma
             out.push(BcImplEntry { .type_index = i32(i), .trait_name = tr })
         }
     }
+    add_instance_rows(out, seen, ctx)
     return out
+}
+
+// Give each type of `rows` implementing a trait a row for each instance the program
+// tells apart that it may serve.
+add_instance_rows :: fn(rows: BcImplEntry[*], seen: Map<string, bool>, ctx: EmitterCtx) -> void {
+    if ctx.trait_instances.is_empty() {
+        return
+    }
+    of_trait :: Map<string, i32[*]> {}
+    for row in rows {
+        of_trait.get_or_put_with(row.trait_name, () -> []).push(row.type_index)
+    }
+    for [key, instance] in ctx.trait_instances {
+        for type_index in of_trait[instance.trait_key] else [] {
+            if "${type_index}|${key}" !in seen
+                && may_serve_instance(recorded_slot_type(ctx, i64(type_index)), instance) {
+                rows.push(BcImplEntry { .type_index, .trait_name = key })
+            }
+        }
+    }
 }
 
 // The traits the declaration behind the row `index` implements: a struct's, a

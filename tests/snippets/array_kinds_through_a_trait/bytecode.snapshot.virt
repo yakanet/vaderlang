@@ -41,7 +41,6 @@ impl 7 std_core$Iterator
 impl 10 snippet$Sink
 impl 10 snippet$Sink__i32__
 impl 12 snippet$Table
-impl 10 snippet$Sink__string
 impl 17 std_core$ByteAccess
 vtable std_core$Iterator.next 7 2
 vtable snippet$Sink__i32__.take 10 3

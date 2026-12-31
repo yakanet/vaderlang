@@ -46,8 +46,6 @@ impl 11 std_core$Iterator
 impl 14 std_core$Iterator
 impl 17 std_core$Iterator
 impl 2 std_core$Into
-impl 2 std_core$Into__std_core_Iterator_snippet_Mon_
-impl 2 std_core$Into__std_core_Iterator_snippet_Label_
 impl 6 std_core$Into
 impl 20 std_core$ByteAccess
 vtable std_core$Iterator.next 11 6

@@ -70,7 +70,7 @@ export dump_lowered :: fn(project: LoweredProject, typed: TypedProject, scope: s
         for decl in module.decls {
             emit_decl(names, lines, decl, "  ")
         }
-        push_indented(lines, vtable_lines(names, module), "  ")
+        push_indented(lines, vtable_lines(names, project, module), "  ")
     }
     if dependencies.len() > 0 {
         lines.push("")

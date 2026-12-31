@@ -179,7 +179,6 @@ record_impl_members :: fn(
     )
     tables :: owner.impl_tables
     index_impl_metadata(tables, for_ty, trait_key, trait_args)
-    record_struct_trait_args(tables, for_ty, trait_key, trait_args)
     trait_decl :: owner.trait_decls[trait_sym.id]
     is_into :: trait_key == INTO_TRAIT_KEY && trait_args.len() == 1
     side :: impl_side_key(for_ty)
@@ -189,6 +188,7 @@ record_impl_members :: fn(
     }
     generic :: type_contains_type_param(for_ty)
     for_type :: substitute_map(for_ty, as_struct)
+    record_struct_trait_args(tables, for_type, trait_key, trait_args)
     for m in decl.members {
         trait_method :: lookup_trait_method(trait_decl, m.name)
         written_ty :: ufcs_method_type(decl, m, for_ty, trait_method, trait_type, owner, diags)

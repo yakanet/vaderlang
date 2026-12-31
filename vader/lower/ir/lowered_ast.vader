@@ -27,11 +27,9 @@ export LoweredVtableEntry :: struct {
     method_name: string
     struct_type: Type
     fn_symbol:   Symbol
-    /// The instance of the trait the entry implements, for a trait dispatched by
-    /// instance (`VtableSlot.instance_key`).
-    instance_key: string | null
-    /// The traits whose vtable rows the entry fills, and which a run-time `is`
-    /// test finds its receiver under: `trait_name`, then `instance_key` if any.
+    /// The traits whose vtable rows the entry fills, and which a run-time `is` test finds
+    /// its receiver under: `trait_name`, then each instance of it the program tells apart
+    /// (`LoweredProject.trait_instances`) that the impl serves.
     row_traits: string[*]
 }
 
@@ -214,9 +212,9 @@ export LoweredProject :: struct {
     /// bytecode emitter to seed `is Trait` impl_table rows per interned struct
     /// tag.
     trait_membership: Map<i32, string[*]>
-    /// The instances a trait value dispatches by, each to its trait (ADR 0158): a
-    /// run-time `is` test of one reads the instance's row.
-    dispatched_instances: Map<string, string>
+    /// The instances of a trait the program dispatches by or tests, apart from the
+    /// trait's other ones (ADR 0158), by their key (`trait_instance_key`).
+    trait_instances: Map<string, TraitInstance>
 }
 
 /// One module after lowering. `decls` is a flat list ; synthetic decls
@@ -991,8 +989,11 @@ export loop_step_block :: fn(lp: LoweredLoop) -> LoweredBlock = mk_void_block(lp
 /// The vtable row `d` fills: the slot its `MonoEntry` records, for the type of its
 /// receiver ; null for a decl that fills none.
 ///
-/// @param d  a lowered decl.
-export vtable_entry_of :: fn(d: LoweredDecl) -> LoweredVtableEntry | null {
+/// @param d          a lowered decl.
+/// @param instances  `LoweredProject.trait_instances`.
+export vtable_entry_of :: fn(
+    d: LoweredDecl, instances: Map<string, TraitInstance>,
+) -> LoweredVtableEntry | null {
     if d !is LoweredFnDecl || d.params.len() == 0 {
         return null
     }
@@ -1005,17 +1006,26 @@ export vtable_entry_of :: fn(d: LoweredDecl) -> LoweredVtableEntry | null {
         .method_name = slot.method,
         .struct_type = d.params[0].type,
         .fn_symbol   = fn_symbol_of(d),
-        .instance_key = slot.instance_key,
-        .row_traits   = row_traits_of(slot),
+        .row_traits   = row_traits_of(slot, d.params[0].type, instances),
     }
 }
 
-// The traits whose vtable rows an impl member of `slot` fills: its trait's, then
-// the instance of it the impl implements, when a value of that instance
-// dispatches by it.
-row_traits_of :: fn(slot: VtableSlot) -> string[*] {
-    instance :: slot.instance_key else return [slot.trait_key]
-    return [slot.trait_key, instance]
+// The traits whose vtable rows an impl member of `slot` fills for `receiver`
+// (`LoweredVtableEntry.row_traits`).
+row_traits_of :: fn(
+    slot: VtableSlot, receiver: Type, instances: Map<string, TraitInstance>,
+) -> string[*] {
+    rows: string[*]: [slot.trait_key]
+    if slot.trait_args.is_empty() {
+        return rows
+    }
+    for [key, instance] in instances {
+        if instance.trait_key == slot.trait_key
+            && gives_instance(slot.trait_args, instance.args, receiver) {
+            rows.push(key)
+        }
+    }
+    return rows
 }
 
 /// The symbol a call or a vtable entry names `d` by: its own, or one carrying its
@@ -1052,7 +1062,7 @@ export new_lowered_project :: fn() -> LoweredProject {
         .const_fn_wrap  = Map<i32, ConstFnWrap> {},
         .const_inline   = Map<i32, LoweredExpr> {},
         .trait_membership = Map<i32, string[*]> {},
-        .dispatched_instances = Map<string, string> {},
+        .trait_instances = Map<string, TraitInstance> {},
     }
 }
 

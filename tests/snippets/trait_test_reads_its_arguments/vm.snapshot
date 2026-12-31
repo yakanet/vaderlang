@@ -1,0 +1,27 @@
+# stdout
+i32 1
+string w
+i32 2
+i32 3
+string boxed
+neither
+neither
+i32 7
+string a color
+string an i64
+neither
+i32 1
+string w
+i32 3
+string boxed
+a string
+a point
+true false
+true false
+true true false false
+false false false true
+false true true false
+i32 i32
+string bool
+# exit
+0

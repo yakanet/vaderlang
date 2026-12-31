@@ -1,0 +1,47 @@
+// Every `Box` of a struct carries one run-time tag, so no test tells the `Source<Point>`
+// a `Box<Point>` is from the `Source<Line>` a `Box<Line>` is: refused where the value may
+// be such a box, written out, at an instance of a generic or in a default body an impl
+// inherits. `kept` tests what the tag tells, or what the type of the value already says.
+module "snippet"
+
+import "std/console"
+
+export Point :: struct { x: i32 }
+export Line :: struct { y: i32 }
+
+export Tag :: trait { tag :: fn(self) -> i32 = 0 }
+export Lone :: trait { lone :: fn(self) -> i32 = 0 }
+export Source :: trait<T> { get :: fn(self) -> T }
+export Converts :: trait<From, To> { convert :: fn(self, from: From) -> To }
+
+export Copies :: trait<T, Out = Self> { copy :: fn(self) -> T }
+
+export Box :: struct<T> { value: T }
+Box<T> implements<T> Tag {}
+Box<T> implements<T> Source<T> { get :: fn(self) -> T = self.value }
+Box<T> implements<T> Converts<i32, T | null> { convert :: fn(self, from: i32) -> T | null = null }
+Box<T> implements<T> Copies<T> { copy :: fn(self) -> T = self.value }
+
+export of_a_trait :: fn(x: Tag) -> bool = x is Source<Point>
+export of_a_union :: fn(x: Box<Point> | Box<i32> | string) -> bool = x is Source<Line>
+export of_a_union_argument :: fn(x: Tag) -> bool = x is Converts<i32, Point | null>
+export of_a_self_default :: fn(x: Tag) -> bool = x is Copies<Point>
+export among_variants :: fn(x: Tag) -> bool = x is Source<Point> | Line
+
+export in_a_match :: fn(x: Tag) -> i32 = @partial match x {
+    is Source<Point> -> 1
+    _                -> 0
+}
+
+gives :: fn<T>(x: Tag, _like: T) -> bool = x is Source<T>
+export at_an_instance :: fn(x: Tag) -> bool = gives(x, Point { .x = 1 }) || gives(x, 1)
+
+Probe :: trait<T> {
+    probe :: fn(self, x: Source<Line> | string) -> bool = x is Source<T>
+}
+
+Point implements Probe<Point> {}
+Line implements Probe<i32> {}
+
+export kept :: fn(x: Tag, y: Box<Point> | string, z: Lone) -> bool =
+    x is Source<i32> || x is Converts<i32, i32 | null> || y is Source<Point> || z is Source<Point>

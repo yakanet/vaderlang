@@ -142,14 +142,13 @@ find_impl_member_for :: fn(ctx: FnLowerCtx, target_type: Type, method_name: stri
 /// which is reached through a type and never dispatched on a value, and for a
 /// member with type parameters of its own, which has one body per call (T3107).
 ///
-/// @param trait_key     the trait the impl implements.
-/// @param member        the impl member.
-/// @param instance_key  the instance of the trait the impl implements, for a trait
-///                      dispatched by instance (`impl_instance_key`).
+/// @param trait_key   the trait the impl implements.
+/// @param member      the impl member.
+/// @param trait_args  the arguments the impl gives it (`impl_trait_args_at`).
 member_vtable_slot :: fn(
     trait_key: string,
     member: FnDecl,
-    instance_key: string | null,
+    trait_args: Type[],
 ) -> VtableSlot | null {
     if !has_self_param(member) || member.type_params.len() > 0 {
         return null
@@ -157,20 +156,26 @@ member_vtable_slot :: fn(
     return VtableSlot {
         .trait_key,
         .method = member.name,
-        .instance_key,
+        .trait_args,
     }
 }
 
-/// The key of the instance of the trait `entry` implements, its arguments read
-/// through `subst`, when a value of the trait dispatches by instance ; null
-/// otherwise (`instance_dispatch_key`).
+/// The arguments `entry` gives its trait, read through `subst` ; one it erases stays
+/// the impl's type parameter (`VtableSlot.trait_args`), which a union would absorb.
 ///
 /// @param entry  the impl.
 /// @param subst  binds the impl's type parameters ; empty for a concrete impl.
-/// @param typed  reads the project's impl tables.
-impl_instance_key :: fn(entry: ImplEntry, subst: Substitution, typed: TypedProgram) -> string | null {
-    args :: entry.trait_args.map((t) -> substitute(t, subst)).collect()
-    return instance_dispatch_key(entry.trait_key, args, typed)
+impl_trait_args_at :: fn(entry: ImplEntry, subst: Substitution) -> Type[] {
+    if !entry.is_generic {
+        return entry.trait_args
+    }
+    kept :: Map<i32, Type> {}
+    for [id, bound] in subst.type_params {
+        if bound !is AnyType {
+            kept[id] = bound
+        }
+    }
+    return substitute_each_map(entry.trait_args, kept)
 }
 
 // The instance suffix of the member `entry` materialises for `target_type`. A
@@ -394,22 +399,12 @@ virtual_call :: fn(
     return LoweredVirtualCall {
         .span,
         .type,
-        .trait_name = dispatched_trait(ctx, trait_key, receiver.type),
+        .trait_name = ctx.dispatched_trait(trait_key, receiver.type),
         .method,
         .receiver,
         .args,
         .param_types,
     }
-}
-
-// The key a virtual call of `trait_key` on a value of `receiver` dispatches by: the
-// instance a trait value names, for a trait dispatched by instance (ADR 0158) ;
-// `trait_key` for any other receiver, whose tag picks the impl.
-dispatched_trait :: fn(ctx: FnLowerCtx, trait_key: string, receiver: Type) -> string {
-    if receiver is TraitType && trait_key_of(receiver.symbol) == trait_key {
-        return dispatch_key_of(receiver, ctx.typed)
-    }
-    return trait_key
 }
 
 // The member `name` of `entry`, built for `receiver`.

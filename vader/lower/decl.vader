@@ -52,8 +52,8 @@ lower_impl_member_list :: fn(
             continue
         }
         subst :: new_substitution()
-        instance :: impl_instance_key(impl_entry, subst, typed)
-        entry :: synth_impl_entry(member, typed, mangled, impl_entry.trait_key, instance)
+        trait_args :: impl_trait_args_at(impl_entry, subst)
+        entry :: synth_impl_entry(member, typed, mangled, impl_entry.trait_key, trait_args)
         out.push(lower_impl_member(project_ctx, member, typed, impl_entry, self_type, subst, entry))
     }
     return out
@@ -134,7 +134,7 @@ synth_impl_entry :: fn(
     typed: TypedProgram,
     mangled: string,
     trait_key: string,
-    instance_key: string | null,
+    trait_args: Type[],
 ) -> MonoEntry {
     return MonoEntry {
         .id             = 0,
@@ -145,7 +145,7 @@ synth_impl_entry :: fn(
         .subst          = new_substitution(),
         .type_arguments = [],
         .module         = typed.resolved.path,
-        .vtable_slot    = member_vtable_slot(trait_key, member, instance_key),
+        .vtable_slot    = member_vtable_slot(trait_key, member, trait_args),
     }
 }
 

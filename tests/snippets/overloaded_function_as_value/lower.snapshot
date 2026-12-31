@@ -186,8 +186,8 @@
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_intern_string(buf, c1)
   }
-  vtable snippet.Apply.feed (and snippet$Apply__fn_snippet_Circle_____i32) for Sink  snippet$Sink$Apply$feed$1
-  vtable snippet.Apply.feed (and snippet$Apply__string) for Sink  snippet$Sink$Apply$feed
+  vtable snippet.Apply.feed for Sink  snippet$Sink$Apply$feed
+  vtable snippet.Apply.feed for Sink  snippet$Sink$Apply$feed$1
 
 ## lowered in dependencies
   std/console

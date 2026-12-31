@@ -3,6 +3,8 @@
 ## Status
 
 Accepted (2026-11-18). Amends [0046](0046-several-impls-of-one-trait-are-chosen-by-the-use-site.md).
+Amended by [0301](0301-the-uses-of-a-trait-say-which-instances-are-told-apart.md) on which
+instances have rows of their own.
 
 ## Context
 

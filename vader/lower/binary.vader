@@ -5,6 +5,7 @@ module "vader/lower"
 
 import "std/abort"
 import "std/collections"
+import "std/iter"
 import "vader/lower/ir"
 
 import "toolchain/ast"
@@ -48,8 +49,8 @@ maybe_negate :: fn(cond: LoweredExpr, negate: bool, span: Span) -> LoweredExpr {
 }
 
 // The type a run-time `is` test of a value of `scrutinee` checks : `check` itself,
-// unless it is a trait, which the run-time lookup finds through a struct's impls
-// alone. The other types the value may hold are resolved here, by the predicate
+// unless it is or holds a trait, which the run-time lookup finds through a struct's
+// impls alone. The other types the value may hold are resolved here, by the predicate
 // the narrowing reads (`trait_test_admits`) : `x is Equals` on an `i32 | Point`
 // checks `i32 | Equals`, the trait test left to the struct. A struct keeps the
 // trait test ; an instance of a generic struct could not be told apart by its tag.
@@ -59,6 +60,9 @@ maybe_negate :: fn(cond: LoweredExpr, negate: bool, span: Span) -> LoweredExpr {
 // vtable, which the branch where the test holds dispatches through
 // (`surface_array_into_trait`).
 trait_test_type :: fn(ctx: FnLowerCtx, scrutinee: Type, check: Type) -> Type {
+    if check is UnionType && check.variants.any_match((v) -> v is TraitType) {
+        return union_of(check.variants.map((v) -> ctx.trait_test_type(scrutinee, v)).collect())
+    }
     if check !is TraitType {
         return check
     }
@@ -80,7 +84,7 @@ trait_test_type :: fn(ctx: FnLowerCtx, scrutinee: Type, check: Type) -> Type {
         }
     }
     if needs_trait_lookup || admitted.len() == 0 {
-        admitted.push(check)
+        admitted.push(ctx.tested_trait(check))
     }
     return union_of(admitted)
 }

@@ -136,7 +136,6 @@ nominal_equals_of :: fn(t: Type, declared: Symbol, project_ctx: LowerProjectCtx)
             .vtable_slot = VtableSlot {
                 .trait_key = EQUALS_TRAIT_KEY,
                 .method = METHOD_EQUALS,
-                .instance_key = null,
             },
         },
     }
