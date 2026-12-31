@@ -80,6 +80,7 @@ jobs:
       # the runs of the examples, the driven projects, and the `@test` functions
       # of `lib/`, `vader/` and `tools/`, the command line, the language server
       # and the debug adapter among them; only the cases that fail are printed.
+      # `hashFiles` is empty when no file matches: no compiler, nothing to test.
       - name: Tests
         if: ${{ !cancelled() && runner.os != 'macOS' && hashFiles('build/vader', 'build/vader.exe') != '' }}
         timeout-minutes: 20
