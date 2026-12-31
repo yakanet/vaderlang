@@ -20,6 +20,7 @@ module "vader/vm"
 
 bc :: import "vader/core/bytecode"
 
+import "std/math"
 import "std/string"
 
 // Maximum frame depth: guards against runaway recursion (the
@@ -714,6 +715,18 @@ store_byte_op :: fn(frame: Frame, value: u8) -> void | Trap {
     frame.pc = frame.pc + 1
 }
 
+/// Body of the arm of an op that replaces the `f64` on top by `compute` of it.
+///
+/// @param frame    current top frame, mutated in place.
+/// @param name     the op, as a trap names it.
+/// @param compute  the function of `std/math` the op stands for.
+/// @error          a `Trap` when the top is no float.
+exec_f64_function :: fn(frame: Frame, name: string, compute: fn(f64) -> f64) -> void | Trap {
+    operand :: read_f64(peek_val(frame, frame.sp - 1), frame.pc, name) else return operand
+    frame.payload[frame.sp - 1] = i64(compute(f64(operand)).to_bits())
+    frame.pc = frame.pc + 1
+}
+
 /// Body of the `memory_copy` arm. Pops `dst, dst_off, src, src_off, n` and
 /// copies `n` bytes src->dst (raw byte regions). Bounds-checks both ends and
 /// copies through a snapshot, so an overlapping self-copy stays well-defined
@@ -1058,6 +1071,18 @@ apply_boxed :: fn(
             frame.payload[frame.sp - 1] = i64(f64(u32(iv).from_bits()).to_bits())
             frame.tag[frame.sp - 1] = .F64
             frame.pc = frame.pc + 1
+        }
+        is bc.F64Floor -> {
+            outcome :: exec_f64_function(frame, "f64.floor", floor) else return outcome
+        }
+        is bc.F64Ceil -> {
+            outcome :: exec_f64_function(frame, "f64.ceil", ceil) else return outcome
+        }
+        is bc.F64Trunc -> {
+            outcome :: exec_f64_function(frame, "f64.trunc", trunc) else return outcome
+        }
+        is bc.F64Sqrt -> {
+            outcome :: exec_f64_function(frame, "f64.sqrt", sqrt) else return outcome
         }
         _ -> {}
     }

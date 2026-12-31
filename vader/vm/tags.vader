@@ -410,7 +410,7 @@ pushed_tags :: fn(ctx: TagContext, op: bc.Op, state: u8[], top: u8) -> u8 = matc
      | bc.I64ShrU | bc.I64BitAnd | bc.I64BitOr | bc.I64BitXor | bc.I64Neg | bc.I64BitNot -> TAGS_I64
     is bc.F64Const | bc.LoadSlotF64 | bc.BitsToF64 | bc.BitsToF32 | bc.F64Add
      | bc.F64Sub | bc.F64Mul | bc.F64Div | bc.F64Neg | bc.F32Add | bc.F32Sub | bc.F32Mul
-     | bc.F32Div -> TAGS_F64
+     | bc.F32Div | bc.F64Floor | bc.F64Ceil | bc.F64Trunc | bc.F64Sqrt -> TAGS_F64
     is bc.BoolConst | bc.TypeCheck | bc.I32Eq | bc.I32Ne | bc.I32Lt | bc.I32Le | bc.I32Gt
      | bc.I32Ge | bc.U32Lt | bc.U32Le | bc.U32Gt | bc.U32Ge | bc.I64Eq | bc.I64Ne | bc.I64Lt
      | bc.I64Le | bc.I64Gt | bc.I64Ge | bc.U64Lt | bc.U64Le | bc.U64Gt | bc.U64Ge | bc.F64Eq
@@ -521,7 +521,8 @@ accepted_tags :: fn(op: bc.Op, back: i64) -> u8 | null = match op {
      | bc.BranchIf | bc.Return | bc.BufferNew | bc.LoadU8
      | bc.StoreU8 | bc.MemoryCopy
      | bc.BufferToString | bc.BufferWriteString | bc.F64ToBits | bc.BitsToF64 | bc.F32ToBits
-     | bc.BitsToF32 | bc.ArrayReserve | bc.ArrayRepeat | bc.ArrayPushAll | bc.ArrayCopy
+     | bc.BitsToF32 | bc.F64Floor | bc.F64Ceil | bc.F64Trunc | bc.F64Sqrt
+     | bc.ArrayReserve | bc.ArrayRepeat | bc.ArrayPushAll | bc.ArrayCopy
      | bc.ArrayRemoveLast | bc.ArrayClear | bc.FnAddr | bc.GlobalGet | bc.GlobalSet
      | bc.StringByteLen | bc.StringByteAt | bc.StringByteSlice | bc.StringIsAscii
      | bc.StringHash -> null

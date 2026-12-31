@@ -512,6 +512,7 @@ is_boxed :: fn(op: bc.Op) = op is bc.FnRef | bc.MakeClosure | bc.StructNew | bc.
     | bc.RefNe | bc.TypeCheck | bc.BufferNew | bc.LoadU8
     | bc.StoreU8 | bc.MemoryCopy
     | bc.BufferToString | bc.BufferWriteString | bc.F64ToBits | bc.BitsToF64 | bc.F32ToBits | bc.BitsToF32
+    | bc.F64Floor | bc.F64Ceil | bc.F64Trunc | bc.F64Sqrt
 
 // The register op of a binary bytecode op, or `null`. Equality and the bool ops
 // are translated only where their operands are proven: their arms also accept a

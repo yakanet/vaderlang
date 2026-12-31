@@ -99,7 +99,8 @@ pushed_types :: fn(
             | Bc.StringHash -> [.I64]
         is Bc.F64Const | Bc.LoadSlotF64 | Bc.BitsToF64 | Bc.BitsToF32 | Bc.F64Add
             | Bc.F64Sub | Bc.F64Mul | Bc.F64Div | Bc.F64Neg | Bc.F32Add | Bc.F32Sub
-            | Bc.F32Mul | Bc.F32Div -> [.F64]
+            | Bc.F32Mul | Bc.F32Div | Bc.F64Floor | Bc.F64Ceil | Bc.F64Trunc
+            | Bc.F64Sqrt -> [.F64]
             is Bc.NullConst | Bc.VoidConst | Bc.DataConst | Bc.FnRef
             | Bc.MakeClosure | Bc.StructNew | Bc.ArrayNew | Bc.ArrayReserve | Bc.ArrayRepeat
             | Bc.ArraySlice | Bc.ArrayRemoveLast | Bc.BufferNew | Bc.Retag -> [.EqRef]

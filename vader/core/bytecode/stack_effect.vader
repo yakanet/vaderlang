@@ -76,7 +76,8 @@ export stack_effect :: fn(module: BytecodeModule, f: BcFunction, op: Op) -> Stac
         is StructGet | UnionFieldGet | ArrayLen | RefCast | Retag | Convert
             | ArrayRemoveLast | BufferNew | I32Neg | I32BitNot
             | I64Neg | I64BitNot | F64Neg | BoolNot | F64ToBits | BitsToF64
-            | F32ToBits | BitsToF32 | StringByteLen | StringIsAscii | StringHash -> effect(1, 1)
+            | F32ToBits | BitsToF32 | F64Floor | F64Ceil | F64Trunc | F64Sqrt
+            | StringByteLen | StringIsAscii | StringHash -> effect(1, 1)
         is I32Add | I32Sub | I32Mul | I32Div | I32Mod | I32Eq | I32Ne
             | I32Lt | I32Le | I32Gt | I32Ge | I32BitAnd | I32BitOr | I32BitXor
             | I32Shl | I32Shr | I32ShrU | U32Div | U32Mod | U32Lt | U32Le

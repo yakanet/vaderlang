@@ -496,6 +496,10 @@ emit_op :: fn(s: FnState, pc: i32, op: Bc.Op) -> void {
         is Bc.BitsToF64             -> emit_bits_to_f64(s)
         is Bc.F32ToBits             -> emit_f32_to_bits(s)
         is Bc.BitsToF32             -> emit_bits_to_f32(s)
+        is Bc.F64Floor              -> emit_f64_function(s, "floor")
+        is Bc.F64Ceil               -> emit_f64_function(s, "ceil")
+        is Bc.F64Trunc              -> emit_f64_function(s, "trunc")
+        is Bc.F64Sqrt               -> emit_f64_function(s, "sqrt")
     }    // ---- memory opcodes -------------------------------------------------
     // Bytes-only Buffer. `buffer.new` allocates a `vader_buffer_t`; the
     // typed load/store + memory_copy go through the `static inline
