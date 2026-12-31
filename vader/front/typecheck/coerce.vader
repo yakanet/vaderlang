@@ -214,7 +214,15 @@ bound_widens_into :: fn(param: TypeParamType, wanted: TraitType, typed: TypedPro
     if wanted.args.len() == 0 || bound_args.len() == 0 {
         return true
     }
-    have :: with_trait_defaults(param, bound_args, wanted.symbol, typed)
+    return bound_args_fit(param, bound_args, wanted, typed)
+}
+
+// Whether a bound of `param` by the trait of `wanted`, at `args`, goes where `wanted` is
+// asked, the arguments either leaves out filled in.
+bound_args_fit :: fn(
+    param: TypeParamType, args: Type[], wanted: TraitType, typed: TypedProgram,
+) -> bool {
+    have :: with_trait_defaults(param, args, wanted.symbol, typed)
     asked :: with_trait_defaults(param, wanted.args, wanted.symbol, typed)
     return trait_args_fit(have, asked, wanted.symbol, typed)
 }

@@ -121,7 +121,7 @@ check_member_signature :: fn(
         diags.push(typecheck_error(.ImplMemberSignatureDiffers, member.name_span, detail))
         return
     }
-    check_member_bounds(member, own, want_own, typed, diags)
+    check_member_bounds(member, trait_type, for_ty, own, want_own, typed, diags)
     want :: with_type_params_of(from_trait, own)
     // `want` has no receiver ; `got` keeps the impl's `self`.
     skip :: receiver_count(trait_method)
@@ -154,10 +154,12 @@ with_type_params_of :: fn(signature: FnType, own: TypeParamType[]) -> FnType {
 }
 
 // T3095 for each bound of `own`, the type parameters `member` declares, that
-// `from_trait`, its trait method's, do not give: a call through the trait checks the
-// trait's bounds alone.
+// `from_trait`, its trait method's, do not give as `trait_type` reads them for `for_ty`:
+// a call through the trait checks the trait's bounds alone.
 check_member_bounds :: fn(
     member: AST.FnDecl,
+    trait_type: TraitType,
+    for_ty: Type,
     own: TypeParamType[],
     from_trait: TypeParamType[],
     typed: TypedProgram,
@@ -170,6 +172,8 @@ check_member_bounds :: fn(
     for i in 0..<own.len() {
         given[own[i].symbol.id] = from_trait[i]
     }
+    args :: with_trait_defaults(for_ty, trait_type.args, trait_type.symbol, typed)
+    in_trait :: trait_param_bindings(trait_type.symbol, args, for_ty, typed)
     for i in 0..<own.len() {
         asked :: typed.type_param_bound_traits[own[i].symbol.id] else continue
         if asked.integer && !fits_integer_bound(from_trait[i], typed) {
@@ -177,11 +181,23 @@ check_member_bounds :: fn(
         }
         for bound in asked.traits {
             wanted :: bound_instance(bound, given)
-            if unmet_bound_reason(from_trait[i], wanted, typed) != null {
+            if !trait_gives_bound(from_trait[i], wanted, in_trait, typed) {
                 diags.push(bound_not_given(member, i, display_type(bound)))
             }
         }
     }
+}
+
+// Whether `param`, a type parameter of a trait method, has the bound `wanted`, its own
+// bounds read by `in_trait`, what the impl gives the trait's parameters.
+trait_gives_bound :: fn(
+    param: TypeParamType, wanted: TraitType, in_trait: Map<i32, Type>, typed: TypedProgram,
+) -> bool {
+    bound :: typed.type_param_bound_traits[param.symbol.id] else return false
+    return bound.traits.any_match(
+        (t) -> t.symbol.id == wanted.symbol.id
+            && bound_args_fit(param, bound_instance(t, in_trait).args, wanted, typed),
+    )
 }
 
 // T3095 for `bound`, which the type parameter `i` of `member` asks and its trait does
