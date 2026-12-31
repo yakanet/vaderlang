@@ -1,0 +1,75 @@
+// W0014 on an alternative its own pattern already holds: a member of the union an `is`
+// tests, through an alias too, `null`, a string, a float or a boolean, a variant, an
+// integer. An `is` under a guard is held to the same rule, and two alternatives that
+// differ are left alone.
+
+module "snippet"
+
+import "std/console"
+
+Cat :: struct { lives: i32 }
+Dog :: struct { age: i32 }
+Fish :: struct { fins: i32 }
+Color :: enum { Red, Green }
+
+@alias
+Feline :: Cat
+
+member :: fn(p: Cat | Dog) -> i32 = match p {
+    is Cat | Cat -> 1
+    is Dog       -> 2
+}
+
+last_member :: fn(p: Cat | Dog) -> i32 = match p {
+    is Cat       -> 1
+    is Dog | Dog -> 2
+}
+
+through_an_alias :: fn(p: Cat | Dog) -> i32 = match p {
+    is Cat | Feline -> 1
+    is Dog          -> 2
+}
+
+guarded :: fn(p: Cat | Dog | Fish, open: bool) -> i32 = match p {
+    is Cat | Dog | Cat if open -> 1
+    is Cat | Dog               -> 2
+    is Fish                    -> 3
+}
+
+nothing :: fn(n: i32 | null) -> i32 = match n {
+    null | null -> 1
+    is i32      -> 2
+}
+
+text :: fn(s: string) -> i32 = match s {
+    "a" | "b" | "a" -> 1
+    _               -> 2
+}
+
+half :: fn(x: f64) -> i32 = match x {
+    0.5 | 1.5 | 0.5 -> 1
+    _               -> 2
+}
+
+flag :: fn(b: bool) -> i32 = match b {
+    true | true -> 1
+    _           -> 2
+}
+
+variant :: fn(c: Color) -> i32 = match c {
+    .Red | .Red -> 1
+    .Green      -> 2
+}
+
+number :: fn(n: i32) -> i32 = match n {
+    1 | 2 | 1 -> 1
+    _         -> 2
+}
+
+main :: fn() -> i32 {
+    cat :: Cat { .lives = 9 }
+    println("${member(cat)} ${last_member(cat)} ${through_an_alias(cat)} ${guarded(cat, true)}")
+    println("${nothing(null)} ${text("a")} ${half(0.5)} ${flag(true)}")
+    println("${variant(.Red)} ${number(1)}")
+    return 0
+}

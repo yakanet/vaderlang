@@ -1,0 +1,10 @@
+[19:14] warning[W0014] match arm or alternative can never be taken, since an earlier one already covers it: `Cat` is already in this pattern
+[25:14] warning[W0014] match arm or alternative can never be taken, since an earlier one already covers it: `Dog` is already in this pattern
+[29:14] warning[W0014] match arm or alternative can never be taken, since an earlier one already covers it: `Cat` is already in this pattern
+[34:20] warning[W0014] match arm or alternative can never be taken, since an earlier one already covers it: `Cat` is already in this pattern
+[40:12] warning[W0014] match arm or alternative can never be taken, since an earlier one already covers it: this literal is already in this pattern
+[45:17] warning[W0014] match arm or alternative can never be taken, since an earlier one already covers it: this literal is already in this pattern
+[50:17] warning[W0014] match arm or alternative can never be taken, since an earlier one already covers it: this literal is already in this pattern
+[55:12] warning[W0014] match arm or alternative can never be taken, since an earlier one already covers it: this literal is already in this pattern
+[60:12] warning[W0014] match arm or alternative can never be taken, since an earlier one already covers it: `.Red` is already matched
+[65:13] warning[W0014] match arm or alternative can never be taken, since an earlier one already covers it: its values are already matched

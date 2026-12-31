@@ -319,7 +319,7 @@ export WarningCode :: enum(CodeInfo) {
     EmptyImportModifierList     { .id = "W0011", .message = "empty modifier list on an import (`import \"p\" {}` is just a wildcard, write `import \"p\"`)" },
     UnusedExport                { .id = "W0012", .message = "exported function is never reached from the project's roots" },
     SharedRepeatElement         { .id = "W0013", .message = "`[v] * n` repeats one reference, so every slot shares this freshly allocated element" },
-    UnreachableMatchArm         { .id = "W0014", .message = "match arm can never be taken, since an earlier arm already covers it" },
+    UnreachableMatchArm         { .id = "W0014", .message = "match arm or alternative can never be taken, since an earlier one already covers it" },
     MutableNeverReassigned      { .id = "W0015", .message = "local is declared mutable but never reassigned (declare it with `::`)" },
     NeedlessEnumTypePrefix      { .id = "W0016", .message = "the enum name adds nothing here, since the slot already pins it and the bare variant reads the same" },
     WriteToUnreadCopy           { .id = "W0019", .message = "a write into a copy nothing reads" },

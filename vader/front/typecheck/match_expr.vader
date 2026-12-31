@@ -179,8 +179,81 @@ check_arm_pattern :: fn(
             ),
         )
     }
+    check_repeated_alternatives(pattern, typed, diags)
     check_pattern_bound_exprs(pattern, compared, coverage.scrut, coverage.remaining, typed, diags)
     bind_pattern_types(pattern, coverage.remaining, typed, diags)
+}
+
+// W0014 for an alternative of `pattern` that repeats one before it: a member of the
+// union an `is` tests, or a literal. The variants and the integers of an arm without a
+// guard are the coverage's, which takes them one by one (`cover_variant`, `covering`).
+check_repeated_alternatives :: fn(
+    pattern: AST.Pattern,
+    typed: TypedProgram,
+    diags: Diagnostic[*],
+) -> void {
+    if pattern is AST.IsPattern {
+        check_repeated_members(pattern.ty, typed, diags)
+        return
+    }
+    if pattern !is AST.OrPattern {
+        return
+    }
+    literals: AST.Expr[*]: []
+    for alternative in pattern.patterns {
+        if alternative is AST.IsPattern {
+            check_repeated_members(alternative.ty, typed, diags)
+        } else if alternative is AST.LiteralPattern {
+            value :: alternative.value
+            if literals.any_match((before) -> same_literal(before, value)) {
+                diags.push(repeated_alternative("this literal", alternative.span))
+            }
+            literals.push(value)
+        }
+    }
+}
+
+// W0014 for each member of the union `written` that repeats one before it.
+check_repeated_members :: fn(
+    written: AST.TypeExpr,
+    typed: TypedProgram,
+    diags: Diagnostic[*],
+) -> void {
+    if written !is AST.BinaryExpr {
+        return
+    }
+    // The binding of the pattern reports what is wrong with its types.
+    unreported :: scratch_diags()
+    seen: Type[*]: []
+    for member in AST.collect_bitor_variants(written) {
+        tested :: pattern_type_of(member, typed, unreported)
+        if tested is UnresolvedType {
+            continue
+        }
+        if seen.any_match((before) -> equals_type(before, tested)) {
+            diags.push(repeated_alternative("`${display_type(tested)}`", member.span))
+        }
+        seen.push(tested)
+    }
+}
+
+repeated_alternative :: fn(what: string, span: Span) -> Diagnostic =
+    warning(.UnreachableMatchArm, span, "${what} is already in this pattern")
+
+// Whether `a` and `b` are one `null`, boolean, float or string literal. False for an
+// integer or a `char`, which the coverage counts, and for an interpolated string.
+same_literal :: fn(a: AST.Expr, b: AST.Expr) -> bool {
+    if a is AST.NullLitExpr {
+        return b is AST.NullLitExpr
+    }
+    if a is AST.BoolLitExpr && b is AST.BoolLitExpr {
+        return a.value == b.value
+    }
+    if a is AST.FloatLitExpr && b is AST.FloatLitExpr {
+        return a.value == b.value
+    }
+    text :: AST.string_literal_text(a) else return false
+    return text == AST.string_literal_text(b)
 }
 
 // Type the guard and the body of `arm`, `slot` narrowed to `narrowed` meanwhile, as far as
@@ -418,7 +491,7 @@ variants_taken :: fn(coverage: MatchCoverage, enumeration: EnumType) -> string[]
 
 // W0014 for the pattern at `span`, which tests `what` once more.
 already_matched :: fn(what: string, span: Span) -> Diagnostic =
-    warning(.UnreachableMatchArm, span, "`${what}` is matched by an earlier arm")
+    warning(.UnreachableMatchArm, span, "`${what}` is already matched")
 
 // What an integer scrutinee leaves uncovered once the arm `pattern` took its
 // values : a literal or a range, or each of an or-pattern's alternatives. An arm
@@ -449,7 +522,7 @@ covering :: fn(
         return interval_remove(uncovered, taken)
     }
     diags.push(
-        warning(.UnreachableMatchArm, pattern.span, "its values are matched by an earlier arm"),
+        warning(.UnreachableMatchArm, pattern.span, "its values are already matched"),
     )
     return uncovered
 }

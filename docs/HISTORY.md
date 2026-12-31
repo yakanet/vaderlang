@@ -1739,6 +1739,10 @@ Closed by a review of the whole file, each entry replayed or read in the code at
 
 ## Archived from TODO.md, 2026-12-31
 
+### Priority: next up
+
+- [x] **A duplicate inside one or-pattern passes in silence**, **closed 2026-12-31** (found 2026-09-21): W0014 names the second `Cat` of `is Cat | Cat`, of `null | null` and of `"a" | "a"`. The other half of the entry, W0005 on a statement `match`, stays open.
+
 ### Typecheck and lowering
 
 - [x] **A path imported twice in one file is accepted**, **closed 2026-12-31** (decided 2026-10-26): R2032 whatever the two forms, and it leads to the first import. Fifteen files of the tree imported a path twice, most of them `vader/core/bytecode` unqualified and as `Bc`.

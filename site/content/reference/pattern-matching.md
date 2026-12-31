@@ -211,4 +211,4 @@ The compiler warns about a bare `_` arm in a `match` over a union or an enum tha
 
 ## Unreachable arms
 
-The compiler warns about an arm whose values the arms above already take: after a `_`, the same variant, the same `is T` test, or literals and ranges that cover it. The warning applies to a `@partial` match too.
+The compiler warns about an arm whose values the arms above already take: after a `_`, the same variant, the same `is T` test, or literals and ranges that cover it. It warns the same way about an alternative its own pattern already holds, as in `is Cat | Cat` or `"a" | "a"`. Both warnings apply to a `@partial` match too.

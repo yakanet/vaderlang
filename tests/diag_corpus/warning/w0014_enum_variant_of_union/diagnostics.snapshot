@@ -1,3 +1,3 @@
-[12:5] warning[W0014] match arm can never be taken, since an earlier arm already covers it: every value of `Color | null` is already matched above
-[17:5] warning[W0014] match arm can never be taken, since an earlier arm already covers it: `.Red` is matched by an earlier arm
-[9:5] warning[W0014] match arm can never be taken, since an earlier arm already covers it: `.Red` is matched by an earlier arm
+[12:5] warning[W0014] match arm or alternative can never be taken, since an earlier one already covers it: every value of `Color | null` is already matched above
+[17:5] warning[W0014] match arm or alternative can never be taken, since an earlier one already covers it: `.Red` is already matched
+[9:5] warning[W0014] match arm or alternative can never be taken, since an earlier one already covers it: `.Red` is already matched
