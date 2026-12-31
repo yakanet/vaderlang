@@ -1,8 +1,4 @@
-// resolver-modules-2 : a `P :: import` namespace alias must not reach a PRIVATE
-// (non-`export`) member of the target module. `L.secret()` here fires R2008,
-// mirroring the destructured-import visibility check in `wire.vader`: before
-// the fix it silently resolved (the lowerer re-resolved from collected.symbols)
-// and printed 42.
+// R2008: a namespace alias does not reach a member its module does not export.
 module "snippet"
 
 L :: import "snippet/lib"

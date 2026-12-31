@@ -1,14 +1,5 @@
-// resolver-modules-2 : a `P :: import` namespace alias reaching a member that does
-// not exist AT ALL must fire R2007, the same answer the unqualified form gives,
-// and it must fire from inside a `match` arm, which is where the silence bit.
-//
-// Two silences stacked before the fix. `namespace_member_type` returned
-// `TY_UNRESOLVED` without a diagnostic for an ABSENT member (it only reported the
-// PRIVATE case, R2008), and `pattern_type_of` lowered arm patterns into a throwaway
-// sink, so anything it did raise was dropped. The pattern then interned as `ref _`,
-// which matches every erased value under the VM but nothing native: the same `match`
-// took a different arm depending on the backend, silently. Four arms in `vader/vm`
-// and `vader/emit/c` lived that way for months.
+// R2007: a namespace alias reaching a type its module does not have is an unresolved name,
+// as the bare name would be, in the pattern of a `match` arm as anywhere else.
 module "snippet"
 
 L :: import "snippet/lib"

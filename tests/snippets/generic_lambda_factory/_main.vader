@@ -6,9 +6,7 @@ import "std/console"
 // argument can bind `T`, so it comes from the call's expected type. The lambda
 // must be checked against `fn() -> i32[]`, not the unsubstituted `fn() -> T`:
 // a `T`-typed `[]` allocates an ERASED (boxed) buffer, while the concrete
-// call-site pushes and reads it as packed `i32`. That mismatch used to corrupt
-// the elements silently (no diagnostic, no trap) once a row grew past its
-// initial capacity; it took a self-compile SIGSEGV to surface.
+// call site pushes and reads it as packed `i32`.
 build :: fn<T>(n: i64, make: fn() -> T) -> T[*] {
     out: T[*]: [] * n
     for 0..<n {
@@ -24,8 +22,8 @@ new_row :: fn() -> i32[*] = []
 ROWS:    i64: 40
 PER_ROW: i64: 9
 
-// Several pushes per row so each buffer outgrows its first allocation: the
-// growth path is where the erased/packed mismatch used to show up.
+// Several pushes per row so each buffer outgrows its first allocation, whose
+// growth copies the elements at the width of the slots.
 fill :: fn(rows: i32[*][]) -> void {
     for i in 0..<rows.len() {
         for j in 0..<PER_ROW {

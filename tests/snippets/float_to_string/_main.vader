@@ -1,15 +1,9 @@
-// tests/snippets/float_to_string: the pure-Vader shortest-float formatter.
-//
-// Exercises `f64.to_string()` / `${f64}` through the normal build/run path,
-// which is the only float-formatting path with no caveats (the bytecode VM's
-// host `parse_float` mishandles subnormals). The run-output snapshot guards
-// `lib/std/core/schubfach.vader` and `dtoa.vader` against regressions ; the
-// power table they read is pinned by reference-row `@test`s in
-// `powers_of_five.vader`. Covers: integer-valued (.0), plain decimal, the
-// ECMAScript decimal/scientific boundary (n = 21 vs 22, n = -6), ties, the
-// 17-significant-digit cases, the smallest subnormals (one digit where two
-// would be closer), the powers of two (a narrower interval below than above),
-// `f32`, and the inf / -inf / nan / -0.0 specials.
+// The shortest text that reads back as the same float, written by `f64.to_string()` and
+// `${f64}`: integer-valued (`.0`), plain decimal, the boundary between decimal and
+// scientific (n = 21 and 22, n = -6), ties, 17 significant digits, the smallest subnormals
+// (one digit where two would be closer), the powers of two (a narrower interval below than
+// above), `f32`, and inf, -inf, nan and -0.0. The power table is pinned by the tests of
+// `lib/std/core/powers_of_five.vader`.
 
 module "snippet"
 

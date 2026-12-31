@@ -1,4 +1,4 @@
-// `take(n)` / `skip(n)` fuse into the flat loop (Couche 2): a pre-loop counter
+// `take(n)` / `skip(n)` fuse into the flat loop: a pre-loop counter
 // + a `break`/`continue` guard, no TakeIterator/SkipIterator struct, no next().
 // The lower snapshot is the regression guard (0 iterator structs).
 module "snippet"

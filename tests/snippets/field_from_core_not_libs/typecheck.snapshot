@@ -3,12 +3,12 @@
 ## tests/snippets/field_from_core_not_libs
   FnDecl         main                 :: fn() -> i32
   ConstDecl      TYPE_INDEX           :: i64
-  expr 11:15    IntrinsicCallExpr :: i64
-  expr 11:35    StringLitExpr  :: string
-  expr 13:23    BinaryExpr     :: i32
-  expr 13:23    CallExpr       :: i32
-  expr 13:23    IdentExpr      :: type
-  expr 13:27    IdentExpr      :: i64
+  expr 11:23    BinaryExpr     :: i32
+  expr 11:23    CallExpr       :: i32
+  expr 11:23    IdentExpr      :: type
+  expr 11:27    IdentExpr      :: i64
+  expr 9:15     IntrinsicCallExpr :: i64
+  expr 9:35     StringLitExpr  :: string
 
 ## tests/snippets/field_from_core_not_libs/db
   StructDecl     Field                :: Field

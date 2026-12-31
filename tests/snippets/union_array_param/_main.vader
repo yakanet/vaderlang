@@ -1,7 +1,5 @@
-// An array element is valid ANYWHERE in a type union, not only as the first
-// member. Regression: a member after `|` used to be parsed by a narrower path
-// than the head, so `string | u8[]` failed to parse. The `is`-narrowing on the
-// union works too.
+// An array type stands anywhere in a union, not only first (`string | u8[]`), and an `is`
+// test narrows to it.
 module "snippet"
 
 import "std/console"

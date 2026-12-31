@@ -1,8 +1,6 @@
-// Reading an imported enum's variant data (`c.id`), converting it
-// (`Info(c)`), and converting an imported struct to itself (`Info(x)`): an
-// imported struct's name used to type as unresolved in value position, and
-// the conversion silently produced nothing.
-// Expected: prints "X0002: second", "X0002", "b", exits 0.
+// Reading an imported enum's variant data (`c.id`), converting it (`Info(c)`), and
+// converting an imported struct to itself (`Info(x)`): the name of an imported struct is a
+// conversion in value position.
 
 module "snippet"
 

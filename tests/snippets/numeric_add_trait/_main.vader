@@ -1,7 +1,6 @@
-// Numeric primitives implement Add/Sub/Mul/Div in std/core, each member
-// the native operator on its parameters, so a call lowers as that operator
-// (`i32.add`, `f64.mul`, ...): `where T: Add` works on every numeric
-// primitive, and `(5).add(7)` shares the same path as `5 + 7`.
+// Numeric primitives implement `Add`, `Sub`, `Mul` and `Div` in `std/core`, each member the
+// native operator on its parameters: a call under `<T: Add>` lowers as that operator
+// (`i32.add`, `f64.mul`, ...).
 
 module "snippet"
 

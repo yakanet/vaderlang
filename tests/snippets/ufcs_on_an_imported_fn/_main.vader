@@ -1,8 +1,5 @@
-// A UFCS call to a fn from another module, omitting its defaulted argument.
-//
-// The dispatch has to keep the declaration it picked: the imported table used to
-// carry signatures only, so nothing at the call site could see that a parameter
-// had a default, and the arity check reported T3003 on a call that was fine.
+// A UFCS call to a function of another module, leaving out its defaulted argument: the call
+// reads the default from the declaration it picked.
 module "snippet"
 
 import "std/console"

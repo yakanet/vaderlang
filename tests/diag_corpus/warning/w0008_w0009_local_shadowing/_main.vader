@@ -1,6 +1,5 @@
-// F1 regression : local/param shadowing (W0008) and same-block redeclaration
-// (W0009) are flagged. A local sharing a TOP-LEVEL name is intentionally NOT
-// flagged, and `_` never is.
+// W0008: a local shadows a parameter or a local of an outer block. W0009: a local is
+// declared twice in one block. A local may share a top-level name, and `_` never shadows.
 module "snippet"
 
 top :: fn() -> i32 = 1

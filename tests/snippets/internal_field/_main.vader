@@ -1,4 +1,4 @@
-// Positive regression for the `@internal` field decorator. A field marked
+// A field marked
 // `@internal` is private to its declaring module: fields are public by default,
 // and `@internal` opts a single field out. Within the SAME module every access
 // stays legal: construction (the field's default applies), reads, and writes.

@@ -5,24 +5,24 @@
   StructDecl     NetErr               :: NetErr
   StructDecl     ParseErr             :: ParseErr
   FnDecl         report               :: fn(Error) -> string
-  expr 12:30    StringLitExpr  :: string
-  expr 12:40    FieldExpr      :: string
-  expr 12:40    IdentExpr      :: ParseErr
-  expr 13:28    StringLitExpr  :: string
-  expr 13:36    FieldExpr      :: string
-  expr 13:36    IdentExpr      :: NetErr
-  expr 16:12    CallExpr       :: string
-  expr 16:12    FieldExpr      :: fn() -> string
-  expr 16:12    IdentExpr      :: Error
+  expr 11:30    StringLitExpr  :: string
+  expr 11:40    FieldExpr      :: string
+  expr 11:40    IdentExpr      :: ParseErr
+  expr 12:28    StringLitExpr  :: string
+  expr 12:36    FieldExpr      :: string
+  expr 12:36    IdentExpr      :: NetErr
+  expr 15:12    CallExpr       :: string
+  expr 15:12    FieldExpr      :: fn() -> string
+  expr 15:12    IdentExpr      :: Error
+  expr 19:13    CallExpr       :: string
+  expr 19:13    IdentExpr      :: fn(Error) -> string
+  expr 19:20    StructLitExpr  :: ParseErr
+  expr 19:38    StringLitExpr  :: string
+  expr 19:5     CallExpr       :: void
+  expr 19:5     IdentExpr      :: fn(T) -> void
   expr 20:13    CallExpr       :: string
   expr 20:13    IdentExpr      :: fn(Error) -> string
-  expr 20:20    StructLitExpr  :: ParseErr
-  expr 20:38    StringLitExpr  :: string
+  expr 20:20    StructLitExpr  :: NetErr
+  expr 20:41    StringLitExpr  :: string
   expr 20:5     CallExpr       :: void
   expr 20:5     IdentExpr      :: fn(T) -> void
-  expr 21:13    CallExpr       :: string
-  expr 21:13    IdentExpr      :: fn(Error) -> string
-  expr 21:20    StructLitExpr  :: NetErr
-  expr 21:41    StringLitExpr  :: string
-  expr 21:5     CallExpr       :: void
-  expr 21:5     IdentExpr      :: fn(T) -> void

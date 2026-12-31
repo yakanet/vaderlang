@@ -3,30 +3,30 @@
 ## tests/snippets/union_array_param
   FnDecl         byte_count           :: fn(string | u8[]) -> i64
   FnDecl         main                 :: fn() -> i32
-  expr 10:13    IdentExpr      :: string
-  expr 10:29    CallExpr       :: i64
-  expr 10:29    CallExpr       :: u8[]
-  expr 10:29    FieldExpr      :: fn() -> i64
-  expr 10:29    FieldExpr      :: fn() -> u8[]
-  expr 10:29    IdentExpr      :: string
-  expr 10:5     IfExpr         :: void
-  expr 10:8     BinaryExpr     :: bool
-  expr 10:8     IdentExpr      :: string | u8[]
-  expr 11:12    CallExpr       :: i64
-  expr 11:12    FieldExpr      :: fn() -> i64
-  expr 11:12    IdentExpr      :: u8[]
-  expr 15:15    SeqLitExpr     :: u8[*]
-  expr 16:13    StringLitExpr  :: string
-  expr 16:16    CallExpr       :: i64
-  expr 16:16    IdentExpr      :: fn(string | u8[]) -> i64
-  expr 16:27    StringLitExpr  :: string
-  expr 16:36    CallExpr       :: i64
-  expr 16:36    IdentExpr      :: fn(string | u8[]) -> i64
-  expr 16:47    CallExpr       :: u8[]
-  expr 16:47    FieldExpr      :: fn() -> u8[]
-  expr 16:47    StringLitExpr  :: string
-  expr 16:5     CallExpr       :: void
-  expr 16:5     IdentExpr      :: fn(T) -> void
-  expr 16:64    CallExpr       :: i64
-  expr 16:64    IdentExpr      :: fn(string | u8[]) -> i64
-  expr 16:75    IdentExpr      :: u8[*]
+  expr 13:15    SeqLitExpr     :: u8[*]
+  expr 14:13    StringLitExpr  :: string
+  expr 14:16    CallExpr       :: i64
+  expr 14:16    IdentExpr      :: fn(string | u8[]) -> i64
+  expr 14:27    StringLitExpr  :: string
+  expr 14:36    CallExpr       :: i64
+  expr 14:36    IdentExpr      :: fn(string | u8[]) -> i64
+  expr 14:47    CallExpr       :: u8[]
+  expr 14:47    FieldExpr      :: fn() -> u8[]
+  expr 14:47    StringLitExpr  :: string
+  expr 14:5     CallExpr       :: void
+  expr 14:5     IdentExpr      :: fn(T) -> void
+  expr 14:64    CallExpr       :: i64
+  expr 14:64    IdentExpr      :: fn(string | u8[]) -> i64
+  expr 14:75    IdentExpr      :: u8[*]
+  expr 8:13     IdentExpr      :: string
+  expr 8:29     CallExpr       :: i64
+  expr 8:29     CallExpr       :: u8[]
+  expr 8:29     FieldExpr      :: fn() -> i64
+  expr 8:29     FieldExpr      :: fn() -> u8[]
+  expr 8:29     IdentExpr      :: string
+  expr 8:5      IfExpr         :: void
+  expr 8:8      BinaryExpr     :: bool
+  expr 8:8      IdentExpr      :: string | u8[]
+  expr 9:12     CallExpr       :: i64
+  expr 9:12     FieldExpr      :: fn() -> i64
+  expr 9:12     IdentExpr      :: u8[]

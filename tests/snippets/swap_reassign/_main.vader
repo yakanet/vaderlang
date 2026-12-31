@@ -1,14 +1,6 @@
-// swap_reassign: local-reassignment ordering across a single-use temp.
-//
-// Regression guard for the bytecode-emit `fold_moves` bug: a sequence like
-// `t :: a + b ; a = b ; b = t` (swap / rotate / fibonacci update) must NOT
-// be reordered. The move-forwarding pass used to rewrite the producer of a
-// single-use temp to write the Move's destination at the producer's
-// (earlier) position, clobbering a slot that an intervening assignment still
-// reads: turning `a = b ; b = a+b` into a doubling. `examples/fibonacci`
-// printed 2^49 instead of fib(50). Fixed in `vader/midir/optimise/cfg_dce.vader`
-// (`fold_moves_in_block` now also bails on an intervening READ of the
-// Move's destination).
+// Assignments between locals run in the order written, across a temporary read once:
+// `t :: a + b ; a = b ; b = t` (a swap, a rotation, a fibonacci step) writes `b` after `a`
+// has read it, so the sum cannot be computed straight into `b`.
 
 module "snippet"
 

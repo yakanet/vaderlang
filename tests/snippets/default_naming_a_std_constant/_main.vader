@@ -4,9 +4,6 @@
 // `unreachable` and the call does nothing, with no diagnostic (lower
 // snapshot). Bare and UFCS calls both fill it, and an explicit argument still
 // wins.
-//
-// The file path is fixed, which holds while only the VM runs this snippet: a
-// native run overlapping it would race on the file.
 
 module "snippet"
 

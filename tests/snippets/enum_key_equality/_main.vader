@@ -5,7 +5,7 @@
 // import : the native build has no binding for `<int>$Equals$equals`, so a
 // comparison routed to one traps at run time while the VM runs it fine. Every
 // enum implements `Equals` with no impl : `c.equals(d)` is the comparison itself,
-// and an enum passed where `Equals` is a type boxes as its integer, whose
+// and an enum passed where `Equals` is a type is boxed under its own type, whose
 // `Equals` the vtable reaches. A key set from a variable is found from a literal,
 // and one set from a literal is found from a conversion ; a literal passed through
 // a trait value or to a closure built in a generic compares as the variable does.

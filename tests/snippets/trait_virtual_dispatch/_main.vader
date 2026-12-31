@@ -1,6 +1,5 @@
-// Virtual dispatch on a trait-typed receiver. The lowerer synthesises an
-// `is X -> X_method(box)` cascade over every impl of the trait, picked by the
-// runtime tag carried in the boxed value.
+// Dispatch on a receiver typed by a trait: one `virtual.call` of the member, which runs the
+// impl of the type the boxed value is tagged with.
 
 module "snippet"
 

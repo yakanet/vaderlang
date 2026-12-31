@@ -1,10 +1,8 @@
 // Implicit-array head fusion : `arr.into().map(f)` fuses over the RAW array,
 // `.into()`'s erased `Iterator<T>` head is unwrapped to its statically-array
 // receiver, so a for-in / terminal consumer lowers to a flat loop with no boxed
-// iterator (regression guard for the `descend_array_call` `.into()`-case +
-// the `gen_combo_subst` arg-before-receiver ordering that recovers `T` from the
-// concrete transform when the head erases to `Iterator<Any>`).
-
+// iterator. When the head is erased, `T`
+// is bound by the transform.
 module "snippet"
 
 import "std/console"

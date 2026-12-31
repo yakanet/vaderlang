@@ -1,14 +1,6 @@
-// `for x in iter` where `iter` has trait type `Iterator<T>` dispatches
-// `next()` through `LoweredVirtualCall` instead of looking up a static
-// impl on a concrete struct. Same surface, but the receiver may be a
-// `Range`, an array iterator, or any user struct implementing `Iterator<T>`:
-// the runtime dispatches by tag.
-//
-// Before this fix, `for x in it` on a trait-typed `it` errored with
-// B5001 ("requires Iterator impl on Iterator<T>") because the lowerer
-// only knew the static-impl path. Companion entry point : the UFCS
-// dispatch `iter.fn(...)` on a trait-typed-first-param overload (e.g.
-// `std/iter.filter(it: Iterator<T>, pred)`) is now also routable.
+// `for x in it` where `it` is typed by the trait `Iterator<T>` calls `next()` through a
+// virtual call, whatever the value is: a `Range`, an array's iterator, a struct that
+// implements the trait. `it.filter(...)` reaches the function of `std/iter` that takes one.
 
 module "snippet"
 

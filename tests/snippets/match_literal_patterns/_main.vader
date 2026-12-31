@@ -9,8 +9,7 @@ module "snippet"
 
 import "std/console"
 
-// Char scrutinee: the BF compiler in `examples/brainfuck.vader` is
-// the first real user of this form.
+// Char scrutinee.
 describe_char :: fn(c: char) -> string {
     return match c {
         '>' -> "right"
@@ -31,9 +30,8 @@ describe_int :: fn(n: i32) -> string {
     }
 }
 
-// Bool scrutinee: both arms are literals, plus an explicit wildcard
-// since bool isn't yet treated as exhaustive on a literal pair (T3013
-// without the `_`). Or-patterns / range-patterns would close that gap.
+// Bool scrutinee: `true` and `false` do not make the match exhaustive, so a
+// wildcard follows (T3013 without it).
 flag_label :: fn(b: bool) -> string {
     return match b {
         true  -> "on"

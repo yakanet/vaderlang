@@ -1,6 +1,6 @@
-// `@comptime for x in <arr> { ... }` evaluates the iter array at lower
-// time, requires a compile-time array literal, and emits one copy of the
-// body per element with `x` substituted by each element's literal.
+// `@comptime for x in <list> { ... }` walks a list known at compile time (`@type_args`,
+// `@fields`, an array literal) and emits one copy of the body per element, `x` standing for
+// that element.
 // Folds `@size_of(t)` to a constant and `f.name` / `f.type` to literals,
 // so the unrolled body is straight-line constant-laden code. The two type
 // arguments differ in size (1 and 8), so each copy shows which one it got.

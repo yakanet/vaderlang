@@ -2,13 +2,8 @@ module "snippet"
 
 import "std/console"
 
-// Two lambda arguments where the SECOND one is what binds `T`. The deferred
-// lambda pass used to run once, in source order, so the first lambda was
-// checked while `T` was still unbound: its `[]` typed erased, and the call was
-// keyed on a dangling `T` (an unresolved callee at emit). The pass runs to a fixpoint now, and
-// unification refuses the two bindings that say nothing (`T := ?` and the
-// self-referential `T := T`) so the round that follows can still learn the
-// real one.
+// Two lambda arguments where the second is what binds `T`: the first, whose `[]` needs `T`,
+// is typed once the second has bound it.
 zip_with :: fn<T>(make: fn() -> T[*], probe: fn(T) -> i64) -> i64 {
     rows :: make()
     total: i64 = 0

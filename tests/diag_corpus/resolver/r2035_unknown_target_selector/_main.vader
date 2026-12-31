@@ -1,12 +1,6 @@
-// `@target`'s arguments are target selectors, not expressions: they name an OS
-// from a closed set and are compared syntactically, because the selection
-// happens before any name resolution. A misspelling is named here rather than
-// left to surface as an unresolved identifier several passes later.
-//
-// Both bodies belong to a group, so this pins R2035 ALONE. Written without one,
-// the same file also trips R2036 for each orphan body and R2006 at every call
-// site, which is what it used to do, back when an all-unknown selector list was
-// indistinguishable from the bare form.
+// R2035: the arguments of `@target` are selectors, not expressions: each names an operating
+// system from a closed set, read before any name is resolved. Each body here belongs to a
+// group, so that nothing else is reported.
 
 module "main"
 

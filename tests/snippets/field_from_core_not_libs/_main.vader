@@ -1,7 +1,5 @@
-// `Field` is exported by BOTH wildcard-imported libs AND by the std/core prelude.
-// The wildcard seed is prelude-first fill-empty, so an unqualified `Field` binds
-// the core symbol, which always wins and is never ambiguous. This must compile
-// (regression guard for the R2031 false-positive that fired here before).
+// `Field` is exported by both wildcard-imported modules and by `std/core`: the bare name is
+// the one of `std/core`, with no ambiguity.
 module "snippet"
 
 import "snippet/forms"
