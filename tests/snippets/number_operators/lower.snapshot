@@ -342,6 +342,19 @@
       std.console.println<string>(concat_2("order    : ", std.core.f64.to_string(std.core.float_remainder(snippet.shown(9.0), snippet.shown(4.0)))))
       std.console.println<string>(concat_4("large    : ", std.core.f64.to_string(std.core.float_remainder(1e+300, 7.0)), " ", std.core.f64.to_string(std.core.float_remainder(0.3, 0.1))))
   }
+  snippet.roundings :: fn(x: f64) -> string {  // snippet$roundings
+      concat_5(std.core.f64.to_string(std_core$Intrinsic$f64_floor(x)), " ", std.core.f64.to_string(std_core$Intrinsic$f64_ceil(x)), " ", std.core.f64.to_string(std_core$Intrinsic$f64_trunc(x)))
+  }
+  snippet.float_instructions :: fn() -> void {  // snippet$float_instructions
+      zero: f64 = 0.0
+      std.console.println<string>(concat_2("above    : ", snippet.roundings(2.5)))
+      std.console.println<string>(concat_2("below    : ", snippet.roundings(-2.5)))
+      std.console.println<string>(concat_4("zeros    : ", snippet.roundings(-0.5), " ", snippet.roundings(-zero)))
+      std.console.println<string>(concat_2("large    : ", snippet.roundings(4503599627370497.0)))
+      std.console.println<string>(concat_4("infinite : ", snippet.roundings(1.0 / zero), " ", snippet.roundings(zero / zero)))
+      std.console.println<string>(concat_4("roots    : ", std.core.f64.to_string(std_core$Intrinsic$f64_sqrt(2.0)), " ", std.core.f64.to_string(std_core$Intrinsic$f64_sqrt(-zero))))
+      std.console.println<string>(concat_2("no root  : ", std.core.f64.to_string(std_core$Intrinsic$f64_sqrt(-1.0))))
+  }
   snippet.wide_counters :: fn() -> void {  // snippet$wide_counters
       top: Counter = 18446744073709551615
       held: u64 = top
@@ -412,6 +425,8 @@
       snippet.float_ieee_equality()
       std.console.println<string>("-- float_remainder")
       snippet.float_remainder()
+      std.console.println<string>("-- float_instructions")
+      snippet.float_instructions()
       std.console.println<string>("-- wide_counters")
       snippet.wide_counters()
       return 0
@@ -467,6 +482,20 @@
       std_core$Intrinsic$buffer_write_string(buf, c3, p4)
       std_core$Intrinsic$buffer_write_string(buf, c4, p5)
       std_core$Intrinsic$buffer_intern_string(buf, c5)
+  }
+  concat_5 :: fn(p0: string, p1: string, p2: string, p3: string, p4: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      c3: i64 = c2 +% std_core$Intrinsic$byte_len(p3)
+      c4: i64 = c3 +% std_core$Intrinsic$byte_len(p4)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c4)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_write_string(buf, c2, p3)
+      std_core$Intrinsic$buffer_write_string(buf, c3, p4)
+      std_core$Intrinsic$buffer_intern_string(buf, c4)
   }
   snippet$Meters$Equals$equals :: fn(self: Meters, other: Meters) -> bool {
       self == other

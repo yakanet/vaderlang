@@ -443,7 +443,7 @@ TypelessOp :: Unreachable | I32Const | LocalGet | LocalSet | LocalTee | StringCo
     | LoadU8 | StoreU8
     | LoadSlotI32 | LoadSlotI64 | LoadSlotF64 | StoreSlotI32 | StoreSlotI64 | StoreSlotF64
     | MemoryCopy | BufferToString | BufferWriteString | F64ToBits | BitsToF64 | F32ToBits
-    | BitsToF32 | ArrayRepeat | ArrayPushAll | ArrayCopy | ArrayRemoveLast | ArrayClear | FnAddr
+    | BitsToF32 | F64Floor | F64Ceil | F64Trunc | F64Sqrt | ArrayRepeat | ArrayPushAll | ArrayCopy | ArrayRemoveLast | ArrayClear | FnAddr
     | CheckedArith | CheckedNeg | GlobalGet | GlobalSet | StringByteLen | StringByteAt
     | StringByteSlice | StringIsAscii | StringHash
 

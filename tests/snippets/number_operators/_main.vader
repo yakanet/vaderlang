@@ -189,6 +189,26 @@ float_remainder :: fn() -> void {
     println("large    : ${1e300 % 7.0} ${0.3 % 0.1}")
 }
 
+// ---- float_instructions --------------------------------------------------------
+
+// The operations on an `f64` that a target may have as an instruction, read without
+// `std/math`: they keep the sign of a zero, and give back a value past 2^52, an infinity
+// and `NaN` as they are.
+
+roundings :: fn(x: f64) -> string =
+    "${Intrinsic.f64_floor(x)} ${Intrinsic.f64_ceil(x)} ${Intrinsic.f64_trunc(x)}"
+
+float_instructions :: fn() -> void {
+    zero: f64: 0.0
+    println("above    : ${roundings(2.5)}")
+    println("below    : ${roundings(-2.5)}")
+    println("zeros    : ${roundings(-0.5)} ${roundings(-zero)}")
+    println("large    : ${roundings(4503599627370497.0)}")
+    println("infinite : ${roundings(1.0 / zero)} ${roundings(zero / zero)}")
+    println("roots    : ${Intrinsic.f64_sqrt(2.0)} ${Intrinsic.f64_sqrt(-zero)}")
+    println("no root  : ${Intrinsic.f64_sqrt(-1.0)}")
+}
+
 // ---- wide_counters -------------------------------------------------------------
 
 // Counters on 64 bits : a range written up to `u64.max`, or straddling `i64.max`,
@@ -235,6 +255,8 @@ main :: fn(argv: string[]) -> i32 {
     float_ieee_equality()
     println("-- float_remainder")
     float_remainder()
+    println("-- float_instructions")
+    float_instructions()
     println("-- wide_counters")
     wide_counters()
     return 0

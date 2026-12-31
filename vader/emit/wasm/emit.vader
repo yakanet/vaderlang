@@ -845,6 +845,10 @@ plain_op_of :: fn(op: Bc.Op) -> WasmOp | null = @partial match op {
     is Bc.F64Ge       -> .F64Ge
     is Bc.F64ToBits   -> .I64ReinterpretF64
     is Bc.BitsToF64   -> .F64ReinterpretI64
+    is Bc.F64Floor    -> .F64Floor
+    is Bc.F64Ceil     -> .F64Ceil
+    is Bc.F64Trunc    -> .F64Trunc
+    is Bc.F64Sqrt     -> .F64Sqrt
     _                 -> null
 }
 

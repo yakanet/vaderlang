@@ -591,6 +591,10 @@ opcode :: fn(op: WasmOp) -> u8 = match op {
     .F64Le             -> 0x65
     .F64Ge             -> 0x66
     .F64Neg            -> 0x9A
+    .F64Ceil           -> 0x9B
+    .F64Floor          -> 0x9C
+    .F64Trunc          -> 0x9D
+    .F64Sqrt           -> 0x9F
     .F64Add            -> 0xA0
     .F64Sub            -> 0xA1
     .F64Mul            -> 0xA2

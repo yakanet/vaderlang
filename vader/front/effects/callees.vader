@@ -607,7 +607,8 @@ op_summary :: fn(id: IntrinsicId) -> MemberSummary = match id {
     .BufferWriteString  -> MemberSummary { .params = writes_bytes(elements_of()) }
     // Their signature says it all: scalars and strings, which nothing writes.
     .ByteLen | .ByteAt | .ByteSlice | .IsAscii | .StringHash | .StringCompare
-        | .F64ToBits | .BitsToF64 | .F32ToBits | .BitsToF32 -> MemberSummary {}
+        | .F64ToBits | .BitsToF64 | .F32ToBits | .BitsToF32
+        | .F64Floor | .F64Ceil | .F64Trunc | .F64Sqrt -> MemberSummary {}
 }
 
 /// What the service `service` does with its parameters. Exhaustive,

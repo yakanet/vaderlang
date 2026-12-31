@@ -10,8 +10,9 @@ export E: f64: 2.718281828459045
 // ---- Float operations -----------------------------------------------------
 
 /// The C math library, declared by `<math.h>`. No library to open: every
-/// binary links libm, so the process has it. A WASM module has none: each
-/// function computes there in Vader (`portable.vader`).
+/// binary links libm, so the process has it. A WASM module has none: a function
+/// is an instruction there when WebAssembly has one, and computes in Vader
+/// otherwise (`portable.vader`).
 LIBM :: CLibrary { .name = "", .headers = ["<math.h>"] }
 
 /// Square root.
@@ -25,7 +26,7 @@ export sqrt :: fn(x: f64) -> f64
 sqrt :: fn(x: f64) -> f64
 
 @target(.Wasi, .Browser)
-sqrt :: fn(x: f64) -> f64 = portable_sqrt(x)
+sqrt :: fn(x: f64) -> f64 = Intrinsic.f64_sqrt(x)
 
 /// Length of the hypotenuse, `sqrt(x * x + y * y)`, without the overflow or
 /// the underflow of the squares.
@@ -65,7 +66,7 @@ export floor :: fn(x: f64) -> f64
 floor :: fn(x: f64) -> f64
 
 @target(.Wasi, .Browser)
-floor :: fn(x: f64) -> f64 = portable_floor(x)
+floor :: fn(x: f64) -> f64 = Intrinsic.f64_floor(x)
 
 /// Smallest integer `n` such that `n >= x`. `ceil(-1.2)` -> `-1.0`.
 @target
@@ -76,7 +77,7 @@ export ceil :: fn(x: f64) -> f64
 ceil :: fn(x: f64) -> f64
 
 @target(.Wasi, .Browser)
-ceil :: fn(x: f64) -> f64 = portable_ceil(x)
+ceil :: fn(x: f64) -> f64 = Intrinsic.f64_ceil(x)
 
 /// Round to the nearest integer, ties away from zero. `round(0.5)` -> `1.0`.
 @target
@@ -98,7 +99,7 @@ export trunc :: fn(x: f64) -> f64
 trunc :: fn(x: f64) -> f64
 
 @target(.Wasi, .Browser)
-trunc :: fn(x: f64) -> f64 = portable_trunc(x)
+trunc :: fn(x: f64) -> f64 = Intrinsic.f64_trunc(x)
 
 // ---- Exponentials and logarithms ------------------------------------------
 

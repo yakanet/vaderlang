@@ -94,16 +94,37 @@ export light_map :: fn(level: Level) -> LightMap {
 // close to, a third at nine cells.
 dimming :: fn(distance: f64) -> f64 = 1.0 / (1.0 + distance * FALLOFF * (1.0 + distance * 0.1))
 
-// The light at `(x, y)` dimmed by `dim` (`dimming`), packed for `lit`. Each cell's
-// level holds at its centre, and a point between centres mixes the four around
-// it, so that the light shades smoothly from cell to cell instead of in squares.
-light_at :: fn(lights: LightMap, x: f64, y: f64, dim: f64) -> u32 {
-    from_x :: x - 0.5
-    from_y :: y - 0.5
-    left :: floor(from_x)
-    top :: floor(from_y)
-    across :: from_x - left
-    down :: from_y - top
+// The light at `(x, y)` dimmed by `dim` (`dimming`), packed for `lit`.
+light_at :: fn(lights: LightMap, x: f64, y: f64, dim: f64) -> u32 =
+    lights.patch_at(x, y).light_in(x, y, dim)
+
+// The light between the centres of four neighbouring cells. Each cell's level holds at
+// its centre, and a point between centres mixes the four around it, so that the light
+// shades smoothly from cell to cell instead of in squares. A row of the floor crosses
+// many pixels of one patch, which reads the levels of its cells once for them all.
+LightPatch :: struct {
+    // The cell to the north west, as `floor` gives it: outside the level along its edge.
+    left: f64
+    top: f64
+    red: LevelPatch
+    green: LevelPatch
+    blue: LevelPatch
+}
+
+// One channel of a `LightPatch`: the levels of its two western cells, and how much each
+// changes on the way to the cell east of it.
+LevelPatch :: struct {
+    north: f64
+    north_change: f64
+    south: f64
+    south_change: f64
+}
+
+// The patch `(x, y)` lies in. Past the edge of the level, the nearest cell stands for
+// the one missing.
+patch_at :: fn(lights: LightMap, x: f64, y: f64) -> LightPatch {
+    left :: floor(x - 0.5)
+    top :: floor(y - 0.5)
     west :: clamp(i32(left), 0, lights.width - 1)
     east :: clamp(i32(left) + 1, 0, lights.width - 1)
     north :: clamp(i32(top), 0, lights.height - 1)
@@ -112,26 +133,52 @@ light_at :: fn(lights: LightMap, x: f64, y: f64, dim: f64) -> u32 {
     north_east :: i64(north * lights.width + east)
     south_west :: i64(south * lights.width + west)
     south_east :: i64(south * lights.width + east)
-    scale :: f64(FULL_LIGHT) * dim
-    red :: mix_four(lights.red, north_west, north_east, south_west, south_east, across, down)
-    green :: mix_four(lights.green, north_west, north_east, south_west, south_east, across, down)
-    blue :: mix_four(lights.blue, north_west, north_east, south_west, south_east, across, down)
-    return pack_light(u32(red * scale), u32(green * scale), u32(blue * scale))
+    return LightPatch {
+        .left,
+        .top,
+        .red = level_patch(lights.red, north_west, north_east, south_west, south_east),
+        .green = level_patch(lights.green, north_west, north_east, south_west, south_east),
+        .blue = level_patch(lights.blue, north_west, north_east, south_west, south_east),
+    }
 }
 
-// The levels of four cells mixed bilinearly: `across` from west to east, `down`
-// from north to south, each in `0.0..<1.0`.
-mix_four :: fn(
+level_patch :: fn(
     levels: f64[],
     north_west: i64,
     north_east: i64,
     south_west: i64,
     south_east: i64,
-    across: f64,
-    down: f64,
-) -> f64 {
-    north :: levels[north_west] + (levels[north_east] - levels[north_west]) * across
-    south :: levels[south_west] + (levels[south_east] - levels[south_west]) * across
+) -> LevelPatch {
+    north :: levels[north_west]
+    south :: levels[south_west]
+    return LevelPatch {
+        .north,
+        .north_change = levels[north_east] - north,
+        .south,
+        .south_change = levels[south_east] - south,
+    }
+}
+
+// Whether `(x, y)` lies in `patch`.
+covers :: fn(patch: LightPatch, x: f64, y: f64) -> bool =
+    floor(x - 0.5) == patch.left && floor(y - 0.5) == patch.top
+
+// `light_at` of a point `patch` covers.
+light_in :: fn(patch: LightPatch, x: f64, y: f64, dim: f64) -> u32 {
+    across :: x - 0.5 - patch.left
+    down :: y - 0.5 - patch.top
+    scale :: f64(FULL_LIGHT) * dim
+    red :: patch.red.level_in(across, down)
+    green :: patch.green.level_in(across, down)
+    blue :: patch.blue.level_in(across, down)
+    return pack_light(u32(red * scale), u32(green * scale), u32(blue * scale))
+}
+
+// The levels of the four cells mixed bilinearly: `across` from west to east, `down`
+// from north to south, each in `0.0..<1.0`.
+level_in :: fn(patch: LevelPatch, across: f64, down: f64) -> f64 {
+    north :: patch.north + patch.north_change * across
+    south :: patch.south + patch.south_change * across
     return north + (south - north) * down
 }
 
@@ -200,10 +247,14 @@ draw_plane_row :: fn(
     dim :: dimming(distance)
     mip :: mip_level(frame.texel_footprint(distance))
     row :: i64(y * width)
+    patch := lights.patch_at(plane_x, plane_y)
     for x in 0..<i64(width) {
         texel_x :: i32(plane_x * texels) & TEXTURE_MASK
         texel_y :: i32(plane_y * texels) & TEXTURE_MASK
-        light :: light_at(lights, plane_x, plane_y, dim)
+        if !patch.covers(plane_x, plane_y) {
+            patch = lights.patch_at(plane_x, plane_y)
+        }
+        light :: patch.light_in(plane_x, plane_y, dim)
         frame.pixels[row + x] = lit(texture[mip_index(mip, texel_x, texel_y)], light)
         plane_x += step_x
         plane_y += step_y
@@ -512,4 +563,14 @@ test_render_light_falls_off_with_distance :: fn() -> void {
     near :: light_at(lights, 3.5, 3.5, dimming(1.0))
     far :: light_at(lights, 3.5, 3.5, dimming(5.0))
     assert((near & 0x3FF) > (far & 0x3FF), "farther is darker")
+}
+
+@test
+test_render_a_patch_lights_the_points_it_covers :: fn() -> void {
+    lights :: light_map(tiny())
+    patch :: lights.patch_at(2.6, 2.6)
+    assert(patch.covers(3.4, 2.6), "between the same four centres")
+    assert(!patch.covers(3.5, 2.6), "past the centre to the east")
+    assert(!patch.covers(2.6, 2.4), "past the centre to the north")
+    assert_eq(patch.light_in(3.4, 2.6, 1.0), light_at(lights, 3.4, 2.6, 1.0))
 }

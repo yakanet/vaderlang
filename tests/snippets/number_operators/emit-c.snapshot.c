@@ -53,6 +53,12 @@ static const char vader_atom_blob[] =
 	"distinct : " "\0"
 	"order    : " "\0"
 	"large    : " "\0"
+	"above    : " "\0"
+	"below    : " "\0"
+	"zeros    : " "\0"
+	"infinite : " "\0"
+	"roots    : " "\0"
+	"no root  : " "\0"
 	" lies past i64.max" "\0"
 	" lies past Straddle" "\0"
 	" below " "\0"
@@ -61,6 +67,7 @@ static const char vader_atom_blob[] =
 	"-- f32_arithmetic_rounds_to_f32" "\0"
 	"-- float_ieee_equality" "\0"
 	"-- float_remainder" "\0"
+	"-- float_instructions" "\0"
 	"-- wide_counters" "\0"
 	"true" "\0"
 	"false" "\0"
@@ -85,18 +92,21 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	VADER_STATIC_ATOM(&vader_atom_blob[164], 11u), VADER_STATIC_ATOM(&vader_atom_blob[176], 11u),
 	VADER_STATIC_ATOM(&vader_atom_blob[188], 11u), VADER_STATIC_ATOM(&vader_atom_blob[200], 11u),
 	VADER_STATIC_ATOM(&vader_atom_blob[212], 11u), VADER_STATIC_ATOM(&vader_atom_blob[224], 11u),
-	VADER_STATIC_ATOM(&vader_atom_blob[236], 18u), VADER_STATIC_ATOM(&vader_atom_blob[255], 19u),
-	VADER_STATIC_ATOM(&vader_atom_blob[275], 7u), VADER_STATIC_ATOM(&vader_atom_blob[283], 15u),
-	VADER_STATIC_ATOM(&vader_atom_blob[299], 21u), VADER_STATIC_ATOM(&vader_atom_blob[321], 31u),
-	VADER_STATIC_ATOM(&vader_atom_blob[353], 22u), VADER_STATIC_ATOM(&vader_atom_blob[376], 18u),
-	VADER_STATIC_ATOM(&vader_atom_blob[395], 16u), VADER_STATIC_ATOM(&vader_atom_blob[412], 4u),
-	VADER_STATIC_ATOM(&vader_atom_blob[417], 5u), VADER_STATIC_ATOM(&vader_atom_blob[423], 3u),
-	VADER_STATIC_ATOM(&vader_atom_blob[427], 4u), VADER_STATIC_ATOM(&vader_atom_blob[432], 3u),
-	VADER_STATIC_ATOM(&vader_atom_blob[436], 4u), VADER_STATIC_ATOM(&vader_atom_blob[441], 3u),
-	VADER_STATIC_ATOM(&vader_atom_blob[445], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[236], 11u), VADER_STATIC_ATOM(&vader_atom_blob[248], 11u),
+	VADER_STATIC_ATOM(&vader_atom_blob[260], 11u), VADER_STATIC_ATOM(&vader_atom_blob[272], 11u),
+	VADER_STATIC_ATOM(&vader_atom_blob[284], 11u), VADER_STATIC_ATOM(&vader_atom_blob[296], 11u),
+	VADER_STATIC_ATOM(&vader_atom_blob[308], 18u), VADER_STATIC_ATOM(&vader_atom_blob[327], 19u),
+	VADER_STATIC_ATOM(&vader_atom_blob[347], 7u), VADER_STATIC_ATOM(&vader_atom_blob[355], 15u),
+	VADER_STATIC_ATOM(&vader_atom_blob[371], 21u), VADER_STATIC_ATOM(&vader_atom_blob[393], 31u),
+	VADER_STATIC_ATOM(&vader_atom_blob[425], 22u), VADER_STATIC_ATOM(&vader_atom_blob[448], 18u),
+	VADER_STATIC_ATOM(&vader_atom_blob[467], 21u), VADER_STATIC_ATOM(&vader_atom_blob[489], 16u),
+	VADER_STATIC_ATOM(&vader_atom_blob[506], 4u), VADER_STATIC_ATOM(&vader_atom_blob[511], 5u),
+	VADER_STATIC_ATOM(&vader_atom_blob[517], 3u), VADER_STATIC_ATOM(&vader_atom_blob[521], 4u),
+	VADER_STATIC_ATOM(&vader_atom_blob[526], 3u), VADER_STATIC_ATOM(&vader_atom_blob[530], 4u),
+	VADER_STATIC_ATOM(&vader_atom_blob[535], 3u), VADER_STATIC_ATOM(&vader_atom_blob[539], 1u),
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 43u
+#define VADER_COMPTIME_ATOM_COUNT 50u
 
 /* Comptime data pool: read-only arrays in `.rodata`.
  * Out-of-arena pointers are immortal to the GC (it never copies /
@@ -778,16 +788,19 @@ static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(27u, 1334u, &vader_
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static vader_string_t concat_3(vader_string_t l0, vader_string_t l1, vader_string_t l2);
 static vader_string_t concat_4(vader_string_t l0, vader_string_t l1, vader_string_t l2, vader_string_t l3);
+static vader_string_t concat_5(vader_string_t l0, vader_string_t l1, vader_string_t l2, vader_string_t l3, vader_string_t l4);
 static vader_string_t concat_6(vader_string_t l0, vader_string_t l1, vader_string_t l2, vader_string_t l3, vader_string_t l4, vader_string_t l5);
 static float snippet$chain(float l0, float l1, float l2);
 static void snippet$f32_arithmetic_rounds_to_f32(void);
 static void snippet$float_ieee_equality(void);
+static void snippet$float_instructions(void);
 static void snippet$float_remainder(void);
 static float snippet$grow(float l0);
 static int32_t snippet$i_bnot(int32_t l0);
 static int32_t snippet$i_neg(int32_t l0);
 static int32_t snippet$main(void* l0);
 static vader_string_t snippet$pick(vader_box_t l0);
+static vader_string_t snippet$roundings(double l0);
 static bool snippet$same__f64(double l0, double l1);
 static bool snippet$same__f64___string(vader_box_t l0, vader_box_t l1);
 static void snippet$scalar_arith(void);
@@ -1549,6 +1562,62 @@ static void snippet$float_remainder(void) {
 	{ vader_gc_top = gc_frame.prev; return; }
 }
 
+static vader_string_t snippet$roundings(double l0) {
+	vader_string_t l1 = 0;
+	vader_string_t l2 = 0;
+	vader_string_t l3 = 0;
+	vader_string_t t0 = 0;
+	static const vader_gc_shape_t gc_shape = { .natoms = 4u };
+	void* gc_roots[4] = { &l1, &l2, &l3, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
+	vader_gc_top = &gc_frame;
+	l1 = std_core$f64$Display$to_string(__builtin_floor(l0));
+	l2 = std_core$f64$Display$to_string(__builtin_ceil(l0));
+	l3 = std_core$f64$Display$to_string(__builtin_trunc(l0));
+	t0 = concat_5(l1, 1u, l2, 1u, l3);
+	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+}
+
+static void snippet$float_instructions(void) {
+	double l0;
+	vader_string_t l1 = 0;
+	vader_string_t l2 = 0;
+	vader_string_t t0 = 0;
+	double t1;
+	static const vader_gc_shape_t gc_shape = { .natoms = 3u };
+	void* gc_roots[3] = { &l1, &l2, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
+	vader_gc_top = &gc_frame;
+	l0 = 0.0;
+	l1 = snippet$roundings(2.5);
+	t0 = concat_2(27u, l1);
+	std_console$println__string(t0);
+	l1 = snippet$roundings(-2.5);
+	t0 = concat_2(28u, l1);
+	std_console$println__string(t0);
+	l1 = snippet$roundings(-0.5);
+	l2 = snippet$roundings(-(l0));
+	t0 = concat_4(29u, l1, 1u, l2);
+	std_console$println__string(t0);
+	l1 = snippet$roundings(4503599627370497.0);
+	t0 = concat_2(26u, l1);
+	std_console$println__string(t0);
+	t1 = 1.0 / l0;
+	l1 = snippet$roundings(t1);
+	t1 = l0 / l0;
+	l2 = snippet$roundings(t1);
+	t0 = concat_4(30u, l1, 1u, l2);
+	std_console$println__string(t0);
+	l1 = std_core$f64$Display$to_string(__builtin_sqrt(2.0));
+	l2 = std_core$f64$Display$to_string(__builtin_sqrt(-(l0)));
+	t0 = concat_4(31u, l1, 1u, l2);
+	std_console$println__string(t0);
+	l1 = std_core$f64$Display$to_string(__builtin_sqrt(-1.0));
+	t0 = concat_2(32u, l1);
+	std_console$println__string(t0);
+	{ vader_gc_top = gc_frame.prev; return; }
+}
+
 static void snippet$wide_counters(void) {
 	uint64_t l0, l1;
 	void* l2 = NULL;
@@ -1579,7 +1648,7 @@ static void snippet$wide_counters(void) {
 			l2 = (void*) vader_buffer_new((size_t) INT64_C(38));
 			l3 = INT64_C(0);
 			l3 = std_core$write_unsigned(l2, l3, l1);
-			l3 = std_core$write_string_at(l2, l3, 27u);
+			l3 = std_core$write_string_at(l2, l3, 33u);
 			t0 = std_core$finish_buffer(l2, l3);
 			std_console$println__string(t0);
 		}
@@ -1594,7 +1663,7 @@ static void snippet$wide_counters(void) {
 		l2 = (void*) vader_buffer_new((size_t) INT64_C(39));
 		l3 = INT64_C(0);
 		l3 = std_core$write_unsigned(l2, l3, l1);
-		l3 = std_core$write_string_at(l2, l3, 28u);
+		l3 = std_core$write_string_at(l2, l3, 34u);
 		t0 = std_core$finish_buffer(l2, l3);
 		std_console$println__string(t0);
 	}
@@ -1617,7 +1686,7 @@ static void snippet$wide_counters(void) {
 		l2 = (void*) vader_buffer_new((size_t) INT64_C(47));
 		l3 = INT64_C(0);
 		l3 = std_core$write_unsigned(l2, l3, l1);
-		l3 = std_core$write_string_at(l2, l3, 29u);
+		l3 = std_core$write_string_at(l2, l3, 35u);
 		l3 = std_core$write_unsigned(l2, l3, l0);
 		t0 = std_core$finish_buffer(l2, l3);
 		std_console$println__string(t0);
@@ -1631,17 +1700,19 @@ static int32_t snippet$main(void* l0) {
 	void* gc_roots[1] = { &l0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	std_console$println__string(30u);
+	std_console$println__string(36u);
 	snippet$scalar_arith();
-	std_console$println__string(31u);
+	std_console$println__string(37u);
 	snippet$wrapping_operators(l0);
-	std_console$println__string(32u);
+	std_console$println__string(38u);
 	snippet$f32_arithmetic_rounds_to_f32();
-	std_console$println__string(33u);
+	std_console$println__string(39u);
 	snippet$float_ieee_equality();
-	std_console$println__string(34u);
+	std_console$println__string(40u);
 	snippet$float_remainder();
-	std_console$println__string(35u);
+	std_console$println__string(41u);
+	snippet$float_instructions();
+	std_console$println__string(42u);
 	snippet$wide_counters();
 	{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
 }
@@ -1777,6 +1848,33 @@ static vader_string_t concat_6(vader_string_t l0, vader_string_t l1, vader_strin
 	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
+static vader_string_t concat_5(vader_string_t l0, vader_string_t l1, vader_string_t l2, vader_string_t l3, vader_string_t l4) {
+	int64_t l5, l6, l7, l8, l9;
+	void* l10 = NULL;
+	vader_string_t t0 = 0;
+	static const vader_gc_shape_t gc_shape = { .nraw = 1u, .natoms = 6u };
+	void* gc_roots[7] = { &l10, &l0, &l1, &l2, &l3, &l4, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
+	vader_gc_top = &gc_frame;
+	l5 = (int64_t) vader_string_byte_len(l0);
+	l6 = (int64_t) vader_string_byte_len(l1);
+	l6 = (l5 + l6);
+	l7 = (int64_t) vader_string_byte_len(l2);
+	l7 = (l6 + l7);
+	l8 = (int64_t) vader_string_byte_len(l3);
+	l8 = (l7 + l8);
+	l9 = (int64_t) vader_string_byte_len(l4);
+	l9 = (l8 + l9);
+	l10 = (void*) vader_buffer_new((size_t) l9);
+	vader_buffer_write_string((vader_buffer_t*) l10, (size_t) INT64_C(0), l0);
+	vader_buffer_write_string((vader_buffer_t*) l10, (size_t) l5, l1);
+	vader_buffer_write_string((vader_buffer_t*) l10, (size_t) l6, l2);
+	vader_buffer_write_string((vader_buffer_t*) l10, (size_t) l7, l3);
+	vader_buffer_write_string((vader_buffer_t*) l10, (size_t) l8, l4);
+	t0 = vader_buffer_intern_string((vader_buffer_t*) l10, (size_t) l9);
+	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+}
+
 static vader_string_t std_core$finish_buffer(void* l0, int64_t l1) {
 	vader_string_t t0 = 0;
 	static const vader_gc_shape_t gc_shape = { .nraw = 1u, .natoms = 1u };
@@ -1879,10 +1977,10 @@ static int64_t std_core$write_unsigned(void* l0, int64_t l1, uint64_t l2) {
 static int64_t std_core$write_bool(void* l0, int64_t l1, bool l2) {
 	int64_t t0;
 	if (!(l2)) {
-		t0 = std_core$write_string_at(l0, l1, 37u);
+		t0 = std_core$write_string_at(l0, l1, 44u);
 		return t0;
 	}
-	t0 = std_core$write_string_at(l0, l1, 36u);
+	t0 = std_core$write_string_at(l0, l1, 43u);
 	return t0;
 }
 
@@ -2058,19 +2156,19 @@ static vader_string_t std_core$format_f32(float l0) {
 	l4 = (uint64_t) (int64_t) t1;
 	if (l4 == INT64_C(255)) {
 		if (l3 != INT64_C(0)) {
-			{ vader_gc_top = gc_frame.prev; return 38u; }
+			{ vader_gc_top = gc_frame.prev; return 45u; }
 		}
 		if (l2) {
-			{ vader_gc_top = gc_frame.prev; return 39u; }
+			{ vader_gc_top = gc_frame.prev; return 46u; }
 		}
-		{ vader_gc_top = gc_frame.prev; return 40u; }
+		{ vader_gc_top = gc_frame.prev; return 47u; }
 	}
 	if (l4 == INT64_C(0)) {
 		if (l3 == INT64_C(0)) {
 			if (l2) {
-				{ vader_gc_top = gc_frame.prev; return 41u; }
+				{ vader_gc_top = gc_frame.prev; return 48u; }
 			}
-			{ vader_gc_top = gc_frame.prev; return 42u; }
+			{ vader_gc_top = gc_frame.prev; return 49u; }
 		}
 	}
 	std_core$shortest_f32(l3, l4, &t2, &t0);
@@ -2101,19 +2199,19 @@ static vader_string_t std_core$format_f64(double l0) {
 	l1 = (uint64_t) (int64_t) t0;
 	if (l1 == INT64_C(2047)) {
 		if (l3 != INT64_C(0)) {
-			{ vader_gc_top = gc_frame.prev; return 38u; }
+			{ vader_gc_top = gc_frame.prev; return 45u; }
 		}
 		if (l2) {
-			{ vader_gc_top = gc_frame.prev; return 39u; }
+			{ vader_gc_top = gc_frame.prev; return 46u; }
 		}
-		{ vader_gc_top = gc_frame.prev; return 40u; }
+		{ vader_gc_top = gc_frame.prev; return 47u; }
 	}
 	if (l1 == INT64_C(0)) {
 		if (l3 == INT64_C(0)) {
 			if (l2) {
-				{ vader_gc_top = gc_frame.prev; return 41u; }
+				{ vader_gc_top = gc_frame.prev; return 48u; }
 			}
-			{ vader_gc_top = gc_frame.prev; return 42u; }
+			{ vader_gc_top = gc_frame.prev; return 49u; }
 		}
 	}
 	std_core$shortest_f64(l3, l1, &t1, &t2);
@@ -2943,7 +3041,7 @@ static void std_console$println__string(vader_string_t l0) {
 	void* gc_roots[2] = { &l0, &l1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	l1 = concat_2(l0, 43u);
+	l1 = concat_2(l0, 50u);
 	std_console$write((uint8_t) 0, l1);
 	{ vader_gc_top = gc_frame.prev; return; }
 }

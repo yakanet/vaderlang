@@ -3,7 +3,8 @@
 //
 // The members of `Intrinsic` that an op serves map to it rather than to a
 // host-provided import: `Intrinsic.buffer_load_u8` and its siblings to the
-// Target-ABI memory opcodes, `Intrinsic.f64_to_bits` to its reinterpret.
+// Target-ABI memory opcodes, `Intrinsic.f64_to_bits` to its reinterpret,
+// `Intrinsic.f64_floor` to the instruction of the target.
 
 module "vader/midir/select"
 
@@ -35,6 +36,10 @@ export member_op :: fn(id: IntrinsicId) -> Op | null = match id {
     .BitsToF64          -> BitsToF64 {}
     .F32ToBits          -> F32ToBits {}
     .BitsToF32          -> BitsToF32 {}
+    .F64Floor           -> F64Floor {}
+    .F64Ceil            -> F64Ceil {}
+    .F64Trunc           -> F64Trunc {}
+    .F64Sqrt            -> F64Sqrt {}
     // Lowered as array nodes, never reaching a call.
     .ArrayLen | .ArrayPush | .ArrayPushAll | .ArrayCopyTo | .ArrayRemoveLast
         | .ArrayClear -> null
@@ -96,6 +101,8 @@ import "std/testing"
     assert(member_op(.BitsToF64) is BitsToF64, "bits_to_f64")
     assert(member_op(.F32ToBits) is F32ToBits, "f32_to_bits")
     assert(member_op(.BitsToF32) is BitsToF32, "bits_to_f32")
+    assert(member_op(.F64Floor) is F64Floor, "f64_floor")
+    assert(member_op(.F64Sqrt) is F64Sqrt, "f64_sqrt")
     assert(member_op(.NewByteBuffer) is BufferNew, "new_byte_buffer")
     assert(member_op(.ByteLen) is StringByteLen, "byte_len")
     assert(member_op(.ByteSlice) is StringByteSlice, "byte_slice")

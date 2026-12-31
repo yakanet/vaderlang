@@ -29,11 +29,15 @@ export IntrinsicId :: enum(IntrinsicMember) {
     IsAscii       { .member = "is_ascii" },
     StringHash    { .member = "string_hash" },
     StringCompare { .member = "string_compare" },
-    // std/core floats: the bits reinterpreted.
+    // std/core floats: the bits reinterpreted, and what the hardware computes exactly.
     F64ToBits { .member = "f64_to_bits" },
     BitsToF64 { .member = "bits_to_f64" },
     F32ToBits { .member = "f32_to_bits" },
     BitsToF32 { .member = "bits_to_f32" },
+    F64Floor  { .member = "f64_floor" },
+    F64Ceil   { .member = "f64_ceil" },
+    F64Trunc  { .member = "f64_trunc" },
+    F64Sqrt   { .member = "f64_sqrt" },
     // std/core arrays: lowered as typed nodes.
     ArrayLen        { .member = "array_len" },
     ArrayPush       { .member = "array_push" },

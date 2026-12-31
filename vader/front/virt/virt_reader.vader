@@ -384,6 +384,10 @@ parse_op_line :: fn(cleaned: string, head: string) -> Op | null {
     if head == "bits_to_f64"    { return BitsToF64 {} }
     if head == "f32_to_bits"    { return F32ToBits {} }
     if head == "bits_to_f32"    { return BitsToF32 {} }
+    if head == "f64.floor"      { return F64Floor {} }
+    if head == "f64.ceil"       { return F64Ceil {} }
+    if head == "f64.trunc"      { return F64Trunc {} }
+    if head == "f64.sqrt"       { return F64Sqrt {} }
     return null
 }
 
@@ -1004,6 +1008,10 @@ one_of_each_op :: fn() -> Op[] = [
     BitsToF64 {},
     F32ToBits {},
     BitsToF32 {},
+    F64Floor {},
+    F64Ceil {},
+    F64Trunc {},
+    F64Sqrt {},
     ArrayReserve { .type_id = 29 },
     ArrayRepeat {},
     ArrayPushAll {},

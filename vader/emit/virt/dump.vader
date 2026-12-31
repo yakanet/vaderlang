@@ -1002,6 +1002,10 @@ write_op_refs :: fn(out: StringBuilder, refs: OperandRef[*], op: Op) -> void {
         is BufferWriteString        -> out.append("buffer_write_string")
         is F64ToBits                -> out.append("f64_to_bits")
         is BitsToF64                -> out.append("bits_to_f64")
+        is F64Floor                 -> out.append("f64.floor")
+        is F64Ceil                  -> out.append("f64.ceil")
+        is F64Trunc                 -> out.append("f64.trunc")
+        is F64Sqrt                  -> out.append("f64.sqrt")
         is F32ToBits                -> out.append("f32_to_bits")
         is BitsToF32                -> out.append("bits_to_f32")
     }

@@ -15,9 +15,10 @@ void* vader_midir_pipeline$build_optimised_cfg(void* l0, void* l1, void* l2) {
 	void* l9 = NULL;
 	void* l10 = NULL;
 	void* l11 = NULL;
+	void* l12 = NULL;
 	bool t0;
-	static const vader_gc_shape_t gc_shape = { .nraw = 12u };
-	void* gc_roots[12] = { &l0, &l1, &l2, &l3, &l4, &l5, &l6, &l7, &l8, &l9, &l10, &l11 };
+	static const vader_gc_shape_t gc_shape = { .nraw = 13u };
+	void* gc_roots[13] = { &l0, &l1, &l2, &l3, &l4, &l5, &l6, &l7, &l8, &l9, &l10, &l11, &l12 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	vader_midir_pipeline$measure_begin(l1, (uint8_t) 5);
@@ -28,21 +29,23 @@ void* vader_midir_pipeline$build_optimised_cfg(void* l0, void* l1, void* l2) {
 	l7 = ((vader_struct_vader_midir$CFGProject_t*) l3)->f_data_pool;
 	l8 = ((vader_struct_vader_midir$CFGProject_t*) l3)->f_globals;
 	l9 = ((vader_struct_vader_midir$CFGProject_t*) l3)->f_trait_membership;
-	l10 = ((vader_struct_vader_midir$CFGProject_t*) l3)->f_dispatched_instances;
-	l11 = ((vader_struct_vader_midir_pipeline$CfgPassOptions_t*) l1)->f_called_by_host;
+	l10 = ((vader_struct_vader_midir$CFGProject_t*) l3)->f_instance_membership;
+	l11 = ((vader_struct_vader_midir$CFGProject_t*) l3)->f_trait_instances;
+	l12 = ((vader_struct_vader_midir_pipeline$CfgPassOptions_t*) l1)->f_called_by_host;
 	vader_struct_vader_midir$CFGProject_t* _a0_obj = (vader_struct_vader_midir$CFGProject_t*) vader_gc_alloc(sizeof(vader_struct_vader_midir$CFGProject_t));
-	vader_obj_header_init(_a0_obj, 2764u);
+	vader_obj_header_init(_a0_obj, 2837u);
 	_a0_obj->f_modules = l4;
 	_a0_obj->f_vtable_entries = l5;
 	_a0_obj->f_strings = l6;
 	_a0_obj->f_data_pool = l7;
 	_a0_obj->f_globals = l8;
 	_a0_obj->f_trait_membership = l9;
-	_a0_obj->f_dispatched_instances = l10;
-	_a0_obj->f_called_by_host = l11;
+	_a0_obj->f_instance_membership = l10;
+	_a0_obj->f_trait_instances = l11;
+	_a0_obj->f_called_by_host = l12;
 	l3 = (void*) _a0_obj;
 	vader_midir_pipeline$measure_end(l1, (uint8_t) 5);
-	vader_midir_pipeline$verify_after(l1, l3, 2512u, l2);
+	vader_midir_pipeline$verify_after(l1, l3, 2521u, l2);
 	l3 = vader_midir_pipeline$through_value_returns(l1, l3, l2);
 	vader_midir_pipeline$measure_begin(l1, (uint8_t) 6);
 	t0 = ((vader_struct_vader_midir_pipeline$CfgPassOptions_t*) l1)->f_keep_names;
@@ -52,7 +55,7 @@ void* vader_midir_pipeline$build_optimised_cfg(void* l0, void* l1, void* l2) {
 		l4 = vader_midir_optimise$eliminate_dead_cfg(l3);
 	}
 	vader_midir_pipeline$measure_end(l1, (uint8_t) 6);
-	vader_midir_pipeline$verify_after(l1, l4, 2776u, l2);
+	vader_midir_pipeline$verify_after(l1, l4, 2786u, l2);
 	vader_midir_pipeline$measure_begin(l1, (uint8_t) 7);
 	l3 = vader_midir_optimise$annotate_escape(l4);
 	l4 = ((vader_struct_vader_midir_optimise$AnnotatedProject_t*) l3)->f_project;
@@ -61,9 +64,9 @@ void* vader_midir_pipeline$build_optimised_cfg(void* l0, void* l1, void* l2) {
 	if (t0) {
 		vader_midir_optimise$report_heap_allocations(((vader_struct_vader_midir_optimise$AnnotatedProject_t*) l3)->f_stats);
 	}
-	vader_midir_pipeline$verify_after(l1, l4, 2360u, l2);
+	vader_midir_pipeline$verify_after(l1, l4, 2369u, l2);
 	l3 = vader_midir_optimise$array_load_forward_project(l4);
-	vader_midir_pipeline$verify_after(l1, l3, 2419u, l2);
+	vader_midir_pipeline$verify_after(l1, l3, 2428u, l2);
 	t0 = ((vader_struct_vader_midir_pipeline$CfgPassOptions_t*) l1)->f_instrumented;
 	if (t0) {
 		t0 = vader_support_opt__report$opt_report_enabled();
@@ -80,7 +83,7 @@ void* vader_midir_pipeline$build_optimised_cfg(void* l0, void* l1, void* l2) {
 	vader_midir_pipeline$measure_begin(l1, (uint8_t) 13);
 	l3 = vader_midir_ranges$mark_proven_accesses(l3);
 	vader_midir_pipeline$measure_end(l1, (uint8_t) 13);
-	vader_midir_pipeline$verify_after(l1, l3, 3347u, l2);
+	vader_midir_pipeline$verify_after(l1, l3, 3368u, l2);
 	{ void* __vret = l3; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
@@ -128,9 +131,9 @@ static void* vader_midir_pipeline$through_value_returns(void* l0, void* l1, void
 		vader_midir_pipeline$measure_begin(l0, (uint8_t) 12);
 		l3 = vader_midir_value__return$scalarise_value_returns(l1);
 		vader_midir_pipeline$measure_end(l0, (uint8_t) 12);
-		vader_midir_pipeline$verify_after(l0, l3, 3664u, l2);
+		vader_midir_pipeline$verify_after(l0, l3, 3686u, l2);
 		l3 = vader_midir_value__return$struct_field_forward_project(l3);
-		vader_midir_pipeline$verify_after(l0, l3, 3808u, l2);
+		vader_midir_pipeline$verify_after(l0, l3, 3831u, l2);
 		{ void* __vret = l3; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	{ void* __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }

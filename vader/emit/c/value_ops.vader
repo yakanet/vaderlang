@@ -273,6 +273,13 @@ emit_bits_to_f32 :: fn(s: FnState) -> void {
     push_expr(s, .F32, around("(((union { uint32_t __vb; float __vf; }){ .__vb = (uint32_t)(", operand_as(s, v, .I32), ") }).__vf)"))
 }
 
+/// An op on one `f64` that the function `name` of the C library computes. Called as a
+/// compiler builtin, which needs no `<math.h>`: the unit may include no such header.
+emit_f64_function :: fn(s: FnState, name: string) -> void {
+    v :: pop(s)
+    push_expr(s, .F64, around("__builtin_${name}(", operand_as(s, v, .F64), ")"))
+}
+
 /// Emit an eager binary op into a fresh temp : `tN = l <op> r;`. Used for
 /// `div` / `rem` (every width, incl. f64): materialised unconditionally so a
 /// divide-by-zero guard runs whether or not the result is consumed. An integer

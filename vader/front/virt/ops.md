@@ -388,6 +388,12 @@ Pop two floats (left, right); push `left > right`.
 ### `f64.ge`
 Pop two floats (left, right); push `left >= right`.
 
+### `f64.floor` `f64.ceil` `f64.trunc`
+Pop a float, push the integer below it, above it, or its integer part, as a float.
+
+### `f64.sqrt`
+Pop a float, push its square root; a NaN for a float below zero.
+
 ### `f64_to_bits` `f32_to_bits`
 Pop a float, push its IEEE 754 bit pattern (`u64` / `u32`): a reinterpretation, not a
 numeric conversion.

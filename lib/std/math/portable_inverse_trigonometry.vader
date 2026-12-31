@@ -53,7 +53,7 @@ portable_asin :: fn(x: f64) -> f64 {
     }
     // asin(|x|) = pi/2 - 2 asin(sqrt((1 - |x|)/2)).
     z :: (1.0 - abs(x)) * 0.5
-    root :: portable_sqrt(z)
+    root :: Intrinsic.f64_sqrt(z)
     ratio :: arcsine_ratio(z)
     magnitude :: if word >= 0x3FEF_3333 {
         PI_OVER_2_HIGH - (2.0 * (root + root * ratio) - PI_OVER_2_LOW)
@@ -89,12 +89,12 @@ portable_acos :: fn(x: f64) -> f64 {
     // acos(x) = 2 asin(sqrt((1 - x)/2)), and pi - that below 0.
     if is_negative_bits(bits) {
         z :: (1.0 + x) * 0.5
-        root :: portable_sqrt(z)
+        root :: Intrinsic.f64_sqrt(z)
         rest :: arcsine_ratio(z) * root - PI_OVER_2_LOW
         return 2.0 * (PI_OVER_2_HIGH - (root + rest))
     }
     z :: (1.0 - x) * 0.5
-    root :: portable_sqrt(z)
+    root :: Intrinsic.f64_sqrt(z)
     // root_high + root_low = sqrt(z), root_high on 21 bits.
     root_high :: high_word_part(root)
     root_low :: (z - root_high * root_high) / (root + root_high)
