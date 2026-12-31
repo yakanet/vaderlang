@@ -44,7 +44,7 @@ An HTTP server on the loopback address and a client that asks it four things, wi
 
 ## raycaster
 
-A first-person walk through a hangar full of zombies. The engine draws every frame in Vader, pixel by pixel; raylib opens the window. Its output is that of the `frames` entry, which draws the game's views in characters.
+A first-person walk through a hangar full of zombies. The engine draws every frame in Vader, pixel by pixel; raylib opens the window. It also builds for a web page, where it is played with the keyboard and the mouse, or with a pad and buttons on a touch screen; [its folder](https://github.com/yakanet/vaderlang/tree/main/examples/raycaster) holds the page. Its output is that of the `frames` entry, which draws the game's views in characters.
 
 ## raylib_sprite
 

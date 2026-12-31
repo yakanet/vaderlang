@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<title>Vader raycaster</title>
+		<link rel="stylesheet" href="page.css" />
+		<style>
+			body {
+				margin: 0;
+				background: black;
+				color: white;
+				font: 16px / 1.6 system-ui, sans-serif;
+			}
+
+			#game {
+				height: 100dvh;
+			}
+
+			#menu {
+				max-width: 40rem;
+				margin: auto;
+				padding: 2rem;
+			}
+
+			button {
+				font: inherit;
+				padding: 0.5rem 2rem;
+			}
+		</style>
+	</head>
+	<body>
+		<main id="menu">
+			<h1>Vader raycaster</h1>
+			<p>Enter starts the game, and Escape pauses it. From the pause, Escape plays on and Q leaves.</p>
+			<ul>
+				<li>W A S D (Z Q S D on an AZERTY keyboard): walk</li>
+				<li>Mouse, Left and Right: turn; left button: fire</li>
+				<li>E or Space: open the door, throw the switch</li>
+				<li>M: map; F: full screen; P: save the picture</li>
+			</ul>
+			<p>On a touch screen, the pad walks, and a finger that slides on the picture turns.</p>
+			<button id="play">Play</button>
+			<p id="problem" role="alert"></p>
+		</main>
+		<div id="game" class="raycaster" hidden></div>
+		<script type="module">
+			import { window_in } from './page.js';
+			import { start } from './build/release-browser-wasm32/raycaster.js';
+
+			const element = (id) => document.getElementById(id);
+
+			async function play() {
+				element('menu').hidden = true;
+				element('game').hidden = false;
+				element('problem').textContent = '';
+				const game = window_in(element('game'));
+				try {
+					await start(game.page);
+				} catch (error) {
+					element('problem').textContent = error.message;
+				}
+				game.close();
+				element('game').hidden = true;
+				element('menu').hidden = false;
+			}
+
+			element('play').addEventListener('click', play);
+		</script>
+	</body>
+</html>

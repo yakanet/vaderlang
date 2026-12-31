@@ -1,0 +1,64 @@
+// examples/raycaster/window/window_browser: the window of a web page, a canvas
+// that `page.js` keeps.
+//
+// The page has no text, no icon and no sound: the bodies that draw or play one do
+// nothing.
+
+module "window"
+
+import "engine"
+Page :: import "demo:raycaster/window@0.1.0"
+
+@target(.Browser)
+open_window :: fn(title: string) -> bool {
+    Page.open(title, u32(VIEW_WIDTH), u32(VIEW_HEIGHT))
+    return true
+}
+
+@target(.Browser)
+close_window :: fn() -> void {}
+
+@target(.Browser)
+show :: fn(pixels: u32[]) -> void = Page.show(pixels)
+
+// A page has no button that closes the canvas: `closing` is never true.
+@target(.Browser)
+next_frame :: fn() -> Input {
+    input :: Page.next_frame()
+    return Input {
+        .seconds = input.seconds,
+        .held = input.held,
+        .pressed = input.pressed,
+        .typed = input.typed,
+        .mouse_x = input.mouse_x,
+        .firing = input.firing,
+        .closing = false,
+    }
+}
+
+@target(.Browser)
+hold_mouse :: fn(held: bool) -> void = Page.hold_mouse(held)
+
+@target(.Browser)
+toggle_full_screen :: fn() -> void = Page.toggle_full_screen()
+
+@target(.Browser)
+save_picture :: fn(name: string) -> void = Page.save_picture(name)
+
+@target(.Browser)
+darken :: fn() -> void {}
+
+@target(.Browser)
+draw_text :: fn(text: string, x: i32, y: i32, size: i32) -> void {}
+
+@target(.Browser)
+draw_centred :: fn(text: string, y: i32, size: i32) -> void {}
+
+@target(.Browser)
+draw_icon :: fn(icon: Icon, x: i32, y: i32, size: i32) -> void {}
+
+@target(.Browser)
+frame_rate :: fn() -> i32 = 0
+
+@target(.Browser)
+play_noise :: fn(noise: Noise) -> void {}

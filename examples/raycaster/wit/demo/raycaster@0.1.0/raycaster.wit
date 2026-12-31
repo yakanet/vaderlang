@@ -1,0 +1,37 @@
+package demo:raycaster@0.1.0;
+
+/// What the game asks of the page it runs in, which `page.js` writes in JavaScript.
+interface window {
+    /// The keys the game reads. A letter names a key by its place on a US keyboard,
+    /// whatever the layout prints on it.
+    enum key { w, a, s, d, up, down, left, right, space, enter, escape, f11 }
+
+    /// The keyboard and the mouse, over one frame.
+    record input {
+        /// Seconds since the frame before.
+        seconds: f64,
+        /// The keys held down.
+        held: list<key>,
+        /// The keys that went down since the frame before, those let go since included.
+        pressed: list<key>,
+        /// The characters typed since the frame before, letters in lower case.
+        typed: list<char>,
+        /// How far the mouse moved to the right, in pixels, or a finger that turns the view.
+        mouse-x: f64,
+        /// Whether the trigger is held.
+        firing: bool,
+    }
+
+    /// Get ready to show pictures of `width` by `height` pixels, under `title`.
+    open: func(title: string, width: u32, height: u32);
+    /// Show a picture, a pixel per number: red in the low byte, then green, blue and alpha.
+    show: func(pixels: list<u32>);
+    /// Wait until the browser draws the next frame.
+    next-frame: async func() -> input;
+    /// Hold the mouse, its pointer hidden, or let it go.
+    hold-mouse: func(held: bool);
+    /// Fill the screen, or leave it.
+    toggle-full-screen: func();
+    /// Have the user download the picture shown, as `name`.
+    save-picture: func(name: string);
+}

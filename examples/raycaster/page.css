@@ -1,0 +1,103 @@
+/* The game in a page: the picture as large as fits in `.raycaster`, the touch controls over it. */
+
+.raycaster {
+	position: relative;
+	overflow: hidden;
+	background: black;
+	outline: none;
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+}
+
+.raycaster canvas {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	image-rendering: pixelated;
+}
+
+.raycaster .touch {
+	display: none;
+}
+
+@media (pointer: coarse) {
+	.raycaster .touch {
+		/* The unit of the controls: a tenth of the shorter side, within what a thumb reaches. */
+		--unit: clamp(32px, 10vmin, 56px);
+		display: block;
+		position: absolute;
+		inset: 0;
+		/* What is between the controls belongs to the picture, which turns the view. */
+		pointer-events: none;
+		font: 600 calc(var(--unit) * 0.36) / 1 system-ui, sans-serif;
+		color: white;
+	}
+
+	.raycaster .pad,
+	.raycaster .button {
+		position: absolute;
+		box-sizing: border-box;
+		border: 2px solid rgb(255 255 255 / 0.5);
+		border-radius: 50%;
+		background: rgb(0 0 0 / 0.3);
+		pointer-events: auto;
+		touch-action: none;
+	}
+
+	.raycaster .button {
+		display: grid;
+		place-items: center;
+		width: calc(var(--unit) * 1.5);
+		height: calc(var(--unit) * 1.5);
+	}
+
+	.raycaster .button:active {
+		background: rgb(255 255 255 / 0.4);
+	}
+
+	.raycaster .pad {
+		left: calc(var(--unit) * 0.5 + env(safe-area-inset-left));
+		bottom: calc(var(--unit) * 0.5 + env(safe-area-inset-bottom));
+		width: calc(var(--unit) * 3.6);
+		height: calc(var(--unit) * 3.6);
+	}
+
+	.raycaster .pad::before {
+		content: '';
+		position: absolute;
+		inset: 35%;
+		border-radius: 50%;
+		background: rgb(255 255 255 / 0.4);
+	}
+
+	.raycaster .fire {
+		right: calc(var(--unit) * 0.5 + env(safe-area-inset-right));
+		bottom: calc(var(--unit) * 0.5 + env(safe-area-inset-bottom));
+		width: calc(var(--unit) * 2.2);
+		height: calc(var(--unit) * 2.2);
+	}
+
+	.raycaster .use {
+		right: calc(var(--unit) * 0.8 + env(safe-area-inset-right));
+		bottom: calc(var(--unit) * 3.1 + env(safe-area-inset-bottom));
+	}
+
+	/* The keys pressed now and then, in a row along the top. */
+	.raycaster .bar {
+		position: absolute;
+		top: calc(var(--unit) * 0.3 + env(safe-area-inset-top));
+		right: calc(var(--unit) * 0.5 + env(safe-area-inset-right));
+		display: flex;
+		gap: calc(var(--unit) * 0.2);
+	}
+
+	.raycaster .bar .button {
+		position: static;
+		width: calc(var(--unit) * 1.7);
+		height: var(--unit);
+		border-radius: calc(var(--unit) * 0.3);
+	}
+}
