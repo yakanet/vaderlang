@@ -171,11 +171,10 @@ conflict_detail :: fn(decl: AST.ImplDecl, for_ty: Type) -> string {
 check_fn_redefinitions :: fn(
     project: LoadedProject,
     per_module: Map<string, TypedProgram>,
-    visible: Map<string, TypedProgram>,
     diags: Diagnostic[*],
 ) -> void {
     for [id, _] in project.modules {
-        check_module_fn_redefinitions(id, project, per_module, visible, diags)
+        check_module_fn_redefinitions(id, project, per_module, diags)
     }
 }
 
@@ -183,7 +182,6 @@ check_module_fn_redefinitions :: fn(
     id: string,
     project: LoadedProject,
     per_module: Map<string, TypedProgram>,
-    visible: Map<string, TypedProgram>,
     diags: Diagnostic[*],
 ) -> void {
     tp :: per_module[id] else return
@@ -201,7 +199,7 @@ check_module_fn_redefinitions :: fn(
     // The module's EXPLICITLY-imported free fns: a module fn with the SAME name
     // AND signature as one of them would otherwise silently shadow it
     // (resolver-modules-3, CASE C).
-    imported :: imported_fn_sigs(loaded, tp, visible)
+    imported :: imported_fn_sigs(loaded, tp)
     imported_names :: imported.map((sig) -> sig.local).to_set()
     // Signature keys of the module's fns, by name, where there is something to
     // check : >=2 decls (a possible in-module redefinition) or a same-named import.
@@ -263,20 +261,15 @@ ImportedFnSig :: struct {
 // renamed `foo as bar`), NOT the source name : a wrapper like
 // `is_int :: fn(..) = ty_is_int(..)` over `import { is_int as ty_is_int }` must
 // NOT be flagged: its local binding is `ty_is_int`, which no module fn shares.
-imported_fn_sigs :: fn(
-    loaded: LoadedModule,
-    tp: TypedProgram,
-    visible: Map<string, TypedProgram>,
-) -> ImportedFnSig[] {
+imported_fn_sigs :: fn(loaded: LoadedModule, tp: TypedProgram) -> ImportedFnSig[] {
     out: ImportedFnSig[*]: []
     for [sym_id, info] in loaded.collected.imports {
         if info.imported_name is null {
             continue
         }
         // namespace import, not a free-fn binding
-        st :: tp.import_targets.symbol_targets[sym_id] else continue
-        owner :: visible[st.module_id] else continue
-        ty :: owner.decl_types[st.symbol.id]
+        st :: tp.project.import_targets.symbol_targets[sym_id] else continue
+        ty :: type_declared_by_owner(st.symbol, tp)
         if ty is FnType {
             out.push(ImportedFnSig {
                 .local = info.local,

@@ -230,7 +230,7 @@ reach_sites :: fn(walk: UseWalk, id: i64, at: Span, typed: TypedProgram, user: i
 reach_symbol :: fn(walk: UseWalk, sym: Symbol, typed: TypedProgram, first: FirstUse) -> void {
     named :: typed.resolved.imports_to[sym.id] else sym
     if named.kind == .Fn {
-        decl :: typed.fn_decls[named.id] else return
+        decl :: typed.project.fn_decls[named.id] else return
         walk.reach(decl.id, first)
     } else if named.kind == .Const {
         id :: walk.constants[named.id] else return
@@ -244,7 +244,7 @@ reach_defaults :: fn(walk: UseWalk, e: AST.StructLitExpr, typed: TypedProgram, u
     if built !is StructType {
         return
     }
-    decl :: typed.struct_decls[built.symbol.id] else return
+    decl :: typed.project.struct_decls[built.symbol.id] else return
     if decl.fields.any_match((f) -> f.default != null) {
         walk.reach(decl.id, FirstUse { .user, .at = e.type_name.span })
     }

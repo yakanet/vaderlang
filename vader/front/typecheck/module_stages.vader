@@ -12,7 +12,7 @@
 //
 // The tables of a base only grow from one stage to the next: a contribution is
 // the keys a stage added and, for a table of lists, the elements it appended to
-// each list (`contribution_of`, `stage_base.vader`).
+// each list (`contribution_of`, `project_tables.vader`).
 
 module "vader/front/typecheck"
 
@@ -35,14 +35,14 @@ import "vader/support/fixpoint"
 export check_project_by_module :: fn(project: LoadedProject, diags: Diagnostic[*]) -> CheckResult {
     graph :: module_groups(project)
     seed :: project_seed(project)
-    contributions: StageBase[*]: []
+    contributions: ProjectTables[*]: []
     entry_result: CheckResult | null = null
     for g in 0..<graph.groups.len() {
         stage :: Set<string> {}
         stage.add_all(graph.members(g))
         base :: graph.base_of(g, contributions)
         checked :: check_seeded_stage(project, seed, diags, stage, base)
-        contributions.push(contribution_of(checked.stage, base))
+        contributions.push(contribution_of(checked.typed.project, base))
         if project.entry in stage {
             entry_result = checked
         }
@@ -54,9 +54,10 @@ export check_project_by_module :: fn(project: LoadedProject, diags: Diagnostic[*
     // call to every impl of the program) finds every impl from any module.
     imports_to :: resolver_imports(whole.import_targets)
     for [_, typed] in result.all_modules {
-        share_stage_tables(typed, whole, imports_to)
+        share_tables(typed, whole)
+        typed.resolved.imports_to = imports_to
     }
-    return CheckResult { ...result, .stage = whole }
+    return result
 }
 
 /// The groups of modules a load typed, each once per read of its modules, kept
@@ -77,7 +78,7 @@ export TypedGroup :: struct {
     /// The read of each, in the order of `members`.
     reads: i64[*]
     /// What its stage added to the base of its dependencies.
-    contribution: StageBase
+    contribution: ProjectTables
     /// What its typing reported.
     diags: Diagnostic[*]
     /// Its rank among the groups the cache typed: another group, or the same
@@ -103,7 +104,7 @@ export forget_dead_reads :: fn(self: TypedModules, live: Set<i64>) -> void {
 /// A group is typed alike whichever document asks for it first.
 ///
 /// Every module of the result is a copy holding the tables of the whole view,
-/// as one stage would give them (`share_stage_tables`): the cache keeps the
+/// as one stage would give them (`share_tables`): the cache keeps the
 /// tables of each group's own stage, which the next group reads.
 ///
 /// @param view   the project of a document (`document_view`), its entry the
@@ -126,7 +127,6 @@ export check_view :: fn(
     return CheckResult {
         .typed = copies[view.entry] else empty_fallback(view),
         .all_modules = copies,
-        .stage = whole,
     }
 }
 
@@ -144,7 +144,7 @@ export type_next_group :: fn(view: LoadedProject, cache: TypedModules) -> bool =
 // What `walk_groups` saw.
 GroupWalk :: struct {
     /// The contribution of each group walked, bottom up.
-    contributions: StageBase[*] = []
+    contributions: ProjectTables[*] = []
     /// The group of the view's entry, when the walk reached it.
     entry_group: TypedGroup | null = null
     /// How many groups the walk typed.
@@ -214,7 +214,7 @@ export layer_key :: fn(view: LoadedProject, cache: TypedModules) -> string {
 /// @param cache  the groups typed so far.
 export layer_result :: fn(view: LoadedProject, cache: TypedModules) -> CheckResult {
     graph :: module_groups(view)
-    below :: StageBase {}
+    below :: ProjectTables {}
     for g in 0..<graph.groups.len() {
         members :: graph.members(g)
         if members.contains(view.entry) {
@@ -227,18 +227,18 @@ export layer_result :: fn(view: LoadedProject, cache: TypedModules) -> CheckResu
     return CheckResult {
         .typed = empty_fallback(view),
         .all_modules = copies,
-        .stage = below,
     }
 }
 
-// A copy of each module of `base` holding its tables (`share_stage_tables`),
+// A copy of each module of `base` holding its tables (`share_tables`),
 // which `base` holds then in their place.
-copies_sharing :: fn(base: StageBase) -> Map<string, TypedProgram> {
+copies_sharing :: fn(base: ProjectTables) -> Map<string, TypedProgram> {
     imports_to :: resolver_imports(base.import_targets)
     copies :: Map<string, TypedProgram> {}
     for [id, typed] in base.modules {
         copy :: TypedProgram { ...typed, .resolved = ResolvedModule { ...typed.resolved } }
-        share_stage_tables(copy, base, imports_to)
+        share_tables(copy, base)
+        copy.resolved.imports_to = imports_to
         copies[id] = copy
     }
     base.modules = copies
@@ -271,7 +271,7 @@ type_group :: fn(
     view: LoadedProject,
     seed: ProjectSeed,
     members: string[*],
-    base: StageBase,
+    base: ProjectTables,
 ) -> TypedGroup {
     entry :: if view.entry in members { view.entry } else { members[0] }
     stage :: Set<string> {}
@@ -290,7 +290,7 @@ type_group :: fn(
     group :: TypedGroup {
         .members,
         .reads = members.map((m) -> read_in(view, m)).collect(),
-        .contribution = contribution_of(checked.stage, base),
+        .contribution = contribution_of(checked.typed.project, base),
         .diags,
         .serial = cache.typings,
     }
@@ -302,8 +302,8 @@ type_group :: fn(
 }
 
 // The base `contributions` make, composed in their order.
-composed :: fn(contributions: StageBase[]) -> StageBase {
-    whole :: StageBase {}
+composed :: fn(contributions: ProjectTables[]) -> ProjectTables {
+    whole :: ProjectTables {}
     for c in contributions {
         add_contribution(whole, c)
     }
@@ -358,9 +358,9 @@ members :: fn(self: ModuleGroups, g: i64) -> string[*] =
 
 // The base the group `g` is typed over: the contributions of the groups it reads,
 // of `contributions`, one per group before it.
-base_of :: fn(self: ModuleGroups, g: i64, contributions: StageBase[]) -> StageBase {
+base_of :: fn(self: ModuleGroups, g: i64, contributions: ProjectTables[]) -> ProjectTables {
     below :: groups_below(self.groups[g], self.successors, self.group_of)
-    base :: StageBase {}
+    base :: ProjectTables {}
     for h in 0..<g {
         if i32(h) in below {
             add_contribution(base, contributions[h])

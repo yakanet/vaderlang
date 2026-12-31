@@ -76,7 +76,7 @@ declare_decl :: fn(
         is AST.FnDecl     -> {
             declare_fn(decl, resolved, typed, diags)
             if guard_condition(decl) != null || ensured_condition(decl) != null {
-                typed.shared_guards.owners[decl.id] = typed
+                typed.project.guards.owners[decl.id] = typed
                 // A body is what a contract is held to ; a fn without one is never
                 // checked, so the shape is reported here.
                 if decl.body == null {
@@ -91,7 +91,7 @@ declare_decl :: fn(
         is AST.StructDecl -> {
             sym :: symbol_declared_at(resolved, decl.name_span) else return
             declare_named_with_args(sym, decl.type_params, typed, mk_struct)
-            typed.struct_decls[sym.id] = decl
+            typed.project.struct_decls[sym.id] = decl
             // Resolve every field's type with THIS module's resolved.idents: a
             // module reading `entry.value` on a struct of `std/collections` finds
             // the type there, resolved where the field is written.
@@ -120,7 +120,7 @@ declare_decl :: fn(
                     report_private_leak(fty, f.ty.span, decl.name, "exposes a field of type", diags)
                 }
             }
-            typed.struct_fields[sym.id] = fields
+            typed.project.struct_fields[sym.id] = fields
             // `struct_spread.vader` gives the struct its bases' fields once every
             // module is declared.
             if decl.spreads.len() > 0 {
@@ -128,15 +128,15 @@ declare_decl :: fn(
                 for spread in decl.spreads {
                     bases.push(type_from_expr(spread.base, resolved, diags))
                 }
-                typed.struct_spreads[sym.id] = StructSpreads { .symbol = sym, .bases }
+                typed.project.struct_spreads[sym.id] = StructSpreads { .symbol = sym, .bases }
             }
         }
         is AST.EnumDecl  -> { declare_enum(decl, resolved, typed, diags) }
         is AST.TraitDecl -> {
             sym :: symbol_declared_at(resolved, decl.name_span) else return
             declare_named_with_args(sym, decl.type_params, typed, mk_trait)
-            typed.trait_decls[sym.id] = decl
-            typed.trait_decl_owners[sym.id] = resolved
+            typed.project.trait_decls[sym.id] = decl
+            typed.project.trait_decl_owners[sym.id] = resolved
         }
         is AST.TypeAliasDecl -> { declare_type_alias(decl, resolved, typed, diags) }
         is AST.ConstDecl     -> { declare_const(decl, resolved, typed, diags) }
@@ -155,7 +155,7 @@ record_type_param_symbols :: fn(
 ) -> void {
     for tp in listed_type_params(decl) {
         sym :: resolved.idents[tp.span.hash()] else continue
-        typed.type_param_symbols[tp.span.hash()] = sym
+        typed.project.type_param_symbols[tp.span.hash()] = sym
     }
 }
 
@@ -200,7 +200,7 @@ declare_named_with_args :: fn(
 declared_type_args :: fn(tps: AST.TypeParam[], typed: TypedProgram) -> Type[] | null {
     out: Type[*]: []
     for tp in tps {
-        sym :: typed.type_param_symbols[tp.span.hash()] else return null
+        sym :: typed.project.type_param_symbols[tp.span.hash()] else return null
         out.push(mk_type_param(sym))
     }
     return out
@@ -231,7 +231,7 @@ declare_fn :: fn(
             typed.decl_types[sym.id] = extern_call_type(decl, params, return_type)
             typed.extern_c_types[sym.id] = extern_c_shape(decl, params, return_type)
         }
-        typed.fn_decls[sym.id] = decl
+        typed.project.fn_decls[sym.id] = decl
     }
     if AST.has_compiler_decorator(decl.decorators, .Extern) {
         validate_extern(decl, params, return_type, diags)
@@ -476,7 +476,7 @@ c_struct_spelling_of :: fn(t: Type, typed: TypedProgram) -> string {
     if t !is StructType {
         return ""
     }
-    sd :: typed.struct_decls[t.symbol.id] else return ""
+    sd :: typed.project.struct_decls[t.symbol.id] else return ""
     return AST.c_struct_spelling(sd.decorators, sd.name)
 }
 
@@ -621,8 +621,8 @@ validate_mirror_fields :: fn(
     if !seen.add(t.symbol.id) {
         return
     }
-    sd :: typed.struct_decls[t.symbol.id] else return
-    fields :: typed.struct_fields[t.symbol.id] else return
+    sd :: typed.project.struct_decls[t.symbol.id] else return
+    fields :: typed.project.struct_fields[t.symbol.id] else return
     for [name, field] in fields {
         fty :: field.ty
         if fty is StructType {
@@ -789,20 +789,24 @@ validate_extern :: fn(
 /// result must be a C scalar, a `string`, an array or a `@c_struct` mirror, with
 /// the decorators their kind admits.
 ///
-/// Runs once every module's structs are known (`broadcast_struct_decls`): a
-/// mirror may be declared by another module than the `@extern` it crosses.
+/// Runs once every module of the stage is declared: a mirror may be declared by
+/// another module than the `@extern` it crosses.
 ///
+/// @param decls  the declarations of the module.
 /// @param typed  the module, its declarations declared.
 /// @param diags  accumulator for T3050 and T3079.
-export validate_extern_types :: fn(typed: TypedProgram, diags: Diagnostic[*]) -> void {
-    for [id, decl] in typed.fn_decls {
+export validate_extern_types :: fn(
+    decls: AST.Decl[], typed: TypedProgram, diags: Diagnostic[*],
+) -> void {
+    for decl in decls.filter_is<AST.FnDecl>() {
         // A refused declaration is never called: what crosses it is not checked.
         if AST.has_compiler_decorator(decl.decorators, .Extern) && refused_reason(decl) == null {
-            signature :: extern_c_shape_of(typed, id)
+            sym :: symbol_declared_at(typed.resolved, decl.name_span) else continue
+            signature :: extern_c_shape_of(typed, sym.id)
             if signature is FnType {
                 validate_extern_signature(decl, signature, typed, diags)
             }
-            declared :: typed.decl_types[id]
+            declared :: typed.decl_types[sym.id]
             if declared is FnType && lends_a_copy(decl, declared.return_type) {
                 validate_lent_struct(decl, declared.return_type, typed, diags)
             }
@@ -1144,7 +1148,7 @@ export check_c_pad_fields :: fn(
 ) -> void {
     mirror :: AST.has_compiler_decorator(decl.decorators, .CStruct)
     sym :: symbol_declared_at(typed.resolved, decl.name_span) else return
-    fields :: typed.struct_fields[sym.id] else return
+    fields :: typed.project.struct_fields[sym.id] else return
     for f in decl.fields {
         written :: AST.find_compiler_decorator(f.decorators, .CPad) else continue
         if !mirror {

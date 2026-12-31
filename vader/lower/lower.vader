@@ -151,7 +151,8 @@ begin_lowering_of :: fn(
     // `impl_table` rows per interned struct tag (`build_impl_table_from_vtable`).
     entry_typed :: typed.modules[loaded.entry]
     if entry_typed != null {
-        project.trait_membership = entry_typed.impl_tables.struct_traits_by_sym.clone_lists()
+        impls :: entry_typed.project.impl_tables
+        project.trait_membership = impls.struct_traits_by_sym.clone_lists()
         add_inherited_membership(project.trait_membership, project_ctx)
     }
     project.trait_instances = project_ctx.trait_instances
@@ -524,7 +525,7 @@ add_published :: fn(
             project.published_declarations[f.name] = f.decl.id
         }
     }
-    for [id, decl] in program.fn_decls {
+    for [id, decl] in program.project.fn_decls {
         if !(decl.id in project.interfaces) || !is_published_file(decl.span.start.file) {
             continue
         }

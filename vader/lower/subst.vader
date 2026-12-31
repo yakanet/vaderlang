@@ -57,7 +57,7 @@ build_mixed_subst :: fn(
 build_erased_subst :: fn(tps: TypeParam[], typed: TypedProgram) -> Substitution {
     bindings :: Map<i32, Type> {}
     for tp in tps {
-        sym :: typed.type_param_symbols[tp.span.hash()] else continue
+        sym :: typed.project.type_param_symbols[tp.span.hash()] else continue
         bindings[sym.id] = TY_ANY
     }
     return substitution_of(bindings)

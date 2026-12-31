@@ -310,7 +310,7 @@ own_params :: fn(chosen: ImplMethod, typed: TypedProgram) -> Set<i32> | null {
     }
     out :: Set<i32> {}
     for tp in decl.type_params {
-        sym :: typed.type_param_symbols[tp.span.hash()] else continue
+        sym :: typed.project.type_param_symbols[tp.span.hash()] else continue
         out.add(sym.id)
     }
     return out
@@ -577,7 +577,7 @@ type_member :: fn(owner: Type, name: string, file: string, typed: TypedProgram) 
 // on it when `tp` is an impl's (`Sorted<T> implements<T> Size`,
 // `type_param_bound_traits`).
 bound_declaring :: fn(tp: TypeParamType, name: string, typed: TypedProgram) -> TraitType | null {
-    bound :: typed.type_param_bound_traits[tp.symbol.id] else return null
+    bound :: typed.project.type_param_bound_traits[tp.symbol.id] else return null
     return bound.traits.find((t) -> trait_member_decl(t, name, typed) != null)
 }
 
@@ -602,8 +602,8 @@ trait_type_member :: fn(
 // enum's `equals`. Every variant access (`Color.Red`) asks here, so the name is
 // looked up before anything is built.
 builtin_equals_member :: fn(owner: Type, name: string, typed: TypedProgram) -> TypeMember | null {
-    sym :: typed.equals_symbol else return null
-    if lookup_trait_method(typed.trait_decls[sym.id], name) == null {
+    sym :: typed.project.core.equals else return null
+    if lookup_trait_method(typed.project.trait_decls[sym.id], name) == null {
         return null
     }
     if !has_builtin_impl(owner, trait_key_of(sym)) {
@@ -615,7 +615,7 @@ builtin_equals_member :: fn(owner: Type, name: string, typed: TypedProgram) -> T
 
 // The declaration of `trait_ty`'s member `name`.
 trait_member_decl :: fn(trait_ty: TraitType, name: string, typed: TypedProgram) -> AST.FnDecl | null =
-    lookup_trait_method(typed.trait_decls[trait_ty.symbol.id], name)
+    lookup_trait_method(typed.project.trait_decls[trait_ty.symbol.id], name)
 
 // T3091 when `x.<name>` reaches a static member: one taking no `self`, called on
 // a type instead. `x` may be the trait itself, which types as a trait value.
@@ -741,7 +741,7 @@ union_member_for_free :: fn(
 // stands as it is.
 generator_iterator :: fn(t: Type, typed: TypedProgram) -> Type {
     if t is StructType && is_gen_state_struct(t) && t.args.len() == 1 {
-        iterator :: typed.iterator_symbol else return t
+        iterator :: typed.project.core.iterator else return t
         return mk_trait(iterator, t.args)
     }
     return t
@@ -994,8 +994,8 @@ report_namespace_alias_method :: fn(
     typed: TypedProgram,
     diags: Diagnostic[*],
 ) -> bool {
-    for [sym_id, mod_id] in typed.import_targets.namespace_targets {
-        exports :: typed.namespace_fn_overloads[mod_id] else continue
+    for [sym_id, mod_id] in typed.project.import_targets.namespace_targets {
+        exports :: typed.project.exported_fns[mod_id] else continue
         overloads :: exports[e.field] else continue
         // Same receiver test the UFCS dispatch itself runs: an alias exporting
         // an unrelated `f(i32)` explains nothing about `recv.f()`.
@@ -1050,7 +1050,7 @@ report_arrays_for_tuples :: fn(
     typed: TypedProgram,
     diags: Diagnostic[*],
 ) -> bool {
-    iterator :: typed.iterator_symbol else return false
+    iterator :: typed.project.core.iterator else return false
     element :: for_in_element(target_ty, typed)
     if element !is ArrayType || element.kind != .Fixed || element.length < 2 {
         return false
@@ -1206,7 +1206,7 @@ resolve_struct_field :: fn(
         diags.push(near.explained_by_a_call(e.target.span, (t) -> takes_member(t, e, typed), typed))
         return TY_UNRESOLVED
     }
-    fields :: typed.struct_fields[st.symbol.id] else {
+    fields :: typed.project.struct_fields[st.symbol.id] else {
         // A generator's state struct has no declaration and no field the source
         // can name : a member that reached here is a method no overload took.
         if is_gen_state_struct(st) {
@@ -1257,7 +1257,7 @@ variants_without :: fn(t: Type, e: AST.FieldExpr, typed: TypedProgram) -> string
 takes_member :: fn(t: Type, e: AST.FieldExpr, typed: TypedProgram) -> bool {
     st :: struct_backing(t)
     if st != null {
-        fields :: typed.struct_fields[st.symbol.id]
+        fields :: typed.project.struct_fields[st.symbol.id]
         if fields != null && e.field in fields {
             return true
         }
@@ -1382,7 +1382,7 @@ narrow_field_if_active :: fn(
 /// @param typed  the program whose struct and parameter tables are read.
 /// @return       `t` as is when `st` names no struct of the project.
 substitute_struct_args :: fn(t: Type, st: StructType, typed: TypedProgram) -> Type {
-    decl :: typed.struct_decls[st.symbol.id] else return t
+    decl :: typed.project.struct_decls[st.symbol.id] else return t
     return substitute_type_params(t, decl.type_params, st.args, typed)
 }
 
@@ -1415,7 +1415,7 @@ export type_param_bindings :: fn(
 ) -> Map<i32, Type> {
     bindings :: Map<i32, Type> {}
     for i in 0..<min(tps.len(), args.len()) {
-        sym :: typed.type_param_symbols[tps[i].span.hash()] else continue
+        sym :: typed.project.type_param_symbols[tps[i].span.hash()] else continue
         bindings[sym.id] = args[i]
     }
     return bindings
@@ -1430,7 +1430,9 @@ check_trait_ambiguity :: fn(
     typed: TypedProgram,
     diags: Diagnostic[*],
 ) -> void {
-    offered :: impl_side_list(typed, typed.impl_tables.impl_method_traits, target_ty, "::${e.field}")
+    offered :: impl_side_list(
+        typed, typed.project.impl_tables.impl_method_traits, target_ty, "::${e.field}",
+    )
     if offered.len() < 2 {
         return
     }
@@ -1477,7 +1479,7 @@ short_name_count :: fn(names: string[], name: string) -> i64 =
 // mangled, so the module path comes from the declaring module itself.
 qualified_trait_name :: fn(key: string, typed: TypedProgram) -> string | null {
     id :: find_trait_id(key, typed) else return null
-    owner :: typed.trait_decl_owners[id] else typed.resolved
+    owner :: typed.project.trait_decl_owners[id] else typed.resolved
     return "${shown_module(owner.display_path)}.${trait_key_name(key)}"
 }
 
@@ -1546,7 +1548,7 @@ union_field_read :: fn(
 // The types of `st`'s fields up to and including `name`, as `st`'s arguments
 // make them ; null when `st` has no field `name`.
 field_layout :: fn(st: StructType, name: string, typed: TypedProgram) -> Type[] | null {
-    fields :: typed.struct_fields[st.symbol.id] else return null
+    fields :: typed.project.struct_fields[st.symbol.id] else return null
     out: Type[*]: []
     for [field_name, field] in fields {
         out.push(substitute_struct_args(field.ty, st, typed))
@@ -1598,13 +1600,13 @@ try_default_trait_method :: fn(
     file: string,
     typed: TypedProgram,
 ) -> Type | null {
-    implemented :: typed.impl_tables.struct_implemented_traits
+    implemented :: typed.project.impl_tables.struct_implemented_traits
     for trait_key in impl_side_list(typed, implemented, target_ty, "") {
         if !sees_trait_key(trait_key, file, typed) {
             continue
         }
         trait_id :: find_trait_id(trait_key, typed) else continue
-        decl :: typed.trait_decls[trait_id] else continue
+        decl :: typed.project.trait_decls[trait_id] else continue
         m :: default_member(decl, name) else continue
         note_trait_use(typed, file, trait_symbol_of_key(trait_key, typed))
         // Substitute Self -> struct, then trait type-params -> recorded impl
@@ -1623,10 +1625,10 @@ try_default_trait_method :: fn(
 /// @param name       the member's name.
 /// @param typed      the module checking the access.
 default_member_trait :: fn(target_ty: StructType, name: string, typed: TypedProgram) -> Symbol | null {
-    implemented :: typed.impl_tables.struct_implemented_traits
+    implemented :: typed.project.impl_tables.struct_implemented_traits
     for trait_key in impl_side_list(typed, implemented, target_ty, "") {
         trait_id :: find_trait_id(trait_key, typed) else continue
-        decl :: typed.trait_decls[trait_id] else continue
+        decl :: typed.project.trait_decls[trait_id] else continue
         if default_member(decl, name) != null {
             return trait_symbol_of_key(trait_key, typed)
         }
@@ -1667,14 +1669,14 @@ substitute_trait_typeparams :: fn(
 }
 
 // The symbol id of the trait whose `trait_key` is `key`, searched in the
-// project-wide `trait_decls` (cross-published : core and every imported module).
+// project-wide `trait_decls`.
 find_trait_id :: fn(key: string, typed: TypedProgram) -> i32 | null {
     name :: trait_key_name(key)
-    for [id, decl] in typed.trait_decls {
+    for [id, decl] in typed.project.trait_decls {
         if decl.name != name {
             continue
         }
-        owner :: typed.trait_decl_owners[id] else typed.resolved
+        owner :: typed.project.trait_decl_owners[id] else typed.resolved
         if declaration_mangle(owner.display_path, decl.name) == key {
             return id
         }
@@ -1713,9 +1715,9 @@ pad_trait_default_args :: fn(
 try_trait_method :: fn(
     t: TraitType, name: string, typed: TypedProgram, self_ty: Type | null = null,
 ) -> Type | null {
-    decl :: typed.trait_decls[t.symbol.id] else return null
+    decl :: typed.project.trait_decls[t.symbol.id] else return null
     m :: lookup_trait_method(decl, name) else return null
-    owner_resolved :: typed.trait_decl_owners[t.symbol.id] else typed.resolved
+    owner_resolved :: typed.project.trait_decl_owners[t.symbol.id] else typed.resolved
     padded :: pad_trait_default_args(t.args, decl.type_params, owner_resolved)
     member :: trait_member_type(t.symbol.id, m, typed)
     bound :: substitute_type_params(member, decl.type_params, padded, typed)
@@ -1733,7 +1735,7 @@ try_trait_method :: fn(
 /// @param m         one of its members.
 /// @param typed     any module of the project: the traits are shared.
 export trait_member_type :: fn(trait_id: i32, m: AST.FnDecl, typed: TypedProgram) -> FnType {
-    owner_resolved :: typed.trait_decl_owners[trait_id] else typed.resolved
+    owner_resolved :: typed.project.trait_decl_owners[trait_id] else typed.resolved
     params: Type[*]: []
     for i in receiver_count(m)..<m.params.len() {
         // A parameter without a type is T3024 at the trait.
@@ -1763,7 +1765,7 @@ trait_member_return :: fn(
         return opt_or_void(m.return_type, owner_resolved, [])
     }
     settle_default_return(trait_id, m, typed)
-    return typed.impl_tables.default_returns[m.id] else TY_UNRESOLVED
+    return typed.project.impl_tables.default_returns[m.id] else TY_UNRESOLVED
 }
 
 // A written type with `Self` read as `self_ty`.
@@ -1980,21 +1982,30 @@ parse_tuple_index :: fn(s: string) -> i32 {
 
 try_namespace_field :: fn(e: AST.FieldExpr, typed: TypedProgram, diags: Diagnostic[*]) -> Type | null {
     mod_id :: namespace_call_mod_id(e, typed) else return null
-    exports :: typed.namespace_exports[mod_id] else return null
-    result :: exports[e.field]
+    if mod_id !in typed.project.modules {
+        return null
+    }
+    binding :: typed.resolved.idents[e.target.span.hash()] else return TY_UNRESOLVED
+    result :: namespace_field_type(binding, e.field, typed)
     if result != null {
         return result
     }
     // Exported miss : a PRIVATE member is R2008, a genuinely absent one R2006, the
     // answer the unqualified form gives. Either way the access is `?`, so nothing
-    // reports on it again. The base is a namespace ImportBinding here
-    // (namespace_call_mod_id succeeded), so re-resolve its sym.
-    binding :: typed.resolved.idents[e.target.span.hash()] else return TY_UNRESOLVED
+    // reports on it again.
     report_namespace_miss(binding.id, e.field, e.field_span, .UnresolvedIdent, typed.resolved, diags)
     // The alias still gets a type, as a field access types its target : the LSP
     // completes `L.` from it.
     record_expr(typed, e.target, TY_UNRESOLVED)
     return TY_UNRESOLVED
+}
+
+// The type `P.name` has in value position, `alias` the binding of `P` ; null when the
+// module exports no such name.
+namespace_field_type :: fn(alias: Symbol, name: string, typed: TypedProgram) -> Type | null {
+    members :: typed.resolved.namespace_member_symbols[alias.id] else return null
+    member :: members[name] else return null
+    return exported_member_type(member, typed)
 }
 
 // Resolve a `mod.field` FieldExpr's base to the imported module id, or null
@@ -2017,7 +2028,7 @@ export namespace_base_mod_id :: fn(base: AST.Expr, typed: TypedProgram) -> strin
     if sym.kind != .ImportBinding {
         return null
     }
-    return typed.import_targets.namespace_targets[sym.id]
+    return typed.project.import_targets.namespace_targets[sym.id]
 }
 
 /// The declaration a member access names through a namespace alias: `Point` in
@@ -2047,7 +2058,7 @@ type_param_member_detail :: fn(tp: TypeParamType, field: string, typed: TypedPro
         return "`${field}` on a field of `${walked}` ; name a trait that declares it in the bound of "
             + "the loop: `@fields(${walked}, ...)`"
     }
-    if typed.type_param_bound_traits[tp.symbol.id] == null {
+    if typed.project.type_param_bound_traits[tp.symbol.id] == null {
         return "`${name}` has no bound, so no `${field}` ; bound it by a trait that declares one"
     }
     return "no bound of `${name}` declares `${field}`"
@@ -2064,7 +2075,7 @@ type_param_member_detail :: fn(tp: TypeParamType, field: string, typed: TypedPro
 /// @param typed  the module the receiver is written in.
 export typeparam_bound_method_names :: fn(tp: TypeParamType, typed: TypedProgram) -> string[] {
     out: string[*]: []
-    bound :: typed.type_param_bound_traits[tp.symbol.id] else return out
+    bound :: typed.project.type_param_bound_traits[tp.symbol.id] else return out
     for t in bound.traits {
         push_trait_member_names(t, typed, out)
     }
@@ -2073,7 +2084,7 @@ export typeparam_bound_method_names :: fn(tp: TypeParamType, typed: TypedProgram
 
 // Append the name of every member `t` declares into `out`.
 push_trait_member_names :: fn(t: TraitType, typed: TypedProgram, out: string[*]) -> void {
-    decl :: typed.trait_decls[t.symbol.id] else return
+    decl :: typed.project.trait_decls[t.symbol.id] else return
     for m in decl.members {
         out.push(m.name)
     }

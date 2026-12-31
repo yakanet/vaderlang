@@ -246,7 +246,7 @@ as_ident :: fn(expr: Expr) -> IdentExpr | null {
 // the bare name) -> unresolved-callee panic at emit. Falls back to the bare
 // placeholder when the target module / member can't be located (recovery path).
 resolve_namespace_member :: fn(ctx: FnLowerCtx, namespace_symbol: Symbol, name: string) -> Symbol {
-    mod_id :: ctx.typed.import_targets.namespace_targets[namespace_symbol.id]
+    mod_id :: ctx.typed.project.import_targets.namespace_targets[namespace_symbol.id]
         else return named_fn_symbol(ctx, name)
     mod :: ctx.project.loaded.modules[mod_id] else return named_fn_symbol(ctx, name)
     return mod.collected.symbols[name] else named_fn_symbol(ctx, name)

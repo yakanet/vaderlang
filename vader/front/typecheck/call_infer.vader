@@ -384,7 +384,7 @@ unify_struct_to_trait_infer :: fn(
     if actual is TypeParamType {
         // The argument then converts at each instance, from its concrete type.
         keep_instances_concrete(typed)
-        bound :: typed.type_param_bound_traits[actual.symbol.id] else return
+        bound :: typed.project.type_param_bound_traits[actual.symbol.id] else return
         for t in bound.traits {
             if t.symbol.id == pattern.symbol.id {
                 unify_infer_each(pattern.args, t.args, solutions, held)

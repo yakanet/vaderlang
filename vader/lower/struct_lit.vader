@@ -68,7 +68,7 @@ literal_spread :: fn(ctx: FnLowerCtx, type: Type, symbol: Symbol, value: Lowered
     return LiteralSpread {
         .symbol,
         .type = value.type,
-        .fields = ctx.typed.struct_fields[source.symbol.id]
+        .fields = ctx.typed.project.struct_fields[source.symbol.id]
             else panic("lower: no fields recorded for `${source.symbol.name}`"),
     }
 }
@@ -275,7 +275,8 @@ build_struct_lit_fields :: fn(
     // struct with no recorded fields) degrades to source order (defensive
     // fallback).
     st :: struct_backing(type) else return fallback_provided_order(ctx, lit)
-    fields :: ctx.typed.struct_fields[st.symbol.id] else return fallback_provided_order(ctx, lit)
+    fields :: ctx.typed.project.struct_fields[st.symbol.id]
+        else return fallback_provided_order(ctx, lit)
     site: DefaultSite | null = null
     for [_, field] in fields {
         field_decl :: field.decl
@@ -348,7 +349,7 @@ literal_field_type :: fn(ctx: FnLowerCtx, st: StructType, field: StructField) ->
 // wrong-slot write nor a default in the place of the value).
 build_core_struct_lit :: fn(ctx: FnLowerCtx, type: Type, fields: LoweredStructLitField[], span: Span) -> LoweredExpr {
     st :: struct_backing(type) else panic("build_core_struct_lit: not a struct type")
-    declared :: ctx.typed.struct_fields[st.symbol.id]
+    declared :: ctx.typed.project.struct_fields[st.symbol.id]
         else panic("build_core_struct_lit: struct fields not indexed for ${st.symbol.name}")
     for field in fields {
         if field.name !in declared {

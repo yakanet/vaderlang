@@ -63,7 +63,7 @@ infer_index :: fn(e: AST.IndexExpr, typed: TypedProgram, diags: Diagnostic[*]) -
     }
     // A struct or a distinct indexes by its own `Index` impl.
     result_ty :: if route == .Impl {
-        index_param(target, typed.impl_tables.index_target_types, typed)
+        index_param(target, typed.project.impl_tables.index_target_types, typed)
     } else {
         null
     }
@@ -203,7 +203,7 @@ export index_route :: fn(target: Type, trait_key: string, typed: TypedProgram) -
 /// @return           the trait's arguments, empty for a trait without any ; null when
 ///                   no bound names the trait.
 param_trait_args :: fn(tp: TypeParamType, trait_key: string, typed: TypedProgram) -> Type[] | null {
-    bound :: typed.type_param_bound_traits[tp.symbol.id] else return null
+    bound :: typed.project.type_param_bound_traits[tp.symbol.id] else return null
     found :: bound.traits.find((t) -> trait_key_of(t.symbol) == trait_key) else return null
     return found.args
 }
@@ -227,9 +227,9 @@ index_key_expected :: fn(
         return range_literal_key(index, members, target, typed)
     }
     keys :: if trait_key == INDEX_SET_TRAIT_KEY {
-        typed.impl_tables.index_set_key_types
+        typed.project.impl_tables.index_set_key_types
     } else {
-        typed.impl_tables.index_key_types
+        typed.project.impl_tables.index_key_types
     }
     return index_param(target, keys, typed)
 }
@@ -321,7 +321,7 @@ unpicked_index_error :: fn(
 /// Resolved write-value type V for an `m[k] = v` target, or null when
 /// the target isn't a struct or a distinct with a recorded `IndexSet` impl.
 index_set_value_expected :: fn(target: Type, typed: TypedProgram) -> Type | null =
-    index_param(target, typed.impl_tables.index_set_value_types, typed)
+    index_param(target, typed.project.impl_tables.index_set_value_types, typed)
 
 /// What `receiver[k] = v` stores (an array's element, else the `IndexSet` value
 /// of a receiver dispatching through the trait or of its own impl) or null when

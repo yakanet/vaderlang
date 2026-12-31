@@ -42,7 +42,7 @@ complete_struct :: fn(
     span: Span,
     context: ComptimeContext,
 ) -> EvalResult {
-    declared :: context.typed.struct_fields[t.symbol.id]
+    declared :: context.typed.project.struct_fields[t.symbol.id]
         else return vm_required(span, "struct of no known declaration")
     for [name, field] in declared {
         default :: field.decl.default

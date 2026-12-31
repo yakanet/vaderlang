@@ -160,8 +160,8 @@ export sees_trait_key :: fn(key: string, file: string, typed: TypedProgram) -> b
 /// @param typed  a module of the project, whose `trait_decls` cover every trait.
 export trait_symbol_of_key :: fn(key: string, typed: TypedProgram) -> Symbol | null {
     id :: find_trait_id(key, typed) else return null
-    decl :: typed.trait_decls[id] else return null
-    owner :: typed.trait_decl_owners[id] else typed.resolved
+    decl :: typed.project.trait_decls[id] else return null
+    owner :: typed.project.trait_decl_owners[id] else typed.resolved
     return symbol_declared_at(owner, decl.name_span)
 }
 
@@ -223,7 +223,7 @@ scope_repair :: fn(e: AST.FieldExpr, trait_sym: Symbol, typed: TypedProgram) -> 
 // The namespace alias the module whose folder is `module` is imported under ;
 // null when it is not.
 namespace_alias_of :: fn(module: string, typed: TypedProgram) -> Symbol | null {
-    for [sym_id, target] in typed.import_targets.namespace_targets {
+    for [sym_id, target] in typed.project.import_targets.namespace_targets {
         if target == module {
             return import_binding_by_id(sym_id, typed)
         }
@@ -294,8 +294,9 @@ export trait_qualified_member :: fn(
 /// @param trait_sym  a trait.
 /// @param typed      any module of the project.
 export is_toolchain_trait :: fn(trait_sym: Symbol, typed: TypedProgram) -> bool =
-    is_symbol(typed.intrinsic_symbol, trait_sym) || is_symbol(typed.runtime_symbol, trait_sym)
-        || is_symbol(typed.scheduler_symbol, trait_sym)
+    is_symbol(typed.project.core.intrinsic, trait_sym)
+        || is_symbol(typed.project.core.runtime, trait_sym)
+        || is_symbol(typed.project.core.scheduler, trait_sym)
 
 /// Whether the module `typed` may not implement `trait_sym`, which the toolchain
 /// implements (`is_toolchain_trait`). The scheduler of the standard library alone
@@ -304,7 +305,7 @@ export is_toolchain_trait :: fn(trait_sym: Symbol, typed: TypedProgram) -> bool 
 /// @param trait_sym  the trait of an impl.
 /// @param typed      the module of the impl.
 export refuses_impl :: fn(trait_sym: Symbol, typed: TypedProgram) -> bool {
-    if is_symbol(typed.scheduler_symbol, trait_sym) {
+    if is_symbol(typed.project.core.scheduler, trait_sym) {
         return typed.resolved.display_path != SCHEDULER_MODULE
     }
     return is_toolchain_trait(trait_sym, typed)
@@ -337,14 +338,14 @@ export toolchain_trait_of :: fn(decl: AST.TraitDecl, typed: TypedProgram) -> Sym
 /// @param member  a function.
 /// @param typed   any module of the project.
 export toolchain_trait_declaring :: fn(member: AST.FnDecl, typed: TypedProgram) -> Symbol | null {
-    if declares_member(typed.intrinsic_symbol, member, typed) {
-        return typed.intrinsic_symbol
+    if declares_member(typed.project.core.intrinsic, member, typed) {
+        return typed.project.core.intrinsic
     }
-    if declares_member(typed.runtime_symbol, member, typed) {
-        return typed.runtime_symbol
+    if declares_member(typed.project.core.runtime, member, typed) {
+        return typed.project.core.runtime
     }
-    if declares_member(typed.scheduler_symbol, member, typed) {
-        return typed.scheduler_symbol
+    if declares_member(typed.project.core.scheduler, member, typed) {
+        return typed.project.core.scheduler
     }
     return null
 }
@@ -354,7 +355,7 @@ declares_member :: fn(trait_sym: Symbol | null, member: AST.FnDecl, typed: Typed
     if trait_sym == null {
         return false
     }
-    decl :: typed.trait_decls[trait_sym.id] else return false
+    decl :: typed.project.trait_decls[trait_sym.id] else return false
     return decl.members.any_match((m) -> m.id == member.id)
 }
 
@@ -377,7 +378,7 @@ export toolchain_member_call :: fn(
     if !is_toolchain_trait(trait_sym, typed) {
         return null
     }
-    decl :: typed.trait_decls[trait_sym.id] else return TY_UNRESOLVED
+    decl :: typed.project.trait_decls[trait_sym.id] else return TY_UNRESOLVED
     member :: lookup_trait_method(decl, field.field) else {
         missing :: typecheck_error(
             .MemberDoesNotExist,

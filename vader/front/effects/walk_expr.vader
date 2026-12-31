@@ -420,7 +420,7 @@ struct_fields_of :: fn(ctx: WalkCtx, e: AST.Expr) -> Map<string, StructFieldInfo
     if t !is StructType {
         return null
     }
-    return ctx.typed.struct_fields[t.symbol.id]
+    return ctx.typed.project.struct_fields[t.symbol.id]
 }
 
 // An array or a tuple literal is a fresh value that holds its elements, and those

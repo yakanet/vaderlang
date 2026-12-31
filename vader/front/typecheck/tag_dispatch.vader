@@ -134,7 +134,7 @@ undispatched_member :: fn(
     if owner !is UnionType | TraitType {
         return null
     }
-    decl :: typed.trait_decls[required.symbol.id] else return null
+    decl :: typed.project.trait_decls[required.symbol.id] else return null
     shown :: display_type(owner)
     for member in decl.members {
         if member.type_params.len() > 0 {
@@ -214,7 +214,7 @@ union_trait_instance :: fn(u: UnionType, sym: Symbol, typed: TypedProgram) -> Tr
     }
     // Without the trait's declaration the variants' lists stay unpadded, and may
     // differ in length.
-    if typed.trait_decls[sym.id] == null {
+    if typed.project.trait_decls[sym.id] == null {
         return null
     }
     per_variant: Type[][*]: []

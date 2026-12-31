@@ -28,7 +28,7 @@ export check_decorator_decl :: fn(
 ) -> void {
     args :: decl.decorator_args else return
     sym :: symbol_declared_at(typed.resolved, decl.name_span) else return
-    fields :: typed.struct_fields[sym.id] else return
+    fields :: typed.project.struct_fields[sym.id] else return
     in_core :: sym.module_name == CORE_MODULE
     for [name, field] in fields {
         if is_compile_time_field_type(field.ty) || (in_core && is_compiler_field_type(field.ty)) {
@@ -128,7 +128,7 @@ check_decorator_value :: fn(
 /// @return       null while `std/core` itself is checked, before the enum is
 ///               declared.
 export decorator_target_type :: fn(typed: TypedProgram) -> Type | null {
-    sym :: typed.decorator_target_symbol else return null
+    sym :: typed.project.core.decorator_target else return null
     return type_of_symbol(sym, typed)
 }
 

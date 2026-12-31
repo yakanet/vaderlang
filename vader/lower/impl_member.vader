@@ -361,7 +361,7 @@ surface_array_into_trait :: fn(ctx: FnLowerCtx, value: Type, slot: Type) -> void
     }
     wanted :: (union_variants(slot) else [slot]).filter_is<TraitType>().collect()
     for t in with_required_traits(wanted, ctx.typed.resolved) {
-        trait_decl :: ctx.typed.trait_decls[t.symbol.id] else continue
+        trait_decl :: ctx.typed.project.trait_decls[t.symbol.id] else continue
         trait_key :: trait_key_of(t.symbol)
         for m in trait_decl.members {
             surface_array_variants(ctx, value, trait_key, m.name)

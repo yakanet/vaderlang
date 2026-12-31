@@ -217,13 +217,13 @@ declared_condition :: fn(fd: AST.FnDecl, which: AST.CompilerDecorator) -> AST.Ex
 /// @return  null for no `@returns` fn, a misshapen one, and while the contract is
 ///          being read.
 contract_of :: fn(decl: AST.FnDecl, typed: TypedProgram) -> GuardContract | null {
-    table :: typed.shared_guards.returns
+    table :: typed.project.guards.returns
     known :: table.contracts[decl.id]
     if known != null {
         return known
     }
     cond :: guard_condition(decl) else return null
-    owner :: typed.shared_guards.owners[decl.id] else return null
+    owner :: typed.project.guards.owners[decl.id] else return null
     if predicate_problem(decl, owner) != "" {
         return null
     }
@@ -235,13 +235,13 @@ contract_of :: fn(decl: AST.FnDecl, typed: TypedProgram) -> GuardContract | null
 /// @return  null for no `@ensures` fn, a misshapen one, and while the contract is
 ///          being read.
 ensures_of :: fn(decl: AST.FnDecl, typed: TypedProgram) -> GuardContract | null {
-    table :: typed.shared_guards.ensures
+    table :: typed.project.guards.ensures
     known :: table.contracts[decl.id]
     if known != null {
         return known
     }
     cond :: ensured_condition(decl) else return null
-    owner :: typed.shared_guards.owners[decl.id] else return null
+    owner :: typed.project.guards.owners[decl.id] else return null
     if ensures_problem(decl, owner) != "" {
         return null
     }

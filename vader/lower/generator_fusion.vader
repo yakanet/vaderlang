@@ -120,7 +120,7 @@ call_target :: fn(ctx: FnLowerCtx, call: AST.CallExpr) -> CallTarget | null {
 declared_type_params :: fn(decl: AST.FnDecl, owner: TypedProgram) -> Symbol[*] | null {
     out: Symbol[*]: []
     for tp in decl.type_params {
-        out.push(owner.type_param_symbols[tp.span.hash()] else return null)
+        out.push(owner.project.type_param_symbols[tp.span.hash()] else return null)
     }
     return out
 }

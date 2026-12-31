@@ -58,7 +58,7 @@ check_decorators_at :: fn(
     written: i32[*]: []
     for d in decs {
         sym :: decorator_symbol(d, typed, diags) else continue
-        declaration :: typed.struct_decls[sym.id]
+        declaration :: typed.project.struct_decls[sym.id]
         if !sym.is_decorator || declaration == null {
             diags.push(typecheck_error(.NotADecorator, d.name_span,
                 "`${sym.name}` is a ${sym.kind.label}"))
@@ -81,7 +81,7 @@ decorator_symbol :: fn(
     d: AST.Decorator, typed: TypedProgram, diags: Diagnostic[*],
 ) -> Symbol | null {
     if is_compiler_decorator(d) {
-        return typed.compiler_decorator_symbols[d.name]
+        return typed.project.core.compiler_decorators[d.name]
     }
     qualifier :: d.qualifier
     if qualifier != null {
@@ -187,7 +187,7 @@ export is_repeatable :: fn(declaration: AST.StructDecl) -> bool {
 check_decorator_arguments :: fn(
     d: AST.Decorator, sym: Symbol, typed: TypedProgram, diags: Diagnostic[*],
 ) -> void {
-    fields :: typed.struct_fields[sym.id] else return
+    fields :: typed.project.struct_fields[sym.id] else return
     compiler :: is_compiler_decorator(d)
     // Most compiler decorators are written bare: only a field it needs to be
     // given is left to report.

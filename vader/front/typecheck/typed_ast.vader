@@ -1,10 +1,10 @@
 // vader/front/typecheck/typed_ast: output shape of the typechecker.
 //
-// `TypedProgram` carries the side-tables each typecheck pass produces,
-// expression / local / decl / param types, struct & trait decls, cross-module
-// type caches, and so on, each populated by its producing pass (`decl.vader`,
-// `stmt.vader`, `field.vader`, the orchestrator, ...). Its fields say what each
-// table is keyed by.
+// `TypedProgram` carries the side-tables the typecheck of one module produces: the
+// types of its expressions, locals, declarations and parameters, its choices of
+// overload, and so on, each populated by its producing pass (`decl.vader`,
+// `stmt.vader`, `field.vader`, the orchestrator, ...). Its fields say what each table
+// is keyed by. What the modules share is `project` (`project_tables.vader`).
 
 module "vader/front/typecheck"
 
@@ -285,8 +285,8 @@ export ImplMethod :: struct {
     return_of:    AST.FnDecl | null = null
 }
 
-/// The impls of a whole project, as every module's typecheck reads them: one set,
-/// shared by every `TypedProgram`, each impl recorded into it once, by the module
+/// The impls of a whole project, as every module's typecheck reads them: one set
+/// (`ProjectTables.impl_tables`), each impl recorded into it once, by the module
 /// that declares it (`register_project_impls`), and the impls of the generators'
 /// states (`register_generator_iter_impls`).
 export ImplTables :: struct {
@@ -411,6 +411,9 @@ export TypedProgram :: struct {
     /// The upstream resolver's output for this module.
     resolved: ResolvedModule
 
+    /// What every module of the project reads: one record they share.
+    project: ProjectTables = ProjectTables {}
+
     /// Type of every value-position expression. Keyed by `Expr.id`, minted
     /// by `assign_node_ids` at parse time.
     expr_types: Map<i64, Type> = Map<i64, Type> {}
@@ -463,104 +466,14 @@ export TypedProgram :: struct {
     /// `type_from_expr` already computed.
     type_expr_types: Map<u64, Type> = Map<u64, Type> {}
 
-    /// `StructDecl` keyed by the symbol's id. Populated by `decl.vader`
-    /// while it mints struct types, for what a declaration says beyond its
-    /// fields (type parameters, decorators) ; the fields are `struct_fields`.
-    /// Project-wide once `broadcast_struct_decls`
-    /// runs: one instance every module shares, so iterating it yields every
-    /// module's structs, and only `declare_module` may write it.
-    struct_decls: Map<i32, AST.StructDecl> = Map<i32, AST.StructDecl> {}
-
     /// The structs with no field that some `===` or `!==` of this module compares,
     /// by symbol id. Every other literal of a struct with no field is one shared
     /// object (`vader/midir/build.vader`), which only identity could tell apart.
     identity_compared: Set<i32> = Set<i32> {}
-
-    /// `TraitDecl` keyed by the symbol's id. Same shape as
-    /// `struct_decls` ; consumed by orchestrate's T3036 check. Project-wide and
-    /// shared once `cross_publish_trait_decls` runs.
-    trait_decls: Map<i32, AST.TraitDecl> = Map<i32, AST.TraitDecl> {}
-
-    /// `Symbol.id -> FnDecl` for every top-level fn (and impl method).
-    /// Lets call-site code reach the fn's `type_params` (with bounds)
-    /// without re-walking the AST. Populated at `declare_module` time, then
-    /// project-wide and shared once `cross_publish_fn_decls` runs, so nothing
-    /// else may write it: a module's own fns are its `resolved.fn_overloads`.
-    fn_decls: Map<i32, AST.FnDecl> = Map<i32, AST.FnDecl> {}
-
-    /// Owner module of each trait: used when resolving trait method
-    /// signatures so cross-module `Iterator<T>.next` types `T` against
-    /// std/core's resolved.idents, not the entry's. Keyed by the
-    /// trait's Symbol id, populated and shared alongside `trait_decls`.
-    trait_decl_owners: Map<i32, ResolvedModule> = Map<i32, ResolvedModule> {}
-
-    /// The impls of the whole project, the same set in every module of it.
-    impl_tables: ImplTables = ImplTables {}
-
-    /// What each import binding names, by the binding's symbol id
-    /// (`vader/front/resolver/wire.vader::wire_imports`) ; empty for a module
-    /// checked alone.
-    import_targets: ImportTargetTable = ImportTargetTable {}
-
-    /// The declared type of the symbols of other modules, by symbol id: what
-    /// `type_of_symbol` reads when `decl_types` has no entry. Filled once every
-    /// module is declared.
-    external_types: Map<i32, Type> = Map<i32, Type> {}
-
-    /// Per-namespace export tables : `module_id -> field_name -> Type`.
-    /// Populated alongside `external_types` for every namespace
-    /// `name :: import "p"` binding. Consumed by `field.vader` so
-    /// `mod.foo` accesses can resolve to the export's concrete type.
-    namespace_exports: Map<string, Map<string, Type>> = Map<string, Map<string, Type>> {}
-
-    /// Exported FN members per namespace, every overload in declaration order :
-    /// `module_id -> fn_name -> candidates`. Populated alongside
-    /// `namespace_exports` for every `name :: import "p"` binding. A
-    /// namespace-qualified call (`mod.foo(...)`) picks among them as a bare call
-    /// does (`call.vader::pick_overload`), then reorders named args and fills
-    /// omitted defaults from the declaration it picked.
-    namespace_fn_overloads: Map<string, Map<string, FnCandidate[*]>> =
-        Map<string, Map<string, FnCandidate[*]>> {}
-
-    /// Well-known `std/core` struct symbols synthesised without a source span
-    /// (`Range` for `a..b`, `Field` for `@fields`). Populated once from core by
-    /// the orchestrator.
-    range_symbol: Symbol | null = null
-    field_symbol: Symbol | null = null
-    /// `std/core`'s `SourceLocation`, what `@call_site()` gives.
-    source_location_symbol: Symbol | null = null
-    /// `std/core`'s `Equals` trait symbol: the trait every enum implements with
-    /// no impl (`has_builtin_impl`). Populated once from core by the orchestrator.
-    equals_symbol: Symbol | null = null
-    /// `std/core`'s `Iterator` trait symbol: the trait a `generator`'s state
-    /// struct is a value of. Populated once from core by the orchestrator.
-    iterator_symbol: Symbol | null = null
-    /// `std/core`'s `DecoratorTarget` enum symbol: the type of the places a
-    /// decorator declaration names. Populated once from core by the orchestrator.
-    decorator_target_symbol: Symbol | null = null
-    /// `std/core`'s `Intrinsic` trait symbol: the operations the compiler
-    /// serves with an op, whose members are called on the trait. Populated once
-    /// from core by the orchestrator.
-    intrinsic_symbol: Symbol | null = null
-    /// `std/core`'s `Runtime` trait symbol: the services each backend serves,
-    /// whose members are called on the trait. Populated once from core by the
-    /// orchestrator.
-    runtime_symbol: Symbol | null = null
-    /// `std/core`'s `Scheduler` trait symbol: the services that run threads, whose
-    /// members are called on the trait. Populated once from core by the
-    /// orchestrator.
-    scheduler_symbol: Symbol | null = null
-    /// The decorators of the compiler `std/core` declares, keyed by name: where a
-    /// compiler decorator is written, its declaration says the places it takes.
-    /// Populated once from core by the orchestrator.
-    compiler_decorator_symbols: Map<string, Symbol> = Map<string, Symbol> {}
     /// The `std/runtime/scheduler` functions the compiler calls : one record for
     /// the whole project, null when it never loads the scheduler. It then runs on
     /// one thread, and a value built on first use needs no gate.
     gate_runtime: GateRuntime | null = null
-    /// The `@returns` and `@ensures` contracts of the project : tables shared by
-    /// every module (`share_guards`).
-    shared_guards: SharedGuards = SharedGuards {}
 
     /// Imported fn overloads, indexed by SOURCE FILE and then by simple name.
     /// Populated by the orchestrator after wiring imports. Consumed by
@@ -604,45 +517,9 @@ export TypedProgram :: struct {
     /// the lowerer, which calls the owner's impl member directly, with no
     /// receiver.
     static_members: Map<i64, StaticMember> = Map<i64, StaticMember> {}
-
-    /// Type-parameter symbol id -> the traits of its bound. A project check
-    /// shares ONE table across every module (`broadcast_type_param_bounds`), so a
-    /// call reaches the bounds of an imported callee (T3006).
-    type_param_bound_traits: Map<i32, TypeParamBound> = Map<i32, TypeParamBound> {}
-
-    /// Struct symbol id -> the bounds its declaration puts on its type arguments,
-    /// shared across modules like `type_param_bound_traits`. A struct literal meets
-    /// them (T3006).
-    struct_bounds: Map<i32, ArgBound[*]> = Map<i32, ArgBound[*]> {}
     /// The `::` bindings that alias a generic function (`g :: id`), by the binding's
     /// symbol id : each use names the function, instantiated where it is used.
     fn_aliases: Map<i32, AST.FnDecl> = Map<i32, AST.FnDecl> {}
-
-    /// The fields of every struct, by the struct's symbol id then by name, in the
-    /// order the struct lays them out. Every reader after the declarations takes a
-    /// struct's fields from here, not from its `StructDecl`: the declarations fill it
-    /// with the fields each struct writes, `expand_struct_spreads` with those it
-    /// receives. Project-wide and shared alongside `struct_decls`.
-    struct_fields: Map<i32, Map<string, StructFieldInfo>> =
-        Map<i32, Map<string, StructFieldInfo>> {}
-
-    /// The bases a struct spreads, by the struct's symbol id, resolved in its module ;
-    /// a struct that spreads nothing has no entry. Shared alongside `struct_decls`,
-    /// and read by `expand_struct_spreads`.
-    struct_spreads: Map<i32, StructSpreads> = Map<i32, StructSpreads> {}
-
-    /// A type parameter's declaration site (`tp.span.hash()`) -> the symbol the
-    /// resolver gave it, for every parameter a declaration lists in its `<...>` ; a
-    /// parameter an impl binds through its receiver alone (`Box<W> implements ...`)
-    /// is not listed. Shared across modules (`share_type_param_symbols`), so a
-    /// substitution reaches the parameters of an imported declaration by id.
-    type_param_symbols: Map<u64, Symbol> = Map<u64, Symbol> {}
-
-    /// Every `generator`'s state struct and element, keyed by the hash of its
-    /// declaration's name span: one entry per declaration, so two overloads of a
-    /// name are two generators. Written into every module by
-    /// `register_generator_iter_impls`; read through `generator_state_of`.
-    generator_states: Map<u64, GeneratorState> = Map<u64, GeneratorState> {}
     /// Whether each fn body `yield`s, by `FnDecl` node id: filled on the first
     /// `fn_is_generator` asked of this module.
     generator_bodies: Map<i64, bool> = Map<i64, bool> {}

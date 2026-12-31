@@ -3,11 +3,9 @@
 module "vader/front/typecheck"
 
 import "std/collections"
-AST :: import "toolchain/ast"
 import "vader/core/symbol"
 import "vader/core/types"
 import "vader/front/resolver"
-import "vader/support/target"
 
 // Build one overload table per FILE of the module, from that file's own
 // wildcard imports. Imports are file-scoped (reference §*Modules*), so two files of
@@ -29,10 +27,7 @@ populate_imported_fn_overloads :: fn(
     // Loop-invariant : the prelude is the same module for every file.
     core :: typed_by_name[CORE_MODULE]
     for fw in wildcards {
-        // Filled afresh at each call : the populate runs again once more types are
-        // settled, and a candidate a renamed import shadowed must not come back.
         table :: file_overload_table(entry_typed, fw.file)
-        table.clear()
         entry_typed.trait_scopes[fw.file] = trait_scope_of(fw, entry_typed.resolved)
         // Dedup: a path can appear more than once in one file (re-imported in a
         // `// ---- tests ----` block), and `push_module_exported_fns` would
@@ -79,12 +74,12 @@ file_overload_table :: fn(
 // param, in the file that bound it. `symbol_targets` is module-wide, so the
 // owning file comes from the local symbol's own span.
 push_renamed_imports :: fn(entry_typed: TypedProgram) -> void {
-    for [sym_id, st] in entry_typed.import_targets.symbol_targets {
-        ty :: entry_typed.external_types[st.symbol.id] else continue
+    for local in entry_typed.resolved.import_bindings {
+        st :: entry_typed.project.import_targets.symbol_targets[local.id] else continue
+        ty :: type_declared_by_owner(st.symbol, entry_typed)
         if ty !is FnType {
             continue
         }
-        local :: import_binding_by_id(sym_id, entry_typed) else continue
         where :: local.defined_at else continue
         // A renamed import binds the same declaration under a new local name,
         // so the decl travels with it exactly as a wildcard's does.
@@ -93,21 +88,36 @@ push_renamed_imports :: fn(entry_typed: TypedProgram) -> void {
             FnCandidate {
                 .ty,
                 .symbol = st.symbol,
-                .decl = entry_typed.fn_decls[st.symbol.id],
+                .decl = entry_typed.project.fn_decls[st.symbol.id],
             },
         )
     }
 }
 
-// Push every fn overload of `from` into `table`, keyed by name. We iterate `fn_overloads` (not `symbols`) so every overload of the same name
-// lands in the bucket. Skips the self case (a module never contributes to its
-// own import table).
-//
-// `excluded` holds the source names the importing file's modifier list drops
-// from this path's wildcard. They stay out of `table` but are still typed into
-// `into.external_types`: that table is keyed by symbol id and answers "what
-// type is this?", not "is this name in scope here?", and a rename reads its
-// target's type from it.
+// The functions `owner` exports, by name, every overload: a private one is not
+// importable, so it enters no other module's calls. The declaration travels with the
+// type: a call in another module fills its named and its omitted arguments from it.
+exported_fns_of :: fn(owner: TypedProgram) -> Map<string, FnCandidate[*]> {
+    table :: Map<string, FnCandidate[*]> {}
+    for [name, bucket] in owner.resolved.fn_overloads {
+        for sym in bucket {
+            ty :: owner.decl_types[sym.id]
+            if sym.visibility != .Public || ty !is FnType {
+                continue
+            }
+            push_overload(table, name, FnCandidate {
+                .ty,
+                .symbol = sym,
+                .decl = owner.project.fn_decls[sym.id],
+            })
+        }
+    }
+    return table
+}
+
+// Push what `from` exports into `table`, the overloads a file of `into` sees, less
+// `excluded`, the names the file's modifier list drops from this path's wildcard. A
+// module never contributes to its own table.
 push_module_exported_fns :: fn(
     from: TypedProgram,
     into: TypedProgram,
@@ -117,54 +127,18 @@ push_module_exported_fns :: fn(
     if from.resolved.path == into.resolved.path {
         return
     }
-    for [name, bucket] in from.resolved.fn_overloads {
-        for sym in bucket {
-            // Only EXPORTED fns are reachable cross-module: a private fn is not
-            // importable, so it must not enter another module's UFCS/prefix pool
-            // (mirrors `seed_wildcard_exports`'s Public filter + the destructure
-            // R2008 check). Without this, a module's private helpers leaked as
-            // cross-module UFCS candidates.
-            if sym.visibility != .Public {
-                continue
-            }
-            ty :: from.decl_types[sym.id] else continue
-            if ty is FnType {
-                if name !in excluded {
-                    // The DECL travels with the type: it is what carries
-                    // parameter names and defaults, which a UFCS call site in
-                    // the importing module has no other way to reach.
-                    fd :: from.fn_decls[sym.id]
-                    push_overload(table, name, FnCandidate {
-                        .ty,
-                        .symbol = sym,
-                        .decl = fd,
-                    })
-                    // And the defaults' own name resolutions travel with it:
-                    // they are lowered in the CALLER's context. See
-                    // `import_defaults.vader`.
-                    if fd is AST.FnDecl {
-                        publish_default_resolutions(from, into, fd)
-                    }
-                }
-                into.external_types[sym.id] = ty
-            }
-        }
-    }
-    // Same for wildcard-exposed CONSTS : without their type in `external_types`,
-    // a wildcard `println(SOME_CONST)` const or `EnumName.Variant` types the const as `?`, so the generic
-    // `println<T>` instance can't be pinned and its materialisation drops
-    // (unresolved at emit), and a wildcard enum-variant access mis-resolves. A struct's
-    // name in value position needs it too (`Info(v)` converts). Traits flow
-    // through `cross_publish`.
-    for sym in from.resolved.symbols {
-        if sym.visibility != .Public {
+    exported :: into.project.exported_fns[from.resolved.path] else return
+    for [name, overloads] in exported {
+        if name in excluded {
             continue
         }
-        if sym.kind != .Const && sym.kind != .Enum && sym.kind != .TypeAlias && sym.kind != .Struct {
-            continue
+        for candidate in overloads {
+            push_overload(table, name, candidate)
+            decl :: candidate.decl else continue
+            // A default's own name resolutions travel with it: it is lowered in the
+            // CALLER's context (`import_defaults.vader`).
+            publish_default_resolutions(from, into, decl)
         }
-        cty :: from.decl_types[sym.id] else continue
-        into.external_types[sym.id] = cty
     }
 }
 
@@ -219,86 +193,27 @@ scheduler_gate_runtime :: fn(project: LoadedProject) -> GateRuntime | null {
     }
 }
 
-// `SourceLocation` of std/core, the type of a parameter that defaults to
-// `@call_site()`: needed when signatures are declared.
-source_location_symbol_of :: fn(project: LoadedProject) -> Symbol | null {
-    core_id :: find_core_module_id(project) else return null
-    core :: project.modules[core_id] else return null
-    return core.collected.symbols[STRUCT_SOURCE_LOCATION]
-}
-
-populate_core_symbols :: fn(
-    project: LoadedProject,
-    per_module: Map<string, TypedProgram>,
-    visible: Map<string, TypedProgram>,
-) -> void {
-    // The baked target constants, BEFORE core's early-returns: a stdlib-less
-    // snippet has no `std/core` but still gets `VADER_OS` seeded, and bridging
-    // its type must not depend on core being present.
-    //
-    // `build_core_seed` puts the symbol in scope so the NAME resolves; without
-    // this the TYPE never arrives, and an untyped const reads as `?`, which
-    // panics the emitter on a method receiver and lowers a `match` silently to
-    // `unreachable`. Seeding a symbol and bridging its type are two halves of
-    // the same act; shipping one without the other is what made `VADER_OS`
-    // assignable to a `string`.
-    populate_baked_symbols(project, per_module, visible)
-    core_id :: find_core_module_id(project) else return
-    core_loaded :: project.modules[core_id] else return
-    core_typed :: visible[core_id]
-    for [_, typed] in per_module {
-        populate_core_symbols_into(typed, core_loaded, core_typed)
-    }
-}
-
-// The type half of the baked-module seed, see `populate_core_symbols_into`,
-// which does the same job for `std/core`.
-populate_baked_symbols :: fn(
-    project: LoadedProject,
-    per_module: Map<string, TypedProgram>,
-    visible: Map<string, TypedProgram>,
-) -> void {
-    baked_loaded :: project.modules[BAKED_FOLDER] else return
-    baked_typed :: visible[BAKED_FOLDER] else return
-    for [_, sym] in baked_loaded.collected.symbols {
-        t :: baked_typed.decl_types[sym.id] else continue
-        for [_, other] in per_module {
-            other.external_types[sym.id] = t
-        }
-    }
-}
-
-populate_core_symbols_into :: fn(
-    typed: TypedProgram,
-    core_loaded: LoadedModule,
-    core_typed: TypedProgram | null,
-) -> void {
-    for [name, sym] in core_loaded.collected.symbols {
+// What the compiler reads of `std/core`, empty when the project loads none.
+core_symbols_of :: fn(project: LoadedProject) -> CoreSymbols {
+    core_id :: find_core_module_id(project) else return CoreSymbols {}
+    core :: project.modules[core_id] else return CoreSymbols {}
+    symbols :: core.collected.symbols
+    compiler_decorators :: Map<string, Symbol> {}
+    for [name, sym] in symbols {
         if is_compiler_decorator_symbol(sym) {
-            typed.compiler_decorator_symbols[name] = sym
+            compiler_decorators[name] = sym
         }
     }
-    typed.intrinsic_symbol = core_loaded.collected.symbols[TRAIT_INTRINSIC]
-    typed.runtime_symbol = core_loaded.collected.symbols[TRAIT_RUNTIME]
-    typed.scheduler_symbol = core_loaded.collected.symbols[TRAIT_SCHEDULER]
-    // Surface each core symbol's declared type into `external_types` so a
-    // reference to a core symbol (e.g. via `mk_struct(Range, ...)`) returns the
-    // concrete declared type.
-    if core_typed == null {
-        // Still set the well-known slots below even without typed core types.
-        typed.range_symbol = core_loaded.collected.symbols[STRUCT_RANGE]
-        typed.field_symbol = core_loaded.collected.symbols[STRUCT_FIELD]
-        return
+    return CoreSymbols {
+        .range = symbols[STRUCT_RANGE],
+        .field = symbols[STRUCT_FIELD],
+        .source_location = symbols[STRUCT_SOURCE_LOCATION],
+        .equals = symbols[TRAIT_EQUALS],
+        .iterator = symbols[TRAIT_ITERATOR],
+        .decorator_target = symbols[ENUM_DECORATOR_TARGET],
+        .intrinsic = symbols[TRAIT_INTRINSIC],
+        .runtime = symbols[TRAIT_RUNTIME],
+        .scheduler = symbols[TRAIT_SCHEDULER],
+        .compiler_decorators,
     }
-    for [_, sym] in core_loaded.collected.symbols {
-        t :: core_typed.decl_types[sym.id] else continue
-        typed.external_types[sym.id] = t
-    }
-    // Well-known struct slots : Range (`a..b`) + Field (`@fields`), synthesised
-    // without a source span so they can't come through span-keyed `idents`.
-    typed.range_symbol = core_loaded.collected.symbols[STRUCT_RANGE]
-    typed.field_symbol = core_loaded.collected.symbols[STRUCT_FIELD]
-    typed.equals_symbol = core_loaded.collected.symbols[TRAIT_EQUALS]
-    typed.iterator_symbol = core_loaded.collected.symbols[TRAIT_ITERATOR]
-    typed.decorator_target_symbol = core_loaded.collected.symbols[ENUM_DECORATOR_TARGET]
 }

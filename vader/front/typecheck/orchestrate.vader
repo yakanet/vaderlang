@@ -5,10 +5,10 @@
 //
 // Also exposes `check_project_with_bodies` which takes a
 // `LoadedProject` (multi-module) and propagates wire + cross-module
-// type info into the entry module's `TypedProgram`. The steps it runs live
-// in sibling files of the module: `aliases`, `cross_module`, `bound_sharing`,
-// `overload_tables`, `namespace_tables`, `impl_registration`, `coherence`,
-// `walk_bodies` and `impl_members`.
+// type info into the tables its modules share (`project_tables.vader`). The steps
+// it runs live in sibling files of the module: `aliases`, `bound_sharing`,
+// `overload_tables`, `namespace_tables`, `import_defaults`, `impl_registration`,
+// `coherence`, `walk_bodies` and `impl_members`.
 
 module "vader/front/typecheck"
 
@@ -18,16 +18,12 @@ import "toolchain/diagnostics"
 import "vader/core/symbol"
 import "vader/front/resolver"
 
-/// Multi-module typecheck. Types the entry module fully, then
-/// types each directly-imported module *just enough* to harvest
-/// its top-level decl types (for cross-module ident lookup). Wires
-/// imports across the project and patches the entry's
-/// `import_targets` + `external_types`.
+/// Multi-module typecheck: every module of `project`, bodies included, in one stage.
 export check_project_with_bodies :: fn(project: LoadedProject, diags: Diagnostic[*]) -> CheckResult =
-    check_project_stage(project, diags, null, StageBase {})
+    check_project_stage(project, diags, null, ProjectTables {})
 
 /// Resolve and type the modules `stage` of `project` against `base`, what the
-/// stages below typed (`stage_base.vader`). A stage never writes a table of its
+/// stages below typed (`project_tables.vader`). A stage never writes a table of its
 /// base, and no module of a stage below imports one of `stage`: the stage below
 /// types the same with or without this one. The entry, when in `stage`, is
 /// typed first among them and gets the result's `typed`; a stage without it is a
@@ -36,14 +32,14 @@ export check_project_with_bodies :: fn(project: LoadedProject, diags: Diagnostic
 /// @param project     the loaded project.
 /// @param diags       receives the diagnostics of the modules of `stage`.
 /// @param stage       the modules this stage types, by id ; every module when null.
-/// @param base        the stages below ; `StageBase {}` for the first.
-/// @return            `all_modules` holds the modules of `base` and of `stage`;
-///                    `stage` is the base a stage over this one takes.
+/// @param base        the stages below ; `ProjectTables {}` for the first.
+/// @return            `all_modules` holds the modules of `base` and of `stage`; the
+///                    `project` of `typed` is the base a stage over this one takes.
 export check_project_stage :: fn(
     project: LoadedProject,
     diags: Diagnostic[*],
     stage: Set<string> | null,
-    base: StageBase,
+    base: ProjectTables,
 ) -> CheckResult = check_seeded_stage(project, project_seed(project), diags, stage, base)
 
 // What every stage of a project reads of the project as a whole, built once.
@@ -64,7 +60,7 @@ check_seeded_stage :: fn(
     seed: ProjectSeed,
     diags: Diagnostic[*],
     stage: Set<string> | null,
-    base: StageBase,
+    base: ProjectTables,
 ) -> CheckResult {
     // First, fill every impl with the members its trait implies, so the resolver
     // walks their bodies with `self` / `other` / ... properly bound. It reports into
@@ -96,10 +92,9 @@ stage_order :: fn(project: LoadedProject, stage: Set<string> | null) -> string[]
 }
 
 // The result of a stage that typed no module of its own.
-empty_stage :: fn(project: LoadedProject, base: StageBase) -> CheckResult = CheckResult {
-    .typed = empty_fallback(project),
+empty_stage :: fn(project: LoadedProject, base: ProjectTables) -> CheckResult = CheckResult {
+    .typed = TypedProgram { ...empty_fallback(project), .project = base },
     .all_modules = base.modules,
-    .stage = base,
 }
 
 // Resolve and type the modules of `stage`, bodies included, against `base`.
@@ -109,20 +104,17 @@ check_project_modules :: fn(
     core_seed: Map<string, Symbol>,
     mod_index: Map<string, LoadedModule>,
     stage: Set<string> | null,
-    base: StageBase,
+    base: ProjectTables,
 ) -> CheckResult {
     order :: stage_order(project, stage)
     if order.is_empty() || project.modules[project.entry] == null {
         return empty_stage(project, base)
     }
     late_bodies :: late_bodies_by_module(project)
-    // One set of impl tables for the whole stage (`register_project_impls`), and
-    // one alias table: symbol ids are project-wide, and every module expands an
-    // alias as its owner registered it. Each starts from the stage below.
-    impl_tables :: clone_impl_tables(base.impl_tables)
-    alias_types :: base.alias_types.clone()
-    alias_params :: base.alias_params.clone()
-    compositions :: base.compositions.clone()
+    // One record for the whole stage, over the one of the stage below: a module
+    // writes what it declares there, under ids no other module has.
+    tables :: clone_tables(base)
+    tables.core = core_symbols_of(project)
     // Pre-resolve every module first so we can register all type
     // aliases project-wide before any fn signature is lowered.
     per_module :: Map<string, TypedProgram> {}
@@ -137,13 +129,10 @@ check_project_modules :: fn(
             mod_index,
             core_seed,
         )
-        rm.alias_types = alias_types
-        rm.alias_params = alias_params
-        rm.compositions = compositions
         rm.chosen_target = project.chosen_target
         rm.late_bodies = late_bodies[id] else rm.late_bodies
         typed :: TypedProgram { .resolved = rm }
-        typed.impl_tables = impl_tables
+        share_tables(typed, tables)
         per_module[id] = typed
     }
     // What the modules of this stage read: the stages below, and this one.
@@ -157,9 +146,7 @@ check_project_modules :: fn(
     // thread runs.
     gate_runtime :: scheduler_gate_runtime(project)
     scheduler :: find_scheduler_module_id(project)
-    located :: source_location_symbol_of(project)
     for [id, typed] in per_module {
-        typed.source_location_symbol = located
         if id != scheduler {
             typed.gate_runtime = gate_runtime
         }
@@ -168,7 +155,7 @@ check_project_modules :: fn(
     // struct placeholder, or it registers as a distinct over that placeholder.
     // An enum header may name an alias in turn, hence the second registration
     // once the aliases have settled.
-    register_enum_types(per_module, project, alias_types)
+    register_enum_types(per_module, project, tables.alias_types)
     // Phase A : register every type alias project-wide. Cross-
     // module aliases (`Pet` imported from `./types`) need to land
     // before any fn signature consults them.
@@ -177,15 +164,14 @@ check_project_modules :: fn(
     // fell back to `i32` before), then register the aliases again so that one
     // over an enum holds the rebuilt `EnumType`: a fn signature lowered below
     // resolves `d: parser.Visibility` to its `repr` ordinal.
-    register_enum_types(per_module, project, alias_types)
+    register_enum_types(per_module, project, tables.alias_types)
     unsettled :: register_project_aliases(project, per_module)
     // Wire imports + resolver-side imports_to early so cross-module
     // alias lookups (`Pet` from `./types`) follow ImportBinding to
     // the real symbol during fn-signature lowering below.
-    wire_targets :: wire_imports(project, stage, clone_import_targets(base.import_targets))
+    wire_targets :: wire_imports(project, stage, tables.import_targets)
     imports_to :: resolver_imports(wire_targets)
     for [_, typed] in per_module {
-        typed.import_targets = wire_targets
         typed.resolved.imports_to = imports_to
     }
     // R2018 orphan-rule pre-resolve check (project-level: needs the
@@ -206,8 +192,8 @@ check_project_modules :: fn(
     }
     // Pre-populate every module's `namespace_member_types` so `type_from_expr`'s
     // FieldExpr arm can resolve `P.Decl` in fn-signature type positions (which run
-    // during `declare_module` below, before `populate_external_types` builds
-    // `namespace_exports`), and settle the aliases that name such a member.
+    // during `declare_module` below), and settle the aliases that name such a
+    // member.
     settle_namespace_member_aliases(project, wire_targets, per_module, unsettled, visible)
     report_alias_cycles(project, per_module, order, diags)
     // Phase B : declare every decl (fn signatures, struct types, etc.)
@@ -224,32 +210,22 @@ check_project_modules :: fn(
         typed :: per_module[id] else continue
         declare_module(concat_file_decls(loaded.module.files), typed.resolved, typed, diags)
     }
-    // Cross-module struct visibility, see `broadcast_struct_decls`.
-    broadcast_struct_decls(per_module, base)
-    share_type_param_symbols(per_module, base)
     // `order` lists loaded modules only, each resolved above.
     first_typed :: per_module[order[0]] else return empty_stage(project, base)
     expand_struct_spreads(first_typed, diags, base.struct_spreads)
-    // Before `cross_publish_fn_decls`: each module checks its own `@extern`.
-    for [_, typed] in per_module {
-        validate_extern_types(typed, diags)
+    for id in order {
+        loaded :: project.modules[id] else continue
+        typed :: per_module[id] else continue
+        validate_extern_types(concat_file_decls(loaded.module.files), typed, diags)
     }
     check_published(project, per_module, diags)
-    share_guards(per_module, base)
-    // Wire was done before declare ; now populate the remaining
-    // typecheck-side tables that depend on per-module decl types.
-    // Settle expression-bodied fn returns in every non-entry module
-    // BEFORE copying their FnTypes into the entry's external_types /
-    // imported_fn_overloads: otherwise a `fn(a, b) = if ... { a } ...`
-    // export lands as `fn(_, _) -> ?` in the bucket.
-    populate_core_symbols(project, per_module, visible)
-    // Cross-publish trait_decls (Iterator, Display, ...) to every
-    // per_module typed program BEFORE settle walks their bodies, so a
-    // trait's default method called in another module's body is found
-    // via `try_default_trait_method`.
-    cross_publish_trait_decls(per_module, base)
-    cross_publish_fn_decls(per_module, base)
-    broadcast_type_param_bounds(per_module, project, base)
+    // Every module is declared: from here on, a type is read in the module that
+    // owns it. Before, what a module read of another would follow their order.
+    tables.modules = visible
+    for [id, typed] in per_module {
+        tables.exported_fns[id] = exported_fns_of(typed)
+    }
+    record_project_bounds(per_module, project, tables)
     // Index every module's typed program by its declared module name, so the
     // import-respecting overload population (D-a) can resolve each module's
     // `import "..."` paths to the imported module's typed program.
@@ -261,26 +237,13 @@ check_project_modules :: fn(
         }
     }
     register_project_impls(project, per_module)
-    // Each module copies what it reads of its imports once, before any walk: what
-    // a module exports is typed at its declaration (a written return, a constant's
-    // written or shown type), and a walk may type a body of another module, such
-    // as the default value of a parameter its call omits. The entry last: the
-    // default of an import it calls is copied with the types that import's module
-    // copied (`publish_default_resolutions`).
     for id in order {
-        if id != project.entry {
-            lm :: project.modules[id] else continue
-            module_typed :: per_module[id] else continue
-            populate_external_types(module_typed, project, visible)
-            populate_imported_fn_overloads(module_typed, lm.collected.files, typed_by_name)
-        }
+        lm :: project.modules[id] else continue
+        typed :: per_module[id] else continue
+        populate_imported_fn_overloads(typed, lm.collected.files, typed_by_name)
     }
-    if entry_typed != null && entry_loaded != null {
-        populate_external_types(entry_typed, project, visible)
-        populate_imported_fn_overloads(entry_typed, entry_loaded.collected.files, typed_by_name)
-        pull_field_external_types(entry_typed, visible)
-    }
-    publish_member_defaults(project, per_module, visible)
+    publish_namespace_defaults(per_module, tables)
+    publish_member_defaults(project, per_module, tables)
     // Coherence : at most one impl per (concrete type, trait, trait-args) across
     // the whole program: the prelude's `i32 implements Display` etc. are in
     // scope everywhere, so a user re-impl is a conflict (R2030), not a silent
@@ -288,14 +251,14 @@ check_project_modules :: fn(
     // deferred: only fully-concrete receivers are checked.)
     check_impl_coherence(project, per_module, diags, base.modules)
     // No two functions in a module may share name + signature (a redefinition).
-    check_fn_redefinitions(project, per_module, visible, diags)
+    check_fn_redefinitions(project, per_module, diags)
     // Direction A : register each `generator`'s synthetic `<fn>$State implements
     // Iterator<U>` in the shared impl tables, before the full body walks: a chained
     // combinator's receiver is the prior combinator's concrete `$genstate_<fn>`
     // result, and typing its `self: Iterator<T>` param needs the struct->trait
     // widening this registers. Cross-module (imported std/iter combinators)
     // resolves each generator's element via its owner module.
-    register_generator_iter_impls(per_module, impl_tables, project.factory, base)
+    register_generator_iter_impls(per_module, tables, project.factory)
     // Body-check every module, imported ones too, so the lowerer sees the
     // expression types of imported fn bodies. The whole-program lowerer
     // (vader/lower) lowers EVERY module's bodies to emit their bytecode ;
@@ -319,12 +282,10 @@ check_project_modules :: fn(
     warn_never_grown_arrays(project, per_module, diags)
     forwarding :: propagate_type_param_observation(per_module, diags, visible)
     check_type_param_tests(per_module, diags, visible, forwarding)
-    above :: stage_tables(first_typed, visible, wire_targets)
     if entry_typed == null || entry_loaded == null {
         return CheckResult {
             .typed = first_typed,
             .all_modules = visible,
-            .stage = above,
         }
     }
     // Forward resolver-side R-codes (unresolved-ident, reserved-name, ...)
@@ -335,57 +296,15 @@ check_project_modules :: fn(
     return CheckResult {
         .typed = entry_typed,
         .all_modules = visible,
-        .stage = above,
     }
 }
 
-// The tables a stage over this one reads, as `typed`, one module of this stage,
-// shares them with the others.
-stage_tables :: fn(
-    typed: TypedProgram,
-    visible: Map<string, TypedProgram>,
-    wire_targets: ImportTargetTable,
-) -> StageBase = StageBase {
-    .modules = visible,
-    .impl_tables = typed.impl_tables,
-    .alias_types = typed.resolved.alias_types,
-    .alias_params = typed.resolved.alias_params,
-    .compositions = typed.resolved.compositions,
-    .import_targets = wire_targets,
-    .struct_decls = typed.struct_decls,
-    .struct_fields = typed.struct_fields,
-    .struct_spreads = typed.struct_spreads,
-    .type_param_symbols = typed.type_param_symbols,
-    .guards = typed.shared_guards,
-    .trait_decls = typed.trait_decls,
-    .trait_decl_owners = typed.trait_decl_owners,
-    .fn_decls = typed.fn_decls,
-    .type_param_bound_traits = typed.type_param_bound_traits,
-    .struct_bounds = typed.struct_bounds,
-    .generator_states = typed.generator_states,
-}
-
-// Give `typed` the tables of `base`, the inverse of `stage_tables`: each module
-// of a project typed one module at a time takes the tables of the whole project,
-// as the modules of one stage share theirs.
-share_stage_tables :: fn(typed: TypedProgram, base: StageBase, imports_to: Map<i32, Symbol>) -> void {
-    typed.impl_tables = base.impl_tables
-    typed.resolved.alias_types = base.alias_types
-    typed.resolved.alias_params = base.alias_params
-    typed.resolved.compositions = base.compositions
-    typed.import_targets = base.import_targets
-    typed.resolved.imports_to = imports_to
-    typed.struct_decls = base.struct_decls
-    typed.struct_fields = base.struct_fields
-    typed.struct_spreads = base.struct_spreads
-    typed.type_param_symbols = base.type_param_symbols
-    typed.shared_guards = base.guards
-    typed.trait_decls = base.trait_decls
-    typed.trait_decl_owners = base.trait_decl_owners
-    typed.fn_decls = base.fn_decls
-    typed.type_param_bound_traits = base.type_param_bound_traits
-    typed.struct_bounds = base.struct_bounds
-    typed.generator_states = base.generator_states
+// Have `typed` read `tables`, which its resolved module names some of.
+share_tables :: fn(typed: TypedProgram, tables: ProjectTables) -> void {
+    typed.project = tables
+    typed.resolved.alias_types = tables.alias_types
+    typed.resolved.alias_params = tables.alias_params
+    typed.resolved.compositions = tables.compositions
 }
 
 // Register every module's type aliases, in the order of `per_module` (the entry's
@@ -419,49 +338,4 @@ empty_fallback :: fn(project: LoadedProject) -> TypedProgram {
         else return TypedProgram { .resolved = ResolvedModule { .path = "", .display_path = "" } }
     rm :: resolve_module(loaded.module.files[0].program, project.entry, project.factory)
     return TypedProgram { .resolved = rm }
-}
-
-/// For every Symbol id appearing in `import_targets` as a
-/// `SymbolTarget`, copy its declared type from the target module's
-/// `decl_types` into `entry_typed.external_types`. Lets
-/// `infer_ident` resolve a cross-module name to its full type
-/// without re-walking the project at lookup time.
-populate_external_types :: fn(
-    entry_typed: TypedProgram,
-    project: LoadedProject,
-    per_module: Map<string, TypedProgram>,
-) -> void {
-    targets :: entry_typed.import_targets
-    for [_, st] in targets.symbol_targets {
-        external :: lookup_external_type(st, per_module)
-        if external !is null {
-            entry_typed.external_types[st.symbol.id] = external
-        }
-    }
-    // Namespace targets : for `name :: import "p"`, materialise an
-    // `(field_name -> Type)` table from `p`'s public exports so
-    // `field.vader` can resolve `name.foo` accesses.
-    for [_, mod_id] in targets.namespace_targets {
-        entry_typed.namespace_exports.get_or_put_with(
-            mod_id,
-            () -> build_namespace_exports(mod_id, project, per_module),
-        )
-        entry_typed.namespace_fn_overloads.get_or_put_with(
-            mod_id,
-            () -> namespace_fn_overloads_of(mod_id, entry_typed, per_module),
-        )
-    }
-}
-
-// The exported fns of `mod_id` by name, every overload : what a namespace-qualified
-// call `P.f(...)` picks among, as a wildcard import's table is for `f(...)`. Built
-// the same way, so `P.f()` also fills an omitted argument from the picked
-// overload's default (`import_defaults.vader`).
-namespace_fn_overloads_of :: fn(
-    mod_id: string, into: TypedProgram, per_module: Map<string, TypedProgram>,
-) -> Map<string, FnCandidate[*]> {
-    table :: Map<string, FnCandidate[*]> {}
-    from :: per_module[mod_id] else return table
-    push_module_exported_fns(from, into, table, [])
-    return table
 }

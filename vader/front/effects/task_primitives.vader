@@ -86,7 +86,7 @@ declared_primitive :: fn(
     if use.symbol.module_name != typed.resolved.display_path {
         return malformed(decl, "is bound to `${use.symbol.module_name}.${use.symbol.name}`")
     }
-    fields :: typed.struct_fields[use.symbol.id]
+    fields :: typed.project.struct_fields[use.symbol.id]
         else return malformed(decl, "is bound to a decorator with no fields")
     signature :: declared_fn_type(typed, decl)
     if signature !is FnType {
@@ -240,7 +240,7 @@ has_field :: fn(reading: PrimitiveReading, t: Type | null, name: string) -> bool
     if t !is StructType {
         return false
     }
-    fields :: reading.typed.struct_fields[t.symbol.id] else return false
+    fields :: reading.typed.project.struct_fields[t.symbol.id] else return false
     return name in fields
 }
 
@@ -254,7 +254,7 @@ is_task_shared_type :: fn(typed: TypedProgram, t: Type | null) -> bool {
     if t !is StructType || t.symbol.module_name != TASK_MODULE {
         return false
     }
-    return is_task_shared(t.symbol, typed.struct_decls[t.symbol.id])
+    return is_task_shared(t.symbol, typed.project.struct_decls[t.symbol.id])
 }
 
 // ---- tests ----------------------------------------------------------------

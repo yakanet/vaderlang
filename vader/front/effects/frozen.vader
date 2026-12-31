@@ -356,7 +356,7 @@ fields_may_be_written :: fn(
     if !seen.add(t.symbol.id) {
         return false
     }
-    fields :: typed.struct_fields[t.symbol.id] else return true
+    fields :: typed.project.struct_fields[t.symbol.id] else return true
     for [_, field] in fields {
         if may_be_written(written, field.ty, typed, seen) {
             return true

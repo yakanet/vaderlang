@@ -186,7 +186,7 @@ export deliver_decorators :: fn(
             continue
         }
         built :: evaluated.decorator_values[use.written.id] else continue
-        declared :: typed.struct_fields[use.symbol.id] else continue
+        declared :: typed.project.struct_fields[use.symbol.id] else continue
         out.push(WrittenArguments { .written = use.written, .args = use.written.args })
         use.written.args = value_arguments(use.written, built.value, declared)
     }

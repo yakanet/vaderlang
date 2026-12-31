@@ -392,14 +392,11 @@ member_completion :: fn(
     // otherwise offer every imported free fn (print/...).
     ns_mod :: namespace_base_mod_id(recv, cached.result.typed)
     if ns_mod != null {
-        exports :: cached.result.typed.namespace_exports[ns_mod]
-        if exports != null {
-            ns_items: JsonValue[*]: []
-            for [name, ty] in exports {
-                ns_items.push(completion_item(name, import_ci_kind(name), display_type(ty)))
-            }
-            return completion_list(ns_items)
+        ns_items: JsonValue[*]: []
+        for [name, ty] in namespace_exports_of(ns_mod, cached.project, cached.result.typed) {
+            ns_items.push(completion_item(name, import_ci_kind(name), display_type(ty)))
         }
+        return completion_list(ns_items)
     }
     recv_type :: cached.result.typed.expr_types[recv.id] else return completion_list([])
 
@@ -478,7 +475,7 @@ fields_by_name :: fn(t: Type, typed: TypedProgram) -> Map<string, StructFieldInf
     if t !is StructType {
         return Map<string, StructFieldInfo> {}
     }
-    return typed.struct_fields[t.symbol.id] else Map<string, StructFieldInfo> {}
+    return typed.project.struct_fields[t.symbol.id] else Map<string, StructFieldInfo> {}
 }
 
 // The item of the function `name`, of type `ty` past its receiver. With `as_call`
@@ -630,7 +627,7 @@ variant_data_field_items :: fn(decls: AST.Decl[], typed: TypedProgram, line: i32
 // The fields of `t`, each with its type as the detail ; null when the struct
 // records none.
 field_items :: fn(typed: TypedProgram, t: StructType) -> JsonValue[*] | null {
-    fields :: typed.struct_fields[t.symbol.id] else return null
+    fields :: typed.project.struct_fields[t.symbol.id] else return null
     items: JsonValue[*]: []
     for [name, field] in fields {
         items.push(completion_item(name, .Field, display_type(field.ty)))

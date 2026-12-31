@@ -1,4 +1,4 @@
-// vader/front/typecheck/bound_sharing: type-parameter and struct bounds, shared by every module.
+// vader/front/typecheck/bound_sharing: the bounds of type parameters and structs, project-wide.
 
 module "vader/front/typecheck"
 
@@ -9,52 +9,44 @@ import "toolchain/diagnostics"
 import "vader/core/types"
 import "vader/front/resolver"
 
-// Every module's type-parameter bounds in ONE table every module reads, so a call
-// checks an imported callee's bounds as it checks a local one's. Symbol ids are
-// project-wide, so modules cannot collide. Built once imports are wired : a bound
+// The bounds the modules of the stage declare, so that a call checks an imported
+// callee's bounds as it checks a local one's. Built once imports are wired : a bound
 // naming a renamed import or a namespace member (`T: Ns.Trait`) resolves only then.
-broadcast_type_param_bounds :: fn(
+record_project_bounds :: fn(
     per_module: Map<string, TypedProgram>,
     project: LoadedProject,
-    base: StageBase,
+    tables: ProjectTables,
 ) -> void {
-    shared :: base.type_param_bound_traits.clone()
+    bound_traits_by_param :: tables.type_param_bound_traits
     for [_, typed] in per_module {
-        record_type_param_bounds(typed.resolved, shared)
+        record_type_param_bounds(typed.resolved, bound_traits_by_param)
     }
-    struct_bounds :: base.struct_bounds.clone()
     for [_, typed] in per_module {
-        record_struct_bounds(typed, shared, struct_bounds)
+        record_struct_bounds(typed)
     }
     for [id, lm] in project.modules {
         typed :: per_module[id] else continue
         for file in lm.module.files {
-            inherit_struct_bounds(file.program.decls, typed.resolved, struct_bounds, shared)
+            inherit_struct_bounds(
+                file.program.decls, typed.resolved, tables.struct_bounds, bound_traits_by_param,
+            )
         }
-    }
-    for [_, typed] in per_module {
-        typed.type_param_bound_traits = shared
-        typed.struct_bounds = struct_bounds
     }
 }
 
 // The bounds each generic struct `typed` declares puts on its type arguments, by the
 // struct's symbol id. Only the declaring module resolves a type parameter's span.
-record_struct_bounds :: fn(
-    typed: TypedProgram,
-    shared: Map<i32, TypeParamBound>,
-    out: Map<i32, ArgBound[*]>,
-) -> void {
+record_struct_bounds :: fn(typed: TypedProgram) -> void {
     for sym in typed.resolved.symbols {
         if sym.kind != .Struct {
             continue
         }
-        decl :: typed.struct_decls[sym.id] else continue
+        decl :: typed.project.struct_decls[sym.id] else continue
         bounds: ArgBound[*]: []
         for i in 0..<decl.type_params.len() {
             tp :: decl.type_params[i]
             tp_sym :: typed.resolved.idents[tp.span.hash()] else continue
-            bound :: shared[tp_sym.id] else continue
+            bound :: typed.project.type_param_bound_traits[tp_sym.id] else continue
             bounds.push(ArgBound {
                 .position = i,
                 .name = tp.name,
@@ -62,7 +54,7 @@ record_struct_bounds :: fn(
             })
         }
         if !bounds.is_empty() {
-            out[sym.id] = bounds
+            typed.project.struct_bounds[sym.id] = bounds
         }
     }
 }
@@ -230,7 +222,7 @@ check_alias_arguments :: fn(nodes: AST.Node[], typed: TypedProgram, diags: Diagn
 
 // Whether an alias of the project puts a bound on a parameter.
 writes_bounded_alias :: fn(typed: TypedProgram) -> bool {
-    bounds :: typed.type_param_bound_traits
+    bounds :: typed.project.type_param_bound_traits
     return typed.resolved.alias_params.values()
         .any_match((params) -> params.any_match((p) -> p.symbol.id in bounds))
 }

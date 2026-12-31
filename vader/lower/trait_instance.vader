@@ -62,7 +62,7 @@ dispatched_trait :: fn(ctx: FnLowerCtx, trait_key: string, receiver: Type) -> st
     }
     overlaid :: ctx.project.overlaid_impls.get_or_put_with(
         trait_key,
-        () -> overlaid_impls(ctx.typed.impl_tables.trait_impls[trait_key] else []),
+        () -> overlaid_impls(ctx.typed.project.impl_tables.trait_impls[trait_key] else []),
     )
     if overlaid.is_empty() {
         return trait_key

@@ -25,7 +25,7 @@ populate_fn_symbols :: fn(typed: TypedProject, project_ctx: LowerProjectCtx) -> 
     for [_, module_typed] in typed.modules {
         for [_, overloads] in module_typed.resolved.fn_overloads {
             for sym in overloads {
-                decl :: module_typed.fn_decls[sym.id] else continue
+                decl :: module_typed.project.fn_decls[sym.id] else continue
                 project_ctx.fn_symbols[decl.id] = sym
             }
         }

@@ -116,7 +116,7 @@ is_integer_param :: fn(t: Type, typed: TypedProgram) -> bool {
     if t !is TypeParamType {
         return false
     }
-    bound :: typed.type_param_bound_traits[t.symbol.id] else return false
+    bound :: typed.project.type_param_bound_traits[t.symbol.id] else return false
     return bound.integer
 }
 

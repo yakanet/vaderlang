@@ -182,7 +182,7 @@ compiler_decorator_field_at :: fn(
     if arguments.alias != "" || AST.compiler_decorator_named(arguments.name) == null {
         return null
     }
-    sym :: typed.compiler_decorator_symbols[arguments.name] else return null
+    sym :: typed.project.core.compiler_decorators[arguments.name] else return null
     declared :: sym.defined_at else return null
     field :: index.name_at(line, character)
     return member_in_declaring_module(state, declared.start.file, sym.name, field)

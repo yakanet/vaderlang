@@ -150,8 +150,8 @@ export implemented_trait_args :: fn(
     for_type: Type,
     typed: TypedProgram,
 ) -> Type[] {
-    decl :: typed.trait_decls[trait_sym.id] else return written
-    owner :: typed.trait_decl_owners[trait_sym.id] else typed.resolved
+    decl :: typed.project.trait_decls[trait_sym.id] else return written
+    owner :: typed.project.trait_decl_owners[trait_sym.id] else typed.resolved
     padded :: pad_trait_default_args(written, decl.type_params, owner)
     out: Type[*]: []
     for t in padded {
@@ -175,9 +175,9 @@ export trait_param_bindings :: fn(
     self_type: Type,
     typed: TypedProgram,
 ) -> Map<i32, Type> {
-    decl :: typed.trait_decls[trait_sym.id] else return Map<i32, Type> {}
+    decl :: typed.project.trait_decls[trait_sym.id] else return Map<i32, Type> {}
     bindings :: type_param_bindings(decl.type_params, args, typed)
-    owner :: typed.trait_decl_owners[trait_sym.id] else typed.resolved
+    owner :: typed.project.trait_decl_owners[trait_sym.id] else typed.resolved
     self_param :: owner.trait_self_params[trait_sym.id] else return bindings
     bindings[self_param.id] = self_type
     return bindings

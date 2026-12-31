@@ -55,7 +55,7 @@ export struct_literal_items :: fn(cached: ProjectCache, idx: DocIndex) -> JsonVa
     typed :: cached.result.typed
     items: JsonValue[*]: []
     for sym in symbols_in_scope(cached, idx, (s) -> s.kind == .Struct && !s.is_decorator) {
-        fields :: typed.struct_fields[sym.id] else continue
+        fields :: typed.project.struct_fields[sym.id] else continue
         required :: fields.values().filter((f) -> f.decl.default == null).map((f) -> f.decl.name).collect()
         item :: snippet_item("${sym.name} {}", "struct literal", literal_body(sym.name, required))
         item.entries["filterText"] = JsonString(sym.name)

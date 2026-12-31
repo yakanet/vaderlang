@@ -135,7 +135,7 @@ decorated_function :: fn(target: AST.Expr, typed: TypedProgram) -> AST.FnDecl | 
     if sym.module != typed.resolved.path {
         return null
     }
-    return typed.fn_decls[sym.id]
+    return typed.project.fn_decls[sym.id]
 }
 
 // Type-check a value argument. One that names a type (`@size_of(i32)`,
@@ -239,7 +239,7 @@ check_field_index :: fn(
     if owner !is StructType {
         return
     }
-    fields :: typed.struct_fields[owner.symbol.id] else return
+    fields :: typed.project.struct_fields[owner.symbol.id] else return
     if fields[name] != null {
         return
     }
@@ -252,7 +252,7 @@ check_field_index :: fn(
 
 // `@call_site() -> SourceLocation | null`, the struct of std/core.
 call_site_type :: fn(typed: TypedProgram) -> Type {
-    located :: typed.source_location_symbol else return TY_UNRESOLVED
+    located :: typed.project.core.source_location else return TY_UNRESOLVED
     return union_of([mk_struct(located, []), TY_NULL])
 }
 
@@ -267,7 +267,7 @@ type_for_result :: fn(name: string, typed: TypedProgram) -> Type {
         // `@fields(T) -> Field[]`: `Field` lives in std/core
         // (auto-imported). Fall back to Unresolved when std/core
         // hasn't been registered yet (compiling std/core itself).
-        field_sym :: typed.field_symbol
+        field_sym :: typed.project.core.field
         match field_sym {
             is null -> return TY_UNRESOLVED
             is Symbol -> return mk_dynamic_array(mk_struct(field_sym, []))

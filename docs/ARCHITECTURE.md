@@ -175,7 +175,7 @@ The open documents of a project share one load and the typing of its modules
   is analysed over the modules it reads (`document_view`).
 - The typecheck runs in groups (`check_view` in `module_stages.vader`): the
   strongly connected groups of the view, bottom up, each typed once per read of
-  its modules over the contributions of the groups it reads (`StageBase`), and
+  its modules over the contributions of the groups it reads (`ProjectTables`), and
   kept (`TypedModules`) by the reads it was typed from (`LoadedModule.read`). The
   view gets copies of the typed modules holding the tables of the whole view.
 - An edit, an opening or a closing marks the document's file, unless its module

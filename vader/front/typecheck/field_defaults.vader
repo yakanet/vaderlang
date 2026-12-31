@@ -89,7 +89,7 @@ cycle_detail :: fn(fill: DefaultFill, closing: FillingDefault) -> string {
 fill_omitted_defaults :: fn(
     struct_id: i32, provided: string[], fill: DefaultFill, typed: TypedProgram,
 ) -> FillingDefault | null {
-    fields :: typed.struct_fields[struct_id] else return null
+    fields :: typed.project.struct_fields[struct_id] else return null
     for [name, field] in fields {
         if name in provided {
             continue

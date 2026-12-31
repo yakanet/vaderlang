@@ -82,7 +82,7 @@ intrinsic_field_count :: fn(expr: AST.IntrinsicCallExpr, context: ComptimeContex
 /// @param typed  the module whose struct table holds `t`'s fields.
 export type_field_count :: fn(t: Type, typed: TypedProgram) -> i64 {
     if t is StructType {
-        fields :: typed.struct_fields[t.symbol.id] else return 0
+        fields :: typed.project.struct_fields[t.symbol.id] else return 0
         return fields.len()
     }
     if t is TupleType { return t.elements.len() }
@@ -116,7 +116,7 @@ intrinsic_field_index :: fn(expr: AST.IntrinsicCallExpr, context: ComptimeContex
     name :: AST.string_literal_text(expr.args[1])
         else return arg_error(expr, "field_index: field name must be a static string literal")
     if arg_type is StructType {
-        if context.typed.struct_fields[arg_type.symbol.id] == null {
+        if context.typed.project.struct_fields[arg_type.symbol.id] == null {
             return arg_error(expr, "field_index: struct declaration for `${display_type(arg_type)}` not found")
         }
         at :: struct_field_index(context.typed, arg_type.symbol.id, name)

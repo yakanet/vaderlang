@@ -296,7 +296,7 @@ lower_struct_decl :: fn(
     if struct_decl.type_params.len() > 0 { return null }
     sym :: decl_symbol(typed.resolved, struct_decl)
         else panic("lower: struct `${struct_decl.name}` has no declaration symbol")
-    declared :: typed.struct_fields[sym.id]
+    declared :: typed.project.struct_fields[sym.id]
         else panic("lower: struct `${struct_decl.name}` has no recorded fields")
     fields: LoweredStructField[*]: []
     for [name, field] in declared {

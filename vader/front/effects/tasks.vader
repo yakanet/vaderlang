@@ -562,7 +562,7 @@ may_race :: fn(ctx: TaskCtx, body: TaskBody, touch: Touch) -> bool {
 lacks_field :: fn(body: TaskBody, t: Type | null, name: string) -> bool {
     known :: t else return false
     st :: struct_backing(known) else return false
-    if body.typed.struct_decls[st.symbol.id] == null {
+    if body.typed.project.struct_decls[st.symbol.id] == null {
         return false
     }
     return struct_field_info(body.typed, st.symbol.id, name) == null

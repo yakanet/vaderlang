@@ -48,7 +48,7 @@ infer_ident :: fn(e: AST.IdentExpr, typed: TypedProgram) -> Type {
 /// @param sym    a symbol a name resolves to in `typed`.
 /// @param typed  the module the name is written in.
 export declared_symbol :: fn(sym: Symbol, typed: TypedProgram) -> Symbol =
-    resolve_import_redirect(sym, typed.import_targets)
+    resolve_import_redirect(sym, typed.project.import_targets)
 
 /// Look up the value-position type of a resolved symbol via `typed`'s
 /// side-tables. Public so other passes (call, field, ...) can reach
@@ -109,20 +109,25 @@ settled_fn_type :: fn(sym: Symbol, typed: TypedProgram) -> Type {
     return lookup_decl(sym, typed)
 }
 
-/// The type of the declaration `sym`: from `decl_types` when `sym` belongs to
-/// this module and is resolved there, else from `external_types`. Both are keyed
-/// by `Symbol.id`.
+/// The type of the declaration `sym`, read in the module that owns it.
 lookup_decl :: fn(sym: Symbol, typed: TypedProgram) -> Type {
     if sym.module == typed.resolved.path {
-        local :: typed.decl_types[sym.id] else TY_UNRESOLVED
-        if local !is UnresolvedType {
-            return local
-        }
+        return typed.decl_types[sym.id] else TY_UNRESOLVED
     }
-    ext :: typed.external_types[sym.id] else return TY_UNRESOLVED
-    return ext
+    return type_declared_by_owner(sym, typed) else TY_UNRESOLVED
 }
 
+/// The type the module that owns `sym` declares for it, what it stands for when it is
+/// an alias. Null for a symbol of no typed module, and until every module is declared
+/// (`ProjectTables.modules`).
+type_declared_by_owner :: fn(sym: Symbol, typed: TypedProgram) -> Type | null {
+    owner :: typed.project.modules[sym.module] else return null
+    declared :: owner.decl_types[sym.id]
+    if declared != null {
+        return declared
+    }
+    return typed.project.alias_types[sym.id]
+}
 
 // ---- tests ----------------------------------------------------------------
 

@@ -40,10 +40,9 @@ SpreadExpansion :: struct {
 }
 
 // Give every struct that spreads the fields of its bases, in the table every module
-// shares. `typed` is any module's program once `broadcast_struct_decls` and
-// `share_type_param_symbols` have run, or the module checked alone. Runs once per
-// struct : a second run would take the received fields for written ones, hence
-// `settled`, the spreads a stage below expanded already.
+// shares. `typed` is any module of the stage once each is declared, or the module
+// checked alone. Runs once per struct : a second run would take the received fields
+// for written ones, hence `settled`, the spreads a stage below expanded already.
 expand_struct_spreads :: fn(
     typed: TypedProgram,
     diags: Diagnostic[*],
@@ -54,7 +53,7 @@ expand_struct_spreads :: fn(
         .diags,
         .settled,
     }
-    for [struct_id, _] in typed.struct_spreads {
+    for [struct_id, _] in typed.project.struct_spreads {
         x.expand(struct_id)
     }
 }
@@ -64,9 +63,9 @@ expand :: fn(x: SpreadExpansion, struct_id: i32) -> void {
     if struct_id in x.done || struct_id in x.settled {
         return
     }
-    spreads :: x.typed.struct_spreads[struct_id] else return
-    decl :: x.typed.struct_decls[struct_id] else return
-    written :: x.typed.struct_fields[struct_id] else return
+    spreads :: x.typed.project.struct_spreads[struct_id] else return
+    decl :: x.typed.project.struct_decls[struct_id] else return
+    written :: x.typed.project.struct_fields[struct_id] else return
     x.expanding.add(struct_id)
     received: Map<string, StructFieldInfo>[*]: []
     for i in 0..<decl.spreads.len() {
@@ -74,7 +73,7 @@ expand :: fn(x: SpreadExpansion, struct_id: i32) -> void {
     }
     x.expanding.remove(struct_id)
     x.done.add(struct_id)
-    x.typed.struct_fields[struct_id] = x.laid_out(decl, spreads, written, received)
+    x.typed.project.struct_fields[struct_id] = x.laid_out(decl, spreads, written, received)
 }
 
 // The fields `spread` gives to `derived`, in its base's order and typed in the
@@ -106,7 +105,7 @@ spread_fields :: fn(
         return received
     }
     x.expand(base.symbol.id)
-    fields :: x.typed.struct_fields[base.symbol.id] else return received
+    fields :: x.typed.project.struct_fields[base.symbol.id] else return received
     if base.symbol.module != derived.module {
         hidden :: first_internal_field(fields)
         if hidden != null {
@@ -223,7 +222,7 @@ spread_base_of :: fn(
     if !seen.add(st.symbol.id) {
         return null
     }
-    spreads :: typed.struct_spreads[st.symbol.id] else return null
+    spreads :: typed.project.struct_spreads[st.symbol.id] else return null
     for written in spreads.bases {
         base :: substitute_struct_args(written, st, typed)
         if base !is StructType {

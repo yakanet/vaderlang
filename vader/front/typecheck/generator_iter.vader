@@ -60,13 +60,13 @@ export GeneratorState :: struct {
 /// @param decl   a fn declaration, from any module.
 /// @param typed  any module's typechecked program: every one holds the registry.
 export generator_state_of :: fn(decl: AST.FnDecl, typed: TypedProgram) -> GeneratorState | null =
-    typed.generator_states[decl.name_span.hash()]
+    typed.project.generator_states[decl.name_span.hash()]
 
 // The `generator` whose state struct `state` is, found where the state is defined:
 // at the generator's name, which keys `generator_states`.
 generator_of_state :: fn(state: StructType, typed: TypedProgram) -> AST.FnDecl | null {
     site :: state.symbol.defined_at else return null
-    generator :: typed.generator_states[site.hash()] else return null
+    generator :: typed.project.generator_states[site.hash()] else return null
     return generator.decl
 }
 
@@ -77,46 +77,40 @@ generator_of_state :: fn(state: StructType, typed: TypedProgram) -> AST.FnDecl |
 /// Iterator` while typing chained receivers.
 ///
 /// Each generator registers from the module that declares it, walking only that
-/// module's own fns (`fn_overloads`): `fn_decls` is the project-wide table
-/// (`cross_publish_fn_decls`), and a signature resolves only in its owner. Read
-/// from a consumer declaring a fn of the same name, it would take that fn's.
+/// module's own fns (`fn_overloads`): `fn_decls` is the project-wide table, and a
+/// signature resolves only in its owner. Read from a consumer declaring a fn of the
+/// same name, it would take that fn's.
 register_generator_iter_impls :: fn(
     per_module: Map<string, TypedProgram>,
-    impl_tables: ImplTables,
+    tables: ProjectTables,
     factory: SymbolFactory,
-    base: StageBase,
 ) -> void {
-    states :: base.generator_states.clone()
     for [_, owner] in per_module {
         sink: Diagnostic[*]: []
         for [_, bucket] in owner.resolved.fn_overloads {
             for sym in bucket {
-                fn_decl :: owner.fn_decls[sym.id] else continue
+                fn_decl :: owner.project.fn_decls[sym.id] else continue
                 if !fn_is_generator(owner, fn_decl) {
                     continue
                 }
                 returned :: lookup_return_type(fn_decl, owner)
                 elem :: generator_element_type(fn_decl, returned, sink) else continue
-                states[fn_decl.name_span.hash()] = GeneratorState {
+                record_generator_state(tables, GeneratorState {
                     .decl = fn_decl,
                     .symbol = gen_state_symbol(fn_decl, owner, factory),
                     .element = elem,
-                }
+                })
             }
         }
     }
-    for [_, tp] in per_module {
-        tp.generator_states = states
-    }
-    iterator :: ITERATOR_TRAIT_KEY
-    for [key, state] in states {
-        if key in base.generator_states {
-            continue
-        }
-        state_ty :: mk_struct(state.symbol, [])
-        record_struct_trait(impl_tables, state_ty, iterator)
-        record_struct_trait_args(impl_tables, state_ty, iterator, [state.element])
-    }
+}
+
+// Record `state` and its impl of `Iterator`.
+record_generator_state :: fn(tables: ProjectTables, state: GeneratorState) -> void {
+    tables.generator_states[state.decl.name_span.hash()] = state
+    state_ty :: mk_struct(state.symbol, [])
+    record_struct_trait(tables.impl_tables, state_ty, ITERATOR_TRAIT_KEY)
+    record_struct_trait_args(tables.impl_tables, state_ty, ITERATOR_TRAIT_KEY, [state.element])
 }
 
 /// The concrete result type for a call whose callee is a `generator`, or null.
@@ -129,7 +123,7 @@ register_generator_iter_impls :: fn(
 generator_call_result_type :: fn(c: AST.CallExpr, typed: TypedProgram, concrete_ret: Type) -> Type | null {
     // Cheap program-level bail: a generator-free program skips the per-call
     // callee probe entirely.
-    if typed.generator_states.is_empty() { return null }
+    if typed.project.generator_states.is_empty() { return null }
     decl :: recorded_decl(typed, c) else return null
     state :: generator_state_of(decl, typed) else return null
     elem :: core_trait_arg(concrete_ret, TRAIT_ITERATOR) else return mk_struct(state.symbol, [])

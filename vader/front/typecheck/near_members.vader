@@ -31,7 +31,7 @@ with_near_member :: fn(
             names.push(name)
         }
     }
-    for [_, declared] in typed.trait_decls {
+    for [_, declared] in typed.project.trait_decls {
         for member in declared.members {
             if !is_near_name(e.field, member.name) {
                 continue
@@ -74,7 +74,7 @@ with_near_trait_member :: fn(
 visible_fields :: fn(t: Type, typed: TypedProgram, file: string) -> string[*] {
     data :: if t is EnumType { t.data } else { struct_backing(t) }
     st :: data else return []
-    fields :: typed.struct_fields[st.symbol.id] else return []
+    fields :: typed.project.struct_fields[st.symbol.id] else return []
     return fields.values()
         .filter((f) -> !field_hidden_here(f, typed, file))
         .map((f) -> f.decl.name)

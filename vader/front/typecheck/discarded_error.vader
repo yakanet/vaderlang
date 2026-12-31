@@ -72,4 +72,4 @@ may_be_error :: fn(t: Type, typed: TypedProgram) -> bool {
 
 // Whether `t` is a task (`is_task_struct`).
 is_task :: fn(t: Type, typed: TypedProgram) =
-    t is StructType && is_task_struct(t.symbol, typed.struct_decls[t.symbol.id])
+    t is StructType && is_task_struct(t.symbol, typed.project.struct_decls[t.symbol.id])

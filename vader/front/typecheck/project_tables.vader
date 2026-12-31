@@ -1,17 +1,16 @@
-// vader/front/typecheck/stage_base: what one stage of a typecheck hands the next.
+// vader/front/typecheck/project_tables: what the modules of a project share.
 //
 // A project is typed in stages, each typing its own modules against what the
 // stages before it settled (`check_project_modules`, orchestrate.vader). The
-// command line types every module in one stage, over an empty base. The language
-// server types the modules a document imports once, then the document's module
-// over them at each edit: no module of that project imports the document's, so
-// the stage below never needs it.
+// command line types every module in one stage, over empty tables. The language
+// server types each group of modules once, over the tables of the groups it reads
+// (`module_stages.vader`).
 //
-// The tables every module of a stage shares are extended for the next stage,
-// never written: a stage starts from a `clone` of each, so the stage below keeps
-// typing as if the one above did not exist. What a stage added is its
-// contribution (`contribution_of`): the base of a module typed alone is the
-// contributions of its dependencies, added up (`module_stages.vader`).
+// The tables of a stage are extended for the next one, never written: a stage
+// starts from a copy (`clone_tables`), so the stage below keeps typing as if the one
+// above did not exist. What a stage added is its contribution (`contribution_of`):
+// the base of a module typed alone is the contributions of its dependencies, added
+// up.
 
 module "vader/front/typecheck"
 
@@ -21,27 +20,122 @@ import "vader/core/symbol"
 import "vader/core/types"
 import "vader/front/resolver"
 
-/// The tables the stages before one settled, which it reads and extends.
-export StageBase :: struct {
-    /// The typed modules of the stages before, by module id: read, never written.
-    modules:                 Map<string, TypedProgram> = Map<string, TypedProgram> {}
-    impl_tables:             ImplTables = ImplTables {}
-    alias_types:             Map<i32, Type> = Map<i32, Type> {}
-    alias_params:            Map<i32, TypeParamType[*]> = Map<i32, TypeParamType[*]> {}
-    compositions:            Map<i32, TraitComposition> = Map<i32, TraitComposition> {}
-    import_targets:          ImportTargetTable = ImportTargetTable {}
-    struct_decls:            Map<i32, AST.StructDecl> = Map<i32, AST.StructDecl> {}
-    struct_fields:           Map<i32, Map<string, StructFieldInfo>> =
+/// What every module of a project reads, one record per stage: a module that declares
+/// something writes it here, under an id or a span of its own.
+export ProjectTables :: struct {
+    /// The typed modules, by id, the stage's and those of the stages below. Empty until
+    /// every module of the stage is declared, the ones below included. The type of a
+    /// declaration is read in the module that owns it (`type_declared_by_owner`).
+    modules: Map<string, TypedProgram> = Map<string, TypedProgram> {}
+    /// What the compiler reads of `std/core`.
+    core: CoreSymbols = CoreSymbols {}
+    /// The impls, each recorded by the module that declares it.
+    impl_tables: ImplTables = ImplTables {}
+    /// The type each alias stands for, its type parameters, and what each composed trait
+    /// requires, by symbol id: the tables `ResolvedModule` names alike.
+    alias_types: Map<i32, Type> = Map<i32, Type> {}
+    alias_params: Map<i32, TypeParamType[*]> = Map<i32, TypeParamType[*]> {}
+    compositions: Map<i32, TraitComposition> = Map<i32, TraitComposition> {}
+    /// What each import binding names, by the binding's symbol id
+    /// (`vader/front/resolver/wire.vader::wire_imports`) ; empty for a module
+    /// checked alone.
+    import_targets: ImportTargetTable = ImportTargetTable {}
+    /// The struct declarations, by symbol id, for what a declaration says beyond its
+    /// fields (type parameters, decorators) ; the fields are `struct_fields`. Only
+    /// `declare_module` writes it.
+    struct_decls: Map<i32, AST.StructDecl> = Map<i32, AST.StructDecl> {}
+    /// The fields of every struct, by the struct's symbol id then by name, in the
+    /// order the struct lays them out. Every reader after the declarations takes a
+    /// struct's fields from here, not from its `StructDecl`: the declarations fill it
+    /// with the fields each struct writes, `expand_struct_spreads` with those it
+    /// receives.
+    struct_fields: Map<i32, Map<string, StructFieldInfo>> =
         Map<i32, Map<string, StructFieldInfo>> {}
-    struct_spreads:          Map<i32, StructSpreads> = Map<i32, StructSpreads> {}
-    type_param_symbols:      Map<u64, Symbol> = Map<u64, Symbol> {}
-    guards:                  SharedGuards = SharedGuards {}
-    trait_decls:             Map<i32, AST.TraitDecl> = Map<i32, AST.TraitDecl> {}
-    trait_decl_owners:       Map<i32, ResolvedModule> = Map<i32, ResolvedModule> {}
-    fn_decls:                Map<i32, AST.FnDecl> = Map<i32, AST.FnDecl> {}
+    /// The bases a struct spreads, by the struct's symbol id, resolved in its module ;
+    /// a struct that spreads nothing has no entry. Read by `expand_struct_spreads`.
+    struct_spreads: Map<i32, StructSpreads> = Map<i32, StructSpreads> {}
+    /// A type parameter's declaration site (`tp.span.hash()`) -> the symbol the
+    /// resolver gave it, for every parameter a declaration lists in its `<...>` ; a
+    /// parameter an impl binds through its receiver alone (`Box<W> implements ...`)
+    /// is not listed. A substitution reaches the parameters of an imported
+    /// declaration through it.
+    type_param_symbols: Map<u64, Symbol> = Map<u64, Symbol> {}
+    /// The `@returns` and `@ensures` contracts.
+    guards: SharedGuards = SharedGuards {}
+    /// The trait declarations, by symbol id.
+    trait_decls: Map<i32, AST.TraitDecl> = Map<i32, AST.TraitDecl> {}
+    /// Owner module of each trait: used when resolving trait method
+    /// signatures so cross-module `Iterator<T>.next` types `T` against
+    /// std/core's resolved.idents, not the entry's. By the trait's symbol id.
+    trait_decl_owners: Map<i32, ResolvedModule> = Map<i32, ResolvedModule> {}
+    /// The declaration of every top-level fn, by symbol id. A module's own fns are its
+    /// `resolved.fn_overloads`.
+    fn_decls: Map<i32, AST.FnDecl> = Map<i32, AST.FnDecl> {}
+    /// Type-parameter symbol id -> the traits of its bound, so that a call reaches the
+    /// bounds of an imported callee (T3006).
     type_param_bound_traits: Map<i32, TypeParamBound> = Map<i32, TypeParamBound> {}
-    struct_bounds:           Map<i32, ArgBound[*]> = Map<i32, ArgBound[*]> {}
-    generator_states:        Map<u64, GeneratorState> = Map<u64, GeneratorState> {}
+    /// Struct symbol id -> the bounds its declaration puts on its type arguments. A
+    /// struct literal meets them (T3006).
+    struct_bounds: Map<i32, ArgBound[*]> = Map<i32, ArgBound[*]> {}
+    /// Every `generator`'s state struct and element, keyed by the hash of its
+    /// declaration's name span: one entry per declaration, so two overloads of a
+    /// name are two generators. Written by
+    /// `register_generator_iter_impls`; read through `generator_state_of`.
+    generator_states: Map<u64, GeneratorState> = Map<u64, GeneratorState> {}
+    /// The functions each module exports, by its id then by name, every overload in
+    /// declaration order: what `P.f(...)` picks among, and what a wildcard import puts in
+    /// a file's scope.
+    exported_fns: Map<string, Map<string, FnCandidate[*]>> =
+        Map<string, Map<string, FnCandidate[*]>> {}
+}
+
+/// The declarations of `std/core` the compiler names without an import ; each null when
+/// the project loads no `std/core`.
+export CoreSymbols :: struct {
+    /// `Range`, what `a..b` is.
+    range: Symbol | null = null
+    /// `Field`, what `@fields` gives.
+    field: Symbol | null = null
+    /// `SourceLocation`, what `@call_site()` gives.
+    source_location: Symbol | null = null
+    /// `Equals`, which every enum implements with no impl (`has_builtin_impl`).
+    equals: Symbol | null = null
+    /// `Iterator`, which a `generator`'s state is a value of.
+    iterator: Symbol | null = null
+    /// `DecoratorTarget`, the type of the places a decorator declaration names.
+    decorator_target: Symbol | null = null
+    /// `Intrinsic`, `Runtime` and `Scheduler`: the traits whose members are called on the
+    /// trait, served by an op, by each backend, and by what runs the threads.
+    intrinsic: Symbol | null = null
+    runtime: Symbol | null = null
+    scheduler: Symbol | null = null
+    /// The decorators of the compiler, by name: the declaration of each says the places
+    /// it takes.
+    compiler_decorators: Map<string, Symbol> = Map<string, Symbol> {}
+}
+
+/// Tables holding what `t` holds, apart from it, for a stage over the one of `t`. The
+/// modules and what `std/core` declares are the stage's own to give.
+///
+/// @param t  the tables of the stage below.
+export clone_tables :: fn(t: ProjectTables) -> ProjectTables = ProjectTables {
+    .impl_tables = clone_impl_tables(t.impl_tables),
+    .alias_types = t.alias_types.clone(),
+    .alias_params = t.alias_params.clone(),
+    .compositions = t.compositions.clone(),
+    .import_targets = clone_import_targets(t.import_targets),
+    .struct_decls = t.struct_decls.clone(),
+    .struct_fields = t.struct_fields.clone(),
+    .struct_spreads = t.struct_spreads.clone(),
+    .type_param_symbols = t.type_param_symbols.clone(),
+    .guards = clone_guards(t.guards),
+    .trait_decls = t.trait_decls.clone(),
+    .trait_decl_owners = t.trait_decl_owners.clone(),
+    .fn_decls = t.fn_decls.clone(),
+    .type_param_bound_traits = t.type_param_bound_traits.clone(),
+    .struct_bounds = t.struct_bounds.clone(),
+    .generator_states = t.generator_states.clone(),
+    .exported_fns = t.exported_fns.clone(),
 }
 
 /// Impl tables holding what `t` holds, which a later write to either leaves the
@@ -97,9 +191,11 @@ clone_trait_args :: fn(
 
 /// What a stage added to `before`, its base, to make `after`.
 ///
-/// @param after   the base a stage over it takes (`CheckResult.stage`).
+/// @param after   the tables of the stage.
 /// @param before  the base it was typed over.
-export contribution_of :: fn(after: StageBase, before: StageBase) -> StageBase = StageBase {
+export contribution_of :: fn(
+    after: ProjectTables, before: ProjectTables,
+) -> ProjectTables = ProjectTables {
     .modules = added(after.modules, before.modules),
     .impl_tables = impl_tables_added(after.impl_tables, before.impl_tables),
     .alias_types = added(after.alias_types, before.alias_types),
@@ -117,6 +213,8 @@ export contribution_of :: fn(after: StageBase, before: StageBase) -> StageBase =
     .type_param_bound_traits = added(after.type_param_bound_traits, before.type_param_bound_traits),
     .struct_bounds = added(after.struct_bounds, before.struct_bounds),
     .generator_states = added(after.generator_states, before.generator_states),
+    .exported_fns = added(after.exported_fns, before.exported_fns),
+    .core = after.core,
 }
 
 /// Add the contribution `c` to `base`, which then holds what it held and what the
@@ -124,7 +222,7 @@ export contribution_of :: fn(after: StageBase, before: StageBase) -> StageBase =
 ///
 /// @param base  the base being composed.
 /// @param c     a contribution (`contribution_of`).
-export add_contribution :: fn(base: StageBase, c: StageBase) -> void {
+export add_contribution :: fn(base: ProjectTables, c: ProjectTables) -> void {
     merge(base.modules, c.modules)
     add_impl_tables(base.impl_tables, c.impl_tables)
     merge(base.alias_types, c.alias_types)
@@ -145,6 +243,8 @@ export add_contribution :: fn(base: StageBase, c: StageBase) -> void {
     merge(base.type_param_bound_traits, c.type_param_bound_traits)
     merge(base.struct_bounds, c.struct_bounds)
     merge(base.generator_states, c.generator_states)
+    merge(base.exported_fns, c.exported_fns)
+    base.core = c.core
 }
 
 // What a stage added to the import table `before` to make `after`.
@@ -284,20 +384,20 @@ test_clone_impl_tables_keeps_the_stage_below_apart :: fn() -> void {
 }
 
 // The traits `base` records for the type `key`, space-separated.
-traits_of :: fn(base: StageBase, key: string) -> string =
+traits_of :: fn(base: ProjectTables, key: string) -> string =
     (base.impl_tables.struct_implemented_traits[key] else []).join(" ")
 
 @test
 test_a_contribution_added_to_its_base_gives_the_stage_back :: fn() -> void {
-    below :: StageBase {}
+    below :: ProjectTables {}
     below.impl_tables.struct_implemented_traits["Point"] = ["Display"]
-    above :: StageBase { ...below, .impl_tables = clone_impl_tables(below.impl_tables) }
+    above :: ProjectTables { ...below, .impl_tables = clone_impl_tables(below.impl_tables) }
     (above.impl_tables.struct_implemented_traits["Point"] else []).push("Equals")
     above.impl_tables.struct_implemented_traits["Line"] = ["Display"]
     contribution :: contribution_of(above, below)
     assert_eq(traits_of(contribution, "Point"), "Equals")
-    composed :: StageBase {}
-    add_contribution(composed, contribution_of(below, StageBase {}))
+    composed :: ProjectTables {}
+    add_contribution(composed, contribution_of(below, ProjectTables {}))
     add_contribution(composed, contribution)
     assert_eq(traits_of(composed, "Point"), "Display Equals")
     assert_eq(traits_of(composed, "Line"), "Display")

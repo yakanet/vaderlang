@@ -119,7 +119,7 @@ export walked_fields :: fn(
     typed: TypedProgram,
 ) -> StructFieldInfo[] {
     walked: StructFieldInfo[*]: []
-    fields :: typed.struct_fields[owner.id] else return walked
+    fields :: typed.project.struct_fields[owner.id] else return walked
     for [_, field] in fields {
         if !skipped.any_match((d) -> decorator_of_field(field, d) != null) {
             walked.push(field)
@@ -136,7 +136,7 @@ goes_on_fields :: fn(
     typed: TypedProgram,
     diags: Diagnostic[*],
 ) -> bool {
-    declaration :: typed.struct_decls[symbol.id] else return false
+    declaration :: typed.project.struct_decls[symbol.id] else return false
     allowed :: allowed_elsewhere(declaration, "Field") else return true
     diags.push(
         typecheck_error(
@@ -162,7 +162,7 @@ looped_decorator_type :: fn(
     if !goes_on_fields(wanted, written, typed, diags) {
         return TY_UNRESOLVED
     }
-    declaration :: typed.struct_decls[wanted.id]
+    declaration :: typed.project.struct_decls[wanted.id]
     if declaration != null && is_repeatable(declaration) {
         diags.push(
             typecheck_error(
@@ -290,7 +290,7 @@ walked_struct :: fn(tp: TypeParamType, typed: TypedProgram) -> string | null {
 field_bound_note :: fn(tp: TypeParamType, name: string, typed: TypedProgram) -> string {
     walked :: walked_struct(tp, typed) else return ""
     asked: string[*]: []
-    bound :: typed.type_param_bound_traits[tp.symbol.id]
+    bound :: typed.project.type_param_bound_traits[tp.symbol.id]
     if bound != null {
         for required in bound.traits {
             asked.push(display_type(required))

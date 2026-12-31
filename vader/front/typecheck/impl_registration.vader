@@ -34,23 +34,18 @@ register_project_impls :: fn(
 }
 
 // A call on its type fills an impl member's defaults in the caller's module, any
-// module of the project: their name resolutions travel to each (`import_defaults`).
-// Once every module copied its imports, so they travel with the types copied. They
-// travel from every module `visible` into the modules of the stage: a stage below
-// never calls one above by name.
+// module of the project: their name resolutions travel to each (`import_defaults`),
+// from every module of `tables` into those of the stage. A stage below never calls one
+// above by name.
 publish_member_defaults :: fn(
     project: LoadedProject,
     per_module: Map<string, TypedProgram>,
-    visible: Map<string, TypedProgram>,
+    tables: ProjectTables,
 ) -> void {
-    for [id, owner] in visible {
+    for [id, owner] in tables.modules {
         loaded :: project.modules[id] else continue
         for m in members_with_defaults(concat_file_decls(loaded.module.files)) {
-            for [_, into] in per_module {
-                if into.resolved.path != owner.resolved.path {
-                    publish_default_resolutions(owner, into, m)
-                }
-            }
+            publish_to_others(owner, per_module, m)
         }
     }
 }
@@ -60,7 +55,7 @@ members_with_defaults :: fn(decls: AST.Decl[]) -> AST.FnDecl[] {
     out: AST.FnDecl[*]: []
     for decl in decls.filter_is<AST.ImplDecl>() {
         for m in decl.members {
-            if m.params.any_match((p) -> p.default_value != null) {
+            if has_defaults(m) {
                 out.push(m)
             }
         }
@@ -143,12 +138,12 @@ record_impl_membership :: fn(
     trait_key: string,
 ) -> void {
     if is_instance_receiver(for_ty) {
-        owner.impl_tables.instance_impl_bases.add(impl_base_key(for_ty))
+        owner.project.impl_tables.instance_impl_bases.add(impl_base_key(for_ty))
     }
     if is_structural(for_ty) {
-        owner.impl_tables.has_structural_target = true
+        owner.project.impl_tables.has_structural_target = true
     }
-    record_struct_trait(owner.impl_tables, for_ty, trait_key)
+    record_struct_trait(owner.project.impl_tables, for_ty, trait_key)
     record_impl_bounds(owner, decl, for_ty, trait_key)
 }
 
@@ -177,9 +172,9 @@ record_impl_members :: fn(
         implemented_trait_args(written, trait_sym, for_ty, owner),
         as_struct,
     )
-    tables :: owner.impl_tables
+    tables :: owner.project.impl_tables
     index_impl_metadata(tables, for_ty, trait_key, trait_args)
-    trait_decl :: owner.trait_decls[trait_sym.id]
+    trait_decl :: owner.project.trait_decls[trait_sym.id]
     is_into :: trait_key == INTO_TRAIT_KEY && trait_args.len() == 1
     side :: impl_side_key(for_ty)
     trait_type :: TraitType { .symbol = trait_sym, .args = written }
@@ -230,7 +225,7 @@ impl_params_as_struct_params :: fn(for_ty: Type, typed: TypedProgram) -> Map<i32
     if for_ty !is StructType {
         return bindings
     }
-    decl :: typed.struct_decls[for_ty.symbol.id] else return bindings
+    decl :: typed.project.struct_decls[for_ty.symbol.id] else return bindings
     declared :: declared_type_args(decl.type_params, typed) else return bindings
     unify_type_param(for_ty, mk_struct(for_ty.symbol, declared), bindings)
     return bindings
@@ -381,5 +376,6 @@ record_impl_bounds :: fn(
         .impl_key = decl.span.hash(),
         .bounds,
     }
-    owner.impl_tables.impl_bounds.get_or_put_with(impl_base_key(for_ty), () -> []).push(entry)
+    on_type :: owner.project.impl_tables.impl_bounds
+    on_type.get_or_put_with(impl_base_key(for_ty), () -> []).push(entry)
 }

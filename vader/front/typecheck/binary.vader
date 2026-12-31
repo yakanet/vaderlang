@@ -508,7 +508,7 @@ carries_mutable_state :: fn(t: Type, typed: TypedProgram) -> bool {
     }
     if t is StructType {
         // An undeclared struct (never walked) is assumed stateful: the common case.
-        fields :: typed.struct_fields[t.symbol.id] else return true
+        fields :: typed.project.struct_fields[t.symbol.id] else return true
         return fields.len() > 0
     }
     return false

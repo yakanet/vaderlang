@@ -117,15 +117,14 @@ infer_dot_variant :: fn(
 // names: the proper `EnumType` (with `indices`) only lands in
 // `decl_types[name_span]` via `declare_enum`. This helper swaps the
 // placeholder back to the real EnumType when one is available, falling
-// back to the cross-module `external_types` cache so enums defined in
-// other modules (e.g. `FlagKind` from std/cli) still lift.
+// back to the module that owns the enum (e.g. `FlagKind` from std/cli).
 export lift_enum_placeholder :: fn(t: Type, typed: TypedProgram) -> Type {
     if t is StructType {
         if t.symbol.kind != .Enum { return t }
         real :: typed.decl_types[t.symbol.id]
         if real is EnumType { return real }
-        ext :: typed.external_types[t.symbol.id]
-        if ext is EnumType { return ext }
+        declared :: type_declared_by_owner(t.symbol, typed)
+        if declared is EnumType { return declared }
         return t
     }
     return t

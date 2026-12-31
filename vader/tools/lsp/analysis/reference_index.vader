@@ -316,7 +316,7 @@ is_local_kind :: fn(k: SymbolKind) -> bool =
 // declared at the `@comptime` token, and the hidden constant of a decorator
 // argument, which name nothing a user would rename.
 is_comptime_helper :: fn(typed: TypedProgram, sym: Symbol) -> bool {
-    function :: typed.fn_decls[sym.id]
+    function :: typed.project.fn_decls[sym.id]
     if function != null {
         return function.comptime_synthetic
     }
@@ -362,10 +362,10 @@ add_symbol_site :: fn(
 }
 
 // The target `sym` refers to: a function by its declaration, anything else by its
-// id. `fn_decls` is published to every module, so `typed` knows another module's.
+// id. `fn_decls` is the project's, so `typed` knows another module's.
 target_key :: fn(typed: TypedProgram, sym: Symbol) -> i64 {
     if sym.kind == .Fn {
-        decl :: typed.fn_decls[sym.id]
+        decl :: typed.project.fn_decls[sym.id]
         if decl != null {
             return fn_key(decl)
         }
@@ -434,7 +434,7 @@ traits_by_key :: fn(result: CheckResult) -> Map<string, AST.TraitDecl> {
     for [_, typed] in result.all_modules {
         for [_, sym] in typed.resolved.declarations {
             if sym.kind == .Trait {
-                decl :: typed.trait_decls[sym.id] else continue
+                decl :: typed.project.trait_decls[sym.id] else continue
                 out[trait_key_of(sym)] = decl
             }
         }

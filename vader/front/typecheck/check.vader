@@ -21,8 +21,6 @@ export CheckResult :: struct {
     /// (`Map<K, V> implements<K, V> IndexSet<K, V>`, etc.) are
     /// reachable.
     all_modules: Map<string, TypedProgram>
-    /// What a stage typed over this one reads and extends (`check_project_stage`).
-    stage: StageBase = StageBase {}
 }
 
 /// Type-check `program` (parsed + resolved against `resolved`), a module checked
@@ -35,10 +33,10 @@ export check_module :: fn(
     diags: Diagnostic[*],
 ) -> CheckResult {
     typed :: TypedProgram { .resolved }
-    record_type_param_bounds(resolved, typed.type_param_bound_traits)
+    record_type_param_bounds(resolved, typed.project.type_param_bound_traits)
     declare_module(program.decls, resolved, typed, diags)
     expand_struct_spreads(typed, diags)
-    validate_extern_types(typed, diags)
+    validate_extern_types(program.decls, typed, diags)
     register_module_impls(program.decls, typed, diags)
     return CheckResult {
         .typed,

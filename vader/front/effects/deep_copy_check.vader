@@ -76,7 +76,7 @@ struct_path :: fn(walk: FunctionSearch, t: StructType) -> string | null {
         return null
     }
     walk.seen.add(key)
-    fields :: walk.typed.struct_fields[t.symbol.id] else return null
+    fields :: walk.typed.project.struct_fields[t.symbol.id] else return null
     for [name, _] in fields {
         field :: declared_struct_field_type(t, name, walk.typed) else continue
         found :: walk.function_path(field) else continue

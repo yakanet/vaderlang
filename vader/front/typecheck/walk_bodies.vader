@@ -299,7 +299,7 @@ declare_and_check_impl :: fn(
             }
         }
     }
-    trait_decl :: typed.trait_decls[trait_sym.id]
+    trait_decl :: typed.project.trait_decls[trait_sym.id]
     for m in id.members {
         if m.inherits != null {
             declare_inherited_member(m, trait_type, for_ty, typed)
@@ -373,7 +373,8 @@ record_default_return :: fn(m: AST.FnDecl, self_sym: Symbol, typed: TypedProgram
     }
     as_written :: Map<i32, Type> {}
     as_written[self_sym.id] = TY_SELF
-    typed.impl_tables.default_returns[m.id] = substitute_map(checked.return_type, as_written)
+    returns :: typed.project.impl_tables.default_returns
+    returns[m.id] = substitute_map(checked.return_type, as_written)
 }
 
 // `Self` and the type parameters of `d`, which each impl that inherits a default
@@ -452,7 +453,7 @@ check_inherited_bodies :: fn(
         return
     }
     trait_sym :: impl_trait_symbol(impl_, typed.resolved) else return
-    owner :: typed.trait_decl_owners[trait_sym.id] else typed.resolved
+    owner :: typed.project.trait_decl_owners[trait_sym.id] else typed.resolved
     args :: registered_trait_args(impl_, trait_sym, for_ty, typed.resolved, typed)
     bindings :: trait_param_bindings(trait_sym, args, for_ty, typed)
     for m in impl_.members {
@@ -504,7 +505,7 @@ collect_type_reads :: fn(
 /// @param diags  receives what the bodies' typing reports.
 export check_late_bodies :: fn(late: LateFn[], typed: TypedProgram, diags: Diagnostic[*]) -> void {
     typed.notes.return_walk = ReturnWalk { .diags }
-    record_type_param_bounds(typed.resolved, typed.type_param_bound_traits)
+    record_type_param_bounds(typed.resolved, typed.project.type_param_bound_traits)
     files :: Set<string> {}
     bodies: AST.BlockExpr[*]: []
     for l in late {
@@ -556,7 +557,7 @@ settle_return :: fn(sym: Symbol, typed: TypedProgram) -> void {
     if declared !is FnType || declared.return_type !is UnresolvedType {
         return
     }
-    decl :: typed.fn_decls[sym.id] else return
+    decl :: typed.project.fn_decls[sym.id] else return
     body :: decl.body else return
     walk :: typed.notes.return_walk
     if !needs_return_inference(decl) || !walk.walked.add(decl.id) {
@@ -571,14 +572,14 @@ settle_return :: fn(sym: Symbol, typed: TypedProgram) -> void {
 // the default gives its return, and the walk has not reached it : a call ahead of
 // the trait's turn reads the return. One being walked is a recursion (T3034).
 settle_default_return :: fn(trait_id: i32, m: AST.FnDecl, typed: TypedProgram) -> void {
-    if m.id in typed.impl_tables.default_returns || !needs_return_inference(m) {
+    if m.id in typed.project.impl_tables.default_returns || !needs_return_inference(m) {
         return
     }
-    owner :: typed.trait_decl_owners[trait_id] else return
+    owner :: typed.project.trait_decl_owners[trait_id] else return
     if owner.path != typed.resolved.path || m.id in typed.notes.return_walk.walked {
         return
     }
-    d :: typed.trait_decls[trait_id] else return
+    d :: typed.project.trait_decls[trait_id] else return
     self_sym :: typed.resolved.trait_self_params[trait_id] else return
     position :: set_walk_aside(typed)
     typed.position.default_body_params = default_body_param_ids(d, self_sym, typed)

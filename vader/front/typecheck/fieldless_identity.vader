@@ -48,6 +48,6 @@ note_fieldless_identity :: fn(
 
 // A struct with no field: the CFG construction shares its literals.
 is_shareable_struct :: fn(t: StructType, typed: TypedProgram) -> bool {
-    fields :: typed.struct_fields[t.symbol.id] else return false
+    fields :: typed.project.struct_fields[t.symbol.id] else return false
     return fields.len() == 0
 }

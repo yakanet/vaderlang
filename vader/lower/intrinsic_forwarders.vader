@@ -92,7 +92,7 @@ library_call :: fn(
     type: Type,
     span: Span,
 ) -> LoweredExpr {
-    decl :: ctx.typed.fn_decls[sym.id]
+    decl :: ctx.typed.project.fn_decls[sym.id]
     if decl != null {
         forwarding :: forwarding_of(ctx.project, decl)
         if forwarding != null {

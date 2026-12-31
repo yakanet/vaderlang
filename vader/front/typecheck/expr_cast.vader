@@ -145,7 +145,7 @@ may_hold_no_integer :: fn(src: Type, target: Type, typed: TypedProgram) -> bool 
     if held !is TypeParamType || is_integer_param(held, typed) {
         return false
     }
-    bound :: typed.type_param_bound_traits[held.symbol.id] else return true
+    bound :: typed.project.type_param_bound_traits[held.symbol.id] else return true
     return !bound.traits.any_match((t) -> converts_to(t, target))
 }
 

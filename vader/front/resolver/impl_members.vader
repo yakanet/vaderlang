@@ -29,7 +29,7 @@ import "vader/core/symbol"
 ///                    trait, R2016 when a short impl targets a trait with other
 ///                    than one required method ; all pushed onto `project.diags`.
 /// @param only        the modules whose impls are filled, by id ; every module
-///                    when null. A typecheck stage fills its own (`StageBase`).
+///                    when null. A typecheck stage fills its own (`ProjectTables`).
 export materialize_impl_members :: fn(
     project: LoadedProject,
     name_index: Map<string, LoadedModule>,

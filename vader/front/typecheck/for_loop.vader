@@ -213,7 +213,7 @@ export for_in_element :: fn(iter_ty: Type, typed: TypedProgram) -> Type {
                 }
                 return TY_UNRESOLVED
             }
-            elem :: impl_side(typed, typed.impl_tables.iter_element_types, iter_ty, "")
+            elem :: impl_side(typed, typed.project.impl_tables.iter_element_types, iter_ty, "")
                 else return TY_UNRESOLVED
             // The element is recorded in the struct's own parameters
             // (`Range<T> implements<T> Iterator<T>` records Range's `T`) : the
@@ -223,7 +223,7 @@ export for_in_element :: fn(iter_ty: Type, typed: TypedProgram) -> Type {
         // A distinct keeps its own `Iterator` impl, recorded under its declaration ;
         // a distinct without one iterates through its backing.
         is DistinctType -> {
-            own :: impl_side(typed, typed.impl_tables.iter_element_types, iter_ty, "")
+            own :: impl_side(typed, typed.project.impl_tables.iter_element_types, iter_ty, "")
             if own != null {
                 return own
             }
@@ -232,7 +232,7 @@ export for_in_element :: fn(iter_ty: Type, typed: TypedProgram) -> Type {
         // An enum or a primitive finds its element under its own `Iterator` impl,
         // or its `Into` toward one (`string`) ; a range, under its integer's.
         is EnumType | PrimitiveType | RangeType -> {
-            elements :: typed.impl_tables.iter_element_types
+            elements :: typed.project.impl_tables.iter_element_types
             return impl_side(typed, elements, iter_ty, "") else TY_UNRESOLVED
         }
         is TraitType  -> {

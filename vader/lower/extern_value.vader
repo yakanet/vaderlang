@@ -29,7 +29,7 @@ value_fn_symbol :: fn(ctx: FnLowerCtx, symbol: Symbol, type: Type) -> Symbol {
         return cached
     }
     program :: ctx.project.evaluated.modules[symbol.module] else return symbol
-    fn_decl :: program.typed.fn_decls[symbol.id] else return symbol
+    fn_decl :: program.typed.project.fn_decls[symbol.id] else return symbol
     if !is_c_function(fn_decl) {
         return symbol
     }

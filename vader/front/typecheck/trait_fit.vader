@@ -60,7 +60,7 @@ instance_fits :: fn(
     if pending.len() == MAX_TRAIT_FIT_DEPTH {
         return false
     }
-    decl :: typed.trait_decls[from.symbol.id] else return false
+    decl :: typed.project.trait_decls[from.symbol.id] else return false
     at_from :: type_param_bindings(decl.type_params, from.args, typed)
     at_to :: type_param_bindings(decl.type_params, to.args, typed)
     return unfit_member(
@@ -121,7 +121,7 @@ unfit_member :: fn(
     pending: InstancePair[],
     typed: TypedProgram,
 ) -> string | null {
-    decl :: typed.trait_decls[sym.id] else return null
+    decl :: typed.project.trait_decls[sym.id] else return null
     for m in decl.members {
         member :: trait_member_type(sym.id, m, typed)
         if !kind_fits(at_from(member.return_type), at_to(member.return_type), pending, typed) {
@@ -180,7 +180,7 @@ may_pass_at_another_kind :: fn(held: Type, tested: Type, typed: TypedProgram) ->
 own_bounds :: fn(member: FnType, typed: TypedProgram) -> Type[] {
     out: Type[*]: []
     for p in member.type_params {
-        bound :: typed.type_param_bound_traits[p.symbol.id] else continue
+        bound :: typed.project.type_param_bound_traits[p.symbol.id] else continue
         out.push_all(bound.traits)
     }
     return out

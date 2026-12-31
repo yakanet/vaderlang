@@ -69,7 +69,7 @@ lower_enum_data_read :: fn(
         return slot
     }
     data :: enum_type.data else return slot
-    declared :: ctx.typed.struct_fields[data.symbol.id] else return slot
+    declared :: ctx.typed.project.struct_fields[data.symbol.id] else return slot
     prelude: LoweredStmt[*]: []
     source :: bind_to_local(ctx, slot, data, "data", span, prelude)
     fields: LoweredStructLitField[*]: []

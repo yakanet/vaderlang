@@ -160,7 +160,7 @@ build_fn_instance_decl :: fn(
     synth_start :: project_ctx.synthetic_decls.len()
     owner_module_id :: inst.owner_module
     owner_typed :: typed.modules[owner_module_id] else return null
-    fn_decl :: owner_typed.fn_decls[inst.fn_symbol.id] else return null
+    fn_decl :: owner_typed.project.fn_decls[inst.fn_symbol.id] else return null
     // Monomorphization flavor, see `fn_instance_flavor`, a 3-way classifier shared
     // with the call site so the registered instance mangle reconciles with this body:
     //   Mono: a body needing its instance's real types (`fn_needs_concrete_instances`)
@@ -287,7 +287,7 @@ fn_instance_flavor :: fn(
 // this MUST equal the flavor the materialiser computes for the same instance.
 call_site_fn_flavor :: fn(ctx: FnLowerCtx, fn_sym: Symbol, type_args: Type[]) -> InstanceFlavor {
     owner_typed :: ctx.project.typed.modules[fn_sym.module] else return .Erased
-    fd :: owner_typed.fn_decls[fn_sym.id] else return .Erased
+    fd :: owner_typed.project.fn_decls[fn_sym.id] else return .Erased
     return fn_instance_flavor(ctx.project.impls, fd, owner_typed, type_args)
 }
 
@@ -321,7 +321,7 @@ materialize_nongeneric_imported_fns :: fn(
     for {
         fn_sym :: project_ctx.nongeneric_imported_fns.due.pop() else break
         module_typed :: typed.modules[fn_sym.module] else continue
-        fn_decl :: module_typed.fn_decls[fn_sym.id] else continue
+        fn_decl :: module_typed.project.fn_decls[fn_sym.id] else continue
         // Bodyless externs are surfaced up front by `begin_lowering`, with their
         // module: skip to avoid a duplicate import entry for the same symbol.
         if fn_decl.body == null {

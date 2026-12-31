@@ -138,7 +138,7 @@ tuple_form :: fn(w: HostWalk, t: TupleType) -> WitType | NoHostForm {
 }
 
 record_form :: fn(w: HostWalk, t: StructType) -> WitType | NoHostForm {
-    declared :: w.typed.struct_fields[t.symbol.id] else return no_form(
+    declared :: w.typed.project.struct_fields[t.symbol.id] else return no_form(
         t,
         "its fields are not known",
     )
@@ -148,7 +148,8 @@ record_form :: fn(w: HostWalk, t: StructType) -> WitType | NoHostForm {
     if !w.inside.add(t.symbol.id) {
         return no_form(t, "it holds itself")
     }
-    decl :: w.typed.struct_decls[t.symbol.id] else return no_form(t, "its fields are not known")
+    decl :: w.typed.project.struct_decls[t.symbol.id]
+        else return no_form(t, "its fields are not known")
     bindings :: type_param_bindings(decl.type_params, t.args, w.typed)
     fields: WitParam[*]: []
     for [name, field] in declared {

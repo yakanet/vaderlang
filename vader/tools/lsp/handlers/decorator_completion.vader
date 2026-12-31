@@ -67,7 +67,7 @@ decorators_in_scope :: fn(cached: ProjectCache, idx: DocIndex, alias: string | n
         exported :: target.collected.symbols.values()
         return exported.filter((sym: Symbol) -> sym.is_decorator && sym.visibility == .Public).collect()
     }
-    out: Symbol[*]: cached.result.typed.compiler_decorator_symbols.values().collect()
+    out: Symbol[*]: cached.result.typed.project.core.compiler_decorators.values().collect()
     out.push_all(cached.symbols_in_scope(idx, (sym) -> sym.is_decorator))
     return out
 }
@@ -84,7 +84,7 @@ declared_doc :: fn(state: ServerState, indices: Map<string, DocIndex>, sym: Symb
 
 // The item of the decorator `sym`, or null when it may not be written in `slot`.
 decorator_item :: fn(typed: TypedProgram, sym: Symbol, slot: DecoratorSlot) -> JsonObject | null {
-    declaration :: typed.struct_decls[sym.id] else return null
+    declaration :: typed.project.struct_decls[sym.id] else return null
     if !fits(declared_places(declaration), slot.place) {
         return null
     }
@@ -129,7 +129,7 @@ alias_of :: fn(args: DecoratorArguments) -> string | null {
 // The fields of the decorator `sym`, in order, with their types.
 decorator_fields :: fn(typed: TypedProgram, sym: Symbol) -> [string, StructFieldInfo][] {
     out: [string, StructFieldInfo][*]: []
-    fields :: typed.struct_fields[sym.id] else return out
+    fields :: typed.project.struct_fields[sym.id] else return out
     for [name, info] in fields {
         out.push([name, info])
     }

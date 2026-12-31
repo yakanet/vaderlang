@@ -884,7 +884,7 @@ bind_struct_pattern :: fn(
         }
         return
     }
-    declared :: typed.struct_fields[st.symbol.id] else return
+    declared :: typed.project.struct_fields[st.symbol.id] else return
     for field in sp.fields {
         found :: declared[field.name] else {
             missing :: typecheck_error(

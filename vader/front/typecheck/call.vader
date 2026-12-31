@@ -260,7 +260,7 @@ overload_candidates :: fn(callee: AST.Expr, typed: TypedProgram) -> FnCandidate[
 // namespace member.
 namespace_overloads :: fn(e: AST.FieldExpr, typed: TypedProgram) -> FnCandidate[] | null {
     mod_id :: namespace_call_mod_id(e, typed) else return null
-    by_name :: typed.namespace_fn_overloads[mod_id] else return null
+    by_name :: typed.project.exported_fns[mod_id] else return null
     return by_name[e.field]
 }
 
@@ -661,7 +661,7 @@ collect_overload_candidates :: fn(
                 out.push(FnCandidate {
                     .ty = ft,
                     .symbol = sym,
-                    .decl = declaring.fn_decls[sym.id],
+                    .decl = declaring.project.fn_decls[sym.id],
                     .own = true,
                 })
             }
@@ -875,7 +875,7 @@ callee_param_decls :: fn(c: AST.CallExpr, callee_ty: FnType, typed: TypedProgram
         // are kept only as a last resort, after the bucket scan below.
         arity_match: AST.FnParam[*] | null = null
         if sym is Symbol {
-            decl :: typed.fn_decls[sym.id]
+            decl :: typed.project.fn_decls[sym.id]
             if decl is AST.FnDecl && decl.params.len() == callee_ty.params.len() {
                 declared :: typed.decl_types[sym.id]
                 if declared is FnType {
@@ -945,7 +945,7 @@ overload_params_matching :: fn(name: string, callee_ty: FnType, typed: TypedProg
     bucket :: typed.resolved.fn_overloads[name] else return null
     fallback: AST.FnParam[*] | null = null
     for sym in bucket {
-        decl :: typed.fn_decls[sym.id]
+        decl :: typed.project.fn_decls[sym.id]
         if decl is AST.FnDecl {
             if decl.params.len() != callee_ty.params.len() {
                 continue
@@ -1418,7 +1418,7 @@ check_typeparam_bounds :: fn(
     diags: Diagnostic[*],
 ) -> void {
     for [id, bound_ty] in bindings {
-        bound :: typed.type_param_bound_traits[id] else continue
+        bound :: typed.project.type_param_bound_traits[id] else continue
         if bound.integer && !fits_integer_bound(bound_ty, typed) {
             diags.push(typecheck_error(.TraitNotSatisfied, site,
                 "type parameter `${bound.name}` of `${owner}` is an `Int`, an integer type "
@@ -1605,7 +1605,7 @@ export lookup_callee_fn_decl :: fn(callee: AST.Expr, typed: TypedProgram) -> AST
     }
     sym :: typed.resolved.idents[callee.span.hash()] else return null
     redirected :: declared_symbol(sym, typed)
-    declared :: typed.fn_decls[redirected.id] else return typed.fn_aliases[redirected.id]
+    declared :: typed.project.fn_decls[redirected.id] else return typed.fn_aliases[redirected.id]
     return declared
 }
 

@@ -87,8 +87,9 @@ reject_index_beside_null :: fn(
     if target !is StructType || !target.args.any_match(holds_null) {
         return
     }
-    template :: impl_side(typed, typed.impl_tables.index_target_types, target, "") else return
-    decl :: typed.struct_decls[target.symbol.id] else return
+    targets :: typed.project.impl_tables.index_target_types
+    template :: impl_side(typed, targets, target, "") else return
+    decl :: typed.project.struct_decls[target.symbol.id] else return
     bindings :: type_param_bindings(decl.type_params, target.args, typed)
     reject_null_beside_params(template, bindings, target.symbol.name, span, diags)
 }

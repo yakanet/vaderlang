@@ -7,41 +7,37 @@ import "vader/core/symbol"
 import "vader/core/types"
 import "vader/front/resolver"
 
-build_namespace_exports :: fn(
-    mod_id: string,
-    project: LoadedProject,
-    per_module: Map<string, TypedProgram>,
+/// The type in value position of each member the module `mod_id` exports, by name.
+///
+/// @param mod_id   the module's id.
+/// @param project  the load that holds it.
+/// @param typed    a module of the project, typed.
+export namespace_exports_of :: fn(
+    mod_id: string, project: LoadedProject, typed: TypedProgram,
 ) -> Map<string, Type> {
     out :: Map<string, Type> {}
     loaded :: project.modules[mod_id] else return out
-    typed :: per_module[mod_id] else return out
     for [name, sym] in loaded.collected.symbols {
-        // Exported members only: reached through a `P :: import "m"` alias.
-        // Mirrors the destructured-import check that fires R2008 (`wire.vader`);
-        // a private member's absence here routes `P.private` to the private-set
-        // check in `field.vader::try_namespace_field`.
-        if sym.visibility == .Private {
-            continue
-        }
-        t :: typed.decl_types[sym.id]
-        if t !is null {
-            out[name] = value_type_of_const(t, sym, typed.resolved)
-            continue
-        }
-        aliased :: typed.resolved.alias_types[sym.id]
-        if aliased !is null {
-            out[name] = aliased
-        }
+        out[name] = exported_member_type(sym, typed) else continue
     }
     return out
+}
+
+// The type `P.name` has in value position, `sym` the member it names ; null for a
+// private one, which a namespace does not reach (R2008).
+exported_member_type :: fn(sym: Symbol, typed: TypedProgram) -> Type | null {
+    if sym.visibility == .Private {
+        return null
+    }
+    declared :: type_declared_by_owner(sym, typed) else return null
+    return value_type_of_const(declared, sym, typed.resolved)
 }
 
 /// Build the `namespace_member_types` every module shares from each target
 /// module's `collected.symbols` + `alias_types`. Runs BEFORE any `declare_module`
 /// (`settle_namespace_member_aliases`) so fn signatures referencing `P.Decl` in
-/// type position resolve correctly. The full `namespace_exports` table (built
-/// later from `decl_types`) is only used for value-position field access via
-/// `field.vader::try_namespace_field`. Every module needs it: the
+/// type position resolve correctly. Value position reads the member's own
+/// declaration (`field.vader::try_namespace_field`). Every module needs it: the
 /// whole-program lowerer lowers imported bodies too, so their fn signatures can
 /// reference `P.Decl` namespace-qualified types that must resolve here instead
 /// of degrading to `?`. Plain (non-namespace) imports still resolve via
@@ -132,7 +128,7 @@ build_namespace_type_members :: fn(
     loaded :: project.modules[mod_id] else return out
     target_typed :: per_module[mod_id]
     for [name, sym] in loaded.collected.symbols {
-        // Exported types only, see `build_namespace_exports`. A private type
+        // Exported types only, see `exported_member_type`. A private type
         // is not reachable as `P.PrivateType`.
         if sym.visibility == .Private {
             continue
@@ -153,16 +149,4 @@ build_namespace_type_members :: fn(
         }
     }
     return out
-}
-
-lookup_external_type :: fn(
-    st: SymbolTarget,
-    per_module: Map<string, TypedProgram>,
-) -> Type | null {
-    typed :: per_module[st.module_id] else return null
-    declared :: typed.decl_types[st.symbol.id]
-    if declared !is null {
-        return declared
-    }
-    return typed.resolved.alias_types[st.symbol.id]
 }

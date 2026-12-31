@@ -12,9 +12,9 @@
 // has no identifier to resolve.
 //
 // The fix is to publish the declaring module's resolutions for those spans into
-// the importing module's table, next to where its types and declarations are
-// already published: `overload_tables::push_module_exported_fns` for a wildcard
-// import, `orchestrate::populate_from` for a namespace one. `Span`'s hash
+// the importing module's table: `overload_tables::push_module_exported_fns` for a
+// wildcard import, `publish_namespace_defaults` for a namespace one,
+// `impl_registration::publish_member_defaults` for an impl member. `Span`'s hash
 // folds in the file path, so an entry copied from another file cannot collide
 // with one of the importing module's own.
 //
@@ -24,9 +24,9 @@
 module "vader/front/typecheck"
 
 import "std/collections"
+import "std/iter"
 AST :: import "toolchain/ast"
 import "toolchain/span"
-import "vader/core/types"
 
 /// Publish the resolutions for every identifier inside `fd`'s default values.
 ///
@@ -38,16 +38,61 @@ publish_default_resolutions :: fn(
     into: TypedProgram,
     fd: AST.FnDecl,
 ) -> void {
-    has_default := false
+    if !has_defaults(fd) {
+        return
+    }
     for pm in fd.params {
-        if pm.default_value != null {
-            copy_maybe_resolutions(pm.default_value, from, into)
-            has_default = true
+        copy_maybe_resolutions(pm.default_value, from, into)
+    }
+    into.lent_files[fd.span.start.file] = from
+}
+
+// Whether `fd` gives a parameter a default.
+has_defaults :: fn(fd: AST.FnDecl) -> bool = fd.params.any_match((p) -> p.default_value != null)
+
+// Publish the default resolutions of `fd`, which `owner` declares, into the modules of
+// the stage other than it.
+publish_to_others :: fn(
+    owner: TypedProgram, per_module: Map<string, TypedProgram>, fd: AST.FnDecl,
+) -> void {
+    for [_, into] in per_module {
+        if into.resolved.path != owner.resolved.path {
+            publish_default_resolutions(owner, into, fd)
         }
     }
-    if has_default {
-        into.lent_files[fd.span.start.file] = from
+}
+
+/// Publish the defaults of what the namespace imports of the project reach into each
+/// module: a call `P.f()` fills them from the module it is written in.
+///
+/// @param per_module  the modules of the stage.
+/// @param tables      the project's, their exports gathered.
+publish_namespace_defaults :: fn(
+    per_module: Map<string, TypedProgram>, tables: ProjectTables,
+) -> void {
+    targets :: Set<string> {}
+    targets.add_all(tables.import_targets.namespace_targets.values())
+    for id in targets {
+        owner :: tables.modules[id] else continue
+        exported :: tables.exported_fns[id] else continue
+        for decl in declarations_with_defaults(exported) {
+            publish_to_others(owner, per_module, decl)
+        }
     }
+}
+
+// The declarations among `exported` that give a parameter a default.
+declarations_with_defaults :: fn(exported: Map<string, FnCandidate[*]>) -> AST.FnDecl[] {
+    out: AST.FnDecl[*]: []
+    for [_, overloads] in exported {
+        for candidate in overloads {
+            decl :: candidate.decl else continue
+            if has_defaults(decl) {
+                out.push(decl)
+            }
+        }
+    }
+    return out
 }
 
 // ---- the walk -------------------------------------------------------------
@@ -135,22 +180,14 @@ copy_binding_resolutions :: fn(b: AST.LetBinding, from: TypedProgram, into: Type
     }
 }
 
-// One span the resolver keyed: a use, or a binding it introduced. A declaration
-// it names travels with its type, which the importing module may not see: a
-// private one, or one `from` imported from a module the importer does not.
-// Re-published each round, as an export's is, so a return inferred later
-// replaces the first. A local nothing rebinds is published as such: a closure
-// the default makes copies it rather than keep it in a cell, which a loop
-// variable cannot be given (its counter is a bare `let`).
+// One span the resolver keyed: a use, or a binding it introduced. A local nothing
+// rebinds is published as such: a closure the default makes copies it rather than keep
+// it in a cell, which a loop variable cannot be given (its counter is a bare `let`).
 copy_span :: fn(span: Span, from: TypedProgram, into: TypedProgram) -> void {
     key :: span.hash()
     sym :: from.resolved.idents[key] else return
     into.resolved.idents[key] = sym
     if sym.id in from.resolved.rebind_free {
         into.resolved.rebind_free.add(sym.id)
-    }
-    ty :: lookup_decl(sym, from)
-    if ty !is UnresolvedType {
-        into.external_types[sym.id] = ty
     }
 }

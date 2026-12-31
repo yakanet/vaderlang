@@ -370,7 +370,7 @@ observed_symbol :: fn(ctx: FnLowerCtx, verifier: CalleeVerifier, symbol: Symbol)
     if symbol.kind != .Fn {
         return ObservedIndirect {}
     }
-    return ObservedFn { .decl = ctx.typed.fn_decls[symbol.id], .name = symbol.name }
+    return ObservedFn { .decl = ctx.typed.project.fn_decls[symbol.id], .name = symbol.name }
 }
 
 // The calls `lowered` makes, outside the prelude of a block.

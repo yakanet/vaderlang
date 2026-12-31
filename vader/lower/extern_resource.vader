@@ -168,7 +168,7 @@ resource_fields :: fn(t: Type, typed: TypedProgram) -> ResourceField[] {
     if t !is StructType {
         return found
     }
-    declared :: typed.struct_fields[t.symbol.id] else return found
+    declared :: typed.project.struct_fields[t.symbol.id] else return found
     for [name, field] in declared {
         kind :: resource_kind(field.ty) else continue
         found.push(ResourceField { .name, .type = field.ty, .kind })

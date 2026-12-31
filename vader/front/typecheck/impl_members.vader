@@ -27,7 +27,7 @@ check_impl_members :: fn(
     if refuses_impl(trait_type.symbol, typed) {
         return
     }
-    trait_decl :: typed.trait_decls[trait_type.symbol.id] else return
+    trait_decl :: typed.project.trait_decls[trait_type.symbol.id] else return
     check_required_traits(id, trait_type, for_ty, typed, diags)
     for member in id.members {
         trait_method :: lookup_trait_method(trait_decl, member.name)
@@ -175,7 +175,7 @@ check_member_bounds :: fn(
     args :: with_trait_defaults(for_ty, trait_type.args, trait_type.symbol, typed)
     in_trait :: trait_param_bindings(trait_type.symbol, args, for_ty, typed)
     for i in 0..<own.len() {
-        asked :: typed.type_param_bound_traits[own[i].symbol.id] else continue
+        asked :: typed.project.type_param_bound_traits[own[i].symbol.id] else continue
         if asked.integer && !fits_integer_bound(from_trait[i], typed) {
             diags.push(bound_not_given(member, i, "Int"))
         }
@@ -193,7 +193,7 @@ check_member_bounds :: fn(
 trait_gives_bound :: fn(
     param: TypeParamType, wanted: TraitType, in_trait: Map<i32, Type>, typed: TypedProgram,
 ) -> bool {
-    bound :: typed.type_param_bound_traits[param.symbol.id] else return false
+    bound :: typed.project.type_param_bound_traits[param.symbol.id] else return false
     return bound.traits.any_match(
         (t) -> t.symbol.id == wanted.symbol.id
             && bound_args_fit(param, bound_instance(t, in_trait).args, wanted, typed),

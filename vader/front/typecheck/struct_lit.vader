@@ -1,7 +1,7 @@
 // vader/front/typecheck/struct_lit: StructLitExpr inference (`Point { x: 1 }`).
 //
 // Lowers `type_name` into a `StructType` (T3001 if it isn't one), looks
-// up the struct's fields via `typed.struct_fields`, and checks each item.
+// up the struct's fields via `typed.project.struct_fields`, and checks each item.
 // Returns the struct type.
 
 module "vader/front/typecheck"
@@ -82,7 +82,7 @@ reject_unmet_struct_bounds :: fn(
     if st.args.len() == 0 {
         return
     }
-    bounds :: typed.struct_bounds[st.symbol.id] else return
+    bounds :: typed.project.struct_bounds[st.symbol.id] else return
     unmet :: first_unmet_bound(st.args, bounds, typed) else return
     detail :: unmet_bound_detail(unmet.bound.name, st.symbol.name, unmet.required, unmet.reason)
     diags.push(typecheck_error(.TraitNotSatisfied, span, detail))
@@ -110,7 +110,7 @@ check_struct_items :: fn(
         }
         return st
     }
-    decl :: typed.struct_decls[st.symbol.id]
+    decl :: typed.project.struct_decls[st.symbol.id]
     provided: string[*]: []
     // The fields the spreads of a base give, made at the first one.
     covered: string[*] | null = null
@@ -167,7 +167,7 @@ name_positional_values :: fn(
     if !items.all_match(AST.is_positional) {
         return false
     }
-    fields :: typed.struct_fields[st.symbol.id] else return false
+    fields :: typed.project.struct_fields[st.symbol.id] else return false
     names :: fields.keys().collect()
     if items.len() != names.len() {
         listed :: names.map((name) -> "`${name}`").join(", ")
@@ -243,7 +243,7 @@ base_spread_fields :: fn(
     if !is_assignable(got, base) {
         return null
     }
-    fields :: typed.struct_fields[got.symbol.id] else return null
+    fields :: typed.project.struct_fields[got.symbol.id] else return null
     return fields.keys().collect()
 }
 
@@ -295,7 +295,7 @@ check_field_value :: fn(
 check_missing_fields :: fn(
     span: Span, st: StructType, provided: string[], typed: TypedProgram, diags: Diagnostic[*],
 ) -> void {
-    fields :: typed.struct_fields[st.symbol.id] else return
+    fields :: typed.project.struct_fields[st.symbol.id] else return
     missing: string[*]: []
     for [name, field] in fields {
         if field.decl.default == null && name !in provided {

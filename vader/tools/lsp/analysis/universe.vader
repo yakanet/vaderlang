@@ -104,17 +104,20 @@ export universe_for :: fn(state: ServerState, file_path: string) -> Universe | n
 // module's name: its tables key a module by its folder.
 libraries_by_name :: fn(project: LoadedProject, typed: TypedProgram) -> Map<string, LibraryModule> {
     out :: Map<string, LibraryModule> {}
-    for [id, loaded] in project.modules {
-        exports :: typed.namespace_exports[id] else continue
+    for id in typed.project.import_targets.namespace_targets.values() {
+        loaded :: project.modules[id] else continue
+        if loaded.module.module_name in out {
+            continue
+        }
         listed: LibraryExport[*]: []
-        for [name, ty] in exports {
+        for [name, ty] in namespace_exports_of(id, project, typed) {
             listed.push(LibraryExport {
                 .name,
                 .folded = name.to_lower(),
                 .is_fn = ty is FnType,
             })
         }
-        fns :: typed.namespace_fn_overloads[id] else Map<string, FnCandidate[*]> {}
+        fns :: typed.project.exported_fns[id] else Map<string, FnCandidate[*]> {}
         out[loaded.module.module_name] = LibraryModule { .exports = listed, .fns }
     }
     return out
