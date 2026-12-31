@@ -1,0 +1,16 @@
+// C4009: a `@comptime` constant depends on what the functions its value calls read, though
+// its own value names none of it. `A` and `B` read each other, a cycle reported once with
+// its path, and `C` reads itself.
+module "snippet"
+
+export A: i32: @comptime first()
+
+export B: i32: @comptime second()
+
+export C: i32: @comptime next()
+
+first :: fn() -> i32 = B + 1
+
+second :: fn() -> i32 = A + 1
+
+next :: fn() -> i32 = C + 1

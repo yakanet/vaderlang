@@ -1,15 +1,35 @@
-// A `@c_struct` field with no C representation: T3050.
-//
-// The shim copies a mirror field by field into a real C struct. A `string`
-// field has nothing to copy: it would hand C the atom ID, through a cast `cc`
-// accepts, and the value would be wrong at run time with no build ever saying so.
+// T3050: a `@c_struct` field C has no representation for. The mirror is copied field by
+// field into a C struct, so each field must be the bytes C expects there:
+// - a `string` holds an atom, not a `char*`;
+// - an array member is held in place, so only a `T[N]` of numbers gives its size;
+// - an enum with variant data stores its variant's rank, not the value after `=`;
+// - an enum of inferred width changes size when a variant is added.
 module "snippet"
 
 PROCESS :: CLibrary { .headers = ["helper.h"] }
 
-@c_struct(PROCESS, "struct holder")
-Holder :: struct { name: string, n: i32 }
+StatusInfo :: struct { reason: string }
 
-@extern(PROCESS) show :: fn(@c(.Reads) h: Holder) -> i32
+HttpStatus :: enum(StatusInfo) {
+    Ok       { .reason = "OK" }        = 200,
+    NotFound { .reason = "Not Found" } = 404,
+}
+
+Mode :: enum {
+    Quiet,
+    Loud,
+}
+
+@c_struct(PROCESS, "struct entry")
+Entry :: struct {
+    kind:   u8
+    name:   string
+    bytes:  u8[*]
+    tags:   string[4]
+    status: HttpStatus
+    mode:   Mode
+}
+
+@extern(PROCESS) show :: fn(@c(.Reads) e: Entry) -> i32
 
 main :: fn() -> i32 { return 0 }

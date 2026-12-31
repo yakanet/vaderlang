@@ -1,2 +1,5 @@
-[5:5] error[T3015] `break` / `continue` only allowed inside a loop: `break` / `continue` only allowed inside a loop
-[6:5] warning[W0002] unreachable code: code after a divergent statement
+[15:15] error[T3015] `break` / `continue` only allowed inside a loop: `break` / `continue` only allowed inside a loop
+[23:17] error[T3015] `break` / `continue` only allowed inside a loop: `break` / `continue` only allowed inside a loop
+[34:5] error[T3015] `break` / `continue` only allowed inside a loop: `break` / `continue` only allowed inside a loop
+[35:5] warning[W0002] unreachable code: code after a divergent statement
+[9:24] error[T3015] `break` / `continue` only allowed inside a loop: `break` / `continue` only allowed inside a loop

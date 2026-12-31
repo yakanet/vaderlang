@@ -1,1 +1,3 @@
-[6:29] error[P1039] a `match` header binds one constant name: write `match r :: ...`
+[12:37] error[P1039] a `match` header binds one constant name: write `match r :: ...`
+[7:38] error[P1039] a `match` header binds one constant name: name the scrutinee first: `match r :: ...`
+[8:16] error[R2006] unresolved identifier: `r`

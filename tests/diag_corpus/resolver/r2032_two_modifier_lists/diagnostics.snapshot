@@ -1,2 +1,0 @@
-[6:1] error[R2032] the same path is imported twice in one file: `std/console`
-    [tests/diag_corpus/resolver/r2032_two_modifier_lists/_main.vader:5:1] `std/console` is first imported here

@@ -1,7 +1,36 @@
-// `break` at top level of a fn body: T3015.
+// T3015: a `break` no loop of its own function holds. One at the top of a body, one as the
+// fallback of an `else`, and one in a loop but inside a `defer` or a lambda, each of which
+// runs as a function of its own.
 module "snippet"
 
+maybe :: fn(i: i32) -> i32 | null = if i > 0 { i } else { null }
+
+in_a_fallback :: fn() -> i32 {
+    x :: maybe(0) else break
+    return x
+}
+
+in_a_defer :: fn() -> void {
+    for x in [1, 2, 3] {
+        defer break
+    }
+}
+
+in_a_lambda :: fn() -> void {
+    for x in [1, 2, 3] {
+        g :: () -> {
+            if x > 1 {
+                break
+            }
+        }
+        g()
+    }
+}
+
 main :: fn() -> i32 {
+    in_a_defer()
+    in_a_lambda()
+    in_a_fallback()
     break
     return 0
 }

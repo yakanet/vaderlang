@@ -1,0 +1,21 @@
+// T3063: an assigned value must fit its target: a local, an element of an array, a field
+// and a value of a map.
+module "snippet"
+
+import "std/collections"
+
+Box :: struct {
+    value: i32
+}
+
+main :: fn() -> i32 {
+    y := 5
+    y = "nope"
+    arr: i32[]: [1, 2, 3]
+    arr[0] = "nope"
+    b :: Box { .value = 1 }
+    b.value = "nope"
+    m :: Map<string, i32> {}
+    m["k"] = "nope"
+    return 0
+}

@@ -1,7 +1,9 @@
-// A distinct with its own `Index` but no `IndexSet` writes into its backing array :
-// the slot is the backing's `i32`, not the `string` its `at` reads, so storing a
-// string is T3063, and the index of an array store must be an integer.
+// T3063: an index write into a distinct over an array stores into its backing array, so
+// the value must fit the backing's `i32`: on a distinct with no `Index` of its own, and on
+// one whose `at` reads a `string` but which has no `IndexSet`.
 module "snippet"
+
+Ids :: i32[*]
 
 Names :: i32[*]
 
@@ -10,6 +12,8 @@ Names implements Index<i64, string> {
 }
 
 main :: fn() -> i32 {
+    ids: Ids: [1, 2, 3]
+    ids[0] = "oops"
     n: Names: Names([1, 2])
     n[0] = "oops"
     n[1] = 5

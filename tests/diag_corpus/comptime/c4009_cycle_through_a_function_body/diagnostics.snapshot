@@ -1,1 +1,0 @@
-[5:8] error[C4009] comptime evaluation depends on itself: A -> A

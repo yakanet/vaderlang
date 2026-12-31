@@ -1,5 +1,6 @@
 // A file imports a path once, whatever the forms: twice the bare wildcard, a wildcard
-// beside a namespace alias, two aliases. R2032 flags each import after the first.
+// beside a namespace alias, two aliases, a wildcard beside a modifier list, two modifier
+// lists. R2032 flags each import after the first.
 module "snippet"
 
 import "std/console"
@@ -8,8 +9,13 @@ import "std/math"
 M :: import "std/math"
 A :: import "std/string"
 B :: import "std/string"
+import "std/path"
+import "std/path" { EMPTY_PATH as _ }
+import "std/time" { millis as _ }
+import "std/time" { seconds as _ }
 
 main :: fn() -> i32 {
     println("${abs(-1)} ${M.PI} ${A.trim(" a ")} ${B.trim(" b ")}")
+    println("${"a/b".to_path()} ${1.nanos()}")
     return 0
 }

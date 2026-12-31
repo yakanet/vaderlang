@@ -1,9 +1,43 @@
-// `.Bogus` doesn't exist on `Color`: T3027.
+// T3027: a variant its enum does not declare. In an expression: a typed declaration, and
+// an argument naming a variant of another enum. In a pattern: a whole arm, an alternative,
+// and an arm over a union, none of whose enums declares it.
 module "snippet"
 
 Color :: enum { Red, Green, Blue }
 
+@allow_unused
+Fruit :: enum { Apple, Banana, Cherry }
+
+Light :: enum { Off, On }
+
+is_red :: fn(c: Color) -> bool = c == .Red
+
+describe :: fn(c: Color) -> string = match c {
+    .Red   -> "red"
+    .Green -> "green"
+    .Blue  -> "blue"
+    .Bogus -> "bogus"
+}
+
+is_warm :: fn(c: Color) -> bool = @partial match c {
+    .Red | .Orange -> true
+    _              -> false
+}
+
+one_enum :: fn(c: Color | null) -> i32 = @partial match c {
+    .Gren -> 1
+    _     -> 2
+}
+
+two_enums :: fn(c: Color | Light) -> i32 = @partial match c {
+    .Gren -> 1
+    _     -> 2
+}
+
 main :: fn() -> i32 {
     c: Color: .Bogus
-    return 0
+    is_red(.Banana)
+    describe(.Red)
+    is_warm(.Red)
+    return one_enum(null) + two_enums(.Off)
 }

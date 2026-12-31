@@ -1,0 +1,2 @@
+[6:10] error[L0006] malformed numeric literal: underscore not allowed here
+[7:10] error[L0006] malformed numeric literal: typed numeric suffix `i32` is no longer supported (the literal coerces from context)

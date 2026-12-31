@@ -1,1 +1,7 @@
-[7:16] error[T3027] unknown enum variant: `Bogus` is not a variant of Color
+[19:6] error[T3027] unknown enum variant: `Bogus` is not a variant of Color
+[23:13] error[T3027] unknown enum variant: `Orange` is not a variant of Color
+[28:6] error[T3027] unknown enum variant: `Gren` is not a variant of Color
+    help: write `Green`
+[33:6] error[T3027] unknown enum variant: `Gren` is not a variant of an enum of Color | Light
+[38:16] error[T3027] unknown enum variant: `Bogus` is not a variant of Color
+[39:13] error[T3027] unknown enum variant: `Banana` is not a variant of Color

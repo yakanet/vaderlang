@@ -167,10 +167,6 @@
     "leakedNodes": 0,
     "leakedBytes": 0
   },
-  "namespace_import": {
-    "leakedNodes": 0,
-    "leakedBytes": 0
-  },
   "null_blockres": {
     "leakedNodes": 0,
     "leakedBytes": 0

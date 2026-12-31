@@ -1,0 +1,20 @@
+// T3050: where an `@extern` comes from is a `CLibrary` or a `WasmInterface` constant: a
+// string naming a library, a function and a constant of another type are refused.
+module "snippet"
+
+NOT_A_LIBRARY :: 42
+
+library :: fn() -> i32 = 1
+
+@extern("c", "abs")
+from_a_string :: fn(x: i32) -> i32
+
+@extern(library, "abs")
+from_a_function :: fn(x: i32) -> i32
+
+@extern(NOT_A_LIBRARY, "abs")
+from_an_integer :: fn(x: i32) -> i32
+
+main :: fn() -> i32 {
+    return from_a_string(-1) + from_a_function(-1) + from_an_integer(-1) + library()
+}

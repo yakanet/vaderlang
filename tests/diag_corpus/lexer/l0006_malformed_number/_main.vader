@@ -1,0 +1,9 @@
+// L0006: two underscores in a row in a numeric literal, and a literal with a type suffix,
+// which Vader has none of: a literal takes its type from its context.
+module "snippet"
+
+main :: fn() -> i32 {
+    x :: 1__0
+    y :: 42i32
+    return x + y
+}

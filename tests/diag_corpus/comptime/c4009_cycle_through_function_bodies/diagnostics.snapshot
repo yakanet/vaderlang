@@ -1,0 +1,2 @@
+[10:8] error[C4009] comptime evaluation depends on itself: C -> C
+[6:8] error[C4009] comptime evaluation depends on itself: A -> B -> A

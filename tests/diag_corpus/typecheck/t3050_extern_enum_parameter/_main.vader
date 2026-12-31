@@ -1,0 +1,32 @@
+// T3050: an enum an `@extern` parameter cannot take. One whose width is inferred, with
+// variant data or without, changes width when a variant is added, so C cannot be told it.
+// One with variant data crosses through a wrapper that converts its rank to its written
+// value, and a wrapper cannot pass on a callback: C calls only a named function.
+module "snippet"
+
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
+StatusInfo :: struct { reason: string }
+
+Direction :: enum {
+    North,
+    South,
+}
+
+InferredStatus :: enum(StatusInfo) {
+    Ok       { .reason = "OK" }        = 200,
+    NotFound { .reason = "Not Found" } = 404,
+}
+
+HttpStatus :: enum(StatusInfo, i32) {
+    Ok       { .reason = "OK" }        = 200,
+    NotFound { .reason = "Not Found" } = 404,
+}
+
+@extern(PROCESS) turn :: fn(direction: Direction) -> i32
+
+@extern(PROCESS) send_status :: fn(status: InferredStatus) -> i32
+
+@extern(PROCESS) on_status :: fn(status: HttpStatus, handler: fn(i32) -> i32) -> i32
+
+main :: fn() -> i32 { return 0 }

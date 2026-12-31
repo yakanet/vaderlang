@@ -1,6 +1,6 @@
 # Negative diagnostic corpus
 
-Mini snippets that each provoke one specific compiler diagnostic, so that
+Mini snippets that each provoke the cases of one compiler diagnostic, so that
 every allocated code has something pinning the code it *actually* emits.
 The positive snippets under `tests/snippets/` carry their diagnostics
 inside the per-stage snapshots already; this corpus exists for the error
@@ -27,14 +27,20 @@ A fixture may carry extra files next to `_main.vader` (`lib.vader`,
 cycles, duplicate import bindings, cross-module visibility.
 
 Directory names use the lowercased code (`t3001_type_mismatch`,
-`l0006_typed_suffix_removed`). Some names are historical labels from the
+`l0006_malformed_number`). Some names are historical labels from the
 TS reference; where the native compiler emits a renumbered code, the
 committed snapshot records the code actually emitted, which keeps the
 divergence visible instead of hidden.
 
 ## Adding a fixture
 
-Every newly allocated diagnostic code gets one. Write the smallest `_main.vader` that trips the code, run
+Every newly allocated diagnostic code gets one.
+
+The cases of one code that follow one rule share a fixture, whose header states the
+rule: add a case to it rather than a folder beside it. A code gets a second fixture for
+another rule, or when one case would keep another from being reported.
+
+Write the smallest `_main.vader` that trips the code, run
 `tools/testrunner/build/release-<host>/testrunner --update --phases=diagnostics`
 from the root of the repository, and **read the generated snapshot**:
 if it contains a code you didn't intend, an earlier phase fired first and

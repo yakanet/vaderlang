@@ -1,8 +1,0 @@
-module "snippet"
-
-console :: import "std/console"
-
-main :: fn() -> i32 {
-    console.println("hi")
-    return 0
-}

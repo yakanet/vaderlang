@@ -1,0 +1,22 @@
+// T3070: a module constant is frozen all the way down, so a write is an error whatever
+// path reaches it: a field, a field of a field, an element, and a field or an element as
+// the target of a destructuring assignment.
+module "snippet"
+
+Child :: struct { count: i32 }
+
+Cfg :: struct { child: Child, width: i32 }
+
+CFG :: Cfg { .child = Child { .count = 2 }, .width = 1 }
+
+WORDS :: ["fn", "if", "else"]
+
+main :: fn() -> i32 {
+    y := 0
+    CFG.width = 99
+    CFG.child.count = 0
+    WORDS[0] = "z"
+    [CFG.width, y] = [7, 8]
+    [WORDS[1], y] = ["a", 8]
+    return y
+}

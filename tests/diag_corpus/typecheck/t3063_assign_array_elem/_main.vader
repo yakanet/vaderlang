@@ -1,8 +1,0 @@
-// Writing a `string` into an `i32[]` element: T3063.
-module "snippet"
-
-main :: fn() -> i32 {
-    arr: i32[]: [1, 2, 3]
-    arr[0] = "nope"
-    return 0
-}
