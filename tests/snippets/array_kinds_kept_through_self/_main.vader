@@ -1,0 +1,45 @@
+// An impl on a slice serves an array of any kind, whose `Self` is the slice: a member
+// called on an `i32[*]` gives an `i32[]`, a bound takes the slice. One on `T[]` keeps the
+// kind of the elements. A generic member may name the argument of its trait in its own
+// bound.
+
+module "snippet"
+
+import "std/console"
+
+Dup :: trait { dup :: fn(self) -> Self }
+
+Keep :: trait { keep :: fn(self) -> Self }
+
+i32[] implements Dup { dup :: fn(self) -> i32[] = self[0..<1] }
+
+T[] implements<T> Keep { keep :: fn(self) -> T[] = self }
+
+kept :: fn<T: Keep>(x: T) -> T = x.keep()
+
+twice :: fn<T: Dup>(x: T) -> T = x.dup()
+
+Source :: trait<T> { get :: fn(self) -> T }
+Feeder :: trait<T> { feed :: fn<U: Source<T>>(self, from: U) -> T }
+
+Seven :: struct {}
+Seven implements Source<i32> -> 7
+
+Doubles :: struct {}
+Doubles implements Feeder<i32> { feed :: fn<U: Source<i32>>(self, from: U) -> i32 = from.get() * 2 }
+
+held :: fn(x: Iterator<i32[*]> | string) -> string = if x is Iterator<i32[]> { "rows" } else { x }
+
+main :: fn() -> i32 {
+    grown: i32[*]: [1, 2]
+    grown.push(3)
+    direct :: grown.dup()
+    bound :: twice<i32[]>(grown)
+    println("${direct.len()} ${bound.len()} ${grown.len()}")
+    println("${Doubles {}.feed(Seven {})}")
+    rows: i32[*][]: kept<i32[*][]>([grown])
+    rows[0].push(4)
+    println("${rows[0].len()}")
+    println(held("none"))
+    return 0
+}

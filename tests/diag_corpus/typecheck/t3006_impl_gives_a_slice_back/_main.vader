@@ -1,0 +1,29 @@
+// An impl written on a slice gives a slice back as `Self`: an array of another kind, a
+// distinct over one or an instance that holds one does not meet the bound. `kept` binds
+// the slice, and a trait that gives no `Self` back takes any kind.
+module "snippet"
+
+Dup :: trait { dup :: fn(self) -> Self }
+Total :: trait { total :: fn(self, other: Self) -> i64 }
+
+export Box :: struct<T> { value: T }
+export Row :: i32[*]
+
+i32[] implements Dup { dup :: fn(self) -> i32[] = self[0..<1] }
+i32[] implements Total { total :: fn(self, other: i32[]) -> i64 = self.len() + other.len() }
+Box<i32[]> implements Dup { dup :: fn(self) -> Box<i32[]> = self }
+
+twice :: fn<T: Dup>(x: T) -> T = x.dup()
+both :: fn<T: Total>(x: T) -> i64 = x.total(x)
+
+Holder :: struct<T: Dup> { value: T }
+
+export grows :: fn(xs: i32[*]) -> i32[*] = twice(xs)
+export fixed :: fn(xs: i32[3]) -> i32[3] = twice(xs)
+export distinct_over :: fn(row: Row) -> Row = twice(row)
+export instance :: fn(box: Box<i32[*]>) -> Box<i32[*]> = twice(box)
+export held :: fn(xs: i32[*]) -> i64 = Holder<i32[*]> { .value = xs }.value.len()
+
+export kept :: fn(xs: i32[*]) -> i64 = twice<i32[]>(xs).len() + both(xs)
+
+main :: fn() -> i32 = 0

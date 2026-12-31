@@ -19,7 +19,7 @@ double_rank :: fn(n: Named) -> i64 = n.rank * 2
 describe :: fn<T>(p: Point | null, v: T) -> string = match p {
     is Point { x } if v is Named  -> "${v.name} ${double_rank(v)} ${x}"
     is Point { x } if v is f64    -> "float ${v * 2.0} ${x}"
-    is Point { x } if v is i64[*] -> "array ${v[0]} ${x}"
+    is Point { x } if v is i64[]  -> "array ${v[0]} ${x}"
     is Point                      -> "other"
     is null                       -> "no point"
 }

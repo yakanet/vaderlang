@@ -51,6 +51,7 @@ holds<string>(5)                     // false
 
 - On a generic struct, the test tells instances apart when every type argument is a primitive, an enum or a distinct type.
 - A test on an instance whose type argument is any other reference type, or a type parameter a reference type may bind, is an error (§*Unions*): test the field that holds it instead.
+- A test that names a kind of array, as `x is i32[*]`, is an error where `x` may hold another kind (§*Arrays*).
 - A generic function may test its own type parameters, against what the call binds them to, through generic callers too.
 - An impl member may test its own type parameters, but not those of its impl: testing one, or handing one to a function that tests it, is an error.
 - An arm whose `is T` can never hold is an error, as in an `if`.

@@ -63,22 +63,117 @@ instance_fits :: fn(
     decl :: typed.trait_decls[from.symbol.id] else return false
     at_from :: type_param_bindings(decl.type_params, from.args, typed)
     at_to :: type_param_bindings(decl.type_params, to.args, typed)
-    inner :: [...pending, InstancePair { .from, .to }]
+    return unfit_member(
+        from.symbol,
+        (t) -> substitute_map(t, at_from),
+        (t) -> substitute_map(t, at_to),
+        [...pending, InstancePair { .from, .to }],
+        typed,
+    ) == null
+}
+
+/// What keeps an array, or a type that holds one, from the bound `required` ; null when
+/// nothing does. Its impl is written on slices, so `Self` holds them there: a member that
+/// gives a `Self` back gives a slice, where the bound promises the `i32[*]` its parameter
+/// is bound to.
+///
+/// @param arg  the type bound to the parameter, whose every variant is held to it.
+/// @return     the end of a sentence, or null.
+slice_given_back :: fn(arg: Type, required: TraitType, typed: TypedProgram) -> string | null {
+    for variant in union_variants(arg) else [arg] {
+        [held, served] :: served_as(variant, trait_key_of(required.symbol), typed) else continue
+        if equals_type(served, held) {
+            continue
+        }
+        member :: unfit_member(
+            required.symbol,
+            (t) -> substitute_self(t, served),
+            (t) -> substitute_self(t, held),
+            [],
+            typed,
+        ) else continue
+        return "`${display_type(variant)}` implements it as `${display_type(served)}`, "
+            + "which `${member}` gives back ; bind the parameter to `${display_type(served)}`"
+    }
+    return null
+}
+
+// The type `t` is to the impls of `trait_key`, itself or the backing of a distinct with no
+// impl of its own, and what `Self` is in the impl that serves it: `Box<i32[]>` for a
+// `Box<i32[*]>`, `i32[*][]` for an `i32[*][*]` in one on `T[]`. Null for a type whose impl
+// is written on no array.
+served_as :: fn(t: Type, trait_key: string, typed: TypedProgram) -> [Type, Type] | null {
+    if t is DistinctType && !struct_implements_trait(t, trait_key, typed) {
+        return served_as(t.backing, trait_key, typed)
+    }
+    if t is ArrayType | StructType && has_instance_impl(t, trait_key, typed) {
+        return [t, slices_within(t)]
+    }
+    return if t is ArrayType { [t, mk_array(t.element)] } else { null }
+}
+
+// The first member of the trait `sym`, read by `at_from`, that does not go where the same
+// member read by `at_to` is expected ; null when they all do.
+unfit_member :: fn(
+    sym: Symbol,
+    at_from: fn(Type) -> Type,
+    at_to: fn(Type) -> Type,
+    pending: InstancePair[],
+    typed: TypedProgram,
+) -> string | null {
+    decl :: typed.trait_decls[sym.id] else return null
     for m in decl.members {
-        member :: trait_member_type(from.symbol.id, m, typed)
-        given :: substitute_map(member.return_type, at_from)
-        if !kind_fits(given, substitute_map(member.return_type, at_to), inner, typed) {
-            return false
+        member :: trait_member_type(sym.id, m, typed)
+        if !kind_fits(at_from(member.return_type), at_to(member.return_type), pending, typed) {
+            return m.name
         }
         // What the member takes, its own type parameters' bounds included, goes the
         // other way.
         for p in [...member.params, ...own_bounds(member, typed)] {
-            if !kind_fits(substitute_map(p, at_to), substitute_map(p, at_from), inner, typed) {
-                return false
+            if !kind_fits(at_to(p), at_from(p), pending, typed) {
+                return m.name
             }
         }
     }
-    return true
+    return null
+}
+
+/// Whether a value held as `t`, but for the kinds of its arrays, is a `t` whichever they
+/// are: an `Iterator<i32[]>`, as an array of any kind goes where a slice is expected.
+/// The three kinds are held alike, so no run-time test tells them apart.
+///
+/// @param t  a type an `is` tests.
+is_any_array_kind :: fn(t: Type, typed: TypedProgram) -> bool {
+    // A tuple is never written, so each of its elements answers for itself.
+    if t is TupleType {
+        return t.elements.all_match((element) -> is_any_array_kind(element, typed))
+    }
+    return each_array_kind(t).all_match((held) -> kind_fits(held, t, [], typed))
+}
+
+// `t` with its arrays all slices, all growing, all of a length no type names.
+each_array_kind :: fn(t: Type) -> Type[] = [
+    arrays_within(t, mk_array),
+    arrays_within(t, mk_dynamic_array),
+    arrays_within(t, (element) -> mk_fixed_array(element, -1)),
+]
+
+/// Whether a value of `held`, no union, may pass the run-time test of `tested`, no union
+/// either, with its arrays of another kind than `tested` names.
+///
+/// @param held    the type of the tested value, or one of its variants.
+/// @param tested  the type tested, or one of its variants.
+may_pass_at_another_kind :: fn(held: Type, tested: Type, typed: TypedProgram) -> bool {
+    if equals_type(slices_within(held), slices_within(tested)) {
+        return !kind_fits(held, tested, [], typed)
+    }
+    if held is TraitType | AnyType | TypeParamType | SelfType {
+        return !is_any_array_kind(tested, typed)
+    }
+    return tested is TraitType && !implements_trait_instance(held, tested, typed)
+        && each_array_kind(tested).any_match(
+            (t) -> t is TraitType && implements_trait_instance(held, t, typed),
+        )
 }
 
 // The traits the type parameters `member` declares are bounded by.

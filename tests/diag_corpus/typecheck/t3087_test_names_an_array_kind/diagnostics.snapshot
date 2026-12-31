@@ -1,0 +1,8 @@
+[13:62] error[T3087] types held alike at run time cannot be told apart: `Iterator<i32[*]>` would match its arrays of any kind, a slice included ; test `Iterator<i32[]>`
+[14:65] error[T3087] types held alike at run time cannot be told apart: `Iterator<i32[*]>` would match its arrays of any kind, a slice included ; test `Iterator<i32[]>`
+[15:53] error[T3087] types held alike at run time cannot be told apart: `Iterator<i32[2]>` would match its arrays of any kind, a slice included ; test `Iterator<i32[]>`
+[18:5] error[T3087] types held alike at run time cannot be told apart: `Iterator<i32[*]>` would match its arrays of any kind, a slice included ; test `Iterator<i32[]>`
+[26:18] error[T3087] types held alike at run time cannot be told apart: `Iterator<i32[*]>` would match its arrays of any kind, a slice included ; test `Iterator<i32[]>`, in the test against `Iterator<T>` of `gives`
+[26:5] error[T3087] types held alike at run time cannot be told apart: `i32[*]` would match its arrays of any kind, a slice included ; test `i32[]`, in the test against `i32[*]` of `grows`
+[32:17] error[T3087] types held alike at run time cannot be told apart: `i32[*]` would match its arrays of any kind, a slice included ; test `i32[]`, in the test against `T` of `take`
+[35:57] error[T3087] types held alike at run time cannot be told apart: `i32[][]` would match its arrays of any kind, a slice included

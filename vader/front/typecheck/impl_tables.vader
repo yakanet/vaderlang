@@ -496,7 +496,8 @@ impl_bound_note :: fn(unmet: UnmetBound) -> string {
 /// must implement the trait at its arguments. The generic body dispatches a union and a
 /// trait value by the tag of the value, so a union must also keep each variant's impl
 /// once boxed, and the trait must have no member the tag alone cannot dispatch
-/// (`undispatched_member`). The one rule a generic call, a struct literal and a bounded
+/// (`undispatched_member`), nor one that gives a slice back for an array of another kind
+/// (`slice_given_back`). The one rule a generic call, a struct literal and a bounded
 /// impl's member are held to.
 ///
 /// @param arg       the type bound to the parameter.
@@ -516,7 +517,8 @@ unmet_bound_reason :: fn(
             return "`${display_type(arg)}` boxes its `${lost.name}` as the backing, whose impl would run"
         }
     }
-    return undispatched_member(required, arg, typed)
+    given_back :: slice_given_back(arg, required, typed)
+    return if given_back != null { given_back } else { undispatched_member(required, arg, typed) }
 }
 
 // A bound of a generic impl or struct that one of `t`'s arguments leaves unmet.
@@ -905,18 +907,19 @@ export subtract_type_with_impls :: fn(from: Type, removed: Type, typed: TypedPro
 }
 
 /// Whether a run-time test `is <trait>` admits a value of `variant`, the tested
-/// value's type or one of its variants : the trait itself, or a type implementing
-/// it. A struct is tested by its base's impls, as the run-time lookup does ; any
-/// other type is resolved when the test is lowered (`trait_test_type`), its bounds
-/// and an enum's built-in `Equals` and `Hash` counted. The narrowing a test leaves
-/// (`subtract_type_with_impls`) and the test that runs both read it, so they agree.
+/// value's type or one of its variants : the trait itself, at arguments that go
+/// where the tested ones do, or a type implementing it. A struct is tested by its
+/// base's impls, as the run-time lookup does ; any other type is resolved when the
+/// test is lowered (`trait_test_type`), its bounds and an enum's built-in `Equals`
+/// and `Hash` counted. The narrowing a test leaves (`subtract_type_with_impls`) and
+/// the test that runs both read it, so they agree.
 ///
 /// @param variant  the type, or the variant, the value may have.
 /// @param tested   the trait tested.
 /// @param typed    the module checking the test ; its tables carry every impl it sees.
 export trait_test_admits :: fn(variant: Type, tested: TraitType, typed: TypedProgram) -> bool {
-    if equals_type(tested, variant) {
-        return true
+    if variant is TraitType && variant.symbol.id == tested.symbol.id {
+        return trait_args_fit(variant.args, tested.args, tested.symbol, typed)
     }
     trait_key :: trait_key_of(tested.symbol)
     if variant is StructType {

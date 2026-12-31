@@ -1284,12 +1284,40 @@ check_is_test_target :: fn(
     if observes {
         observe_type_param_test(scrutinee, tested, span, typed, diags)
     } else if scrutinee != null {
-        if type_contains_type_param(scrutinee) {
+        // An impl member keeps no body per instance: its parameters stay open.
+        per_instance :: type_contains_type_param(scrutinee) && typed.enclosing_impl == 0
+        if per_instance {
             note_type_param_test(typed, scrutinee, tested, span)
-        } else {
-            shares_tag(scrutinee, span, diags)
+        } else if !shares_tag(scrutinee, span, diags) && !never_meet(scrutinee, tested, typed) {
+            misses_array_kind(scrutinee, tested, span, typed, diags)
         }
     }
+}
+
+// T3087 when a `scrutinee` may pass the test of `tested` with an array of another kind
+// than `tested` names, which it would then be read as. True when reported.
+misses_array_kind :: fn(
+    scrutinee: Type,
+    tested: Type,
+    span: Span,
+    typed: TypedProgram,
+    diags: Diagnostic[*],
+    context: string = "",
+) -> bool {
+    if !any_type(tested, (t) -> t is ArrayType) {
+        return false
+    }
+    for t in union_variants(tested) else [tested] {
+        for held in union_variants(scrutinee) else [scrutinee] {
+            if may_pass_at_another_kind(held, t, typed) {
+                diags.push(typecheck_error(.IsTestOnSharedInstance, span,
+                    "`${display_type(t)}` would match its arrays of any kind, a slice included"
+                        + "${slices_hint(t, typed)}${context}"))
+                return true
+            }
+        }
+    }
+    return false
 }
 
 // T3087 when the generic struct instance `variant` has a type argument that
@@ -1317,6 +1345,12 @@ refuses_shared_argument :: fn(
 
 bound_per_impl :: fn(t: Type, typed: TypedProgram) -> bool =
     t is TypeParamType && t.symbol.id in typed.default_body_params
+
+// What to test instead of `t` : the same type over slices, where an array of any kind goes.
+slices_hint :: fn(t: Type, typed: TypedProgram) -> string {
+    slices :: slices_within(t)
+    return if is_any_array_kind(slices, typed) { " ; test `${display_type(slices)}`" } else { "" }
+}
 
 // Mark the fn whose body tests `tested`, a type parameter, as observing it, and
 // note the test for its instances ; T3087 inside an impl member, for a parameter of
@@ -1375,9 +1409,9 @@ check_is_overlap :: fn(
     diags: Diagnostic[*],
     context: string = "",
 ) -> void {
-    if !is_overlap_checkable(scrut)  { return }
-    if !is_overlap_checkable(tested) { return }
-    if may_overlap(scrut, tested, typed) { return }
+    if !never_meet(scrut, tested, typed) {
+        return
+    }
     diags.push(
         typecheck_error(
             .UnreachableIsTest,
@@ -1386,6 +1420,10 @@ check_is_overlap :: fn(
         ),
     )
 }
+
+// Whether no value of `scrut` is a `tested`, as far as the two types tell.
+never_meet :: fn(scrut: Type, tested: Type, typed: TypedProgram) -> bool =
+    is_overlap_checkable(scrut) && is_overlap_checkable(tested) && !may_overlap(scrut, tested, typed)
 
 // Whether a value of `scrut` may be a `tested` : they share a variant, a trait among
 // `scrut`'s variants holds one, or `tested` names a type parameter that some binding

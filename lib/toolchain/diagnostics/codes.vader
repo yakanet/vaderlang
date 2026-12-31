@@ -109,7 +109,7 @@ export TypecheckCode :: enum(CodeInfo) {
     EnumDataNotStruct               { .id = "T3084", .message = "enum variant data must be a struct" },
     VariantDataWithoutEnumData      { .id = "T3085", .message = "variant data on an enum whose header declares none" },
     UnionLosesVariantIdentity       { .id = "T3086", .message = "a union variant boxed as its representation cannot dispatch through a trait" },
-    IsTestOnSharedInstance          { .id = "T3087", .message = "the instances of a generic that share one body cannot be told apart" },
+    IsTestOnSharedInstance          { .id = "T3087", .message = "types held alike at run time cannot be told apart" },
     NotIterable                     { .id = "T3088", .message = "not iterable" },
     AmbiguousLiteralInUnion         { .id = "T3089", .message = "literal could take several members of the union" },
     ImplPartlyGeneric               { .id = "T3090", .message = "an impl is on a partly generic type" },

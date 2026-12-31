@@ -38,6 +38,8 @@ The kinds mix in one direction:
 - Two kinds of one array meet in the slice: the arms of an `if`, and a type parameter bound by both (`pick(xs, PAIR)`, with `xs: i32[*]` and `PAIR :: [1, 2]`, binds `T` to `i32[]`). The slot a call's result fills decides over its arguments.
 - Each suffix applies to what stands on its left: `i32[2][*]` is a growing array of `i32[2]`, and `i32[][]` a view on `i32` arrays.
 - An impl on an array is written on `T[]` and serves the three kinds; one on a `T[*]` or a `T[N]` is an error, and so is one on a type that holds such an array, as `Box<i32[*]>`, which `Box<i32[]>` covers.
+- `Self` is then the slice: with `i32[] implements Dup` and `dup :: fn(self) -> Self`, `xs.dup()` is an `i32[]` whatever the kind of `xs`, and an `i32[*]` does not meet a bound `T: Dup`, which would promise an `i32[*]` back. `twice<i32[]>(xs)` binds the parameter to the slice.
+- No run-time test tells the kinds apart. Where a value may hold an array of another kind, `x is i32[*]` and `x is Iterator<i32[*]>` are errors: test the slice, `x is i32[]`. An array of arrays has no such test, since `rows[0] = slice` would write a slice into an `i32[*][]`.
 
 A slice and the array it views see each other's writes. When that array shrinks (`remove_last`, `clear`), the slice keeps every element it was made over, and the array's next push writes elements of its own.
 

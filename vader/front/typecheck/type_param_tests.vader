@@ -10,7 +10,8 @@
 // a branch dead for one instance is how a generic handles several cases.
 //
 // Either test is T3151 at an instance where the tested type and what the value holds
-// carry one run-time type without being one type.
+// carry one run-time type without being one type, T3087 where they differ by the kind of
+// an array.
 //
 // A generic fn that hands its own type parameters on to one holding such a test
 // inherits it, rewritten in its own parameters, and its instances check it in
@@ -22,6 +23,7 @@ module "vader/front/typecheck"
 import "std/collections"
 import "std/iter"
 import "toolchain/diagnostics"
+AST :: import "toolchain/ast"
 import "toolchain/span"
 import "vader/core/types"
 import "vader/support/fixpoint"
@@ -37,6 +39,16 @@ export TypeParamTest :: struct {
     /// The test and the fn holding it, as a diagnostic names them, for an inherited
     /// test ; empty for the fn's own.
     described: string = ""
+}
+
+/// A default body an impl inherits, and what the impl gives the names it reads.
+export InheritedDefault :: struct {
+    member:    AST.FnDecl
+    /// The type of each parameter of the trait, by its symbol id.
+    bindings:  Map<i32, Type>
+    self_type: Type
+    /// Where the impl names the trait.
+    span:      Span
 }
 
 // Note the test of a `scrutinee` against `tested` at `span`, in the fn being
@@ -80,8 +92,44 @@ check_type_param_tests :: fn(
                 check_instance(callee, sites.instantiation_spans[site], tests_of, typed, diags)
             }
         }
+        for inherited in typed.inherited_defaults {
+            check_inherited_tests(inherited, tests_of, typed, diags)
+        }
     }
 }
+
+// T3087 or T3151 at the impl for each test of the default body `inherited` that cannot
+// tell its types apart at what the impl binds. One that never matches there is a case the
+// trait handles for another impl.
+check_inherited_tests :: fn(
+    inherited: InheritedDefault,
+    tests_of: Map<i64, TypeParamTest[*]>,
+    typed: TypedProgram,
+    diags: Diagnostic[*],
+) -> void {
+    tests :: tests_of[inherited.member.id] else return
+    for test in tests {
+        scrutinee :: read_by_impl(test.scrutinee, inherited)
+        tested :: read_by_impl(test.tested, inherited)
+        context :: ", in ${described_test(test, inherited.member.name)}"
+        is_ambiguous_test(scrutinee, tested, inherited.span, typed, diags, context)
+    }
+}
+
+read_by_impl :: fn(t: Type, inherited: InheritedDefault) -> Type =
+    substitute_self(substitute_map(t, inherited.bindings), inherited.self_type)
+
+// T3087 when the test may match an array of another kind than it names, T3151 when what
+// the value holds and what is tested carry one tag. True when reported.
+is_ambiguous_test :: fn(
+    scrutinee: Type,
+    tested: Type,
+    span: Span,
+    typed: TypedProgram,
+    diags: Diagnostic[*],
+    context: string,
+) -> bool = misses_array_kind(scrutinee, tested, span, typed, diags, context)
+    || shares_tag(union_of([scrutinee, tested]), span, diags, context)
 
 // Hand each noted test to every fn forwarding its own type parameters to the fn
 // holding it, callees first. The fns of a stage below, which list no calls here,
@@ -186,8 +234,10 @@ check_instance :: fn(
             continue
         }
         context :: ", in ${described_test(test, callee.decl.name)}"
-        if !shares_tag(union_of([scrutinee, tested]), span, diags, context)
-            && type_contains_type_param(test.tested) {
+        if is_ambiguous_test(scrutinee, tested, span, typed, diags, context) {
+            continue
+        }
+        if type_contains_type_param(test.tested) {
             check_is_overlap(span, scrutinee, tested, typed, diags, context)
         }
     }

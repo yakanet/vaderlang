@@ -786,6 +786,9 @@ export TypedProgram :: struct {
     /// Generic fn AST-node id -> the tests of its body naming one of its type
     /// parameters, checked again at each instance (`check_type_param_tests`).
     type_param_tests: Map<i64, TypeParamTest[*]>
+    /// The default bodies the impls of the module inherit, whose tests are checked again
+    /// at what each impl binds (`check_type_param_tests`).
+    inherited_defaults: InheritedDefault[*] = []
 
     /// `FieldExpr.id` -> true when `v.x` reads a field of an enum value's
     /// variant data rather than naming a variant (`Enum.Variant`). The lowerer

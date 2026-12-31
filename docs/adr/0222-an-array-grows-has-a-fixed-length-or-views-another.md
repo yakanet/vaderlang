@@ -7,7 +7,8 @@ Accepted (2026-12-13). Amends
 no longer grows, so its first push detaches nothing.
 
 Amended (2026-12-31): a trait at one kind of array goes where it is asked at
-another when each of its members does.
+another when each of its members does. The same rule holds of `Self`, and a test
+that names a kind the value may not have is refused.
 
 ## Context
 
@@ -48,6 +49,14 @@ no way to say that a member holds `N` elements in place (`struct dirent`).
   of the same signature takes.
 - **An impl on an array is written on `T[]`** and serves the three kinds: one on
   `T[*]` or `T[N]` is refused, so a trait is never looked up per kind.
+- **`Self` is the slice in such an impl.** A bound `T: Dup` whose `dup` gives a
+  `Self` back would promise an `i32[*]` for a slice: it takes the `i32[]` alone,
+  which the call may write (`twice<i32[]>(xs)`). Binding the parameter to the slice
+  in silence was weighed and dropped: the result would change type with the trait.
+- **An `is` test does not tell the kinds apart**, since they share one
+  representation. One that names a kind the value may not have is an error rather
+  than a test that always holds. A tag per kind would cost every conversion, which
+  is free today.
 
 ## Consequences
 

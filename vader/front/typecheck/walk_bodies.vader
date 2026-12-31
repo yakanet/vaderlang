@@ -458,6 +458,12 @@ check_inherited_bodies :: fn(
     for m in impl_.members {
         inherited :: m.inherits else continue
         body :: inherited.body else continue
+        typed.inherited_defaults.push(InheritedDefault {
+            .member = inherited,
+            .bindings,
+            .self_type = for_ty,
+            .span = AST.impl_trait_name_span(impl_),
+        })
         tested: AST.TypeExpr[*]: []
         walks: AST.IntrinsicCallExpr[*]: []
         AST.inspect(body, (n) -> collect_type_reads(n, tested, walks))

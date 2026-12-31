@@ -954,18 +954,27 @@ export array_kinds_meet :: fn(a: Type, b: Type) -> Type | null {
 ///
 /// @param t  any type.
 /// @return   `t` itself when it holds no dynamic or fixed array.
-export slices_within :: fn(t: Type) -> Type {
-    if t is PrimitiveType | RangeType || !any_type(t, is_dynamic_or_fixed_array) {
+export slices_within :: fn(t: Type) -> Type =
+    if any_type(t, is_dynamic_or_fixed_array) { arrays_within(t, mk_array) } else { t }
+
+/// `t` with every array in it, at any depth, made by `make`.
+///
+/// @param t     any type.
+/// @param make  the array of an element type: `mk_array` for a slice.
+/// @return      `t` itself when it holds no array.
+export arrays_within :: fn(t: Type, make: fn(Type) -> Type) -> Type {
+    if t is PrimitiveType | RangeType || !any_type(t, (x) -> x is ArrayType) {
         return t
     }
+    each :: (types: Type[]) -> types.map(x -> arrays_within(x, make)).collect()
     // @partial: only these types hold an array a value can carry.
     return @partial match t {
-        is ArrayType  -> mk_array(slices_within(t.element))
-        is StructType -> mk_struct(t.symbol, slices_within_each(t.args))
-        is TraitType  -> TraitType { ...t, .args = slices_within_each(t.args) }
-        is TupleType  -> mk_tuple(slices_within_each(t.elements))
-        is FnType     -> mk_fn(slices_within_each(t.params), slices_within(t.return_type))
-        is UnionType  -> mk_union(slices_within_each(t.variants))
+        is ArrayType  -> make(arrays_within(t.element, make))
+        is StructType -> mk_struct(t.symbol, each(t.args))
+        is TraitType  -> TraitType { ...t, .args = each(t.args) }
+        is TupleType  -> mk_tuple(each(t.elements))
+        is FnType     -> mk_fn(each(t.params), arrays_within(t.return_type, make))
+        is UnionType  -> mk_union(each(t.variants))
         _ -> t
     }
 }

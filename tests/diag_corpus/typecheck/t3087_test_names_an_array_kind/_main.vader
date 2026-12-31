@@ -1,0 +1,41 @@
+// No run-time test tells the kinds of an array apart: one that names a kind the value may
+// not have is refused, written out, at an instance of a generic or in a default body an
+// impl inherits. `kept` and `kept_pair` test what holds at any kind, or what the type of
+// the value already says.
+module "snippet"
+
+import "std/console"
+
+export Rows :: struct { left: i32 }
+
+Rows implements Iterator<i32[]> { next :: fn(self) -> i32[] | Stop = Stop {} }
+
+export of_the_trait :: fn(x: Iterator<i32[]>) -> bool = x is Iterator<i32[*]>
+export of_an_implementor :: fn(x: Rows | string) -> bool = x is Iterator<i32[*]>
+export of_any_value :: fn(x: Equals) -> bool = x is Iterator<i32[2]>
+
+export in_a_match :: fn(x: Iterator<i32[]> | string) -> i32 = @partial match x {
+    is Iterator<i32[*]> -> 1
+    _                   -> 0
+}
+
+grows :: fn<T>(x: T) -> bool = x is i32[*]
+gives :: fn<T>(x: Iterator<i32[]>, y: T) -> bool = x is Iterator<T>
+
+export at_an_instance :: fn(xs: i32[]) -> bool =
+    grows(xs) || gives(Rows { .left = 0 }, xs.clone())
+
+Probe :: trait<T> {
+    take :: fn(self, x: i32[] | string) -> T | null = if x is T { x } else { null }
+}
+
+Rows implements Probe<i32[*]> {}
+Rows implements Probe<i32[]> {}
+
+export of_nested_arrays :: fn(x: Equals) -> bool = x is i32[][]
+
+export kept_pair :: fn(x: Equals) -> bool = x is [i32[], i32]
+export kept :: fn(x: Iterator<i32[*]> | string, y: Iterator<i32[*]> | string) -> bool =
+    x is Iterator<i32[*]> || y is Iterator<i32[]> || grows([1].clone())
+
+main :: fn() -> i32 = 0

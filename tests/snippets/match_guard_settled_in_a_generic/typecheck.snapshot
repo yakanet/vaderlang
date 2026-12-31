@@ -43,9 +43,9 @@
   expr 21:8     IdentExpr      :: Point
   expr 22:23    BinaryExpr     :: bool
   expr 22:23    IdentExpr      :: T
-  expr 22:28    ArrayTypeExpr  :: i64[*]
+  expr 22:28    ArrayTypeExpr  :: i64[]
   expr 22:38    StringLitExpr  :: string
-  expr 22:47    IdentExpr      :: i64[*]
+  expr 22:47    IdentExpr      :: i64[]
   expr 22:47    IndexExpr      :: i64
   expr 22:55    IdentExpr      :: i64
   expr 22:8     IdentExpr      :: Point
