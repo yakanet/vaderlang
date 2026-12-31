@@ -19,6 +19,16 @@
 	image-rendering: pixelated;
 }
 
+/* While the program loads. */
+.raycaster:not(.open)::after {
+	content: 'Loading...';
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	color: whitesmoke;
+}
+
 .raycaster .touch {
 	display: none;
 }
@@ -37,7 +47,7 @@
 	}
 
 	.raycaster .pad,
-	.raycaster .button {
+	.raycaster .key {
 		position: absolute;
 		box-sizing: border-box;
 		border: 2px solid rgb(255 255 255 / 0.5);
@@ -47,14 +57,14 @@
 		touch-action: none;
 	}
 
-	.raycaster .button {
+	.raycaster .key {
 		display: grid;
 		place-items: center;
 		width: calc(var(--unit) * 1.5);
 		height: calc(var(--unit) * 1.5);
 	}
 
-	.raycaster .button:active {
+	.raycaster .key:active {
 		background: rgb(255 255 255 / 0.4);
 	}
 
@@ -95,7 +105,7 @@
 		gap: calc(var(--unit) * 0.2);
 	}
 
-	.raycaster .bar .button {
+	.raycaster .bar .key {
 		position: static;
 		width: calc(var(--unit) * 1.7);
 		height: var(--unit);

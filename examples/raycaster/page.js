@@ -40,7 +40,7 @@ const LONGEST_FRAME = 0.1;
  * Make the window of the game in `holder`, an empty element, and give it the focus.
  *
  * @param {HTMLElement} holder
- * @returns what `start` takes, and `close`, which leaves `holder` as it was
+ * @returns what `start` takes, and `close`, which stops the game and leaves `holder` as it was
  */
 export function window_in(holder) {
 	const closed = new AbortController();
@@ -58,6 +58,7 @@ export function window_in(holder) {
 	const functions = {
 		open: (title, picture, hud) => {
 			display.open(picture, hud);
+			holder.classList.add('open');
 			canvas.setAttribute('aria-label', title);
 		},
 		show: (pixels) => display.show(pixels),
@@ -70,7 +71,13 @@ export function window_in(holder) {
 		'play-sound': (sound, volume) => speaker.play(sound, volume),
 		'has-keyboard': () => !played_by_touch(),
 		'frame-rate': () => input.frame_rate,
-		'next-frame': () => new Promise((drawn) => requestAnimationFrame((now) => drawn(input.take(now)))),
+		// Closed, no frame comes any more: the program waits for one, and goes with the page.
+		'next-frame': () =>
+			new Promise((drawn) => {
+				requestAnimationFrame((now) => {
+					if (!closed.signal.aborted) drawn(input.take(now));
+				});
+			}),
 		'hold-mouse': (held) => mouse.hold(held),
 		// `start` refuses the promise of a function that is not `async` in the interface.
 		'toggle-full-screen': () => void toggle_full_screen(holder),
@@ -83,6 +90,7 @@ export function window_in(holder) {
 			mouse.hold(false);
 			holder.replaceChildren();
 			holder.removeAttribute('tabindex');
+			holder.classList.remove('open');
 		}
 	};
 }
@@ -451,7 +459,7 @@ function touch_controls(input, mouse) {
 }
 
 /**
- * A button of the touch controls, of class its `name` in lower case.
+ * A button of the touch controls, whose class is its `name` in lower case.
  *
  * @param {string} name
  * @param {() => void} down  called when a finger lands on it
@@ -459,7 +467,7 @@ function touch_controls(input, mouse) {
  */
 function button(name, down, up = () => {}) {
 	const element = document.createElement('div');
-	element.className = `button ${name.toLowerCase()}`;
+	element.className = `key ${name.toLowerCase()}`;
 	element.textContent = name;
 	element.addEventListener('pointerdown', (event) => {
 		event.preventDefault();

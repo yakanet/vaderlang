@@ -1,3 +1,6 @@
+/** The oldest browsers that run a Vader program: those with JavaScript Promise Integration. */
+export const OLDEST_BROWSERS = 'Chrome or Edge 137, Firefox 153 or Safari 27';
+
 /**
  * The platform the visitor's browser says it runs on, as the id of a release archive
  * (`darwin-arm64`), or "" when none fits.

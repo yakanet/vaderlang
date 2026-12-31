@@ -147,7 +147,7 @@ jobs:
           mkdir -p build
           tar -xzf "$RUNNER_TEMP/bundle/vader-linux-x64.tar.gz" -C build --strip-components=1 vader-linux-x64/vader
       # `--release` hands a WebAssembly build to wasm-opt: the compiler of the
-      # playground below, and a program the tests of the site build.
+      # playground and the game below, and the programs the tests of the site build.
       - name: Install wasm-opt
         env:
           BINARYEN: version_133
@@ -161,6 +161,11 @@ jobs:
         run: |
           ./build/vader build --release --target=wasi-wasm32 --out="$RUNNER_TEMP/vader.wasm" vader/tools/cli/main.vader
           echo "SITE_PLAYGROUND_COMPILER=$RUNNER_TEMP/vader.wasm" >> "$GITHUB_ENV"
+      # The page of the example plays it, from where this build leaves it.
+      - name: Build the raycaster
+        env:
+          VADER_HOME: ${{ github.workspace }}
+        run: ./build/vader build --release --target=browser-wasm32 --entry=raycaster examples/raycaster
       - id: pages
         if: env.PUBLISH == 'true'
         uses: actions/configure-pages@v6

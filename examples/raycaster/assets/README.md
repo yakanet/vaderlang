@@ -2,7 +2,7 @@
 
 Every picture here is a binary PPM file (P6, 8 bits per sample), and every sound
 a WAV file. They are read when the program is compiled (`engine/textures.vader`
-for the pictures, `raycaster.vader` for the sounds), so the program carries them
+for the pictures, `window/recordings.vader` for the sounds), so the program carries them
 and opens no file.
 
 ## Textures: ambientCG, CC0
