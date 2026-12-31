@@ -1741,6 +1741,7 @@ Closed by a review of the whole file, each entry replayed or read in the code at
 
 ### Typecheck and lowering
 
+- [x] **A path imported twice in one file is accepted**, **closed 2026-12-31** (decided 2026-10-26): R2032 whatever the two forms, and it leads to the first import. Fifteen files of the tree imported a path twice, most of them `vader/core/bytecode` unqualified and as `Bc`.
 - [x] **`==` between two kinds no rule covers is accepted**, **closed 2026-12-31** (found 2026-10-26): `A.Red == B.Red`, an enum or a tuple beside another kind are T3001; a distinct still compares with its backing.
 
 ### Mid-IR and VM

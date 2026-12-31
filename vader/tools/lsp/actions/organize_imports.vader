@@ -2,7 +2,8 @@
 //
 // Rewrites the file's leading import block into the canonical form : one list,
 // alphabetical by path, and same-path modifier lists (`import "p" { x as y }`)
-// merged into one brace block with their entries de-duplicated and sorted.
+// merged into one brace block with their entries de-duplicated and sorted, which
+// takes in a bare `import "p"` too.
 //
 //   import "vader/geometry" { Span as S }         import "std/string" { join as _, split as cut }
 //   import "std/string" { split as cut }      ->
@@ -17,7 +18,8 @@
 //   - the block is already organised (the rewrite would be a no-op).
 //
 // Namespace-alias imports (`X :: import "p"`) are reordered but never merged with
-// each other or with a brace import of the same path: distinct bindings. Drop
+// each other or with a wildcard of the same path, which R2032 refuses: keeping one
+// means rewriting the names of the file. Drop
 // of unused imports is intentionally out of scope (it needs a whole-file
 // reference scan) ; tracked as a follow-up.
 
@@ -172,6 +174,7 @@ render_import_block :: fn(run: AST.ImportDecl[]) -> string {
     modifiers :: Map<string, AST.ImportName[*]> {}
     entries: ImportEntry[*]: []
     ns_seen :: Set<string> {}
+    wildcards :: Set<string> {}
 
     for i in 0..<run.len() {
         im :: run[i]
@@ -190,15 +193,15 @@ render_import_block :: fn(run: AST.ImportDecl[]) -> string {
                     entries.push(ImportEntry { .path = im.path, .text })
                 }
             }
-            is AST.WildcardImport       -> {
-                text :: "import \"" + im.path + "\""
-                if ns_seen.add(text) {
-                    entries.push(ImportEntry { .path = im.path, .text })
-                }
-            }
+            is AST.WildcardImport       -> { wildcards.add(im.path) }
         }
     }
 
+    for p in wildcards {
+        if modifiers[p] == null {
+            entries.push(ImportEntry { .path = p, .text = "import \"${p}\"" })
+        }
+    }
     for [p, names] in modifiers {
         entries.push(ImportEntry { .path = p, .text = render_modifier_import(p, names) })
     }
@@ -317,6 +320,16 @@ test_organize_dedups_names :: fn() -> void {
         return
     }
     assert(r.new_text == "import \"std/string\" { join as _, split as cut }", "drops duplicate names: got [${r.new_text}]")
+}
+
+@test
+test_organize_keeps_the_modifiers_of_a_path_imported_bare_too :: fn() -> void {
+    src :: "module \"t\"\n\nimport \"std/string\"\nimport \"std/string\" { split as cut }\n"
+    r :: organize_imports_apply(parsed_decls(src), ActionCtx { .source = src }) else {
+        assert(false, "expected an edit")
+        return
+    }
+    assert_eq(r.new_text, "import \"std/string\" { split as cut }")
 }
 
 @test

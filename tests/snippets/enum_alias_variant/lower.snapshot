@@ -12,12 +12,9 @@
           } :string
       } :string
   }
-  snippet.rank :: fn(k: Kind) -> i32 {  // snippet$rank
-      i32(k)
-  }
   snippet.main :: fn() -> i32 {  // snippet$main
       a: Kind = 1
-      b: Kind = 0
+      b: Kind = snippet.round()
       c: Local = 1
       std.console.println<string>({
           __p_0: string = snippet.name(a)
@@ -34,9 +31,9 @@
           std.core.finish_buffer(__buf_2, __off_3)
       } :string)
       d: Kind = 1
-      e: Kind = 0
+      e: Kind = snippet.form_of(0)
       f: Local = 1
-      g: Kind = 1
+      g: Kind = snippet.kind_of(1)
       std.console.println<string>({
           __p_4: string = snippet.name(d)
           __p_5: string = snippet.name(e)
@@ -57,6 +54,29 @@
       } :string)
       return 0
   }
+  snippet.round :: fn() -> Kind {  // snippet$round
+      Kind(0)
+  }
+  snippet.form_of :: fn(n: i32) -> Kind {  // snippet$form_of
+      {
+          if (n < 0) || (n > 1) {
+              std_core$Runtime$panic("value out of range: no value of `Kind`")
+          }
+          Kind(n)
+      } :Kind
+  }
+  snippet.kind_of :: fn(n: i32) -> Kind {  // snippet$kind_of
+      {
+          if (n < 0) || (n > 1) {
+              std_core$Runtime$panic("value out of range: no value of `Kind`")
+          }
+          Kind(n)
+      } :Kind
+  }
+  snippet.rank :: fn(k: Kind) -> i32 {  // snippet$rank
+      i32(k)
+  }
+  std_core$Runtime$panic :: fn(msg: string) -> void
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
@@ -121,3 +141,7 @@
   system/posix
     fn system.posix.write  // system_posix$write
     struct system.posix.Timespec  // system_posix$Timespec
+
+# Diagnostics
+[8:27] warning[W0016] the enum name adds nothing here, since the slot already pins it and the bare variant reads the same: write `.Round`
+    fix: drop the enum name

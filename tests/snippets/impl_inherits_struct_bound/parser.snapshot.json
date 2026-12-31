@@ -23,15 +23,6 @@
         "decorators": []
       },
       {
-        "kind": "ImportDecl",
-        "path": "snippet/shelf",
-        "binding": {
-          "kind": "named-namespace",
-          "name": "S"
-        },
-        "decorators": []
-      },
-      {
         "kind": "TraitDecl",
         "name": "Size",
         "visibility": "private",
@@ -41,36 +32,6 @@
           {
             "kind": "FnDecl",
             "name": "size",
-            "visibility": "private",
-            "typeParams": [],
-            "params": [
-              {
-                "name": "self",
-                "type": null,
-                "defaultValue": null,
-                "variadic": false
-              }
-            ],
-            "returnType": {
-              "kind": "IdentExpr",
-              "name": "i64"
-            },
-            "body": null,
-            "decorators": []
-          }
-        ],
-        "decorators": []
-      },
-      {
-        "kind": "TraitDecl",
-        "name": "Width",
-        "visibility": "private",
-        "typeParams": [],
-        "requires": null,
-        "members": [
-          {
-            "kind": "FnDecl",
-            "name": "width",
             "visibility": "private",
             "typeParams": [],
             "params": [
@@ -225,95 +186,6 @@
                   "field": "len"
                 },
                 "args": []
-              }
-            },
-            "decorators": [],
-            "isExpressionBodied": true
-          }
-        ],
-        "decorators": []
-      },
-      {
-        "kind": "ImplDecl",
-        "typeParams": [
-          {
-            "name": "T",
-            "bound": null
-          }
-        ],
-        "forType": {
-          "kind": "GenericInstExpr",
-          "callee": {
-            "kind": "FieldExpr",
-            "target": {
-              "kind": "IdentExpr",
-              "name": "S"
-            },
-            "field": "Sorted"
-          },
-          "typeArgs": [
-            {
-              "kind": "IdentExpr",
-              "name": "T"
-            }
-          ]
-        },
-        "implemented": {
-          "kind": "IdentExpr",
-          "name": "Width"
-        },
-        "members": [
-          {
-            "kind": "FnDecl",
-            "name": "width",
-            "visibility": "private",
-            "typeParams": [],
-            "params": [
-              {
-                "name": "self",
-                "type": null,
-                "defaultValue": null,
-                "variadic": false
-              }
-            ],
-            "returnType": {
-              "kind": "IdentExpr",
-              "name": "i64"
-            },
-            "body": {
-              "kind": "BlockExpr",
-              "stmts": [],
-              "trailing": {
-                "kind": "BinaryExpr",
-                "op": "mul",
-                "left": {
-                  "kind": "CallExpr",
-                  "callee": {
-                    "kind": "FieldExpr",
-                    "target": {
-                      "kind": "CallExpr",
-                      "callee": {
-                        "kind": "FieldExpr",
-                        "target": {
-                          "kind": "FieldExpr",
-                          "target": {
-                            "kind": "IdentExpr",
-                            "name": "self"
-                          },
-                          "field": "item"
-                        },
-                        "field": "name"
-                      },
-                      "args": []
-                    },
-                    "field": "len"
-                  },
-                  "args": []
-                },
-                "right": {
-                  "kind": "IntLitExpr",
-                  "value": "2n"
-                }
               }
             },
             "decorators": [],

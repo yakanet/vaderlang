@@ -1,0 +1,6 @@
+[10:1] error[R2032] the same path is imported twice in one file: `std/string`
+    [tests/diag_corpus/resolver/r2032_any_two_forms/_main.vader:9:1] `std/string` is first imported here
+[6:1] error[R2032] the same path is imported twice in one file: `std/console`
+    [tests/diag_corpus/resolver/r2032_any_two_forms/_main.vader:5:1] `std/console` is first imported here
+[8:1] error[R2032] the same path is imported twice in one file: `std/math`
+    [tests/diag_corpus/resolver/r2032_any_two_forms/_main.vader:7:1] `std/math` is first imported here

@@ -6,8 +6,8 @@
 // with their per-path excludes + rename bindings, and groups fn overloads.
 //
 // Emits R2002 (empty import path), R2004 (duplicate top-level), R2011
-// (duplicate import binding), plus the import-path resolution codes
-// R2001/R2024/R2025/R2028 via `diagnose_import_path`. The body walker
+// (duplicate import binding), R2032 (path imported twice), plus the import-path
+// resolution codes R2001/R2024/R2025/R2028 via `diagnose_import_path`. The body walker
 // downstream emits R2006/R2019, and `wire_imports` covers R2003/R2008.
 
 module "vader/front/resolver"
@@ -105,38 +105,29 @@ export collect_module :: fn(
         .import_paths = [],
         .files        = [FileImports { .file = program.file }],
     }
-    check_import_form_conflict(program.decls, diags)
+    check_paths_imported_once(program.decls, diags)
     for d in program.decls {
         out.collect_decl(d, module_path, module_name, factory, index, paths, diags)
     }
     return out
 }
 
-// R2032, a path wildcard-imported twice in the same file : bare `import "p"`
-// plus `import "p" { ... }`, or two `{ ... }`. Both are wildcards of `p`, so the
-// second is redundant, and two modifier lists would each hide what the other
-// drops. Flag the second import so the author collapses to one. Namespace
-// bindings (`X :: import "p"`) don't conflict: they qualify, they don't inject
-// names.
-check_import_form_conflict :: fn(decls: Decl[], diags: Diagnostic[*]) -> void {
-    wildcard_of :: Map<string, Span> {}
-    modifiers_of :: Map<string, Span> {}
+// R2032, a path imported a second time in the same file, whatever the two forms:
+// one import holds every modifier, and a file reaches a module either unqualified
+// or through one alias.
+check_paths_imported_once :: fn(decls: Decl[], diags: Diagnostic[*]) -> void {
+    first_of :: Map<string, Span> {}
     for d in decls.filter_is<ImportDecl>() {
-        match d.binding {
-            is WildcardImport -> {
-                if modifiers_of[d.path] != null {
-                    diags.push(resolver_error(.PathImportedTwice, d.span, "`${d.path}`"))
-                }
-                wildcard_of[d.path] = d.span
-            }
-            is DestructureImport -> {
-                if wildcard_of[d.path] != null || modifiers_of[d.path] != null {
-                    diags.push(resolver_error(.PathImportedTwice, d.span, "`${d.path}`"))
-                }
-                modifiers_of[d.path] = d.span
-            }
-            _ -> {}
+        // An empty path is R2002's.
+        if d.path == "" {
+            continue
         }
+        first :: first_of[d.path] else {
+            first_of[d.path] = d.span
+            continue
+        }
+        again :: resolver_error(.PathImportedTwice, d.span, "`${d.path}`")
+        diags.push(again.with_related(first, "`${d.path}` is first imported here"))
     }
 }
 
@@ -226,7 +217,7 @@ bare_wildcard_fix :: fn(d: ImportDecl) -> Fix {
 // known.
 leading_to :: fn(d: Diagnostic, sym: Symbol, message: string) -> Diagnostic {
     at :: sym.defined_at else return d
-    return Diagnostic { ...d, .related = [Related { .span = at, .message }] }
+    return d.with_related(at, message)
 }
 
 add_named :: fn(
@@ -344,10 +335,9 @@ bind_import :: fn(
     existing :: self.files[0].bindings[local]
     if existing != null {
         // Silent only for a TRUE re-import: identical source (same path AND
-        // same imported name), e.g. the same name imported twice or a duplicated
-        // wildcard path. A DIFFERENT source binding the same local name (two
-        // modules' `foo`, or a rename shadowing a namespace alias) is a genuine
-        // collision: R2011, no silent first-wins (reference §*Imports*).
+        // same imported name), which R2032 reports when two imports write it. A
+        // DIFFERENT source binding the same local name (two modules' `foo`, or a
+        // rename shadowing a namespace alias) is a genuine collision: R2011, no silent first-wins (reference §*Imports*).
         prev :: self.imports[existing.id]
         if prev != null && !(prev.path == import_path && names_equal(prev.imported_name, imported_name)) {
             duplicate :: resolver_error(.DuplicateImportBinding, span, "`${local}`")

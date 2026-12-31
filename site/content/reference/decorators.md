@@ -78,17 +78,16 @@ Marker :: decorator {}
 
 ## Writing a declared decorator
 
-A declared decorator is written above a declaration like the compiler's, by its name or through a namespace alias:
+A declared decorator is written above a declaration like the compiler's, by its name, or as `@H.Route` through a namespace alias `H`:
 
 ```vader
 import "http"
-H :: import "http"
 
 @Route(.Get, "/users/{id}")
 @Route(.Get, "/people/{id}", tags = ["legacy"])
 show_user :: fn(id: i32) -> string = "user ${id}"
 
-@H.Route(method = .Post, path = "/users")
+@Route(method = .Post, path = "/users")
 create_user :: fn() -> string = "created"
 
 @Route(.Get, @comptime versioned("/users"))

@@ -1,0 +1,9 @@
+// The decorators of `snippet/http`, written through a namespace alias.
+
+module "snippet"
+
+H :: import "snippet/http"
+
+@H.Route(method = .Post, path = "/users")
+@H.Hidden
+create_user :: fn() -> string = "created"

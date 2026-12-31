@@ -8,14 +8,6 @@
     "decls": [
       {
         "kind": "ImportDecl",
-        "path": "std/console",
-        "binding": {
-          "kind": "wildcard"
-        },
-        "decorators": []
-      },
-      {
-        "kind": "ImportDecl",
         "path": "std/iter",
         "binding": {
           "kind": "wildcard"
@@ -349,8 +341,12 @@
               "expr": {
                 "kind": "CallExpr",
                 "callee": {
-                  "kind": "IdentExpr",
-                  "name": "println"
+                  "kind": "FieldExpr",
+                  "target": {
+                    "kind": "IdentExpr",
+                    "name": "Console"
+                  },
+                  "field": "println"
                 },
                 "args": [
                   {
@@ -428,8 +424,12 @@
                 "trailing": {
                   "kind": "CallExpr",
                   "callee": {
-                    "kind": "IdentExpr",
-                    "name": "println"
+                    "kind": "FieldExpr",
+                    "target": {
+                      "kind": "IdentExpr",
+                      "name": "Console"
+                    },
+                    "field": "println"
                   },
                   "args": [
                     {
@@ -450,8 +450,12 @@
               "expr": {
                 "kind": "CallExpr",
                 "callee": {
-                  "kind": "IdentExpr",
-                  "name": "println"
+                  "kind": "FieldExpr",
+                  "target": {
+                    "kind": "IdentExpr",
+                    "name": "Console"
+                  },
+                  "field": "println"
                 },
                 "args": [
                   {
@@ -520,8 +524,12 @@
               "expr": {
                 "kind": "CallExpr",
                 "callee": {
-                  "kind": "IdentExpr",
-                  "name": "println"
+                  "kind": "FieldExpr",
+                  "target": {
+                    "kind": "IdentExpr",
+                    "name": "Console"
+                  },
+                  "field": "println"
                 },
                 "args": [
                   {
@@ -587,8 +595,12 @@
               "expr": {
                 "kind": "CallExpr",
                 "callee": {
-                  "kind": "IdentExpr",
-                  "name": "println"
+                  "kind": "FieldExpr",
+                  "target": {
+                    "kind": "IdentExpr",
+                    "name": "Console"
+                  },
+                  "field": "println"
                 },
                 "args": [
                   {
@@ -633,8 +645,12 @@
               "expr": {
                 "kind": "CallExpr",
                 "callee": {
-                  "kind": "IdentExpr",
-                  "name": "println"
+                  "kind": "FieldExpr",
+                  "target": {
+                    "kind": "IdentExpr",
+                    "name": "Console"
+                  },
+                  "field": "println"
                 },
                 "args": [
                   {
@@ -696,8 +712,12 @@
               "expr": {
                 "kind": "CallExpr",
                 "callee": {
-                  "kind": "IdentExpr",
-                  "name": "println"
+                  "kind": "FieldExpr",
+                  "target": {
+                    "kind": "IdentExpr",
+                    "name": "Console"
+                  },
+                  "field": "println"
                 },
                 "args": [
                   {
@@ -801,8 +821,12 @@
               "expr": {
                 "kind": "CallExpr",
                 "callee": {
-                  "kind": "IdentExpr",
-                  "name": "println"
+                  "kind": "FieldExpr",
+                  "target": {
+                    "kind": "IdentExpr",
+                    "name": "Console"
+                  },
+                  "field": "println"
                 },
                 "args": [
                   {

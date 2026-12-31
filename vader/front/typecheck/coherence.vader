@@ -220,7 +220,7 @@ check_module_fn_redefinitions :: fn(
                     fd.span,
                     "`${name}` is already defined with the same signature in this module",
                 )
-                diags.push(first_defined_at(redefined, first, "`${name}` is first defined here"))
+                diags.push(redefined.with_related(first, "`${name}` is first defined here"))
             } else {
                 seen[key] = fd.name_span
             }
@@ -236,13 +236,9 @@ check_module_fn_redefinitions :: fn(
             sig.span,
             "`${sig.local}` has the same signature as a function of this module",
         )
-        diags.push(first_defined_at(clash, defined, "`${sig.local}` is defined here"))
+        diags.push(clash.with_related(defined, "`${sig.local}` is defined here"))
     }
 }
-
-// `d`, leading to `at`, as `message` says.
-first_defined_at :: fn(d: Diagnostic, at: Span, message: string) -> Diagnostic =
-    Diagnostic { ...d, .related = [Related { .span = at, .message }] }
 
 // An explicitly-imported free fn of a module : the local name its import binds,
 // the signature key of its target, and where the import is written.

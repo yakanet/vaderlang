@@ -12,15 +12,17 @@ type 9 scalar u64
 string 0 "round"
 string 1 "square"
 string 2 " "
-string 3 "true"
-string 4 "false"
-string 5 "\n"
-import 0 bytes std_core$Runtime$bytes service=bytes result_type=8 param_types=3 param_c_out= param_by_address= (string) -> ref
-import 1 extern :write system_posix$write$extern_import result_type=6 param_types=4,8,9 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
-import 2 extern :vader_last_errno system_runtime$vader_last_errno result_type=4 result_c_type=int32_t library_headers=vader.h () -> i32
-import 3 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
+string 3 "value out of range: no value of `Kind`"
+string 4 "true"
+string 5 "false"
+string 6 "\n"
+import 0 std_core$Runtime$panic std_core$Runtime$panic service=panic result_type=1 param_types=3 param_c_out= param_by_address= (string) -> void
+import 1 bytes std_core$Runtime$bytes service=bytes result_type=8 param_types=3 param_c_out= param_by_address= (string) -> ref
+import 2 extern :write system_posix$write$extern_import result_type=6 param_types=4,8,9 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 3 extern :vader_last_errno system_runtime$vader_last_errno result_type=4 result_c_type=int32_t library_headers=vader.h () -> i32
+import 4 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 5 std_core$ByteAccess
-export main 2
+export main 1
 
 fn 0 snippet$name (u8) -> string
   local.get 0   ; arg 0
@@ -41,13 +43,7 @@ fn 0 snippet$name (u8) -> string
   return
 end
 
-fn 1 snippet$rank (u8) -> i32
-  local.get 0   ; arg 0
-  u8.to_i32
-  return
-end
-
-fn 2 snippet$main () -> i32
+fn 1 snippet$main () -> i32
   local a u8
   local b u8
   local __p_0 string
@@ -56,11 +52,12 @@ fn 2 snippet$main () -> i32
   local $call_12 i64
   local __buf_2 ref
   local $eq_31 bool
+  local g u8
   local __p_6 i32
   local __p_7 string
   i32.const 1
   local.set 0   ; a
-  i32.const 0
+  call 2   ; snippet$round
   local.set 1   ; b
   local.get 0   ; a
   call 0   ; snippet$name
@@ -88,22 +85,22 @@ fn 2 snippet$main () -> i32
   local.get 6   ; __buf_2
   local.get 4   ; $call_11
   local.get 2   ; __p_0
-  call 5   ; std_core$write_string_at
+  call 8   ; std_core$write_string_at
   local.set 4   ; $call_11
   local.get 6   ; __buf_2
   local.get 4   ; $call_11
   string.const 2   ; " "
-  call 5   ; std_core$write_string_at
+  call 8   ; std_core$write_string_at
   local.set 4   ; $call_11
   local.get 6   ; __buf_2
   local.get 4   ; $call_11
   local.get 3   ; __p_1
-  call 5   ; std_core$write_string_at
+  call 8   ; std_core$write_string_at
   local.set 4   ; $call_11
   local.get 6   ; __buf_2
   local.get 4   ; $call_11
   string.const 2   ; " "
-  call 5   ; std_core$write_string_at
+  call 8   ; std_core$write_string_at
   local.set 4   ; $call_11
   i32.const 1
   u8.to_i32
@@ -112,12 +109,12 @@ fn 2 snippet$main () -> i32
   local.get 6   ; __buf_2
   local.get 4   ; $call_11
   local.get 5   ; $call_12
-  call 6   ; std_core$write_int
+  call 9   ; std_core$write_int
   local.set 4   ; $call_11
   local.get 6   ; __buf_2
   local.get 4   ; $call_11
   string.const 2   ; " "
-  call 5   ; std_core$write_string_at
+  call 8   ; std_core$write_string_at
   local.set 4   ; $call_11
   local.get 0   ; a
   i32.const 1
@@ -126,24 +123,30 @@ fn 2 snippet$main () -> i32
   local.get 6   ; __buf_2
   local.get 4   ; $call_11
   local.get 7   ; $eq_31
-  call 7   ; std_core$write_bool
+  call 10   ; std_core$write_bool
   local.set 4   ; $call_11
   local.get 6   ; __buf_2
   local.get 4   ; $call_11
-  call 4   ; std_core$finish_buffer
-  call 11   ; std_console$println__string
+  call 7   ; std_core$finish_buffer
+  call 14   ; std_console$println__string
+  i32.const 0
+  call 3   ; snippet$form_of
+  local.set 0   ; a
+  i32.const 1
+  call 4   ; snippet$kind_of
+  local.set 8   ; g
   i32.const 1
   call 0   ; snippet$name
   local.set 2   ; __p_0
-  i32.const 0
+  local.get 0   ; a
   call 0   ; snippet$name
   local.set 3   ; __p_1
   i32.const 1
   u8.to_i32
-  local.set 8   ; __p_6
-  i32.const 1
+  local.set 9   ; __p_6
+  local.get 8   ; g
   call 0   ; snippet$name
-  local.set 9   ; __p_7
+  local.set 10   ; __p_7
   local.get 2   ; __p_0
   string.byte_len
   local.set 4   ; $call_11
@@ -154,7 +157,7 @@ fn 2 snippet$main () -> i32
   local.get 5   ; $call_12
   i64.add
   local.set 4   ; $call_11
-  local.get 9   ; __p_7
+  local.get 10   ; __p_7
   string.byte_len
   local.set 5   ; $call_12
   local.get 4   ; $call_11
@@ -171,64 +174,131 @@ fn 2 snippet$main () -> i32
   local.get 6   ; __buf_2
   local.get 4   ; $call_11
   local.get 2   ; __p_0
-  call 5   ; std_core$write_string_at
+  call 8   ; std_core$write_string_at
   local.set 4   ; $call_11
   local.get 6   ; __buf_2
   local.get 4   ; $call_11
   string.const 2   ; " "
-  call 5   ; std_core$write_string_at
+  call 8   ; std_core$write_string_at
   local.set 4   ; $call_11
   local.get 6   ; __buf_2
   local.get 4   ; $call_11
   local.get 3   ; __p_1
-  call 5   ; std_core$write_string_at
+  call 8   ; std_core$write_string_at
   local.set 4   ; $call_11
   local.get 6   ; __buf_2
   local.get 4   ; $call_11
   string.const 2   ; " "
-  call 5   ; std_core$write_string_at
+  call 8   ; std_core$write_string_at
   local.set 4   ; $call_11
-  local.get 8   ; __p_6
+  local.get 9   ; __p_6
   i32.to_i64
   local.set 5   ; $call_12
   local.get 6   ; __buf_2
   local.get 4   ; $call_11
   local.get 5   ; $call_12
-  call 6   ; std_core$write_int
+  call 9   ; std_core$write_int
   local.set 4   ; $call_11
   local.get 6   ; __buf_2
   local.get 4   ; $call_11
   string.const 2   ; " "
-  call 5   ; std_core$write_string_at
+  call 8   ; std_core$write_string_at
   local.set 4   ; $call_11
   local.get 6   ; __buf_2
   local.get 4   ; $call_11
-  local.get 9   ; __p_7
-  call 5   ; std_core$write_string_at
+  local.get 10   ; __p_7
+  call 8   ; std_core$write_string_at
   local.set 4   ; $call_11
   local.get 6   ; __buf_2
   local.get 4   ; $call_11
   string.const 2   ; " "
-  call 5   ; std_core$write_string_at
+  call 8   ; std_core$write_string_at
   local.set 4   ; $call_11
   local.get 1   ; b
-  call 1   ; snippet$rank
+  call 5   ; snippet$rank
   i32.to_i64
   local.set 5   ; $call_12
   local.get 6   ; __buf_2
   local.get 4   ; $call_11
   local.get 5   ; $call_12
-  call 6   ; std_core$write_int
+  call 9   ; std_core$write_int
   local.set 4   ; $call_11
   local.get 6   ; __buf_2
   local.get 4   ; $call_11
-  call 4   ; std_core$finish_buffer
-  call 11   ; std_console$println__string
+  call 7   ; std_core$finish_buffer
+  call 14   ; std_console$println__string
   i32.const 0
   return
 end
 
-fn 3 concat_2 (string,string) -> string
+fn 2 snippet$round () -> u8
+  i32.const 0
+  return
+end
+
+fn 3 snippet$form_of (i32) -> u8
+  local or_res bool
+  local.get 0   ; arg 0
+  i32.const 0
+  i32.lt
+  if $L0 void
+    bool.const true
+    local.set 1   ; or_res
+  else
+    local.get 0   ; arg 0
+    i32.const 1
+    i32.gt
+    local.set 1   ; or_res
+  end $L0
+  local.get 1   ; or_res
+  if $L1 void
+  else
+    local.get 0   ; arg 0
+    i32.to_i32
+    i32.const 255
+    i32.bitand
+    return
+  end $L1
+  string.const 3   ; "value out of range: no value of `Kind`"
+  call.import 0   ; std_core$Runtime$panic
+  unreachable "a no-return call returned"
+end
+
+fn 4 snippet$kind_of (i32) -> u8
+  local or_res bool
+  local.get 0   ; arg 0
+  i32.const 0
+  i32.lt
+  if $L0 void
+    bool.const true
+    local.set 1   ; or_res
+  else
+    local.get 0   ; arg 0
+    i32.const 1
+    i32.gt
+    local.set 1   ; or_res
+  end $L0
+  local.get 1   ; or_res
+  if $L1 void
+  else
+    local.get 0   ; arg 0
+    i32.to_i32
+    i32.const 255
+    i32.bitand
+    return
+  end $L1
+  string.const 3   ; "value out of range: no value of `Kind`"
+  call.import 0   ; std_core$Runtime$panic
+  unreachable "a no-return call returned"
+end
+
+fn 5 snippet$rank (u8) -> i32
+  local.get 0   ; arg 0
+  u8.to_i32
+  return
+end
+
+fn 6 concat_2 (string,string) -> string
   local c0 i64
   local $call_4 i64
   local buf ref
@@ -257,14 +327,14 @@ fn 3 concat_2 (string,string) -> string
   return
 end
 
-fn 4 std_core$finish_buffer (ref,i64) -> string
+fn 7 std_core$finish_buffer (ref,i64) -> string
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   buffer_to_string
   return
 end
 
-fn 5 std_core$write_string_at (ref,i64,string) -> i64
+fn 8 std_core$write_string_at (ref,i64,string) -> i64
   local $call_3 i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
@@ -279,7 +349,7 @@ fn 5 std_core$write_string_at (ref,i64,string) -> i64
   return
 end
 
-fn 6 std_core$write_int (ref,i64,i64) -> i64
+fn 9 std_core$write_int (ref,i64,i64) -> i64
   local neg bool
   local ndigits i64
   local m i64
@@ -393,24 +463,24 @@ fn 6 std_core$write_int (ref,i64,i64) -> i64
   return
 end
 
-fn 7 std_core$write_bool (ref,i64,bool) -> i64
+fn 10 std_core$write_bool (ref,i64,bool) -> i64
   local.get 2   ; arg 2
   if $L0 void
   else
     local.get 0   ; arg 0
     local.get 1   ; arg 1
-    string.const 4   ; "false"
-    call 5   ; std_core$write_string_at
+    string.const 5   ; "false"
+    call 8   ; std_core$write_string_at
     return
   end $L0
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  string.const 3   ; "true"
-  call 5   ; std_core$write_string_at
+  string.const 4   ; "true"
+  call 8   ; std_core$write_string_at
   return
 end
 
-fn 8 std_console$write (u8,string) -> void
+fn 11 std_console$write (u8,string) -> void
   local buf ref
   local sent i64
   local $len_7 i64
@@ -420,12 +490,12 @@ fn 8 std_console$write (u8,string) -> void
   local $cast_16 i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 9   ; std_console$write_text
+  call 12   ; std_console$write_text
   if $L0 void
     return
   end $L0
   local.get 1   ; arg 1
-  call.import 0   ; std_core$Runtime$bytes
+  call.import 1   ; std_core$Runtime$bytes
   local.set 2   ; buf
   i64.const 0
   local.set 3   ; sent
@@ -448,7 +518,7 @@ fn 8 std_console$write (u8,string) -> void
       local.set 6   ; chunk
       local.get 0   ; arg 0
       local.get 6   ; chunk
-      call 10   ; std_console$write_bytes
+      call 13   ; std_console$write_bytes
       local.tee 7   ; n
       i32.const 0
       i32.le
@@ -468,12 +538,12 @@ fn 8 std_console$write (u8,string) -> void
   return
 end
 
-fn 9 std_console$write_text (u8,string) -> bool
+fn 12 std_console$write_text (u8,string) -> bool
   bool.const false
   return
 end
 
-fn 10 std_console$write_bytes (u8,ref) -> i32
+fn 13 std_console$write_bytes (u8,ref) -> i32
   local fd i32
   local written i64
   local.get 0   ; arg 0
@@ -488,16 +558,16 @@ fn 10 std_console$write_bytes (u8,ref) -> i32
   end $L0
   local.get 2   ; fd
   local.get 1   ; arg 1
-  call 12   ; system_posix$write
+  call 15   ; system_posix$write
   local.tee 3   ; written
   i64.const 0
   i64.lt
   if $L1 void
-    call.import 2   ; system_runtime$vader_last_errno
+    call.import 3   ; system_runtime$vader_last_errno
     i32.const 32
     i32.eq
     if $L2 void
-      call.import 3   ; system_runtime$vader_end_on_broken_pipe
+      call.import 4   ; system_runtime$vader_end_on_broken_pipe
       local.get 3   ; written
       i64.to_i32
       return
@@ -511,19 +581,19 @@ fn 10 std_console$write_bytes (u8,ref) -> i32
   return
 end
 
-fn 11 std_console$println__string (string) -> void
+fn 14 std_console$println__string (string) -> void
   local $call_3 string
   local.get 0   ; arg 0
-  string.const 5   ; "\n"
-  call 3   ; concat_2
+  string.const 6   ; "\n"
+  call 6   ; concat_2
   local.set 1   ; $call_3
   i32.const 0
   local.get 1   ; $call_3
-  call 8   ; std_console$write
+  call 11   ; std_console$write
   return
 end
 
-fn 12 system_posix$write (i32,ref) -> i64
+fn 15 system_posix$write (i32,ref) -> i64
   local $cast_3 u64
   local.get 1   ; arg 1
   array.len
@@ -532,6 +602,10 @@ fn 12 system_posix$write (i32,ref) -> i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   local.get 2   ; $cast_3
-  call.import 1   ; system_posix$write$extern_import
+  call.import 2   ; system_posix$write$extern_import
   return
 end
+
+# Diagnostics
+[8:27] warning[W0016] the enum name adds nothing here, since the slot already pins it and the bare variant reads the same: write `.Round`
+    fix: drop the enum name

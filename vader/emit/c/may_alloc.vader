@@ -8,10 +8,7 @@ module "vader/emit/c"
 
 import "std/collections"
 import "std/iter"
-import "vader/core/bytecode"
 import "vader/support/fixpoint"
-// The opcode union pulls in ~120 names ; the namespace form keeps the
-// import to one line and tags every op site as `Bc.<Op>` at the match.
 Bc :: import "vader/core/bytecode"
 
 /// Callgraph analysis : which fns may trigger a GC allocation
@@ -31,7 +28,11 @@ Bc :: import "vader/core/bytecode"
 /// @param import_may_collect  per import, whether calling it can collect
 ///                            (`imports_may_collect`).
 /// @return                    per function of `fns`, whether it may.
-compute_may_alloc :: fn(fns: BcFunction[], vtables: VtableRow[], import_may_collect: bool[]) -> bool[*] {
+compute_may_alloc :: fn(
+    fns: Bc.BcFunction[],
+    vtables: Bc.VtableRow[],
+    import_may_collect: bool[],
+) -> bool[*] {
     implementations :: Map<string, i32[]> {}
     for row in vtables {
         implementations[row.key] = row.entries.map((e) -> e.fn_index).collect()
@@ -44,7 +45,7 @@ compute_may_alloc :: fn(fns: BcFunction[], vtables: VtableRow[], import_may_coll
 
 // The functions `fn_decl` may call by a `call` or a `virtual.call`, once per
 // call. A key without a row has no implementation: its call never returns.
-known_callees :: fn(fn_decl: BcFunction, implementations: Map<string, i32[]>) -> i32[*] {
+known_callees :: fn(fn_decl: Bc.BcFunction, implementations: Map<string, i32[]>) -> i32[*] {
     callees: i32[*]: []
     for op in fn_decl.body {
         if op is Bc.Call {
@@ -78,19 +79,19 @@ virtual_call_may_collect :: fn(ctx: EmitCtx, key: string) -> bool {
 /// left unrooted, the heap refs it captured go stale across a safepoint. Kept
 /// separate from `op_may_collect`: a stack `struct.new` does NOT allocate, and
 /// folding it in would wrongly mark its callers as collectors too.
-fn_builds_stack_object :: fn(fn_decl: BcFunction) -> bool =
+fn_builds_stack_object :: fn(fn_decl: Bc.BcFunction) -> bool =
     fn_decl.body.any_match((op) -> op is Bc.StructNew && op.stack)
 
 /// True when `fn_decl` contains an op that can trigger a collection.
-fn_has_direct_alloc :: fn(fn_decl: BcFunction, import_may_collect: bool[]) -> bool =
+fn_has_direct_alloc :: fn(fn_decl: Bc.BcFunction, import_may_collect: bool[]) -> bool =
     fn_decl.body.any_match((op) -> op_may_collect(op, import_may_collect))
 
 /// Per import, whether calling it can trigger a collection. An `@extern` or an
 /// unknown host names no service, and stays a safepoint.
 ///
 /// @param imports  the module's imports, in `call.import` index order.
-imports_may_collect :: fn(imports: BcImport[]) -> bool[*] =
-    imports.map((imp) -> service_may_collect(imp.service)).collect()
+imports_may_collect :: fn(imports: Bc.BcImport[]) -> bool[*] =
+    imports.map((imp) -> Bc.service_may_collect(imp.service)).collect()
 
 // Whether an op can trigger a collection. Drives `may_alloc` -> whether the fn
 // gets a shadow-stack frame and its ref params / locals are rooted. A missing
@@ -116,10 +117,10 @@ op_may_collect :: fn(op: Bc.Op, import_may_collect: bool[]) -> bool = match op {
 import "std/testing"
 
 // A function of no parameter and no result that runs `body`.
-runs :: fn(body: Bc.Op[*]) -> BcFunction = BcFunction {
+runs :: fn(body: Bc.Op[*]) -> Bc.BcFunction = Bc.BcFunction {
     .name = "f",
     .is_main = false,
-    .signature = BcSignature {
+    .signature = Bc.BcSignature {
         .params = [],
         .results = [.Void],
         .param_types = [],
@@ -139,10 +140,10 @@ virtual_call :: fn(key: string) -> Bc.VirtualCall = Bc.VirtualCall {
 }
 
 // A row of `key` whose implementations are `functions`, one receiver type each.
-row_of :: fn(key: string, functions: i32[]) -> VtableRow = VtableRow {
+row_of :: fn(key: string, functions: i32[]) -> Bc.VtableRow = Bc.VtableRow {
     .key,
     .entries = functions
-        .map((f) -> VtableEntry { .receiver_type_index = f, .fn_index = f })
+        .map((f) -> Bc.VtableEntry { .receiver_type_index = f, .fn_index = f })
         .collect(),
 }
 

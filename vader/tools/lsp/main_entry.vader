@@ -10,16 +10,12 @@ module "vader/tools/lsp"
 
 import "cli"
 import "std/console"
-// `parse` is qualified for the seed compiler that builds stage1 : it resolves
-// unqualified names per MODULE, where the sibling `main.vader` drops `cli`'s
-// `parse` (`{ parse as _ }`) to keep `json`'s.
-CLI :: import "cli"
 
 main :: fn(argv: string[]) -> i32 {
     // argv[0] is the binary path ; the rest is parsed against `LSP_FLAGS`: the
     // same array the unified CLI's `lsp` action uses, so both entry points
     // accept exactly the same flags and reject the same typos.
-    parsed :: CLI.parse(argv[1..<argv.len()], LSP_FLAGS)
+    parsed :: parse(argv[1..<argv.len()], LSP_FLAGS)
     if parsed.errors.len() > 0 {
         for e in parsed.errors {
             eprintln("vader-lsp: ${e}")

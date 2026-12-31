@@ -13,9 +13,6 @@
           std.core.finish_buffer(__buf_0, __off_1)
       } :string
   }
-  snippet.create_user :: fn() -> string {  // snippet$create_user
-      "created"
-  }
   snippet.VERSION: string: "1.0"  // snippet$VERSION
   snippet.User :: struct { id: i32 }  // snippet$User
   snippet.main :: fn() -> i32 {  // snippet$main
@@ -23,6 +20,9 @@
       std.console.println<string>(snippet.create_user())
       std.console.println<string>("1.0")
       return 0
+  }
+  snippet.create_user :: fn() -> string {  // snippet$create_user
+      "created"
   }
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)

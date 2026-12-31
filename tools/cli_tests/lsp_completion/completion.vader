@@ -772,7 +772,7 @@ DECORATED_SOURCE :: r"""
     module "demo"
 
     import "demo/web"
-    W :: import "demo/web"
+    W :: import "demo/pages"
 
     /// Where a handler answers.
     Route :: decorator(.Function) {
@@ -808,7 +808,8 @@ WEB :: r"""
 // Inserting one fills its fields without a default.
 @test
 test_completion_after_an_at_sign_offers_the_declared_decorators_that_fit :: fn() -> void {
-    files: [string, string][*]: [["web/web.vader", WEB]]
+    pages :: WEB.replace("demo/web", "demo/pages")
+    files: [string, string][*]: [["web/web.vader", WEB], ["pages/pages.vader", pages]]
     src :: DECORATED_SOURCE
     results :: drive(
         "declared_decorators",

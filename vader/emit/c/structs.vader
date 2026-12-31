@@ -10,11 +10,8 @@
 module "vader/emit/c"
 
 import "std/abort"
-import "vader/core/bytecode"
 import "vader/core/mangle"
 import "vader/emit/c/ast"
-// The opcode union pulls in ~120 names ; the namespace form keeps the
-// import to one line and tags every op site as `Bc.<Op>` at the match.
 Bc :: import "vader/core/bytecode"
 
 /// `struct.new` / `struct.new_stack`: allocate, header-init, store each
@@ -25,7 +22,7 @@ Bc :: import "vader/core/bytecode"
 /// field's is reconciled by `coerce_expr`.
 emit_struct_new :: fn(s: FnState, op: Bc.StructNew) -> void {
     t :: s.ctx.module.types[op.type_id]
-    if t is BcStruct {
+    if t is Bc.BcStruct {
         cname :: s.ctx.struct_c_names[op.type_id]
         n :: i32(t.fields.len())
         // Pop top-to-bottom : pop #k is the value for field `n-1-k`.
@@ -81,7 +78,7 @@ emit_struct_new :: fn(s: FnState, op: Bc.StructNew) -> void {
         found :: if i64(op.type_id) !in 0..<types.len() {
             "index past the end of a ${types.len()}-entry table"
         } else {
-            "the entry is `${bc_type_key(types, op.type_id)}` in a ${types.len()}-entry table"
+            "the entry is `${Bc.bc_type_key(types, op.type_id)}` in a ${types.len()}-entry table"
         }
         todo("struct.new on non-struct type ${op.type_id}: ${found}")
     }
@@ -103,11 +100,11 @@ push_struct_field :: fn(
     type_index: i32,
     field_index: i32,
     recv: CExpression,
-    recv_val: ValType,
+    recv_val: Bc.ValType,
 ) -> void {
     types :: s.ctx.module.types
     t :: types[type_index]
-    if t is BcStruct {
+    if t is Bc.BcStruct {
         cname :: s.ctx.struct_c_names[type_index]
         f :: t.fields[field_index]
         fval :: val_type_of_field(types, f.type_index)
@@ -164,10 +161,10 @@ push_struct_field :: fn(
 /// (`indexed` keeps the concrete `i64` index, erases only the element ->
 /// `[Any, i64]`), and the concrete layout an erased consumer receives from a
 /// concrete producer.
-find_layout_siblings :: fn(types: BcType[], struct_idx: i32) -> i32[*] {
+find_layout_siblings :: fn(types: Bc.BcType[], struct_idx: i32) -> i32[*] {
     out: i32[*]: []
     et :: types[struct_idx]
-    if et is BcStruct {
+    if et is Bc.BcStruct {
         // Anonymous tuples carry no source symbol: they group by their name
         // (`tuple_struct_name`) ; named generics group by a shared `symbol_id`.
         is_tuple :: is_tuple_struct_name(et.name)
@@ -176,7 +173,7 @@ find_layout_siblings :: fn(types: BcType[], struct_idx: i32) -> i32[*] {
                 continue
             }
             cand :: types[i]
-            if cand is BcStruct {
+            if cand is Bc.BcStruct {
                 same_group :: et.symbol_id >= 0 && cand.symbol_id == et.symbol_id || is_tuple && is_tuple_struct_name(cand.name)
                 if same_group && fields_are_layout_siblings(types, et, cand) {
                     out.push(i32(i))
@@ -194,7 +191,11 @@ find_layout_siblings :: fn(types: BcType[], struct_idx: i32) -> i32[*] {
 // erased object (`ref obj`) stands only for a reference.
 // A field typed `T | null` is erased too where `T` is: boxed, where a struct `T`
 // makes it a reference.
-fields_are_layout_siblings :: fn(types: BcType[], expected: BcStruct, cand: BcStruct) -> bool {
+fields_are_layout_siblings :: fn(
+    types: Bc.BcType[],
+    expected: Bc.BcStruct,
+    cand: Bc.BcStruct,
+) -> bool {
     if cand.fields.len() != expected.fields.len() {
         return false
     }
@@ -219,7 +220,7 @@ fields_are_layout_siblings :: fn(types: BcType[], expected: BcStruct, cand: BcSt
 
 // The erased field type `erased` holds what a field of type `other` holds : a box
 // holds anything, an erased object only a reference.
-erased_field_stands_for :: fn(types: BcType[], erased: i32, other: i32) -> bool {
+erased_field_stands_for :: fn(types: Bc.BcType[], erased: i32, other: i32) -> bool {
     if !is_erased_field(types, erased) {
         return false
     }
@@ -228,16 +229,16 @@ erased_field_stands_for :: fn(types: BcType[], erased: i32, other: i32) -> bool 
 
 // The field type `types[index]` is one erasure produced: an open `ref`, or a boxed
 // union over one (a struct may stand as a `ref` row in a union held as a pointer).
-is_erased_field :: fn(types: BcType[], index: i32) -> bool {
+is_erased_field :: fn(types: Bc.BcType[], index: i32) -> bool {
     t :: types[index]
-    if t is BcUnion && t.val == .Any {
+    if t is Bc.BcUnion && t.val == .Any {
         for v in t.variants {
-            if types[v] is BcRef {
+            if types[v] is Bc.BcRef {
                 return true
             }
         }
     }
-    return t is BcRef
+    return t is Bc.BcRef
 }
 
 /// Read field `field_index` of the erased sibling struct `sib_idx` off `recv`,
@@ -248,12 +249,12 @@ erased_sibling_field_read :: fn(
     s: FnState,
     sib_idx: i32,
     field_index: i32,
-    target_val: ValType,
+    target_val: Bc.ValType,
     recv: CExpression,
 ) -> CExpression {
     types :: s.ctx.module.types
     st :: types[sib_idx]
-    if st is BcStruct {
+    if st is Bc.BcStruct {
         sib_cname :: s.ctx.struct_c_names[sib_idx]
         sf :: st.fields[field_index]
         sf_val :: val_type_of_field(types, sf.type_index)
@@ -285,7 +286,7 @@ field_of :: fn(c_name: string, pointer: CExpression, field: string) -> CExpressi
 /// be false anyway.
 emit_struct_set :: fn(s: FnState, op: Bc.StructSet) -> void {
     t :: s.ctx.module.types[op.type_id]
-    if t is BcStruct {
+    if t is Bc.BcStruct {
         cname :: s.ctx.struct_c_names[op.type_id]
         f :: t.fields[op.field_index]
         if val_type_of_field(s.ctx.module.types, f.type_index) == .Void {
@@ -370,10 +371,10 @@ union_field_place :: fn(
     pointer: CExpression,
 ) -> UnionFieldPlace {
     types :: s.ctx.module.types
-    layout :: union_layout_struct(types, type_id)
+    layout :: Bc.union_layout_struct(types, type_id)
         else panic("c_emit: a union field access on type ${type_id}, no union of structs")
     t :: types[layout]
-    if t !is BcStruct {
+    if t !is Bc.BcStruct {
         panic("c_emit: the layout of union ${type_id} is no struct")
     }
     f :: t.fields[field_index]
@@ -392,7 +393,7 @@ union_field_place :: fn(
 /// pin the field's type).
 emit_ref_cast :: fn(s: FnState, op: Bc.RefCast) -> void {
     v :: pop(s)
-    target_val :: class_of_row(s.ctx.module.types[op.type_id])
+    target_val :: Bc.class_of_row(s.ctx.module.types[op.type_id])
     // A ref.cast is a representation-preserving reinterpret, so it must honour the
     // erasure boundary: widening a concrete `.Ref` (raw `void*`) into an erased `.Any`
     // slot boxes it (`vader_ref_box`), narrowing `.Any -> .Ref` unboxes, same-class

@@ -10,14 +10,6 @@
         "kind": "ImportDecl",
         "path": "std/console",
         "binding": {
-          "kind": "wildcard"
-        },
-        "decorators": []
-      },
-      {
-        "kind": "ImportDecl",
-        "path": "std/console",
-        "binding": {
           "kind": "named-namespace",
           "name": "Console"
         },
@@ -397,8 +389,12 @@
               "expr": {
                 "kind": "CallExpr",
                 "callee": {
-                  "kind": "IdentExpr",
-                  "name": "println"
+                  "kind": "FieldExpr",
+                  "target": {
+                    "kind": "IdentExpr",
+                    "name": "Console"
+                  },
+                  "field": "println"
                 },
                 "args": [
                   {
@@ -453,8 +449,12 @@
               "expr": {
                 "kind": "CallExpr",
                 "callee": {
-                  "kind": "IdentExpr",
-                  "name": "println"
+                  "kind": "FieldExpr",
+                  "target": {
+                    "kind": "IdentExpr",
+                    "name": "Console"
+                  },
+                  "field": "println"
                 },
                 "args": [
                   {
@@ -505,8 +505,12 @@
               "expr": {
                 "kind": "CallExpr",
                 "callee": {
-                  "kind": "IdentExpr",
-                  "name": "println"
+                  "kind": "FieldExpr",
+                  "target": {
+                    "kind": "IdentExpr",
+                    "name": "Console"
+                  },
+                  "field": "println"
                 },
                 "args": [
                   {
@@ -727,8 +731,12 @@
               "expr": {
                 "kind": "CallExpr",
                 "callee": {
-                  "kind": "IdentExpr",
-                  "name": "println"
+                  "kind": "FieldExpr",
+                  "target": {
+                    "kind": "IdentExpr",
+                    "name": "Console"
+                  },
+                  "field": "println"
                 },
                 "args": [
                   {
@@ -835,8 +843,12 @@
               "expr": {
                 "kind": "CallExpr",
                 "callee": {
-                  "kind": "IdentExpr",
-                  "name": "println"
+                  "kind": "FieldExpr",
+                  "target": {
+                    "kind": "IdentExpr",
+                    "name": "Console"
+                  },
+                  "field": "println"
                 },
                 "args": [
                   {

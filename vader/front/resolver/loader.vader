@@ -1299,7 +1299,6 @@ merge_collected :: fn(dst: CollectedModule, src: CollectedModule, diags: Diagnos
 
 // ---- tests ----------------------------------------------------------------
 
-import "std/target"
 import "std/testing"
 
 @test

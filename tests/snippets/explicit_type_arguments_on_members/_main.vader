@@ -6,7 +6,6 @@
 
 module "snippet"
 
-import "std/console"
 Console :: import "std/console"
 
 widen :: fn<T, U>(x: T, y: U) -> string = "${@type_name(T)} ${@type_name(U)}"
@@ -32,16 +31,16 @@ i64 implements Into<Box<i64>> {
 }
 
 main :: fn() -> i32 {
-    println(widen<i64, string>(5, "a"))
-    println(widen<i64>(5, "a"))
-    println(5.widen<u8>(true))
+    Console.println(widen<i64, string>(5, "a"))
+    Console.println(widen<i64>(5, "a"))
+    Console.println(5.widen<u8>(true))
     Console.println<i64>(9000000000)
     b :: Bag<f64>.make<i64>(1)
     b.items.push(2.5)
     inferred: Bag<f64>: Bag.make<i64>(1)
     inferred.items.push(1.5)
-    println("${b.items.len()} ${inferred.items.len()}")
+    Console.println("${b.items.len()} ${inferred.items.len()}")
     boxed :: Box<i64>(i64(7))
-    println(boxed.v)
+    Console.println(boxed.v)
     return 0
 }

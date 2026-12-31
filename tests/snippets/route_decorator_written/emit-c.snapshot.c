@@ -11,11 +11,11 @@ struct vader_struct_std_core$Buffer_t {
 };
 
 /* Compile-time atom table. */
-static const char vader_atom_blob[] = "user " "\0" "created" "\0" "1.0" "\0" "\n" "\0";
+static const char vader_atom_blob[] = "user " "\0" "1.0" "\0" "created" "\0" "\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	VADER_STATIC_ATOM(&vader_atom_blob[0], 5u), VADER_STATIC_ATOM(&vader_atom_blob[6], 7u),
-	VADER_STATIC_ATOM(&vader_atom_blob[14], 3u), VADER_STATIC_ATOM(&vader_atom_blob[18], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 5u), VADER_STATIC_ATOM(&vader_atom_blob[6], 3u),
+	VADER_STATIC_ATOM(&vader_atom_blob[10], 7u), VADER_STATIC_ATOM(&vader_atom_blob[18], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 4u
@@ -103,10 +103,6 @@ static vader_string_t snippet$show_user(int32_t l0) {
 	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
-static vader_string_t snippet$create_user(void) {
-	return 2u;
-}
-
 static int32_t snippet$main(void) {
 	vader_string_t t0 = 0;
 	static const vader_gc_shape_t gc_shape = { .natoms = 1u };
@@ -117,8 +113,12 @@ static int32_t snippet$main(void) {
 	std_console$println__string(t0);
 	t0 = snippet$create_user();
 	std_console$println__string(t0);
-	std_console$println__string(3u);
+	std_console$println__string(2u);
 	{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
+}
+
+static vader_string_t snippet$create_user(void) {
+	return 3u;
 }
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1) {

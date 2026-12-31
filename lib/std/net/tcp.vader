@@ -879,7 +879,6 @@ awaited :: fn(d: Descriptor, to_write: bool, left: Duration) -> bool {
 // ---- tests ----------------------------------------------------------------
 
 import "std/testing"
-import "std/time"
 
 // Send back what `stream` sends until it ends; the bytes sent back.
 echo :: fn(stream: TcpStream) -> i64 {

@@ -23,15 +23,6 @@
         "decorators": []
       },
       {
-        "kind": "ImportDecl",
-        "path": "snippet/shapes",
-        "binding": {
-          "kind": "named-namespace",
-          "name": "S"
-        },
-        "decorators": []
-      },
-      {
         "kind": "EnumDecl",
         "name": "Local",
         "visibility": "private",
@@ -131,54 +122,6 @@
       },
       {
         "kind": "FnDecl",
-        "name": "rank",
-        "visibility": "private",
-        "typeParams": [],
-        "params": [
-          {
-            "name": "k",
-            "type": {
-              "kind": "FieldExpr",
-              "target": {
-                "kind": "IdentExpr",
-                "name": "S"
-              },
-              "field": "Form"
-            },
-            "defaultValue": null,
-            "variadic": false
-          }
-        ],
-        "returnType": {
-          "kind": "IdentExpr",
-          "name": "i32"
-        },
-        "body": {
-          "kind": "BlockExpr",
-          "stmts": [],
-          "trailing": {
-            "kind": "CallExpr",
-            "callee": {
-              "kind": "IdentExpr",
-              "name": "i32"
-            },
-            "args": [
-              {
-                "name": null,
-                "value": {
-                  "kind": "IdentExpr",
-                  "name": "k"
-                },
-                "spread": false
-              }
-            ]
-          }
-        },
-        "decorators": [],
-        "isExpressionBodied": true
-      },
-      {
-        "kind": "FnDecl",
         "name": "main",
         "visibility": "private",
         "typeParams": [],
@@ -216,16 +159,12 @@
               },
               "type": null,
               "value": {
-                "kind": "FieldExpr",
-                "target": {
-                  "kind": "FieldExpr",
-                  "target": {
-                    "kind": "IdentExpr",
-                    "name": "S"
-                  },
-                  "field": "Form"
+                "kind": "CallExpr",
+                "callee": {
+                  "kind": "IdentExpr",
+                  "name": "round"
                 },
-                "field": "Round"
+                "args": []
               }
             },
             {
@@ -390,12 +329,8 @@
               "value": {
                 "kind": "CallExpr",
                 "callee": {
-                  "kind": "FieldExpr",
-                  "target": {
-                    "kind": "IdentExpr",
-                    "name": "S"
-                  },
-                  "field": "Form"
+                  "kind": "IdentExpr",
+                  "name": "form_of"
                 },
                 "args": [
                   {
@@ -446,12 +381,8 @@
               "value": {
                 "kind": "CallExpr",
                 "callee": {
-                  "kind": "FieldExpr",
-                  "target": {
-                    "kind": "IdentExpr",
-                    "name": "S"
-                  },
-                  "field": "Kind"
+                  "kind": "IdentExpr",
+                  "name": "kind_of"
                 },
                 "args": [
                   {

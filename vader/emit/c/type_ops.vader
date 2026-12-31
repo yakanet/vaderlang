@@ -2,10 +2,7 @@
 
 module "vader/emit/c"
 
-import "vader/core/bytecode"
 import "vader/emit/c/ast"
-// The opcode union pulls in ~120 names ; the namespace form keeps the
-// import to one line and tags every op site as `Bc.<Op>` at the match.
 Bc :: import "vader/core/bytecode"
 
 /// `type_check`: runtime `x is T`. A boxed value compares its tag, a value held
@@ -25,7 +22,7 @@ emit_type_check :: fn(s: FnState, op: Bc.TypeCheck) -> void {
     // `x is (A | B)`: a value never carries a union's own tag, so OR the
     // per-variant checks (mirrors the VM's `union_matches`).
     target :: s.ctx.module.types[op.type_id]
-    type_ids :: if target is BcUnion { target.variants } else { [op.type_id] }
+    type_ids :: if target is Bc.BcUnion { target.variants } else { [op.type_id] }
     if val == .Ref {
         push_expr(s, .Bool, pointer_type_check(s, v, type_ids))
         return
@@ -44,7 +41,7 @@ pointer_type_check :: fn(s: FnState, v: StackVal, type_ids: i32[]) -> CExpressio
     parts: CExpression[*]: []
     headers: CExpression[*]: []
     for id in type_ids {
-        if is_scalar_at(s.ctx.module.types, id, .Null) {
+        if Bc.is_scalar_at(s.ctx.module.types, id, .Null) {
             parts.push(binary(.Equal, pointer, NULL_POINTER))
         } else {
             headers.push(one_variant_check(s, tag_of(v), id))
@@ -69,7 +66,7 @@ either_of :: fn(parts: CExpression[]) -> CExpression {
 // disjunction over its implementers, anything else is a plain tag compare.
 one_variant_check :: fn(s: FnState, tag_expr: CExpression, type_id: i32) -> CExpression {
     target :: s.ctx.module.types[type_id]
-    if target is BcRef {
+    if target is Bc.BcRef {
         if target.trait_name != "" {
             return trait_check_expr(s.ctx, tag_expr, target.trait_name, type_id)
         }

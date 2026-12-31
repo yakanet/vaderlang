@@ -14,7 +14,6 @@
 module "vader/vm"
 
 import "std/string_builder"
-import "vader/core/bytecode"
 bc :: import "vader/core/bytecode"
 
 /// Tagged outcome of an `exec` call. `Ok` carries the program's i32
@@ -126,7 +125,12 @@ is_unsigned_source :: fn(from_name: string) =
 /// already at the target storage is a no-op fast path: avoids the box
 /// reallocation when `mask32(u32 x)` (hot in SHA-256 / MD5) hits an
 /// already-I32Val.
-export convert_value :: fn(v: Value, target: ConvertTarget, from_name: string, at_pc: i32) -> Value | Trap {
+export convert_value :: fn(
+    v: Value,
+    target: bc.ConvertTarget,
+    from_name: string,
+    at_pc: i32,
+) -> Value | Trap {
     // An unsigned source narrower than 64 bits is tagged `I32Val` holding the
     // raw bits ; widening must ZERO-extend (the bits are a u32 magnitude), not
     // sign-extend the way `read_numeric_as_i64` does for a signed i32.

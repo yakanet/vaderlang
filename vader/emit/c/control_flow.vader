@@ -3,10 +3,7 @@
 module "vader/emit/c"
 
 import "std/abort"
-import "vader/core/bytecode"
 import "vader/emit/c/ast"
-// The opcode union pulls in ~120 names ; the namespace form keeps the
-// import to one line and tags every op site as `Bc.<Op>` at the match.
 Bc :: import "vader/core/bytecode"
 
 // ---- control flow ---------------------------------------------------------
@@ -35,7 +32,7 @@ ScopeInfo :: struct {
 /// not a scope of its own ; it is handled at emit time. Branch targets
 /// live in `function.jump_table`, resolved against this table by
 /// `branch_target`.
-precompute_scopes :: fn(function: BcFunction) -> ScopeInfo[*] {
+precompute_scopes :: fn(function: Bc.BcFunction) -> ScopeInfo[*] {
     scopes: ScopeInfo[*]: []
     open_pc: i32[*]: []
     open_kind: ScopeKind[*]: []
@@ -81,7 +78,7 @@ BranchTargets :: struct {
 /// One pass over the body collecting both label families from the resolved
 /// `br` / `br_if` targets (`function.jump_table` via `branch_target`), so a
 /// C label is emitted only where referenced (an unused label warns).
-precompute_branch_targets :: fn(function: BcFunction, scopes: ScopeInfo[]) -> BranchTargets {
+precompute_branch_targets :: fn(function: Bc.BcFunction, scopes: ScopeInfo[]) -> BranchTargets {
     continue_t: i32[*]: []
     break_t: i32[*]: []
     body :: function.body
@@ -163,13 +160,13 @@ callee_result_arity :: fn(ctx: EmitCtx, op: Bc.Op) -> i64 {
         if i64(op.function_index) !in 0..<ctx.module.functions.len() {
             return 1
         }
-        return bc_result_arity(ctx.module.functions[op.function_index].signature)
+        return Bc.bc_result_arity(ctx.module.functions[op.function_index].signature)
     }
     if op is Bc.CallImport {
         if i64(op.index) !in 0..<ctx.module.imports.len() {
             return 1
         }
-        return bc_result_arity(ctx.module.imports[op.index].signature)
+        return Bc.bc_result_arity(ctx.module.imports[op.index].signature)
     }
     return 1
 }
@@ -311,7 +308,7 @@ emit_call_import :: fn(s: FnState, op: Bc.CallImport) -> void {
 /// operand stack in reverse, reassembles them in source order, and routes
 /// the result through `emit_call_result`. Each arg is reconciled to its
 /// param's ValType by `coerce_expr` (box / unbox / cast as needed).
-emit_call_to :: fn(s: FnState, callee_name: string, sig: BcSignature) -> void {
+emit_call_to :: fn(s: FnState, callee_name: string, sig: Bc.BcSignature) -> void {
     // Top-of-stack is the last argument, so pop into `popped` back-to-front :
     // pop #k lands in slot `n-1-k`, restoring source order. A `void` parameter
     // holds nothing: no value was pushed for it, and the C function does not
@@ -330,11 +327,11 @@ emit_call_to :: fn(s: FnState, callee_name: string, sig: BcSignature) -> void {
             args.push(popped[slot])
         }
     }
-    if bc_result_arity(sig) > 1 {
+    if Bc.bc_result_arity(sig) > 1 {
         emit_multi_call(s, callee_name, args, sig)
         return
     }
-    emit_call_result(s, call(callee_name, args), bc_single_result(sig))
+    emit_call_result(s, call(callee_name, args), Bc.bc_single_result(sig))
 }
 
 // A call to a scalarised callee: one fresh temp per result, their addresses
@@ -347,7 +344,7 @@ emit_call_to :: fn(s: FnState, callee_name: string, sig: BcSignature) -> void {
 // non-reference primitive, which is what keeps the caller from having to root
 // the address it takes.
 emit_multi_call :: fn(
-    s: FnState, callee_name: string, args: CExpression[*], sig: BcSignature,
+    s: FnState, callee_name: string, args: CExpression[*], sig: Bc.BcSignature,
 ) -> void {
     results :: sig.results
     temporaries: CTemporary[*]: []
@@ -365,7 +362,7 @@ emit_multi_call :: fn(
 /// Capture a call's result : a `void` call is a bare statement ; otherwise
 /// materialise into a fresh `tN` (calls are eager: they may have side
 /// effects, so the result is forced even when unused) and push it.
-emit_call_result :: fn(s: FnState, call: CExpression, result: ValType) -> void {
+emit_call_result :: fn(s: FnState, call: CExpression, result: Bc.ValType) -> void {
     // A `void` call, or a call whose result the next op drops (`drop_call_result`,
     // set by the walk driver), is a bare statement : the side effect runs, no
     // unread `tN` is minted. The driver skips the paired `drop`.
@@ -386,11 +383,11 @@ emit_call_result :: fn(s: FnState, call: CExpression, result: ValType) -> void {
 /// An empty stack at a non-void return marks a dead trailing return (an
 /// already-terminated path) and emits a `vader_unreachable` trap instead.
 emit_return :: fn(s: FnState) -> void {
-    if bc_result_arity(s.function.signature) > 1 {
+    if Bc.bc_result_arity(s.function.signature) > 1 {
         emit_multi_return(s)
         return
     }
-    result :: bc_single_result(s.function.signature)
+    result :: Bc.bc_single_result(s.function.signature)
     if result == .Void {
         return_statement(s, CReturn {})
         return

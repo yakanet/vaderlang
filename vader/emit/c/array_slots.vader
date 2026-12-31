@@ -6,10 +6,7 @@
 
 module "vader/emit/c"
 
-import "vader/core/bytecode"
 import "vader/emit/c/ast"
-// The opcode union pulls in ~120 names ; the namespace form keeps the
-// import to one line and tags every op site as `Bc.<Op>` at the match.
 Bc :: import "vader/core/bytecode"
 
 // ---- header cache ---------------------------------------------------------
@@ -133,8 +130,9 @@ tag_of :: fn(v: StackVal) = tag_expression(expression_of(v), val_of(v))
 /// already the raw pointer ; an erased `.Any` unwraps it from the box. Used
 /// directly by sites that hold an expression rather than a `StackVal`
 /// (`push_struct_field`).
-object_pointer :: fn(value: CExpression, val: ValType) -> CExpression = if val == .Ref { value } else { payload(value, "obj") }
-tag_expression :: fn(value: CExpression, val: ValType) -> CExpression =
+object_pointer :: fn(value: CExpression, val: Bc.ValType) -> CExpression =
+    if val == .Ref { value } else { payload(value, "obj") }
+tag_expression :: fn(value: CExpression, val: Bc.ValType) -> CExpression =
     if val == .Ref { pointer_member("vader_obj_header_t*", value, "type_index") } else { CMember { .base = value, .member = "tag" } }
 
 array_header_pointer :: fn(v: StackVal) -> CExpression = CParenthesized { .inner = array_pointer(object_pointer_of(v)) }
@@ -201,7 +199,7 @@ emit_slot_array_local :: fn(s: FnState, obj: StackVal, idx: StackVal, bounds_saf
 /// Primitive slot load: pop array + slot index, read the `cty`-typed element
 /// at `arr->buf->slots[arr->offset + i]`, push it with stack class `result`.
 /// Bounds-checked + buffer-guarded (see `emit_slot_array_local`).
-emit_slot_load_prim :: fn(s: FnState, cty: string, result: ValType, bounds_safe: bool) -> void {
+emit_slot_load_prim :: fn(s: FnState, cty: string, result: Bc.ValType, bounds_safe: bool) -> void {
     idx :: pop(s)
     obj :: pop(s)
     a :: emit_slot_array_local(s, obj, idx, bounds_safe)
@@ -220,7 +218,7 @@ emit_typed_slot_write :: fn(
     idx: StackVal,
     value: StackVal,
     cty: string,
-    val: ValType,
+    val: Bc.ValType,
 ) -> void {
     assign(s, typed_slot(cty, a, slot_index(a, idx)), cast(cty, coerced_as(s, value, val)))
 }
@@ -228,7 +226,7 @@ emit_typed_slot_write :: fn(
 /// Primitive slot store: pop array + slot index + value ; write the `cty`-typed
 /// element. No write barrier (the primitive region holds no references).
 /// Bounds-checked + buffer-guarded (see `emit_slot_array_local`).
-emit_slot_store_prim :: fn(s: FnState, cty: string, val: ValType, bounds_safe: bool) -> void {
+emit_slot_store_prim :: fn(s: FnState, cty: string, val: Bc.ValType, bounds_safe: bool) -> void {
     value :: pop(s)
     idx :: pop(s)
     obj :: pop(s)
@@ -246,14 +244,14 @@ emit_slot_store_prim :: fn(s: FnState, cty: string, val: ValType, bounds_safe: b
 /// shape (`u32`/`char` store as `int32_t`, same bytes, so the typed read reads
 /// back identical bits) ; the sub-word widths use the signedness-correct C type
 /// (`uint16_t`/`int16_t`/`float`/...) so a later typed read zero/sign-extends right.
-SlotFill :: struct { cty: string, val: ValType }
+SlotFill :: struct { cty: string, val: Bc.ValType }
 
 /// The typed `vader_array_push_*` helper for a primitive element kind, or `null`
 /// for `Ref` / `Boxed` (which box through the generic append). Kept beside
 /// `typed_array_fill_for` because the two answer the same question about the
 /// same kind (the C storage width) and a mismatch between them writes the
 /// wrong number of bytes: `push_i32` into a `u8[]` overruns its slot by three.
-push_helper_for :: fn(k: ArrayKind) -> string | null = match k {
+push_helper_for :: fn(k: Bc.ArrayKind) -> string | null = match k {
     .I32 | .U32 | .Char -> "vader_array_push_i32"
     .I64 | .U64         -> "vader_array_push_i64"
     .F64                -> "vader_array_push_f64"
@@ -266,7 +264,7 @@ push_helper_for :: fn(k: ArrayKind) -> string | null = match k {
     .Ref | .Boxed       -> null
 }
 
-typed_array_fill_for :: fn(k: ArrayKind) -> SlotFill | null = match k {
+typed_array_fill_for :: fn(k: Bc.ArrayKind) -> SlotFill | null = match k {
     .I32   -> SlotFill { .cty = "int32_t", .val = .I32 }
     .U32   -> SlotFill { .cty = "int32_t", .val = .I32 }
     .Char  -> SlotFill { .cty = "int32_t", .val = .I32 }
@@ -292,10 +290,14 @@ typed_array_fill_for :: fn(k: ArrayKind) -> SlotFill | null = match k {
 // `Boxed` when built in erased generic code) OR an erased `BcRef` (`Any[]`/trait
 // object, which a concrete-ref buf flows into). A genuine `string[]` / union[]
 // buf is always boxed, so those keep the plain box path (no dispatch, no churn).
-ref_carrying_element :: fn(element: BcType) -> bool {
-    if element is BcStruct | BcArray | BcFn | BcRef { return true }
+ref_carrying_element :: fn(element: Bc.BcType) -> bool {
+    if element is Bc.BcStruct | Bc.BcArray | Bc.BcFn | Bc.BcRef { 
+        return true
+    }
     // A union held as a ref (`Expr[]`, `T | null`) is a raw-`void*` buf too, so its
     // access must dispatch ; a union held as a box stays pure-boxed.
-    if element is BcUnion                           { return element.val == .Ref }
+    if element is Bc.BcUnion { 
+        return element.val == .Ref
+    }
     return false
 }

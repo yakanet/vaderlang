@@ -41,6 +41,14 @@ export Related :: struct {
     message: string
 }
 
+/// `d`, leading to `at` after the places it leads to already.
+///
+/// @param d        a diagnostic.
+/// @param at       the place it leads to.
+/// @param message  what the place is to the diagnostic, said to the user.
+export with_related :: fn(d: Diagnostic, at: Span, message: string) -> Diagnostic =
+    Diagnostic { ...d, .related = [...d.related, Related { .span = at, .message }] }
+
 /// True when any diagnostic in `diags` is error-severity.
 ///
 /// The gate every stage uses before doing work a rejected program does not

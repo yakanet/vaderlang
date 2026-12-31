@@ -11,11 +11,8 @@
 module "vader/emit/c"
 
 import "std/iter"
-import "vader/core/bytecode"
 import "vader/core/mangle"
 import "vader/emit/c/ast"
-// The opcode union pulls in ~120 names ; the namespace form keeps the
-// import to one line and tags every op site as `Bc.<Op>` at the match.
 Bc :: import "vader/core/bytecode"
 
 /// Per-fn body emit: one C function definition per `BcFunction`, printed as
@@ -34,7 +31,7 @@ emit_functions :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
 /// differs from the previous one, then assembles a `CFunction`
 /// : the prologue (local + temp declarations, then the GC frame, for a fn
 /// that `needs_frame`) above the body.
-function_definition :: fn(ctx: EmitCtx, fn_index: i32, function: BcFunction) -> CFunction {
+function_definition :: fn(ctx: EmitCtx, fn_index: i32, function: Bc.BcFunction) -> CFunction {
     // Temps are discovered during the walk (materialisation), and their
     // declarations belong in the prologue *above* the body : walk first, then
     // assemble the prologue.
@@ -193,13 +190,13 @@ function_definition :: fn(ctx: EmitCtx, fn_index: i32, function: BcFunction) -> 
 
 // Whether the C of `op` may stop the program or call a function, and so needs its
 // position in the call stack. A function made of other ops only keeps none.
-may_stop :: fn(op: Op) -> bool = @partial match op {
+may_stop :: fn(op: Bc.Op) -> bool = @partial match op {
     // @partial: the ops that branch, or reach a field or a length ; every other one
     // may stop, unless it only computes.
     is Bc.Block | Bc.Loop | Bc.If | Bc.Else | Bc.End -> false
     is Bc.Branch | Bc.BranchIf | Bc.Return -> false
     is Bc.StructGet | Bc.StructSet | Bc.ArrayLen | Bc.StringByteLen | Bc.TypeCheck -> false
-    _ -> !only_computes(op)
+    _ -> !Bc.only_computes(op)
 }
 
 // The rank of `file` in `files`, which it joins when new.
@@ -219,7 +216,7 @@ rank_in :: fn(files: string[*], file: string) -> i64 {
 /// slot takes its own line ; the names of any other type share a single line,
 /// with no PER_LINE chunking (it would only matter past 10 locals of one type).
 emit_local_decls :: fn(
-    function: BcFunction,
+    function: Bc.BcFunction,
     prologue: CStatement[*],
     root_addrs: CExpression[*],
     raw_root_addrs: CExpression[*],
@@ -228,7 +225,7 @@ emit_local_decls :: fn(
 ) -> void {
     locals :: function.locals
     param_count :: function.signature.params.len()
-    vals: ValType[*]: []
+    vals: Bc.ValType[*]: []
     names: string[*]: []
     for i in 0..<locals.len() {
         if locals[i].val == .Void {
@@ -243,7 +240,7 @@ emit_local_decls :: fn(
 /// Declare the temp slots `tN`, bucketed like the locals ; `slot_types[N]` is
 /// the ValType of `tN`.
 emit_temporary_declarations :: fn(
-    slot_types: ValType[],
+    slot_types: Bc.ValType[],
     prologue: CStatement[*],
     root_addrs: CExpression[*],
     raw_root_addrs: CExpression[*],
@@ -272,14 +269,14 @@ emit_temporary_declarations :: fn(
 /// diverges past 10 slots of one type.
 emit_slot_decls :: fn(
     prologue: CStatement[*],
-    vals: ValType[],
+    vals: Bc.ValType[],
     names: string[],
     root_addrs: CExpression[*],
     raw_root_addrs: CExpression[*],
     atom_root_addrs: CExpression[*],
     framed: bool,
 ) -> void {
-    emitted: ValType[*]: []
+    emitted: Bc.ValType[*]: []
     for i in 0..<vals.len() {
         val :: vals[i]
         if val in emitted {

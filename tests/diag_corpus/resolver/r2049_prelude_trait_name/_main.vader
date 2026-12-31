@@ -5,7 +5,7 @@ module "snippet"
 
 import "snippet/shapes" { Panel as Add, Show as Display }
 
-Shapes :: import "snippet/shapes"
+IO :: import "std/io"
 
 export Iterator :: trait {
     advance :: fn(self) -> i32
@@ -16,7 +16,7 @@ export Hash :: trait = Iterator
 export Equals :: Display
 
 @alias
-export Into :: Shapes.Show
+export Into :: IO.Reader
 
 export Step :: struct {
     count: i32

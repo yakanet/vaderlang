@@ -1,0 +1,7 @@
+// The sibling that reaches `Shape` through a namespace alias.
+
+module "snippet"
+
+P :: import "snippet/shapes"
+
+via_alias :: fn(d: P.Shape) -> i32 = 0

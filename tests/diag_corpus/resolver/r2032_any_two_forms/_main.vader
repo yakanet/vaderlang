@@ -1,0 +1,15 @@
+// A file imports a path once, whatever the forms: twice the bare wildcard, a wildcard
+// beside a namespace alias, two aliases. R2032 flags each import after the first.
+module "snippet"
+
+import "std/console"
+import "std/console"
+import "std/math"
+M :: import "std/math"
+A :: import "std/string"
+B :: import "std/string"
+
+main :: fn() -> i32 {
+    println("${abs(-1)} ${M.PI} ${A.trim(" a ")} ${B.trim(" b ")}")
+    return 0
+}

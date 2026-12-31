@@ -10,7 +10,6 @@
 module "vader/emit/c"
 
 Bc :: import "vader/core/bytecode"
-import "vader/core/bytecode"
 
 /// Whether `function` pushes a GC shadow-stack frame at its entry.
 ///
@@ -23,7 +22,7 @@ import "vader/core/bytecode"
 ///                  signatures a forwarder is checked against.
 /// @param fn_index  the index of `function` in `ctx.module.functions`.
 /// @param function  the function to decide for.
-needs_frame :: fn(ctx: EmitCtx, fn_index: i32, function: BcFunction) -> bool {
+needs_frame :: fn(ctx: EmitCtx, fn_index: i32, function: Bc.BcFunction) -> bool {
     if ctx.may_alloc[fn_index] {
         return !is_tail_forwarder(ctx.module.functions, function.body)
     }
@@ -55,7 +54,7 @@ needs_frame :: fn(ctx: EmitCtx, fn_index: i32, function: BcFunction) -> bool {
 ///
 /// @param functions  the module's functions, where a `call` finds its callee.
 /// @param body       the op stream to classify.
-is_tail_forwarder :: fn(functions: BcFunction[], body: Bc.Op[]) -> bool {
+is_tail_forwarder :: fn(functions: Bc.BcFunction[], body: Bc.Op[]) -> bool {
     reads :: leading_pure_reads(body)
     if reads == body.len() {
         return false
@@ -80,7 +79,8 @@ leading_pure_reads :: fn(body: Bc.Op[]) -> i64 {
 
 // An op that can neither collect nor write : a slot read or a constant, which
 // pushes one value, or a field read, which replaces the value under it.
-is_pure_read :: fn(op: Bc.Op) -> bool = op is Bc.LocalGet | Bc.StructGet || const_op_of(op) != null
+is_pure_read :: fn(op: Bc.Op) -> bool =
+    op is Bc.LocalGet | Bc.StructGet || Bc.const_op_of(op) != null
 
 // How many values the first `reads` ops of `body`, all pure reads, leave.
 values_left :: fn(body: Bc.Op[], reads: i64) -> i64 {
@@ -95,7 +95,7 @@ values_left :: fn(body: Bc.Op[], reads: i64) -> i64 {
 
 // How many values `op` leaves when it is a safepoint a forwarder may end on and
 // takes exactly `operands` values, `null` otherwise.
-safepoint_result_arity :: fn(functions: BcFunction[], op: Bc.Op, operands: i64) -> i64 | null {
+safepoint_result_arity :: fn(functions: Bc.BcFunction[], op: Bc.Op, operands: i64) -> i64 | null {
     if op is Bc.ArrayPush {
         if operands != 2 {
             return null
@@ -104,7 +104,7 @@ safepoint_result_arity :: fn(functions: BcFunction[], op: Bc.Op, operands: i64) 
     }
     if op is Bc.Call {
         signature :: functions[op.function_index].signature
-        arity :: bc_result_arity(signature)
+        arity :: Bc.bc_result_arity(signature)
         if signature.params.len() != operands || arity > 1 {
             return null
         }
@@ -119,7 +119,7 @@ returns_at :: fn(body: Bc.Op[], at: i64) -> bool {
     rest :: body.len() - at
     if rest == 0 { return true }
     if rest == 1 { return body[at] is Bc.Return }
-    return rest == 2 && const_op_of(body[at]) != null && body[at + 1] is Bc.Return
+    return rest == 2 && Bc.const_op_of(body[at]) != null && body[at + 1] is Bc.Return
 }
 
 // ---- tests ----------------------------------------------------------------
@@ -127,10 +127,10 @@ returns_at :: fn(body: Bc.Op[], at: i64) -> bool {
 import "std/testing"
 
 // A callee of the test bodies : `results` is `[.Void]` for none.
-callee :: fn(params: ValType[*], results: ValType[*]) -> BcFunction = BcFunction {
+callee :: fn(params: Bc.ValType[*], results: Bc.ValType[*]) -> Bc.BcFunction = Bc.BcFunction {
     .name = "callee",
     .is_main = false,
-    .signature = BcSignature {
+    .signature = Bc.BcSignature {
         .params,
         .results,
         .param_types = [],
@@ -145,7 +145,7 @@ callee :: fn(params: ValType[*], results: ValType[*]) -> BcFunction = BcFunction
 
 // The functions a test body calls, by index : 0 `put(ref, i64, i32) -> bool`,
 // 1 `log(ref)`, 2 `pair(ref) -> (i32, i32)`, 3 `get(ref, i64) -> ref`.
-forwarded_callees :: fn() -> BcFunction[] = [
+forwarded_callees :: fn() -> Bc.BcFunction[] = [
     callee([.Ref, .I64, .I32], [.Bool]),
     callee([.Ref], [.Void]),
     callee([.Ref], [.I32, .I32]),

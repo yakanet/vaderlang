@@ -5,7 +5,6 @@
 
 module "snippet"
 
-import "std/console"
 import "std/iter"
 Console :: import "std/console"
 
@@ -20,20 +19,20 @@ apply :: fn(f: fn(i32) -> string, x: i32) -> string = f(x)
 twice :: fn<T>(f: fn(T) -> T, x: T) -> T = f(f(x))
 
 main :: fn() -> i32 {
-    println(apply(name_of, 5))
+    Console.println(apply(name_of, 5))
     for name in [1.5, 2.5].map(name_of) {
-        println(name)
+        Console.println(name)
     }
-    println(twice(id, 7))
+    Console.println(twice(id, 7))
     typed: fn(bool, f64) -> string: pair
-    println(typed(true, 1.5))
+    Console.println(typed(true, 1.5))
     written :: pair<i64, string>
-    println(written(1, "s"))
-    println(apply(name_of<i32>, 3))
+    Console.println(written(1, "s"))
+    Console.println(apply(name_of<i32>, 3))
     alias :: id
-    println("${alias(3)} ${alias("s")}")
+    Console.println("${alias(3)} ${alias("s")}")
     later :: () -> alias(false)
-    println(later())
+    Console.println(later())
     shown :: Console.println<string>
     shown("through a module")
     return 0

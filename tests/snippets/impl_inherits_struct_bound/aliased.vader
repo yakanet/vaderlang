@@ -1,0 +1,13 @@
+// An impl over the same imported struct, reached through a namespace alias.
+
+module "snippet"
+
+S :: import "snippet/shelf"
+
+Width :: trait {
+    width :: fn(self) -> i64
+}
+
+S.Sorted<T> implements<T> Width {
+    width :: fn(self) -> i64 = self.item.name().len() * 2
+}

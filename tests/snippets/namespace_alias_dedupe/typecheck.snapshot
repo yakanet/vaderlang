@@ -3,9 +3,9 @@
 ## tests/snippets/namespace_alias_dedupe
   FnDecl         via_alias            :: fn(Circle | Square) -> i32
   FnDecl         via_bare             :: fn(Circle | Square) -> i32
-  expr 20:35    CallExpr       :: i32
-  expr 20:35    IdentExpr      :: fn(Circle | Square) -> i32
-  expr 20:45    IdentExpr      :: Circle | Square
+  expr 16:35    CallExpr       :: i32
+  expr 16:35    IdentExpr      :: fn(Circle | Square) -> i32
+  expr 16:45    IdentExpr      :: Circle | Square
 
 ## tests/snippets/namespace_alias_dedupe/shapes
   StructDecl     Circle               :: Circle

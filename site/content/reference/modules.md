@@ -42,9 +42,9 @@ A module is the set of `.vader` files directly inside one folder, and its name d
 ## Imports
 
 ```vader
-import "std/string"                                 // wildcard: every export, unqualified
-str :: import "std/string"                          // namespace, reached as `str.trim(...)`
-import "std/string" { trim as strip, split as _ }   // wildcard + modifiers: rename / exclude
+import "std/console"                                  // wildcard: every export, unqualified
+str :: import "std/string"                            // namespace, reached as `str.trim(...)`
+import "std/math" { floor as round_down, abs as _ }   // wildcard + modifiers: rename / exclude
 ```
 
 An import takes one of three forms:
@@ -136,7 +136,7 @@ import "app/paint" { area }             // error: the wildcard already brings `a
 **Details.**
 
 - An import cycle, direct or through other modules, is an error.
-- A path is imported once per file, in any form: one import holds all its modifiers.
+- A path is imported once per file, in any form: a second import of it is an error, a wildcard beside a namespace alias included. One import holds all its modifiers.
 - Two rename modifiers that bind one name in one file (`import "a" { x as p }` and `import "b" { y as p }`) are an error.
 - `import "p" {}` is the bare wildcard: the compiler warns, toward `import "p"`.
 

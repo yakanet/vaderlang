@@ -256,7 +256,6 @@ declared_type_of_fn :: fn(self: EntryTypes, fn_decl: FnDecl) -> Type =
 // ---- tests ----------------------------------------------------------------
 
 import "std/testing"
-import "vader/core/symbol"
 
 @test test_apply_is_identity_under_empty_subst :: fn() -> void {
     typed :: empty_typed_program()

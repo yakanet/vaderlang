@@ -1,8 +1,8 @@
 // `Shape`, a union alias declared in the sibling module `snippet/shapes`, is
-// reached through the same path in its two import forms:
+// reached through the same path in its two import forms, one per file:
 //
-//   - unqualified, via the bare `import "snippet/shapes"`
-//   - through an alias, via `P :: import "snippet/shapes"`
+//   - unqualified, via the bare `import "snippet/shapes"` of this file
+//   - through an alias, via the `P :: import "snippet/shapes"` of `aliased.vader`
 //
 // Both spellings name the one source declaration, so they are the same type:
 // `via_bare` passes its `Shape` to `via_alias`'s `P.Shape` without a T3001
@@ -11,10 +11,6 @@
 module "snippet"
 
 import "snippet/shapes"
-P :: import "snippet/shapes"
-
-@allow_unused
-via_alias :: fn(d: P.Shape) -> i32 = 0
 
 @allow_unused
 via_bare :: fn(d: Shape) -> i32 = via_alias(d)
