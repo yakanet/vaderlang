@@ -46,6 +46,10 @@ export ProcessError :: struct {
     /// What the child wrote to stderr before a signal ended it (a panic's
     /// message, say) ; empty when it never ran.
     stderr: string = ""
+    /// The code a shell gives a child that a signal ended: 128 and the signal, 134 for a
+    /// panic. On Windows, the status of the exception. Null when it never ran.
+    /// `run_attached` alone fills it.
+    exit: i32 | null = null
 }
 
 ProcessError implements Error {
@@ -1187,7 +1191,10 @@ run_attached :: fn(argv: string[], cwd: string | null = null) -> i32 | ProcessEr
     }
     signal :: terminating_signal(status)
     if signal != 0 {
-        return ProcessError { .msg = "`${argv[0]}` was ended by signal ${signal}" }
+        return ProcessError {
+            .msg = "`${argv[0]}` was ended by signal ${signal}",
+            .exit = 128 + signal,
+        }
     }
     return exit_code_of(status)
 }
@@ -1222,7 +1229,10 @@ run_attached :: fn(argv: string[], cwd: string | null = null) -> i32 | ProcessEr
         return ProcessError { .msg = "`${argv[0]}` could not be waited for" }
     }
     if is_crash_code(code) {
-        return ProcessError { .msg = "`${argv[0]}` crashed with status 0x${u64(code).to_hex()}" }
+        return ProcessError {
+            .msg = "`${argv[0]}` crashed with status 0x${u64(code).to_hex()}",
+            .exit = i32(code),
+        }
     }
     return i32(code)
 }

@@ -67,7 +67,7 @@ Other common options:
 
 The C goes to `c/` beside the binary and the object files to `obj/` (none under `--no-split`), named after it; both stay after the link, even a failed one. Each `CLibrary`'s calls (reference §*`CLibrary`*) get their own C file beside the program's, `<out>-_ffi_<name>.c`, except on standard output (`--out=-`, `vader dump --stage=c`).
 
-**`--run`** then runs the binary on this process's standard streams, with what follows `[path]` as its argv, and exits with its code, or with 1 after reporting a signal (an exception, on Windows). It runs nothing after a failed build, and is refused unless the build makes an executable for this machine. A `--target=wasi-wasm32` build runs under `wasmtime run` (51 or later, on `PATH`), the current folder lent to it as `.` and the environment inherited; a failed run exits with the host's code, 1 under wasmtime.
+**`--run`** then runs the binary on this process's standard streams, with what follows `[path]` as its argv, and exits with its code. A program ended by a signal is reported, and gives the code a shell gives it: 134 for a panic, 3 on Windows. It runs nothing after a failed build, and is refused unless the build makes an executable for this machine. A `--target=wasi-wasm32` build runs under `wasmtime run` (51 or later, on `PATH`), the current folder lent to it as `.` and the environment inherited; a failed run exits with the host's code, 1 under wasmtime.
 
 **Another platform.** `--target=<os>-<arch>` (`-t`) builds for the platform it names (reference §*Compilation targets*), such as `linux-x86_64`.
 

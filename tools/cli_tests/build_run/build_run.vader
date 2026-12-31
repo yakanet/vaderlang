@@ -94,6 +94,25 @@ test_a_file_built_runs_with_what_follows_its_path_and_exits_with_its_code :: fn(
 }
 
 @test
+test_a_program_that_stops_gives_its_own_code :: fn() -> void {
+    if !has_cc() {
+        return
+    }
+    stops :: """
+        module "main"
+
+        import "std/abort"
+
+        main :: fn() -> i32 = panic("stopped")
+        """
+    dir :: staged("stopped", stops)
+    ran :: vader_in(dir, ["build", "--run", "main.vader"])
+    assert("panic: stopped" in ran.stderr, ran.stderr)
+    // `abort` ends a program by a signal on POSIX, which a shell gives as 128 and 6.
+    assert_eq(ran.exit, if VADER_OS == .Windows { 3 } else { 134 })
+}
+
+@test
 test_a_build_says_how_long_it_took_and_verbose_how_long_each_step :: fn() -> void {
     if !has_cc() {
         return

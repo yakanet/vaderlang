@@ -251,14 +251,14 @@ program_path :: fn(request: BuildRequest, stem: Path) -> Path {
 }
 
 // Run the program a build for `target` wrote at `binary` with `program_args`, on
-// this process's terminal, and answer its exit code; 1 after saying why it did
-// not run to an exit.
+// this process's terminal, and answer its exit code, a signal's included; 1 after
+// saying why it did not run.
 run_built :: fn(binary: Path, program_args: string[], target: Target | null) -> i32 {
     argv :: launch_line(binary, target) else return 1
     argv.push_all(program_args)
     outcome :: run_attached(argv) else {
         eprintln("vader ${RUN_COMMAND}: ${outcome.message()}")
-        return 1
+        return outcome.exit else 1
     }
     return outcome
 }
