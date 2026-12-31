@@ -22,16 +22,39 @@ interface window {
         firing: bool,
     }
 
-    /// Get ready to show pictures of `width` by `height` pixels, under `title`.
-    open: func(title: string, width: u32, height: u32);
+    record size { width: s32, height: s32 }
+
+    /// Get ready to show pictures of the size `picture`, under `title`. What is drawn
+    /// over a picture is placed as if the picture was shown at the size `hud`.
+    open: func(title: string, picture: size, hud: size);
     /// Show a picture, a pixel per number: red in the low byte, then green, blue and alpha.
     show: func(pixels: list<u32>);
     /// Wait until the browser draws the next frame.
     next-frame: async func() -> input;
+    /// Whether the user plays with a keyboard and a mouse, and not with their fingers.
+    has-keyboard: func() -> bool;
+    /// How many frames were shown over the last second.
+    frame-rate: func() -> s32;
     /// Hold the mouse, its pointer hidden, or let it go.
     hold-mouse: func(held: bool);
     /// Fill the screen, or leave it.
     toggle-full-screen: func();
     /// Have the user download the picture shown, as `name`.
     save-picture: func(name: string);
+
+    /// Darken the picture shown, so that the text over it reads.
+    darken: func();
+    /// Draw `text` in lines `size` high, its top-left corner at `(x, y)`.
+    draw-text: func(text: string, x: s32, y: s32, size: s32);
+    /// Draw `text` centred across the picture, its top at `y`.
+    draw-centred: func(text: string, y: s32, size: s32);
+    /// Take an icon, a pixel per number as in `show`, and give the number `draw-icon` knows it by.
+    add-icon: func(size: size, pixels: list<u32>) -> u32;
+    /// Draw an icon in a square of side `size`, its top-left corner at `(x, y)`.
+    draw-icon: func(icon: u32, x: s32, y: s32, size: s32);
+
+    /// Take a sound file, and give the number `play-sound` knows it by.
+    add-sound: func(file: list<u8>) -> u32;
+    /// Play a sound, over those that play already.
+    play-sound: func(sound: u32, volume: f32);
 }

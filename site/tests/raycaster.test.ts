@@ -43,12 +43,30 @@ const frames = (count: number) =>
 /** Where the map shows the player, in pixels of the picture: four to a cell of the level. */
 async function player(): Promise<[number, number]> {
 	return page.evaluate(`(() => {
-		const { data, width } = document.querySelector('canvas').getContext('2d').getImageData(0, 0, 200, 140);
+		const canvas = document.querySelector('canvas');
+		const scale = canvas.width / 960;
+		const { data, width } = canvas.getContext('2d').getImageData(0, 0, 200 * scale, 140 * scale);
 		const found = [];
 		for (let at = 0; at < data.length; at += 4) {
 			if (data[at] === 240 && data[at + 1] === 60 && data[at + 2] === 40) found.push(at / 4);
 		}
-		return [Math.min(...found.map((at) => at % width)), Math.min(...found.map((at) => Math.floor(at / width)))];
+		const middle = (places) => places.reduce((sum, place) => sum + place + 0.5, 0) / places.length / scale;
+		return [middle(found.map((at) => at % width)), middle(found.map((at) => Math.floor(at / width)))];
+	})()`);
+}
+
+/** The texts drawn over the next picture. */
+async function texts(): Promise<string[]> {
+	return page.evaluate(`(async () => {
+		const drawn = [];
+		const draw = CanvasRenderingContext2D.prototype.fillText;
+		CanvasRenderingContext2D.prototype.fillText = function (text, ...place) {
+			drawn.push(text);
+			draw.call(this, text, ...place);
+		};
+		for (let n = 0; n < 3; n++) await new Promise(requestAnimationFrame);
+		CanvasRenderingContext2D.prototype.fillText = draw;
+		return [...new Set(drawn)];
 	})()`);
 }
 
@@ -71,7 +89,7 @@ async function until_diagonal([x, y]: [number, number]) {
 /** Click on "Play", and wait for the title of the game. */
 async function open_title() {
 	await page.evaluate("document.getElementById('play').click()");
-	await page.until("document.querySelector('canvas')?.width === 960");
+	await page.until("document.querySelector('canvas')?.hasAttribute('aria-label')");
 	await frames(3);
 }
 
@@ -120,18 +138,27 @@ test('the engine draws in a page the pictures it draws elsewhere', async () => {
 
 describe('the game', () => {
 	test('walks once its title is passed, and stops at the pause', async () => {
+		/** Hold the key that walks for ten frames. */
+		const walk = async () => {
+			await key('keyDown', 'KeyW', 'w');
+			await frames(10);
+			await key('keyUp', 'KeyW', 'w');
+			await frames(3);
+		};
 		await open_title();
-		const [x, y] = await player();
-		await key('keyDown', 'KeyW', 'w');
-		await frames(10);
-		assert.deepEqual(await player(), [x, y]);
+		await walk();
 		await tap('Enter', 'Enter');
-		await until_player((now) => now >= x + 4);
+		await frames(3);
+		const from = await player();
+		assert.ok(Math.abs(from[0] - 12.5) < 1, `the title let the player walk to ${from}`);
 		await tap('Escape', 'Escape');
 		await frames(3);
-		const paused = await player();
-		await frames(10);
-		assert.deepEqual(await player(), paused);
+		await walk();
+		await tap('Escape', 'Escape');
+		await frames(3);
+		assert.deepEqual(await player(), from);
+		await walk();
+		assert.ok((await player())[0] > from[0]);
 	});
 
 	test('walks on a diagonal with two keys', async () => {
@@ -140,6 +167,21 @@ describe('the game', () => {
 		await key('keyDown', 'KeyW', 'w');
 		await key('keyDown', 'KeyD', 'd');
 		await until_diagonal(from);
+	});
+
+	test('says what it shows, by its screen', async () => {
+		await open_title();
+		const title = await texts();
+		assert.ok(title.includes('VADER RAYCASTER') && title.includes('Enter: play   Esc: quit'), title.join('|'));
+		assert.ok(title.some((text) => / FPS$/.test(text)), title.join('|'));
+		await tap('Enter', 'Enter');
+		await frames(3);
+		const playing = await texts();
+		assert.ok(['100', '40', '10 / 10'].every((count) => playing.includes(count)), playing.join('|'));
+		assert.ok(playing.some((text) => text.startsWith('WASD')), playing.join('|'));
+		await tap('Escape', 'Escape');
+		await frames(3);
+		assert.ok((await texts()).includes('PAUSED'));
 	});
 
 	test('fills the screen, saves its picture, and goes on', async () => {
@@ -165,23 +207,51 @@ describe('the game', () => {
 		assert.equal(await page.evaluate("document.getElementById('problem').textContent"), '');
 	});
 
-	test('is played with two fingers', async () => {
+});
+
+describe('a touch screen', () => {
+	const touch = (type: string, ...touchPoints: object[]) => page.command('Input.dispatchTouchEvent', { type, touchPoints });
+
+	beforeEach(async () => {
 		await page.command('Emulation.setDeviceMetricsOverride', { width: 800, height: 400, deviceScaleFactor: 2, mobile: true });
 		await page.command('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
-		await open_title();
-		const touch = (type: string, ...touchPoints: object[]) => page.command('Input.dispatchTouchEvent', { type, touchPoints });
-		await touch('touchStart', { ...(await middle_of('.enter')), id: 0 });
+	});
+
+	/** Touch the element `selector`, and lift the finger. */
+	async function tap_on(selector: string) {
+		await touch('touchStart', { ...(await middle_of(selector)), id: 0 });
 		await touch('touchEnd');
 		await frames(3);
+	}
+
+	test('"Fire" starts the game, then shoots, with the sound of the shot', async () => {
+		await page.evaluate(`
+			window.played = [];
+			const start = AudioBufferSourceNode.prototype.start;
+			AudioBufferSourceNode.prototype.start = function () { played.push(this.buffer.duration); start.call(this); };`);
+		await open_title();
+		await tap_on('.fire');
+		const started = await texts();
+		assert.ok(started.includes('40'), started.join('|'));
+		assert.ok(!started.some((text) => text.startsWith('WASD')), 'the keys are of no use to a finger');
+		await tap_on('.fire');
+		assert.ok((await texts()).includes('39'));
+		await page.until('played.length === 1');
+		assert.ok((await page.evaluate('played[0]')) > 0);
+	});
+
+	test('is played with two fingers', async () => {
+		await open_title();
+		await tap_on('.enter');
 		const from = await player();
 		const pad = await middle_of('.pad');
 		const thumb = { x: pad.x + 30, y: pad.y - 30, id: 0 };
 		await touch('touchStart', thumb);
 		await until_diagonal(from);
-		const before = await page.evaluate("document.querySelector('canvas').toDataURL()");
+		// The map goes while the thumb still walks.
 		await touch('touchStart', thumb, { ...(await middle_of('.map')), id: 1 });
-		await page.until("document.querySelector('canvas').getContext('2d').getImageData(7, 7, 1, 1).data.join() !== '150,150,160,255'");
-		assert.notEqual(await page.evaluate("document.querySelector('canvas').toDataURL()"), before);
+		await frames(5);
+		assert.ok(Number.isNaN((await player())[0] ?? NaN));
 	});
 });
 

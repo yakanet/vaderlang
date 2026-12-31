@@ -10,8 +10,7 @@
 //
 //   vader build --run --release examples/raycaster
 //
-// For a page, where the game has neither its texts nor its sounds, build it, serve
-// this folder and open `index.html`:
+// For a page, build it, serve this folder and open `index.html`:
 //
 //   vader build --release --target=browser-wasm32 --entry=raycaster examples/raycaster
 //   python3 -m http.server --directory examples/raycaster
@@ -267,7 +266,9 @@ draw_hud :: fn(phase: Phase, game: Game) -> void {
         draw_centred("Esc: play on   Q: quit", 370, 30)
         return
     }
-    draw_text(HELP, 16, 694, 20)
+    if has_keyboard() {
+        draw_text(HELP, 16, 694, 20)
+    }
     match game.progress() {
         .Fallen    -> draw_centred("YOU FELL. Enter: start again", 340, 40)
         .Won       -> {

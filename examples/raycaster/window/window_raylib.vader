@@ -9,8 +9,7 @@ module "window"
 
 import "engine"
 import "std/abort"
-import "std/fs"
-import "std/io"
+import "std/collections"
 import "std/math"
 Ray :: import "raylib"
 
@@ -131,23 +130,17 @@ lower_case :: fn(code: i32) -> char {
     return char(u32(code))
 }
 
-// ---- the icons ------------------------------------------------------------
+// ---- the icons and the sounds ---------------------------------------------
 
-// The HUD's icons, as textures.
-Icons :: struct {
-    health: Ray.Texture
-    ammo: Ray.Texture
-    zombies: Ray.Texture
-}
-
+// The icons drawn so far, as textures.
 @singleton
-icons :: fn() -> Icons = Icons {
-    .health = load_icon(.Health),
-    .ammo = load_icon(.Ammo),
-    .zombies = load_icon(.Zombies),
-}
+textures :: fn() -> Map<Icon, Ray.Texture> = Map<Icon, Ray.Texture> {}
 
-// The texture of `icon`, one pixel per texel of its sprite.
+// The texture of `icon`.
+texture_of :: fn(icon: Icon) -> Ray.Texture =
+    textures().get_or_put_with(icon, () -> load_icon(icon))
+
+// A new texture of `icon`, one pixel per texel of its sprite.
 load_icon :: fn(icon: Icon) -> Ray.Texture {
     picture :: icon_frame(icon)
     texture :: Ray.load_blank_texture(picture.width, picture.height)
@@ -155,107 +148,17 @@ load_icon :: fn(icon: Icon) -> Ray.Texture {
     return texture
 }
 
-unload_icons :: fn(icons: Icons) -> void {
-    Ray.unload_texture(icons.health)
-    Ray.unload_texture(icons.ammo)
-    Ray.unload_texture(icons.zombies)
-}
-
-// The texture of `icon`.
-icon_texture :: fn(icons: Icons, icon: Icon) -> Ray.Texture = match icon {
-    .Health  -> icons.health
-    .Ammo    -> icons.ammo
-    .Zombies -> icons.zombies
-}
-
-// ---- the sounds -----------------------------------------------------------
-
-// How loud the sounds play, as a share of how they were recorded.
-VOLUME: f32: 0.5
-
-// The sounds the game plays, one per noise the engine makes. The zombies' shots
-// have a sound of their own, from the same file as the player's, so that the
-// two play over each other instead of cutting each other short.
-Sounds :: struct {
-    shot: Ray.Sound
-    enemy_sees: Ray.Sound
-    enemy_hurt: Ray.Sound
-    enemy_dies: Ray.Sound
-    enemy_fires: Ray.Sound
-    player_hurt: Ray.Sound
-    player_dies: Ray.Sound
-    door_opens: Ray.Sound
-    door_closes: Ray.Sound
-    pick_up: Ray.Sound
-    exit: Ray.Sound
-}
-
-// The sound files, from Freedoom, read by the build.
-PISTOL_WAV :: @comptime read_sound("../assets/sounds/dspistol.wav")
-SIGHT_WAV :: @comptime read_sound("../assets/sounds/dsposit1.wav")
-PAIN_WAV :: @comptime read_sound("../assets/sounds/dspopain.wav")
-DEATH_WAV :: @comptime read_sound("../assets/sounds/dspodth1.wav")
-PLAYER_PAIN_WAV :: @comptime read_sound("../assets/sounds/dsplpain.wav")
-PLAYER_DEATH_WAV :: @comptime read_sound("../assets/sounds/dspldeth.wav")
-DOOR_OPENS_WAV :: @comptime read_sound("../assets/sounds/dsdoropn.wav")
-DOOR_CLOSES_WAV :: @comptime read_sound("../assets/sounds/dsdorcls.wav")
-PICK_UP_WAV :: @comptime read_sound("../assets/sounds/dsitemup.wav")
-EXIT_WAV :: @comptime read_sound("../assets/sounds/dsswtchx.wav")
-
-// The bytes of the sound file at `path`, relative to this source file: one that
-// is missing stops the build.
-read_sound :: fn(path: string) -> u8[] {
-    data :: read_file_bytes(path) else
-        panic("cannot read `${path}`: ${data.message()}")
-    return data
-}
-
+// The sounds loaded so far, one per noise: two noises with the same recording play
+// over each other instead of cutting each other short.
 @singleton
-sounds :: fn() -> Sounds = Sounds {
-    .shot = decode_sound(PISTOL_WAV),
-    .enemy_sees = decode_sound(SIGHT_WAV),
-    .enemy_hurt = decode_sound(PAIN_WAV),
-    .enemy_dies = decode_sound(DEATH_WAV),
-    .enemy_fires = decode_sound(PISTOL_WAV),
-    .player_hurt = decode_sound(PLAYER_PAIN_WAV),
-    .player_dies = decode_sound(PLAYER_DEATH_WAV),
-    .door_opens = decode_sound(DOOR_OPENS_WAV),
-    .door_closes = decode_sound(DOOR_CLOSES_WAV),
-    .pick_up = decode_sound(PICK_UP_WAV),
-    .exit = decode_sound(EXIT_WAV),
-}
+sounds :: fn() -> Map<Noise, Ray.Sound> = Map<Noise, Ray.Sound> {}
+
+// The sound of `noise`, decoded for the audio device, which must be open.
+sound_of :: fn(noise: Noise) -> Ray.Sound =
+    sounds().get_or_put_with(noise, () -> decode_sound(noise.recording()))
 
 // The sound in the WAV file `data`. The files are the build's, so one that does
 // not decode is a broken build.
 decode_sound :: fn(data: u8[]) -> Ray.Sound =
     Ray.load_sound_from_memory(".wav", data)
         else panic("a sound baked into the program does not decode")
-
-unload_sounds :: fn(sounds: Sounds) -> void {
-    Ray.unload_sound(sounds.shot)
-    Ray.unload_sound(sounds.enemy_sees)
-    Ray.unload_sound(sounds.enemy_hurt)
-    Ray.unload_sound(sounds.enemy_dies)
-    Ray.unload_sound(sounds.enemy_fires)
-    Ray.unload_sound(sounds.player_hurt)
-    Ray.unload_sound(sounds.player_dies)
-    Ray.unload_sound(sounds.door_opens)
-    Ray.unload_sound(sounds.door_closes)
-    Ray.unload_sound(sounds.pick_up)
-    Ray.unload_sound(sounds.exit)
-}
-
-// The sound that plays for `noise`.
-sound_of :: fn(sounds: Sounds, noise: Noise) -> Ray.Sound = match noise {
-    .Shot       -> sounds.shot
-    .EnemySees  -> sounds.enemy_sees
-    .EnemyHurt  -> sounds.enemy_hurt
-    .EnemyDies  -> sounds.enemy_dies
-    .EnemyFires -> sounds.enemy_fires
-    .PlayerHurt -> sounds.player_hurt
-    .PlayerDies -> sounds.player_dies
-    .DoorOpens  -> sounds.door_opens
-    .DoorCloses -> sounds.door_closes
-    .PickUp     -> sounds.pick_up
-    .Exit       -> sounds.exit
-}

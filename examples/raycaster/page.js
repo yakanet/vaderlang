@@ -1,5 +1,5 @@
-// The window of the game in a web page: a canvas, the keyboard, the mouse, and controls for
-// fingers. It gives the functions of `wit/demo/raycaster@0.1.0/raycaster.wit`.
+// The window of the game in a web page: a canvas, the keyboard, the mouse, controls for
+// fingers, and the sounds. It gives the functions of `wit/demo/raycaster@0.1.0/raycaster.wit`.
 //
 // The element that holds the game takes the keys only while it has the focus. `page.css`
 // lays out what is put in it.
@@ -24,6 +24,9 @@ const KEYS = {
 /** The keys the pad holds, by eighths of a turn clockwise from the right. */
 const DIRECTIONS = [['d'], ['d', 's'], ['s'], ['s', 'a'], ['a'], ['a', 'w'], ['w'], ['w', 'd']];
 
+/** Follows the pointer the user has: a finger is a coarse one. */
+const COARSE_POINTER = matchMedia('(pointer: coarse)');
+
 /** How far from its centre a finger counts on the pad, as a share of its radius. */
 const DEAD_ZONE = 0.2;
 
@@ -42,25 +45,31 @@ const LONGEST_FRAME = 0.1;
 export function window_in(holder) {
 	const closed = new AbortController();
 	const canvas = document.createElement('canvas');
-	const context = canvas.getContext('2d');
+	const display = new Display(canvas, holder);
+	const speaker = new Speaker(holder, closed.signal);
 	const input = new Input();
-	holder.append(canvas, touch_controls(input));
 	const mouse = new Mouse(canvas, input, closed.signal);
+	holder.append(canvas, touch_controls(input, mouse));
 	listen_to_keys(holder, input, mouse, closed.signal);
 	listen_to_fingers(canvas, input);
 	holder.tabIndex = 0;
 	holder.focus();
 
 	const functions = {
-		open: (title, width, height) => {
-			canvas.width = width;
-			canvas.height = height;
+		open: (title, picture, hud) => {
+			display.open(picture, hud);
 			canvas.setAttribute('aria-label', title);
 		},
-		show: (pixels) => {
-			const bytes = new Uint8ClampedArray(pixels.buffer, pixels.byteOffset, pixels.byteLength);
-			context.putImageData(new ImageData(bytes, canvas.width, canvas.height), 0, 0);
-		},
+		show: (pixels) => display.show(pixels),
+		darken: () => display.darken(),
+		'draw-text': (text, x, y, size) => display.text(text, x, y, size),
+		'draw-centred': (text, y, size) => display.centred(text, y, size),
+		'add-icon': (size, pixels) => display.add_icon(picture_of(size, pixels)),
+		'draw-icon': (icon, x, y, size) => display.icon(icon, x, y, size),
+		'add-sound': (file) => speaker.add(file),
+		'play-sound': (sound, volume) => speaker.play(sound, volume),
+		'has-keyboard': () => !played_by_touch(),
+		'frame-rate': () => input.frame_rate,
 		'next-frame': () => new Promise((drawn) => requestAnimationFrame((now) => drawn(input.take(now)))),
 		'hold-mouse': (held) => mouse.hold(held),
 		// `start` refuses the promise of a function that is not `async` in the interface.
@@ -78,6 +87,143 @@ export function window_in(holder) {
 	};
 }
 
+/** Whether the user plays with their fingers. */
+const played_by_touch = () => COARSE_POINTER.matches;
+
+/**
+ * A canvas that holds `pixels`, one RGBA pixel per number.
+ *
+ * @param {{ width: number, height: number }} size
+ * @param {Uint32Array} pixels
+ */
+function picture_of(size, pixels) {
+	const canvas = document.createElement('canvas');
+	canvas.width = size.width;
+	canvas.height = size.height;
+	put_pixels(canvas, pixels);
+	return canvas;
+}
+
+function put_pixels(canvas, pixels) {
+	const bytes = new Uint8ClampedArray(pixels.buffer, pixels.byteOffset, pixels.byteLength);
+	canvas.getContext('2d').putImageData(new ImageData(bytes, canvas.width, canvas.height), 0, 0);
+}
+
+/**
+ * What the canvas shows: the picture of the game scaled up, and what goes over it. The canvas
+ * has the pixels of the screen, so that a text is as sharp as the others of the page.
+ */
+class Display {
+	#canvas;
+	#context;
+	#holder;
+	#picture = document.createElement('canvas');
+	#hud;
+	#icons = [];
+
+	constructor(canvas, holder) {
+		this.#canvas = canvas;
+		this.#context = canvas.getContext('2d');
+		this.#holder = holder;
+	}
+
+	open(picture, hud) {
+		this.#picture.width = picture.width;
+		this.#picture.height = picture.height;
+		this.#hud = hud;
+	}
+
+	show(pixels) {
+		put_pixels(this.#picture, pixels);
+		this.#fit();
+		this.#context.drawImage(this.#picture, 0, 0, this.#hud.width, this.#hud.height);
+	}
+
+	darken() {
+		this.#context.fillStyle = 'rgb(0 0 0 / 0.63)';
+		this.#context.fillRect(0, 0, this.#hud.width, this.#hud.height);
+	}
+
+	/** Draw `text` from `x`, squeezed when it would leave the picture. */
+	text(text, x, y, size) {
+		this.#write(text, 'left', x, y, size, this.#hud.width - x);
+	}
+
+	centred(text, y, size) {
+		this.#write(text, 'center', this.#hud.width / 2, y, size, this.#hud.width);
+	}
+
+	add_icon(picture) {
+		return this.#icons.push(picture) - 1;
+	}
+
+	icon(icon, x, y, size) {
+		this.#context.drawImage(this.#icons[icon], x, y, size, size);
+	}
+
+	#write(text, align, x, y, size, width) {
+		const context = this.#context;
+		context.font = `600 ${size}px system-ui, sans-serif`;
+		context.textAlign = align;
+		context.textBaseline = 'top';
+		context.fillStyle = 'whitesmoke';
+		context.fillText(text, x, y, width);
+	}
+
+	/** Give the canvas the size it is shown at, and draw in the units of the HUD. */
+	#fit() {
+		const { clientWidth, clientHeight } = this.#holder;
+		const fitted = Math.min(clientWidth / this.#hud.width, clientHeight / this.#hud.height);
+		const scale = fitted * devicePixelRatio;
+		const width = Math.max(1, Math.round(this.#hud.width * scale));
+		const height = Math.max(1, Math.round(this.#hud.height * scale));
+		// A canvas given a size, even its own, starts blank with its settings lost.
+		if (this.#canvas.width !== width || this.#canvas.height !== height) {
+			this.#canvas.width = width;
+			this.#canvas.height = height;
+		}
+		this.#context.setTransform(width / this.#hud.width, 0, 0, height / this.#hud.height, 0, 0);
+		this.#context.imageSmoothingEnabled = false;
+	}
+}
+
+/** The sounds of the game. */
+class Speaker {
+	#context = new AudioContext();
+	#sounds = [];
+
+	constructor(holder, signal) {
+		// A browser plays nothing before a gesture of the user, and some stop the sound of a
+		// page left for another.
+		const wake = () => {
+			if (this.#context.state !== 'running') this.#context.resume();
+		};
+		for (const gesture of ['keydown', 'mousedown', 'pointerup']) {
+			holder.addEventListener(gesture, wake, { signal });
+		}
+		signal.addEventListener('abort', () => this.#context.close());
+	}
+
+	/** Take the sound file `file`, decoded in the background. */
+	add(file) {
+		return this.#sounds.push(this.#context.decodeAudioData(file.buffer)) - 1;
+	}
+
+	async #start(sound, volume) {
+		const source = this.#context.createBufferSource();
+		const gain = this.#context.createGain();
+		gain.gain.value = volume;
+		source.buffer = await this.#sounds[sound];
+		source.connect(gain).connect(this.#context.destination);
+		source.start();
+	}
+
+	play(sound, volume) {
+		// Sounds asked for while the browser keeps silent would all play at once later.
+		if (this.#context.state === 'running') this.#start(sound, volume);
+	}
+}
+
 /** What the user does between two frames. */
 class Input {
 	/** The keys the keyboard holds down. */
@@ -91,6 +237,12 @@ class Input {
 	#turned = 0;
 	#fired = false;
 	#last = null;
+	#frames = [];
+
+	/** How many frames were taken over the last second. */
+	get frame_rate() {
+		return this.#frames.length;
+	}
 
 	press(key) {
 		this.#pressed.add(key);
@@ -133,6 +285,8 @@ class Input {
 			firing: this.#fired || this.triggers.size > 0
 		};
 		this.#last = now;
+		this.#frames.push(now);
+		while (this.#frames[0] <= now - 1000) this.#frames.shift();
 		this.#pressed = new Set();
 		this.#typed = [];
 		this.#turned = 0;
@@ -160,6 +314,11 @@ class Mouse {
 		return document.pointerLockElement === this.#canvas;
 	}
 
+	/** Whether the game asked for the mouse: it does while it runs. */
+	get wanted() {
+		return this.#wanted;
+	}
+
 	hold(held) {
 		this.#wanted = held;
 		if (held) this.#lock();
@@ -181,7 +340,7 @@ class Mouse {
 	 * a second after they took the mouse back: the next click asks again.
 	 */
 	async #lock() {
-		if (this.#locked || matchMedia('(pointer: coarse)').matches) return;
+		if (this.#locked || played_by_touch()) return;
 		try {
 			await this.#canvas.requestPointerLock();
 		} catch {}
@@ -266,7 +425,7 @@ function on_lift(element, lifted) {
 }
 
 /** The controls over the picture, which `page.css` shows where the pointer is a finger. */
-function touch_controls(input) {
+function touch_controls(input, mouse) {
 	const controls = document.createElement('div');
 	controls.className = 'touch';
 	// A long press opens no menu.
@@ -277,10 +436,16 @@ function touch_controls(input) {
 	if (document.fullscreenEnabled) bar.append(button('Full', () => {}, () => input.type('f')));
 	bar.append(
 		button('Map', () => input.type('m')),
+		button('Q', () => input.type('q')),
 		button('Enter', () => input.press('enter')),
 		button('Esc', () => input.press('escape'))
 	);
-	const fire = button('Fire', () => input.fire('finger'), () => input.triggers.delete('finger'));
+	// On the title too, the widest button is the one a thumb tries first.
+	const shoot = () => {
+		if (mouse.wanted) input.fire('finger');
+		else input.press('enter');
+	};
+	const fire = button('Fire', shoot, () => input.triggers.delete('finger'));
 	controls.append(pad(input), fire, button('Use', () => input.type('e')), bar);
 	return controls;
 }

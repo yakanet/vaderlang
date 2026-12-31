@@ -109,6 +109,8 @@ An `async func` returns a promise in the page and is an ordinary call in Vader: 
 
 [`examples/wasm_browser`](https://github.com/yakanet/vaderlang/tree/main/examples/wasm_browser) is this page, with a clock that a second task keeps.
 
+[`examples/raycaster`](https://github.com/yakanet/vaderlang/tree/main/examples/raycaster) is a game that runs natively and in a page: its `main` keeps the loop, and waits for each frame through an `async func` over `requestAnimationFrame`.
+
 ## Call the program
 
 The page calls the functions under `@published`, with no `.wit` to write:

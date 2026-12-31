@@ -1,17 +1,23 @@
 // examples/raycaster/window/window_browser: the window of a web page, a canvas
 // that `page.js` keeps.
 //
-// The page has no text, no icon and no sound: the bodies that draw or play one do
-// nothing.
+// The page draws and plays what the program gave it before, by the number it
+// answered with then.
 
 module "window"
 
 import "engine"
+import "std/collections"
 Page :: import "demo:raycaster/window@0.1.0"
 
 @target(.Browser)
 open_window :: fn(title: string) -> bool {
-    Page.open(title, u32(VIEW_WIDTH), u32(VIEW_HEIGHT))
+    picture :: Page.Size { .width = VIEW_WIDTH, .height = VIEW_HEIGHT }
+    Page.open(title, picture, Page.Size { .width = HUD_WIDTH, .height = HUD_HEIGHT })
+    // The page decodes a sound in the background: given now, it is ready in time.
+    for noise in NOISES {
+        _ :: sound_number(noise)
+    }
     return true
 }
 
@@ -46,19 +52,45 @@ toggle_full_screen :: fn() -> void = Page.toggle_full_screen()
 save_picture :: fn(name: string) -> void = Page.save_picture(name)
 
 @target(.Browser)
-darken :: fn() -> void {}
+darken :: fn() -> void = Page.darken()
 
 @target(.Browser)
-draw_text :: fn(text: string, x: i32, y: i32, size: i32) -> void {}
+draw_text :: fn(text: string, x: i32, y: i32, size: i32) -> void = Page.draw_text(text, x, y, size)
 
 @target(.Browser)
-draw_centred :: fn(text: string, y: i32, size: i32) -> void {}
+draw_centred :: fn(text: string, y: i32, size: i32) -> void = Page.draw_centred(text, y, size)
 
 @target(.Browser)
-draw_icon :: fn(icon: Icon, x: i32, y: i32, size: i32) -> void {}
+draw_icon :: fn(icon: Icon, x: i32, y: i32, size: i32) -> void =
+    Page.draw_icon(icon_number(icon), x, y, size)
 
 @target(.Browser)
-frame_rate :: fn() -> i32 = 0
+has_keyboard :: fn() -> bool = Page.has_keyboard()
 
 @target(.Browser)
-play_noise :: fn(noise: Noise) -> void {}
+frame_rate :: fn() -> i32 = Page.frame_rate()
+
+@target(.Browser)
+play_noise :: fn(noise: Noise) -> void = Page.play_sound(sound_number(noise), VOLUME)
+
+// The number the page gave each icon.
+@singleton
+icon_numbers :: fn() -> Map<Icon, u32> = Map<Icon, u32> {}
+
+icon_number :: fn(icon: Icon) -> u32 = icon_numbers().get_or_put_with(
+    icon,
+    fn() {
+        picture :: icon_frame(icon)
+        return Page.add_icon(
+            Page.Size { .width = picture.width, .height = picture.height },
+            picture.pixels,
+        )
+    },
+)
+
+// The number the page gave the sound of each noise.
+@singleton
+sound_numbers :: fn() -> Map<Noise, u32> = Map<Noise, u32> {}
+
+sound_number :: fn(noise: Noise) -> u32 =
+    sound_numbers().get_or_put_with(noise, () -> Page.add_sound(noise.recording()))
