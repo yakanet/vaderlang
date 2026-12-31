@@ -15,6 +15,34 @@ shape_text :: fn(s: Kinds.Shape) -> string = match s {
     is Kinds.ShapeSquare -> "square ${s.value.x} ${s.value.y}"
 }
 
+// The bounds of each type; the odd count of bytes leaves the lists after it on no
+// alignment of their own.
+NUMBERS :: Kinds.Numbers {
+    .int8 = [-128, 127],
+    .uint8 = [0, 7, 255],
+    .int16 = [-32768, 32767],
+    .uint16 = [0, 65535],
+    .int32 = [@min(i32), @max(i32)],
+    .uint32 = [0, @max(u32)],
+    .int64 = [@min(i64), @max(i64)],
+    .uint64 = [0, @max(u64)],
+    .float32 = [0.5, -1.5],
+    .float64 = [0.1, -1.0e300],
+}
+
+NO_NUMBERS :: Kinds.Numbers {
+    .int8 = [],
+    .uint8 = [],
+    .int16 = [],
+    .uint16 = [],
+    .int32 = [],
+    .uint32 = [],
+    .int64 = [],
+    .uint64 = [],
+    .float32 = [],
+    .float64 = [],
+}
+
 main :: fn(args: string[]) -> i32 {
     println("os ${current_os()} args ${args.len()} ${args[1]}")
     name :: Dom.input_value("name")
@@ -56,6 +84,9 @@ main :: fn(args: string[]) -> i32 {
     middle :: ["a", "bé", "", "d"]
     println(Kinds.told_list(points, middle[1..<3], [1, 2, 255], wide, halves, [true, false]))
     println(Kinds.told_list([], [], [], [], [], []))
+    for numbers in [NUMBERS, NO_NUMBERS] {
+        println(Kinds.told_numbers(Kinds.kept(numbers)))
+    }
     circle :: Kinds.ShapeCircle { .value = 2.5 }
     square :: Kinds.ShapeSquare { .value = points[1] }
     println(Kinds.told_shape(circle, square, .Nothing))

@@ -155,7 +155,8 @@ A `.wit` or the signature of a published function says what crosses:
 | `s8` to `u32`, `f32`, `f64` | a number |
 | `s64`, `u64` | a bigint |
 | `char`, `string` | a string |
-| `list<u8>`, `list<t>` | a `Uint8Array`, an array |
+| `list<u8>`, `list<s32>`, `list<f64>`, a list of any other number | the typed array of these numbers: `Uint8Array`, `Int32Array`, `Float64Array` |
+| `list<t>` | an array |
 | `tuple<t, u>` | an array |
 | `record` | an object: `{ x: 1, y: 2 }` |
 | `option<t>` | the value, or `null` |
@@ -163,6 +164,8 @@ A `.wit` or the signature of a published function says what crosses:
 | `enum` | the name of the case: `'red'` |
 | `variant` | `{ tag: 'circle', value: 1.5 }`, or `{ tag: 'nothing' }` |
 | `flags` | `{ read: true, write: false }` |
+
+A typed array is a copy: what either side does to its own changes nothing for the other. Where the program expects a list of numbers, the page may also give an array, `[1, 2, 3]`, whose numbers are checked one by one. A large list crosses faster in a typed array.
 
 A value of another type stops the program, and the error names the function: `next of app:page/kinds@0.1.0: expected {"enum":["red","green","blue"]}, got string pink`.
 

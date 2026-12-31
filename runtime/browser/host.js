@@ -229,7 +229,7 @@ const random = (memory) => ({
 			for (let from = 0; from < bytes.length; from += RANDOM_CHUNK) {
 				crypto.getRandomValues(bytes.subarray(from, from + RANDOM_CHUNK));
 			}
-			memory.set_bytes(at, bytes);
+			memory.set_numbers(at, bytes);
 		},
 		'get-random-u64': () => crypto.getRandomValues(new BigUint64Array(1))[0]
 	}

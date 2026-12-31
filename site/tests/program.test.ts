@@ -50,6 +50,11 @@ describe('every value a page gives a program', () => {
 		assert.equal(await page.evaluate("document.getElementById('greeting').textContent"), 'Hello, Zoé!');
 	});
 
+	test('arrays of numbers do as well as typed ones', async () => {
+		const { stdout } = await run('kept: (all) => Object.fromEntries(Object.entries(all).map(([name, list]) => [name, [...list]]))');
+		assert.equal(stdout, fs.readFileSync(path.join(folder, 'expected.txt'), 'utf8'));
+	});
+
 	const failures: [string, string, RegExp][] = [
 		['a function the page leaves out', 'next: undefined', /the program calls next of app:page\/kinds@0\.1\.0/],
 		['a case the enum lacks', "next: () => 'pink'", /^next of .*got string pink$/],
@@ -60,6 +65,8 @@ describe('every value a page gives a program', () => {
 		['a promise of a value of another type', 'later: async () => 7', /^later of .*expected "string", got number 7$/],
 		['a tuple of another length', "pair: () => [1]", /^pair of .*expected {"tuple":\["u16","string"\]}, got object 1$/],
 		['a flag the type lacks', 'raise: () => ({ wirte: true })', /^raise of .*got string wirte$/],
+		['a typed array of another type', 'kept: (all) => ({ ...all, uint32: all.int32 })', /^kept of .*expected {"list":"u32"}, got Int32Array$/],
+		['a number out of the range of its list', 'kept: (all) => ({ ...all, int8: [128] })', /^kept of .*expected "s8", got number 128$/],
 		['a value of another type inside an option', 'maybe: () => 3', /^maybe of .*expected "string", got number 3$/]
 	];
 	for (const [what, replaced, message] of failures) {
@@ -83,7 +90,7 @@ describe('what a page calls of a program', () => {
 
 	test('its functions, once `main` ran, over the state it left', async () => {
 		const seen = await with_app('return [written, await app.visit(), await app.visit(), Object.keys(app).length]');
-		assert.deepEqual(seen, ['main ran\n', 11, 12, 16]);
+		assert.deepEqual(seen, ['main ran\n', 11, 12, 17]);
 	});
 
 	const calls: [string, string, unknown][] = [
@@ -106,6 +113,13 @@ describe('what a page calls of a program', () => {
 		['a number or `null`', 'Promise.all([app.half(5), app.half(0)])', [2.5, null]],
 		['a list of tuples', "app.measured('un été').then((words) => words.map(([word, length]) => word + length))", ['un2', 'été5']],
 		['bytes it returns', 'app.doubled(new Uint8Array(70000).fill(7)).then((b) => [b instanceof Uint8Array, b.length, b[139999]])', [true, 140000, 7]],
+		['a typed array', 'app.scaled(new Float64Array([1, 2.5]), 2).then((all) => [all instanceof Float64Array, ...all])', [true, 2, 5]],
+		['an array of numbers', 'app.scaled([1, 2.5], 2).then((all) => [...all])', [2, 5]],
+		[
+			'a typed array as it was at the call',
+			'(() => { const all = new Float64Array([1]); const scaled = app.scaled(all, 2); all[0] = 9; return scaled; })().then((all) => [...all])',
+			[2]
+		],
 		['nothing', "app.say('hi').then((nothing) => [nothing === undefined, written])", [true, 'main ran\nhi\n']]
 	];
 	for (const [what, call, answer] of calls) {

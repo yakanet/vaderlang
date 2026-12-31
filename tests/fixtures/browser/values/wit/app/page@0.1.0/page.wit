@@ -11,6 +11,10 @@ interface kinds {
     enum color { red, green, blue }
     flags access { read, write }
     variant shape { circle(f32), square(point), nothing }
+    record numbers {
+        int8: list<s8>, uint8: list<u8>, int16: list<s16>, uint16: list<u16>, int32: list<s32>, uint32: list<u32>,
+        int64: list<s64>, uint64: list<u64>, float32: list<f32>, float64: list<f64>
+    }
 
     scalars: func(a: bool, b: s8, c: u8, d: s16, e: u16, f: s32, g: u32, h: s64, i: u64, j: f32, k: f64, l: char) -> string;
     turn: func(p: point, c: color) -> point;
@@ -27,6 +31,8 @@ interface kinds {
     later: async func(ms: u32, a: string, b: string) -> string;
     nap: async func(ms: u32);
     told-list: func(points: list<point>, words: list<string>, bytes: list<u8>, wide: list<s64>, small: list<f32>, on: list<bool>) -> string;
+    kept: func(all: numbers) -> numbers;
+    told-numbers: func(all: numbers) -> string;
     told-shape: func(first: shape, second: shape, third: shape) -> string;
     told-maybe: func(text: option<string>, number: option<f32>, point: option<point>, color: option<color>, words: option<list<string>>) -> string;
     told-result: func(parsed: result<u64, string>) -> string;

@@ -35,6 +35,12 @@
 			pair: ([word, n]) => [n + 1, `${word}!`],
 			many: (...words) => words.join('').length,
 			'told-list': (...lists) => told(lists.map((list) => [...list])),
+			kept: (numbers) => numbers,
+			// The type of each list, its values, and whether it is a copy that shares no memory.
+			'told-numbers': (numbers) =>
+				Object.values(numbers)
+					.map((list) => `${list.constructor.name} ${list.join(' ')}${list.buffer?.byteLength === list.byteLength ? '' : ' shared'}`)
+					.join(', '),
 			'told-shape': (...shapes) => told(shapes),
 			'told-maybe': (...values) => told(values),
 			'told-result': told,

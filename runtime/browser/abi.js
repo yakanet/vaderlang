@@ -5,6 +5,10 @@
 
 /** @typedef {import('./threads.js').Threads} Threads */
 /** @typedef {(bytes: Uint8Array) => void} Sink */
+/**
+ * @typedef {Int8Array | Uint8Array | Int16Array | Uint16Array | Int32Array | Uint32Array
+ *   | BigInt64Array | BigUint64Array | Float32Array | Float64Array} Numbers
+ */
 
 /** The version of the interfaces of WASI a program imports, as their names end. */
 export const WASI_VERSION = '@0.3.0';
@@ -77,15 +81,16 @@ export class LinearMemory {
 
 	/** @param {number} at @param {string} text */
 	set_string(at, text) {
-		this.set_bytes(at, encoder.encode(text));
+		this.set_numbers(at, encoder.encode(text));
 	}
 
-	/** @param {number} at @param {Uint8Array} bytes */
-	set_bytes(at, bytes) {
-		const room = this.#room(1, bytes.length);
-		this.bytes(room, bytes.length).set(bytes);
+	/** The numbers of a list, copied whole. @param {number} at @param {Numbers} numbers */
+	set_numbers(at, numbers) {
+		const { buffer, byteOffset, byteLength, BYTES_PER_ELEMENT } = numbers;
+		const room = this.#room(BYTES_PER_ELEMENT, byteLength);
+		this.bytes(room, byteLength).set(new Uint8Array(buffer, byteOffset, byteLength));
 		this.set_u32(at, room);
-		this.set_u32(at + 4, bytes.length);
+		this.set_u32(at + 4, numbers.length);
 	}
 
 	/**

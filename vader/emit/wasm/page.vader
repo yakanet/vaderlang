@@ -196,7 +196,7 @@ typed_start :: fn(published: Map<string, WitFunction>) -> string {
     }
     return """
         /** The functions the program publishes. */
-        export interface App {${lines_of(published.map((f) -> "${f.0}: ${typed_function(WitFunction { ...f.1, .is_async = true })};"), 1)}}
+        export interface App {${lines_of(published.map((f) -> "${f.0}: ${typed_function(WitFunction { ...f.1, .is_async = true }, .Page)};"), 1)}}
 
         /** Run the program; the functions it publishes, once `main` returned 0. */
         export function start(page: Page, options?: Options): Promise<App>;
@@ -205,13 +205,24 @@ typed_start :: fn(published: Map<string, WitFunction>) -> string {
 }
 
 typed_interface :: fn(interface: ComponentInterface) -> string {
-    functions :: interface.functions.map((f) -> "${quoted(f.name)}: ${typed_function(f.type)};")
+    functions :: interface.functions.map(
+        (f) -> "${quoted(f.name)}: ${typed_function(f.type, .Program)};",
+    )
     return "${quoted(interface.name)}: {${lines_of(functions, 2)}};"
 }
 
-typed_function :: fn(f: WitFunction) -> string {
-    params :: f.params.map((p) -> "${parameter_name(p.name)}: ${typed(p.type)}").join(", ")
-    result :: if f.result == null { "void" } else { typed(f.result) }
+// The two sides a value crosses between.
+Side :: enum { Page, Program }
+
+// The function `f`, which `caller` calls: it gives the arguments, and the other side the
+// result.
+typed_function :: fn(f: WitFunction, caller: Side) -> string {
+    called :: match caller {
+        .Page    -> Side.Program
+        .Program -> Side.Page
+    }
+    params :: f.params.map((p) -> "${parameter_name(p.name)}: ${typed(p.type, caller)}").join(", ")
+    result :: if f.result == null { "void" } else { typed(f.result, called) }
     if f.is_async {
         return "(${params}) => Promise<${result}>"
     }
@@ -231,23 +242,24 @@ parameter_name :: fn(name: string) -> string {
     return name.replace_all("-", "_")
 }
 
-typed :: fn(t: WitType | null) -> string {
+// The type of a value `giver` makes.
+typed :: fn(t: WitType | null, giver: Side) -> string {
     if t == null {
         return "null"
     }
     return match t {
         is WitScalar -> typed_scalar(t)
-        is WitList -> typed_list(t)
-        is WitOption -> "${typed(t.value)} | null"
-        is WitResult -> "{ ok: ${typed(t.ok)} } | { error: ${typed(t.error)} }"
-        is WitTuple -> "[${t.elements.map(typed).join(", ")}]"
+        is WitList -> typed_list(t, giver)
+        is WitOption -> "${typed(t.value, giver)} | null"
+        is WitResult -> "{ ok: ${typed(t.ok, giver)} } | { error: ${typed(t.error, giver)} }"
+        is WitTuple -> "[${t.elements.map((element) -> typed(element, giver)).join(", ")}]"
         is WitEnum -> t.cases.map(quoted).join(" | ")
         is WitFlags -> "{ ${t.flags.map((f) -> "${quoted(f)}?: boolean").join("; ")} }"
         is WitRecord -> {
-            fields :: t.fields.map((f) -> "${quoted(f.name)}: ${typed(f.type)}")
+            fields :: t.fields.map((f) -> "${quoted(f.name)}: ${typed(f.type, giver)}")
             "{ ${fields.join("; ")} }"
         }
-        is WitVariant -> t.cases.map(typed_case).join(" | ")
+        is WitVariant -> t.cases.map((c) -> typed_case(c, giver)).join(" | ")
         is WitStream | WitFuture | WitHandle | WitResource | WitAlias | WitUnsupported -> no_form(t)
     }
 }
@@ -259,19 +271,42 @@ typed_scalar :: fn(s: WitScalar) -> string = match s {
     .Char | .String -> "string"
 }
 
-typed_list :: fn(t: WitList) -> string {
-    element :: t.element
-    if element is WitScalar && element == .U8 {
-        return "Uint8Array"
+// A list of numbers is a typed array; the page may give an array of them too.
+typed_list :: fn(t: WitList, giver: Side) -> string {
+    items :: "(${typed(t.element, giver)})[]"
+    numbers :: typed_array(t.element) else return items
+    if giver == .Program {
+        return numbers
     }
-    return "(${typed(element)})[]"
+    return "${numbers} | ${items}"
 }
 
-typed_case :: fn(c: WitCase) -> string {
+// The typed array of JavaScript that holds values of the type `t`, null for one that is no
+// number.
+typed_array :: fn(t: WitType) -> string | null {
+    if t !is WitScalar {
+        return null
+    }
+    return match t {
+        .S8                     -> "Int8Array"
+        .U8                     -> "Uint8Array"
+        .S16                    -> "Int16Array"
+        .U16                    -> "Uint16Array"
+        .S32                    -> "Int32Array"
+        .U32                    -> "Uint32Array"
+        .S64                    -> "BigInt64Array"
+        .U64                    -> "BigUint64Array"
+        .F32                    -> "Float32Array"
+        .F64                    -> "Float64Array"
+        .Bool | .Char | .String -> null
+    }
+}
+
+typed_case :: fn(c: WitCase, giver: Side) -> string {
     if c.type == null {
         return "{ tag: ${quoted(c.name)} }"
     }
-    return "{ tag: ${quoted(c.name)}; value: ${typed(c.type)} }"
+    return "{ tag: ${quoted(c.name)}; value: ${typed(c.type, giver)} }"
 }
 
 // ---- tests ----------------------------------------------------------------
@@ -332,7 +367,14 @@ test_the_page_module_describes_the_functions_published :: fn() -> void {
     page :: page_module(component, published, "app") else panic(page.reason)
     line :: "'greet': { params: { 'name': 'string' }, result: { list: 's32' } },"
     assert(line in page.script, page.script)
-    assert("greet: (name: string) => Promise<(number)[]>;" in page.types, page.types)
+    assert("greet: (name: string) => Promise<Int32Array>;" in page.types, page.types)
+}
+
+@test
+test_a_list_of_numbers_the_page_gives_may_be_an_array :: fn() -> void {
+    types :: written_page("[at:list<u32>,on:list<bool>]->list<s64>").types
+    line :: "'show': (at: Uint32Array, on: (boolean)[]) => BigInt64Array | (bigint)[];"
+    assert(line in types, types)
 }
 
 @test

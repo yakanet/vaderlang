@@ -8,8 +8,9 @@
 //   's8' ... 'u32', 'f32', 'f64'  a number
 //   's64', 'u64'                  a bigint
 //   'char', 'string'              a string
-//   { list: 'u8' }                a Uint8Array
-//   { list: T }                   an array
+//   { list: 's8' } ... { list: 'f64' }  the typed array of these numbers, `Int8Array` to
+//                                 `Float64Array`; the page may give an array too
+//   { list: T }                   an array, for any other T
 //   { tuple: [T, U] }             an array
 //   { record: { name: T } }       an object, its names as WIT writes them
 //   { option: T }                 the value, or null
@@ -19,6 +20,7 @@
 //   { flags: ['a', 'b'] }         { a: true, b: false }
 
 /** @typedef {import('./abi.js').LinearMemory} LinearMemory */
+/** @typedef {import('./abi.js').Numbers} Numbers */
 /** @typedef {any} Type  a type, as above; null for the nothing a case or a side carries. */
 /** @typedef {number | bigint} Flat */
 /** @typedef {'i32' | 'i64' | 'f32' | 'f64'} Core */
@@ -42,8 +44,28 @@ const SCALARS = {
 	char: [4, 'i32']
 };
 
+// The typed array of each type of number. It holds them as the linear memory does on every
+// machine a browser runs on, the low byte first.
+/** @type {Record<string, { new (buffer: ArrayBuffer): Numbers, from(items: unknown[], number: (item: unknown) => Flat): Numbers }>} */
+const TYPED_ARRAYS = {
+	s8: Int8Array,
+	u8: Uint8Array,
+	s16: Int16Array,
+	u16: Uint16Array,
+	s32: Int32Array,
+	u32: Uint32Array,
+	s64: BigInt64Array,
+	u64: BigUint64Array,
+	f32: Float32Array,
+	f64: Float64Array
+};
+
 /** @param {Type} type @param {unknown} value */
-const mismatch = (type, value) => new TypeError(`expected ${JSON.stringify(type)}, got ${typeof value} ${String(value)}`);
+function mismatch(type, value) {
+	let got = `${typeof value} ${String(value)}`;
+	if (ArrayBuffer.isView(value)) got = value.constructor.name;
+	return new TypeError(`expected ${JSON.stringify(type)}, got ${got}`);
+}
 
 /** @param {string} type @param {Flat} flat */
 function scalar_of(type, flat) {
@@ -228,12 +250,18 @@ function text_in(value) {
 	return value;
 }
 
-/** @param {Type} type @param {unknown} value */
+/** The numbers of a list, an array of them checked into a typed one; null for a list of another type. @param {Type} type @param {unknown} value */
+function numbers_in(type, value) {
+	const Typed = TYPED_ARRAYS[type.list];
+	if (Typed === undefined) return null;
+	if (value instanceof Typed) return value;
+	return Typed.from(items_in(type, value), (item) => flat_scalar(type.list, item));
+}
+
+/** @param {Type} type @param {unknown} value @returns {unknown[]} */
 function items_in(type, value) {
-	let fits = Array.isArray(value);
-	if (type.list === 'u8') fits = value instanceof Uint8Array;
-	if (!fits) throw mismatch(type, value);
-	return /** @type {Uint8Array | unknown[]} */ (value);
+	if (!Array.isArray(value)) throw mismatch(type, value);
+	return value;
 }
 
 /** @param {Type} type @param {any} value @returns {unknown[]} */
@@ -297,11 +325,7 @@ function bits_of(type, value) {
 export function copied(type, value) {
 	if (type === 'string') return text_in(value);
 	if (typeof type === 'string') return scalar_of(type, flat_scalar(type, value));
-	if (type.list) {
-		const items = items_in(type, value);
-		if (items instanceof Uint8Array) return items.slice();
-		return Array.from(items, (item) => copied(type.list, item));
-	}
+	if (type.list) return copied_list(type, value);
 	const { elements, cases } = layout_of(type);
 	if (elements) {
 		const values = elements_in(type, value);
@@ -310,6 +334,14 @@ export function copied(type, value) {
 	if (!cases) return flags_of(type, bits_of(type, value));
 	const [position, carried] = opened(type, value);
 	return closed(type, position, cases[position] && copied(cases[position], carried));
+}
+
+/** @param {Type} type @param {unknown} value */
+function copied_list(type, value) {
+	const numbers = numbers_in(type, value);
+	if (numbers === null) return Array.from(items_in(type, value), (item) => copied(type.list, item));
+	if (numbers === value) return numbers.slice();
+	return numbers;
 }
 
 // ---- values in the memory ---------------------------------------------------------------
@@ -329,8 +361,9 @@ export function load(memory, at, type) {
 
 /** @param {LinearMemory} memory @param {number} at @param {Type} element @param {number} length */
 function load_list(memory, at, element, length) {
-	if (element === 'u8') return memory.bytes(at, length).slice();
 	const { size } = layout_of(element);
+	const Typed = TYPED_ARRAYS[element];
+	if (Typed !== undefined) return new Typed(memory.bytes(at, length * size).slice().buffer);
 	return Array.from({ length }, (_, i) => load(memory, at + i * size, element));
 }
 
@@ -352,10 +385,10 @@ export function store(memory, at, type, value) {
 
 /** @param {LinearMemory} memory @param {number} at @param {Type} type @param {any} value */
 function store_list(memory, at, type, value) {
-	const items = items_in(type, value);
-	if (items instanceof Uint8Array) return memory.set_bytes(at, items);
+	const numbers = numbers_in(type, value);
+	if (numbers !== null) return memory.set_numbers(at, numbers);
 	const { size, align } = layout_of(type.list);
-	memory.set_list(at, items, size, (item_at, item) => store(memory, item_at, type.list, item), align);
+	memory.set_list(at, items_in(type, value), size, (item_at, item) => store(memory, item_at, type.list, item), align);
 }
 
 /** @param {LinearMemory} memory @param {number} at @param {number} bytes */

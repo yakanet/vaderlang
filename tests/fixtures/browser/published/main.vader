@@ -71,6 +71,9 @@ doubled :: fn(bytes: u8[]) -> u8[*] {
 }
 
 @published
+scaled :: fn(numbers: f64[], by: f64) -> f64[*] = numbers.map((n) -> n * by).collect()
+
+@published
 half :: fn(n: i32) -> f64 | null {
     if n == 0 {
         return null
