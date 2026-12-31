@@ -398,22 +398,21 @@ implements_trait_instance :: fn(t: Type, wanted: TraitType, typed: TypedProgram)
         return true
     }
     // Any impl of the trait at the arguments asked (`Into<Label>` beside `Into<Tag>`).
-    // An array argument is read as the slice, as the impl it names is written on it.
-    asked :: slices_within_each(with_trait_defaults(t, wanted.args, wanted.symbol, typed))
+    asked :: with_trait_defaults(t, wanted.args, wanted.symbol, typed)
     lists :: struct_trait_arg_lists(t, key, typed)
     if lists.len() > 1 && !is_gen_state_struct(t) {
         for raw in lists {
             args :: resolve_trait_args_for(t, raw, typed)
-            have :: slices_within_each(with_trait_defaults(t, args, wanted.symbol, typed))
-            if struct_args_compatible(have, asked) {
+            have :: with_trait_defaults(t, args, wanted.symbol, typed)
+            if trait_args_fit(have, asked, wanted.symbol, typed) {
                 return true
             }
         }
         return false
     }
     impl_args :: resolve_struct_trait_args(t, key, typed) else return true
-    have :: slices_within_each(with_trait_defaults(t, impl_args, wanted.symbol, typed))
-    return struct_args_compatible(have, asked)
+    have :: with_trait_defaults(t, impl_args, wanted.symbol, typed)
+    return trait_args_fit(have, asked, wanted.symbol, typed)
 }
 
 // `args`, arguments given to the trait `sym`, with the defaults the trait declares
@@ -719,7 +718,7 @@ export dispatch_is_ambiguous :: fn(t: Type, slot: TraitType, typed: TypedProgram
     matching: i64 = 0
     for raw in struct_trait_arg_lists(t, key, typed) {
         have :: with_trait_defaults(t, resolve_trait_args_for(t, raw, typed), slot.symbol, typed)
-        if struct_args_compatible(have, asked) {
+        if trait_args_fit(have, asked, slot.symbol, typed) {
             matching += 1
         }
     }

@@ -1,0 +1,240 @@
+# Lower
+
+## snippet
+  snippet.grown_of :: fn(x: i32) -> i32[*] {  // snippet$grown_of
+      [x, x] :i32[*]
+  }
+  snippet.total :: fn(rows: Iterator<i32[]>) -> i64 {  // snippet$total
+      sum: i64 = 0
+      {
+          __iter_0: Iterator<i32[]> = rows
+          for {
+              __step_1: i32[] | Stop = @vcall(std.core.Iterator.next, __iter_0)
+              if __step_1 is Stop {
+                  break
+              } else {
+                  row: i32[] = i32[](__step_1)
+                  sum = sum + @array.len(row)
+              }
+          }
+      }
+      return sum
+  }
+  snippet.Rows :: struct { left: i32 }  // snippet$Rows
+  snippet.Rows.next :: fn(self: Rows) -> i32[*] | Stop {  // snippet$Rows$std_core$Iterator$next
+      if self.left == 0 {
+          return Stop {}
+      }
+      self.left = self.left - 1
+      return snippet.grown_of(self.left)
+  }
+  snippet.Counter :: struct { count: i64 }  // snippet$Counter
+  snippet$Counter$Sink$take :: fn(self: Counter, value: i32[]) -> void {
+      self.count = self.count + @array.len(value)
+  }
+  snippet$Counter$Sink$take$1 :: fn(self: Counter, value: string) -> void {
+      self.count = self.count + i64(100)
+  }
+  snippet.feed :: fn(sink: Sink<i32[*]>) -> void {  // snippet$feed
+      @vcall(snippet$Sink__i32__.take, sink, snippet.grown_of(1))
+  }
+  snippet.feed_slices :: fn(sink: Sink<i32[]>) -> void {  // snippet$feed_slices
+      snippet.feed(sink)
+  }
+  snippet.Grid :: struct { height: i32 }  // snippet$Grid
+  snippet.Grid.rows :: fn(self: Grid) -> Iterator<i32[*]> {  // snippet$Grid$Table$rows
+      Rows { .left = self.height }
+  }
+  snippet.Grid.rest :: fn(self: Grid) -> null | Table<i32[*]> {  // snippet$Grid$Table$rest
+      if self.height == 0 {
+          return null
+      }
+      return Grid { .height = self.height - 1 }
+  }
+  snippet.table_total :: fn(table: Table<i32[]>) -> i64 {  // snippet$table_total
+      rest: Table<i32[]> = {
+          __fallback_0: null | Table<i32[]> = @vcall(snippet.Table.rest, table)
+          if __fallback_0 is null {
+              return i64(0)
+              @unreachable("an `else` clause leaves")
+          } else {
+              Table<i32[]>(__fallback_0)
+          } :Table<i32[]>
+      }
+      return snippet.total(@vcall(snippet.Table.rows, table)) + snippet.table_total(rest)
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(29))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, "iterator ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, {
+              __fuse_arr_0: i32[2] = [1, 2] :i32[2]
+              f: fn(i32) -> i32[] = snippet.grown_of
+              sum: i64 = 0
+              {
+                  __fuse_len_0: i64 = @array.len(__fuse_arr_0)
+                  __fuse_i_1: i64 = 0
+                  for __fuse_i_1 < __fuse_len_0 {
+                      x: i32 = __fuse_arr_0[__fuse_i_1]
+                      row: i32[] = snippet.grown_of(x)
+                      sum = sum + @array.len(row)
+                  } @step {
+                      __fuse_i_1 = __fuse_i_1 +% i64(1)
+                  }
+              }
+              sum
+          } :i64)
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      std.console.println<string>({
+          __buf_6: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
+          __off_7: i64 = 0
+          __off_7 = std.core.write_string_at(__buf_6, __off_7, "struct ")
+          __off_7 = std.core.write_int(__buf_6, __off_7, {
+              __fuse_iter_4: Rows = Rows { .left = 3 }
+              sum: i64 = 0
+              {
+                  for {
+                      __fuse_step_0: i32[*] | Stop = snippet.Rows.next(__fuse_iter_4)
+                      if __fuse_step_0 is Stop {
+                          break
+                      } else {
+                          row: i32[*] = i32[*](__fuse_step_0)
+                          sum = sum + @array.len(row)
+                      }
+                  }
+              }
+              sum
+          } :i64)
+          std.core.finish_buffer(__buf_6, __off_7)
+      } :string)
+      std.console.println<string>({
+          __buf_8: Buffer = std_core$Intrinsic$new_byte_buffer(i64(26))
+          __off_9: i64 = 0
+          __off_9 = std.core.write_string_at(__buf_8, __off_9, "bound ")
+          __off_9 = std.core.write_int(__buf_8, __off_9, snippet.bounded_total<Rows>(Rows { .left = 4 }))
+          std.core.finish_buffer(__buf_8, __off_9)
+      } :string)
+      grown: i32[*][] = [snippet.grown_of(1)] :i32[*][]
+      std.console.println<string>({
+          __buf_12: Buffer = std_core$Intrinsic$new_byte_buffer(i64(26))
+          __off_13: i64 = 0
+          __off_13 = std.core.write_string_at(__buf_12, __off_13, "array ")
+          __off_13 = std.core.write_int(__buf_12, __off_13, {
+              __fuse_arr_10: i32[*][] = grown
+              sum: i64 = 0
+              {
+                  __fuse_len_0: i64 = @array.len(__fuse_arr_10)
+                  __fuse_i_1: i64 = 0
+                  for __fuse_i_1 < __fuse_len_0 {
+                      row: i32[*] = __fuse_arr_10[__fuse_i_1]
+                      sum = sum + @array.len(row)
+                  } @step {
+                      __fuse_i_1 = __fuse_i_1 +% i64(1)
+                  }
+              }
+              sum
+          } :i64)
+          std.core.finish_buffer(__buf_12, __off_13)
+      } :string)
+      slices: i32[][] = {
+          __fuse_arr_14: i32[2] = [1, 2] :i32[2]
+          f: fn(i32) -> i32[] = snippet.grown_of
+          out: i32[][*] = @array.reserve(@array.len(__fuse_arr_14))
+          {
+              __fuse_len_0: i64 = @array.len(__fuse_arr_14)
+              __fuse_i_1: i64 = 0
+              for __fuse_i_1 < __fuse_len_0 {
+                  x: i32 = __fuse_arr_14[__fuse_i_1]
+                  x: i32[] = snippet.grown_of(x)
+                  @array.push(out, x)
+              } @step {
+                  __fuse_i_1 = __fuse_i_1 +% i64(1)
+              }
+          }
+          out
+      } :i32[][*]
+      std.console.println<string>({
+          __buf_16: Buffer = std_core$Intrinsic$new_byte_buffer(i64(30))
+          __off_17: i64 = 0
+          __off_17 = std.core.write_string_at(__buf_16, __off_17, "collected ")
+          __off_17 = std.core.write_int(__buf_16, __off_17, @array.len(slices))
+          std.core.finish_buffer(__buf_16, __off_17)
+      } :string)
+      counter: Counter = Counter { .count = i64(0) }
+      snippet.feed(counter)
+      snippet.feed_slices(counter)
+      std.console.println<string>({
+          __buf_18: Buffer = std_core$Intrinsic$new_byte_buffer(i64(25))
+          __off_19: i64 = 0
+          __off_19 = std.core.write_string_at(__buf_18, __off_19, "sink ")
+          __off_19 = std.core.write_int(__buf_18, __off_19, counter.count)
+          std.core.finish_buffer(__buf_18, __off_19)
+      } :string)
+      std.console.println<string>({
+          __buf_20: Buffer = std_core$Intrinsic$new_byte_buffer(i64(26))
+          __off_21: i64 = 0
+          __off_21 = std.core.write_string_at(__buf_20, __off_21, "table ")
+          __off_21 = std.core.write_int(__buf_20, __off_21, snippet.table_total(Grid { .height = 3 }))
+          std.core.finish_buffer(__buf_20, __off_21)
+      } :string)
+      return 0
+  }
+  snippet.bounded_total<Rows> :: fn(rows: AnyObject) -> i64 {  // snippet$bounded_total__AnyObject
+      snippet.total(rows)
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  vtable snippet.Sink.take (and snippet$Sink__i32__) for Counter  snippet$Counter$Sink$take
+  vtable snippet.Sink.take (and snippet$Sink__string) for Counter  snippet$Counter$Sink$take$1
+  vtable snippet.Table.rest for Grid  snippet.Grid.rest  // snippet$Grid$Table$rest
+  vtable snippet.Table.rows for Grid  snippet.Grid.rows  // snippet$Grid$Table$rows
+  vtable std.core.Iterator.next for Rows  snippet.Rows.next  // snippet$Rows$std_core$Iterator$next
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+    struct std.core.Stop  // std_core$Stop
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec

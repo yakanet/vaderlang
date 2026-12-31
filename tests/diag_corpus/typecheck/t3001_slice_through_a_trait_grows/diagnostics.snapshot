@@ -1,0 +1,6 @@
+[26:38] error[T3001] type mismatch: expected Iterator<i32[*]>, got Iterator<i32[]>
+[28:48] error[T3001] type mismatch: expected Iterator<i32[*]>, got i32[][]
+[30:36] error[T3001] type mismatch: expected Iterator<i32[*]>, got Rows
+[32:62] error[T3001] type mismatch: expected Iterator<i32[*]>, got I
+[34:46] error[T3001] type mismatch: expected Iterator<i32[*]>, got Iterator<i32[]>
+[58:13] error[T3001] type mismatch: expected Holder<i32[]>, got Cell

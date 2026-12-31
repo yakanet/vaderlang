@@ -1,0 +1,61 @@
+// A trait at a slice handed where it is asked at an array that grows: T3001,
+// whether the value is an iterator, an array of slices, a struct that implements
+// the trait or a type parameter bounded by it. A trait that both gives and takes
+// its argument goes neither way.
+module "snippet"
+
+import "std/console"
+import "std/iter"
+
+slice_of :: fn(x: i32) -> i32[] = [x, x]
+
+Rows :: struct {
+    left: i32
+}
+
+Rows implements Iterator<i32[]> {
+    next :: fn(self) -> i32[] | Stop {
+        if self.left == 0 {
+            return Stop {}
+        }
+        self.left -= 1
+        return slice_of(self.left)
+    }
+}
+
+from_iterator :: fn() -> i32[*][*] = [1, 2].map(slice_of).collect()
+
+from_array :: fn(rows: i32[][]) -> i32[*][*] = rows.collect()
+
+from_struct :: fn() -> i32[*][*] = Rows { .left = 2 }.collect()
+
+from_bound :: fn<I: Iterator<i32[]>>(rows: I) -> i32[*][*] = rows.collect()
+
+from_argument :: fn() -> i32[*][*] = collect([1, 2].map(slice_of))
+
+Holder :: trait<T> {
+    held :: fn(self) -> T
+    hold :: fn(self, value: T) -> void
+}
+
+Cell :: struct {
+    value: i32[*]
+}
+
+Cell implements Holder<i32[*]> {
+    held :: fn(self) -> i32[*] = self.value
+    hold :: fn(self, value: i32[*]) -> void {
+        self.value = value
+    }
+}
+
+replace :: fn(cell: Holder<i32[]>) -> void = cell.hold(slice_of(1))
+
+main :: fn() -> i32 {
+    println("${from_iterator().len() + from_array([]).len() + from_struct().len()}")
+    println("${from_bound(Rows { .left = 2 }).len() + from_argument().len()}")
+    cell :: Cell { .value = [1] }
+    replace(cell)
+    cell.value.push(2)
+    return 0
+}

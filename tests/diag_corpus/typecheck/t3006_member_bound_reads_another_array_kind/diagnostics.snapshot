@@ -1,0 +1,1 @@
+[37:5] error[T3006] trait not satisfied: type parameter `F` of `fill_with_slices` requires `Fillable<i32[]>`, and `Cell<i32[*]>` does not implement it

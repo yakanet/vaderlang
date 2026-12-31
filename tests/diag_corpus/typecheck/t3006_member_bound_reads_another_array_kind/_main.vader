@@ -1,0 +1,41 @@
+// A trait whose member bounds a type parameter of its own by the trait's argument:
+// at `i32[]` the member takes a source of slices, which the impl at `i32[*]` would
+// store as arrays that grow. T3006.
+module "snippet"
+
+import "std/console"
+
+Source :: trait<T> {
+    make :: fn(self) -> T
+}
+
+Fillable :: trait<T> {
+    fill :: fn<S: Source<T>>(self, source: S) -> void
+}
+
+Cell :: struct<A> {
+    value: A
+}
+
+Cell<A> implements<A> Fillable<A> {
+    fill :: fn<S: Source<A>>(self, source: S) -> void {
+        self.value = source.make()
+    }
+}
+
+Slices :: struct {}
+
+Slices implements Source<i32[]> {
+    make :: fn(self) -> i32[] = [1, 2]
+}
+
+fill_with_slices :: fn<F: Fillable<i32[]>>(target: F) -> void = target.fill(Slices {})
+
+main :: fn() -> i32 {
+    grown: i32[*]: [1]
+    cell :: Cell<i32[*]> { .value = grown }
+    fill_with_slices(cell)
+    cell.value.push(3)
+    println("${cell.value.len()}")
+    return 0
+}

@@ -1,0 +1,100 @@
+// A trait at one kind of array goes where it is asked at another when its members
+// do: an `Iterator<i32[*]>` only gives its rows back, so it is an `Iterator<i32[]>` ;
+// a `Sink<i32[]>` only takes them, so it is a `Sink<i32[*]>`. The same holds of a
+// value already typed by the trait, of a member that returns a trait, its own
+// included, and of a type with several impls of the trait.
+
+module "snippet"
+
+import "std/console"
+import "std/iter"
+
+grown_of :: fn(x: i32) -> i32[*] = [x, x]
+
+total :: fn(rows: Iterator<i32[]>) -> i64 {
+    sum: i64 = 0
+    for row in rows {
+        sum += row.len()
+    }
+    return sum
+}
+
+bounded_total :: fn<I: Iterator<i32[]>>(rows: I) -> i64 = total(rows)
+
+Rows :: struct {
+    left: i32
+}
+
+Rows implements Iterator<i32[*]> {
+    next :: fn(self) -> i32[*] | Stop {
+        if self.left == 0 {
+            return Stop {}
+        }
+        self.left -= 1
+        return grown_of(self.left)
+    }
+}
+
+Sink :: trait<T> {
+    take :: fn(self, value: T) -> void
+}
+
+Counter :: struct {
+    count: i64
+}
+
+Counter implements Sink<i32[]> {
+    take :: fn(self, value: i32[]) -> void {
+        self.count += value.len()
+    }
+}
+
+Counter implements Sink<string> {
+    take :: fn(self, value: string) -> void {
+        self.count += 100
+    }
+}
+
+feed :: fn(sink: Sink<i32[*]>) -> void = sink.take(grown_of(1))
+
+feed_slices :: fn(sink: Sink<i32[]>) -> void = feed(sink)
+
+Table :: trait<T> {
+    rows :: fn(self) -> Iterator<T>
+    rest :: fn(self) -> Table<T> | null
+}
+
+Grid :: struct {
+    height: i32
+}
+
+Grid implements Table<i32[*]> {
+    rows :: fn(self) -> Iterator<i32[*]> = Rows { .left = self.height }
+    rest :: fn(self) -> Table<i32[*]> | null {
+        if self.height == 0 {
+            return null
+        }
+        return Grid { .height = self.height - 1 }
+    }
+}
+
+table_total :: fn(table: Table<i32[]>) -> i64 {
+    rest :: table.rest() else return 0
+    return total(table.rows()) + table_total(rest)
+}
+
+main :: fn() -> i32 {
+    println("iterator ${[1, 2].map(grown_of).total()}")
+    println("struct ${total(Rows { .left = 3 })}")
+    println("bound ${bounded_total(Rows { .left = 4 })}")
+    grown: i32[*][]: [grown_of(1)]
+    println("array ${total(grown)}")
+    slices: i32[][]: [1, 2].map(grown_of).collect()
+    println("collected ${slices.len()}")
+    counter :: Counter { .count = 0 }
+    feed(counter)
+    feed_slices(counter)
+    println("sink ${counter.count}")
+    println("table ${table_total(Grid { .height = 3 })}")
+    return 0
+}

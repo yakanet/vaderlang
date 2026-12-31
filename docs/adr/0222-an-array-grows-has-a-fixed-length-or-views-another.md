@@ -6,6 +6,9 @@ Accepted (2026-12-13). Amends
 [0108](0108-a-slice-shares-its-parents-buffer-and-a-push-detaches-it.md): a slice
 no longer grows, so its first push detaches nothing.
 
+Amended (2026-12-31): a trait at one kind of array goes where it is asked at
+another when each of its members does.
+
 ## Context
 
 One array type, `T[]`, served every use: a buffer a function fills, a table of
@@ -35,6 +38,14 @@ no way to say that a member holds `N` elements in place (`struct dirent`).
   would decide whether `assert_eq([1, 2], xs)` compiles. The slot a call's
   result fills decides over its arguments, and a literal argument takes the
   growing parameter it is solved to.
+- **A trait follows its members.** `Iterator<T[*]>` goes where `Iterator<T[]>` is
+  expected because `next` at the first goes where `next` at the second does; a
+  trait that only takes its argument goes the other way, and one that does both
+  goes neither. The members' signatures decide, as for a function type: nothing is
+  written on the parameter. Only the kinds of arrays vary so, since the three share
+  one representation; any other argument stays invariant. Asking for the same kind
+  everywhere was weighed and dropped: it refuses a sound conversion that a function
+  of the same signature takes.
 - **An impl on an array is written on `T[]`** and serves the three kinds: one on
   `T[*]` or `T[N]` is refused, so a trait is never looked up per kind.
 

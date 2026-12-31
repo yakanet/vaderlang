@@ -110,8 +110,12 @@ try_array_to_iter :: fn(got: Type, expected: Type) -> bool {
     }
     element :: core_trait_arg(expected, TRAIT_ITERATOR) else return false
     // An erased parameter (`erase_type_params`) accepts any element ; anything
-    // else, a type parameter included, must be the array's own.
-    return element is UnresolvedType || equals_type(got.element, element)
+    // else, a type parameter included, must be the array's own, or the slice of an
+    // array it holds.
+    if element is UnresolvedType || equals_type(got.element, element) {
+        return true
+    }
+    return array_kinds_meet(got.element, element) != null && is_assignable(got.element, element)
 }
 
 // Whether the variant `v` of a union value fits `expected` keeping its tag, which
@@ -167,6 +171,9 @@ try_trait_widen :: fn(got: Type, expected: Type, typed: TypedProgram) -> bool {
     if got is TypeParamType {
         return bound_widens_into(got, expected, typed)
     }
+    if got is TraitType && got.symbol.id == expected.symbol.id {
+        return trait_args_fit(got.args, expected.args, expected.symbol, typed)
+    }
     if !implements_trait_instance(got, expected, typed) {
         return false
     }
@@ -209,7 +216,7 @@ bound_widens_into :: fn(param: TypeParamType, wanted: TraitType, typed: TypedPro
     }
     have :: with_trait_defaults(param, bound_args, wanted.symbol, typed)
     asked :: with_trait_defaults(param, wanted.args, wanted.symbol, typed)
-    return struct_args_compatible(have, asked)
+    return trait_args_fit(have, asked, wanted.symbol, typed)
 }
 
 // ---- tests ----------------------------------------------------------------

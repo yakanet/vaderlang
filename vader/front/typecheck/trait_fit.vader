@@ -1,0 +1,111 @@
+// vader/front/typecheck/trait_fit: a trait at one kind of array where another is asked.
+//
+// The three kinds of an array (`T[*]`, `T[N]`, `T[]`) share one representation and
+// convert one way, so whether `Iterator<i32[*]>` is an `Iterator<i32[]>` is a question
+// about the trait: it is when each of its members is a function that goes where the
+// other's is expected. Every other argument of a trait is invariant.
+
+module "vader/front/typecheck"
+
+import "std/iter"
+import "vader/core/symbol"
+import "vader/core/types"
+
+// How deep the traits a member names are followed. Only a trait that names itself at
+// ever larger arguments gets there.
+MAX_TRAIT_FIT_DEPTH: i64: 8
+
+/// Whether the trait `sym` at the arguments `have` goes where it is asked at `asked`.
+/// They are the same, but for the kinds of their arrays, which the members decide. An
+/// `Iterator<i32[*]>`, which only gives its elements back, is an `Iterator<i32[]>` ; a
+/// trait that only takes its argument goes the other way. The traits it requires are
+/// not read: a bound asks for each apart, and a value of it has not their members.
+///
+/// @param have   the arguments the impl, the bound or the trait value has.
+/// @param asked  those the slot names.
+/// @param sym    the trait.
+/// @param typed  the module asking ; its tables carry every trait.
+trait_args_fit :: fn(have: Type[], asked: Type[], sym: Symbol, typed: TypedProgram) -> bool =
+    instance_fits(
+        TraitType { .symbol = sym, .args = have },
+        TraitType { .symbol = sym, .args = asked },
+        [],
+        typed,
+    )
+
+// One instance of a trait, asked where another is.
+InstancePair :: struct {
+    from: TraitType
+    to: TraitType
+}
+
+// `trait_args_fit` over two instances of one trait. `pending` holds the pairs being
+// compared: a member that names its own trait (`Stream<T>.skip`) meets its pair again,
+// which then holds if the other members do.
+instance_fits :: fn(
+    from: TraitType,
+    to: TraitType,
+    pending: InstancePair[],
+    typed: TypedProgram,
+) -> bool {
+    if struct_args_compatible(from.args, to.args) {
+        return true
+    }
+    if !struct_args_compatible(slices_within_each(from.args), slices_within_each(to.args)) {
+        return false
+    }
+    if pending.any_match((p) -> equals_type(p.from, from) && equals_type(p.to, to)) {
+        return true
+    }
+    if pending.len() == MAX_TRAIT_FIT_DEPTH {
+        return false
+    }
+    decl :: typed.trait_decls[from.symbol.id] else return false
+    at_from :: type_param_bindings(decl.type_params, from.args, typed)
+    at_to :: type_param_bindings(decl.type_params, to.args, typed)
+    inner :: [...pending, InstancePair { .from, .to }]
+    for m in decl.members {
+        member :: trait_member_type(from.symbol.id, m, typed)
+        given :: substitute_map(member.return_type, at_from)
+        if !kind_fits(given, substitute_map(member.return_type, at_to), inner, typed) {
+            return false
+        }
+        // What the member takes, its own type parameters' bounds included, goes the
+        // other way.
+        for p in [...member.params, ...own_bounds(member, typed)] {
+            if !kind_fits(substitute_map(p, at_to), substitute_map(p, at_from), inner, typed) {
+                return false
+            }
+        }
+    }
+    return true
+}
+
+// The traits the type parameters `member` declares are bounded by.
+own_bounds :: fn(member: FnType, typed: TypedProgram) -> Type[] {
+    out: Type[*]: []
+    for p in member.type_params {
+        bound :: typed.type_param_bound_traits[p.symbol.id] else continue
+        out.push_all(bound.traits)
+    }
+    return out
+}
+
+// Whether `from` goes where `to` is expected, the two being one type of a member at two
+// instances of its trait.
+kind_fits :: fn(
+    from: Type,
+    to: Type,
+    pending: InstancePair[],
+    typed: TypedProgram,
+) -> bool {
+    if from is TraitType && to is TraitType && from.symbol.id == to.symbol.id {
+        return instance_fits(from, to, pending, typed)
+    }
+    if from is UnionType && to is UnionType {
+        return from.variants.all_match(
+            (v) -> to.variants.any_match((w) -> kind_fits(v, w, pending, typed)),
+        )
+    }
+    return is_assignable(from, to)
+}
