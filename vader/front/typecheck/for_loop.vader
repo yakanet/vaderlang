@@ -86,11 +86,11 @@ check_for :: fn(
     // Push this loop onto the walk-global stack (survives `if`/`match` nesting)
     // so a `break <name>` / `continue <name>` in the body resolves against its
     // iteration variable (or label). Balanced push / remove_last.
-    typed.loop_stack.push(EnclosingLoop { .for_id = s.id, .binding, .label = s.label })
+    typed.position.loop_stack.push(EnclosingLoop { .for_id = s.id, .binding, .label = s.label })
     check_block(s.body, null, typed, diags, ctx)
     warn_discarded_trailing(s.body, typed, diags)
     pop_narrows(body_narrows, typed)
-    typed.loop_stack.remove_last()
+    typed.position.loop_stack.remove_last()
     return
 }
 

@@ -437,7 +437,7 @@ lower_jump :: fn(
 // The label a jump is lowered under: the one it wrote, unless it names a labelled
 // loop by its iteration variable: that loop is lowered under its label.
 lowered_jump_label :: fn(ctx: FnLowerCtx, jump_id: i64, written: string | null) -> string | null {
-    renamed :: ctx.typed.jump_labels[jump_id]
+    renamed :: ctx.typed.jumps.labels[jump_id]
     return instance_label(ctx, if renamed != null { renamed } else { written })
 }
 
@@ -447,7 +447,7 @@ lowered_jump_label :: fn(ctx: FnLowerCtx, jump_id: i64, written: string | null) 
 drain_defers_to_loop :: fn(
     ctx: FnLowerCtx, jump_id: i64, span: Span, out: LoweredStmt[*],
 ) -> void {
-    target :: ctx.typed.jump_targets[jump_id]
+    target :: ctx.typed.jumps.targets[jump_id]
     total: i32 = 0
     i := ctx.blocks.len() - 1
     for i >= 0 {

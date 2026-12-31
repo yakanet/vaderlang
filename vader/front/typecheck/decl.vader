@@ -85,7 +85,7 @@ declare_decl :: fn(
                 }
             }
             if is_guard_candidate(decl, typed) {
-                typed.guards.candidates.add(decl.id)
+                typed.notes.guards.candidates.add(decl.id)
             }
         }
         is AST.StructDecl -> {

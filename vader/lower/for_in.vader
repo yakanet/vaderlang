@@ -212,12 +212,12 @@ lower_walk :: fn(ctx: FnLowerCtx, walk: ElementWalk) -> LoweredStmt {
 
 
 // The label to stamp on a for-in `LoweredLoop`. A `break <var>` resolved to this
-// loop by its iteration variable recorded that variable in `loop_target_labels`
+// loop by its iteration variable recorded that variable in `LoopJumps.loop_labels`
 // (typecheck) ; the break carries the same name, so stamping it here makes the
 // backend / block-split resolve the jump. Otherwise the loop keeps its pristine
 // user label (`name:` prefix, usually null for a for-in, see W0010).
 resolve_loop_label :: fn(ctx: FnLowerCtx, for_stmt: AST.ForStmt) -> string | null {
-    injected :: ctx.typed.loop_target_labels[for_stmt.id]
+    injected :: ctx.typed.jumps.loop_labels[for_stmt.id]
     return instance_label(ctx, if injected != null { injected } else { for_stmt.label })
 }
 

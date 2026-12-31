@@ -175,8 +175,7 @@ virtual_trait :: fn(
     receiver: Type,
 ) -> string | null {
     recorded :: dispatch_trait(callee, receiver)
-    if recorded == null && receiver is TraitType
-        && ctx.typed.ufcs_receiver_types[field.id] == null {
+    if recorded == null && receiver is TraitType && ufcs_choice(ctx.typed, field) == null {
         return trait_key_of(receiver.symbol)
     }
     return recorded

@@ -145,14 +145,14 @@ try_impl_method_ufcs :: fn(
     if candidates.len() > 1 && of_one_trait(candidates) {
         // A body of one of these impls reaches its own impl's member.
         for m in candidates {
-            if m.impl_key == typed.enclosing_impl {
+            if m.impl_key == typed.position.enclosing_impl {
                 return settle_impl_member(m, e, target_ty, typed, diags)
             }
         }
         if !is_callee(typed, e) {
             return settle_member_in_slot(candidates, e, target_ty, expected, typed, diags)
         }
-        typed.overloaded_members[e.id] = candidates
+        typed.notes.overloaded_members[e.id] = candidates
         return impl_member_type(candidates[0], target_ty, typed)
     }
     return settle_impl_member(candidates[0], e, target_ty, typed, diags)
@@ -490,7 +490,7 @@ try_static_member :: fn(
             impl_candidates(typed, owner, e.field), e.span.start.file, typed,
         )
         if candidates.len() > 1 && of_one_trait(candidates) {
-            typed.overloaded_members[e.id] = candidates
+            typed.notes.overloaded_members[e.id] = candidates
         }
         // Several candidates wait for the call's arguments (`pick_member_overload`).
         if candidates.len() == 1 {
@@ -641,7 +641,7 @@ rejects_static_member :: fn(
 // `x.foo()` dispatching to a free fn `foo` whose first param accepts
 // `target_ty`. Walks the local module's `fn_overloads` bucket and
 // returns the curried fn type (receiver stripped). Records the
-// receiver type in `ufcs_receiver_types` for the call-site lowerer.
+// pick in `chosen_fns` (`ufcs_choice`).
 // Taken as a value, a generic `foo` is instantiated there.
 try_free_fn_ufcs_dispatch :: fn(
     target_ty: Type,
@@ -657,7 +657,6 @@ try_free_fn_ufcs_dispatch :: fn(
         diags.push(ambiguity_error(e.field, [target_ty], free_ufcs.winner, free_ufcs.rival, e.field_span))
     }
     first_param :: free_ufcs.winner.ty.params[0]
-    typed.ufcs_receiver_types[e.id] = first_param
     // The chosen fn is instantiated at the receiver's own type at each instance
     // (`harvest_ufcs_fn_instance`, lower/ufcs.vader) ; erased to `Any` the receiver
     // names none, so the enclosing fn's instances stay concrete.
@@ -700,11 +699,11 @@ try_free_fn_ufcs_dispatch :: fn(
 }
 
 // Settle a free-numeric receiver of a free-fn UFCS call at the fn's first
-// parameter (just recorded in `ufcs_receiver_types`), as a call settles its
+// parameter (`ufcs_choice`), as a call settles its
 // arguments: `50.millis()` lowers its receiver as the `i64` `millis` takes.
 repin_free_ufcs_receiver :: fn(e: AST.FieldExpr, typed: TypedProgram, diags: Diagnostic[*]) -> void {
-    first_param :: typed.ufcs_receiver_types[e.id] else return
-    settle_free_at_slot(e.target, first_param, typed, diags)
+    chosen :: ufcs_choice(typed, e) else return
+    settle_free_at_slot(e.target, chosen.ty.params[0], typed, diags)
 }
 
 // Settle the checked free value `e` at a parameter of type `slot`, as an argument:
@@ -903,7 +902,8 @@ try_enum_variant_dispatch :: fn(
     // weight. `inferred` is null where the bare form would be an error, as in a slot
     // whose union carries two enums sharing this variant name.
     inferred :: enum_for_bare_variant(expected, e.field, typed)
-    if inferred !is null && typed.enum_name_needed_depth == 0 && equals_type(inferred, target_ty) {
+    if inferred !is null && typed.position.enum_name_needed_depth == 0
+        && equals_type(inferred, target_ty) {
         needless :: warning(.NeedlessEnumTypePrefix, e.span, "write `.${e.field}`")
         bare :: Edit { .span = e.span, .new_text = ".${e.field}" }
         diags.push(needless.with_fix(Fix { .title = "drop the enum name", .edits = [bare] }))
@@ -1363,7 +1363,7 @@ narrow_field_if_active :: fn(
 ) -> Type {
     // Fast path : the common case is no live field narrowings at all,
     // so dodge the chain walk + key build entirely.
-    if typed.narrow.fields.is_empty() && typed.narrow.retired.is_empty() {
+    if typed.position.narrow.fields.is_empty() && typed.position.narrow.retired.is_empty() {
         return declared
     }
     key :: field_chain_key(e, typed)
@@ -1787,7 +1787,7 @@ UfcsResult :: struct {
 arguments_after_receiver :: fn(
     e: AST.FieldExpr, expected: Type | null, typed: TypedProgram,
 ) -> Arguments | null {
-    call :: typed.callee_call
+    call :: typed.position.callee_call
     if call != null && is_callee(typed, e) {
         return arguments_of(call.args, 0)
     }

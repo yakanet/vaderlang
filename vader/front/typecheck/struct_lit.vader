@@ -286,9 +286,9 @@ check_field_value :: fn(
     if f.form != .Positional || f.value !is AST.FieldExpr {
         return check_expr(f.value, expected, typed, diags)
     }
-    typed.enum_name_needed_depth += 1
+    typed.position.enum_name_needed_depth += 1
     got :: check_expr(f.value, expected, typed, diags)
-    typed.enum_name_needed_depth -= 1
+    typed.position.enum_name_needed_depth -= 1
     return got
 }
 

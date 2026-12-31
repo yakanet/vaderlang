@@ -179,18 +179,18 @@ proved_facts :: fn(fd: AST.FnDecl, body: AST.BlockExpr, typed: TypedProgram) -> 
 // call written ahead of it checks now. Null while a const's value is typed : a fn
 // body is checked once every const it may read is set.
 guard_facts :: fn(decl: AST.FnDecl, typed: TypedProgram) -> GuardFact[] | null {
-    known :: typed.guards.facts[decl.id]
+    known :: typed.notes.guards.facts[decl.id]
     if known != null {
         return known
     }
-    if typed.const_walk.typing.len() > 0 {
+    if typed.notes.const_walk.typing.len() > 0 {
         return null
     }
     body :: decl.body else return null
     position :: set_walk_aside(typed)
     check_fn_body(decl, body, typed, diag_sink())
     resume_walk(typed, position)
-    return typed.guards.facts[decl.id]
+    return typed.notes.guards.facts[decl.id]
 }
 
 // ---- declared guards ------------------------------------------------------
@@ -335,7 +335,7 @@ admitted :: fn(
             "the condition proves nothing of the parameters of `${fd.name}`"))
         return null
     }
-    typed.guards.verifying = contract
+    typed.notes.guards.verifying = contract
     return contract
 }
 
@@ -574,7 +574,7 @@ end_of :: fn(block: AST.BlockExpr) -> Span {
 /// @return        whether the write was refused.
 /// @error         T3113.
 reject_guard_param_write :: fn(target: AST.IdentExpr, typed: TypedProgram, diags: Diagnostic[*]) -> bool {
-    contract :: typed.guards.verifying else return false
+    contract :: typed.notes.guards.verifying else return false
     sym :: typed.resolved.idents[target.span.hash()] else return false
     if sym.id !in contract.params.symbols {
         return false
@@ -718,7 +718,7 @@ argument_narrowings :: fn(
 // What the fn `decl` a call names proves as a guard : its contract, in any module,
 // else what it proves as an inferred guard of this module.
 callee_guard_facts :: fn(decl: AST.FnDecl, typed: TypedProgram) -> GuardFact[] | null {
-    if decl.id in typed.guards.candidates {
+    if decl.id in typed.notes.guards.candidates {
         return guard_facts(decl, typed)
     }
     contract :: contract_of(decl, typed) else return null

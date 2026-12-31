@@ -55,7 +55,7 @@ export RetiredChain :: struct {
 }
 
 /// The tables that make up flow-sensitive narrowing, carried together on
-/// `TypedProgram.narrow`.
+/// `WalkPosition.narrow`.
 ///
 /// They are one machine, not five side-tables: an entry in `bindings` counts as
 /// live only while the generation it recorded still matches `kill_gens`, and a
@@ -114,17 +114,17 @@ export NarrowState :: struct {
 
 // Current kill generation for a binding slot ; 0 until first bumped.
 cur_narrow_gen :: fn(typed: TypedProgram, sym_id: i32) -> i32 =
-    typed.narrow.kill_gens[sym_id] else 0
+    typed.position.narrow.kill_gens[sym_id] else 0
 
 // Current kill generation for a field-chain slot ; 0 until first bumped.
 cur_field_narrow_gen :: fn(typed: TypedProgram, key: string) -> i32 =
-    typed.narrow.field_kill_gens[key] else 0
+    typed.position.narrow.field_kill_gens[key] else 0
 
 /// Push a narrowed type for `sym_id` ; returns the prior narrowing
 /// (or null) so the caller can restore it on scope exit.
 push_narrow :: fn(typed: TypedProgram, sym_id: i32, narrowed: Type) -> NarrowSlot | null {
-    prev :: typed.narrow.bindings[sym_id]
-    typed.narrow.bindings[sym_id] = NarrowSlot {
+    prev :: typed.position.narrow.bindings[sym_id]
+    typed.position.narrow.bindings[sym_id] = NarrowSlot {
         .ty = narrowed,
         .gen = cur_narrow_gen(typed, sym_id),
     }
@@ -138,9 +138,9 @@ push_narrow :: fn(typed: TypedProgram, sym_id: i32, narrowed: Type) -> NarrowSlo
 /// keeps narrowing scope-local.
 pop_narrow :: fn(typed: TypedProgram, sym_id: i32, prev: NarrowSlot | null) -> void {
     if prev == null {
-        typed.narrow.bindings.remove(sym_id)
+        typed.position.narrow.bindings.remove(sym_id)
     } else {
-        typed.narrow.bindings[sym_id] = prev
+        typed.position.narrow.bindings[sym_id] = prev
     }
 }
 
@@ -149,7 +149,7 @@ pop_narrow :: fn(typed: TypedProgram, sym_id: i32, prev: NarrowSlot | null) -> v
 /// from an older kill generation (retired by a reassignment) counts as
 /// absent.
 narrow_for_binding :: fn(typed: TypedProgram, sym_id: i32, static_ty: Type) -> Type {
-    cur :: typed.narrow.bindings[sym_id] else return static_ty
+    cur :: typed.position.narrow.bindings[sym_id] else return static_ty
     if cur.gen != cur_narrow_gen(typed, sym_id) {
         return static_ty
     }
@@ -258,12 +258,12 @@ field_chain_key :: fn(e: AST.FieldExpr, typed: TypedProgram) -> string {
 /// returns the prior narrowing (or null) so the caller can restore it
 /// on scope exit. Mirrors `push_narrow` for ident bindings.
 push_field_narrow :: fn(typed: TypedProgram, key: string, narrowed: Type) -> NarrowSlot | null {
-    prev :: typed.narrow.fields[key]
-    typed.narrow.fields[key] = NarrowSlot {
+    prev :: typed.position.narrow.fields[key]
+    typed.position.narrow.fields[key] = NarrowSlot {
         .ty = narrowed,
         .gen = cur_field_narrow_gen(typed, key),
     }
-    typed.narrow.retired.remove(key)
+    typed.position.narrow.retired.remove(key)
     return prev
 }
 
@@ -275,24 +275,24 @@ pop_field_narrow :: fn(typed: TypedProgram, key: string, prev: NarrowSlot | null
     // A `prev` from an older generation is dead : dropping it, rather than
     // restoring it, keeps the table empty once a call has retired everything.
     if prev == null || prev.gen != cur_field_narrow_gen(typed, key) {
-        typed.narrow.fields.remove(key)
-        chain :: typed.narrow.retired[key] else return
+        typed.position.narrow.fields.remove(key)
+        chain :: typed.position.narrow.retired[key] else return
         if prev == null {
-            typed.narrow.retired.remove(key)
+            typed.position.narrow.retired.remove(key)
         } else {
             // The test around this one established less.
-            typed.narrow.retired[key] = RetiredChain { .ty = prev.ty, .by = chain.by }
+            typed.position.narrow.retired[key] = RetiredChain { .ty = prev.ty, .by = chain.by }
         }
         return
     }
-    typed.narrow.fields[key] = prev
+    typed.position.narrow.fields[key] = prev
 }
 
 /// Look up the current narrowed type for `key`, falling back to
 /// `static_ty` when no narrowing is active for that field slot. An
 /// entry from an older kill generation counts as absent.
 narrow_for_field :: fn(typed: TypedProgram, key: string, static_ty: Type) -> Type {
-    cur :: typed.narrow.fields[key] else return static_ty
+    cur :: typed.position.narrow.fields[key] else return static_ty
     if cur.gen != cur_field_narrow_gen(typed, key) {
         return static_ty
     }
@@ -305,8 +305,8 @@ narrow_for_field :: fn(typed: TypedProgram, key: string, static_ty: Type) -> Typ
 /// @param read   the span of the read.
 /// @param key    the chain's key.
 note_retired_read :: fn(typed: TypedProgram, read: Span, key: string) -> void {
-    chain :: typed.narrow.retired[key] else return
-    typed.narrow.retired_reads[read.hash()] = chain
+    chain :: typed.position.narrow.retired[key] else return
+    typed.position.narrow.retired_reads[read.hash()] = chain
 }
 
 /// `d`, an error on the value at `value`, leading to the call that retired what a test
@@ -320,7 +320,7 @@ note_retired_read :: fn(typed: TypedProgram, read: Span, key: string) -> void {
 explained_by_a_call :: fn(
     d: Diagnostic, value: Span, fits: fn(Type) -> bool, typed: TypedProgram,
 ) -> Diagnostic {
-    chain :: typed.narrow.retired_reads[value.hash()] else return d
+    chain :: typed.position.narrow.retired_reads[value.hash()] else return d
     if !fits(chain.ty) || d.related.any_match((r) -> r.span.hash() == chain.by.hash()) {
         return d
     }
@@ -355,34 +355,34 @@ explained_by_a_call :: fn(
 /// @param value_ty  the checked type of the RHS.
 /// @param typed     the program's typing tables.
 invalidate_narrow_on_assign :: fn(target: AST.Expr, value_ty: Type, typed: TypedProgram) -> void {
-    if typed.narrow.watching > 0 {
-        typed.narrow.writes.push(ReplayedWrite { .target, .value = value_ty })
+    if typed.position.narrow.watching > 0 {
+        typed.position.narrow.writes.push(ReplayedWrite { .target, .value = value_ty })
     }
-    if !typed.narrow.retired.is_empty() {
+    if !typed.position.narrow.retired.is_empty() {
         forget_written_chains(target, typed)
     }
     // Fast path first : with no active narrowing there is nothing to
     // retire, and this runs on every assignment in the program: skip
     // before any symbol lookup / key interpolation allocates.
     if target is AST.IdentExpr {
-        if typed.narrow.bindings.is_empty() && typed.narrow.fields.is_empty() {
+        if typed.position.narrow.bindings.is_empty() && typed.position.narrow.fields.is_empty() {
             return
         }
         sym :: typed.resolved.idents[target.span.hash()] else return
-        cur :: typed.narrow.bindings[sym.id]
+        cur :: typed.position.narrow.bindings[sym.id]
         if cur != null {
             g :: cur_narrow_gen(typed, sym.id)
             if cur.gen == g && !is_assignable(value_ty, cur.ty) {
-                typed.narrow.kill_gens[sym.id] = g + 1
+                typed.position.narrow.kill_gens[sym.id] = g + 1
             }
         }
-        if !typed.narrow.fields.is_empty() {
+        if !typed.position.narrow.fields.is_empty() {
             retire_field_chains_under(typed, "${sym.id}#")
         }
         return
     }
     if target is AST.FieldExpr {
-        if typed.narrow.fields.is_empty() {
+        if typed.position.narrow.fields.is_empty() {
             return
         }
         key :: field_chain_key(target, typed)
@@ -390,7 +390,7 @@ invalidate_narrow_on_assign :: fn(target: AST.Expr, value_ty: Type, typed: Typed
         if key == "" {
             return
         }
-        cur :: typed.narrow.fields[key]
+        cur :: typed.position.narrow.fields[key]
         if cur != null && cur.gen == cur_field_narrow_gen(typed, key) && !is_assignable(value_ty, cur.ty) {
             retire_field_chain(typed, key)
         }
@@ -409,9 +409,9 @@ forget_written_chains :: fn(target: AST.Expr, typed: TypedProgram) -> void {
     } else {
         return
     }
-    for key in typed.narrow.retired.keys().collect() {
+    for key in typed.position.narrow.retired.keys().collect() {
         if written in "#${key}#" {
-            typed.narrow.retired.remove(key)
+            typed.position.narrow.retired.remove(key)
         }
     }
 }
@@ -423,10 +423,10 @@ forget_written_chains :: fn(target: AST.Expr, typed: TypedProgram) -> void {
 // absent here has no active region, hence no stacked `prev` a later pop
 // could restore.
 retire_field_chains_under :: fn(typed: TypedProgram, prefix: string) -> void {
-    if typed.narrow.fields.is_empty() {
+    if typed.position.narrow.fields.is_empty() {
         return
     }
-    for [k, _] in typed.narrow.fields {
+    for [k, _] in typed.position.narrow.fields {
         if starts_with(k, prefix) {
             retire_field_chain(typed, k)
         }
@@ -439,7 +439,7 @@ retire_field_chains_under :: fn(typed: TypedProgram, prefix: string) -> void {
 retire_chains_through_field :: fn(typed: TypedProgram, field: string, except: string) -> void {
     last :: "#${field}"
     inner :: "${last}#"
-    for [k, _] in typed.narrow.fields {
+    for [k, _] in typed.position.narrow.fields {
         if k != except && (inner in k || k.ends_with(last)) {
             retire_field_chain(typed, k)
         }
@@ -450,21 +450,21 @@ retire_chains_through_field :: fn(typed: TypedProgram, field: string, except: st
 // are all dead, so the table empties too, and the readers' `is_empty()` fast paths
 // hold again.
 retire_all_field_chains :: fn(typed: TypedProgram, by: Span | null) -> void {
-    if typed.narrow.fields.is_empty() {
+    if typed.position.narrow.fields.is_empty() {
         return
     }
-    for [k, slot] in typed.narrow.fields {
+    for [k, slot] in typed.position.narrow.fields {
         if by != null && slot.gen == cur_field_narrow_gen(typed, k) {
-            typed.narrow.retired[k] = RetiredChain { .ty = slot.ty, .by }
+            typed.position.narrow.retired[k] = RetiredChain { .ty = slot.ty, .by }
         }
         retire_field_chain(typed, k)
     }
-    typed.narrow.fields.clear()
+    typed.position.narrow.fields.clear()
 }
 
 // Bump `key`'s kill generation, retiring its entry and every stacked `prev`.
 retire_field_chain :: fn(typed: TypedProgram, key: string) -> void {
-    typed.narrow.field_kill_gens[key] = cur_field_narrow_gen(typed, key) + 1
+    typed.position.narrow.field_kill_gens[key] = cur_field_narrow_gen(typed, key) + 1
 }
 
 // ---- what a call or a loop may change -------------------------------------
@@ -481,9 +481,9 @@ retire_field_chain :: fn(typed: TypedProgram, key: string) -> void {
 /// @param by     the call, for an error it causes to lead to it ; null when nothing in
 ///               the source is one.
 retire_narrowings_across_call :: fn(typed: TypedProgram, by: Span | null = null) -> void {
-    typed.narrow.calls += 1
+    typed.position.narrow.calls += 1
     retire_all_field_chains(typed, by)
-    for [sym_id, _] in typed.narrow.bindings {
+    for [sym_id, _] in typed.position.narrow.bindings {
         if sym_id in typed.resolved.closure_rebound {
             retire_binding(typed, sym_id)
         }
@@ -543,12 +543,12 @@ NarrowingsAside :: struct {
 /// @return          what to hand `bring_narrowings_back` once the body is checked.
 set_narrowings_aside :: fn(typed: TypedProgram, deferred: bool) -> NarrowingsAside {
     aside :: NarrowingsAside {
-        .bindings = typed.narrow.bindings,
-        .fields   = typed.narrow.fields,
-        .retired  = typed.narrow.retired,
-        .watching = typed.narrow.watching,
-        .writes   = typed.narrow.writes,
-        .calls    = typed.narrow.calls,
+        .bindings = typed.position.narrow.bindings,
+        .fields   = typed.position.narrow.fields,
+        .retired  = typed.position.narrow.retired,
+        .watching = typed.position.narrow.watching,
+        .writes   = typed.position.narrow.writes,
+        .calls    = typed.position.narrow.calls,
         .deferred,
     }
     kept :: Map<i32, NarrowSlot> {}
@@ -557,11 +557,11 @@ set_narrowings_aside :: fn(typed: TypedProgram, deferred: bool) -> NarrowingsAsi
             kept[sym_id] = slot
         }
     }
-    typed.narrow.bindings = kept
-    typed.narrow.fields = Map<string, NarrowSlot> {}
-    typed.narrow.retired = Map<string, RetiredChain> {}
-    typed.narrow.watching = if deferred { 1 } else { 0 }
-    typed.narrow.writes = []
+    typed.position.narrow.bindings = kept
+    typed.position.narrow.fields = Map<string, NarrowSlot> {}
+    typed.position.narrow.retired = Map<string, RetiredChain> {}
+    typed.position.narrow.watching = if deferred { 1 } else { 0 }
+    typed.position.narrow.writes = []
     return aside
 }
 
@@ -572,15 +572,15 @@ set_narrowings_aside :: fn(typed: TypedProgram, deferred: bool) -> NarrowingsAsi
 /// @param typed  the program's typing tables.
 /// @param aside  what `set_narrowings_aside` returned.
 bring_narrowings_back :: fn(typed: TypedProgram, aside: NarrowingsAside) -> void {
-    typed.narrow.bindings = aside.bindings
-    typed.narrow.fields = aside.fields
-    typed.narrow.retired = aside.retired
+    typed.position.narrow.bindings = aside.bindings
+    typed.position.narrow.fields = aside.fields
+    typed.position.narrow.retired = aside.retired
     effects :: LaterEffects {
-        .called = typed.narrow.calls != aside.calls,
-        .writes = typed.narrow.writes,
+        .called = typed.position.narrow.calls != aside.calls,
+        .writes = typed.position.narrow.writes,
     }
-    typed.narrow.watching = aside.watching
-    typed.narrow.writes = aside.writes
+    typed.position.narrow.watching = aside.watching
+    typed.position.narrow.writes = aside.writes
     if aside.deferred {
         replay(typed, effects)
     }
@@ -592,8 +592,8 @@ bring_narrowings_back :: fn(typed: TypedProgram, aside: NarrowingsAside) -> void
 /// @param typed  the program's typing tables.
 /// @return       how many writes were kept so far.
 watch_writes :: fn(typed: TypedProgram) -> i64 {
-    typed.narrow.watching += 1
-    return typed.narrow.writes.len()
+    typed.position.narrow.watching += 1
+    return typed.position.narrow.writes.len()
 }
 
 /// Record what the expression checked since `watch_writes` did, as run after the value
@@ -602,28 +602,28 @@ watch_writes :: fn(typed: TypedProgram) -> i64 {
 /// @param typed          the program's typing tables.
 /// @param id             a binary node, its right operand just checked, or a call, just
 ///                       checked.
-/// @param calls_before   `typed.narrow.calls` before the check.
+/// @param calls_before   `typed.position.narrow.calls` before the check.
 /// @param writes_before  what `watch_writes` returned.
 note_later :: fn(typed: TypedProgram, id: i64, calls_before: i32, writes_before: i64) -> void {
-    typed.narrow.later[id] = effects_since(typed, calls_before, writes_before) else return
+    typed.position.narrow.later[id] = effects_since(typed, calls_before, writes_before) else return
 }
 
 /// What the expression checked since `watch_writes` did ; null when it wrote and called
 /// nothing.
 ///
 /// @param typed          the program's typing tables.
-/// @param calls_before   `typed.narrow.calls` before the check.
+/// @param calls_before   `typed.position.narrow.calls` before the check.
 /// @param writes_before  what `watch_writes` returned.
 effects_since :: fn(typed: TypedProgram, calls_before: i32, writes_before: i64) -> LaterEffects | null {
-    typed.narrow.watching -= 1
-    kept :: typed.narrow.writes
-    called :: typed.narrow.calls != calls_before
+    typed.position.narrow.watching -= 1
+    kept :: typed.position.narrow.writes
+    called :: typed.position.narrow.calls != calls_before
     if !called && kept.len() == writes_before {
         return null
     }
     writes: ReplayedWrite[*]: []
     writes.push_all(kept[writes_before..<kept.len()])
-    if typed.narrow.watching == 0 {
+    if typed.position.narrow.watching == 0 {
         kept.clear()
     }
     return LaterEffects { .called, .writes }
@@ -636,7 +636,7 @@ effects_since :: fn(typed: TypedProgram, calls_before: i32, writes_before: i64) 
 /// @param typed  the program's typing tables.
 /// @param id     the node whose narrowings were just pushed.
 replay_later :: fn(typed: TypedProgram, id: i64) -> void {
-    effects :: typed.narrow.later[id] else return
+    effects :: typed.position.narrow.later[id] else return
     replay_checked(typed, effects)
 }
 
@@ -646,10 +646,10 @@ replay_later :: fn(typed: TypedProgram, id: i64) -> void {
 /// @param typed    the program's typing tables.
 /// @param effects  what `effects_since` returned.
 replay_checked :: fn(typed: TypedProgram, effects: LaterEffects) -> void {
-    watching :: typed.narrow.watching
-    typed.narrow.watching = 0
+    watching :: typed.position.narrow.watching
+    typed.position.narrow.watching = 0
     replay(typed, effects)
-    typed.narrow.watching = watching
+    typed.position.narrow.watching = watching
 }
 
 replay :: fn(typed: TypedProgram, effects: LaterEffects) -> void {
@@ -673,12 +673,12 @@ LiveNarrowings :: struct {
 /// @param typed  the program's typing tables.
 live_narrowings :: fn(typed: TypedProgram) -> LiveNarrowings {
     live :: LiveNarrowings {}
-    for [sym_id, slot] in typed.narrow.bindings {
+    for [sym_id, slot] in typed.position.narrow.bindings {
         if slot.gen == cur_narrow_gen(typed, sym_id) {
             live.bindings[sym_id] = slot.ty
         }
     }
-    for [key, slot] in typed.narrow.fields {
+    for [key, slot] in typed.position.narrow.fields {
         if slot.gen == cur_field_narrow_gen(typed, key) {
             live.fields[key] = slot.ty
         }
@@ -701,7 +701,7 @@ revive_narrowings :: fn(typed: TypedProgram, live: LiveNarrowings) -> void {
 
 // Bump `sym_id`'s kill generation when it carries a narrowing.
 retire_binding :: fn(typed: TypedProgram, sym_id: i32) -> void {
-    if sym_id in typed.narrow.bindings {
-        typed.narrow.kill_gens[sym_id] = cur_narrow_gen(typed, sym_id) + 1
+    if sym_id in typed.position.narrow.bindings {
+        typed.position.narrow.kill_gens[sym_id] = cur_narrow_gen(typed, sym_id) + 1
     }
 }

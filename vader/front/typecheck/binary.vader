@@ -66,7 +66,7 @@ infer_binary :: fn(
     if e.op == .And || e.op == .Or {
         push_cond_narrows_into(e.left, e.op == .And, typed, diag_sink(), pushed)
     }
-    calls_before :: typed.narrow.calls
+    calls_before :: typed.position.narrow.calls
     narrows :: tests_a_value(e.op)
     writes_before :: if narrows { watch_writes(typed) } else { 0 }
     right := if right_first != null {
@@ -208,7 +208,7 @@ operator_default :: fn(op: AST.BinaryOp) -> Callee = match classify(op) {
 /// the members known here to implement `Error`. What no clause handles is the
 /// result. A clause body is a divergent
 /// statement (`return` / `break` / `continue`, checked in the enclosing fn / loop
-/// context via the global `current_fn_ctx` / `loop_stack`, `ctx = null`), or a
+/// context via the walk's position (`WalkPosition`), `ctx = null`), or a
 /// value that must fit the result ; an `else` value `null` widens it.
 ///
 /// @error T3136 when a clause has nothing left to handle.
@@ -1285,7 +1285,7 @@ check_is_test_target :: fn(
         observe_type_param_test(scrutinee, tested, span, typed, diags)
     } else if scrutinee != null {
         // An impl member keeps no body per instance: its parameters stay open.
-        per_instance :: type_contains_type_param(scrutinee) && typed.enclosing_impl == 0
+        per_instance :: type_contains_type_param(scrutinee) && typed.position.enclosing_impl == 0
         if per_instance {
             note_type_param_test(typed, scrutinee, tested, span)
         } else if !shares_tag(scrutinee, span, diags) && !never_meet(scrutinee, tested, typed) {
@@ -1404,7 +1404,7 @@ refuses_shared_argument :: fn(
 }
 
 bound_per_impl :: fn(t: Type, typed: TypedProgram) -> bool =
-    t is TypeParamType && t.symbol.id in typed.default_body_params
+    t is TypeParamType && t.symbol.id in typed.position.default_body_params
 
 // What to test instead of `t` : the same type over slices, where an array of any kind goes.
 slices_hint :: fn(t: Type, typed: TypedProgram) -> string {
@@ -1423,8 +1423,8 @@ observe_type_param_test :: fn(
     typed: TypedProgram,
     diags: Diagnostic[*],
 ) -> void {
-    if typed.enclosing_impl != 0 {
-        if tested is TypeParamType && tested.symbol.id !in typed.enclosing_impl_params {
+    if typed.position.enclosing_impl != 0 {
+        if tested is TypeParamType && tested.symbol.id !in typed.position.enclosing_impl_params {
             return
         }
         diags.push(impl_param_diagnostic(tested, span))
@@ -1445,7 +1445,7 @@ impl_param_diagnostic :: fn(tested: Type, span: Span) = typecheck_error(
 // Keep the instances of the fn whose body is being checked concrete, as one that
 // observes its type parameters, and those of the fns handing it theirs.
 observe_type_params :: fn(typed: TypedProgram) -> void {
-    ctx :: typed.current_fn_ctx else return
+    ctx :: typed.position.fn_ctx else return
     if ctx.fn_id != 0 {
         typed.fn_observes_type_params.add(ctx.fn_id)
     }

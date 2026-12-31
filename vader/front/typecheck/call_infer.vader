@@ -37,8 +37,8 @@ CallInference :: struct {
 /// @param typed  the module, which numbers the variables it mints.
 /// @param tp     the declared parameter the variable stands for.
 fresh_infer_var :: fn(typed: TypedProgram, tp: TypeParamType) -> InferVar {
-    id :: typed.next_infer_id
-    typed.next_infer_id = id + 1
+    id :: typed.notes.next_infer_id
+    typed.notes.next_infer_id = id + 1
     return InferVar { .id, .origin = tp.symbol }
 }
 
@@ -60,7 +60,7 @@ type_generic_call :: fn(
         vars[tp.symbol.id] = v
         own.push(v)
     }
-    solutions :: typed.infer_solutions
+    solutions :: typed.notes.infer_solutions
     written :: written_vars(c, callee_ty, own, typed)
     ctx :: CallInference {
         .call = c,
@@ -131,7 +131,7 @@ type_generic_call :: fn(
     note_call_bindings(typed, c, callee_ty.type_params, bindings)
     settle_generic_member_dispatch(c, typed, diags)
     recorded :: substitute_fn_map(callee_ty, bindings)
-    if c.callee is AST.FieldExpr && typed.ufcs_receiver_types[c.callee.id] != null {
+    if c.callee is AST.FieldExpr && ufcs_choice(typed, c.callee) != null {
         typed.expr_types[c.callee.id] = recorded
     }
     for i in 0..<n {
@@ -171,7 +171,7 @@ settle_generic_member_dispatch :: fn(
     if callee !is BoundMember || callee.own_args.len() == 0 {
         return
     }
-    if typed.enclosing_impl != 0 {
+    if typed.position.enclosing_impl != 0 {
         report_generic_member_at_run_time(
             c, callee.member, "in an impl member, whose body the impl's instances share", diags,
         )
@@ -219,8 +219,8 @@ check_infer_arg :: fn(ctx: CallInference, i: i64, diags: Diagnostic[*]) -> Type 
     slot :: zonk(pattern, ctx.solutions)
     // An argument typed against a variable still unsolved may record it : the
     // module's tables are then swept once its bodies are walked.
-    if !ctx.typed.infer_leak_possible && type_contains_infer_var(slot) {
-        ctx.typed.infer_leak_possible = true
+    if !ctx.typed.notes.infer_leak_possible && type_contains_infer_var(slot) {
+        ctx.typed.notes.infer_leak_possible = true
     }
     arg_ty :: check_expr(ctx.call.args[i].value, slot, ctx.typed, diags)
     actual :: zonk(arg_ty, ctx.solutions)
@@ -361,9 +361,9 @@ seed_ufcs_infer :: fn(ctx: CallInference, vars: Map<i32, Type>) -> void {
     if callee !is AST.FieldExpr {
         return
     }
-    receiver_param :: ctx.typed.ufcs_receiver_types[callee.id] else return
+    chosen :: ufcs_choice(ctx.typed, callee) else return
     target_ty :: ctx.typed.expr_types[callee.target.id] else return
-    pattern :: substitute_map(receiver_param, vars)
+    pattern :: substitute_map(chosen.ty.params[0], vars)
     unify_argument_infer(pattern, target_ty, ctx.typed, ctx.solutions, ctx.held)
 }
 
@@ -464,13 +464,12 @@ report_unsolved :: fn(
 // solved to. Runs once the module's bodies are walked : no variable outlives the
 // typecheck.
 zonk_module_tables :: fn(typed: TypedProgram) -> void {
-    if !typed.infer_leak_possible {
+    if !typed.notes.infer_leak_possible {
         return
     }
-    typed.infer_leak_possible = false
-    solutions :: typed.infer_solutions
+    typed.notes.infer_leak_possible = false
+    solutions :: typed.notes.infer_solutions
     zonk_table(typed.expr_types, solutions)
-    zonk_table(typed.ufcs_receiver_types, solutions)
     zonk_table(typed.into_coercions, solutions)
     zonk_table(typed.local_types, solutions)
     zonk_table(typed.param_types, solutions)

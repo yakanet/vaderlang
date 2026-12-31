@@ -34,12 +34,12 @@ LaterBody :: struct {
 /// @return          what to hand `leave_later_body` once the body is checked.
 enter_later_body :: fn(typed: TypedProgram, ctx: FnContext | null, deferred: bool) -> LaterBody {
     later :: LaterBody {
-        .loops  = typed.loop_stack,
-        .fn_ctx = typed.current_fn_ctx,
+        .loops  = typed.position.loop_stack,
+        .fn_ctx = typed.position.fn_ctx,
         .aside  = set_narrowings_aside(typed, deferred),
     }
-    typed.loop_stack = []
-    typed.current_fn_ctx = ctx
+    typed.position.loop_stack = []
+    typed.position.fn_ctx = ctx
     return later
 }
 
@@ -48,8 +48,8 @@ enter_later_body :: fn(typed: TypedProgram, ctx: FnContext | null, deferred: boo
 /// @param typed  the program's typing tables.
 /// @param later  what `enter_later_body` returned.
 leave_later_body :: fn(typed: TypedProgram, later: LaterBody) -> void {
-    typed.loop_stack = later.loops
-    typed.current_fn_ctx = later.fn_ctx
+    typed.position.loop_stack = later.loops
+    typed.position.fn_ctx = later.fn_ctx
     bring_narrowings_back(typed, later.aside)
 }
 
@@ -73,7 +73,7 @@ infer_lambda :: fn(
     ctx :: FnContext { .return_type = ctx_return }
     // A lambda is lowered inside each instance of its enclosing fn, so what keeps
     // those instances concrete from the lambda body is the enclosing fn's to keep.
-    enclosing :: typed.current_fn_ctx
+    enclosing :: typed.position.fn_ctx
     if enclosing is FnContext {
         ctx.fn_id = enclosing.fn_id
     }

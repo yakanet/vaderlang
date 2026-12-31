@@ -46,12 +46,13 @@ check_type_equality :: fn(
 reject_compared_impl_param :: fn(
     e: AST.BinaryExpr, typed: TypedProgram, diags: Diagnostic[*],
 ) -> void {
-    if typed.enclosing_impl == 0 {
+    if typed.position.enclosing_impl == 0 {
         return
     }
+    shared :: typed.position.enclosing_impl_params
     for side in [e.left, e.right] {
         compared :: compared_type(side, typed) else continue
-        if any_type(compared, (t) -> t is TypeParamType && t.symbol.id in typed.enclosing_impl_params) {
+        if any_type(compared, (t) -> t is TypeParamType && t.symbol.id in shared) {
             diags.push(impl_param_diagnostic(compared, side.span))
             return
         }
@@ -86,7 +87,7 @@ TypeValueWalk :: struct {
 ///
 /// @param decls  the declarations of a module whose bodies are typed.
 reject_run_time_types :: fn(decls: AST.Decl[], typed: TypedProgram, diags: Diagnostic[*]) -> void {
-    if typed.types_as_values == 0 && !typed.resolved.writes_metatype {
+    if typed.notes.types_as_values == 0 && !typed.resolved.writes_metatype {
         return
     }
     walk :: TypeValueWalk { .typed, .diags }

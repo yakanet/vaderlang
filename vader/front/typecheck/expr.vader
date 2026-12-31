@@ -120,7 +120,7 @@ check_literal_bounds :: fn(
     if expr is AST.IntLitExpr && final is FreeIntType {
         defaulted :: integer_values(default_if_free(final)) else return
         if !literal_fits(expr.value, expr.negative, defaulted) {
-            typed.literals_past_default[expr.id] = expr
+            typed.notes.literals_past_default[expr.id] = expr
         }
     }
 }
@@ -228,7 +228,7 @@ settled_type :: fn(recorded: Type, t: Type) -> Type | null {
 // it sits (`big :: 9_000_000_000`, `[9_000_000_000]`, `9_000_000_000 + 1`). A
 // literal a later context repinned has its concrete type recorded by then.
 report_literals_past_default :: fn(typed: TypedProgram, diags: Diagnostic[*]) -> void {
-    for [id, literal] in typed.literals_past_default {
+    for [id, literal] in typed.notes.literals_past_default {
         recorded :: typed.expr_types[id] else continue
         if recorded !is FreeIntType {
             continue
@@ -261,7 +261,7 @@ settle_ambiguous_literal :: fn(
 record_expr :: fn(typed: TypedProgram, expr: AST.Expr, ty: Type) -> void {
     typed.expr_types[expr.id] = ty
     if ty is TypeMetaType {
-        typed.types_as_values += 1
+        typed.notes.types_as_values += 1
     }
 }
 
@@ -344,7 +344,7 @@ infer_expr :: fn(
             called :: infer_call(expr, expected, typed, diags)
             // Its arguments' writes alone : a guard narrows nothing the call itself may
             // falsify.
-            note_later(typed, expr.id, typed.narrow.calls, writes_before)
+            note_later(typed, expr.id, typed.position.narrow.calls, writes_before)
             if !is_checked_conversion(expr, typed) {
                 retire_narrowings_across_call(typed, expr.span)
             }

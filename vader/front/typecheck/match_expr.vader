@@ -205,7 +205,7 @@ check_arm_body :: fn(
     }
     guard :: arm.guard
     if guard != null {
-        calls_before :: typed.narrow.calls
+        calls_before :: typed.position.narrow.calls
         writes_before :: watch_writes(typed)
         got :: check_expr(guard, TY_BOOL, typed, diags)
         effects :: effects_since(typed, calls_before, writes_before)

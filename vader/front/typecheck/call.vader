@@ -279,7 +279,7 @@ pick_member_overload :: fn(
     if field !is AST.FieldExpr {
         return initial
     }
-    candidates :: typed.overloaded_members[field.id] else return initial
+    candidates :: typed.notes.overloaded_members[field.id] else return initial
     found :: typed.static_members[field.id]
     receiver :: member_receiver(field, found, typed)
     sigs: Type[*]: []
@@ -292,7 +292,7 @@ pick_member_overload :: fn(
     index :: pick_member_index(c, skipped, field, candidates, sigs, expected, typed, diags)
         else return TY_UNRESOLVED
     chosen :: candidates[index]
-    typed.callees[field.id] = member_callee(chosen.decl, receiver)
+    typed.notes.callees[field.id] = member_callee(chosen.decl, receiver)
     ty :: if found == null {
         settle_impl_member(chosen, field, receiver, typed, diags)
     } else if skipped == 1 {
@@ -617,7 +617,7 @@ commit_overload_pick :: fn(
     ft :: picked.ty
     typed.expr_types[c.callee.id] = ft
     note_overload_pick(c.callee, picked, typed, diags)
-    typed.callees[c.callee.id] = direct_callee(picked.decl, false)
+    typed.notes.callees[c.callee.id] = direct_callee(picked.decl, false)
     return ft
 }
 
@@ -904,8 +904,7 @@ callee_param_decls :: fn(c: AST.CallExpr, callee_ty: FnType, typed: TypedProgram
         if namespace_call_mod_id(callee, typed) != null {
             return namespace_member_params(callee, callee_ty, typed)
         }
-        // Genuine UFCS dispatch (the dispatched fn's own first param was stashed
-        // when the FieldExpr was typed) curries away `self`.
+        // Genuine UFCS dispatch (`chosen_fns`) curries away `self`.
         // The pick itself, when the dispatch could keep it: its params minus the
         // receiver, which is what lines up with the curried callee type. Beats
         // re-deriving the winner from the receiver type: the same answer, and
@@ -993,9 +992,9 @@ infer_call :: fn(
     // The calls nested in the callee's target and in the arguments each set
     // `callee_call` in turn : each puts back the one it found, so the member
     // this call settles after typing its arguments is still known as its callee.
-    enclosing :: typed.callee_call
+    enclosing :: typed.position.callee_call
     ty :: type_call(c, expected, typed, diags)
-    typed.callee_call = enclosing
+    typed.position.callee_call = enclosing
     return ty
 }
 
@@ -1016,12 +1015,12 @@ type_call :: fn(
     diags: Diagnostic[*],
 ) -> Type {
     if c.callee is AST.FieldExpr {
-        typed.callee_call = c
+        typed.position.callee_call = c
     }
     initial_callee_ty :: named_through_trait(c, typed, diags)
         else check_keeping_quantifier(c.callee, typed, diags)
     if initial_callee_ty is TypeMetaType {
-        typed.types_as_values -= 1
+        typed.notes.types_as_values -= 1
     }
     // Overload dispatch : when the callee is a bare ident whose name
     // has multiple fn overloads (`describe :: fn(Box) -> ... ;
@@ -1099,11 +1098,11 @@ type_call :: fn(
         returned :: type_generic_call(c, callee_ty, expected, n, typed, diags)
         return call_result(c, returned, diverges, typed)
     }
-    // See `TypedProgram.enum_name_needed_depth`. Raised around the ARGUMENTS only:
+    // See `WalkPosition.enum_name_needed_depth`. Raised around the ARGUMENTS only:
     // the callee was typed above, and the loop below has no early return.
     overloaded :: candidates != null
     if overloaded {
-        typed.enum_name_needed_depth = typed.enum_name_needed_depth + 1
+        typed.position.enum_name_needed_depth += 1
     }
     for i in 0..<n {
         param_ty :: callee_ty.params[i]
@@ -1112,7 +1111,7 @@ type_call :: fn(
         reject_unfit_argument(c.args[i].value, arg_ty, param_ty, at, typed, diags)
     }
     if overloaded {
-        typed.enum_name_needed_depth = typed.enum_name_needed_depth - 1
+        typed.position.enum_name_needed_depth -= 1
     }
     reject_indirect_callbacks(c, callee_ty, typed, diags)
     return call_result(c, callee_ty.return_type, diverges, typed)
@@ -1214,7 +1213,7 @@ widen_empty_array_local :: fn(typed: TypedProgram, e: AST.Expr, got: Type, slot:
     // This read was typed before the widening fired ; nothing downstream picks the
     // element kind from it, but the LSP reads it for hover.
     typed.expr_types[e.id] = widened
-    init_id :: typed.empty_array_inits[binding_key] else return true
+    init_id :: typed.notes.empty_array_inits[binding_key] else return true
     typed.expr_types[init_id] = widened
     return true
 }
@@ -1470,10 +1469,10 @@ meets_trait_args :: fn(t: Type, wanted: Type, typed: TypedProgram) -> bool {
 // The fn a UFCS call reaches when its receiver's parameter names the fn's type
 // parameters, else null.
 generic_ufcs_callee :: fn(callee: AST.Expr, typed: TypedProgram) -> FnCandidate | null {
-    if callee !is AST.FieldExpr || typed.ufcs_receiver_types[callee.id] == null {
+    if callee !is AST.FieldExpr {
         return null
     }
-    chosen :: typed.chosen_fns[callee.id] else return null
+    chosen :: ufcs_choice(typed, callee) else return null
     return if type_contains_type_param(chosen.ty.params[0]) { chosen } else { null }
 }
 

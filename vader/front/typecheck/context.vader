@@ -1,17 +1,16 @@
 // vader/front/typecheck/context: shared context threaded through every typecheck pass.
 //
 // `FnContext` is pushed by `check_fn_body` and drives `return` checking plus
-// `Self` substitution inside method bodies.
+// `Self` substitution inside method bodies. `WalkPosition` is where the walk of the
+// bodies stands, `TypedProgram.position`.
 //
-// Per-module side-tables live on `TypedProgram` directly (see `typed_ast.vader`)
-// rather than being duplicated here: a single representation, no during/after
-// split. Project-level shared state likewise: the symbol factory and the resolved
-// `std/core` symbols are reached through the `TypedProgram` / `LowerProjectCtx`
-// each pass already carries.
+// The tables of a module live on `TypedProgram` (`typed_ast.vader`), those the
+// typecheck alone reads under its `notes`.
 
 module "vader/front/typecheck"
 
 import "std/collections"
+AST :: import "toolchain/ast"
 import "vader/core/types"
 
 /// Per-fn-body state: pushed by `check_fn_body`, consumed by `ReturnStmt`
@@ -56,11 +55,73 @@ export FnContext :: struct {
     ensures: GuardContract | null = null
 }
 
+/// Where a walk stands inside a fn body : what a value typed apart from it (a
+/// const read before its turn, a guard's body checked ahead of its own walk)
+/// must not see, and gets back once that value is typed (`set_walk_aside`).
+export WalkPosition :: struct {
+    /// Enclosing fn-body context, pushed by `check_fn_body` and
+    /// popped when it returns. Lets `check_return` (called via the
+    /// recursive expression path where the ctx arg is `null`) still
+    /// validate against the fn's declared return type. Mutable.
+    fn_ctx: FnContext | null = null
+    /// The call whose `FieldExpr` callee is being typed: `T.zero()` for `T.zero`. Set
+    /// by the call right before it types its callee, so a member access can tell a
+    /// call from a use as a value (`is_callee`) : a static member (T3093), the callee
+    /// a decision is noted on (`note_callee`), the overload whose parameters its
+    /// arguments fill. Each call puts back the one it found, so the calls nested in a
+    /// callee's target or in the arguments leave it as it was.
+    callee_call: AST.CallExpr | null = null
+    /// The impl whose member bodies are being walked, keyed as `ImplMethod.impl_key`
+    /// keys it ; 0 outside one. Among several impls of one trait offering a member,
+    /// its own is the one a body of it reaches (a default method's `self.tag()`).
+    enclosing_impl: u64 = 0
+    /// The symbol ids of the type parameters of the impl whose member bodies are
+    /// being walked : what such a body shares between the impl's instances.
+    enclosing_impl_params: Set<i32> = Set<i32> {}
+    /// The symbol ids of `Self` and of the trait's type parameters while a default
+    /// body is checked in its trait : each impl's copy of the body names the types
+    /// it binds them to, so none of them erases there.
+    default_body_params: Set<i32> = Set<i32> {}
+    /// Walk-global stack of enclosing loops, pushed around each loop body by
+    /// `check_for` and emptied for a body that runs later (`enter_later_body`).
+    /// `check_loop_jump` scans it to resolve a `break <name>` / `continue <name>`
+    /// to the loop whose iteration variable (or label) is `<name>`:
+    /// innermost-first ; empty, no jump is legal.
+    loop_stack: EnclosingLoop[*] = []
+    /// Non-zero where W0016 must not advise the bare `.Variant`: in the arguments of
+    /// an OVERLOADED call, whose candidate the enum prefix picked, so the bare form
+    /// would silently reach another one; and for a value a struct literal gives by
+    /// position, where a leading dot names a field.
+    enum_name_needed_depth: i32 = 0
+    /// Flow-sensitive narrowing state : the tables `narrow.vader` owns.
+    /// Grouped because they are one machine: an entry in `bindings` is only
+    /// live while its generation in `kill_gens` still matches, so a reader
+    /// that consults one without the other is wrong. See `NarrowState`.
+    narrow: NarrowState = NarrowState {}
+}
+
+/// Set the walk's position aside, the walk then standing at module level ;
+/// `resume_walk` puts it back.
+///
+/// @return  the position set aside.
+set_walk_aside :: fn(typed: TypedProgram) -> WalkPosition {
+    position :: typed.position
+    typed.position = WalkPosition {}
+    return position
+}
+
+/// Put back the walk's position `set_walk_aside` set aside.
+///
+/// @param position  what `set_walk_aside` returned.
+resume_walk :: fn(typed: TypedProgram, position: WalkPosition) -> void {
+    typed.position = position
+}
+
 // Keep the generic instances of the fn whose body is being checked concrete rather
 // than erased (`T` -> `Any`), see `TypedProgram.fn_needs_concrete_instances`. Each
 // call site says why its construct needs the instance's real types.
 keep_instances_concrete :: fn(typed: TypedProgram) -> void {
-    fctx :: typed.current_fn_ctx else return
+    fctx :: typed.position.fn_ctx else return
     if fctx.fn_id != 0 {
         typed.fn_needs_concrete_instances.add(fctx.fn_id)
     }

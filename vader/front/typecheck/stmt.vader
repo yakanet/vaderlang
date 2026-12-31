@@ -170,24 +170,24 @@ check_fn_body :: fn(
         .is_generator,
         .yield_type,
     }
-    prev :: typed.current_fn_ctx
-    typed.current_fn_ctx = ctx
-    guard :: fn_decl.id in typed.guards.candidates
+    prev :: typed.position.fn_ctx
+    typed.position.fn_ctx = ctx
+    guard :: fn_decl.id in typed.notes.guards.candidates
     if guard {
         // A call inside the body reads nothing of the guard yet.
-        typed.guards.facts[fn_decl.id] = []
+        typed.notes.guards.facts[fn_decl.id] = []
     }
-    outer_contract :: typed.guards.verifying
-    typed.guards.verifying = null
+    outer_contract :: typed.notes.guards.verifying
+    typed.notes.guards.verifying = null
     hold_to_contract(fn_decl, ctx, typed, diags)
     hold_to_ensures(fn_decl, ctx, typed, diags)
     got :: check_block(body, expected, typed, diags, ctx)
     if !inferred_return && is_void(return_type) {
         warn_discarded_trailing(body, typed, diags)
     }
-    typed.guards.verifying = outer_contract
+    typed.notes.guards.verifying = outer_contract
     if guard {
-        typed.guards.facts[fn_decl.id] = proved_facts(fn_decl, body, typed)
+        typed.notes.guards.facts[fn_decl.id] = proved_facts(fn_decl, body, typed)
     }
     if is_generator {
         // A generator returns its stream via `yield`, not the trailing
@@ -232,7 +232,7 @@ check_fn_body :: fn(
             )
         }
     }
-    typed.current_fn_ctx = prev
+    typed.position.fn_ctx = prev
 }
 
 // What T3034 names : the fn, or for the helper the parser synthesised from a

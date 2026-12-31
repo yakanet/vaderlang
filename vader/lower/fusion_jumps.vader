@@ -95,7 +95,7 @@ exit_block :: fn(frame: JumpFrame, span: Span, stmts: LoweredStmt[*]) -> Lowered
 spliced_jump :: fn(
     ctx: FnLowerCtx, jump_id: i64, written: string | null, is_break: bool, span: Span,
 ) -> LoweredStmt | null {
-    target :: ctx.typed.jump_targets[jump_id] else return null
+    target :: ctx.typed.jumps.targets[jump_id] else return null
     frame :: frame_of(ctx, target) else return null
     lands :: if is_break { frame.breaks_land } else { frame.continue_lands }
     if lands && written == null {

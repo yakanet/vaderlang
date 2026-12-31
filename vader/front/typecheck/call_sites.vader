@@ -167,7 +167,7 @@ note_instantiation_site :: fn(typed: TypedProgram, id: i64, span: Span) -> void 
 
 // The declaration id of the function being checked ; null at module level.
 current_fn_id :: fn(typed: TypedProgram) -> i64 | null {
-    ctx :: typed.current_fn_ctx else return null
+    ctx :: typed.position.fn_ctx else return null
     if ctx.fn_id == 0 {
         return null
     }
@@ -228,7 +228,7 @@ UNSETTLED_CALLEE :: UnsettledCallee {}
 
 // Whether `e` is the callee of the call being typed, not a use as a value.
 is_callee :: fn(typed: TypedProgram, e: AST.FieldExpr) -> bool {
-    call :: typed.callee_call else return false
+    call :: typed.position.callee_call else return false
     return call.callee.id == e.id
 }
 
@@ -237,7 +237,7 @@ is_callee :: fn(typed: TypedProgram, e: AST.FieldExpr) -> bool {
 // and invokes nothing.
 note_callee :: fn(typed: TypedProgram, e: AST.FieldExpr, callee: Callee) -> void {
     if is_callee(typed, e) {
-        typed.callees[e.id] = callee
+        typed.notes.callees[e.id] = callee
         return
     }
     if callee !is FnValue {
@@ -288,7 +288,7 @@ export receiver_offset :: fn(c: AST.CallExpr, decl: AST.FnDecl, typed: TypedProg
     if c.callee !is AST.FieldExpr {
         return 0
     }
-    if typed.ufcs_receiver_types[c.callee.id] != null {
+    if ufcs_choice(typed, c.callee) != null {
         return 1
     }
     if chosen_impl_decl(typed, c.callee.id) == null {
@@ -383,8 +383,9 @@ note_call_bindings :: fn(
     }
     typed.call_sites.calls[c.id] = DirectFn { ...callee, .bindings }
     note_instantiation_site(typed, c.id, c.span)
-    if typed.enclosing_impl != 0 && names_impl_param(bindings, typed.enclosing_impl_params) {
-        typed.impl_param_forwards[c.id] = c.span
+    position :: typed.position
+    if position.enclosing_impl != 0 && names_impl_param(bindings, position.enclosing_impl_params) {
+        typed.notes.impl_param_forwards[c.id] = c.span
     }
 }
 
@@ -432,7 +433,7 @@ callee_of_call :: fn(
     if callee_ty !is FnType {
         return ERRONEOUS_CALLEE
     }
-    return typed.callees[c.callee.id] else named_callee(typed, c.callee, named)
+    return typed.notes.callees[c.callee.id] else named_callee(typed, c.callee, named)
 }
 
 named_callee :: fn(typed: TypedProgram, callee: AST.Expr, named: AST.FnDecl | null) -> Callee {

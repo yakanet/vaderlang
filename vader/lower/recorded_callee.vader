@@ -369,7 +369,7 @@ bind_at_instance :: fn(
     }
     args: Expr[*]: []
     callee :: call.callee
-    if callee is FieldExpr && ctx.typed.ufcs_receiver_types[callee.id] != null {
+    if callee is FieldExpr && ufcs_choice(ctx.typed, callee) != null {
         args.push(callee.target)
     }
     for a in call.args {

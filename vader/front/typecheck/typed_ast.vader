@@ -1,10 +1,10 @@
 // vader/front/typecheck/typed_ast: output shape of the typechecker.
 //
 // `TypedProgram` carries the side-tables each typecheck pass produces,
-// expression / local / decl / param types, struct & trait decls, narrowing
-// stacks, cross-module type caches, and so on, each populated by its
-// producing pass (`decl.vader`, `stmt.vader`, `field.vader`, `narrow.vader`,
-// the orchestrator, ...). Its fields say what each table is keyed by.
+// expression / local / decl / param types, struct & trait decls, cross-module
+// type caches, and so on, each populated by its producing pass (`decl.vader`,
+// `stmt.vader`, `field.vader`, the orchestrator, ...). Its fields say what each
+// table is keyed by.
 
 module "vader/front/typecheck"
 
@@ -180,6 +180,16 @@ export GateRuntime :: struct {
 export chosen_decl :: fn(typed: TypedProgram, callee_id: i64) -> AST.FnDecl | null {
     chosen :: typed.chosen_fns[callee_id] else return null
     return chosen.decl
+}
+
+/// The fn the member access `e` reaches by UFCS, its receiver filling the first
+/// parameter ; null for a member, a field, or a function behind a namespace alias.
+///
+/// @param typed  the module `e` was checked in.
+/// @param e      a call's callee, or a method value.
+export ufcs_choice :: fn(typed: TypedProgram, e: AST.FieldExpr) -> FnCandidate | null {
+    chosen :: typed.chosen_fns[e.id] else return null
+    return if namespace_base_mod_id(e.target, typed) == null { chosen } else { null }
 }
 
 /// The impl member a method call `x.m(...)` dispatched to, see
@@ -422,20 +432,6 @@ export TypedProgram :: struct {
     /// line/column (`lib/toolchain/span/span.vader`).
     local_types: Map<u64, Type> = Map<u64, Type> {}
 
-    /// The `:=` / `::` locals whose type is not written, keyed as `local_types` :
-    /// such a local holds the type of its first value, and a T3063 on a write to it
-    /// says to write the type instead.
-    unwritten_locals: Set<u64> = Set<u64> {}
-
-    /// `x := []`: the empty-array initialiser's expression id, keyed by the
-    /// same binding span as `local_types`. Read by
-    /// `call.vader::widen_empty_array_local`, which must widen the LITERAL
-    /// alongside the local : the literal's own `expr_types` entry is what the
-    /// lowerer reads to pick the buffer's element kind, so leaving it at `?[]`
-    /// allocates a BOXED buffer that the (now concrete) reads and writes access
-    /// as packed elements. Only empty-array bindings are recorded.
-    empty_array_inits: Map<u64, i64> = Map<u64, i64> {}
-
     /// Type of every top-level decl (FnDecl, StructDecl, ConstDecl...).
     /// Keyed by `Symbol.id`, globally unique within a `LoadedProject`: a
     /// span would collide across the files of a module (two decls at the
@@ -475,11 +471,6 @@ export TypedProgram :: struct {
     /// module's structs, and only `declare_module` may write it.
     struct_decls: Map<i32, AST.StructDecl> = Map<i32, AST.StructDecl> {}
 
-    /// How many expressions were typed as a type or as a list of types, the callee of a
-    /// conversion (`u64(x)`) left out. A module with none, and no `type` written, hands no
-    /// type to the running program (`reject_run_time_types`).
-    types_as_values: i64 = 0
-
     /// The structs with no field that some `===` or `!==` of this module compares,
     /// by symbol id. Every other literal of a struct with no field is one shared
     /// object (`vader/midir/build.vader`), which only identity could tell apart.
@@ -505,12 +496,6 @@ export TypedProgram :: struct {
 
     /// The impls of the whole project, the same set in every module of it.
     impl_tables: ImplTables = ImplTables {}
-
-    /// Flow-sensitive narrowing state : the tables `narrow.vader` owns.
-    /// Grouped because they are one machine: an entry in `bindings` is only
-    /// live while its generation in `kill_gens` still matches, so a reader
-    /// that consults one without the other is wrong. See `NarrowState`.
-    narrow: NarrowState = NarrowState {}
 
     /// What each import binding names, by the binding's symbol id
     /// (`vader/front/resolver/wire.vader::wire_imports`) ; empty for a module
@@ -573,11 +558,6 @@ export TypedProgram :: struct {
     /// the whole project, null when it never loads the scheduler. It then runs on
     /// one thread, and a value built on first use needs no gate.
     gate_runtime: GateRuntime | null = null
-
-    /// The module's guards : the predicates whose condition narrows a parameter,
-    /// and what each proves (`guard.vader`). A call in a condition narrows its
-    /// argument the same way.
-    guards: GuardState = GuardState {}
     /// The `@returns` and `@ensures` contracts of the project : tables shared by
     /// every module (`share_guards`).
     shared_guards: SharedGuards = SharedGuards {}
@@ -604,14 +584,6 @@ export TypedProgram :: struct {
     /// member is a candidate only where its trait is (`trait_scope.vader`).
     trait_scopes: Map<string, TraitScope> = Map<string, TraitScope> {}
 
-    /// `FieldExpr.id -> original first-param type` for every
-    /// UFCS-dispatched field access (i.e. the param that got
-    /// curried away). `infer_call` unifies it against the receiver's
-    /// type to harvest type-param bindings before substituting the
-    /// return type: the curried fn keeps the un-substituted
-    /// signature for display.
-    ufcs_receiver_types: Map<i64, Type> = Map<i64, Type> {}
-
     /// Callee id -> the fn typecheck chose for the call : the fn a UFCS `x.f(...)`
     /// dispatched to (keyed by the `FieldExpr`), the overload a direct call to
     /// an overloaded name picked (keyed by the `IdentExpr`: the resolver binds
@@ -628,15 +600,6 @@ export TypedProgram :: struct {
     /// tooling: the lowerer finds the impl member from the receiver itself.
     chosen_impl_methods: Map<i64, ImplMethod> = Map<i64, ImplMethod> {}
 
-    /// `FieldExpr` id -> the members a callee is offered by several impls of one
-    /// trait (`Add<f64>`, `Add<Vec2>`) ; the call picks among them by its arguments.
-    overloaded_members: Map<i64, ImplMethod[]> = Map<i64, ImplMethod[]> {}
-
-    /// Integer literal id -> a literal `check_expr` left free that does not fit the
-    /// `i32` it defaults to: T3066 unless a later context repins it
-    /// (`report_literals_past_default`).
-    literals_past_default: Map<i64, AST.IntLitExpr> = Map<i64, AST.IntLitExpr> {}
-
     /// `FieldExpr` id -> the static member a `Type.member` access names. Read by
     /// the lowerer, which calls the owner's impl member directly, with no
     /// receiver.
@@ -651,40 +614,9 @@ export TypedProgram :: struct {
     /// shared across modules like `type_param_bound_traits`. A struct literal meets
     /// them (T3006).
     struct_bounds: Map<i32, ArgBound[*]> = Map<i32, ArgBound[*]> {}
-
-    /// The call whose `FieldExpr` callee is being typed: `T.zero()` for `T.zero`. Set
-    /// by the call right before it types its callee, so a member access can tell a
-    /// call from a use as a value (`is_callee`) : a static member (T3093), the callee
-    /// a decision is noted on (`note_callee`), the overload whose parameters its
-    /// arguments fill. Each call puts back the one it found, so the calls nested in a
-    /// callee's target or in the arguments leave it as it was.
-    callee_call: AST.CallExpr | null = null
     /// The `::` bindings that alias a generic function (`g :: id`), by the binding's
     /// symbol id : each use names the function, instantiated where it is used.
     fn_aliases: Map<i32, AST.FnDecl> = Map<i32, AST.FnDecl> {}
-    /// What each inference variable minted in this module was solved to, by id.
-    infer_solutions: Map<i32, Type> = Map<i32, Type> {}
-    /// The id the next inference variable takes.
-    next_infer_id: i32 = 0
-    /// Whether an argument was typed against an unsolved variable since the
-    /// tables were last swept.
-    infer_leak_possible: bool = false
-
-    /// The impl whose member bodies are being walked, keyed as `ImplMethod.impl_key`
-    /// keys it ; 0 outside one. Among several impls of one trait offering a member,
-    /// its own is the one a body of it reaches (a default method's `self.tag()`).
-    enclosing_impl: u64 = 0
-    /// The symbol ids of the type parameters of the impl whose member bodies are
-    /// being walked : what such a body shares between the impl's instances.
-    enclosing_impl_params: Set<i32> = Set<i32> {}
-    /// The symbol ids of `Self` and of the trait's type parameters while a default
-    /// body is checked in its trait : each impl's copy of the body names the types
-    /// it binds them to, so none of them erases there.
-    default_body_params: Set<i32> = Set<i32> {}
-    /// The calls in a generic impl's members that hand the impl's type parameters
-    /// on, by node id : an impl's instances share such a body, so the callee must
-    /// not observe them (T3087).
-    impl_param_forwards: Map<i64, Span> = Map<i64, Span> {}
 
     /// The fields of every struct, by the struct's symbol id then by name, in the
     /// order the struct lays them out. Every reader after the declarations takes a
@@ -705,12 +637,6 @@ export TypedProgram :: struct {
     /// is not listed. Shared across modules (`share_type_param_symbols`), so a
     /// substitution reaches the parameters of an imported declaration by id.
     type_param_symbols: Map<u64, Symbol> = Map<u64, Symbol> {}
-
-    /// Enclosing fn-body context, pushed by `check_fn_body` and
-    /// popped when it returns. Lets `check_return` (called via the
-    /// recursive expression path where the ctx arg is `null`) still
-    /// validate against the fn's declared return type. Mutable.
-    current_fn_ctx: FnContext | null = null
 
     /// Every `generator`'s state struct and element, keyed by the hash of its
     /// declaration's name span: one entry per declaration, so two overloads of a
@@ -771,13 +697,6 @@ export TypedProgram :: struct {
     /// observation climbs to the callers.
     fn_observes_type_params: Set<i64> = Set<i64> {}
 
-    /// Generic fn AST-node id -> the tests of its body naming one of its type
-    /// parameters, checked again at each instance (`check_type_param_tests`).
-    type_param_tests: Map<i64, TypeParamTest[*]> = Map<i64, TypeParamTest[*]> {}
-    /// The default bodies the impls of the module inherit, whose tests are checked again
-    /// at what each impl binds (`check_type_param_tests`).
-    inherited_defaults: InheritedDefault[*] = []
-
     /// The `FieldExpr` ids where `v.x` reads a field of an enum value's
     /// variant data rather than naming a variant (`Enum.Variant`). The lowerer
     /// reads the variant-data table for these and folds every other enum-typed
@@ -801,48 +720,91 @@ export TypedProgram :: struct {
     /// type, the scrutinee's. What the editor completes a leading dot from.
     dot_variant_slots: Map<i64, Type> = Map<i64, Type> {}
 
-    /// Walk-global stack of enclosing loops, pushed around each loop body by
-    /// `check_for` and emptied for a body that runs later (`enter_later_body`).
-    /// `check_loop_jump` scans it to resolve a `break <name>` / `continue <name>`
-    /// to the loop whose iteration variable (or label) is `<name>`:
-    /// innermost-first ; empty, no jump is legal.
-    loop_stack: EnclosingLoop[*] = []
-    /// Non-zero where W0016 must not advise the bare `.Variant`: in the arguments of
-    /// an OVERLOADED call, whose candidate the enum prefix picked, so the bare form
-    /// would silently reach another one; and for a value a struct literal gives by
-    /// position, where a leading dot names a field.
-    enum_name_needed_depth: i32 = 0
+    /// What each site invokes, by role and node id (`record_site`).
+    call_sites: CallSites = CallSites {}
 
+    /// Where the walk of the bodies stands.
+    position: WalkPosition = WalkPosition {}
+    /// What the typecheck notes for itself: nothing outside it reads any.
+    notes: CheckNotes = CheckNotes {}
+    /// What the `break` and the `continue` of the module target.
+    jumps: LoopJumps = LoopJumps {}
+}
+
+/// What the typecheck notes about a module for itself: no other pass reads any. The
+/// checks that run once every module is typed do (`check_type_param_tests`,
+/// `reject_observing_impl_forwards`).
+export CheckNotes :: struct {
+    /// The consts of the module `walk_bodies` is walking, so a read of one before
+    /// its turn types it then (`settle_const_read`).
+    const_walk: ConstWalk = ConstWalk {}
+    /// The functions of the module `walk_bodies` is walking whose body gives their
+    /// return, so a call to one before its turn walks it then (`settle_return`).
+    return_walk: ReturnWalk = ReturnWalk {}
+    /// Callee node id -> what its call invokes, noted where the typecheck decides it
+    /// (`note_callee`).
+    callees: Map<i64, Callee> = Map<i64, Callee> {}
+    /// `FieldExpr` id -> the members a callee is offered by several impls of one
+    /// trait (`Add<f64>`, `Add<Vec2>`) ; the call picks among them by its arguments.
+    overloaded_members: Map<i64, ImplMethod[]> = Map<i64, ImplMethod[]> {}
+    /// The module's guards : the predicates whose condition narrows a parameter,
+    /// and what each proves (`guard.vader`). A call in a condition narrows its
+    /// argument the same way.
+    guards: GuardState = GuardState {}
+    /// Integer literal id -> a literal `check_expr` left free that does not fit the
+    /// `i32` it defaults to: T3066 unless a later context repins it
+    /// (`report_literals_past_default`).
+    literals_past_default: Map<i64, AST.IntLitExpr> = Map<i64, AST.IntLitExpr> {}
+    /// How many expressions were typed as a type or as a list of types, the callee of a
+    /// conversion (`u64(x)`) left out. A module with none, and no `type` written, hands no
+    /// type to the running program (`reject_run_time_types`).
+    types_as_values: i64 = 0
+    /// The `:=` / `::` locals whose type is not written, keyed as `local_types` :
+    /// such a local holds the type of its first value, and a T3063 on a write to it
+    /// says to write the type instead.
+    unwritten_locals: Set<u64> = Set<u64> {}
+    /// `x := []`: the empty-array initialiser's expression id, keyed by the
+    /// same binding span as `local_types`. Read by
+    /// `call.vader::widen_empty_array_local`, which must widen the LITERAL
+    /// alongside the local : the literal's own `expr_types` entry is what the
+    /// lowerer reads to pick the buffer's element kind, so leaving it at `?[]`
+    /// allocates a BOXED buffer that the (now concrete) reads and writes access
+    /// as packed elements. Only empty-array bindings are recorded.
+    empty_array_inits: Map<u64, i64> = Map<u64, i64> {}
+    /// What each inference variable minted in this module was solved to, by id.
+    infer_solutions: Map<i32, Type> = Map<i32, Type> {}
+    /// The id the next inference variable takes.
+    next_infer_id: i32 = 0
+    /// Whether an argument was typed against an unsolved variable since the
+    /// tables were last swept.
+    infer_leak_possible: bool = false
+    /// The calls in a generic impl's members that hand the impl's type parameters
+    /// on, by node id : an impl's instances share such a body, so the callee must
+    /// not observe them (T3087).
+    impl_param_forwards: Map<i64, Span> = Map<i64, Span> {}
+    /// Generic fn AST-node id -> the tests of its body naming one of its type
+    /// parameters, checked again at each instance (`check_type_param_tests`).
+    type_param_tests: Map<i64, TypeParamTest[*]> = Map<i64, TypeParamTest[*]> {}
+    /// The default bodies the impls of the module inherit, whose tests are checked again
+    /// at what each impl binds (`check_type_param_tests`).
+    inherited_defaults: InheritedDefault[*] = []
+}
+
+/// The loop each `break` and each `continue` targets, as `check_loop_jump` resolved it.
+export LoopJumps :: struct {
+    /// Every `break` / `continue` -> the `ForStmt.id` of the loop it targets,
+    /// written bare or by name. The fusion reads it: a jump out of a body spliced
+    /// into a producer's code may have to land elsewhere than its loop.
+    targets: Map<i64, i64> = Map<i64, i64> {}
+    /// A jump that names a labelled loop by its iteration variable: jump id -> the
+    /// loop's label, which it is lowered under.
+    labels: Map<i64, string> = Map<i64, string> {}
     /// Resolution result for var-targeted loop jumps : `ForStmt.id` -> the
     /// iteration-variable name a `break <var>` / `continue <var>` targeted it by.
     /// The lowerer reads it to stamp `LoweredLoop.label` (only for targeted loops:
     /// untargeted loops keep their pristine `ForStmt.label`). Written
     /// idempotently, so it survives the multi-module walks.
-    loop_target_labels: Map<i64, string> = Map<i64, string> {}
-
-    /// A jump that names a labelled loop by its iteration variable: jump id -> the
-    /// loop's label, which it is lowered under.
-    jump_labels: Map<i64, string> = Map<i64, string> {}
-
-    /// Every `break` / `continue` -> the `ForStmt.id` of the loop it targets,
-    /// written bare or by name. The fusion reads it: a jump out of a body spliced
-    /// into a producer's code may have to land elsewhere than its loop.
-    jump_targets: Map<i64, i64> = Map<i64, i64> {}
-
-    /// The consts of the module `walk_bodies` is walking, so a read of one before
-    /// its turn types it then (`settle_const_read`).
-    const_walk: ConstWalk = ConstWalk {}
-
-    /// The functions of the module `walk_bodies` is walking whose body gives their
-    /// return, so a call to one before its turn walks it then (`settle_return`).
-    return_walk: ReturnWalk = ReturnWalk {}
-
-    /// Callee node id -> what its call invokes, noted where the typecheck decides it
-    /// (`note_callee`).
-    callees: Map<i64, Callee> = Map<i64, Callee> {}
-
-    /// What each site invokes, by role and node id (`record_site`).
-    call_sites: CallSites = CallSites {}
+    loop_labels: Map<i64, string> = Map<i64, string> {}
 }
 
 /// Where a const stands in a `walk_bodies` walk.

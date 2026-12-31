@@ -178,8 +178,11 @@ lookup_fn_decl :: fn(call: AST.CallExpr, typed: TypedProgram) -> AST.FnDecl | nu
 // A UFCS or method call's receiver fills the first parameter, so its written
 // arguments start at the second.
 receiver_slots :: fn(call: AST.CallExpr, typed: TypedProgram) -> i32 {
-    id :: call.callee.id
-    if typed.ufcs_receiver_types[id] != null || chosen_impl_decl(typed, id) != null {
+    callee :: call.callee
+    if callee !is AST.FieldExpr {
+        return 0
+    }
+    if ufcs_choice(typed, callee) != null || chosen_impl_decl(typed, callee.id) != null {
         return 1
     }
     return 0

@@ -43,7 +43,7 @@ FillingDefault :: struct {
 settle_literal_defaults :: fn(
     struct_id: i32, provided: string[], span: Span, typed: TypedProgram,
 ) -> void {
-    if typed.const_walk.typing.len() == 0 {
+    if typed.notes.const_walk.typing.len() == 0 {
         return
     }
     fill :: DefaultFill {}

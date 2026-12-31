@@ -2,7 +2,7 @@
 //
 // `return`, `yield` and `defer` are checked against the surrounding fn's
 // `FnContext`: the type a value returns or yields to, what a `defer` body may do.
-// A jump is checked against the loops around it, `TypedProgram.loop_stack`.
+// A jump is checked against the loops around it, `WalkPosition.loop_stack`.
 
 module "vader/front/typecheck"
 
@@ -103,13 +103,13 @@ check_yield :: fn(
 }
 
 // Resolve the effective fn-context: the arg-side `ctx` when present, else the
-// walk-global `current_fn_ctx` (the recursive `infer_if` / `infer_match` paths
+// walk's `WalkPosition.fn_ctx` (the recursive `infer_if` / `infer_match` paths
 // pass `ctx = null`, so the body's return / yield targets need this fallback).
 resolve_ctx :: fn(ctx: FnContext | null, typed: TypedProgram) -> FnContext | null {
     if ctx != null {
         return ctx
     }
-    return typed.current_fn_ctx
+    return typed.position.fn_ctx
 }
 
 // ---- loop jumps -----------------------------------------------------------
@@ -124,13 +124,14 @@ check_loop_jump :: fn(
     // A bare `break`/`continue` targets the innermost loop (no diagnostic: reader
     // clarity is served by the LSP go-to-loop). A `break <name>` must resolve to an
     // enclosing loop by its iteration variable (preferred) or its label.
+    loops :: typed.position.loop_stack
     if label == null {
-        if !typed.loop_stack.is_empty() {
-            typed.jump_targets[jump_id] = typed.loop_stack[typed.loop_stack.len() - 1].for_id
+        if !loops.is_empty() {
+            typed.jumps.targets[jump_id] = loops[loops.len() - 1].for_id
         }
     } else {
         name :: label
-        target :: resolve_loop_target(typed.loop_stack, name)
+        target :: resolve_loop_target(loops, name)
         if target == null {
             // A local, an unknown name, or a jump outside any loop, never a valid
             // target. `break`ing a non-loop makes no sense -> hard error (T3067).
@@ -142,7 +143,7 @@ check_loop_jump :: fn(
                 ),
             )
         } else {
-            typed.jump_targets[jump_id] = target.for_id
+            typed.jumps.targets[jump_id] = target.for_id
             // A VARIABLE match records the resolution for the lowerer: an unlabelled
             // loop is lowered under the variable's name (`LoweredLoop.label`), a
             // labelled one keeps its label and the jump takes it instead. A label
@@ -151,14 +152,14 @@ check_loop_jump :: fn(
             if tb != null && tb == name {
                 target_label :: target.label
                 if target_label == null {
-                    typed.loop_target_labels[target.for_id] = name
+                    typed.jumps.loop_labels[target.for_id] = name
                 } else {
-                    typed.jump_labels[jump_id] = target_label
+                    typed.jumps.labels[jump_id] = target_label
                 }
             }
         }
     }
-    if typed.loop_stack.is_empty() {
+    if loops.is_empty() {
         diags.push(
             typecheck_error(
                 .BreakContinueOutsideLoop,

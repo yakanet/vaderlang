@@ -87,7 +87,7 @@ CallTarget :: struct {
 call_target :: fn(ctx: FnLowerCtx, call: AST.CallExpr) -> CallTarget | null {
     callee :: call.callee
     if callee is AST.FieldExpr {
-        if ctx.typed.ufcs_receiver_types[callee.id] == null {
+        if ufcs_choice(ctx.typed, callee) == null {
             return null
         }
     } else if callee !is AST.IdentExpr {

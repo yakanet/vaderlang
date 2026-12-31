@@ -18,7 +18,7 @@ import "vader/core/types"
 AST :: import "toolchain/ast"
 import "vader/front/resolver"
 
-/// Start the const bookkeeping of a walk over `decls` (`TypedProgram.const_walk`).
+/// Start the const bookkeeping of a walk over `decls` (`CheckNotes.const_walk`).
 ///
 /// @param decls  the module's declarations, as the walk holds them.
 /// @param diags  the walk's diagnostics, where every const reports.
@@ -27,7 +27,7 @@ open_const_walk :: fn(decls: AST.Decl[], typed: TypedProgram, diags: Diagnostic[
     for decl in decls.filter_is<AST.ConstDecl>() {
         walk.decls[decl.span.hash()] = decl
     }
-    typed.const_walk = walk
+    typed.notes.const_walk = walk
 }
 
 // Type the const `cd`, the consts its value reads first, in dependency order.
@@ -43,7 +43,7 @@ settle_with_reads :: fn(cd: AST.ConstDecl, typed: TypedProgram, deferred: bool =
 // expected type). It reports into the walk's
 // diagnostics, wherever it was reached from.
 settle_const :: fn(cd: AST.ConstDecl, typed: TypedProgram, deferred: bool = false) -> void {
-    walk :: typed.const_walk
+    walk :: typed.notes.const_walk
     key :: cd.span.hash()
     if key in walk.states {
         return
@@ -64,7 +64,7 @@ settle_const_read :: fn(sym: Symbol, span: Span, typed: TypedProgram) -> void {
 // The walk's declaration of the module const `sym`.
 walk_decl_of :: fn(sym: Symbol, typed: TypedProgram) -> AST.ConstDecl | null {
     declared :: typed.const_decls[sym.id] else return null
-    return typed.const_walk.decls[declared.span.hash()]
+    return typed.notes.const_walk.decls[declared.span.hash()]
 }
 
 // Type the const `cd` at a read of it, unless the walk already has : a read before
@@ -73,11 +73,11 @@ walk_decl_of :: fn(sym: Symbol, typed: TypedProgram) -> AST.ConstDecl | null {
 // the reading fn's state set aside. A read inside the const's own value, directly
 // or through other consts, is a cycle : T3099.
 settle_decl_read :: fn(cd: AST.ConstDecl, span: Span, typed: TypedProgram) -> void {
-    walk :: typed.const_walk
+    walk :: typed.notes.const_walk
     key :: cd.span.hash()
     // A read inside a fn body runs once every const is set : it needs only the
     // const's type, which an annotation writes.
-    deferred :: typed.current_fn_ctx != null
+    deferred :: typed.position.fn_ctx != null
     if deferred && cd.ty != null {
         return
     }
@@ -94,68 +94,6 @@ settle_decl_read :: fn(cd: AST.ConstDecl, span: Span, typed: TypedProgram) -> vo
     position :: set_walk_aside(typed)
     settle_with_reads(cd, typed, deferred)
     resume_walk(typed, position)
-}
-
-/// Where a walk stands inside a fn body : what a value typed apart from it (a
-/// const read before its turn, a guard's body checked ahead of its own walk)
-/// must not see, and gets back once that value is typed. One list, so that a new
-/// piece of walk state is set aside everywhere or nowhere.
-WalkPosition :: struct {
-    /// The fn being walked.
-    fn_ctx: FnContext | null
-    /// The call whose callee is being typed (`TypedProgram.callee_call`).
-    callee_call: AST.CallExpr | null
-    /// The impl, and its type parameters, whose members are walked.
-    enclosing_impl: u64
-    enclosing_impl_params: Set<i32>
-    /// How deep in an overloaded call's arguments the walk is.
-    enum_name_needed_depth: i32
-    /// The loops around the walk.
-    loop_stack: EnclosingLoop[*]
-    /// The narrowings in force.
-    narrow: NarrowState
-    /// The type parameters of the trait whose default body is walked.
-    default_body_params: Set<i32>
-}
-
-/// Set the walk's position aside, the walk then standing at module level ;
-/// `resume_walk` puts it back.
-///
-/// @return  the position set aside.
-set_walk_aside :: fn(typed: TypedProgram) -> WalkPosition {
-    position :: WalkPosition {
-        .fn_ctx = typed.current_fn_ctx,
-        .callee_call = typed.callee_call,
-        .enclosing_impl = typed.enclosing_impl,
-        .enclosing_impl_params = typed.enclosing_impl_params,
-        .enum_name_needed_depth = typed.enum_name_needed_depth,
-        .loop_stack = typed.loop_stack,
-        .narrow = typed.narrow,
-        .default_body_params = typed.default_body_params,
-    }
-    typed.current_fn_ctx = null
-    typed.callee_call = null
-    typed.enclosing_impl = 0
-    typed.enclosing_impl_params = Set<i32> {}
-    typed.enum_name_needed_depth = 0
-    typed.loop_stack = []
-    typed.narrow = NarrowState {}
-    typed.default_body_params = Set<i32> {}
-    return position
-}
-
-/// Put back the walk's position `set_walk_aside` set aside.
-///
-/// @param position  what `set_walk_aside` returned.
-resume_walk :: fn(typed: TypedProgram, position: WalkPosition) -> void {
-    typed.current_fn_ctx = position.fn_ctx
-    typed.callee_call = position.callee_call
-    typed.enclosing_impl = position.enclosing_impl
-    typed.enclosing_impl_params = position.enclosing_impl_params
-    typed.enum_name_needed_depth = position.enum_name_needed_depth
-    typed.loop_stack = position.loop_stack
-    typed.narrow = position.narrow
-    typed.default_body_params = position.default_body_params
 }
 
 // Whether a read of the const `cd` (`key`), which is being typed, closes a cycle
@@ -191,7 +129,7 @@ DependencyFrame :: struct {
 // no call depth. In a cycle, the read that closes it reports it (T3099).
 consts_in_dependency_order :: fn(root: AST.ConstDecl, typed: TypedProgram) -> AST.ConstDecl[] {
     out: AST.ConstDecl[*]: []
-    walk :: typed.const_walk
+    walk :: typed.notes.const_walk
     if root.span.hash() in walk.states {
         return out
     }

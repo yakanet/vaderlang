@@ -225,7 +225,7 @@ instance_in_slot :: fn(
         bindings[tp.symbol.id] = v
         own.push(v)
     }
-    held :: seed_explicit_infer(type_args, own, typed, typed.infer_solutions, diags)
+    held :: seed_explicit_infer(type_args, own, typed, typed.notes.infer_solutions, diags)
     instance :: substitute_fn_map(fn_ty, bindings)
     open :: type_args.len() < own.len()
     note_params_beside_null(typed, site.id, fn_ty)
@@ -259,7 +259,7 @@ method_value_instance :: fn(
         bindings[tp.symbol.id] = fresh_infer_var(typed, tp)
     }
     full :: substitute_fn_map(fn_ty, bindings)
-    solutions :: typed.infer_solutions
+    solutions :: typed.notes.infer_solutions
     actual :: default_if_free(receiver)
     unify_argument_infer(full.params[0], actual, typed, solutions, null)
     instance :: FnType { ...mk_fn_drop_self(full), .type_params = [] }
@@ -290,15 +290,15 @@ bound_by_slot :: fn(
             report_unbound(role, site.span, decl, diags)
             return null
         }
-        unify_infer(instance, slot, typed.infer_solutions, held)
+        unify_infer(instance, slot, typed.notes.infer_solutions, held)
     }
     record_site(typed, site, role, DirectFn { .decl, .bindings })
     note_instantiation_site(typed, site.id, site.span)
-    solved :: zonk(instance, typed.infer_solutions)
+    solved :: zonk(instance, typed.notes.infer_solutions)
     // The slot of an enclosing call may still hold its variables : the tables are
     // then swept once the module's bodies are walked.
     if type_contains_infer_var(solved) {
-        typed.infer_leak_possible = true
+        typed.notes.infer_leak_possible = true
     }
     return solved
 }
@@ -308,7 +308,7 @@ settled_slot :: fn(expected: Type | null, typed: TypedProgram) -> Type | null {
     if expected == null {
         return null
     }
-    return zonk(expected, typed.infer_solutions)
+    return zonk(expected, typed.notes.infer_solutions)
 }
 
 // The function type a slot of type `expected` gives what fills it: the type
@@ -385,7 +385,7 @@ settle_instances :: fn(role: CallRole, typed: TypedProgram, diags: Diagnostic[*]
         }
         bindings :: callee.bindings else continue
         span :: typed.call_sites.instantiation_spans[id] else continue
-        zonk_table(bindings, typed.infer_solutions)
+        zonk_table(bindings, typed.notes.infer_solutions)
         default_free_bindings(bindings)
         if leaves_a_variable(bindings) {
             report_unbound(role, span, callee.decl, diags)
@@ -393,7 +393,7 @@ settle_instances :: fn(role: CallRole, typed: TypedProgram, diags: Diagnostic[*]
         }
         check_typeparam_bounds(span, callee.decl.name, bindings, typed, diags)
         instance :: typed.expr_types[id] else continue
-        reject_iterators_of_stop_in(zonk(instance, typed.infer_solutions), span, diags)
+        reject_iterators_of_stop_in(zonk(instance, typed.notes.infer_solutions), span, diags)
         beside_null :: typed.call_sites.params_beside_null[id] else continue
         reject_nullable_instances(beside_null, bindings, callee.decl.name, span, diags)
     }

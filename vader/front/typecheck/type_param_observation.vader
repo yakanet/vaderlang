@@ -62,7 +62,7 @@ reject_observing_impl_forwards :: fn(
     modules: Map<string, TypedProgram>, forwarding: ForwardingGraph, diags: Diagnostic[*],
 ) -> void {
     for [_, typed] in modules {
-        for [call, span] in typed.impl_param_forwards {
+        for [call, span] in typed.notes.impl_param_forwards {
             callee :: typed.call_sites.calls[call] else continue
             if callee !is DirectFn {
                 continue
@@ -101,7 +101,7 @@ forwarding_graph :: fn(
             node :: node_of(forwarding, id)
             forwarding.observing[node] = true
         }
-        for [id, _] in typed.type_param_tests {
+        for [id, _] in typed.notes.type_param_tests {
             node_of(forwarding, id)
         }
     }

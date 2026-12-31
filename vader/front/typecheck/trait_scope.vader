@@ -279,7 +279,7 @@ export trait_qualified_member :: fn(
     typed.static_members[field.id] = StaticMember { .owner = receiver, .receiver = true }
     // Several impls of the trait: the call's arguments pick (`pick_member_overload`).
     if members.len() > 1 {
-        typed.overloaded_members[field.id] = members
+        typed.notes.overloaded_members[field.id] = members
     } else {
         note_callee(typed, field, member_callee(members[0].decl, receiver))
     }

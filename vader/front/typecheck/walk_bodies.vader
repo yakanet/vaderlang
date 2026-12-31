@@ -75,7 +75,7 @@ walk_bodies :: fn(decls: AST.Decl[], typed: TypedProgram, diags: Diagnostic[*]) 
     // A const is typed at its turn below, or at a read before it (`const_walk`) ;
     // a function whose body gives its return, at its turn or at a call before it.
     open_const_walk(decls, typed, diags)
-    typed.return_walk = ReturnWalk { .diags }
+    typed.notes.return_walk = ReturnWalk { .diags }
     for decl in decls {
         match decl {
             is AST.FnDecl        -> {
@@ -101,14 +101,14 @@ walk_bodies :: fn(decls: AST.Decl[], typed: TypedProgram, diags: Diagnostic[*]) 
                 if is_refused_receiver(for_ty) {
                     continue
                 }
-                typed.enclosing_impl = decl.span.hash()
-                typed.enclosing_impl_params = impl_param_ids(decl, typed)
+                typed.position.enclosing_impl = decl.span.hash()
+                typed.position.enclosing_impl_params = impl_param_ids(decl, typed)
                 for m in decl.members {
                     walk_fn_body(m, typed, diags)
                 }
                 check_inherited_bodies(decl, for_ty, typed, diags)
-                typed.enclosing_impl = 0
-                typed.enclosing_impl_params = Set<i32> {}
+                typed.position.enclosing_impl = 0
+                typed.position.enclosing_impl_params = Set<i32> {}
             }
             is AST.EnumDecl      -> { check_variant_data(decl, typed, diags) }
             is AST.TraitDecl     -> {
@@ -330,7 +330,7 @@ walk_default_bodies :: fn(
     }
     trait_sym :: symbol_declared_at(typed.resolved, d.name_span) else return
     self_sym :: typed.resolved.trait_self_params[trait_sym.id] else return
-    typed.default_body_params = default_body_param_ids(d, self_sym, typed)
+    typed.position.default_body_params = default_body_param_ids(d, self_sym, typed)
     for m in d.members {
         if m.body != null {
             walk_default_body(m, self_sym, typed, diags)
@@ -339,7 +339,7 @@ walk_default_bodies :: fn(
             }
         }
     }
-    typed.default_body_params = Set<i32> {}
+    typed.position.default_body_params = Set<i32> {}
 }
 
 // The default `m` of a trait: declared for the trait's own `Self` (`self_sym`), its
@@ -352,7 +352,7 @@ walk_default_body :: fn(
     typed: TypedProgram,
     diags: Diagnostic[*],
 ) -> void {
-    if needs_return_inference(m) && m.id in typed.return_walk.walked {
+    if needs_return_inference(m) && m.id in typed.notes.return_walk.walked {
         return
     }
     declare_impl_method_for_trait(m, TypeParamType { .symbol = self_sym }, m, null, typed, diags)
@@ -458,7 +458,7 @@ check_inherited_bodies :: fn(
     for m in impl_.members {
         inherited :: m.inherits else continue
         body :: inherited.body else continue
-        typed.inherited_defaults.push(InheritedDefault {
+        typed.notes.inherited_defaults.push(InheritedDefault {
             .member = inherited,
             .bindings,
             .self_type = for_ty,
@@ -503,7 +503,7 @@ collect_type_reads :: fn(
 /// @param typed  the module's typed program, written in place.
 /// @param diags  receives what the bodies' typing reports.
 export check_late_bodies :: fn(late: LateFn[], typed: TypedProgram, diags: Diagnostic[*]) -> void {
-    typed.return_walk = ReturnWalk { .diags }
+    typed.notes.return_walk = ReturnWalk { .diags }
     record_type_param_bounds(typed.resolved, typed.type_param_bound_traits)
     files :: Set<string> {}
     bodies: AST.BlockExpr[*]: []
@@ -512,12 +512,12 @@ export check_late_bodies :: fn(late: LateFn[], typed: TypedProgram, diags: Diagn
         lend_file_scope(typed, l.decl.span.start.file, given.span.start.file)
         owner :: l.owner
         if owner != null {
-            typed.enclosing_impl = owner.span.hash()
-            typed.enclosing_impl_params = impl_param_ids(owner, typed)
+            typed.position.enclosing_impl = owner.span.hash()
+            typed.position.enclosing_impl_params = impl_param_ids(owner, typed)
         }
         walk_fn_body(l.decl, typed, diags)
-        typed.enclosing_impl = 0
-        typed.enclosing_impl_params = Set<i32> {}
+        typed.position.enclosing_impl = 0
+        typed.position.enclosing_impl_params = Set<i32> {}
         files.add(given.span.start.file)
         bodies.push(given)
     }
@@ -536,7 +536,7 @@ walk_fn_body :: fn(fd: AST.FnDecl, typed: TypedProgram, diags: Diagnostic[*]) ->
     }
     body :: fd.body else return
     // `add` answers false for a body a call ahead of its turn walked already.
-    if needs_return_inference(fd) && !typed.return_walk.walked.add(fd.id) {
+    if needs_return_inference(fd) && !typed.notes.return_walk.walked.add(fd.id) {
         return
     }
     check_fn_body(fd, body, typed, diags)
@@ -558,7 +558,7 @@ settle_return :: fn(sym: Symbol, typed: TypedProgram) -> void {
     }
     decl :: typed.fn_decls[sym.id] else return
     body :: decl.body else return
-    walk :: typed.return_walk
+    walk :: typed.notes.return_walk
     if !needs_return_inference(decl) || !walk.walked.add(decl.id) {
         return
     }
@@ -575,14 +575,14 @@ settle_default_return :: fn(trait_id: i32, m: AST.FnDecl, typed: TypedProgram) -
         return
     }
     owner :: typed.trait_decl_owners[trait_id] else return
-    if owner.path != typed.resolved.path || m.id in typed.return_walk.walked {
+    if owner.path != typed.resolved.path || m.id in typed.notes.return_walk.walked {
         return
     }
     d :: typed.trait_decls[trait_id] else return
     self_sym :: typed.resolved.trait_self_params[trait_id] else return
     position :: set_walk_aside(typed)
-    typed.default_body_params = default_body_param_ids(d, self_sym, typed)
-    walk_default_body(m, self_sym, typed, typed.return_walk.diags)
+    typed.position.default_body_params = default_body_param_ids(d, self_sym, typed)
+    walk_default_body(m, self_sym, typed, typed.notes.return_walk.diags)
     resume_walk(typed, position)
 }
 

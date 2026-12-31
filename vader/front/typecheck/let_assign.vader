@@ -28,7 +28,7 @@ check_let :: fn(s: AST.LetStmt, typed: TypedProgram, diags: Diagnostic[*]) -> vo
             declared = default_free_members(got)
         }
         if s.binding is AST.SimpleBinding {
-            typed.unwritten_locals.add(s.binding.name_span.hash())
+            typed.notes.unwritten_locals.add(s.binding.name_span.hash())
         }
     } else {
         declared = ann
@@ -75,7 +75,7 @@ check_let_value :: fn(
 
 // `x := []` : remember which expression the `?[]` came from, so the first
 // `x.push(elem)`, or the first parameter `x` is passed to, can widen the LITERAL
-// as well as the local (see `TypedProgram.empty_array_inits`).
+// as well as the local (see `CheckNotes.empty_array_inits`).
 record_empty_array_init :: fn(s: AST.LetStmt, declared: Type, typed: TypedProgram) -> void {
     if declared !is ArrayType {
         return
@@ -86,7 +86,7 @@ record_empty_array_init :: fn(s: AST.LetStmt, declared: Type, typed: TypedProgra
     if s.binding !is AST.SimpleBinding {
         return
     }
-    typed.empty_array_inits[s.binding.name_span.hash()] = s.value.id
+    typed.notes.empty_array_inits[s.binding.name_span.hash()] = s.value.id
 }
 
 check_assign :: fn(s: AST.AssignStmt, typed: TypedProgram, diags: Diagnostic[*]) -> void {
@@ -163,14 +163,14 @@ check_assign :: fn(s: AST.AssignStmt, typed: TypedProgram, diags: Diagnostic[*])
 // (`narrow.vader`): a new narrowable lvalue shape has to be added to both.
 declared_lvalue_type :: fn(target: AST.Expr, fallback: Type, typed: TypedProgram) -> Type {
     if target is AST.IdentExpr {
-        if typed.narrow.bindings.is_empty() {
+        if typed.position.narrow.bindings.is_empty() {
             return fallback
         }
         sym :: typed.resolved.idents[target.span.hash()] else return fallback
         return type_of_symbol(sym, typed)
     }
     if target is AST.FieldExpr {
-        if typed.narrow.fields.is_empty() {
+        if typed.position.narrow.fields.is_empty() {
             return fallback
         }
         recv :: typed.expr_types[target.target.id] else return fallback
@@ -210,7 +210,7 @@ unwritten_local_hint :: fn(target: AST.Expr, declared: Type, typed: TypedProgram
     }
     sym :: typed.resolved.idents[target.span.hash()] else return ""
     at :: sym.defined_at else return ""
-    if at.hash() !in typed.unwritten_locals {
+    if at.hash() !in typed.notes.unwritten_locals {
         return ""
     }
     return "; a local takes the type of its first value: "

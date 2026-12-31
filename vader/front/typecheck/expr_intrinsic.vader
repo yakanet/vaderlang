@@ -51,7 +51,7 @@ infer_intrinsic :: fn(e: AST.IntrinsicCallExpr, typed: TypedProgram, diags: Diag
         return type_for_result(info.result, typed)
     }
     if e.intrinsic == .Fields || e.intrinsic == .TypeArgs {
-        typed.types_as_values += 1
+        typed.notes.types_as_values += 1
     }
     return match e.intrinsic {
         .Fields     -> {
@@ -93,7 +93,7 @@ infer_decorator_intrinsic :: fn(
         }
         return TY_UNRESOLVED
     }
-    if typed.current_fn_ctx == null {
+    if typed.position.fn_ctx == null {
         diags.push(typecheck_error(.NoDecoratorToRead, e.span,
             "it is read in a function body, where the value is computed"))
         return wanted
@@ -161,7 +161,7 @@ check_intrinsic_value :: fn(
 // instance, so a parameter of the impl reads right only when its argument stays
 // concrete (a primitive, an enum), and only the lowering knows it (M5012).
 observe_reflected_type :: fn(t: Type | null, typed: TypedProgram) -> void {
-    if t != null && typed.enclosing_impl == 0 && type_contains_type_param(t) {
+    if t != null && typed.position.enclosing_impl == 0 && type_contains_type_param(t) {
         observe_type_params(typed)
     }
 }
