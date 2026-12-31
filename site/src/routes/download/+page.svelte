@@ -32,18 +32,18 @@
 		<a href="{GITHUB}/releases">all releases</a> on GitHub.
 	</p>
 
-	<div class="platforms">
+	<div class="ways">
 		<Tabs
-			labels={data.platforms.map((p) => p.os)}
-			label="Platforms"
-			hashes={data.platforms.map((p) => p.section)}
-			platforms={data.platforms.map((p) => p.id)}
+			labels={data.ways.map((way) => way.label)}
+			label="Ways to get Vader"
+			hashes={data.ways.map((way) => way.section)}
+			platforms={data.ways.map((way) => way.id)}
 		>
 			{#snippet panel(i: number)}
-				{@const platform = data.platforms[i]}
+				{@const way = data.ways[i]}
 				<div class="install doc">
-					<a class="button primary" href={platform.href}>Download {platform.archive}</a>
-					{@html platform.install}
+					<a class="button primary" href={way.href}>{way.action}</a>
+					{@html way.install}
 				</div>
 			{/snippet}
 		</Tabs>
@@ -59,7 +59,7 @@
 		margin: 0 0 var(--s5);
 		color: var(--muted);
 	}
-	.platforms {
+	.ways {
 		margin-bottom: var(--s6);
 	}
 	.install {

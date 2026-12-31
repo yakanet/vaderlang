@@ -62,6 +62,28 @@ $path = [Environment]::GetEnvironmentVariable('Path', 'User')
 
 The same setting is in the Start menu, under "Edit environment variables for your account".
 
+## Build from source
+
+A C compiler is all it takes, gcc or clang: the repository holds the compiler as C, which builds the current sources in three stages.
+
+```sh
+git clone https://github.com/yakanet/vaderlang.git
+cd vaderlang
+bash bootstrap/build.sh --dist
+dist/vader-*/vader --version
+```
+
+On Windows, with a MinGW-w64 compiler, from PowerShell:
+
+```powershell
+git clone https://github.com/yakanet/vaderlang.git
+cd vaderlang
+powershell -ExecutionPolicy Bypass -File bootstrap\build.ps1 -Dist
+dist\vader-windows-*\vader.exe --version
+```
+
+The toolchain lands in `dist/vader-<os>-<arch>/`, the same folder an archive holds: move it and add it to your `PATH` as the tab of your system says.
+
 ## Keep the folder whole
 
 `vader` finds its library and its C runtime in the folder beside it: move the folder, not the binary alone. If the binary has to be elsewhere, set `VADER_HOME` to the folder, on macOS and Linux in the file that sets your `PATH`:
@@ -77,15 +99,3 @@ setx VADER_HOME "$HOME\vader"
 ```
 
 `vader doctor` says which folder is used.
-
-## Build from source
-
-A C compiler is all it takes: the repository holds the compiler as C, which builds the current sources in three stages.
-
-```sh
-git clone https://github.com/yakanet/vaderlang.git
-cd vaderlang
-bash bootstrap/build.sh --dist
-```
-
-The toolchain lands in `dist/vader-<os>-<arch>/`, the same folder an archive holds. On Windows, run `bootstrap\build.ps1 -Dist` from PowerShell, with a MinGW-w64 compiler.

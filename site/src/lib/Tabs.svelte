@@ -34,6 +34,10 @@
 	};
 </script>
 
+<!-- What an address scrolls to: above the row, as a panel may be hidden. -->
+{#each hashes as hash (hash)}
+	<div id={hash}></div>
+{/each}
 <div class="tabbed">
 	<div class="tabs" role="tablist" aria-label={label}>
 		{#each labels as text, i (text)}
