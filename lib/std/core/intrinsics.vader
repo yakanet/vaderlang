@@ -40,6 +40,14 @@ export Intrinsic :: trait {
     f32_to_bits :: fn(x: f32) -> u32
     /// The `f32` whose IEEE 754 bit pattern is `bits`.
     bits_to_f32 :: fn(bits: u32) -> f32
+    /// The largest integer at most `x`.
+    f64_floor :: fn(x: f64) -> f64
+    /// The smallest integer at least `x`.
+    f64_ceil :: fn(x: f64) -> f64
+    /// `x` without its fraction.
+    f64_trunc :: fn(x: f64) -> f64
+    /// The square root of `x`, correctly rounded; a NaN below zero.
+    f64_sqrt :: fn(x: f64) -> f64
 
     // ---- arrays ---------------------------------------------------------
 

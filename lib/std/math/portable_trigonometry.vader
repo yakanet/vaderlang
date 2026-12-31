@@ -346,7 +346,7 @@ reduce_digits :: fn(digits: f64[], count: i64, exponent: i64, negative: bool) ->
             z = products[last_product - 1 - i] + whole
         }
         z = z * power_of_two(scale)
-        z = z - 8.0 * portable_floor(z * 0.125)
+        z = z - 8.0 * Intrinsic.f64_floor(z * 0.125)
         quadrant = i64(z)
         z = z - f64(quadrant)
         half = 0
