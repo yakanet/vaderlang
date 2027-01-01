@@ -146,8 +146,10 @@ push_struct_field :: fn(
             for k in 0..<sibs.len() {
                 sib :: sibs[sibs.len() - 1 - k]
                 read :: erased_sibling_field_read(s, sib, field_index, fval, recv_ptr)
-                acc = CParenthesized {
-                    .inner = CConditional { .condition = tag_equals(recv_tag, sib), .then_value = read, .else_value = acc },
+                acc = CConditional {
+                    .condition = tag_equals(recv_tag, sib),
+                    .then_value = read,
+                    .else_value = acc,
                 }
             }
             push_expr(s, fval, acc)

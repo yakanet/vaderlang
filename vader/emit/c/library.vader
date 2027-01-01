@@ -681,12 +681,10 @@ taken_optional :: fn(
         out.push(CIf { .condition = there, .then_block = CBlock { .body = building } })
         return value
     }
-    return CParenthesized {
-        .inner = CConditional {
-            .condition = there,
-            .then_value = box_expr(value, val_type_of_field(b.types, present), present),
-            .else_value = call("vader_box_null", []),
-        },
+    return CConditional {
+        .condition = there,
+        .then_value = box_expr(value, val_type_of_field(b.types, present), present),
+        .else_value = call("vader_box_null", []),
     }
 }
 

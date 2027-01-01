@@ -194,7 +194,6 @@ export CExpression :: CTemporary
              | CBinary
              | CUnary
              | CAddressOf
-             | CParenthesized
              | CMember
              | CIndex
              | CConditional
@@ -222,8 +221,9 @@ export CVerbatim :: struct {
     text: string
 }
 
-/// An integer constant of stack class `.I32` or `.I64` : `INT32_C(n)`, or the
-/// `INT32_MIN` / `INT64_MIN` macro for the most negative value.
+/// An integer constant of stack class `.I32` or `.I64` : `n`, `INT64_C(n)` where C
+/// would otherwise take it for an `int`, or the `INT32_MIN` / `INT64_MIN` macro for
+/// the most negative value.
 export CIntegerLiteral :: struct {
     class: ValType
     value: i64
@@ -317,21 +317,16 @@ export CBinary :: struct {
     right: CExpression
 }
 
-/// `operator(operand)`.
+/// `operator operand`: `!`, `-`, `~` or `*`, the operand parenthesised unless it
+/// reads alone.
 export CUnary :: struct {
     operator: string
     operand: CExpression
 }
 
-/// `&operand`. Unlike `CUnary`, whose `op(operand)` form always parenthesises,
-/// its operand is parenthesised only when C would otherwise bind it looser.
+/// `&operand`, parenthesised when C would otherwise bind it looser.
 export CAddressOf :: struct {
     operand: CExpression
-}
-
-/// `(inner)`.
-export CParenthesized :: struct {
-    inner: CExpression
 }
 
 /// `base.member`, or `base->member` through a pointer: `member` may be a path
@@ -374,7 +369,7 @@ export around :: fn(prefix: string, inner: CExpression, suffix: string) -> CExpr
     .parts = [verbatim(prefix), inner, verbatim(suffix)],
 }
 
-/// `parts[0] || parts[1] || ...`, unparenthesised.
+/// `parts[0] || parts[1] || ...`.
 ///
 /// @param parts  the disjuncts, left to right ; must not be empty.
 export any_of :: fn(parts: CExpression[]) -> CExpression {
@@ -501,7 +496,7 @@ export cast :: fn(type: string, value: CExpression) -> CExpression = CCast {
 /// @param value   the pointer.
 /// @param member  the member read through it.
 export pointer_member :: fn(type: string, value: CExpression, member: string) -> CExpression = CMember {
-    .base = CParenthesized { .inner = cast(type, value) },
+    .base = cast(type, value),
     .member,
     .arrow = true,
 }
@@ -518,6 +513,8 @@ export is_most_negative :: fn(literal: CIntegerLiteral) -> bool = if literal.cla
 I64_MIN: i64: -0x8000_0000_0000_0000
 /// Most negative `int32_t`, the value `INT32_MIN` spells.
 I32_MIN: i64: -0x8000_0000
+/// Greatest `int32_t`.
+I32_MAX: i64: 0x7FFF_FFFF
 
 // ---- translation units ----------------------------------------------------
 
@@ -663,7 +660,6 @@ export mentions_local :: fn(expression: CExpression, slot: i32) -> bool = match 
     )
     is CUnary                                   -> mentions_local(expression.operand, slot)
     is CAddressOf                               -> mentions_local(expression.operand, slot)
-    is CParenthesized                           -> mentions_local(expression.inner, slot)
     is CMember                                  -> mentions_local(expression.base, slot)
     is CIndex                                   -> mentions_local(expression.base, slot) || mentions_local(
         expression.index,
@@ -714,7 +710,6 @@ export same_expression :: fn(a: CExpression, b: CExpression) -> bool = match a {
         a.operand,
         b.operand,
     )
-    is CParenthesized   -> b is CParenthesized && same_expression(a.inner, b.inner)
     is CMember          -> b is CMember && b.member == a.member && b.arrow == a.arrow && same_expression(
         a.base,
         b.base,

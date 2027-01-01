@@ -523,7 +523,7 @@ test_a_byte_buffer_emits_the_helpers_of_its_abi :: fn() -> void {
     built :: succeeded(run_vader(argv, RunOptions { .timeout = LONG_TIMEOUT }))
         else panic(built.message())
     c :: read_file_string(out) else panic(c.message())
-    assert("(void*) vader_buffer_new(" in c, "the buffer is a raw reference")
+    assert(" = vader_buffer_new(" in c, "the buffer is a raw reference")
     assert("vader_buffer_store_u8(" in c, "a store helper")
     assert("vader_buffer_load_u8(" in c, "a load helper")
 }

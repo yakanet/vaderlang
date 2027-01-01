@@ -115,8 +115,8 @@ static void vader_host_system_runtime$vader_end_on_broken_pipe(void) {
 static vader_string_t snippet$part_of_day(uint8_t l0) {
 	vader_string_t l1;
 	bool l2;
-	if ((l0 >= INT32_C(0))) {
-		l2 = (l0 <= INT32_C(5));
+	if (l0 >= 0) {
+		l2 = l0 <= 5;
 	} else {
 		l2 = false;
 	}
@@ -124,28 +124,28 @@ static vader_string_t snippet$part_of_day(uint8_t l0) {
 		l1 = 1u;
 		return l1;
 	}
-	if ((l0 >= INT32_C(6))) {
-		l2 = (l0 <= INT32_C(11));
+	if (l0 >= 6) {
+		l2 = l0 <= 11;
 	} else {
 		l2 = false;
 	}
 	if (l2) {
 		l1 = 2u;
 	} else {
-		if ((l0 >= INT32_C(12))) {
-			l2 = (l0 <= INT32_C(17));
+		if (l0 >= 12) {
+			l2 = l0 <= 17;
 		} else {
 			l2 = false;
 		}
 		if (l2) {
 			l1 = 3u;
 		} else {
-			if ((l0 >= INT32_C(18))) {
-				l2 = (l0 <= INT32_C(23));
+			if (l0 >= 18) {
+				l2 = l0 <= 23;
 			} else {
 				l2 = false;
 			}
-			if (!(l2)) {
+			if (!l2) {
 				vader_unreachable("no arm matches");
 			}
 			l1 = 4u;
@@ -156,20 +156,20 @@ static vader_string_t snippet$part_of_day(uint8_t l0) {
 
 static bool snippet$high_bit(uint8_t l0) {
 	bool l1;
-	if ((l0 >= INT32_C(0))) {
-		l1 = (l0 < INT32_C(128));
+	if (l0 >= 0) {
+		l1 = l0 < 128;
 	} else {
 		l1 = false;
 	}
 	if (l1) {
 		return false;
 	}
-	if ((l0 >= INT32_C(128))) {
-		l1 = (l0 <= INT32_C(255));
+	if (l0 >= 128) {
+		l1 = l0 <= 255;
 	} else {
 		l1 = false;
 	}
-	if (!(l1)) {
+	if (!l1) {
 		vader_unreachable("no arm matches");
 	}
 	return true;
@@ -178,27 +178,27 @@ static bool snippet$high_bit(uint8_t l0) {
 static int32_t snippet$sign(int8_t l0) {
 	int32_t l1;
 	bool l2;
-	if ((l0 >= INT32_C(-128))) {
-		l2 = (l0 <= INT32_C(-1));
+	if (l0 >= -128) {
+		l2 = l0 <= -1;
 	} else {
 		l2 = false;
 	}
 	if (l2) {
-		l1 = INT32_C(-1);
+		l1 = -1;
 		return l1;
 	}
-	if (l0 == INT32_C(0)) {
-		l1 = INT32_C(0);
+	if (l0 == 0) {
+		l1 = 0;
 	} else {
-		if ((l0 >= INT32_C(1))) {
-			l2 = (l0 <= INT32_C(127));
+		if (l0 >= 1) {
+			l2 = l0 <= 127;
 		} else {
 			l2 = false;
 		}
-		if (!(l2)) {
+		if (!l2) {
 			vader_unreachable("no arm matches");
 		}
-		l1 = INT32_C(1);
+		l1 = 1;
 	}
 	return l1;
 }
@@ -206,32 +206,32 @@ static int32_t snippet$sign(int8_t l0) {
 static int32_t snippet$plane(uint32_t l0) {
 	int32_t l1;
 	bool l2;
-	if ((l0 >= 0u)) {
-		l2 = (l0 <= 65535u);
+	if (l0 >= 0u) {
+		l2 = l0 <= 65535u;
 	} else {
 		l2 = false;
 	}
 	if (l2) {
-		l1 = INT32_C(0);
+		l1 = 0;
 		return l1;
 	}
-	if ((l0 >= 65536u)) {
-		l2 = (l0 <= 131071u);
+	if (l0 >= 65536u) {
+		l2 = l0 <= 131071u;
 	} else {
 		l2 = false;
 	}
 	if (l2) {
-		l1 = INT32_C(1);
+		l1 = 1;
 	} else {
-		if ((l0 >= 131072u)) {
-			l2 = (l0 <= 1114111u);
+		if (l0 >= 131072u) {
+			l2 = l0 <= 1114111u;
 		} else {
 			l2 = false;
 		}
-		if (!(l2)) {
+		if (!l2) {
 			vader_unreachable("no arm matches");
 		}
-		l1 = INT32_C(2);
+		l1 = 2;
 	}
 	return l1;
 }
@@ -241,14 +241,14 @@ static vader_string_t snippet$shift_of(vader_box_t l0) {
 	bool l2;
 	uint8_t t0;
 	if (l0.tag == 2u) {
-		t0 = ((uint8_t) l0.payload.i);
-		l2 = (t0 >= INT32_C(0));
+		t0 = (uint8_t) l0.payload.i;
+		l2 = t0 >= 0;
 	} else {
 		l2 = false;
 	}
 	if (l2) {
-		t0 = ((uint8_t) l0.payload.i);
-		l2 = (t0 <= INT32_C(7));
+		t0 = (uint8_t) l0.payload.i;
+		l2 = t0 <= 7;
 	} else {
 		l2 = false;
 	}
@@ -257,21 +257,21 @@ static vader_string_t snippet$shift_of(vader_box_t l0) {
 		return l1;
 	}
 	if (l0.tag == 2u) {
-		t0 = ((uint8_t) l0.payload.i);
-		l2 = (t0 >= INT32_C(8));
+		t0 = (uint8_t) l0.payload.i;
+		l2 = t0 >= 8;
 	} else {
 		l2 = false;
 	}
 	if (l2) {
-		t0 = ((uint8_t) l0.payload.i);
-		l2 = (t0 <= INT32_C(23));
+		t0 = (uint8_t) l0.payload.i;
+		l2 = t0 <= 23;
 	} else {
 		l2 = false;
 	}
 	if (l2) {
 		l1 = 6u;
 	} else {
-		if (!(vader_box_eq(l0, vader_box_obj(0u, NULL)))) {
+		if (!vader_box_eq(l0, vader_box_obj(0u, NULL))) {
 			vader_unreachable("no arm matches");
 		}
 		l1 = 7u;
@@ -298,8 +298,8 @@ static int32_t snippet$main(void* l0) {
 	l4 = snippet$part_of_day((uint8_t) 23);
 	t0 = concat_5(l2, 8u, l3, 8u, l4);
 	std_console$println__string(t0);
-	l5 = (void*) vader_buffer_new((size_t) INT64_C(11));
-	l6 = INT64_C(0);
+	l5 = vader_buffer_new((size_t) 11);
+	l6 = 0;
 	l7 = snippet$high_bit((uint8_t) 200);
 	l6 = std_core$write_bool(l5, l6, l7);
 	l6 = std_core$write_string_at(l5, l6, 8u);
@@ -307,33 +307,33 @@ static int32_t snippet$main(void* l0) {
 	l6 = std_core$write_bool(l5, l6, l7);
 	t0 = std_core$finish_buffer(l5, l6);
 	std_console$println__string(t0);
-	l5 = (void*) vader_buffer_new((size_t) INT64_C(62));
-	l6 = INT64_C(0);
+	l5 = vader_buffer_new((size_t) 62);
+	l6 = 0;
 	t1 = snippet$sign((int8_t) -5);
-	l8 = ((int64_t) (int32_t) t1);
+	l8 = (int64_t) (int32_t) t1;
 	l6 = std_core$write_int(l5, l6, l8);
 	l6 = std_core$write_string_at(l5, l6, 8u);
 	t1 = snippet$sign((int8_t) 0);
-	l8 = ((int64_t) (int32_t) t1);
+	l8 = (int64_t) (int32_t) t1;
 	l6 = std_core$write_int(l5, l6, l8);
 	l6 = std_core$write_string_at(l5, l6, 8u);
 	t1 = snippet$sign((int8_t) 9);
-	l8 = ((int64_t) (int32_t) t1);
+	l8 = (int64_t) (int32_t) t1;
 	l6 = std_core$write_int(l5, l6, l8);
 	t0 = std_core$finish_buffer(l5, l6);
 	std_console$println__string(t0);
-	l5 = (void*) vader_buffer_new((size_t) INT64_C(62));
-	l6 = INT64_C(0);
+	l5 = vader_buffer_new((size_t) 62);
+	l6 = 0;
 	t1 = snippet$plane(97u);
-	l8 = ((int64_t) (int32_t) t1);
+	l8 = (int64_t) (int32_t) t1;
 	l6 = std_core$write_int(l5, l6, l8);
 	l6 = std_core$write_string_at(l5, l6, 8u);
 	t1 = snippet$plane(128512u);
-	l8 = ((int64_t) (int32_t) t1);
+	l8 = (int64_t) (int32_t) t1;
 	l6 = std_core$write_int(l5, l6, l8);
 	l6 = std_core$write_string_at(l5, l6, 8u);
 	t1 = snippet$plane(173782u);
-	l8 = ((int64_t) (int32_t) t1);
+	l8 = (int64_t) (int32_t) t1;
 	l6 = std_core$write_int(l5, l6, l8);
 	t0 = std_core$finish_buffer(l5, l6);
 	std_console$println__string(t0);
@@ -342,7 +342,7 @@ static int32_t snippet$main(void* l0) {
 	l3 = snippet$shift_of(l9);
 	t0 = concat_3(l2, 9u, l3);
 	std_console$println__string(t0);
-	{ VADER_GC_LEAVE(); return INT32_C(0); }
+	{ VADER_GC_LEAVE(); return 0; }
 }
 
 static vader_string_t concat_5(vader_string_t l0, vader_string_t l1, vader_string_t l2, vader_string_t l3, vader_string_t l4) {
@@ -353,20 +353,20 @@ static vader_string_t concat_5(vader_string_t l0, vader_string_t l1, vader_strin
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 6u);
 	l5 = (int64_t) vader_string_byte_len(l0);
 	l6 = (int64_t) vader_string_byte_len(l1);
-	l6 = (l5 + l6);
+	l6 = l5 + l6;
 	l7 = (int64_t) vader_string_byte_len(l2);
-	l7 = (l6 + l7);
+	l7 = l6 + l7;
 	l8 = (int64_t) vader_string_byte_len(l3);
-	l8 = (l7 + l8);
+	l8 = l7 + l8;
 	l9 = (int64_t) vader_string_byte_len(l4);
-	l9 = (l8 + l9);
-	l10 = (void*) vader_buffer_new((size_t) l9);
-	vader_buffer_write_string((vader_buffer_t*) l10, (size_t) INT64_C(0), l0);
-	vader_buffer_write_string((vader_buffer_t*) l10, (size_t) l5, l1);
-	vader_buffer_write_string((vader_buffer_t*) l10, (size_t) l6, l2);
-	vader_buffer_write_string((vader_buffer_t*) l10, (size_t) l7, l3);
-	vader_buffer_write_string((vader_buffer_t*) l10, (size_t) l8, l4);
-	t0 = vader_buffer_intern_string((vader_buffer_t*) l10, (size_t) l9);
+	l9 = l8 + l9;
+	l10 = vader_buffer_new((size_t) l9);
+	vader_buffer_write_string(l10, (size_t) 0, l0);
+	vader_buffer_write_string(l10, (size_t) l5, l1);
+	vader_buffer_write_string(l10, (size_t) l6, l2);
+	vader_buffer_write_string(l10, (size_t) l7, l3);
+	vader_buffer_write_string(l10, (size_t) l8, l4);
+	t0 = vader_buffer_intern_string(l10, (size_t) l9);
 	VADER_GC_RETURN(vader_string_t, t0);
 }
 
@@ -378,14 +378,14 @@ static vader_string_t concat_3(vader_string_t l0, vader_string_t l1, vader_strin
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 4u);
 	l3 = (int64_t) vader_string_byte_len(l0);
 	l4 = (int64_t) vader_string_byte_len(l1);
-	l4 = (l3 + l4);
+	l4 = l3 + l4;
 	l5 = (int64_t) vader_string_byte_len(l2);
-	l5 = (l4 + l5);
-	l6 = (void*) vader_buffer_new((size_t) l5);
-	vader_buffer_write_string((vader_buffer_t*) l6, (size_t) INT64_C(0), l0);
-	vader_buffer_write_string((vader_buffer_t*) l6, (size_t) l3, l1);
-	vader_buffer_write_string((vader_buffer_t*) l6, (size_t) l4, l2);
-	t0 = vader_buffer_intern_string((vader_buffer_t*) l6, (size_t) l5);
+	l5 = l4 + l5;
+	l6 = vader_buffer_new((size_t) l5);
+	vader_buffer_write_string(l6, (size_t) 0, l0);
+	vader_buffer_write_string(l6, (size_t) l3, l1);
+	vader_buffer_write_string(l6, (size_t) l4, l2);
+	t0 = vader_buffer_intern_string(l6, (size_t) l5);
 	VADER_GC_RETURN(vader_string_t, t0);
 }
 
@@ -397,11 +397,11 @@ static vader_string_t concat_2(vader_string_t l0, vader_string_t l1) {
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 3u);
 	l2 = (int64_t) vader_string_byte_len(l0);
 	l3 = (int64_t) vader_string_byte_len(l1);
-	l3 = (l2 + l3);
-	l4 = (void*) vader_buffer_new((size_t) l3);
-	vader_buffer_write_string((vader_buffer_t*) l4, (size_t) INT64_C(0), l0);
-	vader_buffer_write_string((vader_buffer_t*) l4, (size_t) l2, l1);
-	t0 = vader_buffer_intern_string((vader_buffer_t*) l4, (size_t) l3);
+	l3 = l2 + l3;
+	l4 = vader_buffer_new((size_t) l3);
+	vader_buffer_write_string(l4, (size_t) 0, l0);
+	vader_buffer_write_string(l4, (size_t) l2, l1);
+	t0 = vader_buffer_intern_string(l4, (size_t) l3);
 	VADER_GC_RETURN(vader_string_t, t0);
 }
 
@@ -409,14 +409,14 @@ static vader_string_t std_core$finish_buffer(void* l0, int64_t l1) {
 	vader_string_t t0 = 0;
 	void* gc_roots[2] = { &l0, &t0 };
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 1u);
-	t0 = vader_buffer_intern_string((vader_buffer_t*) l0, (size_t) l1);
+	t0 = vader_buffer_intern_string(l0, (size_t) l1);
 	VADER_GC_RETURN(vader_string_t, t0);
 }
 
 static int64_t std_core$write_string_at(void* l0, int64_t l1, vader_string_t l2) {
 	int64_t l3;
 	int64_t t0;
-	vader_buffer_write_string((vader_buffer_t*) l0, (size_t) l1, l2);
+	vader_buffer_write_string(l0, (size_t) l1, l2);
 	l3 = (int64_t) vader_string_byte_len(l2);
 	t0 = vader_chk_add(i64, l1, l3);
 	return t0;
@@ -428,40 +428,40 @@ static int64_t std_core$write_int(void* l0, int64_t l1, int64_t l2) {
 	uint8_t l6, l7;
 	int64_t t0, t1;
 	int32_t t2;
-	if (l2 == INT64_C(0)) {
-		vader_buffer_store_u8((vader_buffer_t*) l0, (size_t) l1, (uint8_t) INT32_C(48));
-		t0 = vader_chk_add(i64, l1, INT64_C(1));
+	if (l2 == 0) {
+		vader_buffer_store_u8(l0, (size_t) l1, (uint8_t) 48);
+		t0 = vader_chk_add(i64, l1, 1);
 		return t0;
 	}
-	l3 = (l2 < INT64_C(0));
-	if ((l2 > INT64_C(0))) {
+	l3 = l2 < 0;
+	if (l2 > 0) {
 		l2 = vader_chk_neg(i64, l2);
 	}
-	l4 = INT64_C(0);
+	l4 = 0;
 	l5 = l2;
-	while (l5 != INT64_C(0)) {
-		l4 = vader_chk_add(i64, l4, INT64_C(1));
-		l5 = vader_div_i64(l5, INT64_C(10));
+	while (l5 != 0) {
+		l4 = vader_chk_add(i64, l4, 1);
+		l5 = vader_div_i64(l5, 10);
 	}
 	if (l3) {
-		l5 = vader_chk_add(i64, l4, INT64_C(1));
+		l5 = vader_chk_add(i64, l4, 1);
 	} else {
 		l5 = l4;
 	}
 	l4 = vader_chk_add(i64, l1, l5);
-	while (l2 != INT64_C(0)) {
-		l4 = vader_chk_sub(i64, l4, INT64_C(1));
-		t0 = vader_mod_i64(l2, INT64_C(10));
+	while (l2 != 0) {
+		l4 = vader_chk_sub(i64, l4, 1);
+		t0 = vader_mod_i64(l2, 10);
 		t1 = vader_chk_neg(i64, t0);
-		t2 = (((int32_t) (int64_t) t1) & INT32_C(255));
+		t2 = (int32_t) (int64_t) t1 & 255;
 		l6 = (uint8_t) (int32_t) t2;
-		t2 = vader_chk_add(u8, INT32_C(48), l6);
+		t2 = vader_chk_add(u8, 48, l6);
 		l7 = (uint8_t) (int32_t) t2;
-		vader_buffer_store_u8((vader_buffer_t*) l0, (size_t) l4, (uint8_t) l7);
-		l2 = vader_div_i64(l2, INT64_C(10));
+		vader_buffer_store_u8(l0, (size_t) l4, (uint8_t) l7);
+		l2 = vader_div_i64(l2, 10);
 	}
 	if (l3) {
-		vader_buffer_store_u8((vader_buffer_t*) l0, (size_t) l1, (uint8_t) INT32_C(45));
+		vader_buffer_store_u8(l0, (size_t) l1, (uint8_t) 45);
 		t0 = vader_chk_add(i64, l1, l5);
 		return t0;
 	}
@@ -471,7 +471,7 @@ static int64_t std_core$write_int(void* l0, int64_t l1, int64_t l2) {
 
 static int64_t std_core$write_bool(void* l0, int64_t l1, bool l2) {
 	int64_t t0;
-	if (!(l2)) {
+	if (!l2) {
 		t0 = std_core$write_string_at(l0, l1, 11u);
 		return t0;
 	}
@@ -492,18 +492,18 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 		{ VADER_GC_LEAVE(); return; }
 	}
 	l2 = vader_host_std_core$Runtime$bytes(l1);
-	l3 = INT64_C(0);
+	l3 = 0;
 	for (;;) {
-		l4 = vader_array_length((vader_array_t*) l2);
-		if (!((l3 >= l4))) {
-			l5 = vader_array_length((vader_array_t*) l2);
-			vader_array_t* _a0_arr = vader_array_slice((vader_array_t*) l2, (int64_t) l3, (int64_t) l5);
-			l6 = (void*) _a0_arr;
+		l4 = vader_array_length(l2);
+		if (!(l3 >= l4)) {
+			l5 = vader_array_length(l2);
+			vader_array_t* _a0_arr = vader_array_slice(l2, (int64_t) l3, (int64_t) l5);
+			l6 = _a0_arr;
 			l7 = std_console$write_bytes(l0, l6);
-			if ((l7 <= INT32_C(0))) {
+			if (l7 <= 0) {
 				{ VADER_GC_LEAVE(); return; }
 			}
-			l8 = ((int64_t) (int32_t) l7);
+			l8 = (int64_t) (int32_t) l7;
 			l3 = vader_chk_add(i64, l3, l8);
 			VADER_POLL()
 			continue;
@@ -523,21 +523,21 @@ static int32_t std_console$write_bytes(uint8_t l0, void* l1) {
 	int32_t t0;
 	void* gc_roots[1] = { &l1 };
 	VADER_GC_ENTER(.nraw = 1u);
-	if (l0 == INT32_C(0)) {
-		l2 = INT32_C(1);
+	if (l0 == 0) {
+		l2 = 1;
 	} else {
-		l2 = INT32_C(2);
+		l2 = 2;
 	}
 	l3 = system_posix$write(l2, l1);
-	if ((l3 < INT64_C(0))) {
+	if (l3 < 0) {
 		t0 = vader_host_system_runtime$vader_last_errno();
-		if (t0 == INT32_C(32)) {
+		if (t0 == 32) {
 			vader_host_system_runtime$vader_end_on_broken_pipe();
-			VADER_GC_RETURN(int32_t, ((int32_t) (int64_t) l3));
+			VADER_GC_RETURN(int32_t, (int32_t) (int64_t) l3);
 		}
-		VADER_GC_RETURN(int32_t, ((int32_t) (int64_t) l3));
+		VADER_GC_RETURN(int32_t, (int32_t) (int64_t) l3);
 	}
-	VADER_GC_RETURN(int32_t, ((int32_t) (int64_t) l3));
+	VADER_GC_RETURN(int32_t, (int32_t) (int64_t) l3);
 }
 
 static void std_console$println__string(vader_string_t l0) {
@@ -554,7 +554,7 @@ static int64_t system_posix$write(int32_t l0, void* l1) {
 	int64_t t0, t1;
 	void* gc_roots[1] = { &l1 };
 	VADER_GC_ENTER(.nraw = 1u);
-	t0 = vader_array_length((vader_array_t*) l1);
+	t0 = vader_array_length(l1);
 	t1 = t0;
 	l2 = (uint64_t) (int64_t) t1;
 	t0 = vader_host_system_posix$write$extern_import(l0, l1, l2);

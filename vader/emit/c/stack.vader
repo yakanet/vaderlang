@@ -31,7 +31,7 @@ StackTemporary :: struct {
     val:       ValType
 }
 
-/// A pure literal (`INT32_C(42)`, `true`). Always safe to inline ; no
+/// A pure literal (`42`, `true`). Always safe to inline ; no
 /// `T tN = lit;` line is emitted.
 StackLit :: struct {
     expression: CExpression
@@ -46,7 +46,7 @@ StackLocalRef :: struct {
     val:  ValType
 }
 
-/// A side-effect-free C expression (`(l0 + l1)`, `(a == b)`). Inlined
+/// A side-effect-free C expression (`l0 + l1`, `a == b`). Inlined
 /// verbatim ; materialised on `dup` or any `local.set` / `local.tee`,
 /// since operand dependencies are not tracked.
 StackExpr :: struct {
@@ -257,10 +257,15 @@ write_barrier_for :: fn(s: FnState, object: CExpression, value: StackVal) -> voi
     }
 }
 
-/// Materialise a raw object pointer (`&vader_data_3`, `_a0_obj`) into a fresh
-/// `.Ref` temp : `tN = (void*) pointer;`.
+/// Materialise a raw object pointer (`_a0_obj`) into a fresh `.Ref` temp :
+/// `tN = pointer;`.
 push_object :: fn(s: FnState, pointer: CExpression) -> void =
-    push_into_temporary(s, cast("void*", pointer), .Ref)
+    push_into_temporary(s, pointer, .Ref)
+
+/// `push_object` of a static object (`&vader_data_3`), which C declares `const` where a
+/// temp is a plain `void*`.
+push_static_object :: fn(s: FnState, pointer: CExpression) -> void =
+    push_object(s, cast("void*", pointer))
 
 /// Append `type name = value;`.
 declare :: fn(s: FnState, type: string, name: string, value: CExpression) -> void =
@@ -343,8 +348,6 @@ push_lit :: fn(s: FnState, val: ValType, expression: CExpression) -> void {
 }
 
 /// Push a side-effect-free C expression, inlined at the consumer.
-/// `expression` must already carry whatever parentheses precedence safety
-/// requires.
 push_expr :: fn(s: FnState, val: ValType, expression: CExpression) -> void {
     s.stack.push(StackExpr { .expression, .val })
 }

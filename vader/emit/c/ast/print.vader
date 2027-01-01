@@ -332,7 +332,7 @@ write_expression :: fn(out: CPrinter, expression: CExpression) -> void {
         is CCall            -> {
             out.append(expression.callee)
             out.append("(")
-            write_list(out, expression.arguments)
+            write_list(out, expression.arguments, converts_arguments(expression.callee))
             out.append(")")
         }
         is CCastToTypeOf    -> {
@@ -348,15 +348,30 @@ write_expression :: fn(out: CPrinter, expression: CExpression) -> void {
                 out.append(")")
             }
             out.append(" ")
-            write_operand(out, expression.value, CAST_PRECEDENCE)
+            write_cast_operand(out, expression.value)
         }
         is CBinary          -> {
             operator :: COperatorInfo(expression.operator)
-            write_operand(out, expression.left, operator.precedence)
+            shifts :: expression.operator == .ShiftLeft || expression.operator == .ShiftRight
+            left_converted :: !shifts && !is_constant(expression.right)
+            right_converted :: shifts || !is_constant(expression.left)
+            write_binary_operand(
+                out,
+                expression.operator,
+                expression.left,
+                operator.precedence,
+                left_converted,
+            )
             out.append(" ")
             out.append(operator.spelling)
             out.append(" ")
-            write_operand(out, expression.right, operator.precedence + 1)
+            write_binary_operand(
+                out,
+                expression.operator,
+                expression.right,
+                operator.precedence + 1,
+                right_converted,
+            )
         }
         is CAddressOf       -> {
             out.append("&")
@@ -364,43 +379,36 @@ write_expression :: fn(out: CPrinter, expression: CExpression) -> void {
         }
         is CUnary           -> {
             out.append(expression.operator)
-            out.append("(")
-            write_expression(out, expression.operand)
-            out.append(")")
-        }
-        is CParenthesized   -> {
-            out.append("(")
-            write_expression(out, expression.inner)
-            out.append(")")
+            write_primary(out, expression.operand)
         }
         is CMember          -> {
-            write_expression(out, expression.base)
+            write_operand(out, expression.base, PRIMARY_PRECEDENCE)
             out.append(if expression.arrow { "->" } else { "." })
             out.append(expression.member)
         }
         is CIndex           -> {
-            write_expression(out, expression.base)
+            write_operand(out, expression.base, PRIMARY_PRECEDENCE)
             out.append("[")
-            write_expression(out, expression.index)
+            write_value(out, expression.index)
             out.append("]")
         }
         is CConditional     -> {
-            write_expression(out, expression.condition)
+            write_operand(out, expression.condition, CONDITIONAL_PRECEDENCE + 1)
             out.append(" ? ")
-            write_expression(out, expression.then_value)
+            write_operand(out, expression.then_value, CONDITIONAL_PRECEDENCE + 1)
             out.append(" : ")
-            write_expression(out, expression.else_value)
+            write_operand(out, expression.else_value, CONDITIONAL_PRECEDENCE + 1)
         }
         is CDesignated      -> {
             out.append(expression.designator)
             out.append(" = ")
-            write_expression(out, expression.value)
+            write_value(out, expression.value)
         }
         is CCompoundLiteral -> {
             out.append("(")
             out.append(expression.type)
             out.append("){ ")
-            write_list(out, expression.elements)
+            write_list(out, expression.elements, true)
             out.append(" }")
         }
         is CStringLiterals  -> out.append(expression.literals.join(" "))
@@ -409,7 +417,7 @@ write_expression :: fn(out: CPrinter, expression: CExpression) -> void {
                 out.append("{ }")
             } else {
                 out.append("{ ")
-                write_list(out, expression.elements)
+                write_list(out, expression.elements, true)
                 out.append(" }")
             }
         }
@@ -421,30 +429,133 @@ write_expression :: fn(out: CPrinter, expression: CExpression) -> void {
     }
 }
 
-// C binds a cast tighter than any binary operator : one above `*`.
+// How tight C binds `? :`, looser than any binary operator.
+CONDITIONAL_PRECEDENCE :: 0
+// How tight C binds a cast and a unary operator, tighter than any binary one.
 CAST_PRECEDENCE :: 11
+// What `.`, `->` and `[` apply to needs: a call, a name, another member.
+PRIMARY_PRECEDENCE :: 12
 
-// `child`, an operand needing at least `minimum` precedence : a `CBinary` that
-// binds looser is parenthesised. A right operand needs one more than its
-// operator: every binary operator here is left-associative.
-write_operand :: fn(out: CPrinter, child: CExpression, minimum: i32) -> void {
-    if child is CBinary && COperatorInfo(child.operator).precedence < minimum {
-        out.append("(")
-        write_expression(out, child)
-        out.append(")")
-        return
-    }
-    write_expression(out, child)
+// How tight C binds the outermost operator of `expression`. Text already written is taken
+// as it stands.
+precedence_of :: fn(expression: CExpression) -> i32 = match expression {
+    is CConditional -> CONDITIONAL_PRECEDENCE
+    is CBinary -> COperatorInfo(expression.operator).precedence
+    is CCast | CCastToTypeOf | CUnary | CAddressOf -> CAST_PRECEDENCE
+    is CTemporary | CLocal | CCall | CMember | CIndex | CVerbatim | CIntegerLiteral | CNumber
+        | CInitializerList | CDesignated | CCompoundLiteral | CStringLiterals | CSequence -> PRIMARY_PRECEDENCE
 }
+
+// `child`, an operand needing at least `minimum` precedence : parenthesised when it
+// binds looser. A right operand needs one more than its operator: every binary
+// operator here is left-associative.
+write_operand :: fn(out: CPrinter, child: CExpression, minimum: i32) -> void {
+    if precedence_of(child) < minimum {
+        write_parenthesised(out, child)
+    } else {
+        write_expression(out, child)
+    }
+}
+
+// `child`, an operand of `parent` ; `converted` when C brings it to the type of something
+// else.
+//
+// C brings the two operands of an operator to one type, so a 64-bit constant needs no
+// suffix beside an operand that is not a constant, 64 bits wide already. A shift takes its
+// type from its left operand alone: that one keeps its suffix, the count never needs one.
+write_binary_operand :: fn(
+    out: CPrinter,
+    parent: CBinaryOperator,
+    child: CExpression,
+    minimum: i32,
+    converted: bool,
+) -> void {
+    if converted && child is CIntegerLiteral {
+        write_value(out, child)
+    } else if child is CBinary && mixes_families(parent, child.operator) {
+        write_parenthesised(out, child)
+    } else {
+        write_operand(out, child, minimum)
+    }
+}
+
+// Whether `expression` is a constant, which C may type `int`.
+is_constant :: fn(expression: CExpression) -> bool = expression is CIntegerLiteral | CNumber
+
+// The operand of a cast, which converts a constant.
+write_cast_operand :: fn(out: CPrinter, operand: CExpression) -> void {
+    if operand is CIntegerLiteral {
+        write_value(out, operand)
+    } else {
+        write_operand(out, operand, CAST_PRECEDENCE)
+    }
+}
+
+// Whether an operand of `outer` that is an `inner` takes parentheses C does not need:
+// the reader has to know how C ranks the shifts, the bitwise operators, a comparison of a
+// comparison, and `&&` in `||`.
+mixes_families :: fn(outer: CBinaryOperator, inner: CBinaryOperator) -> bool {
+    if is_comparison(outer) && is_comparison(inner) {
+        return true
+    }
+    if outer == inner {
+        return false
+    }
+    return is_bitwise(outer) || is_bitwise(inner) || outer == .LogicalOr && inner == .LogicalAnd
+}
+
+is_comparison :: fn(operator: CBinaryOperator) -> bool = match operator {
+    .Less | .LessOrEqual | .Greater | .GreaterOrEqual | .Equal | .NotEqual -> true
+    .Multiply | .Divide | .Remainder | .Add | .Subtract | .ShiftLeft | .ShiftRight | .BitAnd
+        | .BitXor | .BitOr | .LogicalAnd | .LogicalOr -> false
+}
+
+is_bitwise :: fn(operator: CBinaryOperator) -> bool = match operator {
+    .ShiftLeft | .ShiftRight | .BitAnd | .BitXor | .BitOr -> true
+    .Multiply | .Divide | .Remainder | .Add | .Subtract | .Less | .LessOrEqual | .Greater
+        | .GreaterOrEqual | .Equal | .NotEqual | .LogicalAnd | .LogicalOr -> false
+}
+
+write_parenthesised :: fn(out: CPrinter, expression: CExpression) -> void {
+    out.append("(")
+    write_expression(out, expression)
+    out.append(")")
+}
+
+// The operand of a unary operator, parenthesised unless it reads alone: `!l3`, `-t0`,
+// `!f(x)`, `!(a < b)`.
+write_primary :: fn(out: CPrinter, operand: CExpression) -> void {
+    if operand is CTemporary | CLocal | CCall | CMember | CIndex {
+        write_expression(out, operand)
+    } else {
+        write_parenthesised(out, operand)
+    }
+}
+
+// `expression` where C converts it to the type of the place it goes to (an assignment, an
+// argument, a field): a 64-bit constant an `int` holds needs no suffix.
+write_value :: fn(out: CPrinter, expression: CExpression) -> void {
+    if expression is CIntegerLiteral && expression.value > I32_MIN && expression.value <= I32_MAX {
+        out.append("${expression.value}")
+    } else {
+        write_expression(out, expression)
+    }
+}
+
+// Whether a call to `callee` converts its arguments to declared types: a function of Vader,
+// whose name holds a `$`, or of its runtime. A foreign function may be variadic, and would
+// take an `int` where it reads 64 bits.
+converts_arguments :: fn(callee: string) -> bool =
+    callee.starts_with("vader_") || callee.starts_with("VADER_") || "\$" in callee
 
 write_integer_literal :: fn(out: CPrinter, literal: CIntegerLiteral) -> void {
     wide :: literal.class == .I64
     if is_most_negative(literal) {
         out.append(if wide { "INT64_MIN" } else { "INT32_MIN" })
+    } else if wide {
+        out.append("INT64_C(${literal.value})")
     } else {
-        out.append(if wide { "INT64_C(" } else { "INT32_C(" })
         out.append("${literal.value}")
-        out.append(")")
     }
 }
 
@@ -467,7 +578,7 @@ write_return_text :: fn(out: CPrinter, node: CReturn) -> void {
         out.append("VADER_GC_RETURN(")
         out.append(node.snapshot_type)
         out.append(", ")
-        write_expression(out, value)
+        write_value(out, value)
         out.append(");")
         return
     }
@@ -482,7 +593,7 @@ write_return_text :: fn(out: CPrinter, node: CReturn) -> void {
     out.append("return")
     if value != null {
         out.append(" ")
-        write_expression(out, value)
+        write_value(out, value)
     }
     out.append(";")
     if node.pops_frame {
@@ -582,7 +693,7 @@ write_assign :: fn(out: CPrinter, node: CAssign) -> void {
     } else {
         out.append(" = ")
     }
-    write_expression(out, node.value)
+    write_value(out, node.value)
     out.append(";")
 }
 
@@ -636,7 +747,7 @@ write_initializer :: fn(
     column: i64,
     depth: i32,
 ) -> void {
-    text :: text_of(value)
+    text :: initializer_text(value)
     if value is CStringLiterals && !fits(out, text, column + 1) {
         for literal in value.literals {
             out.end_line()
@@ -661,7 +772,7 @@ write_initializer_line :: fn(
 ) -> void = write_laid_out(
     out,
     value,
-    text_of(value),
+    initializer_text(value),
     column,
     depth,
 )
@@ -709,7 +820,7 @@ write_filled :: fn(out: CPrinter, elements: CExpression[], depth: i32) -> void {
     start :: i64(depth) * out.layout.indent_columns
     column := start
     for element in elements {
-        text :: text_of(element)
+        text :: initializer_text(element)
         width :: text.byte_len() + 1
         if column > start && column + 1 + width > out.layout.line_width {
             out.end_line()
@@ -751,6 +862,13 @@ write_element :: fn(out: CPrinter, element: CExpression, depth: i32) -> void {
 fits :: fn(out: CPrinter, text: string, column: i64) -> bool =
     column + text.byte_len() + 1 <= out.layout.line_width
 
+// `value` as the C text of an initializer, on one line: C converts it (`write_value`).
+initializer_text :: fn(value: CExpression) -> string {
+    out :: CPrinter {}
+    write_value(out, value)
+    return out.printed_text()
+}
+
 // `expression` as C text, on one line.
 text_of :: fn(expression: CExpression) -> string {
     out :: CPrinter {}
@@ -758,13 +876,17 @@ text_of :: fn(expression: CExpression) -> string {
     return out.printed_text()
 }
 
-// `expressions` separated by `, `.
-write_list :: fn(out: CPrinter, expressions: CExpression[]) -> void {
+// `expressions` separated by `, `, `converted` when C converts each (`write_value`).
+write_list :: fn(out: CPrinter, expressions: CExpression[], converted: bool) -> void {
     for k in 0..<expressions.len() {
         if k > 0 {
             out.append(", ")
         }
-        write_expression(out, expressions[k])
+        if converted {
+            write_value(out, expressions[k])
+        } else {
+            write_expression(out, expressions[k])
+        }
     }
 }
 
@@ -1002,8 +1124,8 @@ test_text_of_spells_every_expression :: fn() -> void {
             CCast { .types = ["int32_t", "uint32_t"], .value = CLocal { .slot = 2 } },
         ],
     }
-    sum :: CParenthesized { .inner = CBinary { .operator = .Add, .left = value, .right = call } }
-    assert_eq(text_of(sum), "(t3.payload.i + vader_box_i32(7u, (int32_t)(uint32_t) l2))")
+    sum :: CBinary { .operator = .Add, .left = value, .right = call }
+    assert_eq(text_of(sum), "t3.payload.i + vader_box_i32(7u, (int32_t)(uint32_t) l2)")
     assert_eq(
         text_of(
             CUnary {
@@ -1034,6 +1156,61 @@ test_text_of_parenthesises_a_looser_operand :: fn() -> void {
         text_of(CBinary { .operator = .LogicalOr, .left = equality, .right = equality }),
         "l0 == 1 || l0 == 1",
     )
+}
+
+@test
+test_text_of_groups_the_operators_a_reader_has_to_rank :: fn() -> void {
+    local :: CLocal { .slot = 0 }
+    conjunction :: binary(.LogicalAnd, local, local)
+    mask :: binary(.BitAnd, local, verbatim("m"))
+    assert_eq(text_of(binary(.LogicalOr, conjunction, local)), "(l0 && l0) || l0")
+    assert_eq(text_of(binary(.Equal, mask, number(0))), "(l0 & m) == 0")
+    assert_eq(text_of(binary(.BitOr, mask, mask)), "(l0 & m) | (l0 & m)")
+    assert_eq(text_of(binary(.Less, binary(.Add, local, local), local)), "l0 + l0 < l0")
+    assert_eq(text_of(binary(.Equal, binary(.Less, local, local), number(1))), "(l0 < l0) == 1")
+    assert_eq(text_of(binary(.Subtract, local, binary(.Add, local, local))), "l0 - (l0 + l0)")
+}
+
+@test
+test_text_of_parenthesises_a_conditional_operand :: fn() -> void {
+    local :: CLocal { .slot = 0 }
+    choice :: CConditional { .condition = local, .then_value = number(1), .else_value = number(2) }
+    nested :: CConditional { .condition = local, .then_value = number(3), .else_value = choice }
+    assert_eq(text_of(cast("void*", choice)), "(void*) (l0 ? 1 : 2)")
+    assert_eq(text_of(nested), "l0 ? 3 : (l0 ? 1 : 2)")
+}
+
+@test
+test_text_of_parenthesises_a_member_base :: fn() -> void {
+    pointer :: cast("box_t*", CLocal { .slot = 0 })
+    assert_eq(
+        text_of(CMember { .base = pointer, .member = "tag", .arrow = true }),
+        "((box_t*) l0)->tag",
+    )
+    assert_eq(text_of(CIndex { .base = pointer, .index = number(1) }), "((box_t*) l0)[1]")
+}
+
+@test
+test_a_converted_constant_takes_no_suffix :: fn() -> void {
+    one :: CIntegerLiteral { .class = .I64, .value = 1 }
+    wide :: CIntegerLiteral { .class = .I64, .value = 0x8000_0000 }
+    local :: CLocal { .slot = 0 }
+    assert_eq(text_of(binary(.Add, local, one)), "l0 + 1")
+    assert_eq(text_of(binary(.Add, local, wide)), "l0 + INT64_C(2147483648)")
+    assert_eq(text_of(binary(.ShiftLeft, local, one)), "l0 << 1")
+    assert_eq(text_of(cast("uint64_t", one)), "(uint64_t) 1")
+    assert_eq(initializer_text(one), "1")
+    assert_eq(text_of(call("std_io\$read", [one])), "std_io\$read(1)")
+    assert_eq(text_of(call("vader_box_i64", [one])), "vader_box_i64(1)")
+}
+
+@test
+test_a_constant_c_would_type_int_keeps_its_suffix :: fn() -> void {
+    one :: CIntegerLiteral { .class = .I64, .value = 1 }
+    assert_eq(text_of(binary(.ShiftLeft, one, CLocal { .slot = 0 })), "INT64_C(1) << l0")
+    assert_eq(text_of(binary(.Add, one, one)), "INT64_C(1) + INT64_C(1)")
+    assert_eq(text_of(binary(.Add, one, number(1))), "INT64_C(1) + 1")
+    assert_eq(text_of(call("printf", [one])), "printf(INT64_C(1))")
 }
 
 @test

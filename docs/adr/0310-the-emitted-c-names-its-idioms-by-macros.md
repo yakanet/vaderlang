@@ -17,6 +17,12 @@ Reading better must cost nothing: neither in speed, nor in the size of the binar
 - **Each idiom is a macro of `runtime/c/vader.h`**: `VADER_GC_ENTER`, `VADER_GC_RETURN`,
   `VADER_GC_LEAVE`, `VADER_FIELD`, `VADER_NEW`, `VADER_ARRAY_BIND`, `VADER_ARRAY_AT`,
   `VADER_ARRAY_SLOT`. It expands to the statements the emitter wrote out before.
+- **The printer places the parentheses**, by precedence. It adds the ones C does not need
+  where a reader would have to know how C ranks two operators: shifts, bitwise operators, and
+  `&&` inside `||`.
+- **A constant is written bare where C converts it**: assigned, cast, indexed with, next to a
+  64-bit operand, or passed to a function of Vader or of its runtime. It keeps `INT64_C`
+  elsewhere, and in a call to a foreign function, which may be variadic.
 - **The gate is the object file.** A change that only makes the C read better gives the same
   object, byte for byte, with `-O3` and with `-O0`.
 
@@ -30,6 +36,8 @@ Reading better must cost nothing: neither in speed, nor in the size of the binar
 
 - **Inline functions of the runtime.** One that loaded an array element changed the machine
   code, in an optimised build too.
+- **`a != b` for `!(a == b)`.** The C compiler swaps the two branches of the `if`: the code is
+  as good, but it is not the same.
 - **Typed locals** (`Item* found` rather than `void* found`). The collector writes the roots
   through a `void**`: the C compiler may assume that a `T*` is not written that way, and keep
   the old address of an object that moved.

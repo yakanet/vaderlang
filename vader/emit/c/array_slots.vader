@@ -109,12 +109,6 @@ drop_bound_for_local :: fn(s: FnState, slot: i32) -> void {
 
 // ---- array slot access ----------------------------------------------------
 
-// `((vader_array_t*) <pointer>)`: the array header behind a popped
-// `T[]` reference. The slot ops receive the ARRAY (which knows the element
-// type) and deref `->buf` + apply `->offset`
-// internally, so slice views (offset > 0) address the parent's slots correctly.
-// Slot ops are INDEX-addressed (the `[i]` cast applies the element stride),
-// distinct from the byte-offset bytes-Buffer ops. Outer parens bind `->buf`.
 /// Object pointer behind a heap-ref stack value : a `.Ref` is already a
 /// raw `void*` ; an `.Any` (erased) carries it in `.payload.obj`. Every site that
 /// casts a popped ref to a concrete C pointer (array / buffer / fn / ...) routes
@@ -134,9 +128,6 @@ object_pointer :: fn(value: CExpression, val: Bc.ValType) -> CExpression =
     if val == .Ref { value } else { payload(value, "obj") }
 tag_expression :: fn(value: CExpression, val: Bc.ValType) -> CExpression =
     if val == .Ref { pointer_member("vader_obj_header_t*", value, "type_index") } else { CMember { .base = value, .member = "tag" } }
-
-// `(vader_array_t*) pointer`.
-array_pointer :: fn(pointer: CExpression) -> CExpression = cast("vader_array_t*", pointer)
 
 // The absolute slot of the element `index` in the array's buf: `VADER_ARRAY_AT`.
 slot_index :: fn(array: string, index: CExpression) -> CExpression =

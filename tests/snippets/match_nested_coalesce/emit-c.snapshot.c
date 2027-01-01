@@ -21,72 +21,72 @@ static int32_t snippet$classify(int32_t l0) {
 	int32_t l1;
 	bool l2;
 	int32_t t0;
-	if ((l0 >= INT32_C(0))) {
-		l2 = (l0 < INT32_C(10));
+	if (l0 >= 0) {
+		l2 = l0 < 10;
 	} else {
 		l2 = false;
 	}
 	if (l2) {
-		if (l0 == INT32_C(0)) {
+		if (l0 == 0) {
 			l2 = true;
 		} else {
-			l2 = l0 == INT32_C(2);
+			l2 = l0 == 2;
 		}
 		if (l2) {
 			l2 = true;
 		} else {
-			l2 = l0 == INT32_C(4);
+			l2 = l0 == 4;
 		}
 		if (l2) {
 			l2 = true;
 		} else {
-			l2 = l0 == INT32_C(6);
+			l2 = l0 == 6;
 		}
 		if (l2) {
 			l2 = true;
 		} else {
-			l2 = l0 == INT32_C(8);
+			l2 = l0 == 8;
 		}
 		if (l2) {
-			l1 = INT32_C(1);
+			l1 = 1;
 		} else {
-			l1 = INT32_C(2);
+			l1 = 2;
 		}
 		return l1;
 	}
-	if ((l0 >= INT32_C(10))) {
-		l2 = (l0 <= INT32_C(19));
+	if (l0 >= 10) {
+		l2 = l0 <= 19;
 	} else {
 		l2 = false;
 	}
 	if (l2) {
-		if ((l0 < INT32_C(15))) {
-			if (l0 == INT32_C(10)) {
+		if (l0 < 15) {
+			if (l0 == 10) {
 				l2 = true;
 			} else {
-				l2 = l0 == INT32_C(11);
+				l2 = l0 == 11;
 			}
 			if (l2) {
-				l1 = INT32_C(3);
+				l1 = 3;
 			} else {
-				l1 = INT32_C(4);
+				l1 = 4;
 			}
-		} else if (l0 == INT32_C(19)) {
-			l1 = INT32_C(6);
+		} else if (l0 == 19) {
+			l1 = 6;
 		} else {
-			l1 = INT32_C(5);
+			l1 = 5;
 		}
 	} else {
-		if ((l0 >= INT32_C(20))) {
-			l2 = (l0 <= INT32_C(29));
+		if (l0 >= 20) {
+			l2 = l0 <= 29;
 		} else {
 			l2 = false;
 		}
 		if (l2) {
-			t0 = vader_chk_sub(u8, (l0 & INT32_C(255)), INT32_C(20));
+			t0 = vader_chk_sub(u8, l0 & 255, 20);
 			l1 = t0;
 		} else {
-			l1 = INT32_C(-1);
+			l1 = -1;
 		}
 	}
 	return l1;
@@ -94,14 +94,14 @@ static int32_t snippet$classify(int32_t l0) {
 
 static int32_t snippet$sign(int32_t l0) {
 	int32_t l1;
-	if ((l0 > INT32_C(0))) {
-		l1 = INT32_C(1);
+	if (l0 > 0) {
+		l1 = 1;
 		return l1;
 	}
-	if ((l0 < INT32_C(0))) {
-		l1 = INT32_C(-1);
+	if (l0 < 0) {
+		l1 = -1;
 	} else {
-		l1 = INT32_C(0);
+		l1 = 0;
 	}
 	return l1;
 }
@@ -109,33 +109,33 @@ static int32_t snippet$sign(int32_t l0) {
 static int32_t snippet$main(void) {
 	int32_t l0, l1, l2;
 	int32_t t0;
-	t0 = snippet$classify(INT32_C(4));
-	l0 = vader_chk_mul(i32, t0, INT32_C(2));
-	t0 = snippet$classify(INT32_C(7));
-	l1 = vader_chk_mul(i32, t0, INT32_C(3));
+	t0 = snippet$classify(4);
+	l0 = vader_chk_mul(i32, t0, 2);
+	t0 = snippet$classify(7);
+	l1 = vader_chk_mul(i32, t0, 3);
 	l0 = vader_chk_add(i32, l0, l1);
-	t0 = snippet$classify(INT32_C(11));
-	l1 = vader_chk_mul(i32, t0, INT32_C(5));
+	t0 = snippet$classify(11);
+	l1 = vader_chk_mul(i32, t0, 5);
 	l0 = vader_chk_add(i32, l0, l1);
-	t0 = snippet$classify(INT32_C(12));
-	l1 = vader_chk_mul(i32, t0, INT32_C(7));
+	t0 = snippet$classify(12);
+	l1 = vader_chk_mul(i32, t0, 7);
 	l0 = vader_chk_add(i32, l0, l1);
-	t0 = snippet$classify(INT32_C(17));
-	l1 = vader_chk_mul(i32, t0, INT32_C(11));
+	t0 = snippet$classify(17);
+	l1 = vader_chk_mul(i32, t0, 11);
 	l0 = vader_chk_add(i32, l0, l1);
-	t0 = snippet$classify(INT32_C(19));
-	l1 = vader_chk_mul(i32, t0, INT32_C(13));
+	t0 = snippet$classify(19);
+	l1 = vader_chk_mul(i32, t0, 13);
 	l0 = vader_chk_add(i32, l0, l1);
-	t0 = snippet$classify(INT32_C(25));
-	l1 = vader_chk_mul(i32, t0, INT32_C(17));
+	t0 = snippet$classify(25);
+	l1 = vader_chk_mul(i32, t0, 17);
 	l0 = vader_chk_add(i32, l0, l1);
-	t0 = snippet$classify(INT32_C(99));
-	l1 = vader_chk_mul(i32, t0, INT32_C(19));
+	t0 = snippet$classify(99);
+	l1 = vader_chk_mul(i32, t0, 19);
 	l0 = vader_chk_add(i32, l0, l1);
-	l1 = snippet$sign(INT32_C(8));
-	l2 = snippet$sign(INT32_C(-8));
+	l1 = snippet$sign(8);
+	l2 = snippet$sign(-8);
 	l1 = vader_chk_add(i32, l1, l2);
-	l2 = snippet$sign(INT32_C(0));
+	l2 = snippet$sign(0);
 	l1 = vader_chk_add(i32, l1, l2);
 	l0 = vader_chk_add(i32, l0, l1);
 	return l0;

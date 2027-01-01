@@ -31,7 +31,7 @@ emit_type_check :: fn(s: FnState, op: Bc.TypeCheck) -> void {
     for id in type_ids {
         parts.push(one_variant_check(s, tag_of(v), id))
     }
-    push_expr(s, .Bool, either_of(parts))
+    push_expr(s, .Bool, any_of(parts))
 }
 
 // `<v> is` one of `type_ids`, `v` held as a pointer: `null` is `NULL`, and any other
@@ -49,17 +49,9 @@ pointer_type_check :: fn(s: FnState, v: StackVal, type_ids: i32[]) -> CExpressio
     }
     if headers.len() > 0 {
         not_null :: binary(.NotEqual, pointer, NULL_POINTER)
-        parts.push(CParenthesized { .inner = binary(.LogicalAnd, not_null, either_of(headers)) })
+        parts.push(binary(.LogicalAnd, not_null, any_of(headers)))
     }
-    return either_of(parts)
-}
-
-// `parts` ORed, parenthesised when there are several.
-either_of :: fn(parts: CExpression[]) -> CExpression {
-    if parts.len() == 1 {
-        return parts[0]
-    }
-    return CParenthesized { .inner = any_of(parts) }
+    return any_of(parts)
 }
 
 // The C bool expr for `<value> is <single type_id>`, over the value's tag : a trait ref expands to a
@@ -83,10 +75,10 @@ tag_equals :: fn(tag: CExpression, type_id: i32) -> CExpression =
 /// like `Error` carry their own tag) plus every struct or array type implementing
 /// the trait (the module's `impl_table`).
 trait_check_expr :: fn(ctx: EmitCtx, tag_expr: CExpression, trait_name: string, ref_type_index: i32) -> CExpression {
-    parts: CExpression[*]: [CParenthesized { .inner = tag_equals(tag_expr, ref_type_index) }]
+    parts: CExpression[*]: [tag_equals(tag_expr, ref_type_index)]
     for entry in ctx.module.impl_table {
         if entry.trait_name == trait_name {
-            parts.push(CParenthesized { .inner = tag_equals(tag_expr, entry.type_index) })
+            parts.push(tag_equals(tag_expr, entry.type_index))
         }
     }
     return any_of(parts)

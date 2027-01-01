@@ -13,12 +13,8 @@ emit_buffer_new :: fn(s: FnState) -> void {
     // stamps it), NOT `op.type_id`: the GC sizes the copy of a moved object off
     // its header, and a wrong index would corrupt the bytes when a collection
     // moves the buffer.
-    push_into_temporary(s, cast("void*", call("vader_buffer_new", [as_size(size)])), .Ref)
+    push_into_temporary(s, call("vader_buffer_new", [as_size(size)]), .Ref)
 }
-
-/// `(vader_buffer_t*) <pointer>`: the buffer pointer behind a popped
-/// reference (raw or boxed), shared by the load / store / copy emitters.
-buffer_pointer :: fn(v: StackVal) -> CExpression = cast("vader_buffer_t*", object_pointer_of(v))
 
 // `(size_t) v`.
 as_size :: fn(value: StackVal) -> CExpression = cast("size_t", expression_of(value))
@@ -29,7 +25,11 @@ as_size :: fn(value: StackVal) -> CExpression = cast("size_t", expression_of(val
 emit_buffer_load_u8 :: fn(s: FnState) -> void {
     off :: pop(s)
     obj :: pop(s)
-    push_into_temporary(s, call("vader_buffer_load_u8", [buffer_pointer(obj), as_size(off)]), .I32)
+    push_into_temporary(
+        s,
+        call("vader_buffer_load_u8", [object_pointer_of(obj), as_size(off)]),
+        .I32,
+    )
 }
 
 /// `store_u8`: pop `obj` + `off` + `value` and write the byte. No write
@@ -42,7 +42,7 @@ emit_buffer_store_u8 :: fn(s: FnState) -> void {
         s,
         call(
             "vader_buffer_store_u8",
-            [buffer_pointer(obj), as_size(off), cast("uint8_t", expression_of(value))],
+            [object_pointer_of(obj), as_size(off), cast("uint8_t", expression_of(value))],
         ),
     )
 }
@@ -60,9 +60,9 @@ emit_memory_copy :: fn(s: FnState) -> void {
         call(
             "vader_buffer_memory_copy",
             [
-                buffer_pointer(dst),
+                object_pointer_of(dst),
                 as_size(dst_off),
-                buffer_pointer(src),
+                object_pointer_of(src),
                 as_size(src_off),
                 as_size(n),
             ],
@@ -80,7 +80,7 @@ emit_buffer_to_string :: fn(s: FnState) -> void {
     obj :: pop(s)
     push_into_temporary(
         s,
-        call("vader_buffer_intern_string", [buffer_pointer(obj), as_size(len)]),
+        call("vader_buffer_intern_string", [object_pointer_of(obj), as_size(len)]),
         .String,
     )
 }
@@ -96,7 +96,7 @@ emit_buffer_write_string :: fn(s: FnState) -> void {
         s,
         call(
             "vader_buffer_write_string",
-            [buffer_pointer(obj), as_size(off), operand_as(s, str, .String)],
+            [object_pointer_of(obj), as_size(off), operand_as(s, str, .String)],
         ),
     )
 }

@@ -16,7 +16,7 @@ const vader_type_info_t vader_type_info_table[3] = { 0 };
 const size_t vader_type_info_count = 3;
 
 static int32_t snippet$main(void) {
-	return INT32_C(42);
+	return 42;
 }
 
 int main(int argc, char** argv) {

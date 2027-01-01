@@ -289,7 +289,7 @@ signedness_assert :: fn(
         return null
     }
     minus_one :: CCastToTypeOf { .model = null_member(c_name, c_field), .value = number(-1) }
-    negative :: CParenthesized { .inner = binary(.Less, minus_one, number(0)) }
+    negative :: binary(.Less, minus_one, number(0))
     want :: number(if is_unsigned_val(v) { 0 } else { 1 })
     return static_assert(binary(.Equal, negative, want), "${c_name}.${c_field} signedness")
 }
@@ -328,7 +328,7 @@ push_member_copies :: fn(
         v_member :: CMember { .base = v_expr, .member = field_c_name(f.name), .arrow = true }
         nested :: nested_mirror(f, types)
         if nested != null {
-            inner :: CParenthesized { .inner = cast("${struct_c_name(nested.name)}*", v_member) }
+            inner :: cast("${struct_c_name(nested.name)}*", v_member)
             push_member_copies(types, nested.fields, c_member, inner, into_c, out, depth + 1)
             continue
         }
@@ -408,7 +408,7 @@ push_array_write_backs :: fn(
         v_member :: CMember { .base = v_expr, .member = field_c_name(f.name), .arrow = true }
         nested :: nested_mirror(f, types)
         if nested != null {
-            inner :: CParenthesized { .inner = cast("${struct_c_name(nested.name)}*", v_member) }
+            inner :: cast("${struct_c_name(nested.name)}*", v_member)
             push_array_write_backs(types, nested.fields, c_member, inner, into, depth + 1)
             continue
         }
@@ -450,7 +450,7 @@ push_resource_copy :: fn(
     types: BcType[], resource: BcStruct, c_member: CExpression, v_member: CExpression,
     into_c: bool, out: CStatement[*],
 ) -> void {
-    holder :: CParenthesized { .inner = cast("${struct_c_name(resource.name)}*", v_member) }
+    holder :: cast("${struct_c_name(resource.name)}*", v_member)
     address_field :: resource.fields[resource_address_rank(resource)]
     address :: CMember { .base = holder, .member = "f_${address_field.name}", .arrow = true }
     tag :: nullable_variant(types, address_field.type_index, .Pointer)
@@ -470,7 +470,7 @@ pointer_copy :: fn(
     c_member: CExpression, box: CExpression, pointer: CExpression, tag: i32, into_c: bool,
 ) -> CStatement {
     if into_c {
-        cast_pointer :: CCastToTypeOf { .model = c_member, .value = CParenthesized { .inner = pointer } }
+        cast_pointer :: CCastToTypeOf { .model = c_member, .value = pointer }
         return CAssign { .target = c_member, .value = cast_pointer }
     }
     return CAssign { .target = box, .value = null_or(c_member, box_expr(c_member, .Pointer, tag)) }
@@ -1429,7 +1429,7 @@ user_extern_shim :: fn(imp: BcImport, types: BcType[]) -> CStatement[*] {
             vader_ty :: struct_c_name(bc_struct_name(types, sig.param_types[j]))
             fields :: bc_struct_fields(types, sig.param_types[j])
             spilled :: verbatim("p${j}")
-            object :: CParenthesized { .inner = cast("${vader_ty}*", a) }
+            object :: cast("${vader_ty}*", a)
             // ZERO-INITIALISED. A mirror may be a PREFIX, and where C READS the
             // members it does not name are still passed to the callee: from the
             // stack, uninitialised, if this is left bare. Zero is not necessarily

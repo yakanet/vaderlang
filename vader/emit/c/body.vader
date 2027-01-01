@@ -183,7 +183,7 @@ unbox_expr :: fn(value: CExpression, target: ValType) -> CExpression = match tar
     .Void  -> verbatim("((void) 0)")
     // Rides in the INTEGER payload, never `obj` : the GC must not follow a
     // foreign address, and going through `payload.i` makes that structural.
-    .Pointer -> CParenthesized { .inner = cast("void*", cast("intptr_t", payload(value, "i"))) }
+    .Pointer -> cast("void*", cast("intptr_t", payload(value, "i")))
     // Narrowing a box to a concrete ref extracts its object pointer.
     .Ref   -> payload(value, "obj")
     .Any   -> value
@@ -192,9 +192,9 @@ unbox_expr :: fn(value: CExpression, target: ValType) -> CExpression = match tar
 /// `box.payload.<field>`.
 payload :: fn(box: CExpression, field: string) -> CExpression = CMember { .base = box, .member = "payload.${field}" }
 
-/// `((type) box.payload.<field>)`.
+/// `(type) box.payload.<field>`.
 payload_cast :: fn(type: string, box: CExpression, field: string) -> CExpression =
-    CParenthesized { .inner = cast(type, payload(box, field)) }
+    cast(type, payload(box, field))
 
 /// C expression boxing `value` (a `val`-typed value) into a `vader_box_t`
 /// tagged `type_index`: the inverse of `unbox_expr`. Each width routes to
@@ -310,7 +310,7 @@ coerce_expr :: fn(types: BcType[], value: CExpression, from: ValType, to: ValTyp
 
 /// `(to) (from) value`: convert through `from` first, as `emit_convert` does.
 /// A literal of `from`'s own class takes one cast : `(uint64_t) 0`, not
-/// `(uint64_t) (int64_t) INT64_C(0)` ; C converts the constant the same way,
+/// `(uint64_t) (int64_t) 0` ; C converts the constant the same way,
 /// negative values included. A literal re-read as another class (an `i32`
 /// constant taken as `u32`) keeps both casts : the inner one truncates.
 ///
@@ -318,8 +318,8 @@ coerce_expr :: fn(types: BcType[], value: CExpression, from: ValType, to: ValTyp
 /// @param from   its current stack class.
 /// @param to     the destination class.
 scalar_cast :: fn(value: CExpression, from: ValType, to: ValType) -> CExpression {
-    if value is CIntegerLiteral && value.class == from && !is_most_negative(value) {
-        return cast(c_type_for_val_bare(to), verbatim("${value.value}"))
+    if value is CIntegerLiteral && value.class == from {
+        return cast(c_type_for_val_bare(to), value)
     }
     return cast(c_type_for_val_bare(to), cast(c_type_for_val_bare(from), value))
 }

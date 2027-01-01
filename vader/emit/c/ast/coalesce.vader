@@ -236,7 +236,6 @@ scan_expression :: fn(expression: CExpression, usage: TemporaryUsage) -> void {
         }
         is CUnary                               -> scan_expression(expression.operand, usage)
         is CAddressOf                           -> scan_expression(expression.operand, usage)
-        is CParenthesized                       -> scan_expression(expression.inner, usage)
         is CMember                              -> scan_expression(expression.base, usage)
         is CIndex                               -> {
             scan_expression(expression.base, usage)

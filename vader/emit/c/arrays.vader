@@ -217,10 +217,10 @@ emit_array_push :: fn(s: FnState, op: Bc.ArrayPush) -> void {
     helper :: push_helper_for(kind)
     fill :: typed_array_fill_for(kind)
     if helper == null || fill == null {
-        emit_boxed_push(s, types[op.type_id], array_pointer(obj), value)
+        emit_boxed_push(s, types[op.type_id], obj, value)
         return
     }
-    evaluate(s, call(helper, [array_pointer(obj), coerced_as(s, value, fill.val)]))
+    evaluate(s, call(helper, [obj, coerced_as(s, value, fill.val)]))
 }
 
 // The append to a `.Ref` / `.Boxed` element. A concrete-ref or ref-only-union
@@ -246,7 +246,7 @@ boxed_push_helper :: fn(value: StackVal) -> string =
 /// buf deref: the length lives on the header, which is the live gc_root).
 emit_array_len :: fn(s: FnState) -> void {
     arr :: pop(s)
-    push_into_temporary(s, call("vader_array_length", [array_pointer(object_pointer_of(arr))]), .I64)
+    push_into_temporary(s, call("vader_array_length", [object_pointer_of(arr)]), .I64)
 }
 
 // `(int64_t) v` : a count, an offset or a slice bound the array runtime clamps at 0.
@@ -265,7 +265,7 @@ emit_array_slice :: fn(s: FnState, op: Bc.ArraySlice) -> void {
         arr_buf,
         call(
             "vader_array_slice",
-            [array_pointer(object_pointer_of(arr)), as_count(lo), as_count(hi)],
+            [object_pointer_of(arr), as_count(lo), as_count(hi)],
         ),
     )
     push_object(s, verbatim(arr_buf))
@@ -336,7 +336,7 @@ emit_array_repeat :: fn(s: FnState) -> void {
         s,
         "vader_array_t*",
         arr_buf,
-        call("vader_array_repeat", [array_pointer(object_pointer_of(src)), as_count(n)]),
+        call("vader_array_repeat", [object_pointer_of(src), as_count(n)]),
     )
     push_object(s, verbatim(arr_buf))
 }
@@ -350,7 +350,7 @@ emit_array_push_all :: fn(s: FnState) -> void {
         s,
         call(
             "vader_array_push_all",
-            [array_pointer(object_pointer_of(dst)), array_pointer(object_pointer_of(src))],
+            [object_pointer_of(dst), object_pointer_of(src)],
         ),
     )
 }
@@ -369,9 +369,9 @@ emit_array_copy :: fn(s: FnState) -> void {
         call(
             "vader_array_copy",
             [
-                array_pointer(object_pointer_of(src)),
+                object_pointer_of(src),
                 as_count(src_start),
-                array_pointer(object_pointer_of(dst)),
+                object_pointer_of(dst),
                 as_count(dst_start),
                 as_count(len),
             ],
@@ -386,7 +386,7 @@ emit_array_remove_last :: fn(s: FnState) -> void {
     arr :: pop(s)
     push_into_temporary(
         s,
-        call("vader_array_remove_last", [array_pointer(object_pointer_of(arr))]),
+        call("vader_array_remove_last", [object_pointer_of(arr)]),
         .Any,
     )
 }
@@ -394,7 +394,7 @@ emit_array_remove_last :: fn(s: FnState) -> void {
 /// `arr.clear()`: pop an array ; set its length to 0. Statement-form.
 emit_array_clear :: fn(s: FnState) -> void {
     arr :: pop(s)
-    evaluate(s, call("vader_array_clear", [array_pointer(object_pointer_of(arr))]))
+    evaluate(s, call("vader_array_clear", [object_pointer_of(arr)]))
 }
 
 /// Element BcType index of array type `type_index` (the `BcArray.element`),

@@ -73,7 +73,7 @@ fn_symbol_name :: fn(fns: Bc.BcFunction[], index: i32) -> string {
 /// `fn.ref`: push a raw pointer to the fn's static trampoline value. The
 /// trampoline (`vader_fn_static_N`) is emitted by `emit_fn_trampolines`.
 emit_fn_ref :: fn(s: FnState, op: Bc.FnRef) -> void {
-    push_object(
+    push_static_object(
         s,
         address_of(
             verbatim(
