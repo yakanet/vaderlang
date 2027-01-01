@@ -26,7 +26,9 @@ export ModuleServer :: struct {
 
 /// The module stages of the compiler for a load whose modules are searched in
 /// `bases`: the WIT stage, looking in the toolchain's `runtime/` first, then in
-/// the `wit/` folder of each root.
+/// the `wit/` folder of each root. Two bases may spell one folder apart, the entry's
+/// as the command line wrote it and the project's absolute: it is one root, spelled
+/// as the first does.
 ///
 /// @param bases  the roots of the load (`SearchRoots.paths`).
 /// @param wit    the WIT stage, which keeps the packages it read: a fresh one for
@@ -36,7 +38,7 @@ export module_server_for :: fn(bases: IncludePath[], wit: WitStage = WitStage {}
     seen :: Set<string> {}
     for base in bases {
         path :: "${base.dir.trim_suffix("/")}/wit"
-        if seen.add(path) {
+        if seen.add(normalized_path(path)) {
             roots.push(ModuleRoot { .path })
         }
     }
@@ -113,4 +115,17 @@ LoadFiles implements BuildFiles {
     )
 
     list_folder :: fn(self, path: string) -> string[*] | IOError = read_dir(path)
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+@test
+test_a_wit_folder_two_bases_spell_apart_is_one_root :: fn() -> void {
+    bases :: ["app", "./app/", absolute_path("app")].map((dir) -> plain_root(dir, .Build))
+    paths :: module_server_for(bases.collect()).roots.filter((r) -> !r.of_toolchain)
+        .map((r) -> r.path)
+        .collect()
+    assert_eq(paths, ["app/wit"])
 }
