@@ -1,5 +1,5 @@
 // Programs built with `--target=browser-wasm32`, each in the page beside its source, in a
-// headless Chrome. `vader` is the one the repository builds.
+// headless browser. `vader` is the one the repository builds.
 
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -180,7 +180,9 @@ describe('what a page calls of a program', () => {
 		assert.deepEqual(await page.evaluate('errors'), []);
 		await with_app("await app.fail_later('nobody waits')");
 		await page.until('errors.length > 0');
-		assert.deepEqual(await page.evaluate('errors'), ['Uncaught Error: vader: panic: nobody waits']);
+		// Chrome alone starts the message with `Uncaught`.
+		const errors: string[] = await page.evaluate('errors');
+		assert.deepEqual(errors.map((error) => error.replace(/^Uncaught /, '')), ['Error: vader: panic: nobody waits']);
 	});
 });
 
@@ -201,7 +203,6 @@ main :: fn() -> i32 {
 	const page = in_page(folder, `--out=${folder}/app.wasm`, `${folder}/main.vader`);
 
 	test('is downloaded once, and finds its files from the folder it starts in', async () => {
-		await page.until("location.protocol === 'http:' && document.readyState === 'complete'");
 		const printed = await page.evaluate(`import('/app.js').then(async ({ start }) => {
 			const decoder = new TextDecoder();
 			let text = '';

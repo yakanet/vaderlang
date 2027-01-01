@@ -1,4 +1,4 @@
-// The raycaster played in the page of its example, on the built site, in a headless Chrome.
+// The raycaster played in the page of its example, on the built site, in a headless browser.
 //
 //   npm run build && npm test
 
@@ -23,10 +23,6 @@ beforeEach(async () => {
 });
 afterEach(() => page?.close());
 
-const press = async (code: string, key: string) => {
-	for (const type of ['keyDown', 'keyUp']) await page.command('Input.dispatchKeyEvent', { type, code, key });
-};
-
 /** The programs the page downloaded. */
 const downloads = () =>
 	page.evaluate(`performance.getEntriesByType('resource').map(({ name }) => name).filter((name) => name.endsWith('.wasm'))`);
@@ -42,7 +38,7 @@ test('nothing of the game is downloaded before the click, which starts it', asyn
 	await play();
 	assert.match((await downloads()).join(), /\/raycaster\.[^/]+\.wasm$/);
 	const title = await page.evaluate(`${CANVAS}.toDataURL()`);
-	await press('Enter', 'Enter');
+	await page.tab.keyboard.press('Enter');
 	await page.until(`${CANVAS}.toDataURL() !== ${JSON.stringify(title)}`);
 });
 
@@ -51,16 +47,16 @@ test('the page keeps its keys until the game has the focus', async () => {
 		window.taken = [];
 		document.addEventListener('keydown', (event) => taken.push(event.defaultPrevented));`);
 	await play();
-	await press('ArrowDown', 'ArrowDown');
+	await page.tab.keyboard.press('ArrowDown');
 	assert.deepEqual(await page.evaluate('taken'), [true]);
 	await page.evaluate('document.activeElement.blur()');
-	await press('ArrowDown', 'ArrowDown');
+	await page.tab.keyboard.press('ArrowDown');
 	assert.deepEqual(await page.evaluate('taken'), [true, false]);
 });
 
 test('the picture is back once the player leaves', async () => {
 	await play();
-	await press('Escape', 'Escape');
+	await page.tab.keyboard.press('Escape');
 	await page.until(`${PLAY} !== null`);
 	assert.equal(await page.evaluate(`document.querySelector('[role="alert"]')`), null);
 	await play();

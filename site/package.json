@@ -21,6 +21,7 @@
 		"@sveltejs/vite-plugin-svelte": "7.2.0",
 		"@types/node": "22.20.5",
 		"marked": "18.1.1",
+		"playwright": "1.66.1",
 		"shiki": "4.5.0",
 		"svelte": "5.57.1",
 		"svelte-check": "4.6.0",

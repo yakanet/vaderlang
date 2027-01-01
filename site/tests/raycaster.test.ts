@@ -1,10 +1,10 @@
-// The raycaster of `examples/`, built for a page and played in a headless Chrome.
+// The raycaster of `examples/`, built for a page and played in a headless browser.
 
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after, afterEach, before, beforeEach, describe, test } from 'node:test';
-import { Page, serve } from './browser.ts';
+import { IS_CHROMIUM, Page, serve } from './browser.ts';
 import { build, copy_of, REPO } from './vader.ts';
 
 const folder = copy_of('examples/raycaster');
@@ -22,19 +22,8 @@ after(() => {
 });
 beforeEach(async () => {
 	page = await Page.open(`${site.url}/`);
-	await page.until("document.getElementById('play') !== null && document.readyState === 'complete'");
 });
 afterEach(() => page?.close());
-
-/** Press the key at the place `code`, which types `key`, or let it go. */
-const key = (type: 'keyDown' | 'keyUp', code: string, typed: string) =>
-	page.command('Input.dispatchKeyEvent', { type, code, key: typed });
-
-/** Press a key and let it go at once. */
-async function tap(code: string, typed: string) {
-	await key('keyDown', code, typed);
-	await key('keyUp', code, typed);
-}
 
 /** Wait until the game showed `count` more pictures. */
 const frames = (count: number) =>
@@ -118,7 +107,7 @@ async function open_title() {
 /** Start the game, past its title. */
 async function start_playing() {
 	await open_title();
-	await tap('Enter', 'Enter');
+	await page.tab.keyboard.press('Enter');
 	await frames(3);
 }
 
@@ -162,21 +151,21 @@ describe('the game', () => {
 	test('walks once its title is passed, and stops at the pause', async () => {
 		/** Hold the key that walks for ten frames. */
 		const walk = async () => {
-			await key('keyDown', 'KeyW', 'w');
+			await page.tab.keyboard.down('KeyW');
 			await frames(10);
-			await key('keyUp', 'KeyW', 'w');
+			await page.tab.keyboard.up('KeyW');
 			await frames(3);
 		};
 		await open_title();
 		await walk();
-		await tap('Enter', 'Enter');
+		await page.tab.keyboard.press('Enter');
 		await frames(3);
 		const from = await player();
 		assert.ok(Math.abs(from[0] - 12.5) < 1, `the title let the player walk to ${from}`);
-		await tap('Escape', 'Escape');
+		await page.tab.keyboard.press('Escape');
 		await frames(3);
 		await walk();
-		await tap('Escape', 'Escape');
+		await page.tab.keyboard.press('Escape');
 		await frames(3);
 		assert.deepEqual(await player(), from);
 		await walk();
@@ -186,8 +175,8 @@ describe('the game', () => {
 	test('walks on a diagonal with two keys', async () => {
 		await start_playing();
 		const from = await player();
-		await key('keyDown', 'KeyW', 'w');
-		await key('keyDown', 'KeyD', 'd');
+		await page.tab.keyboard.down('KeyW');
+		await page.tab.keyboard.down('KeyD');
 		await until_diagonal(from);
 	});
 
@@ -196,12 +185,12 @@ describe('the game', () => {
 		const title = await texts();
 		assert.ok(title.includes('VADER RAYCASTER') && title.includes('Enter: play   Esc: quit'), title.join('|'));
 		assert.ok(title.some((text) => / FPS$/.test(text)), title.join('|'));
-		await tap('Enter', 'Enter');
+		await page.tab.keyboard.press('Enter');
 		await frames(3);
 		const playing = await texts();
 		assert.ok(['100', '40', '10 / 10'].every((count) => playing.includes(count)), playing.join('|'));
 		assert.ok(playing.some((text) => text.startsWith('WASD')), playing.join('|'));
-		await tap('Escape', 'Escape');
+		await page.tab.keyboard.press('Escape');
 		await frames(3);
 		assert.ok((await texts()).includes('PAUSED'));
 	});
@@ -217,18 +206,18 @@ describe('the game', () => {
 		await page.evaluate(`
 			Element.prototype.requestFullscreen = async function () { window.filled = this.id; };
 			HTMLAnchorElement.prototype.click = function () { window.saved = this.download; };`);
-		await tap('KeyF', 'f');
+		await page.tab.keyboard.press('KeyF');
 		await page.until("window.filled === 'game'");
-		await tap('KeyP', 'p');
+		await page.tab.keyboard.press('KeyP');
 		await page.until("window.saved === 'raycaster.png'");
 		const [x] = await player();
-		await key('keyDown', 'KeyW', 'w');
+		await page.tab.keyboard.down('KeyW');
 		await until_player((now) => now >= x + 4);
 	});
 
 	test('gives the page back once the player leaves', async () => {
 		await open_title();
-		await tap('Escape', 'Escape');
+		await page.tab.keyboard.press('Escape');
 		await page.until("!document.getElementById('menu').hidden");
 		assert.equal(await page.evaluate("document.querySelector('canvas')"), null);
 		assert.equal(await page.evaluate("document.getElementById('problem').textContent"), '');
@@ -237,17 +226,15 @@ describe('the game', () => {
 });
 
 describe('a touch screen', () => {
-	const touch = (type: string, ...touchPoints: object[]) => page.command('Input.dispatchTouchEvent', { type, touchPoints });
-
 	beforeEach(async () => {
-		await page.command('Emulation.setDeviceMetricsOverride', { width: 800, height: 400, deviceScaleFactor: 2, mobile: true });
-		await page.command('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+		await page.close();
+		page = await Page.open(`${site.url}/`, { viewport: { width: 800, height: 400 }, deviceScaleFactor: 2, hasTouch: true });
 	});
 
 	/** Touch the element `selector`, and lift the finger. */
 	async function tap_on(selector: string) {
-		await touch('touchStart', { ...(await middle_of(selector)), id: 0 });
-		await touch('touchEnd');
+		const { x, y } = await middle_of(selector);
+		await page.tab.touchscreen.tap(x, y);
 		await frames(3);
 	}
 
@@ -273,16 +260,20 @@ describe('a touch screen', () => {
 		assert.deepEqual(await picture(), { size: '640x360', frame_rate: 232 });
 	});
 
-	test('is played with two fingers', async () => {
+	// Playwright has one finger: several take the protocol of Chromium.
+	test('is played with two fingers', { skip: !IS_CHROMIUM }, async () => {
+		const protocol = await page.tab.context().newCDPSession(page.tab);
+		const touch = (...touchPoints: { x: number; y: number; id: number }[]) =>
+			protocol.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints });
 		await open_title();
 		await tap_on('.enter');
 		const from = await player();
 		const pad = await middle_of('.pad');
 		const thumb = { x: pad.x + 30, y: pad.y - 30, id: 0 };
-		await touch('touchStart', thumb);
+		await touch(thumb);
 		await until_diagonal(from);
 		// The map goes while the thumb still walks.
-		await touch('touchStart', thumb, { ...(await middle_of('.map')), id: 1 });
+		await touch(thumb, { ...(await middle_of('.map')), id: 1 });
 		await frames(5);
 		assert.ok(Number.isNaN((await player())[0] ?? NaN));
 	});
@@ -329,7 +320,7 @@ describe('the input of a frame', () => {
 	});
 });
 
-// A headless Chrome holds no mouse: these tests stand in for the browser, which gives the
+// A headless browser holds no mouse: these tests stand in for the browser, which gives the
 // mouse to the canvas and takes it back.
 describe('the mouse', () => {
 	const with_lock = (body: string) =>

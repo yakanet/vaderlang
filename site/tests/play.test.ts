@@ -1,4 +1,4 @@
-// The playground of the built site, in a headless Chrome.
+// The playground of the built site, in a headless browser.
 //
 //   npm run build && npm test
 

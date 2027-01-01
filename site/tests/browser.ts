@@ -1,27 +1,38 @@
-// A headless Chrome on a folder: a server of it under a base path, and a page driven
-// over the DevTools protocol.
+// A headless browser on a folder: a server of it under a base path, and a page that Playwright
+// drives.
 //
-// `CHROME` names the browser when it is not where its installer puts it.
+// `PAGE_BROWSER` names the browser: `chrome`, the default, or `msedge`, where their installers
+// put them, or `firefox` or `webkit`, which `npx playwright install firefox webkit` downloads.
 
 import type { AddressInfo } from 'node:net';
-import { spawn, type ChildProcess } from 'node:child_process';
-import fs from 'node:fs';
 import http from 'node:http';
-import os from 'node:os';
+import fs from 'node:fs';
 import path from 'node:path';
+import { after } from 'node:test';
+import { setTimeout as pause } from 'node:timers/promises';
+import { chromium, firefox, webkit, type Browser, type BrowserContextOptions, type Page as Tab } from 'playwright';
 import { file_at, send_file } from '../static_files.ts';
 
 /** The built site. */
 export const BUILD = path.resolve(import.meta.dirname, '../build');
-const BROWSERS = [
-	process.env.CHROME ?? '',
-	'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-	'/usr/bin/google-chrome',
-	'/usr/bin/chromium'
-];
-/** The first start of Chrome on a machine reads all of it from the disk, which a CI runner can take long over. */
-const OPENING_LIMIT = 60_000;
-const pause = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+
+const BROWSER = process.env.PAGE_BROWSER ?? 'chrome';
+/** Whether the browser is one of those made from Chromium. */
+export const IS_CHROMIUM = ['chrome', 'msedge'].includes(BROWSER);
+
+function launch(): Promise<Browser> {
+	if (IS_CHROMIUM) return chromium.launch({ channel: BROWSER });
+	if (BROWSER === 'firefox') return firefox.launch();
+	if (BROWSER === 'webkit') return webkit.launch();
+	throw new Error(`no browser \`${BROWSER}\`: PAGE_BROWSER is chrome, msedge, firefox or webkit`);
+}
+
+/** The browser of this process, once a page asked for it. */
+let started: Promise<Browser> | undefined;
+after(async () => (await started)?.close());
+
+/** How long a page may take, in milliseconds: one program of the tutorial computes for seconds. */
+const WAITING_LIMIT = 30_000;
 
 /**
  * Serve `folder` under `base`, with its `404.html` for a path it does not have, as the host
@@ -44,98 +55,48 @@ export function serve(folder: string, base = ''): Promise<{ url: string; close: 
 	});
 }
 
-/** Remove `folder`, which the helpers of a Chrome that just ended may still write to. */
-async function remove(folder: string) {
-	for (let tries = 0; tries < 50; tries++) {
-		try {
-			return fs.rmSync(folder, { recursive: true, force: true });
-		} catch {
-			await pause(100);
-		}
-	}
-	throw new Error(`cannot remove ${folder}`);
-}
-
-/** A page of a headless Chrome of its own. */
+/** A page of the browser, which shares nothing with the others. */
 export class Page {
-	#waiting: Map<number, (result: any) => void> = new Map();
-	#last = 0;
-	#browser;
-	#profile;
-	#socket;
+	/** The page as Playwright drives it: its keyboard, its touch screen. */
+	readonly tab: Tab;
 
-	constructor(browser: ChildProcess, profile: string, socket: WebSocket) {
-		this.#browser = browser;
-		this.#profile = profile;
-		this.#socket = socket;
-		socket.onmessage = ({ data }) => {
-			const { id, result, error } = JSON.parse(data);
-			this.#waiting.get(id)?.(result ?? { exceptionDetails: error });
-			this.#waiting.delete(id);
-		};
+	constructor(tab: Tab) {
+		this.tab = tab;
 	}
 
-	static async open(url: string) {
-		const command = BROWSERS.find((file) => file !== '' && fs.existsSync(file));
-		if (command === undefined) throw new Error('no Chrome found: name one with CHROME');
-		const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'vader-site-'));
-		const flags = [
-			'--headless=new',
-			'--no-first-run',
-			'--window-size=1280,800',
-			'--remote-debugging-port=0',
-			`--user-data-dir=${profile}`
-		];
-		const log = path.join(profile, 'chrome.log');
-		const log_file = fs.openSync(log, 'w');
-		const browser = spawn(command, [...flags, url], { stdio: ['ignore', 'ignore', log_file] });
-		fs.closeSync(log_file);
-		const port_file = path.join(profile, 'DevToolsActivePort');
-		const deadline = Date.now() + OPENING_LIMIT;
-		while (Date.now() < deadline && browser.exitCode === null) {
-			await pause(100);
-			if (!fs.existsSync(port_file)) continue;
-			const port = fs.readFileSync(port_file, 'utf8').split('\n')[0];
-			const targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
-			const target = targets.find((t: any) => t.type === 'page' && t.url === url);
-			if (target === undefined) continue;
-			const socket = new WebSocket(target.webSocketDebuggerUrl);
-			await new Promise((resolve) => (socket.onopen = resolve));
-			return new Page(browser, profile, socket);
-		}
-		browser.kill();
-		throw new Error(`Chrome did not open ${url}, exit code ${browser.exitCode}:\n${fs.readFileSync(log, 'utf8')}`);
-	}
-
-	/** Send the command `method` of the DevTools protocol, and give what it answers. */
-	command(method: string, params: object) {
-		const id = ++this.#last;
-		const answered = new Promise<any>((resolve) => this.#waiting.set(id, resolve));
-		this.#socket.send(JSON.stringify({ id, method, params }));
-		return answered;
+	/** Open `url`, and wait until it is loaded. */
+	static async open(url: string, options: BrowserContextOptions = {}) {
+		started ??= launch();
+		const browser = await started;
+		const tab = await browser.newPage({ viewport: { width: 1280, height: 800 }, ...options });
+		await tab.goto(url);
+		return new Page(tab);
 	}
 
 	/** What `expression` is worth in the page, awaited. */
-	async evaluate(expression: string) {
-		const params = { expression, awaitPromise: true, returnByValue: true };
-		const { result, exceptionDetails } = await this.command('Runtime.evaluate', params);
-		if (exceptionDetails) throw new Error(JSON.stringify(exceptionDetails));
-		return result.value;
+	evaluate(expression: string): Promise<any> {
+		return this.tab.evaluate(expression);
 	}
 
-	/** Wait until `expression` is true in the page. */
+	/**
+	 * Wait until `expression` is true in the page, which may load again meanwhile.
+	 *
+	 * `waitForFunction` would call `eval` in the page, which the policy of the site refuses.
+	 */
 	async until(expression: string) {
-		for (let tries = 0; tries < 200; tries++) {
-			if (await this.evaluate(expression)) return;
+		const deadline = Date.now() + WAITING_LIMIT;
+		while (Date.now() < deadline) {
+			const seen = await this.evaluate(expression).catch((error: Error) => {
+				if (!error.message.includes('Execution context was destroyed')) throw error;
+				return false;
+			});
+			if (seen) return;
 			await pause(50);
 		}
-		throw new Error(`still false after 10 s: ${expression}`);
+		throw new Error(`still false after ${WAITING_LIMIT} ms: ${expression}`);
 	}
 
-	async close() {
-		const ended = new Promise((resolve) => this.#browser.once('exit', resolve));
-		this.#browser.kill();
-		await ended;
-		await remove(this.#profile);
+	close() {
+		return this.tab.close();
 	}
 }

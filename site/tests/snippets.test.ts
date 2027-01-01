@@ -1,5 +1,5 @@
 // The snippets of the repository (`tests/snippets/`) built for a browser, each run in a
-// worker of one headless Chrome and compared with its run on the VM, `vm.snapshot`, on what
+// worker of one headless browser and compared with its run on the VM, `vm.snapshot`, on what
 // a page sees of it: its stdout, whether it failed, and why it stopped.
 //
 // The `_config.json` of a snippet says why it is left out (`wasi.skip`: no WebAssembly build

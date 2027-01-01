@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { after, afterEach, before, beforeEach, describe, test } from 'node:test';
-import { build, createServer, type InlineConfig, type ViteDevServer } from 'vite';
+import { build, createServer, normalizePath, type InlineConfig, type ViteDevServer } from 'vite';
 import vader from '../../tools/vader-vite-plugin/index.ts';
 import { Program } from '../../tools/vader-vite-plugin/program.ts';
 import { Page, serve } from './browser.ts';
@@ -45,7 +45,7 @@ const FILES = {
 	'title.js': "export const title = 'first';"
 };
 
-/** A folder that holds `files`, by name. */
+/** A folder that holds `files`, by name; written with `/`, as Vite gives a path to the plugin. */
 function project(files: Record<string, string>) {
 	// The system may give its folder by a link, and Vite names a file by its real path.
 	const folder = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'vader-vite-'));
@@ -53,7 +53,7 @@ function project(files: Record<string, string>) {
 		fs.mkdirSync(path.dirname(path.join(folder, name)), { recursive: true });
 		fs.writeFileSync(path.join(folder, name), text);
 	}
-	return folder;
+	return normalizePath(folder);
 }
 
 /** Wait until `page`, which may still load, shows `text`. */
@@ -74,11 +74,11 @@ describe('a program', () => {
 	let folder: string;
 	before(() => (folder = project({ ...FILES, 'site/vader.json': '{}', 'site/app.vader': PROGRAM })));
 	after(() => fs.rmSync(folder, { recursive: true }));
-	const program = (file: string, root = folder) => new Program(path.join(root, file), compiler, path.join(root, 'cache'));
+	const program = (file: string, root = folder) => new Program(`${root}/${file}`, compiler, `${root}/cache`);
 
 	test('may read any file of its project, but what a build or a package wrote', () => {
 		const app = program('site/app.vader');
-		const may_read = (file: string) => app.may_read(path.join(folder, file));
+		const may_read = (file: string) => app.may_read(`${folder}/${file}`);
 		assert.ok(['site/levels/one.txt', 'site/vader.json', 'site/app.vader'].every(may_read));
 		assert.ok(!['site/build/app.js', 'site/node_modules/a/b.js', 'site2/one.txt', 'app.vader'].some(may_read));
 	});
@@ -86,7 +86,7 @@ describe('a program', () => {
 	test('reads its modules and its interfaces alone without a project', () => {
 		const root = project({ 'page/alone.vader': PROGRAM });
 		const alone = program('page/alone.vader', root);
-		const may_read = (file: string) => alone.may_read(path.join(root, file));
+		const may_read = (file: string) => alone.may_read(`${root}/${file}`);
 		assert.ok(['page/alone.vader', 'page/wit/a/b@1.0.0/b.wit'].every(may_read));
 		assert.ok(!['page/style.css', 'app.vader'].some(may_read));
 		fs.rmSync(root, { recursive: true });
@@ -95,7 +95,7 @@ describe('a program', () => {
 	test('has its types beside it, which need no other file and compile nothing', async () => {
 		const app = program('app.vader');
 		await app.built();
-		const declaration = path.join(folder, 'app.d.vader.ts');
+		const declaration = `${folder}/app.d.vader.ts`;
 		const types = fs.readFileSync(declaration, 'utf8');
 		assert.match(types, /export function start\(options\?: Options\)/);
 		assert.match(types, /export interface Options/);
