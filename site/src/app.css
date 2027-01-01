@@ -350,6 +350,7 @@ body:has(.fill) .foot {
 	margin: 0;
 	padding: var(--s4);
 	overflow: auto;
+	overscroll-behavior: contain;
 	color: var(--fg);
 	background: var(--surface);
 	border: 0;

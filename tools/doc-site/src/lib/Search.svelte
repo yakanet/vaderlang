@@ -234,6 +234,7 @@
 		list-style: none;
 		max-height: 60vh;
 		overflow-y: auto;
+		overscroll-behavior: contain;
 	}
 	li a {
 		display: flex;

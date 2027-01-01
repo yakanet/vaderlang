@@ -243,6 +243,7 @@
 			z-index: 6;
 			inset: 0 auto 0 0;
 			height: auto;
+			overscroll-behavior: contain;
 			width: min(18rem, 85%);
 			background: var(--bg);
 			box-shadow: 12px 0 30px -18px rgba(0, 0, 0, 0.5);

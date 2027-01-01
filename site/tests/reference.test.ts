@@ -8,7 +8,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
-import { API_DIR } from '../src/lib/server/repo.ts';
+import { setTimeout as pause } from 'node:timers/promises';
+import { API_DIR } from '#lib/server/repo.ts';
 import { BUILD, Page, serve } from './browser.ts';
 
 const LINKS = `[...document.querySelectorAll('.site-head .nav a')].map((link) => new URL(link.href).pathname)`;
@@ -88,4 +89,22 @@ test('the names of the compiler are found from its own pages alone', async () =>
 	await on('/vader/', async (page) => {
 		assert.ok(named(await search(page, 'module_server')).length > 0);
 	});
+});
+
+test('a menu scrolled to its end on a phone leaves the page where it is', async () => {
+	for (const address of ['/docs/start/', '/lib/std/console/']) {
+		await on(address, async (page) => {
+			await page.tab.setViewportSize({ width: 390, height: 500 });
+			await page.tab.click('.menu-btn');
+			await page.tab.mouse.move(100, 300);
+			const menu = `document.querySelector('.side')`;
+			// The wheel turned again past the end is what would reach the page, a moment later.
+			for (let turn = 0; turn < 3; turn++) {
+				await page.tab.mouse.wheel(0, 5000);
+				await page.until(`${menu}.scrollTop + ${menu}.clientHeight >= ${menu}.scrollHeight - 1`);
+				await pause(300);
+			}
+			assert.equal(await page.evaluate('scrollY'), 0, address);
+		});
+	}
 });
