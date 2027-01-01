@@ -10,10 +10,27 @@ import "engine"
 import "std/collections"
 Page :: import "demo:raycaster/window@0.1.0"
 
+// The pictures of a touch screen: a phone draws them slower than a computer, and
+// shows them smaller.
+TOUCH_WIDTH: i32: 640
+TOUCH_HEIGHT: i32: 360
+
+// Chosen once: a mouse plugged into a tablet does not change the pictures of a game
+// under way.
+@singleton
+chosen_size :: fn() -> Size {
+    if Page.has_keyboard() {
+        return Size { .width = VIEW_WIDTH, .height = VIEW_HEIGHT }
+    }
+    return Size { .width = TOUCH_WIDTH, .height = TOUCH_HEIGHT }
+}
+
+@target(.Browser)
+picture_size :: fn() -> Size = chosen_size()
+
 @target(.Browser)
 open_window :: fn(title: string) -> bool {
-    picture :: Page.Size { .width = VIEW_WIDTH, .height = VIEW_HEIGHT }
-    Page.open(title, picture, Page.Size { .width = HUD_WIDTH, .height = HUD_HEIGHT })
+    Page.open(title, picture_size(), Size { .width = HUD_WIDTH, .height = HUD_HEIGHT })
     // The page decodes a sound in the background: given now, it is ready in time.
     for noise in NOISES {
         _ :: sound_number(noise)
@@ -82,7 +99,7 @@ icon_number :: fn(icon: Icon) -> u32 = icon_numbers().get_or_put_with(
     fn() {
         picture :: icon_frame(icon)
         return Page.add_icon(
-            Page.Size { .width = picture.width, .height = picture.height },
+            Size { .width = picture.width, .height = picture.height },
             picture.pixels,
         )
     },

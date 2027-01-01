@@ -50,6 +50,11 @@ ICON_SIZE: i32: 40
 /// How far down the HUD the line of counts sits, in HUD pixels.
 STATUS_TOP: i32: 646
 
+/// The side of a cell of the map, and how far an arm of the crosshair goes, in
+/// pixels of a picture `VIEW_WIDTH` wide.
+MAP_CELL: i32: 4
+CROSSHAIR_ARM: i32: 4
+
 /// Which screen the loop shows: what it draws over the view, and which keys it reads.
 Phase :: enum {
     /// The title, over the level as it starts.
@@ -129,6 +134,10 @@ after :: fn(game: Game) -> Game {
     return new_game()
 }
 
+// `length` pixels of a picture `VIEW_WIDTH` wide, in those of `frame`, to the
+// nearest: what is drawn with them is about as large on the screen in both.
+scaled :: fn(frame: Frame, length: i32) -> i32 = (length * frame.width + VIEW_WIDTH / 2) / VIEW_WIDTH
+
 main :: fn() -> i32 {
     if !open_window("Vader raycaster") {
         eprintln("raycaster: no window could be opened (raylib says why above)")
@@ -136,15 +145,16 @@ main :: fn() -> i32 {
     }
     defer close_window()
     game := new_game()
-    frame :: new_frame(VIEW_WIDTH, VIEW_HEIGHT)
+    size :: picture_size()
+    frame :: new_frame(size.width, size.height)
     show_map := true
     phase := Phase.Title
     for phase != .Leaving {
         render(frame, game.level, game.player, game.lights)
         if show_map {
-            draw_minimap(frame, game.level, game.player, 4)
+            draw_minimap(frame, game.level, game.player, frame.scaled(MAP_CELL))
         }
-        draw_crosshair(frame)
+        draw_crosshair(frame, frame.scaled(CROSSHAIR_ARM))
         show(frame.pixels)
         draw_hud(phase, game)
         input :: next_frame()
@@ -244,6 +254,16 @@ steer :: fn(player: Player, level: Level, input: Input) -> void {
     player.turn(angle)
 }
 
+// The left edge of the frame rate, in HUD pixels: the top right corner, or beside the
+// map where the buttons of a touch screen take that corner. It stays past the map of
+// the widest level, at the size `picture_size` gives such a screen.
+frame_rate_left :: fn() -> i32 {
+    if has_keyboard() {
+        return 1180
+    }
+    return 232
+}
+
 // What `phase` shows over the picture: the title, or the health, the bullets and the
 // zombies left, the keys, the pause, and what became of the player.
 draw_hud :: fn(phase: Phase, game: Game) -> void {
@@ -252,7 +272,7 @@ draw_hud :: fn(phase: Phase, game: Game) -> void {
     if phase != .Playing {
         darken()
     }
-    draw_text("${frame_rate()} FPS", 1180, 10, 20)
+    draw_text("${frame_rate()} FPS", frame_rate_left(), 10, 20)
     if phase == .Title {
         draw_centred("VADER RAYCASTER", 260, 80)
         draw_centred("Enter: play   Esc: quit", 370, 30)

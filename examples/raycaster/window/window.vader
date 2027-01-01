@@ -14,9 +14,10 @@ import "std/iter"
 Page :: import "demo:raycaster/window@0.1.0"
 Ray :: import "raylib"
 
-/// The width of the pictures the window shows, scaled up as large as fits.
+/// The width of the pictures the window shows, scaled up as large as fits, except
+/// where `picture_size` says otherwise.
 export VIEW_WIDTH: i32: 960
-/// The height of the pictures the window shows.
+/// The height of the pictures the window shows, with the same exception.
 export VIEW_HEIGHT: i32: 540
 
 // The size the places and the sizes of the HUD are given for. It is the size of a
@@ -27,6 +28,10 @@ HUD_HEIGHT: i32: 720
 /// A key the game reads. A letter names a key by where it sits on a US keyboard,
 /// whatever the layout prints on it: `W` is the key an AZERTY keyboard labels Z.
 export Key :: Page.Key
+
+/// A width and a height, in pixels.
+@alias
+export Size :: Page.Size
 
 /// The keyboard and the mouse, over one frame.
 export Input :: struct {
@@ -48,6 +53,10 @@ export Input :: struct {
 }
 
 // ---- the window -----------------------------------------------------------
+
+/// The size of the pictures `show` takes, the same as long as the program runs.
+@target
+export picture_size :: fn() -> Size = Size { .width = VIEW_WIDTH, .height = VIEW_HEIGHT }
 
 /// Open the window and the audio device. The other functions of this module need
 /// it open.
@@ -87,7 +96,7 @@ export close_window :: fn() -> void {
     Ray.close_window()
 }
 
-/// Show `pixels`, a picture `VIEW_WIDTH` by `VIEW_HEIGHT`. What the `draw_*`
+/// Show `pixels`, a picture of the size `picture_size` gives. What the `draw_*`
 /// functions add before `next_frame` goes over it.
 ///
 /// @param pixels  one RGBA pixel per `u32`, red in the low byte, row by row.

@@ -527,11 +527,14 @@ redden :: fn(frame: Frame, amount: f64) -> void {
 }
 
 /// Draw a small cross at the centre of the frame.
-export draw_crosshair :: fn(frame: Frame) -> void {
+///
+/// @param arm  how far each arm goes from the centre, in pixels.
+export draw_crosshair :: fn(frame: Frame, arm: i32) -> void {
     centre_x :: frame.width / 2
     centre_y :: frame.height / 2
-    frame.fill(centre_x - 4, centre_y, 9, 1, rgb(230, 230, 230))
-    frame.fill(centre_x, centre_y - 4, 1, 9, rgb(230, 230, 230))
+    length :: 2 * arm + 1
+    frame.fill(centre_x - arm, centre_y, length, 1, rgb(230, 230, 230))
+    frame.fill(centre_x, centre_y - arm, 1, length, rgb(230, 230, 230))
 }
 
 // ---- tests ----------------------------------------------------------------

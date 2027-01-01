@@ -40,7 +40,10 @@ async function tap(code: string, typed: string) {
 const frames = (count: number) =>
 	page.evaluate(`(async () => { for (let n = 0; n < ${count}; n++) await new Promise(requestAnimationFrame); })()`);
 
-/** Where the map shows the player, in pixels of the picture: four to a cell of the level. */
+/**
+ * Where the map shows the player, in pixels of a picture 960 wide: four to a cell of the level,
+ * and a little more on a touch screen, whose smaller picture rounds them.
+ */
 async function player(): Promise<[number, number]> {
 	return page.evaluate(`(() => {
 		const canvas = document.querySelector('canvas');
@@ -67,6 +70,25 @@ async function texts(): Promise<string[]> {
 		for (let n = 0; n < 3; n++) await new Promise(requestAnimationFrame);
 		CanvasRenderingContext2D.prototype.fillText = draw;
 		return [...new Set(drawn)];
+	})()`);
+}
+
+/** The size of the picture the game draws, and where the frame rate starts over it. */
+async function picture(): Promise<{ size: string; frame_rate: number }> {
+	return page.evaluate(`(async () => {
+		const { putImageData, fillText } = CanvasRenderingContext2D.prototype;
+		const seen = {};
+		CanvasRenderingContext2D.prototype.putImageData = function (image, ...place) {
+			seen.size = image.width + 'x' + image.height;
+			putImageData.call(this, image, ...place);
+		};
+		CanvasRenderingContext2D.prototype.fillText = function (text, x, ...place) {
+			if (text.endsWith(' FPS')) seen.frame_rate = x;
+			fillText.call(this, text, x, ...place);
+		};
+		for (let n = 0; n < 3; n++) await new Promise(requestAnimationFrame);
+		Object.assign(CanvasRenderingContext2D.prototype, { putImageData, fillText });
+		return seen;
 	})()`);
 }
 
@@ -184,6 +206,11 @@ describe('the game', () => {
 		assert.ok((await texts()).includes('PAUSED'));
 	});
 
+	test('draws its largest picture, the frame rate in the corner', async () => {
+		await start_playing();
+		assert.deepEqual(await picture(), { size: '960x540', frame_rate: 1180 });
+	});
+
 	test('fills the screen, saves its picture, and goes on', async () => {
 		await start_playing();
 		// A headless Chrome grants no full screen.
@@ -238,6 +265,12 @@ describe('a touch screen', () => {
 		assert.ok((await texts()).includes('39'));
 		await page.until('played.length === 1');
 		assert.ok((await page.evaluate('played[0]')) > 0);
+	});
+
+	test('gets a smaller picture, the frame rate clear of the buttons', async () => {
+		await open_title();
+		await tap_on('.enter');
+		assert.deepEqual(await picture(), { size: '640x360', frame_rate: 232 });
 	});
 
 	test('is played with two fingers', async () => {
