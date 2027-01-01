@@ -656,18 +656,12 @@ taken_struct :: fn(
             .name = "${given.name}.${f.name}",
         }
         value :: b.taken(f.type, field_type_index(b.types, type_index, f.name), held, out)
-        fields.push(CAssign { .target = field_of(into, c_type, f.name), .value })
+        fields.push(CAssign { .target = field_of(c_type, into, f.name), .value })
     }
     out.push(CAssign { .target = into, .value = gc_allocation(c_type) })
     out.push(perform("vader_obj_header_init", [into, unsigned(i64(type_index))]))
     out.push_all(fields)
     return into
-}
-
-field_of :: fn(object: CExpression, c_type: string, name: string) -> CExpression = CMember {
-    .base = CParenthesized { .inner = cast("${c_type}*", object) },
-    .member = field_c_name(name),
-    .arrow = true,
 }
 
 taken_optional :: fn(
@@ -756,7 +750,7 @@ give :: fn(
             for f in t.fields {
                 field :: field_type_index(b.types, type_index, f.name)
                 place :: member_of(target, member_name(f.name))
-                b.give(f.type, field, field_of(value, c_type, f.name), place, out)
+                b.give(f.type, field, field_of(c_type, value, f.name), place, out)
             }
         }
         is WitOption -> b.give_optional(t, type_index, value, target, out)

@@ -34,15 +34,15 @@ emit_array_new :: fn(s: FnState, op: Bc.ArrayNew) -> void {
         v :: pop(s)
         slot :: n - 1 - k
         if fill != null {
-            assign(s, typed_slot(fill.cty, arr_buf, fresh_slot(arr_buf, slot)), cast(fill.cty, coerced_as(s, v, fill.val)))
+            assign(s, typed_slot(fill.cty, arr_buf, fresh_slot(slot)), cast(fill.cty, coerced_as(s, v, fill.val)))
         } else if kind == .Ref {
             // Fresh buf is statically `.Ref` here (we chose the kind), so store the
             // raw object pointer: no runtime dispatch, no box.
-            assign(s, typed_slot("void*", arr_buf, fresh_slot(arr_buf, slot)), coerced_as(s, v, .Ref))
+            assign(s, typed_slot("void*", arr_buf, fresh_slot(slot)), coerced_as(s, v, .Ref))
         } else {
             // The box takes the VALUE's tag, not `elem_tag` : an `i32` stored into
             // an `(i32 | string)[]` must read back as `is i32`, not as the union.
-            assign(s, box_slot(arr_buf, fresh_slot(arr_buf, slot)), coerced_as(s, v, .Any))
+            assign(s, box_slot(arr_buf, fresh_slot(slot)), coerced_as(s, v, .Any))
         }
     }
     push_object(s, verbatim(arr_buf))
@@ -70,6 +70,7 @@ emit_array_new :: fn(s: FnState, op: Bc.ArrayNew) -> void {
 emit_array_get :: fn(s: FnState, op: Bc.ArrayGet) -> void {
     idx :: pop(s)
     arr :: pop(s)
+    index :: expression_of(idx)
     types :: s.ctx.module.types
     elem_tag :: array_element_tag(types, op.type_id)
     elem :: types[elem_tag]
@@ -89,24 +90,24 @@ emit_array_get :: fn(s: FnState, op: Bc.ArrayGet) -> void {
         getter :: if result_val == .Ref { "vader_array_ref_load_obj" } else { "vader_array_ref_load_box" }
         push_into_temporary(
             s,
-            call(getter, [verbatim("${a}->buf"), slot_index(a, idx)]),
+            call(getter, [verbatim("${a}->buf"), slot_index(a, index)]),
             result_val,
         )
         return
     }
     if fill == null {
-        push_into_temporary(s, box_slot(a, slot_index(a, idx)), .Any)
+        push_into_temporary(s, box_slot(a, index), .Any)
         return
     }
     if kind == .U8 {
         read :: call(
             "vader_array_read_u8",
-            [verbatim(a), slot_index(a, idx), verbatim("${elem_tag}u")],
+            [verbatim(a), slot_index(a, index), verbatim("${elem_tag}u")],
         )
         push_into_temporary(s, read, .Any)
         return
     }
-    typed :: typed_slot(fill.cty, a, slot_index(a, idx))
+    typed :: typed_slot(fill.cty, a, index)
     if reboxes_to_own_tag(types, elem_tag, fill.val) {
         push_into_temporary(s, typed, fill.val)
     } else {
@@ -132,6 +133,7 @@ emit_array_set :: fn(s: FnState, op: Bc.ArraySet) -> void {
     value :: pop(s)
     idx :: pop(s)
     arr :: pop(s)
+    index :: expression_of(idx)
     types :: s.ctx.module.types
     elem_tag :: array_element_tag(types, op.type_id)
     elem :: types[elem_tag]
@@ -155,7 +157,7 @@ emit_array_set :: fn(s: FnState, op: Bc.ArraySet) -> void {
                 s,
                 call(
                     "vader_array_ref_store_box",
-                    [verbatim("${a}->buf"), slot_index(a, idx), coerced_as(s, value, .Any)],
+                    [verbatim("${a}->buf"), slot_index(a, index), coerced_as(s, value, .Any)],
                 ),
             )
         } else {
@@ -165,7 +167,7 @@ emit_array_set :: fn(s: FnState, op: Bc.ArraySet) -> void {
                 s,
                 call(
                     "vader_array_ref_store",
-                    [verbatim("${a}->buf"), slot_index(a, idx), object_pointer_of(value)],
+                    [verbatim("${a}->buf"), slot_index(a, index), object_pointer_of(value)],
                 ),
             )
         }
@@ -173,8 +175,8 @@ emit_array_set :: fn(s: FnState, op: Bc.ArraySet) -> void {
         return
     }
     if fill == null {
-        satb_barrier(s, verbatim("${a}->buf"), box_slot(a, slot_index(a, idx)), .Any)
-        assign(s, box_slot(a, slot_index(a, idx)), coerced_as(s, value, .Any))
+        satb_barrier(s, verbatim("${a}->buf"), box_slot(a, index), .Any)
+        assign(s, box_slot(a, index), coerced_as(s, value, .Any))
         write_barrier_for(s, verbatim("${a}->buf"), value)
     } else {
         emit_typed_slot_write(s, a, idx, value, fill.cty, fill.val)
@@ -244,7 +246,7 @@ boxed_push_helper :: fn(value: StackVal) -> string =
 /// buf deref: the length lives on the header, which is the live gc_root).
 emit_array_len :: fn(s: FnState) -> void {
     arr :: pop(s)
-    push_into_temporary(s, call("vader_array_length", [array_header_pointer(arr)]), .I64)
+    push_into_temporary(s, call("vader_array_length", [array_pointer(object_pointer_of(arr))]), .I64)
 }
 
 // `(int64_t) v` : a count, an offset or a slice bound the array runtime clamps at 0.

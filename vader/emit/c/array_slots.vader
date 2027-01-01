@@ -135,37 +135,29 @@ object_pointer :: fn(value: CExpression, val: Bc.ValType) -> CExpression =
 tag_expression :: fn(value: CExpression, val: Bc.ValType) -> CExpression =
     if val == .Ref { pointer_member("vader_obj_header_t*", value, "type_index") } else { CMember { .base = value, .member = "tag" } }
 
-array_header_pointer :: fn(v: StackVal) -> CExpression = CParenthesized { .inner = array_pointer(object_pointer_of(v)) }
-
 // `(vader_array_t*) pointer`.
 array_pointer :: fn(pointer: CExpression) -> CExpression = cast("vader_array_t*", pointer)
 
-// The absolute slot index into the array's buf : `offset(array) + (size_t) i`.
-slot_index :: fn(array: string, index: StackVal) -> CExpression = binary(
-    .Add,
-    call("vader_array_offset", [verbatim(array)]),
-    cast("size_t", expression_of(index)),
-)
+// The absolute slot of the element `index` in the array's buf: `VADER_ARRAY_AT`.
+slot_index :: fn(array: string, index: CExpression) -> CExpression =
+    call("VADER_ARRAY_AT", [verbatim(array), index])
 
-// `((c_type*) array->buf->slots)[index]`.
-typed_slot :: fn(c_type: string, array: string, index: CExpression) -> CExpression = CIndex {
-    .base = CParenthesized { .inner = cast("${c_type}*", verbatim("${array}->buf->slots")) },
-    .index,
-}
+// The element `index` of an array of `c_type`, as an lvalue: `VADER_ARRAY_SLOT`.
+typed_slot :: fn(c_type: string, array: string, index: CExpression) -> CExpression =
+    call("VADER_ARRAY_SLOT", [verbatim(c_type), verbatim(array), index])
 
-// `offset(array) + <slot>u`: a constant slot of an array being built.
-fresh_slot :: fn(array: string, slot: i32) -> CExpression =
-    binary(.Add, call("vader_array_offset", [verbatim(array)]), verbatim("${slot}u"))
+// The index of a constant element of an array being built.
+fresh_slot :: fn(slot: i32) -> CExpression = verbatim("${slot}u")
 
-// `vader_array_box_slots(array->buf)[index]`.
+// The element `index` of an array of boxes, as an lvalue.
 box_slot :: fn(array: string, index: CExpression) -> CExpression = CIndex {
     .base = call("vader_array_box_slots", [verbatim("${array}->buf")]),
-    .index,
+    .index = slot_index(array, index),
 }
 
 /// Bind `pointer`'s array header to a cached `_slotarrK` C local, behind the
-/// buffer guard (`VADER_ARRAY_RESOLVE_BUF`), and return its name. Reuses an
-/// earlier binding of the same array in this straight-line region.
+/// buffer guard, and return its name. Reuses an earlier binding of the same array in
+/// this straight-line region.
 bind_array_local :: fn(s: FnState, pointer: CExpression) -> string {
     for bound in s.bound_arrays {
         if same_expression(bound.pointer, pointer) {
@@ -173,17 +165,16 @@ bind_array_local :: fn(s: FnState, pointer: CExpression) -> string {
         }
     }
     arr :: aux(s, "slotarr")
-    declare(s, "vader_array_t*", arr, pointer)
-    // `VADER_ARRAY_RESOLVE_BUF` is empty in a release build and a stale-buffer
-    // trap in a debug one ; its definition in `runtime/c/vader.h` owns the
-    // invariant that lets it be.
-    statement_macro(s, "VADER_ARRAY_RESOLVE_BUF", [verbatim(arr)])
+    // `VADER_ARRAY_BIND` guards the buffer: a stale-buffer trap in a debug build,
+    // nothing in a release one. `VADER_ARRAY_RESOLVE_BUF` in `runtime/c/vader.h` owns
+    // the invariant that lets it be.
+    statement_macro(s, "VADER_ARRAY_BIND", [verbatim(arr), pointer])
     s.bound_arrays.push(BoundArray { .name = arr, .pointer })
     return arr
 }
 
 emit_slot_array_local :: fn(s: FnState, obj: StackVal, idx: StackVal, bounds_safe: bool) -> string {
-    arr :: bind_array_local(s, array_header_pointer(obj))
+    arr :: bind_array_local(s, object_pointer_of(obj))
     // Bounds is per-access (the reused local only shares the header binding and
     // its buffer guard), EXCEPT when a producer proved the index in range
     // (`bounds_safe`). Under `$VADER_VERIFY_BOUNDS` such an access keeps a check
@@ -197,17 +188,17 @@ emit_slot_array_local :: fn(s: FnState, obj: StackVal, idx: StackVal, bounds_saf
 }
 
 /// Primitive slot load: pop array + slot index, read the `cty`-typed element
-/// at `arr->buf->slots[arr->offset + i]`, push it with stack class `result`.
+/// through `VADER_ARRAY_SLOT`, push it with stack class `result`.
 /// Bounds-checked + buffer-guarded (see `emit_slot_array_local`).
 emit_slot_load_prim :: fn(s: FnState, cty: string, result: Bc.ValType, bounds_safe: bool) -> void {
     idx :: pop(s)
     obj :: pop(s)
     a :: emit_slot_array_local(s, obj, idx, bounds_safe)
-    push_into_temporary(s, typed_slot(cty, a, slot_index(a, idx)), result)
+    push_into_temporary(s, typed_slot(cty, a, expression_of(idx)), result)
 }
 
-/// Emit one typed (non-boxed) slot store : `((cty*) a->buf->slots)[a->offset + i]
-/// = (cty) <coerced value>`. Shared by the `StoreSlot*` opcode handler
+/// Emit one typed (non-boxed) slot store : `VADER_ARRAY_SLOT(cty, a, i) =
+/// (cty) <coerced value>`. Shared by the `StoreSlot*` opcode handler
 /// (`emit_slot_store_prim`) and the open-coded array set (`emit_array_set`): both
 /// reach the same `(a, idx, value, cty, val)` state after their own pop +
 /// `emit_slot_array_local`. No write barrier (a primitive slot holds no reference).
@@ -220,7 +211,7 @@ emit_typed_slot_write :: fn(
     cty: string,
     val: Bc.ValType,
 ) -> void {
-    assign(s, typed_slot(cty, a, slot_index(a, idx)), cast(cty, coerced_as(s, value, val)))
+    assign(s, typed_slot(cty, a, expression_of(idx)), cast(cty, coerced_as(s, value, val)))
 }
 
 /// Primitive slot store: pop array + slot index + value ; write the `cty`-typed

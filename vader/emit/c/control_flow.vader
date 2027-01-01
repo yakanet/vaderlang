@@ -377,8 +377,8 @@ emit_call_result :: fn(s: FnState, call: CExpression, result: Bc.ValType) -> voi
 
 /// `return`: `return;` for a void result, else pop the value, coerce it
 /// to the result class via `coerce_expr`, and emit `return <value>;`. A
-/// framed fn pops its GC frame first : the value is snapshotted into a
-/// `__vret` temp before the pop, since it may read a frame-pinned local. A
+/// framed fn pops its GC frame first : the value is read before
+/// the pop (`VADER_GC_RETURN`), since it may read a frame-pinned local. A
 /// literal reads none, so it is returned as it stands.
 /// An empty stack at a non-void return marks a dead trailing return (an
 /// already-terminated path) and emits a `vader_unreachable` trap instead.

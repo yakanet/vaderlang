@@ -450,9 +450,9 @@ write_integer_literal :: fn(out: CPrinter, literal: CIntegerLiteral) -> void {
 
 // ---- statements -----------------------------------------------------------
 
-// A return on one line : bare, or braced around the frame restore, every value
-// is read before `vader_gc_top` moves, through the `__vret` snapshot when the
-// value may read a frame-pinned local.
+// A return on one line, through the frame restore when the function pushed a frame:
+// `VADER_GC_RETURN` when the value may read a frame-pinned local, which it does before
+// the frame goes.
 write_return :: fn(out: CPrinter, node: CReturn, depth: i32) -> void {
     indent(out, depth)
     write_return_text(out, node)
@@ -461,38 +461,39 @@ write_return :: fn(out: CPrinter, node: CReturn, depth: i32) -> void {
 
 // A return, without indentation or newline.
 write_return_text :: fn(out: CPrinter, node: CReturn) -> void {
+    value :: node.value
+    if node.pops_frame && node.snapshot_type != "" && value != null {
+        write_stores(out, node)
+        out.append("VADER_GC_RETURN(")
+        out.append(node.snapshot_type)
+        out.append(", ")
+        write_expression(out, value)
+        out.append(");")
+        return
+    }
     if node.pops_frame {
         out.append("{ ")
     }
+    write_stores(out, node)
+    if node.pops_frame {
+        out.append(FRAME_RESTORE)
+        out.append("; ")
+    }
+    out.append("return")
+    if value != null {
+        out.append(" ")
+        write_expression(out, value)
+    }
+    out.append(";")
+    if node.pops_frame {
+        out.append(" }")
+    }
+}
+
+write_stores :: fn(out: CPrinter, node: CReturn) -> void {
     for store in node.stores {
         write_assign(out, store)
         out.append(" ")
-    }
-    snapshot :: node.pops_frame && node.snapshot_type != ""
-    value :: node.value
-    if snapshot && value != null {
-        out.append(node.snapshot_type)
-        out.append(" __vret = ")
-        write_expression(out, value)
-        out.append("; ")
-    }
-    // Written out rather than through `FRAME_RESTORE`, whose every read is a copy.
-    if node.pops_frame {
-        out.append("${FRAME_TOP} = ${CALLER_FRAME}; ")
-    }
-    if value == null {
-        out.append("return;")
-    } else {
-        out.append("return ")
-        if snapshot {
-            out.append("__vret")
-        } else {
-            write_expression(out, value)
-        }
-        out.append(";")
-    }
-    if node.pops_frame {
-        out.append(" }")
     }
 }
 
@@ -978,9 +979,9 @@ test_print_block_spells_every_return :: fn() -> void {
             "return;",
             "return l0;",
             "*out0 = l1; return;",
-            "{ vader_gc_top = gc_frame.prev; return; }",
-            "{ int32_t __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }",
-            "{ *out0 = l1; *out1 = l2; vader_gc_top = gc_frame.prev; return; }",
+            "{ VADER_GC_LEAVE(); return; }",
+            "VADER_GC_RETURN(int32_t, l0);",
+            "{ *out0 = l1; *out1 = l2; VADER_GC_LEAVE(); return; }",
             "",
         ].join(
             "\n",

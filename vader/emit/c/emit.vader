@@ -839,15 +839,24 @@ global_slot_addresses :: fn(globals: CGlobalSlot[], val: ValType) -> CExpression
 ///
 /// @param roots  the addresses of the roots, by kind.
 shape_of :: fn(roots: RootSet) -> CExpression {
+    counts :: root_counts(roots)
+    if counts.is_empty() {
+        counts.push(designated(".nrefs", unsigned(0)))
+    }
+    return initializer_list(counts)
+}
+
+/// How many roots of each kind `roots` lists, as the fields of a `vader_gc_shape_t`; a
+/// kind with no root is left out.
+///
+/// @param roots  the addresses of the roots, by kind.
+root_counts :: fn(roots: RootSet) -> CExpression[*] {
     counts: CExpression[*]: []
     push_count(counts, ".nrefs", roots.boxes)
     push_count(counts, ".nraw", roots.raws)
     push_count(counts, ".nstack", roots.stack_objects)
     push_count(counts, ".natoms", roots.atoms)
-    if counts.len() == 0 {
-        counts.push(designated(".nrefs", unsigned(0)))
-    }
-    return initializer_list(counts)
+    return counts
 }
 
 // The count of `addresses` as the shape's `field`, unless there is none.

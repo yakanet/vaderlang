@@ -97,7 +97,7 @@ function_definition :: fn(ctx: EmitCtx, fn_index: i32, function: Bc.BcFunction) 
     // Fall-through restore (void / implicit-end fns) ; explicit returns pop
     // the frame themselves, so a body ending on one needs none.
     if s.needs_frame && !ends_with_return(s.root) {
-        s.root.body.push(FRAME_RESTORE)
+        s.root.body.push(CExpressionStatement { .expression = verbatim(FRAME_RESTORE) })
     }
     // Coalesce operand temps with disjoint live ranges into shared slots: the
     // walk mints one `tN` per materialisation and never recycles, inflating the
@@ -164,25 +164,13 @@ function_definition :: fn(ctx: EmitCtx, fn_index: i32, function: Bc.BcFunction) 
             .stack_objects = stack_addrs,
             .atoms = atom_root_addrs,
         }
-        prologue.push(declaration("static const vader_gc_shape_t", "gc_shape", shape_of(roots)))
-        frame: CExpression[*]: [
-            designated(".prev", verbatim("vader_gc_top")),
-            designated(".shape", address_of(verbatim("gc_shape"))),
-        ]
         addresses :: roots.listed()
-        if addresses.len() > 0 {
+        if addresses.is_empty() {
+            prologue.push(perform("VADER_GC_ENTER_ROOTLESS", []))
+        } else {
             prologue.push(array_declaration("void*", "gc_roots", addresses))
-            frame.push(designated(".roots", verbatim("gc_roots")))
+            prologue.push(perform("VADER_GC_ENTER", root_counts(roots)))
         }
-        prologue.push(
-            declaration("vader_gc_frame_t", "gc_frame", CInitializerList { .elements = frame }),
-        )
-        prologue.push(
-            CAssign {
-                .target = verbatim("vader_gc_top"),
-                .value = address_of(verbatim("gc_frame")),
-            },
-        )
     }
     signature :: signature_for(ctx, fn_index)
     return CFunction { .signature, .prologue, .body = s.root }

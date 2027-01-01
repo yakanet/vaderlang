@@ -340,16 +340,13 @@ static vader_box_t std_core$Iterator$next$$dispatch(vader_box_t recv);
 
 static void* snippet$pair(void) {
 	void* t0 = NULL;
-	static const vader_gc_shape_t gc_shape = { .nraw = 1u };
 	void* gc_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
-	vader_struct___Tuple_i32_string_d0b3dcb6_t* _a0_obj = (vader_struct___Tuple_i32_string_d0b3dcb6_t*) vader_gc_alloc(sizeof(vader_struct___Tuple_i32_string_d0b3dcb6_t));
-	vader_obj_header_init(_a0_obj, 2u);
+	VADER_GC_ENTER(.nraw = 1u);
+	VADER_NEW(__Tuple_i32_string_d0b3dcb6, _a0_obj, 2u);
 	_a0_obj->f__0 = INT32_C(4);
 	_a0_obj->f__1 = 1u;
 	t0 = (void*) _a0_obj;
-	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+	VADER_GC_RETURN(void*, t0);
 }
 
 static void* snippet$pick(void* l0) {
@@ -361,27 +358,23 @@ static int32_t snippet$from_array(void) {
 	int32_t l1;
 	int32_t t0;
 	void* t1 = NULL;
-	static const vader_gc_shape_t gc_shape = { .nraw = 2u };
 	void* gc_roots[2] = { &l0, &t1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
+	VADER_GC_ENTER(.nraw = 2u);
 	vader_array_t* _a0_arr = vader_array_new(20u, 2u, VADER_ARRAY_KIND_I32, 3u);
-	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 1u] = (int32_t) INT32_C(7);
-	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int32_t) INT32_C(3);
+	VADER_ARRAY_SLOT(int32_t, _a0_arr, 1u) = (int32_t) INT32_C(7);
+	VADER_ARRAY_SLOT(int32_t, _a0_arr, 0u) = (int32_t) INT32_C(3);
 	l0 = (void*) _a0_arr;
-	vader_array_t* _a1_slotarr = ((vader_array_t*) l0);
-	VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
+	VADER_ARRAY_BIND(_a1_slotarr, l0)
 	VADER_ARRAY_CHECK_INDEX(_a1_slotarr, INT64_C(0))
-	l1 = ((int32_t*) _a1_slotarr->buf->slots)[vader_array_offset(_a1_slotarr) + (size_t) INT64_C(0)];
+	l1 = VADER_ARRAY_SLOT(int32_t, _a1_slotarr, INT64_C(0));
 	VADER_ARRAY_CHECK_INDEX(_a1_slotarr, INT64_C(1))
-	t0 = ((int32_t*) _a1_slotarr->buf->slots)[vader_array_offset(_a1_slotarr) + (size_t) INT64_C(1)];
-	vader_struct___lambda_env_snippet_1_t* _a2_obj = (vader_struct___lambda_env_snippet_1_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_snippet_1_t));
-	vader_obj_header_init(_a2_obj, 8u);
+	t0 = VADER_ARRAY_SLOT(int32_t, _a1_slotarr, INT64_C(1));
+	VADER_NEW(__lambda_env_snippet_1, _a2_obj, 8u);
 	_a2_obj->f_cap_0 = t0;
 	_a2_obj->f_cap_1 = l1;
 	t1 = (void*) _a2_obj;
 	t0 = __lambda_snippet_0(t1);
-	{ int32_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+	VADER_GC_RETURN(int32_t, t0);
 }
 
 static vader_string_t snippet$from_tuple(void) {
@@ -389,20 +382,17 @@ static vader_string_t snippet$from_tuple(void) {
 	int32_t l1;
 	vader_string_t t0 = 0;
 	void* t1 = NULL;
-	static const vader_gc_shape_t gc_shape = { .nraw = 2u, .natoms = 1u };
 	void* gc_roots[3] = { &l0, &t1, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
+	VADER_GC_ENTER(.nraw = 2u, .natoms = 1u);
 	l0 = snippet$pair();
-	l1 = ((vader_struct___Tuple_i32_string_d0b3dcb6_t*) l0)->f__0;
-	t0 = ((vader_struct___Tuple_i32_string_d0b3dcb6_t*) l0)->f__1;
-	vader_struct___lambda_env_snippet_3_t* _a0_obj = (vader_struct___lambda_env_snippet_3_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_snippet_3_t));
-	vader_obj_header_init(_a0_obj, 9u);
+	l1 = VADER_FIELD(__Tuple_i32_string_d0b3dcb6, l0, _0);
+	t0 = VADER_FIELD(__Tuple_i32_string_d0b3dcb6, l0, _1);
+	VADER_NEW(__lambda_env_snippet_3, _a0_obj, 9u);
 	_a0_obj->f_cap_0 = t0;
 	_a0_obj->f_cap_1 = l1;
 	t1 = (void*) _a0_obj;
 	t0 = __lambda_snippet_2(t1);
-	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+	VADER_GC_RETURN(vader_string_t, t0);
 }
 
 static int32_t snippet$over_pairs(void) {
@@ -412,38 +402,33 @@ static int32_t snippet$over_pairs(void) {
 	int64_t l3, l4;
 	int32_t t0;
 	void* t1 = NULL;
-	static const vader_gc_shape_t gc_shape = { .nraw = 3u };
 	void* gc_roots[3] = { &l1, &l2, &t1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
+	VADER_GC_ENTER(.nraw = 3u);
 	l0 = INT32_C(0);
 	vader_array_t* _a0_arr = vader_array_new(20u, 2u, VADER_ARRAY_KIND_I32, 3u);
-	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 1u] = (int32_t) INT32_C(10);
-	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int32_t) INT32_C(1);
+	VADER_ARRAY_SLOT(int32_t, _a0_arr, 1u) = (int32_t) INT32_C(10);
+	VADER_ARRAY_SLOT(int32_t, _a0_arr, 0u) = (int32_t) INT32_C(1);
 	l1 = (void*) _a0_arr;
 	vader_array_t* _a1_arr = vader_array_new(20u, 2u, VADER_ARRAY_KIND_I32, 3u);
-	((int32_t*) _a1_arr->buf->slots)[vader_array_offset(_a1_arr) + 1u] = (int32_t) INT32_C(20);
-	((int32_t*) _a1_arr->buf->slots)[vader_array_offset(_a1_arr) + 0u] = (int32_t) INT32_C(2);
+	VADER_ARRAY_SLOT(int32_t, _a1_arr, 1u) = (int32_t) INT32_C(20);
+	VADER_ARRAY_SLOT(int32_t, _a1_arr, 0u) = (int32_t) INT32_C(2);
 	l2 = (void*) _a1_arr;
 	vader_array_t* _a2_arr = vader_array_new(36u, 2u, VADER_ARRAY_KIND_REF, 20u);
-	((void**) _a2_arr->buf->slots)[vader_array_offset(_a2_arr) + 1u] = l2;
-	((void**) _a2_arr->buf->slots)[vader_array_offset(_a2_arr) + 0u] = l1;
+	VADER_ARRAY_SLOT(void*, _a2_arr, 1u) = l2;
+	VADER_ARRAY_SLOT(void*, _a2_arr, 0u) = l1;
 	l1 = (void*) _a2_arr;
-	l3 = vader_array_length(((vader_array_t*) l1));
+	l3 = vader_array_length((vader_array_t*) l1);
 	l4 = INT64_C(0);
 	while ((l4 < l3)) {
-		vader_array_t* _a3_slotarr = ((vader_array_t*) l1);
-		VADER_ARRAY_RESOLVE_BUF(_a3_slotarr)
+		VADER_ARRAY_BIND(_a3_slotarr, l1)
 		VADER_ARRAY_CHECK_INDEX(_a3_slotarr, l4)
-		l2 = vader_array_ref_load_obj(_a3_slotarr->buf, vader_array_offset(_a3_slotarr) + (size_t) l4);
-		vader_array_t* _a4_slotarr = ((vader_array_t*) l2);
-		VADER_ARRAY_RESOLVE_BUF(_a4_slotarr)
+		l2 = vader_array_ref_load_obj(_a3_slotarr->buf, VADER_ARRAY_AT(_a3_slotarr, l4));
+		VADER_ARRAY_BIND(_a4_slotarr, l2)
 		VADER_ARRAY_CHECK_INDEX(_a4_slotarr, INT64_C(0))
-		l5 = ((int32_t*) _a4_slotarr->buf->slots)[vader_array_offset(_a4_slotarr) + (size_t) INT64_C(0)];
+		l5 = VADER_ARRAY_SLOT(int32_t, _a4_slotarr, INT64_C(0));
 		VADER_ARRAY_CHECK_INDEX(_a4_slotarr, INT64_C(1))
-		t0 = ((int32_t*) _a4_slotarr->buf->slots)[vader_array_offset(_a4_slotarr) + (size_t) INT64_C(1)];
-		vader_struct___lambda_env_snippet_5_t* _a5_obj = (vader_struct___lambda_env_snippet_5_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_snippet_5_t));
-		vader_obj_header_init(_a5_obj, 10u);
+		t0 = VADER_ARRAY_SLOT(int32_t, _a4_slotarr, INT64_C(1));
+		VADER_NEW(__lambda_env_snippet_5, _a5_obj, 10u);
 		_a5_obj->f_cap_0 = t0;
 		_a5_obj->f_cap_1 = l5;
 		t1 = (void*) _a5_obj;
@@ -451,7 +436,7 @@ static int32_t snippet$over_pairs(void) {
 		l0 = vader_chk_add(i32, l0, l6);
 		l4 = (l4 + INT64_C(1));
 	}
-	{ int32_t __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }
+	VADER_GC_RETURN(int32_t, l0);
 }
 
 static int32_t snippet$over_fused_indexed(void) {
@@ -459,27 +444,23 @@ static int32_t snippet$over_fused_indexed(void) {
 	void* l1 = NULL;
 	int64_t l2, l3, l4, l6;
 	void* t0 = NULL;
-	static const vader_gc_shape_t gc_shape = { .nraw = 2u };
 	void* gc_roots[2] = { &l1, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
+	VADER_GC_ENTER(.nraw = 2u);
 	l0 = INT32_C(0);
 	vader_array_t* _a0_arr = vader_array_new(20u, 3u, VADER_ARRAY_KIND_I32, 3u);
-	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 2u] = (int32_t) INT32_C(30);
-	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 1u] = (int32_t) INT32_C(20);
-	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int32_t) INT32_C(10);
+	VADER_ARRAY_SLOT(int32_t, _a0_arr, 2u) = (int32_t) INT32_C(30);
+	VADER_ARRAY_SLOT(int32_t, _a0_arr, 1u) = (int32_t) INT32_C(20);
+	VADER_ARRAY_SLOT(int32_t, _a0_arr, 0u) = (int32_t) INT32_C(10);
 	l1 = (void*) _a0_arr;
 	l2 = INT64_C(0);
-	l3 = vader_array_length(((vader_array_t*) l1));
+	l3 = vader_array_length((vader_array_t*) l1);
 	l4 = INT64_C(0);
 	while ((l4 < l3)) {
-		vader_array_t* _a1_slotarr = ((vader_array_t*) l1);
-		VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
+		VADER_ARRAY_BIND(_a1_slotarr, l1)
 		VADER_ARRAY_CHECK_INDEX(_a1_slotarr, l4)
-		l5 = ((int32_t*) _a1_slotarr->buf->slots)[vader_array_offset(_a1_slotarr) + (size_t) l4];
+		l5 = VADER_ARRAY_SLOT(int32_t, _a1_slotarr, l4);
 		l6 = l2;
-		vader_struct___lambda_env_snippet_7_t* _a2_obj = (vader_struct___lambda_env_snippet_7_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_snippet_7_t));
-		vader_obj_header_init(_a2_obj, 11u);
+		VADER_NEW(__lambda_env_snippet_7, _a2_obj, 11u);
 		_a2_obj->f_cap_0 = l5;
 		_a2_obj->f_cap_1 = l6;
 		t0 = (void*) _a2_obj;
@@ -488,7 +469,7 @@ static int32_t snippet$over_fused_indexed(void) {
 		l2 = vader_chk_add(i64, l2, INT64_C(1));
 		l4 = (l4 + INT64_C(1));
 	}
-	{ int32_t __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }
+	VADER_GC_RETURN(int32_t, l0);
 }
 
 static int32_t snippet$with_rest(void) {
@@ -498,19 +479,16 @@ static int32_t snippet$with_rest(void) {
 	int64_t l3, l4;
 	void* t0 = NULL;
 	int32_t t1;
-	static const vader_gc_shape_t gc_shape = { .nraw = 3u };
 	void* gc_roots[3] = { &l0, &l2, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
+	VADER_GC_ENTER(.nraw = 3u);
 	vader_array_t* _a0_arr = vader_array_new(20u, 3u, VADER_ARRAY_KIND_I32, 3u);
-	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 2u] = (int32_t) INT32_C(9);
-	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 1u] = (int32_t) INT32_C(7);
-	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int32_t) INT32_C(3);
+	VADER_ARRAY_SLOT(int32_t, _a0_arr, 2u) = (int32_t) INT32_C(9);
+	VADER_ARRAY_SLOT(int32_t, _a0_arr, 1u) = (int32_t) INT32_C(7);
+	VADER_ARRAY_SLOT(int32_t, _a0_arr, 0u) = (int32_t) INT32_C(3);
 	l0 = (void*) _a0_arr;
-	vader_array_t* _a1_slotarr = ((vader_array_t*) l0);
-	VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
+	VADER_ARRAY_BIND(_a1_slotarr, l0)
 	VADER_ARRAY_CHECK_INDEX(_a1_slotarr, INT64_C(0))
-	l1 = ((int32_t*) _a1_slotarr->buf->slots)[vader_array_offset(_a1_slotarr) + (size_t) INT64_C(0)];
+	l1 = VADER_ARRAY_SLOT(int32_t, _a1_slotarr, INT64_C(0));
 	vader_array_t* _a2_arr = vader_array_new(20u, 0u, VADER_ARRAY_KIND_I32, 3u);
 	l2 = (void*) _a2_arr;
 	l3 = INT64_C(1);
@@ -519,12 +497,11 @@ static int32_t snippet$with_rest(void) {
 	size_t _pc12_cap = vader_array_is_borrowed(_pc12_hdr) ? (size_t) 0 : vader_array_capacity(_pc12_hdr);
 	void* _pc12_slots = _pc12_hdr->buf->slots;
 	for (;;) {
-		l4 = vader_array_length(((vader_array_t*) l0));
+		l4 = vader_array_length((vader_array_t*) l0);
 		if ((l3 < l4)) {
-			vader_array_t* _a3_slotarr = ((vader_array_t*) l0);
-			VADER_ARRAY_RESOLVE_BUF(_a3_slotarr)
+			VADER_ARRAY_BIND(_a3_slotarr, l0)
 			VADER_ARRAY_CHECK_INDEX(_a3_slotarr, l3)
-			l5 = ((int32_t*) _a3_slotarr->buf->slots)[vader_array_offset(_a3_slotarr) + (size_t) l3];
+			l5 = VADER_ARRAY_SLOT(int32_t, _a3_slotarr, l3);
 			if (VADER_LIKELY(_pc12_len < _pc12_cap)) {
 				((int32_t*) _pc12_slots)[_pc12_len] = (int32_t) (l5);
 				_pc12_len += 1;
@@ -548,13 +525,12 @@ static int32_t snippet$with_rest(void) {
 		}
 		break;
 	}
-	vader_struct___lambda_env_snippet_9_t* _a4_obj = (vader_struct___lambda_env_snippet_9_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_snippet_9_t));
-	vader_obj_header_init(_a4_obj, 12u);
+	VADER_NEW(__lambda_env_snippet_9, _a4_obj, 12u);
 	_a4_obj->f_cap_0 = l1;
 	_a4_obj->f_cap_1 = l2;
 	t0 = (void*) _a4_obj;
 	t1 = __lambda_snippet_8(t0);
-	{ int32_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
+	VADER_GC_RETURN(int32_t, t1);
 }
 
 static int32_t snippet$reassigned(void) {
@@ -563,67 +539,55 @@ static int32_t snippet$reassigned(void) {
 	int32_t l2;
 	int32_t t0;
 	void* t1 = NULL;
-	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 2u };
 	void* gc_roots[3] = { &l1, &l0, &t1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
+	VADER_GC_ENTER(.nrefs = 1u, .nraw = 2u);
 	vader_array_t* _a0_arr = vader_array_new(20u, 2u, VADER_ARRAY_KIND_I32, 3u);
-	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 1u] = (int32_t) INT32_C(2);
-	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int32_t) INT32_C(1);
+	VADER_ARRAY_SLOT(int32_t, _a0_arr, 1u) = (int32_t) INT32_C(2);
+	VADER_ARRAY_SLOT(int32_t, _a0_arr, 0u) = (int32_t) INT32_C(1);
 	l0 = (void*) _a0_arr;
-	vader_array_t* _a1_slotarr = ((vader_array_t*) l0);
-	VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
+	VADER_ARRAY_BIND(_a1_slotarr, l0)
 	VADER_ARRAY_CHECK_INDEX(_a1_slotarr, INT64_C(0))
-	t0 = ((int32_t*) _a1_slotarr->buf->slots)[vader_array_offset(_a1_slotarr) + (size_t) INT64_C(0)];
-	vader_struct_$Cell_i32_2af2b319_t* _a2_obj = (vader_struct_$Cell_i32_2af2b319_t*) vader_gc_alloc(sizeof(vader_struct_$Cell_i32_2af2b319_t));
-	vader_obj_header_init(_a2_obj, 38u);
+	t0 = VADER_ARRAY_SLOT(int32_t, _a1_slotarr, INT64_C(0));
+	VADER_NEW($Cell_i32_2af2b319, _a2_obj, 38u);
 	_a2_obj->f_value = t0;
 	t1 = (void*) _a2_obj;
 	l1 = vader_ref_box(t1);
-	vader_array_t* _a3_slotarr = ((vader_array_t*) l0);
-	VADER_ARRAY_RESOLVE_BUF(_a3_slotarr)
+	VADER_ARRAY_BIND(_a3_slotarr, l0)
 	VADER_ARRAY_CHECK_INDEX(_a3_slotarr, INT64_C(1))
-	l2 = ((int32_t*) _a3_slotarr->buf->slots)[vader_array_offset(_a3_slotarr) + (size_t) INT64_C(1)];
-	vader_struct___lambda_env_snippet_11_t* _a4_obj = (vader_struct___lambda_env_snippet_11_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_snippet_11_t));
-	vader_obj_header_init(_a4_obj, 13u);
+	l2 = VADER_ARRAY_SLOT(int32_t, _a3_slotarr, INT64_C(1));
+	VADER_NEW(__lambda_env_snippet_11, _a4_obj, 13u);
 	_a4_obj->f_cap_0 = l1;
 	_a4_obj->f_cap_1 = l2;
 	l0 = (void*) _a4_obj;
-	((vader_struct_$Cell_i32_2af2b319_t*) l1.payload.obj)->f_value = INT32_C(5);
+	VADER_FIELD($Cell_i32_2af2b319, l1.payload.obj, value) = INT32_C(5);
 	t0 = __lambda_snippet_10(l0);
-	{ int32_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+	VADER_GC_RETURN(int32_t, t0);
 }
 
 static int32_t snippet$from_narrowed(void* l0) {
 	void* l1 = NULL;
 	void* t0 = NULL;
 	int32_t t1;
-	static const vader_gc_shape_t gc_shape = { .nraw = 3u };
 	void* gc_roots[3] = { &l0, &l1, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
+	VADER_GC_ENTER(.nraw = 3u);
 	l1 = snippet$pick(l0);
 	if (!((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 6u))) {
-		{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
+		{ VADER_GC_LEAVE(); return INT32_C(0); }
 	}
-	vader_struct___lambda_env_snippet_13_t* _a0_obj = (vader_struct___lambda_env_snippet_13_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_snippet_13_t));
-	vader_obj_header_init(_a0_obj, 14u);
+	VADER_NEW(__lambda_env_snippet_13, _a0_obj, 14u);
 	_a0_obj->f_cap_0 = l1;
 	t0 = (void*) _a0_obj;
 	t1 = __lambda_snippet_12(t0);
-	{ int32_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
+	VADER_GC_RETURN(int32_t, t1);
 }
 
 static int32_t snippet$over_fused_generator(void) {
 	int32_t l0, l2, l3;
 	void* l1 = NULL;
-	static const vader_gc_shape_t gc_shape = { .nraw = 1u };
 	void* gc_roots[1] = { &l1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
+	VADER_GC_ENTER(.nraw = 1u);
 	l0 = INT32_C(0);
-	vader_struct___lambda_env_snippet_17_t* _a0_obj = (vader_struct___lambda_env_snippet_17_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_snippet_17_t));
-	vader_obj_header_init(_a0_obj, 15u);
+	VADER_NEW(__lambda_env_snippet_17, _a0_obj, 15u);
 	_a0_obj->f_cap_0 = INT32_C(10);
 	l1 = (void*) _a0_obj;
 	l2 = INT32_C(0);
@@ -632,7 +596,7 @@ static int32_t snippet$over_fused_generator(void) {
 		l0 = vader_chk_add(i32, l0, l3);
 		l2 = (l2 + INT32_C(1));
 	}
-	{ int32_t __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }
+	VADER_GC_RETURN(int32_t, l0);
 }
 
 static int32_t snippet$over_fused_combinator(void) {
@@ -640,32 +604,28 @@ static int32_t snippet$over_fused_combinator(void) {
 	void* l1 = NULL;
 	void* l2 = NULL;
 	int64_t l3, l4;
-	static const vader_gc_shape_t gc_shape = { .nraw = 2u };
 	void* gc_roots[2] = { &l1, &l2 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
+	VADER_GC_ENTER(.nraw = 2u);
 	l0 = INT32_C(0);
 	vader_array_t* _a0_arr = vader_array_new(20u, 3u, VADER_ARRAY_KIND_I32, 3u);
-	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 2u] = (int32_t) INT32_C(3);
-	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 1u] = (int32_t) INT32_C(2);
-	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int32_t) INT32_C(1);
+	VADER_ARRAY_SLOT(int32_t, _a0_arr, 2u) = (int32_t) INT32_C(3);
+	VADER_ARRAY_SLOT(int32_t, _a0_arr, 1u) = (int32_t) INT32_C(2);
+	VADER_ARRAY_SLOT(int32_t, _a0_arr, 0u) = (int32_t) INT32_C(1);
 	l1 = (void*) _a0_arr;
-	vader_struct___lambda_env_snippet_21_t* _a1_obj = (vader_struct___lambda_env_snippet_21_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_snippet_21_t));
-	vader_obj_header_init(_a1_obj, 16u);
+	VADER_NEW(__lambda_env_snippet_21, _a1_obj, 16u);
 	_a1_obj->f_cap_0 = INT32_C(4);
 	l2 = (void*) _a1_obj;
-	l3 = vader_array_length(((vader_array_t*) l1));
+	l3 = vader_array_length((vader_array_t*) l1);
 	l4 = INT64_C(0);
 	while ((l4 < l3)) {
-		vader_array_t* _a2_slotarr = ((vader_array_t*) l1);
-		VADER_ARRAY_RESOLVE_BUF(_a2_slotarr)
+		VADER_ARRAY_BIND(_a2_slotarr, l1)
 		VADER_ARRAY_CHECK_INDEX(_a2_slotarr, l4)
-		l5 = ((int32_t*) _a2_slotarr->buf->slots)[vader_array_offset(_a2_slotarr) + (size_t) l4];
+		l5 = VADER_ARRAY_SLOT(int32_t, _a2_slotarr, l4);
 		l6 = __lambda_snippet_20(l2, l5);
 		l0 = vader_chk_add(i32, l0, l6);
 		l4 = (l4 + INT64_C(1));
 	}
-	{ int32_t __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }
+	VADER_GC_RETURN(int32_t, l0);
 }
 
 static int32_t snippet$over_lazy_indexed(void) {
@@ -676,15 +636,13 @@ static int32_t snippet$over_lazy_indexed(void) {
 	int64_t l5;
 	void* t0 = NULL;
 	vader_box_t t1 = vader_box_null();
-	static const vader_gc_shape_t gc_shape = { .nrefs = 2u, .nraw = 3u };
 	void* gc_roots[5] = { &l1, &t1, &l2, &l3, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
+	VADER_GC_ENTER(.nrefs = 2u, .nraw = 3u);
 	l0 = INT32_C(0);
 	vader_array_t* _a0_arr = vader_array_new(20u, 3u, VADER_ARRAY_KIND_I32, 3u);
-	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 2u] = (int32_t) INT32_C(30);
-	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 1u] = (int32_t) INT32_C(20);
-	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int32_t) INT32_C(10);
+	VADER_ARRAY_SLOT(int32_t, _a0_arr, 2u) = (int32_t) INT32_C(30);
+	VADER_ARRAY_SLOT(int32_t, _a0_arr, 1u) = (int32_t) INT32_C(20);
+	VADER_ARRAY_SLOT(int32_t, _a0_arr, 0u) = (int32_t) INT32_C(10);
 	t0 = (void*) _a0_arr;
 	t1 = std_core$$array$Into$into__i32(t0);
 	l1 = std_iter$indexed__i32(t1);
@@ -693,10 +651,9 @@ static int32_t snippet$over_lazy_indexed(void) {
 		l2 = t1.payload.obj;
 		if (!((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 24u))) {
 			l3 = l2;
-			l4 = ((vader_struct___Tuple_i32_i64_30f9f427_t*) l3)->f__0;
-			l5 = ((vader_struct___Tuple_i32_i64_30f9f427_t*) l3)->f__1;
-			vader_struct___lambda_env_snippet_23_t* _a1_obj = (vader_struct___lambda_env_snippet_23_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_snippet_23_t));
-			vader_obj_header_init(_a1_obj, 17u);
+			l4 = VADER_FIELD(__Tuple_i32_i64_30f9f427, l3, _0);
+			l5 = VADER_FIELD(__Tuple_i32_i64_30f9f427, l3, _1);
+			VADER_NEW(__lambda_env_snippet_23, _a1_obj, 17u);
 			_a1_obj->f_cap_0 = l4;
 			_a1_obj->f_cap_1 = l5;
 			t0 = (void*) _a1_obj;
@@ -707,7 +664,7 @@ static int32_t snippet$over_lazy_indexed(void) {
 		}
 		break;
 	}
-	{ int32_t __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }
+	VADER_GC_RETURN(int32_t, l0);
 }
 
 static int32_t snippet$main(void) {
@@ -717,10 +674,8 @@ static int32_t snippet$main(void) {
 	int32_t t0;
 	vader_string_t t1 = 0;
 	void* t2 = NULL;
-	static const vader_gc_shape_t gc_shape = { .nraw = 2u, .natoms = 2u };
 	void* gc_roots[4] = { &l0, &t2, &l3, &t1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
+	VADER_GC_ENTER(.nraw = 2u, .natoms = 2u);
 	l0 = (void*) vader_buffer_new((size_t) INT64_C(26));
 	l1 = INT64_C(0);
 	l1 = std_core$write_string_at(l0, l1, 2u);
@@ -775,8 +730,7 @@ static int32_t snippet$main(void) {
 	l0 = (void*) vader_buffer_new((size_t) INT64_C(29));
 	l1 = INT64_C(0);
 	l1 = std_core$write_string_at(l0, l1, 9u);
-	vader_struct_snippet$Leaf_t* _a0_obj = (vader_struct_snippet$Leaf_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Leaf_t));
-	vader_obj_header_init(_a0_obj, 6u);
+	VADER_NEW(snippet$Leaf, _a0_obj, 6u);
 	_a0_obj->f_v = INT32_C(6);
 	t2 = (void*) _a0_obj;
 	t0 = snippet$from_narrowed(t2);
@@ -800,15 +754,15 @@ static int32_t snippet$main(void) {
 	l1 = std_core$write_int(l0, l1, l2);
 	t1 = std_core$finish_buffer(l0, l1);
 	std_console$println__string(t1);
-	{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
+	{ VADER_GC_LEAVE(); return INT32_C(0); }
 }
 
 static int32_t __lambda_snippet_0(void* l0) {
 	int32_t l1, l2;
 	int32_t t0;
-	t0 = ((vader_struct___lambda_env_snippet_1_t*) l0)->f_cap_0;
+	t0 = VADER_FIELD(__lambda_env_snippet_1, l0, cap_0);
 	l1 = vader_chk_mul(i32, t0, INT32_C(10));
-	l2 = ((vader_struct___lambda_env_snippet_1_t*) l0)->f_cap_1;
+	l2 = VADER_FIELD(__lambda_env_snippet_1, l0, cap_1);
 	t0 = vader_chk_add(i32, l1, l2);
 	return t0;
 }
@@ -819,28 +773,26 @@ static vader_string_t __lambda_snippet_2(void* l0) {
 	void* l3 = NULL;
 	int32_t t0;
 	vader_string_t t1 = 0;
-	static const vader_gc_shape_t gc_shape = { .nraw = 2u, .natoms = 2u };
 	void* gc_roots[4] = { &l0, &l3, &l1, &t1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
-	l1 = ((vader_struct___lambda_env_snippet_3_t*) l0)->f_cap_0;
+	VADER_GC_ENTER(.nraw = 2u, .natoms = 2u);
+	l1 = VADER_FIELD(__lambda_env_snippet_3, l0, cap_0);
 	l2 = (int64_t) vader_string_byte_len(l1);
 	l3 = (void*) vader_buffer_new((size_t) (INT64_C(21) + l2));
 	l2 = INT64_C(0);
 	l2 = std_core$write_string_at(l3, l2, l1);
 	l2 = std_core$write_string_at(l3, l2, 12u);
-	t0 = ((vader_struct___lambda_env_snippet_3_t*) l0)->f_cap_1;
+	t0 = VADER_FIELD(__lambda_env_snippet_3, l0, cap_1);
 	l4 = ((int64_t) (int32_t) t0);
 	l2 = std_core$write_int(l3, l2, l4);
 	t1 = std_core$finish_buffer(l3, l2);
-	{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
+	VADER_GC_RETURN(vader_string_t, t1);
 }
 
 static int32_t __lambda_snippet_4(void* l0) {
 	int32_t l1, l2;
 	int32_t t0;
-	l1 = ((vader_struct___lambda_env_snippet_5_t*) l0)->f_cap_0;
-	l2 = ((vader_struct___lambda_env_snippet_5_t*) l0)->f_cap_1;
+	l1 = VADER_FIELD(__lambda_env_snippet_5, l0, cap_0);
+	l2 = VADER_FIELD(__lambda_env_snippet_5, l0, cap_1);
 	t0 = vader_chk_mul(i32, l1, l2);
 	return t0;
 }
@@ -849,8 +801,8 @@ static int32_t __lambda_snippet_6(void* l0) {
 	int32_t l1, l2;
 	int64_t t0;
 	int32_t t1;
-	l1 = ((vader_struct___lambda_env_snippet_7_t*) l0)->f_cap_0;
-	t0 = ((vader_struct___lambda_env_snippet_7_t*) l0)->f_cap_1;
+	l1 = VADER_FIELD(__lambda_env_snippet_7, l0, cap_0);
+	t0 = VADER_FIELD(__lambda_env_snippet_7, l0, cap_1);
 	l2 = ((int32_t) (int64_t) t0);
 	t1 = vader_chk_mul(i32, l1, l2);
 	return t1;
@@ -860,9 +812,9 @@ static int32_t __lambda_snippet_8(void* l0) {
 	int32_t l1, l2;
 	int32_t t0;
 	int64_t t1;
-	t0 = ((vader_struct___lambda_env_snippet_9_t*) l0)->f_cap_0;
+	t0 = VADER_FIELD(__lambda_env_snippet_9, l0, cap_0);
 	l1 = vader_chk_mul(i32, t0, INT32_C(10));
-	t1 = vader_array_length(((vader_array_t*) ((vader_struct___lambda_env_snippet_9_t*) l0)->f_cap_1));
+	t1 = vader_array_length((vader_array_t*) VADER_FIELD(__lambda_env_snippet_9, l0, cap_1));
 	l2 = ((int32_t) (int64_t) t1);
 	t0 = vader_chk_add(i32, l1, l2);
 	return t0;
@@ -871,22 +823,22 @@ static int32_t __lambda_snippet_8(void* l0) {
 static int32_t __lambda_snippet_10(void* l0) {
 	int32_t l1, l2;
 	int32_t t0;
-	l1 = vader_chk_mul(i32, ((vader_struct_$Cell_i32_2af2b319_t*) ((vader_struct___lambda_env_snippet_11_t*) l0)->f_cap_0.payload.obj)->f_value, INT32_C(10));
-	l2 = ((vader_struct___lambda_env_snippet_11_t*) l0)->f_cap_1;
+	l1 = vader_chk_mul(i32, VADER_FIELD($Cell_i32_2af2b319, VADER_FIELD(__lambda_env_snippet_11, l0, cap_0).payload.obj, value), INT32_C(10));
+	l2 = VADER_FIELD(__lambda_env_snippet_11, l0, cap_1);
 	t0 = vader_chk_add(i32, l1, l2);
 	return t0;
 }
 
 static int32_t __lambda_snippet_12(void* l0) {
 	int32_t t0;
-	t0 = ((vader_struct_snippet$Leaf_t*) ((vader_struct___lambda_env_snippet_13_t*) l0)->f_cap_0)->f_v;
+	t0 = VADER_FIELD(snippet$Leaf, VADER_FIELD(__lambda_env_snippet_13, l0, cap_0), v);
 	return t0;
 }
 
 static int32_t __lambda_snippet_16(void* l0, int32_t l1) {
 	int32_t l2;
 	int32_t t0;
-	l2 = ((vader_struct___lambda_env_snippet_17_t*) l0)->f_cap_0;
+	l2 = VADER_FIELD(__lambda_env_snippet_17, l0, cap_0);
 	t0 = vader_chk_add(i32, l1, l2);
 	return t0;
 }
@@ -894,7 +846,7 @@ static int32_t __lambda_snippet_16(void* l0, int32_t l1) {
 static int32_t __lambda_snippet_20(void* l0, int32_t l1) {
 	int32_t l2;
 	int32_t t0;
-	l2 = ((vader_struct___lambda_env_snippet_21_t*) l0)->f_cap_0;
+	l2 = VADER_FIELD(__lambda_env_snippet_21, l0, cap_0);
 	t0 = vader_chk_mul(i32, l1, l2);
 	return t0;
 }
@@ -903,8 +855,8 @@ static int32_t __lambda_snippet_22(void* l0) {
 	int32_t l1, l2;
 	int64_t t0;
 	int32_t t1;
-	l1 = ((vader_struct___lambda_env_snippet_23_t*) l0)->f_cap_0;
-	t0 = ((vader_struct___lambda_env_snippet_23_t*) l0)->f_cap_1;
+	l1 = VADER_FIELD(__lambda_env_snippet_23, l0, cap_0);
+	t0 = VADER_FIELD(__lambda_env_snippet_23, l0, cap_1);
 	l2 = ((int32_t) (int64_t) t0);
 	t1 = vader_chk_mul(i32, l1, l2);
 	return t1;
@@ -914,10 +866,8 @@ static vader_string_t concat_2(vader_string_t l0, vader_string_t l1) {
 	int64_t l2, l3;
 	void* l4 = NULL;
 	vader_string_t t0 = 0;
-	static const vader_gc_shape_t gc_shape = { .nraw = 1u, .natoms = 3u };
 	void* gc_roots[4] = { &l4, &l0, &l1, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
+	VADER_GC_ENTER(.nraw = 1u, .natoms = 3u);
 	l2 = (int64_t) vader_string_byte_len(l0);
 	l3 = (int64_t) vader_string_byte_len(l1);
 	l3 = (l2 + l3);
@@ -925,17 +875,15 @@ static vader_string_t concat_2(vader_string_t l0, vader_string_t l1) {
 	vader_buffer_write_string((vader_buffer_t*) l4, (size_t) INT64_C(0), l0);
 	vader_buffer_write_string((vader_buffer_t*) l4, (size_t) l2, l1);
 	t0 = vader_buffer_intern_string((vader_buffer_t*) l4, (size_t) l3);
-	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+	VADER_GC_RETURN(vader_string_t, t0);
 }
 
 static vader_string_t std_core$finish_buffer(void* l0, int64_t l1) {
 	vader_string_t t0 = 0;
-	static const vader_gc_shape_t gc_shape = { .nraw = 1u, .natoms = 1u };
 	void* gc_roots[2] = { &l0, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
+	VADER_GC_ENTER(.nraw = 1u, .natoms = 1u);
 	t0 = vader_buffer_intern_string((vader_buffer_t*) l0, (size_t) l1);
-	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+	VADER_GC_RETURN(vader_string_t, t0);
 }
 
 static int64_t std_core$write_string_at(void* l0, int64_t l1, vader_string_t l2) {
@@ -996,18 +944,15 @@ static int64_t std_core$write_int(void* l0, int64_t l1, int64_t l2) {
 
 static vader_box_t std_core$$array$Into$into__i32(void* l0) {
 	void* t0 = NULL;
-	static const vader_gc_shape_t gc_shape = { .nraw = 2u };
 	void* gc_roots[2] = { &l0, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
-	vader_struct_std_core$__gen_state_std_core_0_t* _a0_obj = (vader_struct_std_core$__gen_state_std_core_0_t*) vader_gc_alloc(sizeof(vader_struct_std_core$__gen_state_std_core_0_t));
-	vader_obj_header_init(_a0_obj, 26u);
+	VADER_GC_ENTER(.nraw = 2u);
+	VADER_NEW(std_core$__gen_state_std_core_0, _a0_obj, 26u);
 	_a0_obj->f_s0 = l0;
 	_a0_obj->f_s1 = INT64_C(0);
 	_a0_obj->f_s2 = INT64_C(0);
 	_a0_obj->f_state = INT32_C(5);
 	t0 = (void*) _a0_obj;
-	{ vader_box_t __vret = vader_ref_box(t0); vader_gc_top = gc_frame.prev; return __vret; }
+	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 
 static vader_box_t std_core$__gen_state_std_core_0$Iterator$next(void* l0) {
@@ -1016,12 +961,12 @@ static vader_box_t std_core$__gen_state_std_core_0$Iterator$next(void* l0) {
 	void* l5;
 	int64_t t0;
 	void* t1;
-	l1 = ((vader_struct_std_core$__gen_state_std_core_0_t*) l0)->f_state;
+	l1 = VADER_FIELD(std_core$__gen_state_std_core_0, l0, state);
 	if (l1 == INT32_C(-2)) {
 		vader_host_std_core$Runtime$panic(13u);
 		vader_unreachable("a no-return call returned");
 	} else {
-		((vader_struct_std_core$__gen_state_std_core_0_t*) l0)->f_state = INT32_C(-2);
+		VADER_FIELD(std_core$__gen_state_std_core_0, l0, state) = INT32_C(-2);
 		for (;;) {
 			if (l1 == INT32_C(0)) {
 				l1 = INT32_C(-1);
@@ -1030,40 +975,38 @@ static vader_box_t std_core$__gen_state_std_core_0$Iterator$next(void* l0) {
 			if (l1 == INT32_C(1)) {
 				l1 = INT32_C(0);
 			} else if (l1 == INT32_C(2)) {
-				l2 = ((vader_struct_std_core$__gen_state_std_core_0_t*) l0)->f_s1;
-				l3 = ((vader_struct_std_core$__gen_state_std_core_0_t*) l0)->f_s2;
+				l2 = VADER_FIELD(std_core$__gen_state_std_core_0, l0, s1);
+				l3 = VADER_FIELD(std_core$__gen_state_std_core_0, l0, s2);
 				if ((l2 < l3)) {
 					l1 = INT32_C(4);
 				} else {
 					l1 = INT32_C(1);
 				}
 			} else if (l1 == INT32_C(3)) {
-				t0 = ((vader_struct_std_core$__gen_state_std_core_0_t*) l0)->f_s1;
+				t0 = VADER_FIELD(std_core$__gen_state_std_core_0, l0, s1);
 				l4 = (t0 + INT64_C(1));
-				((vader_struct_std_core$__gen_state_std_core_0_t*) l0)->f_s1 = l4;
+				VADER_FIELD(std_core$__gen_state_std_core_0, l0, s1) = l4;
 				l1 = INT32_C(2);
 			} else {
 				if (l1 == INT32_C(4)) {
-					l5 = ((vader_struct_std_core$__gen_state_std_core_0_t*) l0)->f_s0;
-					l6 = ((vader_struct_std_core$__gen_state_std_core_0_t*) l0)->f_s1;
-					vader_array_t* _a0_slotarr = ((vader_array_t*) l5);
-					VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
+					l5 = VADER_FIELD(std_core$__gen_state_std_core_0, l0, s0);
+					l6 = VADER_FIELD(std_core$__gen_state_std_core_0, l0, s1);
+					VADER_ARRAY_BIND(_a0_slotarr, l5)
 					VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l6)
-					l7 = ((int32_t*) _a0_slotarr->buf->slots)[vader_array_offset(_a0_slotarr) + (size_t) l6];
-					((vader_struct_std_core$__gen_state_std_core_0_t*) l0)->f_state = INT32_C(3);
+					l7 = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l6);
+					VADER_FIELD(std_core$__gen_state_std_core_0, l0, state) = INT32_C(3);
 					return vader_box_i32(3u, l7);
 				}
 				if (!(l1 == INT32_C(5))) {
-					((vader_struct_std_core$__gen_state_std_core_0_t*) l0)->f_state = INT32_C(-1);
+					VADER_FIELD(std_core$__gen_state_std_core_0, l0, state) = INT32_C(-1);
 					t1 = (void*) &vader_data_0;
-					vader_array_t* _a1_slotarr = ((vader_array_t*) t1);
-					VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
-					t1 = vader_array_ref_load_obj(_a1_slotarr->buf, vader_array_offset(_a1_slotarr) + (size_t) INT64_C(0));
+					VADER_ARRAY_BIND(_a1_slotarr, t1)
+					t1 = vader_array_ref_load_obj(_a1_slotarr->buf, VADER_ARRAY_AT(_a1_slotarr, INT64_C(0)));
 					return vader_ref_box(t1);
 				}
-				((vader_struct_std_core$__gen_state_std_core_0_t*) l0)->f_s1 = INT64_C(0);
-				l8 = vader_array_length(((vader_array_t*) ((vader_struct_std_core$__gen_state_std_core_0_t*) l0)->f_s0));
-				((vader_struct_std_core$__gen_state_std_core_0_t*) l0)->f_s2 = l8;
+				VADER_FIELD(std_core$__gen_state_std_core_0, l0, s1) = INT64_C(0);
+				l8 = vader_array_length((vader_array_t*) VADER_FIELD(std_core$__gen_state_std_core_0, l0, s0));
+				VADER_FIELD(std_core$__gen_state_std_core_0, l0, s2) = l8;
 				l1 = INT32_C(2);
 			}
 			continue;
@@ -1077,25 +1020,23 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 	int64_t l3, l4, l5, l8;
 	int32_t l7;
 	bool t0;
-	static const vader_gc_shape_t gc_shape = { .nraw = 2u, .natoms = 1u };
 	void* gc_roots[3] = { &l2, &l6, &l1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
+	VADER_GC_ENTER(.nraw = 2u, .natoms = 1u);
 	t0 = std_console$write_text(l0, l1);
 	if (t0) {
-		{ vader_gc_top = gc_frame.prev; return; }
+		{ VADER_GC_LEAVE(); return; }
 	}
 	l2 = vader_host_std_core$Runtime$bytes(l1);
 	l3 = INT64_C(0);
 	for (;;) {
-		l4 = vader_array_length(((vader_array_t*) l2));
+		l4 = vader_array_length((vader_array_t*) l2);
 		if (!((l3 >= l4))) {
-			l5 = vader_array_length(((vader_array_t*) l2));
+			l5 = vader_array_length((vader_array_t*) l2);
 			vader_array_t* _a0_arr = vader_array_slice((vader_array_t*) l2, (int64_t) l3, (int64_t) l5);
 			l6 = (void*) _a0_arr;
 			l7 = std_console$write_bytes(l0, l6);
 			if ((l7 <= INT32_C(0))) {
-				{ vader_gc_top = gc_frame.prev; return; }
+				{ VADER_GC_LEAVE(); return; }
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
@@ -1104,7 +1045,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 		}
 		break;
 	}
-	{ vader_gc_top = gc_frame.prev; return; }
+	{ VADER_GC_LEAVE(); return; }
 }
 
 static bool std_console$write_text(uint8_t l0, vader_string_t l1) {
@@ -1115,10 +1056,8 @@ static int32_t std_console$write_bytes(uint8_t l0, void* l1) {
 	int32_t l2;
 	int64_t l3;
 	int32_t t0;
-	static const vader_gc_shape_t gc_shape = { .nraw = 1u };
 	void* gc_roots[1] = { &l1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
+	VADER_GC_ENTER(.nraw = 1u);
 	if (l0 == INT32_C(0)) {
 		l2 = INT32_C(1);
 	} else {
@@ -1129,35 +1068,30 @@ static int32_t std_console$write_bytes(uint8_t l0, void* l1) {
 		t0 = vader_host_system_runtime$vader_last_errno();
 		if (t0 == INT32_C(32)) {
 			vader_host_system_runtime$vader_end_on_broken_pipe();
-			{ int32_t __vret = ((int32_t) (int64_t) l3); vader_gc_top = gc_frame.prev; return __vret; }
+			VADER_GC_RETURN(int32_t, ((int32_t) (int64_t) l3));
 		}
-		{ int32_t __vret = ((int32_t) (int64_t) l3); vader_gc_top = gc_frame.prev; return __vret; }
+		VADER_GC_RETURN(int32_t, ((int32_t) (int64_t) l3));
 	}
-	{ int32_t __vret = ((int32_t) (int64_t) l3); vader_gc_top = gc_frame.prev; return __vret; }
+	VADER_GC_RETURN(int32_t, ((int32_t) (int64_t) l3));
 }
 
 static void std_console$println__string(vader_string_t l0) {
 	vader_string_t l1 = 0;
-	static const vader_gc_shape_t gc_shape = { .natoms = 2u };
 	void* gc_roots[2] = { &l0, &l1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
+	VADER_GC_ENTER(.natoms = 2u);
 	l1 = concat_2(l0, 14u);
 	std_console$write((uint8_t) 0, l1);
-	{ vader_gc_top = gc_frame.prev; return; }
+	{ VADER_GC_LEAVE(); return; }
 }
 
 static vader_box_t std_iter$indexed__i32(vader_box_t l0) {
 	vader_box_t l1 = vader_box_null(), l2 = vader_box_null();
 	void* t0 = NULL;
-	static const vader_gc_shape_t gc_shape = { .nrefs = 3u, .nraw = 1u };
 	void* gc_roots[4] = { &l0, &l1, &l2, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
+	VADER_GC_ENTER(.nrefs = 3u, .nraw = 1u);
 	l1 = vader_box_obj(0u, NULL);
 	l2 = vader_box_obj(0u, NULL);
-	vader_struct_std_iter$__gen_state_std_iter_0_t* _a0_obj = (vader_struct_std_iter$__gen_state_std_iter_0_t*) vader_gc_alloc(sizeof(vader_struct_std_iter$__gen_state_std_iter_0_t));
-	vader_obj_header_init(_a0_obj, 31u);
+	VADER_NEW(std_iter$__gen_state_std_iter_0, _a0_obj, 31u);
 	_a0_obj->f_s0 = l0;
 	_a0_obj->f_s1 = INT64_C(0);
 	_a0_obj->f_s2 = l1;
@@ -1165,7 +1099,7 @@ static vader_box_t std_iter$indexed__i32(vader_box_t l0) {
 	_a0_obj->f_s4 = INT32_C(0);
 	_a0_obj->f_state = INT32_C(12);
 	t0 = (void*) _a0_obj;
-	{ vader_box_t __vret = vader_ref_box(t0); vader_gc_top = gc_frame.prev; return __vret; }
+	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 
 static void* std_iter$__gen_state_std_iter_0$Iterator$next(void* l0) {
@@ -1175,16 +1109,14 @@ static void* std_iter$__gen_state_std_iter_0$Iterator$next(void* l0) {
 	vader_box_t l7 = vader_box_null(), l8 = vader_box_null();
 	int64_t t0;
 	void* t1 = NULL;
-	static const vader_gc_shape_t gc_shape = { .nrefs = 2u, .nraw = 3u };
 	void* gc_roots[5] = { &l7, &l8, &l0, &l5, &t1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
-	l1 = ((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0)->f_state;
+	VADER_GC_ENTER(.nrefs = 2u, .nraw = 3u);
+	l1 = VADER_FIELD(std_iter$__gen_state_std_iter_0, l0, state);
 	if (l1 == INT32_C(-2)) {
 		vader_host_std_core$Runtime$panic(13u);
 		vader_unreachable("a no-return call returned");
 	} else {
-		((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0)->f_state = INT32_C(-2);
+		VADER_FIELD(std_iter$__gen_state_std_iter_0, l0, state) = INT32_C(-2);
 		for (;;) {
 			if (l1 == INT32_C(0)) {
 				l1 = INT32_C(-1);
@@ -1202,54 +1134,52 @@ static void* std_iter$__gen_state_std_iter_0$Iterator$next(void* l0) {
 			} else if (l1 == INT32_C(5)) {
 				l1 = INT32_C(1);
 			} else if (l1 == INT32_C(6)) {
-				t0 = ((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0)->f_s1;
+				t0 = VADER_FIELD(std_iter$__gen_state_std_iter_0, l0, s1);
 				l2 = vader_chk_add(i64, t0, INT64_C(1));
-				((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0)->f_s1 = l2;
+				VADER_FIELD(std_iter$__gen_state_std_iter_0, l0, s1) = l2;
 				l1 = INT32_C(3);
 			} else {
 				if (l1 == INT32_C(7)) {
-					l3 = ((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0)->f_s4;
-					l4 = ((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0)->f_s1;
-					vader_struct___Tuple_i32_i64_30f9f427_t* _a0_obj = (vader_struct___Tuple_i32_i64_30f9f427_t*) vader_gc_alloc(sizeof(vader_struct___Tuple_i32_i64_30f9f427_t));
-					vader_obj_header_init(_a0_obj, 33u);
+					l3 = VADER_FIELD(std_iter$__gen_state_std_iter_0, l0, s4);
+					l4 = VADER_FIELD(std_iter$__gen_state_std_iter_0, l0, s1);
+					VADER_NEW(__Tuple_i32_i64_30f9f427, _a0_obj, 33u);
 					_a0_obj->f__0 = l3;
 					_a0_obj->f__1 = l4;
 					l5 = (void*) _a0_obj;
-					((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0)->f_state = INT32_C(6);
-					{ void* __vret = l5; vader_gc_top = gc_frame.prev; return __vret; }
+					VADER_FIELD(std_iter$__gen_state_std_iter_0, l0, state) = INT32_C(6);
+					VADER_GC_RETURN(void*, l5);
 				}
 				if (l1 == INT32_C(8)) {
-					l6 = ((int32_t) ((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0)->f_s3.payload.i);
-					((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0)->f_s4 = l6;
+					l6 = ((int32_t) VADER_FIELD(std_iter$__gen_state_std_iter_0, l0, s3).payload.i);
+					VADER_FIELD(std_iter$__gen_state_std_iter_0, l0, s4) = l6;
 					l1 = INT32_C(7);
 				} else if (l1 == INT32_C(9)) {
-					if (((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0)->f_s3.tag == 24u) {
+					if (VADER_FIELD(std_iter$__gen_state_std_iter_0, l0, s3).tag == 24u) {
 						l1 = INT32_C(5);
 					} else {
 						l1 = INT32_C(8);
 					}
 				} else if (l1 == INT32_C(10)) {
-					l7 = std_core$Iterator$next$$dispatch(((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0)->f_s2);
-					VADER_SATB_BOX((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0, ((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0)->f_s3);
-					((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0)->f_s3 = l7;
+					l7 = std_core$Iterator$next$$dispatch(VADER_FIELD(std_iter$__gen_state_std_iter_0, l0, s2));
+					VADER_SATB_BOX((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0, VADER_FIELD(std_iter$__gen_state_std_iter_0, l0, s3));
+					VADER_FIELD(std_iter$__gen_state_std_iter_0, l0, s3) = l7;
 					VADER_WRITE_BARRIER((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0);
 					l1 = INT32_C(9);
 				} else if (l1 == INT32_C(11)) {
-					l8 = ((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0)->f_s0;
-					VADER_SATB_BOX((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0, ((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0)->f_s2);
-					((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0)->f_s2 = l8;
+					l8 = VADER_FIELD(std_iter$__gen_state_std_iter_0, l0, s0);
+					VADER_SATB_BOX((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0, VADER_FIELD(std_iter$__gen_state_std_iter_0, l0, s2));
+					VADER_FIELD(std_iter$__gen_state_std_iter_0, l0, s2) = l8;
 					VADER_WRITE_BARRIER((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0);
 					l1 = INT32_C(2);
 				} else {
 					if (!(l1 == INT32_C(12))) {
-						((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0)->f_state = INT32_C(-1);
+						VADER_FIELD(std_iter$__gen_state_std_iter_0, l0, state) = INT32_C(-1);
 						t1 = (void*) &vader_data_0;
-						vader_array_t* _a1_slotarr = ((vader_array_t*) t1);
-						VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
-						t1 = vader_array_ref_load_obj(_a1_slotarr->buf, vader_array_offset(_a1_slotarr) + (size_t) INT64_C(0));
-						{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
+						VADER_ARRAY_BIND(_a1_slotarr, t1)
+						t1 = vader_array_ref_load_obj(_a1_slotarr->buf, VADER_ARRAY_AT(_a1_slotarr, INT64_C(0)));
+						VADER_GC_RETURN(void*, t1);
 					}
-					((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0)->f_s1 = INT64_C(0);
+					VADER_FIELD(std_iter$__gen_state_std_iter_0, l0, s1) = INT64_C(0);
 					l1 = INT32_C(11);
 				}
 			}
@@ -1257,21 +1187,19 @@ static void* std_iter$__gen_state_std_iter_0$Iterator$next(void* l0) {
 			continue;
 		}
 	}
-	vader_gc_top = gc_frame.prev;
+	VADER_GC_LEAVE();
 }
 
 static int64_t system_posix$write(int32_t l0, void* l1) {
 	uint64_t l2;
 	int64_t t0, t1;
-	static const vader_gc_shape_t gc_shape = { .nraw = 1u };
 	void* gc_roots[1] = { &l1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
-	t0 = vader_array_length(((vader_array_t*) l1));
+	VADER_GC_ENTER(.nraw = 1u);
+	t0 = vader_array_length((vader_array_t*) l1);
 	t1 = t0;
 	l2 = (uint64_t) (int64_t) t1;
 	t0 = vader_host_system_posix$write$extern_import(l0, l1, l2);
-	{ int64_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+	VADER_GC_RETURN(int64_t, t0);
 }
 
 /* vtable dispatchers */

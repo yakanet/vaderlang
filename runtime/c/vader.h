@@ -1850,6 +1850,60 @@ vader_box_t vader_deep_copy_box(vader_box_t value);
     vader_gc_top = &frame
 #define VADER_GC_POP_FRAME(frame) (vader_gc_top = (frame).prev)
 
+/* ----------------------------------------------------------------- emitted code */
+
+/* The idioms of a function the C emitter writes (`vader/emit/c`), named so that its
+ * text reads. Macros, not inline functions: the C compiler gets the statements the
+ * emitter used to spell out, so they cost nothing, unoptimised included. */
+
+/* Enter a function that keeps references: push its frame over `gc_roots`, the
+ * addresses of its roots, declared just above. The arguments are the counts of each
+ * kind of root, as `vader_gc_shape_t` names them: `.nraw = 3u, .natoms = 1u`. */
+#define VADER_GC_ENTER(...)                                                      \
+    static const vader_gc_shape_t gc_shape = { __VA_ARGS__ };                    \
+    vader_gc_frame_t gc_frame = {                                                \
+        .prev = vader_gc_top,                                                    \
+        .shape = &gc_shape,                                                      \
+        .roots = gc_roots,                                                       \
+    };                                                                           \
+    vader_gc_top = &gc_frame
+
+/* The same for a function with a frame and no root. */
+#define VADER_GC_ENTER_ROOTLESS()                                                \
+    static const vader_gc_shape_t gc_shape = { .nrefs = 0u };                    \
+    vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape };    \
+    vader_gc_top = &gc_frame
+
+/* Give the caller its frame back. */
+#define VADER_GC_LEAVE() VADER_GC_POP_FRAME(gc_frame)
+
+/* Leave and return a value of type `T`, read before the frame goes: it may come from
+ * a root. Variadic for a value that holds a comma. */
+#define VADER_GC_RETURN(T, ...)                                                  \
+    { T __vret = __VA_ARGS__; VADER_GC_LEAVE(); return __vret; }
+
+/* The field `name` of `object`, a struct `S` under its Vader name, as an lvalue. */
+#define VADER_FIELD(S, object, name) (((vader_struct_##S##_t*) (object))->f_##name)
+
+/* Declare `object`, a new heap struct `S` whose type index is `tag`. Its fields are
+ * not written yet: nothing may collect before they are. */
+#define VADER_NEW(S, object, tag)                                                \
+    vader_struct_##S##_t* object =                                               \
+        (vader_struct_##S##_t*) vader_gc_alloc(sizeof(vader_struct_##S##_t));    \
+    vader_obj_header_init(object, tag)
+
+/* Declare `header`, the array header behind the reference `array`, its buffer
+ * checked in a debug build. */
+#define VADER_ARRAY_BIND(header, array)                                          \
+    vader_array_t* header = (vader_array_t*) (array);                             \
+    VADER_ARRAY_RESOLVE_BUF(header)
+
+/* Where the element `i` of the array behind `header` sits in its buffer. */
+#define VADER_ARRAY_AT(header, i) (vader_array_offset(header) + (size_t) (i))
+
+/* The element `i` of the array behind `header`, a slot of type `T`, as an lvalue. */
+#define VADER_ARRAY_SLOT(T, header, i) (((T*) (header)->buf->slots)[VADER_ARRAY_AT(header, i)])
+
 /* ----------------------------------------------------------------- fn */
 
 /* Function value: fat pointer `{ code, env }`. Pushed by `fn.ref`, consumed

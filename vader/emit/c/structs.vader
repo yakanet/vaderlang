@@ -1,7 +1,7 @@
 // vader/emit/c/structs: struct and union fields, reference casts and retags.
 //
 // A struct value flows as a raw `void*` to its storage (`.Ref`), and field
-// access derefs `((T*) obj)->f_<name>` ; an erased struct value (`.Any`) is a
+// access derefs it (`VADER_FIELD`) ; an erased struct value (`.Any`) is a
 // `vader_box_t` whose `payload.obj` carries that pointer.
 // Both the stack variant (`struct.new_stack`, storage is a C local) and
 // the GC-heap variant (`struct.new`, allocated under the frame prologue)
@@ -54,13 +54,17 @@ emit_struct_new :: fn(s: FnState, op: Bc.StructNew) -> void {
             // stack storage, so this list is never orphaned.
             s.stack_storages.push(StackStorage { .cname, .storage })
             declare(s, "${cname}*", o, address_of(verbatim(storage)))
+            init_object_header(s, o, op.type_id)
             o
         } else {
             o :: aux(s, "obj")
-            declare(s, "${cname}*", o, gc_allocation(cname))
+            evaluate(s, call("VADER_NEW", [
+                verbatim(struct_short_name(cname)),
+                verbatim(o),
+                verbatim("${op.type_id}u"),
+            ]))
             o
         }
-        init_object_header(s, obj, op.type_id)
         for i in 0..<n {
             f :: t.fields[i]
             if val_type_of_field(s.ctx.module.types, f.type_index) != .Void {
@@ -93,7 +97,7 @@ emit_struct_get :: fn(s: FnState, op: Bc.StructGet) -> void {
 
 /// Push field `field_index` of struct type `type_index` read off `recv`
 /// (a raw `void*` when `recv_val` is `.Ref`, a `vader_box_t` when `.Any`)
-/// as a `StackExpr`: the dereference `((T*) recv)->f_<name>`, through
+/// as a `StackExpr`: `VADER_FIELD(T, recv, <name>)`, through
 /// `recv.payload.obj` for a box.
 push_struct_field :: fn(
     s: FnState,
@@ -268,9 +272,9 @@ erased_sibling_field_read :: fn(
     return verbatim("0")
 }
 
-// `((<c_name>*) pointer)->f_<field>`.
+// The field `field` of the struct `c_name` at `pointer`, as an lvalue: `VADER_FIELD`.
 field_of :: fn(c_name: string, pointer: CExpression, field: string) -> CExpression =
-    pointer_member("${c_name}*", pointer, field_c_name(field))
+    call("VADER_FIELD", [verbatim(struct_short_name(c_name)), pointer, verbatim(field)])
 
 /// `struct.set` / `struct.set_stack`: pop the field value then the
 /// receiver, write the body slot in place, then fire the generational write

@@ -15,6 +15,7 @@ module "vader/emit/c"
 
 import "std/abort"
 import "std/numbers"
+import "std/string"
 import "vader/core/bytecode"
 import "vader/emit/c/ast"
 import "vader/support/text"
@@ -367,6 +368,13 @@ export struct_c_name :: fn(name: string) -> string {
     return "vader_struct_${sanitise(name)}_t"
 }
 
+/// What a macro of the runtime names a struct by (`VADER_FIELD`, `VADER_NEW`):
+/// `struct_c_name` without the prefix and the suffix the macro pastes back.
+///
+/// @param c_name  a name `struct_c_name` gave.
+export struct_short_name :: fn(c_name: string) -> string =
+    c_name.trim_prefix("vader_struct_").trim_suffix("_t")
+
 /// C member name of a struct field, `f_<name>` : what a struct definition
 /// declares and every access names, an `offsetof` included. A field name is an
 /// identifier, and the prefix keeps it off the C keywords.
@@ -377,6 +385,11 @@ export field_c_name :: fn(name: string) -> string = "f_${name}"
 // ---- tests ----------------------------------------------------------------
 
 import "std/testing"
+
+@test
+test_struct_short_name_keeps_the_name_of_the_struct :: fn() -> void {
+    assert_eq(struct_short_name(struct_c_name(r"shop$Item_t")), r"shop$Item_t")
+}
 
 @test
 test_sanitise_keeps_the_dollar_separator :: fn() -> void {
