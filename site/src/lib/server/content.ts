@@ -9,8 +9,8 @@
 // nothing stops the build.
 //
 // Every Vader block of the content runs in `tools/cli_tests/site`, those marked
-// `vader test` under that command, and the `text` block right after one is what it
-// prints.
+// `vader test` under that command and those marked `vader command` by the `sh` blocks
+// after them, and the `text` block right after one is what it prints.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -157,6 +157,7 @@ export const content_html = (name: string) => html_of(tokens_of(name));
 /**
  * The program of `tokens`, its first Vader block, and the `text` block right after it, what
  * it prints; with what comes before and after the two.
+ * @param tokens
  * @param where  what an error names.
  */
 function program_of(tokens: Token[], where: string) {

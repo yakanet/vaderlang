@@ -67,6 +67,8 @@ The extensions for [VS Code](https://github.com/yakanet/vaderlang/tree/main/edit
 
 - [Tutorial](/tutorial/)
   The language one construct at a time, each with a program to change and run in the page.
+- [A command-line program](/docs/command-line-program/)
+  A small tool, from its arguments to its tests.
 - [Playground](/play/)
   Whole programs to start from, or an empty file.
 - [Language reference](/docs/reference/)

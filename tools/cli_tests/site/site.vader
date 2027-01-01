@@ -5,7 +5,8 @@
 // blocks being fragments and not programs. Each ```vader block is a whole
 // program, run on the VM; a ```vader norun block is shown but not run, for a
 // program only another host runs. A ```vader test block is a file whose tests
-// `vader test` runs. A ```text block right after a run one, with
+// `vader test` runs. A ```vader command block is a program the ```sh blocks after
+// it run (`Command`). A ```text block right after a run one, with
 // nothing but blank lines between them, is its output, compared exactly. A line
 // of the program that a lone `#` or `# ` opens is compiled but not shown, as in
 // the `@example` of a vaderdoc (`compiled_example_line`). The programs run on
@@ -65,6 +66,23 @@ Program :: struct {
     built: Program | null = null
     /// Whether `vader test` runs it, and not `vader run`.
     tested: bool = false
+    /// The commands the page runs it with; null for a program that runs on its own.
+    commands: Command[*] | null = null
+}
+
+// A ```sh block that runs the program of the page before it: one line,
+// `vader run <name>.vader <arguments>`, the arguments parted by spaces, its standard
+// input after a `<`; then `echo $?` when the page shows the exit code, which is 0
+// otherwise. A ```sh block `cat <file>` gives the content of a file the commands after
+// it find in their folder: the ```text block right after it.
+Command :: struct {
+    place: string
+    line: string
+    shows_exit: bool
+    /// What the page says it prints, the exit code under it.
+    output: string | null
+    /// The files the page has shown so far, each a name and its content.
+    files: [string, string][]
 }
 
 // The fenced blocks of `text`, in order; one that is never closed is none.
@@ -119,21 +137,48 @@ fence_info :: fn(line: string) -> string | null {
 }
 
 // The fence of a file whose tests are run, and those of the programs a page runs.
-TEST_FENCE :: "vader test"
-RUN_FENCES: string[]: ["vader", TEST_FENCE]
+TEST_FENCE    :: "vader test"
+COMMAND_FENCE :: "vader command"
+RUN_FENCES: string[]: ["vader", TEST_FENCE, COMMAND_FENCE]
+
+// How a ```sh block that runs a program of the page opens, and how one that shows a file
+// does.
+RUN_COMMAND  :: "vader run "
+SHOW_COMMAND :: "cat "
+EXIT_COMMAND :: "echo \$?"
 
 // The programs of the page `page` of `CONTENT`, whose text is `text`.
 programs_of :: fn(page: string, text: string) -> Program[*] {
     blocks :: blocks_of(text)
     shown: Program[*]: []
+    files: [string, string][*]: []
+    // Those of the last program shown, when commands run it.
+    commands: Command[*] | null = null
     for i in 0..<blocks.len() {
-        if blocks[i].info in RUN_FENCES {
+        b :: blocks[i]
+        place :: "${page}:${b.line}"
+        output :: output_after(blocks, i + 1)
+        if b.info in RUN_FENCES {
+            commands = if b.info == COMMAND_FENCE { [] } else { null }
             shown.push(
                 Program {
-                    .place = "${page}:${blocks[i].line}",
-                    .source = blocks[i].body,
-                    .output = output_after(blocks, i + 1),
-                    .tested = blocks[i].info == TEST_FENCE,
+                    .place,
+                    .source = b.body,
+                    .output,
+                    .tested = b.info == TEST_FENCE,
+                    .commands,
+                },
+            )
+        } else if b.info == "sh" && b.body.starts_with(SHOW_COMMAND) && output != null {
+            files.push([b.body.trim_prefix(SHOW_COMMAND), output + "\n"])
+        } else if b.info == "sh" && commands != null && b.body.starts_with(RUN_COMMAND) {
+            commands.push(
+                Command {
+                    .place,
+                    .line = b.body.trim_suffix("\n" + EXIT_COMMAND),
+                    .shows_exit = b.body.ends_with("\n" + EXIT_COMMAND),
+                    .output,
+                    .files = [...files],
                 },
             )
         }
@@ -217,6 +262,10 @@ site_programs :: fn() -> Program[*] {
 compiled :: fn(source: string) -> string =
     source.split("\n").map(compiled_example_line).collect().join("\n") + "\n"
 
+// What to say of the block at `place` when the page says it prints `expected`.
+mismatch :: fn(place: string, expected: string, printed: string) -> string =
+    "${place}: expected\n${expected}\ngot\n${printed}"
+
 // What is wrong with the run of `program`, the `index`-th of the site; null
 // when nothing is.
 run_problem :: fn(program: Program, index: i64) -> string | null {
@@ -225,6 +274,10 @@ run_problem :: fn(program: Program, index: i64) -> string | null {
     }
     if program.tested {
         return test_problem(program, index)
+    }
+    commands :: program.commands
+    if commands != null {
+        return commands_problem(program, commands, index)
     }
     file :: scratch_source("site_${index}", compiled(program.source))
     options :: RunOptions { .env = VIRTUAL_CLOCK }
@@ -235,7 +288,56 @@ run_problem :: fn(program: Program, index: i64) -> string | null {
     expected :: program.output else return null
     printed :: ran.stdout.right_trim()
     if printed != expected {
-        return "${program.place}: expected\n${expected}\ngot\n${printed}"
+        return mismatch(program.place, expected, printed)
+    }
+    return null
+}
+
+// What is wrong with the `commands` that run `program`, the `index`-th of the site;
+// null when nothing is.
+commands_problem :: fn(program: Program, commands: Command[], index: i64) -> string | null {
+    if commands.len() == 0 {
+        return "${program.place}: no command of the page runs this program"
+    }
+    for c in commands {
+        problem :: command_problem(program, c, index)
+        if problem != null {
+            return problem
+        }
+    }
+    return null
+}
+
+// What is wrong with the run of `program` by `command`; null when nothing is.
+command_problem :: fn(program: Program, command: Command, index: i64) -> string | null {
+    if "\n" in command.line {
+        return "${command.place}: one command, then `${EXIT_COMMAND}` at most"
+    }
+    line :: command.line.trim_prefix(RUN_COMMAND)
+    redirect :: line.split_first(" < ")
+    args :: (if redirect == null { line } else { redirect.0 }).split(" ")
+    input: string | null = null
+    if redirect != null {
+        shown :: command.files.find((file) -> file.0 == redirect.1)
+            else return "${command.place}: the page does not show `${redirect.1}`"
+        input = shown.1
+    }
+    dir :: scratch_dir("site_${index}")
+    write_files(dir, [[args[0], compiled(program.source)], ...command.files])
+    options :: RunOptions {
+        .cwd = dir,
+        .env = [...toolchain_env(), ...VIRTUAL_CLOCK],
+        .stdin = input,
+    }
+    ran :: run_vader(["run", ...args], options) else panic(ran.message())
+    if ran.exit != 0 && !command.shows_exit {
+        return "${command.place}: exit ${ran.exit}\n${ran.stderr}"
+    }
+    exit :: if command.shows_exit { "\n${ran.exit}" } else { "" }
+    printed :: "${ran.stdout}${ran.stderr}".right_trim() + exit
+    expected :: command.output else return null
+    if printed != expected {
+        return mismatch(command.place, expected, printed)
     }
     return null
 }
@@ -254,7 +356,7 @@ test_problem :: fn(program: Program, index: i64) -> string | null {
         return "${program.place}: exit ${ran.exit}\n${ran.stdout}${ran.stderr}"
     }
     if printed != expected {
-        return "${program.place}: expected\n${expected}\ngot\n${printed}"
+        return mismatch(program.place, expected, printed)
     }
     return null
 }
@@ -301,7 +403,7 @@ driver_problem :: fn(driver: Program, index: i64) -> string | null {
     printed.push_all(diagnostics)
     expected :: driver.output
     if expected != null && printed.join("\n") != expected {
-        return "${driver.place}: expected\n${expected}\ngot\n${printed.join("\n")}"
+        return mismatch(driver.place, expected, printed.join("\n"))
     }
     shows :: program.output else return null
     if built.exit != 0 {
@@ -312,7 +414,7 @@ driver_problem :: fn(driver: Program, index: i64) -> string | null {
         return "${program.place}: exit ${ran.exit}\n${ran.stderr}"
     }
     if ran.stdout.right_trim() != shows {
-        return "${program.place}: expected\n${shows}\ngot\n${ran.stdout.right_trim()}"
+        return mismatch(program.place, shows, ran.stdout.right_trim())
     }
     return null
 }
@@ -397,6 +499,50 @@ test_a_report_is_shown_without_its_times_nor_its_calls :: fn() -> void {
             "2 tests | 1 pass | 1 fail",
         ],
     )
+}
+
+@test
+test_the_commands_of_a_page_run_the_program_before_them :: fn() -> void {
+    page :: """
+        ```vader command
+        main
+        ```
+
+        ```sh
+        cat list.txt
+        ```
+
+        ```text
+        tea
+        ```
+
+        ```sh
+        vader run find.vader tea list.txt
+        echo \$?
+        ```
+
+        ```text
+        tea
+        0
+        ```
+
+        ```sh
+        vader build find.vader
+        ```
+        """
+    commands :: programs_of("p.md", page)[0].commands else panic("a command runs it")
+    assert_eq(commands.len(), 1)
+    assert_eq(commands[0].line, "vader run find.vader tea list.txt")
+    assert(commands[0].shows_exit, "the page shows the exit code")
+    assert_eq(commands[0].output else "none", "tea\n0")
+    assert_eq(commands[0].files[0].1, "tea\n")
+}
+
+@test
+test_a_program_no_command_runs_is_a_problem :: fn() -> void {
+    program :: programs_of("p.md", "```vader command\nmodule \"main\"\n```\n")[0]
+    problem :: run_problem(program, 0) else panic("nothing runs it")
+    assert("no command of the page" in problem, problem)
 }
 
 // A `vader` block of a page that holds `source`.
