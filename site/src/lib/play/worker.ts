@@ -74,7 +74,7 @@ async function perform({ job, source, library }: Request) {
 	loaded ??= load(library);
 	const files = { ...(await loaded), [`${FOLDER}/${FILE}`]: source };
 	const vader = (args: string[], writer: Writer, stdin: () => Promise<Uint8Array | null>) =>
-		start({}, {
+		start({
 			args,
 			env: { VADER_HOME: HOME },
 			cwd: FOLDER,

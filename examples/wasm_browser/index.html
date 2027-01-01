@@ -14,7 +14,7 @@
 
 			const element = (id) => document.getElementById(id);
 
-			start({
+			const page = {
 				'demo:page/dom@0.1.0': {
 					'set-text': (id, text) => {
 						element(id).textContent = text;
@@ -22,7 +22,8 @@
 					'input-value': (id) => element(id).value,
 					click: (id) => new Promise((clicked) => element(id).addEventListener('click', clicked, { once: true }))
 				}
-			});
+			};
+			start({ page });
 		</script>
 	</body>
 </html>

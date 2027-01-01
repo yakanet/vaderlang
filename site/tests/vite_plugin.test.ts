@@ -33,7 +33,7 @@ import { title } from './title.js';
 const decoder = new TextDecoder();
 document.title = title;
 const stdout = (bytes) => document.body.append(decoder.decode(bytes));
-globalThis.program = await app.start({}, { stdout });
+globalThis.program = await app.start({ stdout });
 `;
 
 const FILES = {
@@ -97,7 +97,7 @@ describe('a program', () => {
 		await app.built();
 		const declaration = path.join(folder, 'app.d.vader.ts');
 		const types = fs.readFileSync(declaration, 'utf8');
-		assert.match(types, /export function start\(page: Page, options\?: Options\)/);
+		assert.match(types, /export function start\(options\?: Options\)/);
 		assert.match(types, /export interface Options/);
 		assert.doesNotMatch(types, /^import /m);
 		assert.ok(!app.may_read(declaration));

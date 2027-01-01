@@ -5,5 +5,5 @@ declare module '*.vader' {
 	/** The functions the program calls of the page. */
 	export type Page = any;
 	/** Run the program: its published functions, or whether its `main` succeeded. */
-	export function start(page: Page, options?: object): Promise<any>;
+	export function start(options?: object): Promise<any>;
 }

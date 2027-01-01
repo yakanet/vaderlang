@@ -3,7 +3,8 @@
 ## Status
 
 Accepted (2026-12-29), amended by
-[0304](0304-a-list-of-numbers-is-a-typed-array-in-a-page.md) for the lists of numbers. Follows
+[0304](0304-a-list-of-numbers-is-a-typed-array-in-a-page.md) for the lists of numbers, and by
+[0307](0307-start-takes-one-object.md) for what `start` takes. Follows
 [0272](0272-the-playground-runs-the-wasi-command-line-under-a-host-in-js.md), and settles for
 `browser-wasm32` the choice
 [0176](0176-a-wasm-program-reaches-its-host-through-the-component-model.md) left open.

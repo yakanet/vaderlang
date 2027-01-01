@@ -173,7 +173,7 @@ describe('what a page calls of a program', () => {
 
 	test('a program without `main` gives its functions at once', async () => {
 		await page.until('window.started !== undefined');
-		assert.deepEqual(await page.evaluate("import('./bare/app.js').then(async ({ start }) => (await start({})).double(21))"), 42);
+		assert.deepEqual(await page.evaluate("import('./bare/app.js').then(async ({ start }) => (await start()).double(21))"), 42);
 	});
 
 	test('an error no call waits for reaches the page, and it alone', async () => {
@@ -206,8 +206,8 @@ main :: fn() -> i32 {
 			const decoder = new TextDecoder();
 			let text = '';
 			const options = { cwd: '/home', files: { '/home/name.txt': 'Vader' }, stdout: (bytes) => { text += decoder.decode(bytes); } };
-			await start({}, options);
-			await start({}, options);
+			await start(options);
+			await start(options);
 			return text;
 		})`);
 		assert.equal(printed, '/home Vader\n/home Vader\n');

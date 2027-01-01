@@ -1,4 +1,5 @@
-// What a page gives a program it starts, beside the functions the program calls.
+// What a page gives any program it starts. One that calls the page takes its functions too,
+// under `page`.
 
 export interface Options {
 	/** The arguments of the program, past its name. */

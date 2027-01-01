@@ -151,7 +151,7 @@ test('the engine draws in a page the pictures it draws elsewhere', async () => {
 	const printed = await page.evaluate(`import('./build/release-browser-wasm32/frames.js').then(async ({ start }) => {
 		const decoder = new TextDecoder();
 		let printed = '';
-		await start({}, { stdout: (bytes) => { printed += decoder.decode(bytes, { stream: true }); } });
+		await start({ stdout: (bytes) => { printed += decoder.decode(bytes, { stream: true }); } });
 		return printed;
 	})`);
 	const snapshot = fs.readFileSync(path.join(REPO, 'tests/fixtures/examples/raycaster.run.snapshot'), 'utf8');

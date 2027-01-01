@@ -64,17 +64,14 @@ export page_module :: fn(
             published: ${described_functions(published)}
         };
 
-        export const start = (page, options) => start_program(PROGRAM, page, options);
+        export const start = (options) => start_program(PROGRAM, options);
 
         """
     types :: """
         // Written by `vader build`: the types of ${stem}.js.
         import type { Options } from './${PAGE_RUNTIME}/program.js';
 
-        /** The functions the program calls of the page. */
-        export interface Page {${lines_of(served.map(typed_interface), 1)}}
-
-        ${typed_start(published)}
+        ${typed_page(served)}${typed_start(published, served.len() > 0)}
         """
     return PageModule { .script, .types }
 }
@@ -186,11 +183,26 @@ described_published :: fn(f: WitFunction) -> string {
 
 // ---- the types for TypeScript -----------------------------------------------
 
-typed_start :: fn(published: Map<string, WitFunction>) -> string {
+// The functions of the page a program that calls some asks for; nothing for another.
+typed_page :: fn(served: ComponentInterface[]) -> string {
+    if served.len() == 0 {
+        return ""
+    }
+    return """
+        /** The functions the program calls of the page. */
+        export interface Page {${lines_of(served.map(typed_interface), 1)}}
+
+
+        """
+}
+
+// `start`, which cannot do without `page` when the program calls the page.
+typed_start :: fn(published: Map<string, WitFunction>, calls_page: bool) -> string {
+    options :: if calls_page { "options: Options & { page: Page }" } else { "options?: Options" }
     if published.len() == 0 {
         return """
             /** Run the program; whether `main` succeeded, once it ends. */
-            export function start(page: Page, options?: Options): Promise<boolean>;
+            export function start(${options}): Promise<boolean>;
 
             """
     }
@@ -199,7 +211,7 @@ typed_start :: fn(published: Map<string, WitFunction>) -> string {
         export interface App {${lines_of(published.map((f) -> "${f.0}: ${typed_function(WitFunction { ...f.1, .is_async = true }, .Page)};"), 1)}}
 
         /** Run the program; the functions it publishes, once `main` returned 0. */
-        export function start(page: Page, options?: Options): Promise<App>;
+        export function start(${options}): Promise<App>;
 
         """
 }
@@ -357,6 +369,23 @@ test_the_page_module_types_its_functions :: fn() -> void {
         "'show': (id: string, at: Uint8Array) => { ok: number } | { error: string };" in types,
         types,
     )
+}
+
+@test
+test_a_program_that_calls_the_page_starts_with_its_functions :: fn() -> void {
+    types :: written_page("[id:string]").types
+    assert("start(options: Options & { page: Page }): Promise<boolean>;" in types, types)
+}
+
+@test
+test_a_program_that_calls_no_page_starts_without_one :: fn() -> void {
+    component :: WasmComponent {
+        ...importing(ComponentFunction { .name = "show", .type = WAIT_FOR.type }),
+        .interfaces = [],
+    }
+    page :: page_module(component, Map<string, WitFunction> {}, "app") else panic(page.reason)
+    assert("start(options?: Options): Promise<boolean>;" in page.types, page.types)
+    assert("interface Page" !in page.types, page.types)
 }
 
 @test

@@ -13,7 +13,7 @@
 	window.started = (...args) => {
 		window.written = '';
 		const decoder = new TextDecoder();
-		return start(page, { args, stdout: (bytes) => (window.written += decoder.decode(bytes)) });
+		return start({ page, args, stdout: (bytes) => (window.written += decoder.decode(bytes)) });
 	};
 
 	// The message of what `promise` is rejected with.

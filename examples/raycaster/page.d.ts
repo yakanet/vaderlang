@@ -1,6 +1,6 @@
 /** The window of the game in a page. */
 export interface GameWindow {
-	/** The functions of the page, which `start` takes. */
+	/** The functions of the page, which `start` takes under this name. */
 	page: import('./raycaster.vader').Page;
 	/** Stop the game, and leave the element that held it as it was. */
 	close(): void;

@@ -56,7 +56,7 @@
 				element('problem').textContent = '';
 				const game = window_in(element('game'));
 				try {
-					await start(game.page);
+					await start({ page: game.page });
 				} catch (error) {
 					element('problem').textContent = error.message;
 				}

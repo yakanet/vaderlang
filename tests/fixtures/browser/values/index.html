@@ -56,12 +56,13 @@
 		const collected = (stream) => (bytes) => (text[stream] += decoder.decode(bytes));
 		const kinds = { ...page['app:page/kinds@0.1.0'], ...replaced };
 		const options = {
+			page: { ...page, 'app:page/kinds@0.1.0': kinds },
 			args: ['one'],
 			files: { '/data/given.txt': 'given' },
 			stdout: collected('stdout'),
 			stderr: collected('stderr')
 		};
-		const ended = start({ ...page, 'app:page/kinds@0.1.0': kinds }, options);
+		const ended = start(options);
 		return ended.then(
 			(succeeded) => ({ ...text, succeeded }),
 			(error) => ({ ...text, error: error.message })

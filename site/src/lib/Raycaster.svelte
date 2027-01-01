@@ -20,7 +20,7 @@
 			if (left) return;
 			const game = window_in(holder);
 			close = game.close;
-			await start(game.page);
+			await start({ page: game.page });
 		}
 		run()
 			.catch((error: Error) => (problem = error.message))

@@ -13,7 +13,7 @@ self.onmessage = async ({ data: name }) => {
 	let error;
 	try {
 		const { start } = await import(`./${name}/app.js`);
-		succeeded = await start({}, { stdout: into('stdout'), stderr: into('stderr') });
+		succeeded = await start({ stdout: into('stdout'), stderr: into('stderr') });
 	} catch (thrown) {
 		error = /** @type {Error} */ (thrown).message;
 	}

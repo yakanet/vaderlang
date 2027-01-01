@@ -40,7 +40,7 @@ const LONGEST_FRAME = 0.1;
  * Make the window of the game in `holder`, an empty element, and give it the focus.
  *
  * @param {HTMLElement} holder
- * @returns what `start` takes, and `close`, which stops the game and leaves `holder` as it was
+ * @returns the `page` that `start` takes, and `close`, which stops the game and leaves `holder` as it was
  */
 export function window_in(holder) {
 	const closed = new AbortController();

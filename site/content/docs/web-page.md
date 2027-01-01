@@ -41,7 +41,7 @@ public/runtime/    what app.js imports
 <script type="module">
     import { start } from './app.js';
 
-    const succeeded = await start({});   // true when main returned 0
+    const succeeded = await start();   // true when main returned 0
 </script>
 ```
 
@@ -95,13 +95,15 @@ And the page writes the functions, under the names of the `.wit`:
 
     const element = (id) => document.getElementById(id);
 
-    start({
+    const page = {
         'app:page/dom@0.1.0': {
             'set-text': (id, text) => { element(id).textContent = text; },
             'input-value': (id) => element(id).value,
             click: (id) => new Promise((clicked) => element(id).addEventListener('click', clicked, { once: true }))
         }
-    });
+    };
+
+    start({ page });
 </script>
 ```
 
@@ -133,7 +135,7 @@ count_words :: fn(text: string) -> i32 = i32(text.split(" ").len())
 `start` gives them, and each returns a promise:
 
 ```js
-const app = await start({});
+const app = await start();
 
 await app.greet({ name: 'Vader', visits: 2 });   // "Hello, Vader! (2)"
 await app.words('one two three');              // 3
@@ -175,10 +177,11 @@ In a published signature, a struct is a `record`, an array a `list`, `T | null` 
 
 ## What the page gives beside
 
-`start` takes options after the functions, all of them optional:
+Beside `page`, which a program that calls the page needs, `start` takes options:
 
 ```js
-await start(page, {
+await start({
+    page,
     args: ['--verbose'],
     env: { LANG: 'fr' },
     cwd: '/data',                               // where it starts, / without it

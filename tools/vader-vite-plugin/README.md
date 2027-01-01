@@ -10,7 +10,7 @@ export default { plugins: [vader()] };
 ```js
 import { start } from './app.vader';
 
-await start({});
+await start();
 ```
 
 The plugin runs `vader build --target=browser-wasm32` on the file, and the import gives what the

@@ -234,13 +234,12 @@ async function compile(address) {
 /**
  * Run `program` in this page.
  * @param {Program} program
- * @param {Functions} functions  the ones it calls of the page.
- * @param {Options} options
+ * @param {Options & { page?: Functions }} options  `page` holds the functions it calls of the page.
  * @returns {Promise<any>} whether `main` succeeded, or what calls the published functions
  *   once `main` is over; rejected when the program stops before, or when a function of the page
  *   throws.
  */
-export async function start_program({ module, slots, allocator, interfaces, published }, functions, options = {}) {
+export async function start_program({ module, slots, allocator, interfaces, published }, options = {}) {
 	if (!('Suspending' in WebAssembly)) {
 		throw new Error('this browser is too old for the program: it lacks JavaScript Promise Integration');
 	}
@@ -274,7 +273,7 @@ export async function start_program({ module, slots, allocator, interfaces, publ
 	const own = { [PROGRAM_INTERFACE]: { stopped: stop.says.bind(stop), 'next-call': calls.next.bind(calls) } };
 	const provided = served(
 		{ ...interfaces, ...values.signatures, [PROGRAM_INTERFACE]: PROGRAM_SIGNATURES },
-		{ ...functions, ...values.functions, ...own }
+		{ ...options.page, ...values.functions, ...own }
 	);
 	const run = async () => {
 		try {
