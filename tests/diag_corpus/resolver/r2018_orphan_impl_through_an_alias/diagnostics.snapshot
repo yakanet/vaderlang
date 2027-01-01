@@ -1,0 +1,9 @@
+[25:1] error[R2018] orphan impl forbidden: `Row` is an alias of `i32[]`, and this module declares neither `i32[]` nor `Display`: declare a type of your own (`Name :: i32[]`) and implement `Display` on it
+[26:1] error[R2018] orphan impl forbidden: `Line` is an alias of `i32[]`, and this module declares neither `i32[]` nor `Hash`: declare a type of your own (`Name :: i32[]`) and implement `Hash` on it
+[27:1] error[R2018] orphan impl forbidden: `Cell` is an alias of `i32`, and this module declares neither `i32[]` nor `Comparable`: declare a type of your own (`Name :: i32[]`) and implement `Comparable` on it
+[28:1] error[R2018] orphan impl forbidden: `Flag` is an alias of `bool`, and this module declares neither `bool` nor `Comparable`: declare a type of your own (`Name :: bool`) and implement `Comparable` on it
+[29:1] error[R2018] orphan impl forbidden: this module declares neither `bool` nor `Into`: declare a type of your own (`Name :: bool`) and implement `Into` on it
+[30:1] error[R2018] orphan impl forbidden: `Mixed` is an alias of `i32[] | string`, and this module declares neither `i32[] | string` nor `Display`: declare a struct that holds one and implement `Display` on it
+[31:1] error[R2018] orphan impl forbidden: `Callback` is an alias of `fn(i32) -> i32`, and this module declares neither `fn(i32) -> i32` nor `Display`: declare a struct that holds one and implement `Display` on it
+[32:1] error[R2018] orphan impl forbidden: `List` is an alias of `T[]`, and this module declares neither `T[]` nor `Comparable`: declare a type of your own (`Name :: T[]`) and implement `Comparable` on it
+[33:1] error[R2018] orphan impl forbidden: this module declares neither `string[]` nor `Display`: declare a type of your own (`Name :: string[]`) and implement `Display` on it

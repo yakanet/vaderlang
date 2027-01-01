@@ -174,27 +174,19 @@ check_project_modules :: fn(
     for [_, typed] in per_module {
         typed.resolved.imports_to = imports_to
     }
-    // R2018 orphan-rule pre-resolve check (project-level: needs the
-    // wire_imports redirect table to resolve ImportBinding to the
-    // concrete owner). Diagnostics fold into each module's resolved
-    // diags bucket so the CLI / typecheck dumpers surface them in
-    // their usual place.
-    for id in order {
-        loaded :: project.modules[id] else continue
-        typed :: per_module[id] else continue
-        run_orphan_rule_check_for_module(
-            loaded,
-            id,
-            typed.resolved.idents,
-            wire_targets,
-            typed.resolved.diags,
-        )
-    }
     // Pre-populate every module's `namespace_member_types` so `type_from_expr`'s
     // FieldExpr arm can resolve `P.Decl` in fn-signature type positions (which run
     // during `declare_module` below), and settle the aliases that name such a
     // member.
     settle_namespace_member_aliases(project, wire_targets, per_module, unsettled, visible)
+    // R2018: needs the redirect table, to follow an import to its declaration, and
+    // every alias settled, to follow one to the type it stands for. The diagnostics
+    // go to each module's resolved bucket, where the dumpers look for them.
+    for id in order {
+        loaded :: project.modules[id] else continue
+        typed :: per_module[id] else continue
+        run_orphan_rule_check_for_module(loaded, id, typed.resolved, wire_targets)
+    }
     report_alias_cycles(project, per_module, order, diags)
     // Phase B : declare every decl (fn signatures, struct types, etc.)
     // across ALL files of the module. decl_types is Symbol.id-keyed and

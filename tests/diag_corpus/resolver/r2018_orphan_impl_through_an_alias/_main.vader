@@ -1,0 +1,57 @@
+// A transparent alias is the type, or the trait, it stands for: declaring the alias
+// gives the module no right over what is behind it. Every impl of the first section is
+// an orphan (R2018). Those of the second name a type of the module behind the alias,
+// or a distinct type, which is the module's own.
+
+module "snippet"
+
+// ---- orphans --------------------------------------------------------------
+
+@alias
+Row  :: i32[]
+@alias
+Line :: Row
+@alias
+Cell :: i32
+@alias
+Flag :: bool
+@alias
+Text :: string
+Mixed    :: i32[] | string
+Callback :: fn(i32) -> i32
+List<T> :: T[]
+Show :: trait = Display
+
+Row implements Display -> "row"
+Line implements Hash -> 0
+Cell[] implements Comparable -> 0
+Flag implements Comparable -> 0
+bool implements Into<Text> -> "flag"
+Mixed implements Display -> "mixed"
+Callback implements Display -> "callback"
+List<bool> implements Comparable -> 0
+string[] implements Show -> "strings"
+
+// ---- impls of the module's own --------------------------------------------
+
+Point :: struct { x: i32 }
+@alias
+Spot :: Point
+@alias
+Pair :: [Point, Point]
+ToPoint :: trait = Into<Point>
+Shape  :: Point | string
+Mapper :: fn(Point) -> i32
+Meters :: i64
+Hour   :: Int in 0..=23
+
+Spot implements Display -> "spot"
+Pair implements Display -> "pair"
+Shape implements Comparable -> 0
+Mapper implements Display -> "mapper"
+Meters implements Display -> "meters"
+Hour implements Comparable -> 0
+List<Point> implements Comparable -> 0
+string implements ToPoint -> Point { .x = 0 }
+
+main :: fn() -> i32 = 0

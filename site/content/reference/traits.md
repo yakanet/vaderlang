@@ -78,7 +78,7 @@ Meters implements Display -> "${self.n} metres"     // error: a second impl
 
 Two generic impls of one trait on one base (`Wrapper<T>`, `T[]`) may not both cover an instance, whatever their bounds: `Wrapper<T> implements<T: A> Poke` beside `Wrapper<T> implements<T: B> Poke` is an error. The same check on a bare type-parameter receiver (`T implements<T: A> ...`) is planned.
 
-An impl is declared in the module of a type it names: its type, its trait, or a type among the trait's arguments, at any depth (`Into<Iterator<Label>>`) (the **orphan rule**). A built-in type belongs to `std/core`, and an array type to the module of its element type: `MonType[]` to that of `MonType`, `i32[]` to `std/core`. To implement a trait it does not declare on a type it does not declare, a module declares a type of its own over it (§*Distinct types*).
+An impl is declared in the module of a type it names: its type, its trait, or a type among the trait's arguments, at any depth (`Into<Iterator<Label>>`) (the **orphan rule**). A built-in type belongs to `std/core`, and an array type to the module of its element type: `MonType[]` to that of `MonType`, `i32[]` to `std/core`. A transparent alias counts as what it stands for, a type or a trait: with `@alias Row :: i32[]`, an impl on `Row` is one on `i32[]`. An alias of a union, a tuple or a function type takes an impl in the module that declares one of its parts. To implement a trait it does not declare on a type it does not declare, a module declares a type of its own over it (§*Distinct types*).
 
 ```vader
 Label :: struct { text: string }
