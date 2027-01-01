@@ -76,7 +76,17 @@ main :: fn() -> i32 {
 642 s
 ```
 
-In a JetBrains IDE, *Debug* beside `main` starts it. In VS Code, write this once per project, in `.vscode/launch.json`, then press F5:
+Click in the margin of `sum += song.seconds` to put a breakpoint there. Then press F5 in VS Code, or choose *Debug* beside `main` in a JetBrains IDE. The program stops each time it reaches the line, before running it. At the second stop, the variables read:
+
+```text
+songs = [Song { .title = "Blue", .seconds = 214 }, Song { .title = "Rain", .seconds = 187 }, Song { .title = "Dust", .seconds = 241 }]
+sum   = 214
+song  = Song { .title = "Rain", .seconds = 187 }
+```
+
+From there, go on, run one line, enter a call or leave it. The program has no standard input here: a read finds its end at once.
+
+To give the program arguments in VS Code, write them in `.vscode/launch.json`, which F5 then follows:
 
 ```json
 {
@@ -87,21 +97,13 @@ In a JetBrains IDE, *Debug* beside `main` starts it. In VS Code, write this once
       "request": "launch",
       "name": "Debug this file",
       "program": "${file}",
-      "args": []
+      "args": ["--count", "shopping.txt"]
     }
   ]
 }
 ```
 
-Click in the margin of `sum += song.seconds` to put a breakpoint there. The program stops each time it reaches the line, before running it. At the second stop, the variables read:
-
-```text
-songs = [Song { .title = "Blue", .seconds = 214 }, Song { .title = "Rain", .seconds = 187 }, Song { .title = "Dust", .seconds = 241 }]
-sum   = 214
-song  = Song { .title = "Rain", .seconds = 187 }
-```
-
-From there, go on, run one line, enter a call or leave it. The program has no standard input here: a read finds its end at once.
+A JetBrains IDE has them in the run configuration.
 
 ## Stop only when it matters
 

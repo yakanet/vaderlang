@@ -154,7 +154,18 @@ function registerDebugAdapter(context: vscode.ExtensionContext): void {
   };
   context.subscriptions.push(
     vscode.debug.registerDebugAdapterDescriptorFactory("vader", factory),
+    vscode.debug.registerDebugConfigurationProvider("vader", { resolveDebugConfiguration }),
   );
+}
+
+// F5 in a folder with no `launch.json` hands an empty configuration: it debugs the
+// file of the editor. Any other configuration goes on as it is written.
+function resolveDebugConfiguration(
+  _folder: vscode.WorkspaceFolder | undefined,
+  config: vscode.DebugConfiguration,
+): vscode.DebugConfiguration {
+  if (config.type || config.request || config.name) return config;
+  return { type: "vader", request: "launch", name: "Vader: Run current file", program: "${file}" };
 }
 
 export function activate(context: vscode.ExtensionContext): void {

@@ -11,6 +11,7 @@ VS Code extension for the [Vader](../../README.md) programming language. Provide
 - Bracket matching and auto-closing pairs
 - Above an interceptor written on a function, a code lens to the declaration of its decorator and one to its `around` function.
 - Tests in the Test view: a module's tests are listed when a file that holds one is opened or saved, and run there with their durations and output, a failure shown on the test's line. The tests chosen in a module, the failed ones included, run in one `vader test`. A *Run test* code lens above each `@test`, and a *Run module tests* lens on the `module` line, run them the same way
+- Debugging on the Vader VM: F5 debugs the file of the editor, or what `.vscode/launch.json` says when there is one (`program`, `args`)
 - Validation and completion of `vader.json`, against the schema shared with the JetBrains plugin ([`editors/common/vader.schema.json`](../common/vader.schema.json))
 
 ## Requirements
