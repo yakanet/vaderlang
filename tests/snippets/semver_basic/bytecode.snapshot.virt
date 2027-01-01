@@ -162,7 +162,7 @@ fn 0 snippet$main () -> i32
     type_check 15   ; std_string$ParseError
     if $L4 void
     else
-      unreachable "non-exhaustive match (T3013 should have caught this)"
+      unreachable "no arm matches"
     end $L4
     local.get 3   ; rg
     call 61   ; std_string$ParseError$std_core$Error$message
@@ -178,7 +178,7 @@ fn 0 snippet$main () -> i32
   type_check 15   ; std_string$ParseError
   if $L5 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L5
   local.get 1   ; ver
   call 61   ; std_string$ParseError$std_core$Error$message
@@ -208,7 +208,7 @@ fn 1 snippet$parse_one (string) -> ref
   type_check 15   ; std_string$ParseError
   if $L1 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L1
   i64.const 0
   i64.const 0
@@ -1193,7 +1193,7 @@ fn 14 semver$parse_range (string) -> ref
       type_check 15   ; std_string$ParseError
       if $L4 void
       else
-        unreachable "non-exhaustive match (T3013 should have caught this)"
+        unreachable "no arm matches"
       end $L4
       local.get 6   ; cl
       return
@@ -3674,7 +3674,7 @@ fn 49 semver$term_satisfies (ref,ref) -> bool
   i32.eq
   if $L4 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L4
   local.get 3   ; cmp
   i32.const 0
@@ -3767,14 +3767,14 @@ fn 50 semver$compare_id (string,string) -> i32
         type_check 15   ; std_string$ParseError
         if $L10 void
         else
-          unreachable "non-exhaustive match (T3013 should have caught this)"
+          unreachable "no arm matches"
         end $L10
       else
         local.get 4   ; __scrut_0
         type_check 15   ; std_string$ParseError
         if $L11 void
         else
-          unreachable "non-exhaustive match (T3013 should have caught this)"
+          unreachable "no arm matches"
         end $L11
       end $L6
       local.get 0   ; arg 0

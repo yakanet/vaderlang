@@ -218,7 +218,7 @@ static vader_string_t snippet$bound_by_the_pattern(void* l0) {
 		l2 = 2u;
 	} else {
 		if (!(l1 == NULL)) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l2 = 3u;
 	}
@@ -258,7 +258,7 @@ static int64_t snippet$after_the_pattern(void* l0) {
 		l2 = INT64_C(0);
 	} else {
 		if (!(l1 == NULL)) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l2 = INT64_C(-1);
 	}

@@ -51,7 +51,7 @@
           } else if self == Direction(3) {
               "West"
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }
@@ -62,7 +62,7 @@
           } else if self == Status(1) {
               "Missing"
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }

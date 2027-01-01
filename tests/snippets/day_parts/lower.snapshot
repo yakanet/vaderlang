@@ -12,7 +12,7 @@
           } else if (h >= Hour(18)) && (h <= Hour(23)) {
               "evening"
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }
@@ -23,7 +23,7 @@
           } else if (b >= u8(128)) && (b <= u8(255)) {
               true
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :bool
       } :bool
   }
@@ -36,7 +36,7 @@
           } else if (n >= i8(1)) && (n <= i8(127)) {
               1
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :i32
       } :i32
   }
@@ -49,7 +49,7 @@
           } else if (c >= '\u{20000}') && (c <= '\u{10ffff}') {
               2
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :i32
       } :i32
   }
@@ -62,7 +62,7 @@
           } else if h == null {
               "off"
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }

@@ -28,7 +28,7 @@
                               return 1
                           }
                       } else {
-                          @unreachable("non-exhaustive match (T3013 should have caught this)")
+                          @unreachable("no arm matches")
                       }
                   }
               }
@@ -38,7 +38,7 @@
                   return 1
               }
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           }
       }
       return 0
@@ -62,7 +62,7 @@
                   }
               }
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           }
       }
   }

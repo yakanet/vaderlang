@@ -5023,7 +5023,7 @@ fn 66 json$write_value (ref,any,i32,i32) -> void
           type_check 27   ; json$JsonObject
           if $L6 void
           else
-            unreachable "non-exhaustive match (T3013 should have caught this)"
+            unreachable "no arm matches"
           end $L6
           local.get 1   ; arg 1
           ref.cast 27   ; json$JsonObject
@@ -5732,7 +5732,7 @@ fn 73 json$parse_number (ref) -> any
   type_check 50   ; std_string$ParseError
   if $L31 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L31
   local.get 0   ; arg 0
   string.const 52   ; "invalid number"

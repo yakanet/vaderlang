@@ -54,7 +54,7 @@ fn 0 snippet$tag_name (ref) -> string
   type_check 4   ; snippet$Tag__string
   if $L1 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L1
   string.const 1   ; "string"
   return

@@ -114,7 +114,7 @@ static uint8_t snippet$Direction$Turnable$turn_left(uint8_t l0) {
 		l1 = (uint8_t) 1;
 	} else {
 		if (!(l0 == INT32_C(1))) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l1 = (uint8_t) 0;
 	}
@@ -133,7 +133,7 @@ static uint8_t snippet$Direction$Turnable$turn_right(uint8_t l0) {
 		l1 = (uint8_t) 3;
 	} else {
 		if (!(l0 == INT32_C(3))) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l1 = (uint8_t) 0;
 	}
@@ -152,7 +152,7 @@ static vader_string_t snippet$Direction$std_core$Display$to_string(uint8_t l0) {
 		l1 = 3u;
 	} else {
 		if (!(l0 == INT32_C(3))) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l1 = 4u;
 	}

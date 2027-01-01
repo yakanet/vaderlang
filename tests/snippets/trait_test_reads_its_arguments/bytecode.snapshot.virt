@@ -278,7 +278,7 @@ fn 8 snippet$held_as_a_union (any) -> string
       type_check 14   ; snippet$Point
       if $L3 void
       else
-        unreachable "non-exhaustive match (T3013 should have caught this)"
+        unreachable "no arm matches"
       end $L3
       string.const 7   ; "a point"
       local.set 1   ; if_res

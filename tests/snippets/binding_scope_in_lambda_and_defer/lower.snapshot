@@ -86,7 +86,7 @@
                   } :string)
               }
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           }
       }
   }

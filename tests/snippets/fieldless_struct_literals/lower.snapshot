@@ -11,7 +11,7 @@
           } else if x is Tag<string> {
               "string"
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }

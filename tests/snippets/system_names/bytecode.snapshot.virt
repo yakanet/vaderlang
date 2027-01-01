@@ -2478,7 +2478,7 @@ fn 56 std_fs$fd_of (any) -> i32
   type_check 36   ; system_posix$Fd
   if $L0 void
   else
-    unreachable "@unreachable match: a variant the arms assert cannot occur was reached"
+    unreachable "@unreachable match: no arm matches"
   end $L0
   local.get 0   ; arg 0
   ref.cast 2   ; i32
@@ -3326,7 +3326,7 @@ fn 76 std_io$describe_io_error_kind (u8,string) -> string
                                         i32.eq
                                         if $L20 void
                                         else
-                                          unreachable "non-exhaustive match (T3013 should have caught this)"
+                                          unreachable "no arm matches"
                                         end $L20
                                         local.get 1   ; arg 1
                                         local.set 2   ; if_res
@@ -3508,7 +3508,7 @@ fn 78 std_io$IOErrorKind$std_core$Display$to_string (u8) -> string
                                         i32.eq
                                         if $L20 void
                                         else
-                                          unreachable "non-exhaustive match (T3013 should have caught this)"
+                                          unreachable "no arm matches"
                                         end $L20
                                         string.const 98   ; "NoDescriptor"
                                         local.set 1   ; if_res

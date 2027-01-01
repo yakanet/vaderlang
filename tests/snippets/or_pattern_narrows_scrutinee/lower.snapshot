@@ -11,7 +11,7 @@
           } else if p is Cash {
               Cash(p).amount
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :i32
       } :i32
   }
@@ -41,7 +41,7 @@
           } else if p is Check {
               Check(p).number
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }
@@ -81,7 +81,7 @@
           } else if p is Card {
               "card"
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }

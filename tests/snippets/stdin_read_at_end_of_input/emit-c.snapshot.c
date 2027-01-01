@@ -625,7 +625,7 @@ static int64_t std_io$descriptor_word(vader_box_t l0) {
 		}
 	} else {
 		if (!(l0.tag == 17u)) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		t3 = ((uint64_t) l0.payload.i);
 		l1 = ((int64_t) (uint64_t) t3);
@@ -778,7 +778,7 @@ static vader_string_t std_io$describe_io_error_kind(uint8_t l0, vader_string_t l
 		l2 = 27u;
 	} else {
 		if (!(l0 == INT32_C(0))) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l2 = l1;
 	}

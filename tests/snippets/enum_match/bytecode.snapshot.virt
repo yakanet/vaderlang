@@ -67,7 +67,7 @@ fn 1 snippet$label (u8) -> string
     i32.eq
     if $L2 void
     else
-      unreachable "non-exhaustive match (T3013 should have caught this)"
+      unreachable "no arm matches"
     end $L2
     string.const 2   ; "blue"
     local.set 1   ; if_res
@@ -191,7 +191,7 @@ fn 3 snippet$main () -> i32
       i32.eq
       if $L2 void
       else
-        unreachable "non-exhaustive match (T3013 should have caught this)"
+        unreachable "no arm matches"
       end $L2
       string.const 5   ; "error"
       call 11   ; std_console$println__string
@@ -218,7 +218,7 @@ fn 3 snippet$main () -> i32
       i32.eq
       if $L5 void
       else
-        unreachable "non-exhaustive match (T3013 should have caught this)"
+        unreachable "no arm matches"
       end $L5
       string.const 5   ; "error"
       call 11   ; std_console$println__string
@@ -247,7 +247,7 @@ fn 3 snippet$main () -> i32
     i32.eq
     if $L8 void
     else
-      unreachable "non-exhaustive match (T3013 should have caught this)"
+      unreachable "no arm matches"
     end $L8
     string.const 5   ; "error"
     call 11   ; std_console$println__string

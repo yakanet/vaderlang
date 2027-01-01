@@ -11,7 +11,7 @@
           } else if (k == Kind(2)) || (k == Kind(3)) {
               "*"
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }
@@ -93,7 +93,7 @@
           } else if ((k == Kind(0)) || (k == Kind(2))) || (k == Kind(3)) {
               0
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :i32
       } :i32
   }

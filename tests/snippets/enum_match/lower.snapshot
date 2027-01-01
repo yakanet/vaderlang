@@ -19,7 +19,7 @@
           } else if c == Color(2) {
               "blue"
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }
@@ -64,7 +64,7 @@
           } else if s == Severity(2) {
               std.console.println<string>("error")
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           }
       }
       s2: Severity = snippet.classify(0)
@@ -76,7 +76,7 @@
           } else if s2 == Severity(2) {
               std.console.println<string>("error")
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           }
       }
       s3: Severity = snippet.classify(1)
@@ -88,7 +88,7 @@
           } else if s3 == Severity(2) {
               std.console.println<string>("error")
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           }
       }
       return 0

@@ -289,7 +289,7 @@ static vader_string_t snippet$Weekday$std_core$Display$to_string(uint8_t l0) {
 		l1 = 13u;
 	} else {
 		if (!(l0 == INT32_C(6))) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l1 = 14u;
 	}
@@ -306,7 +306,7 @@ static vader_string_t snippet$Discount$std_core$Display$to_string(uint8_t l0) {
 		l1 = 16u;
 	} else {
 		if (!(l0 == INT32_C(50))) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l1 = 17u;
 	}

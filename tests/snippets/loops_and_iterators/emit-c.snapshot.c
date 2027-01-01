@@ -635,7 +635,7 @@ static void snippet$iterator_terminals(void) {
 		std_console$println__i32(t0);
 	} else {
 		if (!(l2.tag == 0u)) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		std_console$println__string(5u);
 	}

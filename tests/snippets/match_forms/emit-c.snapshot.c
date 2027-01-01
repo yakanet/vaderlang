@@ -319,7 +319,7 @@ static vader_string_t snippet$inspect(vader_box_t l0) {
 		l2 = 2u;
 	} else {
 		if (!(l1.tag == 4u)) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l2 = l0.payload.s;
 	}
@@ -344,7 +344,7 @@ static vader_string_t snippet$wave_through(vader_box_t l0, bool l1) {
 		l3 = 4u;
 	} else {
 		if (!(l2.tag == 4u)) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l3 = 5u;
 	}
@@ -369,7 +369,7 @@ static vader_string_t snippet$lane_call(uint8_t l0, bool l1) {
 		l3 = 7u;
 	} else {
 		if (!(l2 == INT32_C(0))) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l3 = 8u;
 	}
@@ -437,7 +437,7 @@ static int32_t snippet$size(void* l0) {
 		l3 = ((vader_struct_snippet$Pair_t*) l2)->f_l;
 	} else {
 		if (!((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 9u))) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l3 = ((vader_struct_snippet$Pair_t*) l2)->f_r;
 	}
@@ -458,7 +458,7 @@ static int32_t snippet$unwrap(void* l0) {
 		return t1;
 	}
 	if (!((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 9u))) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	l4 = ((vader_struct_snippet$Pair_t*) l3)->f_l;
 	l5 = ((vader_struct_snippet$Pair_t*) l3)->f_r;
@@ -604,7 +604,7 @@ static vader_string_t snippet$day_kind(uint8_t l0) {
 		l1 = 15u;
 	} else {
 		if (!(l0 == INT32_C(0))) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l1 = 16u;
 	}
@@ -629,7 +629,7 @@ static vader_string_t snippet$label(uint8_t l0) {
 		return 17u;
 	}
 	if (!(l0 == INT32_C(1))) {
-		vader_unreachable("@unreachable match: a variant the arms assert cannot occur was reached");
+		vader_unreachable("@unreachable match: no arm matches");
 	}
 	return 18u;
 }
@@ -676,7 +676,7 @@ static int32_t snippet$run(void* l0, bool l1, bool l2) {
 		l4 = ((vader_struct_snippet$Duo_t*) l0)->f_a;
 	} else {
 		if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 17u))) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l4 = ((vader_struct_snippet$Wrap_t*) l0)->f_b;
 	}
@@ -803,7 +803,7 @@ static bool snippet$can_go(uint8_t l0) {
 		l1 = l0 == INT32_C(3);
 	}
 	if (!(l1)) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	return false;
 }
@@ -843,7 +843,7 @@ static int32_t snippet$kind(vader_box_t l0) {
 		return INT32_C(1);
 	}
 	if (!(l0.tag == 4u)) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	return INT32_C(2);
 }
@@ -917,7 +917,7 @@ static vader_string_t snippet$describe(void* l0) {
 		l2 = std_core$finish_buffer(l6, l7);
 	} else {
 		if (!(l1 == NULL)) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l1 = (void*) vader_buffer_new((size_t) INT64_C(25));
 		l7 = INT64_C(0);
@@ -950,7 +950,7 @@ static void* snippet$adder(void* l0) {
 		{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if (!(l0 == NULL)) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	t1 = (void*) &vader_fn_static___lambda_snippet_1;
 	{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
@@ -1060,7 +1060,7 @@ static int32_t __lambda_snippet_0(void* l0) {
 		l1 = 42u;
 	} else {
 		if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 13u))) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l1 = 43u;
 	}

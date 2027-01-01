@@ -424,7 +424,7 @@ static vader_string_t snippet$rest(void* l0) {
 		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 7u))) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	{ vader_gc_top = gc_frame.prev; return 6u; }
 }

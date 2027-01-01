@@ -63,7 +63,7 @@
           } else if self == Level(1) {
               "High"
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }

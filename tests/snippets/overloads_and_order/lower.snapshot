@@ -202,7 +202,7 @@
                   std.core.finish_buffer(__buf_0, __off_1)
               } :string
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }
@@ -213,7 +213,7 @@
           } else if s is Square {
               Square(s).side * Square(s).side
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :i32
       } :i32
   }

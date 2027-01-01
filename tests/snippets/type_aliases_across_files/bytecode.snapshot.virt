@@ -105,7 +105,7 @@ fn 0 snippet$describe (any) -> string
   type_check 4   ; snippet_units$Tag
   if $L1 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L1
   local.get 0   ; arg 0
   ref.cast 5   ; string
@@ -132,7 +132,7 @@ fn 1 snippet$annotate (any) -> string
   type_check 8   ; snippet$Note
   if $L1 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L1
   local.get 0   ; arg 0
   ref.cast 5   ; string
@@ -188,7 +188,7 @@ fn 4 snippet$describe_pet (ref) -> string
   type_check 13   ; snippet_types$Dog
   if $L1 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L1
   local.get 0   ; arg 0
   struct.get 13 0   ; snippet_types$Dog.name
@@ -391,7 +391,7 @@ fn 8 snippet$name (u8) -> string
   i32.eq
   if $L1 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L1
   string.const 13   ; "square"
   return

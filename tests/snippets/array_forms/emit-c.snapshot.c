@@ -860,7 +860,7 @@ static void snippet$array_of_union(void) {
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
 	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 28u))) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	std_console$println__string(16u);
 	{ vader_gc_top = gc_frame.prev; return; }

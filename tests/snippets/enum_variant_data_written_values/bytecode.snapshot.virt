@@ -72,7 +72,7 @@ fn 0 snippet$describe (u8) -> string
     i32.eq
     if $L2 void
     else
-      unreachable "non-exhaustive match (T3013 should have caught this)"
+      unreachable "no arm matches"
     end $L2
     string.const 2   ; "later"
     local.set 1   ; if_res
@@ -626,7 +626,7 @@ fn 3 snippet$HttpStatus$std_core$Display$to_string (u8) -> string
     i32.eq
     if $L2 void
     else
-      unreachable "non-exhaustive match (T3013 should have caught this)"
+      unreachable "no arm matches"
     end $L2
     string.const 15   ; "Unavailable"
     local.set 1   ; if_res

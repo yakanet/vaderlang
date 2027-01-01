@@ -570,7 +570,7 @@ fn main$area(%0: Circle | Square) -> f64
   bb5:
     branch -> bb2
   bb6:
-    unreachable ; non-exhaustive match (T3013 should have caught this)
+    unreachable ; no arm matches
 ```
 
 - Each arm is a `type_check` followed by a `cond_branch`, in the order of the arms.

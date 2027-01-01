@@ -332,7 +332,7 @@ fn 6 snippet$rest (ref) -> string
   type_check 7   ; snippet$Box__bool
   if $L1 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L1
   string.const 5   ; "bool"
   return

@@ -1138,7 +1138,7 @@ fn 6 snippet$parse_int_match () -> void
     type_check 35   ; std_string$ParseError
     if $L1 void
     else
-      unreachable "non-exhaustive match (T3013 should have caught this)"
+      unreachable "no arm matches"
     end $L1
     string.const 21   ; "int err"
     call 98   ; std_console$println__string
@@ -1155,7 +1155,7 @@ fn 6 snippet$parse_int_match () -> void
     type_check 35   ; std_string$ParseError
     if $L3 void
     else
-      unreachable "non-exhaustive match (T3013 should have caught this)"
+      unreachable "no arm matches"
     end $L3
     string.const 21   ; "int err"
     call 98   ; std_console$println__string
@@ -1172,7 +1172,7 @@ fn 6 snippet$parse_int_match () -> void
     type_check 35   ; std_string$ParseError
     if $L5 void
     else
-      unreachable "non-exhaustive match (T3013 should have caught this)"
+      unreachable "no arm matches"
     end $L5
     string.const 25   ; "float err"
     call 98   ; std_console$println__string
@@ -1190,7 +1190,7 @@ fn 6 snippet$parse_int_match () -> void
   type_check 35   ; std_string$ParseError
   if $L7 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L7
   string.const 25   ; "float err"
   call 98   ; std_console$println__string

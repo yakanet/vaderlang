@@ -270,7 +270,7 @@ static vader_string_t snippet$in_match(void* l0) {
 		l1 = snippet$Tag$tag$$dispatch(t0);
 	} else {
 		if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 7u))) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l1 = 4u;
 	}

@@ -664,7 +664,7 @@ static vader_string_t snippet$describe(vader_box_t l0) {
 		l1 = 11u;
 	} else {
 		if (!(l0.tag == 2u)) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l2 = (void*) vader_buffer_new((size_t) INT64_C(25));
 		l3 = INT64_C(0);

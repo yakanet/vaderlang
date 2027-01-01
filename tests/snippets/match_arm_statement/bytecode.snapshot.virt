@@ -56,7 +56,7 @@ fn 0 snippet$area (u8) -> i32
   i32.eq
   if $L3 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L3
   i32.const -1
   return
@@ -120,7 +120,7 @@ fn 1 snippet$tally (ref) -> i32
             i32.const 3
             i32.eq
             br_if $L0
-            unreachable "non-exhaustive match (T3013 should have caught this)"
+            unreachable "no arm matches"
           end $L4
         end $L3
         local.get 5   ; __for_i_2
@@ -166,7 +166,7 @@ fn 2 snippet$describe (any) -> string
   type_check 3   ; i32
   if $L2 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L2
   local.get 0   ; arg 0
   ref.cast 3   ; i32

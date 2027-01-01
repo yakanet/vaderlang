@@ -59,7 +59,7 @@ fn 0 snippet$nested (any,bool,i32) -> u8
   type_check 0   ; null
   if $L1 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L1
   local.get 1   ; arg 1
   if $L2 void
@@ -132,7 +132,7 @@ fn 2 snippet$arithmetic (ref) -> u64
   type_check 10   ; snippet$Wide
   if $L2 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L2
   local.get 0   ; arg 0
   struct.get 10 0   ; snippet$Wide.n

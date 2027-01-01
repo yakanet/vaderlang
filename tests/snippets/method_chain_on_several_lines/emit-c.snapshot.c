@@ -242,7 +242,7 @@ static vader_string_t snippet$symbol(uint8_t l0) {
 			l2 = l0 == INT32_C(3);
 		}
 		if (!(l2)) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l1 = 3u;
 	}
@@ -353,7 +353,7 @@ static int32_t snippet$described(uint8_t l0) {
 		l6 = l0 == INT32_C(3);
 	}
 	if (!(l6)) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
 }

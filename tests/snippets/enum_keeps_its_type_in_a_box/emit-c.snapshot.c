@@ -1165,7 +1165,7 @@ static vader_string_t snippet$Color$std_core$Display$to_string(uint8_t l0) {
 		l1 = 12u;
 	} else {
 		if (!(l0 == INT32_C(2))) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l1 = 13u;
 	}
@@ -1177,7 +1177,7 @@ static vader_string_t snippet$Fruit$std_core$Display$to_string(uint8_t l0) {
 		return 14u;
 	}
 	if (!(l0 == INT32_C(1))) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	return 15u;
 }

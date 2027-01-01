@@ -38,7 +38,7 @@
           } else if __scrut_0 is Square {
               "square"
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }

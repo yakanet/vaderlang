@@ -120,7 +120,7 @@ static void* snippet$find(void* l0, int32_t l1) {
 		return l2;
 	}
 	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 4u))) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	t0 = ((vader_struct_snippet$Node_t*) l0)->f_value;
 	if (t0 == l1) {
@@ -138,7 +138,7 @@ static int32_t snippet$length(void* l0) {
 		return INT32_C(0);
 	}
 	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 4u))) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	l1 = snippet$length(((vader_struct_snippet$Node_t*) l0)->f_next);
 	t0 = vader_chk_add(i32, INT32_C(1), l1);
@@ -173,7 +173,7 @@ static int32_t snippet$main(void) {
 		std_console$println__string(2u);
 	} else {
 		if (!((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 4u))) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l1 = (void*) vader_buffer_new((size_t) INT64_C(26));
 		l2 = INT64_C(0);
@@ -191,7 +191,7 @@ static int32_t snippet$main(void) {
 		{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
 	}
 	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 4u))) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	l0 = (void*) vader_buffer_new((size_t) INT64_C(26));
 	l2 = INT64_C(0);

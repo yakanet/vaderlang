@@ -12,7 +12,7 @@
           } else if self == Direction(1) {
               Direction(0)
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :Direction
       } :Direction
   }
@@ -27,7 +27,7 @@
           } else if self == Direction(3) {
               Direction(0)
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :Direction
       } :Direction
   }
@@ -42,7 +42,7 @@
           } else if self == Direction(3) {
               "W"
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }

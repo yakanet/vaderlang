@@ -337,7 +337,7 @@ static vader_string_t snippet$held_as_a_union(vader_box_t l0) {
 		l1 = 7u;
 	} else {
 		if (!(l0.tag == 14u)) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l1 = 8u;
 	}

@@ -213,7 +213,7 @@ fn 7 snippet$in_match (ref) -> string
     type_check 7   ; snippet$Node
     if $L2 void
     else
-      unreachable "non-exhaustive match (T3013 should have caught this)"
+      unreachable "no arm matches"
     end $L2
     string.const 3   ; "none"
     local.set 1   ; if_res

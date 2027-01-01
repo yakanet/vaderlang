@@ -484,7 +484,7 @@ fn 7 snippet$tuple_match_union () -> void
     type_check 8   ; __Tuple_i32_string_d0b3dcb6
     if $L1 void
     else
-      unreachable "non-exhaustive match (T3013 should have caught this)"
+      unreachable "no arm matches"
     end $L1
     local.get 0   ; a
     struct.get 8 0   ; __Tuple_i32_string_d0b3dcb6._0
@@ -544,7 +544,7 @@ fn 7 snippet$tuple_match_union () -> void
   type_check 8   ; __Tuple_i32_string_d0b3dcb6
   if $L3 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L3
   local.get 0   ; a
   struct.get 8 0   ; __Tuple_i32_string_d0b3dcb6._0

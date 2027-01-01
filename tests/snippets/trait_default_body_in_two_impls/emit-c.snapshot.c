@@ -265,7 +265,7 @@ static int32_t snippet$Square$Shape$side_of(void* l0, vader_box_t l1) {
 		l2 = vader_chk_mul(i32, l4, l5);
 	} else {
 		if (!(l1.tag == 3u)) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l2 = ((int32_t) l1.payload.i);
 	}
@@ -384,7 +384,7 @@ static int32_t snippet$Circle$Shape$side_of(void* l0, vader_box_t l1) {
 		l2 = vader_chk_mul(i32, l4, l5);
 	} else {
 		if (!(l1.tag == 3u)) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l2 = ((int32_t) l1.payload.i);
 	}

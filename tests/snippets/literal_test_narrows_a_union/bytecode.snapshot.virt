@@ -346,7 +346,7 @@ fn 6 snippet$arm (any) -> string
                 type_check 0   ; null
                 if $L15 void
                 else
-                  unreachable "non-exhaustive match (T3013 should have caught this)"
+                  unreachable "no arm matches"
                 end $L15
                 string.const 13   ; "nothing"
                 local.set 1   ; if_res

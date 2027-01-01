@@ -833,7 +833,7 @@ fn 18 snippet$describe_shape (ref) -> string
   type_check 9   ; snippet$Square
   if $L1 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L1
   i64.const 28
   buffer.new
@@ -891,7 +891,7 @@ fn 19 snippet$area (ref) -> i32
   type_check 9   ; snippet$Square
   if $L1 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L1
   local.get 0   ; arg 0
   struct.get 9 0   ; snippet$Square.side

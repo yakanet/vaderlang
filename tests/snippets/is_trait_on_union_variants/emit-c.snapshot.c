@@ -910,7 +910,7 @@ static vader_string_t snippet$kind(vader_box_t l0) {
 		return 1u;
 	}
 	if (!(l0.tag == 7u)) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	return 2u;
 }
@@ -977,7 +977,7 @@ static vader_string_t snippet$hashable(vader_box_t l0) {
 		{ vader_gc_top = gc_frame.prev; return 5u; }
 	}
 	if (!(l0.tag == 7u)) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(26));
 	l2 = INT64_C(0);

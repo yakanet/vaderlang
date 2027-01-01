@@ -13,7 +13,7 @@
           } else if __scrut_0 is null {
               "nothing"
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }
@@ -155,7 +155,7 @@
           } else if __scrut_0 is null {
               std.console.println<string>("nothing")
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           }
       }
   }
@@ -228,7 +228,7 @@
           } else if a is Q {
               concat_2("Q.y = ", Q(a).y)
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }
@@ -256,7 +256,7 @@
                   std.core.finish_buffer(__buf_0, __off_1)
               } :string
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       }
       return out
@@ -285,7 +285,7 @@
                   return -1
               }
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           }
       }
   }
@@ -353,7 +353,7 @@
           } else if __scrut_0 is string {
               std.console.println<string>(concat_2("str ", string(e)))
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           }
       }
       std.console.println<string>(snippet.tail_string("plain"))

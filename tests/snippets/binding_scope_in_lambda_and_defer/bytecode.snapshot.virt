@@ -235,7 +235,7 @@ fn 7 __lambda_snippet_1 (ref) -> void
   type_check 4   ; snippet$Pair
   if $L1 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L1
   i64.const 22
   buffer.new

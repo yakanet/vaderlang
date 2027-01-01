@@ -1144,7 +1144,7 @@ static vader_string_t snippet$name_of(vader_box_t l0) {
 		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if (!(l0.tag == 2u)) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	t0 = ((double) l0.payload.f);
 	l1 = std_core$f64$Display$to_string(t0);

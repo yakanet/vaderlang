@@ -284,7 +284,7 @@ fn 4 snippet$Direction$std_core$Display$to_string (u8) -> string
       i32.eq
       if $L3 void
       else
-        unreachable "non-exhaustive match (T3013 should have caught this)"
+        unreachable "no arm matches"
       end $L3
       string.const 7   ; "West"
       local.set 1   ; if_res
@@ -307,7 +307,7 @@ fn 5 snippet$Status$std_core$Display$to_string (u8) -> string
   i32.eq
   if $L1 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L1
   string.const 9   ; "Missing"
   return

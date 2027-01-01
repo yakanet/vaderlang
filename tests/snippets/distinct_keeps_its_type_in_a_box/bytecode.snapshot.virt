@@ -339,7 +339,7 @@ fn 5 snippet$name_of (any) -> string
   type_check 2   ; f64
   if $L1 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L1
   local.get 0   ; arg 0
   ref.cast 2   ; f64

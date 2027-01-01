@@ -3656,7 +3656,7 @@ static void json$write_value(void* l0, vader_box_t l1, int32_t l2, int32_t l3) {
 		json$write_array(l0, l6, l2, l3);
 	} else {
 		if (!(l1.tag == 27u)) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l6 = l1.payload.obj;
 		json$write_object(l0, l6, l2, l3);
@@ -4103,7 +4103,7 @@ static vader_box_t json$parse_number(void* l0) {
 		{ vader_box_t __vret = vader_box_f64(26u, t3); vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if (!(l7.tag == 50u)) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	t2 = json$fail(l0, 52u);
 	{ vader_box_t __vret = vader_ref_box(t2); vader_gc_top = gc_frame.prev; return __vret; }

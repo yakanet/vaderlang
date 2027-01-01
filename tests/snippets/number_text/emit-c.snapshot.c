@@ -1667,7 +1667,7 @@ static void snippet$parse_int_match(void) {
 		std_console$println__string(20u);
 	} else {
 		if (!(l0.tag == 35u)) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		std_console$println__string(21u);
 	}
@@ -1676,7 +1676,7 @@ static void snippet$parse_int_match(void) {
 		std_console$println__string(20u);
 	} else {
 		if (!(l0.tag == 35u)) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		std_console$println__string(21u);
 	}
@@ -1685,7 +1685,7 @@ static void snippet$parse_int_match(void) {
 		std_console$println__string(24u);
 	} else {
 		if (!(l0.tag == 35u)) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		std_console$println__string(25u);
 	}
@@ -1695,7 +1695,7 @@ static void snippet$parse_int_match(void) {
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
 	if (!(l0.tag == 35u)) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	std_console$println__string(25u);
 	{ vader_gc_top = gc_frame.prev; return; }

@@ -651,7 +651,7 @@ fn 13 snippet$describe_reading (any) -> string
   type_check 11   ; snippet$Label
   if $L1 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L1
   local.get 0   ; arg 0
   ref.cast 12   ; string
@@ -764,7 +764,7 @@ fn 15 snippet$describe_op (ref) -> string
       type_check 0   ; null
       if $L3 void
       else
-        unreachable "non-exhaustive match (T3013 should have caught this)"
+        unreachable "no arm matches"
       end $L3
       string.const 12   ; "none"
       local.set 1   ; if_res
@@ -2763,7 +2763,7 @@ fn 75 snippet_util$describe (ref) -> string
       i32.eq
       if $L2 void
       else
-        unreachable "non-exhaustive match (T3013 should have caught this)"
+        unreachable "no arm matches"
       end $L2
       string.const 46   ; "high"
       local.set 1   ; name

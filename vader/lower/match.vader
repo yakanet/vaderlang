@@ -69,13 +69,12 @@ lower_match :: fn(ctx: FnLowerCtx, expr: MatchExpr, result_type: Type) -> Lowere
         }
     }
 
-    // `@unreachable` asserts the uncovered variants can't occur, so its
-    // fall-through trap carries an intent-revealing reason ; a plain match is
-    // exhaustive-by-T3013, so reaching its fallback is a compiler bug.
+    // Reached by the variants a `@partial` or `@unreachable` match leaves out. T3013
+    // keeps a plain match from leaving any.
     fallback_reason :: if expr.unreachable {
-        "@unreachable match: a variant the arms assert cannot occur was reached"
+        "@unreachable match: no arm matches"
     } else {
-        "non-exhaustive match (T3013 should have caught this)"
+        "no arm matches"
     }
     fallback: LoweredBlock: wrap_as_block(
         LoweredUnreachable {

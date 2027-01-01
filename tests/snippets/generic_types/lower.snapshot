@@ -86,7 +86,7 @@
           } else if s is Spec<string> {
               concat_3(Spec<string>(s).name, " takes a value, default ", Spec<string>(s).dflt)
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }
@@ -198,7 +198,7 @@
                   std.core.finish_buffer(__buf_0, __off_1)
               } :string)
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           }
       }
       {
@@ -213,7 +213,7 @@
                   std.core.finish_buffer(__buf_2, __off_3)
               } :string)
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           }
       }
       p: i32 | string = "hello"
@@ -229,7 +229,7 @@
           } else if p is string {
               std.console.println<string>(concat_2("pair str   = ", string(p)))
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           }
       }
   }

@@ -1593,7 +1593,7 @@ static vader_string_t snippet$describe_reading(vader_box_t l0) {
 		{ vader_string_t __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if (!(l0.tag == 11u)) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	t1 = l0.payload.s;
 	{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
@@ -1658,7 +1658,7 @@ static vader_string_t snippet$describe_op(void* l0) {
 		l1 = std_core$finish_buffer(l2, l3);
 	} else {
 		if (!(l0 == NULL)) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l1 = 13u;
 	}
@@ -2728,7 +2728,7 @@ static vader_string_t snippet_util$describe(void* l0) {
 		l1 = 46u;
 	} else {
 		if (!(l2 == INT32_C(2))) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l1 = 47u;
 	}

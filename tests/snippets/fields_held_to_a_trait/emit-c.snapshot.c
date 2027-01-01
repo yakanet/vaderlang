@@ -742,7 +742,7 @@ static vader_string_t snippet$Weather$std_core$Display$to_string(uint8_t l0) {
 		return 25u;
 	}
 	if (!(l0 == INT32_C(1))) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	return 26u;
 }

@@ -744,7 +744,7 @@ fn 17 snippet$deferred (any) -> ref
   type_check 6   ; i32
   if $L1 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L1
   local.get 1   ; v
   struct.new 30   ; __lambda_env_snippet_1
@@ -769,7 +769,7 @@ fn 18 snippet$mixed (any) -> i32
   type_check 6   ; i32
   if $L1 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L1
   local.get 1   ; v
   struct.new 32   ; __lambda_env_snippet_5

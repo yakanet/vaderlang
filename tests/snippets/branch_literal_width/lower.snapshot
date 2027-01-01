@@ -18,7 +18,7 @@
                   } :u8
               } :u8
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :u8
       }
       return k + u8(5)
@@ -36,7 +36,7 @@
           } else if s is Wide {
               Wide(s).n
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :u64
       }
       return k

@@ -425,7 +425,7 @@
           } else if d == Direction(3) {
               "W"
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }
@@ -438,7 +438,7 @@
           } else if __scrut_0 is ParseError {
               std.console.println<string>("err")
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           }
       }
       {
@@ -449,7 +449,7 @@
           } else if __scrut_1 is ParseError {
               std.console.println<string>("err")
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           }
       }
   }
@@ -464,7 +464,7 @@
           } else if d == Day(2) {
               "Wed"
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }
@@ -496,7 +496,7 @@
           } else if m is None {
               std.console.println<string>("nothing")
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           }
       }
       n: None | Some = None {}
@@ -512,7 +512,7 @@
           } else if n is None {
               std.console.println<string>("nothing")
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           }
       }
   }

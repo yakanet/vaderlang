@@ -12,7 +12,7 @@
           } else if n is Node {
               if Node(n).value == needle { Node(n) } else { snippet.find(Node(n).next, needle) } :Node | null
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :Node | null
       } :Node | null
   }
@@ -23,7 +23,7 @@
           } else if n is Node {
               1 + snippet.length(Node(n).next)
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :i32
       } :i32
   }
@@ -54,7 +54,7 @@
                   } :string)
               }
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           }
       }
       {
@@ -75,7 +75,7 @@
                   } :string)
               }
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           }
       }
       return 0

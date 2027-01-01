@@ -146,7 +146,7 @@ static vader_string_t snippet$part_of_day(uint8_t l0) {
 				l2 = false;
 			}
 			if (!(l2)) {
-				vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+				vader_unreachable("no arm matches");
 			}
 			l1 = 4u;
 		}
@@ -170,7 +170,7 @@ static bool snippet$high_bit(uint8_t l0) {
 		l1 = false;
 	}
 	if (!(l1)) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	return true;
 }
@@ -196,7 +196,7 @@ static int32_t snippet$sign(int8_t l0) {
 			l2 = false;
 		}
 		if (!(l2)) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l1 = INT32_C(1);
 	}
@@ -229,7 +229,7 @@ static int32_t snippet$plane(uint32_t l0) {
 			l2 = false;
 		}
 		if (!(l2)) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l1 = INT32_C(2);
 	}
@@ -272,7 +272,7 @@ static vader_string_t snippet$shift_of(vader_box_t l0) {
 		l1 = 6u;
 	} else {
 		if (!(vader_box_eq(l0, vader_box_obj(0u, NULL)))) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l1 = 7u;
 	}

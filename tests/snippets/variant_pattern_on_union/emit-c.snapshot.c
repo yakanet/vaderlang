@@ -173,7 +173,7 @@ static vader_string_t snippet$nullable(vader_box_t l0) {
 			l2 = false;
 		}
 		if (!(l2)) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l1 = 4u;
 	}
@@ -231,7 +231,7 @@ static vader_string_t snippet$or_text(vader_box_t l0) {
 		{ vader_string_t __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if (!(l0.tag == 6u)) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	t2 = l0.payload.s;
 	{ vader_string_t __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
@@ -270,7 +270,7 @@ static vader_string_t snippet$two_enums(vader_box_t l0) {
 				l2 = false;
 			}
 			if (!(l2)) {
-				vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+				vader_unreachable("no arm matches");
 			}
 			l1 = 9u;
 		}
@@ -329,7 +329,7 @@ static int32_t snippet$guarded(vader_box_t l0, bool l1) {
 			l3 = INT32_C(3);
 		} else {
 			if (!(vader_box_eq(l2, vader_box_obj(0u, NULL)))) {
-				vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+				vader_unreachable("no arm matches");
 			}
 			l3 = INT32_C(4);
 		}

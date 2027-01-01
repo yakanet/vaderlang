@@ -170,7 +170,7 @@ fn 1 snippet$mixed (any) -> string
       type_check 4   ; string
       if $L3 void
       else
-        unreachable "non-exhaustive match (T3013 should have caught this)"
+        unreachable "no arm matches"
       end $L3
       local.get 0   ; arg 0
       ref.cast 4   ; string

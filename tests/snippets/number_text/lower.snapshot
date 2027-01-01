@@ -304,7 +304,7 @@
           } else if __scrut_0 is ParseError {
               std.console.println<string>("int err")
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           }
       }
       {
@@ -314,7 +314,7 @@
           } else if __scrut_1 is ParseError {
               std.console.println<string>("int err")
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           }
       }
       {
@@ -324,7 +324,7 @@
           } else if __scrut_2 is ParseError {
               std.console.println<string>("float err")
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           }
       }
       {
@@ -334,7 +334,7 @@
           } else if __scrut_3 is ParseError {
               std.console.println<string>("float err")
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           }
       }
   }

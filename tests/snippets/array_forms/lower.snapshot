@@ -191,7 +191,7 @@
           } else if cell is Node<i32> {
               std.console.println<string>("got value")
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           }
       }
   }

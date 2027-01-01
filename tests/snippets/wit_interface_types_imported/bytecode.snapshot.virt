@@ -101,7 +101,7 @@ fn 0 snippet$describe (any) -> string
   type_check 4   ; wasi_0filesystem_types_10_23_20$DescriptorTypeOther
   if $L2 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L2
   local.get 0   ; arg 0
   ref.cast 4   ; wasi_0filesystem_types_10_23_20$DescriptorTypeOther
@@ -956,7 +956,7 @@ fn 13 wasi_0filesystem_types_10_23_20$ErrorCodeCase$std_core$Error$message (u8) 
                                                                       i32.eq
                                                                       if $L35 void
                                                                       else
-                                                                        unreachable "non-exhaustive match (T3013 should have caught this)"
+                                                                        unreachable "no arm matches"
                                                                       end $L35
                                                                       string.const 45   ; "cross-device"
                                                                       local.set 1   ; if_res

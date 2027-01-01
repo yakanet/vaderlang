@@ -101,7 +101,7 @@ fn 1 snippet$Square$Shape$side_of (ref,any) -> i32
     type_check 3   ; i32
     if $L3 void
     else
-      unreachable "non-exhaustive match (T3013 should have caught this)"
+      unreachable "no arm matches"
     end $L3
     local.get 1   ; arg 1
     ref.cast 3   ; i32
@@ -265,7 +265,7 @@ fn 7 snippet$Circle$Shape$side_of (ref,any) -> i32
     type_check 3   ; i32
     if $L3 void
     else
-      unreachable "non-exhaustive match (T3013 should have caught this)"
+      unreachable "no arm matches"
     end $L3
     local.get 1   ; arg 1
     ref.cast 3   ; i32

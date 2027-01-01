@@ -8,7 +8,7 @@
           } else if r is Tag {
               concat_2("tag ", string(Tag(r)))
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }
@@ -19,7 +19,7 @@
           } else if r is Note {
               concat_2("note ", string(Note(r)))
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }
@@ -39,7 +39,7 @@
           } else if p is Dog {
               concat_2("dog ", Dog(p).name)
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }
@@ -101,7 +101,7 @@
           } else if k == Kind(1) {
               "square"
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }

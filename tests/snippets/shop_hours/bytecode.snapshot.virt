@@ -412,7 +412,7 @@ fn 2 snippet$Weekday$std_core$Display$to_string (u8) -> string
             i32.eq
             if $L6 void
             else
-              unreachable "non-exhaustive match (T3013 should have caught this)"
+              unreachable "no arm matches"
             end $L6
             string.const 14   ; "Sun"
             local.set 1   ; if_res
@@ -447,7 +447,7 @@ fn 3 snippet$Discount$std_core$Display$to_string (u8) -> string
     i32.eq
     if $L2 void
     else
-      unreachable "non-exhaustive match (T3013 should have caught this)"
+      unreachable "no arm matches"
     end $L2
     string.const 17   ; "Half"
     local.set 1   ; if_res

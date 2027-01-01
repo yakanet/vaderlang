@@ -119,7 +119,7 @@ fn 3 snippet$by_arm (ref) -> string
   type_check 4   ; snippet$Card
   if $L1 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L1
   local.get 0   ; arg 0
   call 1   ; snippet$describe

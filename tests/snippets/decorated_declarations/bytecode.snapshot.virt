@@ -479,7 +479,7 @@ fn 12 snippet$Side$std_core$Display$to_string (u8) -> string
   i32.eq
   if $L1 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L1
   string.const 24   ; "Right"
   return

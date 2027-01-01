@@ -29,7 +29,7 @@
           } else if r is null {
               std.console.println<string>("matched null")
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :i32 | void
       }
       std.console.println<string>("after match")
@@ -43,7 +43,7 @@
           } else if missing is null {
               std.console.println<string>("matched null")
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :i32 | void
       }
       _: IOError | void = std.fs.remove(path, RemoveOptions { .recursive = false, .force = false })

@@ -42,7 +42,7 @@ fn 1 snippet$find (ref,i32) -> ref
   type_check 4   ; snippet$Node
   if $L1 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L1
   local.get 0   ; arg 0
   struct.get 4 0   ; snippet$Node.value
@@ -75,7 +75,7 @@ fn 2 snippet$length (ref) -> i32
   type_check 4   ; snippet$Node
   if $L1 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L1
   local.get 0   ; arg 0
   struct.get 4 1   ; snippet$Node.next
@@ -143,7 +143,7 @@ fn 3 snippet$main () -> i32
     type_check 4   ; snippet$Node
     if $L1 void
     else
-      unreachable "non-exhaustive match (T3013 should have caught this)"
+      unreachable "no arm matches"
     end $L1
     i64.const 26
     buffer.new
@@ -187,7 +187,7 @@ fn 3 snippet$main () -> i32
   type_check 4   ; snippet$Node
   if $L3 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L3
   i64.const 26
   buffer.new

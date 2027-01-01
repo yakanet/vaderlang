@@ -66,7 +66,7 @@
           } else if b is Box<ByY> {
               "y"
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }

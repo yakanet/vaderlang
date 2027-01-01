@@ -1474,7 +1474,7 @@ static vader_string_t snippet$describe_shape(void* l0) {
 		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 9u))) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(28));
 	l2 = INT64_C(0);
@@ -1498,7 +1498,7 @@ static int32_t snippet$area(void* l0) {
 		return t1;
 	}
 	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 9u))) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	l1 = ((vader_struct_snippet$Square_t*) l0)->f_side;
 	l2 = ((vader_struct_snippet$Square_t*) l0)->f_side;

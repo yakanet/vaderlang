@@ -243,7 +243,7 @@ static vader_string_t snippet$describe(vader_box_t l0) {
 		{ vader_string_t __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if (!(l0.tag == 4u)) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	t1 = l0.payload.obj;
 	l2 = ((vader_struct_wasi_0filesystem_types_10_23_20$DescriptorTypeOther_t*) t1)->f_value;
@@ -646,7 +646,7 @@ static vader_string_t wasi_0filesystem_types_10_23_20$ErrorCodeCase$std_core$Err
 		l1 = 45u;
 	} else {
 		if (!(l0 == INT32_C(35))) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l1 = 46u;
 	}

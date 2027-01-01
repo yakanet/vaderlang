@@ -1626,7 +1626,7 @@ static vader_string_t std_io$IOErrorKind$std_core$Display$to_string(uint8_t l0) 
 		l1 = 59u;
 	} else {
 		if (!(l0 == INT32_C(20))) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l1 = 60u;
 	}

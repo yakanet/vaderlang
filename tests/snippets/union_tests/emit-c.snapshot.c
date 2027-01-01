@@ -311,7 +311,7 @@ static vader_string_t snippet$classify(vader_box_t l0) {
 		l2 = l0.payload.s;
 	} else {
 		if (!(l1.tag == 0u)) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l2 = 3u;
 	}
@@ -575,7 +575,7 @@ static void snippet$null_blockres(void) {
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
 	if (!(l0.tag == 0u)) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	std_console$println__string(3u);
 	{ vader_gc_top = gc_frame.prev; return; }
@@ -705,7 +705,7 @@ static vader_string_t snippet$show(void* l0) {
 		l1 = std_core$finish_buffer(l2, l3);
 	} else {
 		if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 23u))) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l5 = ((vader_struct_snippet$Q_t*) l0)->f_y;
 		l1 = concat_2(16u, l5);
@@ -750,7 +750,7 @@ static vader_string_t snippet$describe(void* l0) {
 		{ vader_gc_top = gc_frame.prev; return 14u; }
 	}
 	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 25u))) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	l1 = ((vader_struct_snippet$Dot_t*) l0)->f_x;
 	l2 = ((vader_struct_snippet$Dot_t*) l0)->f_y;
@@ -819,7 +819,7 @@ static int32_t snippet$show_scaled(uint64_t l0) {
 		{ int32_t __vret = ((int32_t) (uint64_t) t0); vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if (!(l1.tag == 28u)) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	{ vader_gc_top = gc_frame.prev; return INT32_C(-1); }
 }
@@ -895,7 +895,7 @@ static void snippet$error_union_widen(void) {
 		std_console$println__string(t0);
 	} else {
 		if (!(l0.tag == 4u)) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l2 = l1.payload.s;
 		t0 = concat_2(27u, l2);

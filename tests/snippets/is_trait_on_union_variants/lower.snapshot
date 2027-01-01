@@ -20,7 +20,7 @@
           } else if x is Point {
               "point"
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }
@@ -61,7 +61,7 @@
                   std.core.finish_buffer(__buf_0, __off_1)
               } :string
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }

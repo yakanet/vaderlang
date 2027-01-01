@@ -11,7 +11,7 @@
                   if __fallback_0 is null { "?" } else { string(__fallback_0) } :string
               } :string)
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }

@@ -164,7 +164,7 @@ fn 0 snippet$classify (any) -> string
       type_check 0   ; null
       if $L4 void
       else
-        unreachable "non-exhaustive match (T3013 should have caught this)"
+        unreachable "no arm matches"
       end $L4
       string.const 2   ; "nothing"
       local.set 2   ; if_res
@@ -706,7 +706,7 @@ fn 12 snippet$null_blockres () -> void
   type_check 0   ; null
   if $L1 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L1
   string.const 2   ; "nothing"
   call 60   ; std_console$println__string
@@ -1004,7 +1004,7 @@ fn 15 snippet$show (ref) -> string
     type_check 23   ; snippet$Q
     if $L2 void
     else
-      unreachable "non-exhaustive match (T3013 should have caught this)"
+      unreachable "no arm matches"
     end $L2
     local.get 0   ; arg 0
     struct.get 23 0   ; snippet$Q.y
@@ -1050,7 +1050,7 @@ fn 17 snippet$describe (ref) -> string
   type_check 25   ; snippet$Dot
   if $L1 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L1
   local.get 0   ; arg 0
   struct.get 25 0   ; snippet$Dot.x
@@ -1152,7 +1152,7 @@ fn 20 snippet$show_scaled (u64) -> i32
   type_check 28   ; snippet$Err
   if $L1 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L1
   i32.const -1
   return
@@ -1282,7 +1282,7 @@ fn 25 snippet$error_union_widen () -> void
     type_check 4   ; string
     if $L1 void
     else
-      unreachable "non-exhaustive match (T3013 should have caught this)"
+      unreachable "no arm matches"
     end $L1
     local.get 1   ; e
     ref.cast 4   ; string

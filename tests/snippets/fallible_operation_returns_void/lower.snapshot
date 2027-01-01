@@ -49,7 +49,7 @@
           } else if outcome is Refused {
               concat_2("refused: ", Refused(outcome).reason)
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }

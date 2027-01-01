@@ -2070,7 +2070,7 @@ fn 29 snippet$dir_label (u8) -> string
       i32.eq
       if $L3 void
       else
-        unreachable "non-exhaustive match (T3013 should have caught this)"
+        unreachable "no arm matches"
       end $L3
       string.const 40   ; "W"
       local.set 1   ; if_res
@@ -2099,7 +2099,7 @@ fn 30 snippet$dot_variant_in_union () -> void
     type_check 31   ; std_string$ParseError
     if $L1 void
     else
-      unreachable "non-exhaustive match (T3013 should have caught this)"
+      unreachable "no arm matches"
     end $L1
     string.const 41   ; "err"
     call 141   ; std_console$println__string
@@ -2121,7 +2121,7 @@ fn 30 snippet$dot_variant_in_union () -> void
   type_check 31   ; std_string$ParseError
   if $L3 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L3
   string.const 41   ; "err"
   call 141   ; std_console$println__string
@@ -2150,7 +2150,7 @@ fn 31 snippet$show_day (u8) -> string
     i32.eq
     if $L2 void
     else
-      unreachable "non-exhaustive match (T3013 should have caught this)"
+      unreachable "no arm matches"
     end $L2
     string.const 44   ; "Wed"
     local.set 1   ; if_res
@@ -2226,7 +2226,7 @@ fn 32 snippet$implicit_dot_variant () -> void
     type_check 42   ; snippet$None
     if $L3 void
     else
-      unreachable "non-exhaustive match (T3013 should have caught this)"
+      unreachable "no arm matches"
     end $L3
     string.const 46   ; "nothing"
     call 141   ; std_console$println__string
@@ -2267,7 +2267,7 @@ fn 32 snippet$implicit_dot_variant () -> void
   type_check 42   ; snippet$None
   if $L5 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L5
   string.const 46   ; "nothing"
   call 141   ; std_console$println__string

@@ -448,7 +448,7 @@ fn 4 snippet$outcome_of (any) -> string
     type_check 5   ; std_task$TimeoutError
     if $L2 void
     else
-      unreachable "non-exhaustive match (T3013 should have caught this)"
+      unreachable "no arm matches"
     end $L2
     string.const 10   ; "timed out"
     local.set 1   ; if_res

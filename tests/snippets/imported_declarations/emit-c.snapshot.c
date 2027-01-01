@@ -3650,7 +3650,7 @@ static vader_box_t std_fs$system_open(vader_string_t l0, void* l1) {
 static int32_t std_fs$fd_of(vader_box_t l0) {
 	int32_t t0;
 	if (!(l0.tag == 52u)) {
-		vader_unreachable("@unreachable match: a variant the arms assert cannot occur was reached");
+		vader_unreachable("@unreachable match: no arm matches");
 	}
 	t0 = ((int32_t) l0.payload.i);
 	return t0;
@@ -4199,7 +4199,7 @@ static vader_string_t std_io$describe_io_error_kind(uint8_t l0, vader_string_t l
 		l2 = 97u;
 	} else {
 		if (!(l0 == INT32_C(0))) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l2 = l1;
 	}

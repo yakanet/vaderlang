@@ -626,7 +626,7 @@ fn 9 snippet$iterator_terminals () -> void
     type_check 0   ; null
     if $L5 void
     else
-      unreachable "non-exhaustive match (T3013 should have caught this)"
+      unreachable "no arm matches"
     end $L5
     string.const 4   ; "none"
     call 36   ; std_console$println__string

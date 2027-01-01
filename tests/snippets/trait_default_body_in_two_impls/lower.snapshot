@@ -16,7 +16,7 @@
           } else if v is i32 {
               i32(v)
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :i32
       } :i32
   }
@@ -72,7 +72,7 @@
           } else if v is i32 {
               i32(v)
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :i32
       } :i32
   }

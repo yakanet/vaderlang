@@ -208,7 +208,7 @@
                   @closure(__lambda_snippet_0, __lambda_env_snippet_1 { .cap_0 = v })
               } :fn() -> i32
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :fn() -> i32
       } :fn() -> i32
   }
@@ -224,7 +224,7 @@
                   @closure(__lambda_snippet_4, __lambda_env_snippet_5 { .cap_0 = v })
               } :fn() -> i32
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :fn() -> i32
       }
       return thunk()

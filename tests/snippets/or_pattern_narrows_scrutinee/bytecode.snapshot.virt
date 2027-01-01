@@ -65,7 +65,7 @@ fn 0 snippet$due (ref) -> i32
   type_check 4   ; snippet$Cash
   if $L1 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L1
   local.get 0   ; arg 0
   struct.get 4 0   ; snippet$Cash.amount
@@ -210,7 +210,7 @@ fn 3 snippet$where_from (ref) -> string
     type_check 9   ; snippet$Check
     if $L4 void
     else
-      unreachable "non-exhaustive match (T3013 should have caught this)"
+      unreachable "no arm matches"
     end $L4
     local.get 0   ; arg 0
     struct.get 9 0   ; snippet$Check.number
@@ -314,7 +314,7 @@ fn 6 snippet$alone (ref) -> string
   type_check 3   ; snippet$Card
   if $L1 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L1
   string.const 6   ; "card"
   return

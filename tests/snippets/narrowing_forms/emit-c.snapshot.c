@@ -786,7 +786,7 @@ static void* snippet$deferred(vader_box_t l0) {
 		{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if (!(l0.tag == 6u)) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	vader_struct___lambda_env_snippet_1_t* _a2_obj = (vader_struct___lambda_env_snippet_1_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_snippet_1_t));
 	vader_obj_header_init(_a2_obj, 30u);
@@ -826,7 +826,7 @@ static int32_t snippet$mixed(vader_box_t l0) {
 		{ int32_t __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if (!(l0.tag == 6u)) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	vader_struct___lambda_env_snippet_5_t* _a3_obj = (vader_struct___lambda_env_snippet_5_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_snippet_5_t));
 	vader_obj_header_init(_a3_obj, 32u);

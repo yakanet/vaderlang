@@ -36,7 +36,7 @@
           } else if v is f64 {
               concat_2("f64 ", std.core.f64.to_string(f64(v)))
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }

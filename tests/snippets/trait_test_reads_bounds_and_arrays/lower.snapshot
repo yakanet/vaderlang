@@ -58,7 +58,7 @@
           } else if x is Box<bool> {
               "bool"
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }

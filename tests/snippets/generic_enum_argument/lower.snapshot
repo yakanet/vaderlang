@@ -87,7 +87,7 @@
           } else if self == Color(9) {
               "Green"
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }
@@ -98,7 +98,7 @@
           } else if self == Direction(1) {
               "East"
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }

@@ -109,7 +109,7 @@ fn 0 snippet$kind (any) -> string
   type_check 7   ; snippet$Point
   if $L1 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L1
   string.const 1   ; "point"
   return
@@ -205,7 +205,7 @@ fn 3 snippet$hashable (any) -> string
   type_check 7   ; snippet$Point
   if $L1 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L1
   i64.const 26
   buffer.new

@@ -150,7 +150,7 @@ static int32_t snippet$due(void* l0) {
 		return t0;
 	}
 	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 4u))) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	t0 = ((vader_struct_snippet$Cash_t*) l0)->f_amount;
 	return t0;
@@ -232,7 +232,7 @@ static vader_string_t snippet$where_from(void* l0) {
 		l1 = std_core$finish_buffer(l3, l4);
 	} else {
 		if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 9u))) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l1 = ((vader_struct_snippet$Check_t*) l0)->f_number;
 	}
@@ -292,7 +292,7 @@ static vader_string_t snippet$alone(void* l0) {
 		return t1;
 	}
 	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 3u))) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	return 7u;
 }

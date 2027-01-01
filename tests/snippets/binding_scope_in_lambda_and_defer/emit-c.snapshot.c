@@ -309,7 +309,7 @@ static void __lambda_snippet_1(void* l0) {
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
 	if (!((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 4u))) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(22));
 	l4 = INT64_C(0);

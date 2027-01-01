@@ -360,7 +360,7 @@ static vader_string_t snippet$HttpStatus$std_core$Display$to_string(uint8_t l0) 
 		l1 = 7u;
 	} else {
 		if (!(l0 == INT32_C(2))) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l1 = 8u;
 	}

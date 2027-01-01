@@ -29,7 +29,7 @@
                   __lambda_snippet_6(twice)
               } :i32
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :i32
       } :i32
   }

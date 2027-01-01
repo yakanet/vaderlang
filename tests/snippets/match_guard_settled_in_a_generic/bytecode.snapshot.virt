@@ -300,7 +300,7 @@ fn 3 snippet$describe__AnyObject (ref,ref) -> string
       type_check 0   ; null
       if $L5 void
       else
-        unreachable "non-exhaustive match (T3013 should have caught this)"
+        unreachable "no arm matches"
       end $L5
       string.const 6   ; "no point"
       local.set 3   ; if_res
@@ -323,7 +323,7 @@ fn 4 snippet$describe__bool (ref,bool) -> string
   type_check 0   ; null
   if $L1 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L1
   string.const 6   ; "no point"
   return
@@ -393,7 +393,7 @@ fn 5 snippet$describe__f64 (ref,f64) -> string
     type_check 0   ; null
     if $L2 void
     else
-      unreachable "non-exhaustive match (T3013 should have caught this)"
+      unreachable "no arm matches"
     end $L2
     string.const 6   ; "no point"
     local.set 3   ; if_res
@@ -446,7 +446,7 @@ fn 6 snippet$after_a_call__AnyObject (ref,ref) -> string
     type_check 0   ; null
     if $L4 void
     else
-      unreachable "non-exhaustive match (T3013 should have caught this)"
+      unreachable "no arm matches"
     end $L4
     string.const 6   ; "no point"
     local.set 3   ; if_res
@@ -478,7 +478,7 @@ fn 7 snippet$after_a_call__i32 (ref,i32) -> string
   type_check 0   ; null
   if $L3 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L3
   string.const 6   ; "no point"
   return

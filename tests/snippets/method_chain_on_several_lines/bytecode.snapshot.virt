@@ -81,7 +81,7 @@ fn 0 snippet$symbol (u8) -> string
     local.get 2   ; or_res
     if $L3 void
     else
-      unreachable "non-exhaustive match (T3013 should have caught this)"
+      unreachable "no arm matches"
     end $L3
     string.const 2   ; "*"
     local.set 1   ; if_res
@@ -263,7 +263,7 @@ fn 4 snippet$described (u8) -> i32
   local.get 6   ; or_res
   if $L5 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L5
   i32.const 0
   return

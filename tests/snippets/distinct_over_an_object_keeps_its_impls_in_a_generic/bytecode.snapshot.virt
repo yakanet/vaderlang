@@ -434,7 +434,7 @@ fn 14 snippet$axis (ref) -> string
   type_check 12   ; snippet$Box__snippet_ByY
   if $L1 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L1
   string.const 5   ; "y"
   return

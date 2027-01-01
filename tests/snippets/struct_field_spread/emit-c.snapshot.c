@@ -217,7 +217,7 @@ static vader_string_t snippet$describe_sign(uint8_t l0) {
 		return 4u;
 	}
 	if (!(l0 == INT32_C(1))) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	return 5u;
 }

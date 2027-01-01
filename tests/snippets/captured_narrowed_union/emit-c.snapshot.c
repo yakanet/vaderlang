@@ -230,7 +230,7 @@ static int32_t snippet$in_arm(vader_box_t l0) {
 		{ int32_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if (!(l0.tag == 3u)) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	vader_struct___lambda_env_snippet_7_t* _a1_obj = (vader_struct___lambda_env_snippet_7_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_snippet_7_t));
 	vader_obj_header_init(_a1_obj, 8u);

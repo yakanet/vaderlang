@@ -105,7 +105,7 @@ fn 3 snippet$describe (any) -> string
     type_check 4   ; snippet$Refused
     if $L2 void
     else
-      unreachable "non-exhaustive match (T3013 should have caught this)"
+      unreachable "no arm matches"
     end $L2
     local.get 0   ; arg 0
     ref.cast 4   ; snippet$Refused

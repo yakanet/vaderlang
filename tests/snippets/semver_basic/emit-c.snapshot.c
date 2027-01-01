@@ -439,7 +439,7 @@ static int32_t snippet$main(void) {
 			{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
 		}
 		if (!((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 15u))) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l5 = std_string$ParseError$std_core$Error$message(l3);
 		t0 = concat_2(7u, l5);
@@ -447,7 +447,7 @@ static int32_t snippet$main(void) {
 		{ vader_gc_top = gc_frame.prev; return INT32_C(1); }
 	}
 	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 15u))) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	l5 = std_string$ParseError$std_core$Error$message(l1);
 	t0 = concat_2(8u, l5);
@@ -469,7 +469,7 @@ static void* snippet$parse_one(vader_string_t l0) {
 		{ void* __vret = l2; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if (!((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 15u))) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	vader_struct_semver$Version_t* _a0_obj = (vader_struct_semver$Version_t*) vader_gc_alloc(sizeof(vader_struct_semver$Version_t));
 	vader_obj_header_init(_a0_obj, 4u);
@@ -960,7 +960,7 @@ static void* semver$parse_range(vader_string_t l0) {
 				continue;
 			}
 			if (!((l6 != NULL && ((vader_obj_header_t*) l6)->type_index == 15u))) {
-				vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+				vader_unreachable("no arm matches");
 			}
 			{ void* __vret = l6; vader_gc_top = gc_frame.prev; return __vret; }
 		}
@@ -2645,7 +2645,7 @@ static bool semver$term_satisfies(void* l0, void* l1) {
 		{ bool __vret = (l3 > INT32_C(0)); vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if (!(l4 == INT32_C(4))) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	{ bool __vret = (l3 >= INT32_C(0)); vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -2691,10 +2691,10 @@ static int32_t semver$compare_id(vader_string_t l0, vader_string_t l1) {
 					{ vader_gc_top = gc_frame.prev; return INT32_C(1); }
 				}
 				if (!(l6.tag == 15u)) {
-					vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+					vader_unreachable("no arm matches");
 				}
 			} else if (!(l4.tag == 15u)) {
-				vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+				vader_unreachable("no arm matches");
 			}
 			l8 = (int64_t) vader_string_byte_len(l0);
 			l9 = (int64_t) vader_string_byte_len(l1);

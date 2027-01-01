@@ -1249,7 +1249,7 @@ static void snippet$tuple_match_union(void) {
 		std_console$println__string(18u);
 	} else {
 		if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 8u))) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l1 = ((vader_struct___Tuple_i32_string_d0b3dcb6_t*) l0)->f__0;
 		l2 = ((vader_struct___Tuple_i32_string_d0b3dcb6_t*) l0)->f__1;
@@ -1270,7 +1270,7 @@ static void snippet$tuple_match_union(void) {
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
 	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 8u))) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	l1 = ((vader_struct___Tuple_i32_string_d0b3dcb6_t*) l0)->f__0;
 	l2 = ((vader_struct___Tuple_i32_string_d0b3dcb6_t*) l0)->f__1;

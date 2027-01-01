@@ -119,7 +119,7 @@ static vader_string_t snippet$label(uint8_t l0) {
 		l1 = 2u;
 	} else {
 		if (!(l0 == INT32_C(2))) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		l1 = 3u;
 	}
@@ -178,7 +178,7 @@ static int32_t snippet$main(void) {
 		std_console$println__string(5u);
 	} else {
 		if (!(l0 == INT32_C(2))) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		std_console$println__string(6u);
 	}
@@ -189,7 +189,7 @@ static int32_t snippet$main(void) {
 		std_console$println__string(5u);
 	} else {
 		if (!(l0 == INT32_C(2))) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		std_console$println__string(6u);
 	}
@@ -202,7 +202,7 @@ static int32_t snippet$main(void) {
 		std_console$println__string(5u);
 	} else {
 		if (!(l0 == INT32_C(2))) {
-			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+			vader_unreachable("no arm matches");
 		}
 		std_console$println__string(6u);
 	}

@@ -117,7 +117,7 @@ fn 0 snippet$inspect (any) -> string
     type_check 4   ; string
     if $L3 void
     else
-      unreachable "non-exhaustive match (T3013 should have caught this)"
+      unreachable "no arm matches"
     end $L3
     local.get 0   ; arg 0
     ref.cast 4   ; string
@@ -157,7 +157,7 @@ fn 1 snippet$wave_through (any,bool) -> string
     type_check 4   ; string
     if $L3 void
     else
-      unreachable "non-exhaustive match (T3013 should have caught this)"
+      unreachable "no arm matches"
     end $L3
     string.const 4   ; "papers"
     local.set 3   ; if_res
@@ -199,7 +199,7 @@ fn 2 snippet$lane_call (u8,bool) -> string
     i32.eq
     if $L3 void
     else
-      unreachable "non-exhaustive match (T3013 should have caught this)"
+      unreachable "no arm matches"
     end $L3
     string.const 7   ; "cars go"
     local.set 3   ; if_res
@@ -325,7 +325,7 @@ fn 5 snippet$size (ref) -> i32
     type_check 9   ; snippet$Pair
     if $L3 void
     else
-      unreachable "non-exhaustive match (T3013 should have caught this)"
+      unreachable "no arm matches"
     end $L3
     local.get 2   ; s
     struct.get 9 1   ; snippet$Pair.r
@@ -362,7 +362,7 @@ fn 6 snippet$unwrap (ref) -> i32
   type_check 9   ; snippet$Pair
   if $L1 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L1
   local.get 3   ; inner
   struct.get 9 0   ; snippet$Pair.l
@@ -588,7 +588,7 @@ fn 10 snippet$day_kind (u8) -> string
     i32.eq
     if $L2 void
     else
-      unreachable "non-exhaustive match (T3013 should have caught this)"
+      unreachable "no arm matches"
     end $L2
     string.const 15   ; "weekday"
     local.set 1   ; if_res
@@ -633,7 +633,7 @@ fn 12 snippet$label (u8) -> string
   i32.eq
   if $L1 void
   else
-    unreachable "@unreachable match: a variant the arms assert cannot occur was reached"
+    unreachable "@unreachable match: no arm matches"
   end $L1
   string.const 17   ; "green"
   return
@@ -705,7 +705,7 @@ fn 14 snippet$run (ref,bool,bool) -> i32
     type_check 17   ; snippet$Wrap
     if $L1 void
     else
-      unreachable "non-exhaustive match (T3013 should have caught this)"
+      unreachable "no arm matches"
     end $L1
     local.get 0   ; arg 0
     struct.get 17 0   ; snippet$Wrap.b
@@ -865,7 +865,7 @@ fn 19 snippet$can_go (u8) -> bool
   local.get 1   ; or_res
   if $L3 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L3
   bool.const false
   return
@@ -937,7 +937,7 @@ fn 21 snippet$kind (any) -> i32
   type_check 4   ; string
   if $L1 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L1
   i32.const 2
   return
@@ -1103,7 +1103,7 @@ fn 23 snippet$describe (ref) -> string
     type_check 0   ; null
     if $L3 void
     else
-      unreachable "non-exhaustive match (T3013 should have caught this)"
+      unreachable "no arm matches"
     end $L3
     i64.const 25
     buffer.new
@@ -1147,7 +1147,7 @@ fn 24 snippet$adder (ref) -> ref
   type_check 0   ; null
   if $L1 void
   else
-    unreachable "non-exhaustive match (T3013 should have caught this)"
+    unreachable "no arm matches"
   end $L1
   fn.ref 28 24   ; __lambda_snippet_1 fn
   return
@@ -1296,7 +1296,7 @@ fn 27 __lambda_snippet_0 (ref) -> i32
     type_check 13   ; snippet$Square
     if $L1 void
     else
-      unreachable "non-exhaustive match (T3013 should have caught this)"
+      unreachable "no arm matches"
     end $L1
     string.const 42   ; "square"
     local.set 1   ; name

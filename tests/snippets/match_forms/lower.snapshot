@@ -11,7 +11,7 @@
           } else if __scrut_0 is string {
               string(load)
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }
@@ -25,7 +25,7 @@
           } else if __scrut_0 is string {
               "papers"
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }
@@ -39,7 +39,7 @@
           } else if __scrut_0 == Lane(0) {
               "cars go"
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }
@@ -66,7 +66,7 @@
           } else if __scrut_0 is Pair {
               Pair(s).r
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :i32
       } :i32
   }
@@ -80,7 +80,7 @@
           } else if __scrut_0 is Pair {
               Pair(inner).l + Pair(inner).r
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :i32
       }
       return total + inner
@@ -151,7 +151,7 @@
           } else if d == Day(0) {
               "weekday"
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }
@@ -167,7 +167,7 @@
           } else if c == Color(1) {
               "green"
           } else {
-              @unreachable("@unreachable match: a variant the arms assert cannot occur was reached")
+              @unreachable("@unreachable match: no arm matches")
           } :string
       } :string
   }
@@ -191,7 +191,7 @@
                   base = Wrap(u).b
               }
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           }
       }
       n: i32 = base
@@ -246,7 +246,7 @@
           } else if ((l == Light(0)) || (l == Light(1))) || (l == Light(3)) {
               false
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :bool
       } :bool
   }
@@ -268,7 +268,7 @@
           } else if s is string {
               2
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :i32
       } :i32
   }
@@ -315,7 +315,7 @@
                   std.core.finish_buffer(__buf_1, __off_2)
               } :string
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }
@@ -327,7 +327,7 @@
           } else if p is null {
               __lambda_snippet_1
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :fn(i32) -> i32
       } :fn(i32) -> i32
   }
@@ -388,7 +388,7 @@
                   name = "square"
               }
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           }
       }
       {

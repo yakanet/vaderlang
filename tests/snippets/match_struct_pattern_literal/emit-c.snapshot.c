@@ -214,7 +214,7 @@ static vader_string_t snippet$describe(void* l0) {
 				l2 = 6u;
 			} else {
 				if (!((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 4u))) {
-					vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+					vader_unreachable("no arm matches");
 				}
 				l2 = 7u;
 			}

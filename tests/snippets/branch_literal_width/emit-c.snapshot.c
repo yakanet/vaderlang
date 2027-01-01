@@ -142,7 +142,7 @@ static uint8_t snippet$nested(vader_box_t l0, bool l1, int32_t l2) {
 		return (uint8_t) (int32_t) t0;
 	}
 	if (!(l0.tag == 0u)) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	if (l1) {
 		l3 = (uint8_t) 250;
@@ -185,7 +185,7 @@ static uint64_t snippet$arithmetic(void* l0) {
 		return (uint64_t) (int64_t) t0;
 	}
 	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 10u))) {
-		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
+		vader_unreachable("no arm matches");
 	}
 	t2 = ((vader_struct_snippet$Wide_t*) l0)->f_n;
 	return t2;

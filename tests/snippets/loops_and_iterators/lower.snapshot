@@ -196,7 +196,7 @@
           } else if __scrut_2 is null {
               std.console.println<string>("none")
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           }
       }
       std.console.println<bool>({

@@ -106,7 +106,7 @@
           } else if self == Weekday(6) {
               "Sun"
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }
@@ -119,7 +119,7 @@
           } else if self == Discount(50) {
               "Half"
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }

@@ -151,7 +151,7 @@
           } else if r is Label {
               string(Label(r))
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }
@@ -192,7 +192,7 @@
           } else if op is null {
               "none"
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }
@@ -446,7 +446,7 @@
           } else if __scrut_0 == Level(2) {
               "high"
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       }
       return {

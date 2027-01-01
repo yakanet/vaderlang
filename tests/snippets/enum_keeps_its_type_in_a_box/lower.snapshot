@@ -91,7 +91,7 @@
           } else if self == Color(2) {
               "Blue"
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }
@@ -102,7 +102,7 @@
           } else if self == Fruit(1) {
               "Pear"
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }

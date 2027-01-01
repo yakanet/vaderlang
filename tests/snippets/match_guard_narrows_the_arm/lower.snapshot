@@ -55,7 +55,7 @@
           } else if __scrut_0 is null {
               "none"
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :string
       } :string
   }
@@ -75,7 +75,7 @@
           } else if __scrut_0 is null {
               i64(-1)
           } else {
-              @unreachable("non-exhaustive match (T3013 should have caught this)")
+              @unreachable("no arm matches")
           } :i64
       } :i64
   }

@@ -564,7 +564,7 @@ fn 6 snippet$describe (any) -> string
     type_check 2   ; i32[]
     if $L2 void
     else
-      unreachable "non-exhaustive match (T3013 should have caught this)"
+      unreachable "no arm matches"
     end $L2
     i64.const 25
     buffer.new
