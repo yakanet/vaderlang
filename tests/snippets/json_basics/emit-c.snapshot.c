@@ -979,6 +979,7 @@ static int64_t std_core$write_digits(void* l0, int64_t l1, uint64_t l2, int32_t 
 static int64_t std_core$write_int(void* l0, int64_t l1, int64_t l2);
 static int64_t std_core$write_unsigned(void* l0, int64_t l1, uint64_t l2);
 static int64_t std_core$write_zeros(void* l0, int64_t l1, int32_t l2);
+static bool std_math$is_finite(double l0);
 static uint32_t std_numbers$digit_char(uint64_t l0, bool l1);
 static vader_string_t std_numbers$digits_in_base(uint64_t l0, uint64_t l1, bool l2);
 static uint32_t std_numbers$hex_digit(uint64_t l0);
@@ -4262,12 +4263,18 @@ static void json$write_string(void* l0, vader_string_t l1, vader_string_t l2) {
 
 static void json$write_number(void* l0, double l1) {
 	vader_string_t l2 = 0;
+	bool t0;
 	static const vader_gc_shape_t gc_shape = { .nraw = 1u, .natoms = 1u };
 	void* gc_roots[2] = { &l0, &l2 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	l2 = std_numbers$to_compact_string(l1);
-	std_string__builder$append(l0, l2);
+	t0 = std_math$is_finite(l1);
+	if (t0) {
+		l2 = std_numbers$to_compact_string(l1);
+		std_string__builder$append(l0, l2);
+		{ vader_gc_top = gc_frame.prev; return; }
+	}
+	std_string__builder$append(l0, 3u);
 	{ vader_gc_top = gc_frame.prev; return; }
 }
 
@@ -5136,6 +5143,10 @@ static int64_t std_string__builder$byte_len(void* l0) {
 		l4 = (l4 + INT64_C(1));
 	}
 	return l1;
+}
+
+static bool std_math$is_finite(double l0) {
+	return ((uint64_t) (int64_t) ((int64_t)(((union { double __vd; uint64_t __vu; }){ .__vd = l0 }).__vu) & INT64_C(9223372036854775807)) < INT64_C(9218868437227405312));
 }
 
 static vader_string_t std_numbers$to_compact_string(double l0) {

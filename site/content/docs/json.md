@@ -193,7 +193,7 @@ a song without a valid `seconds`
 
 This `read_song` is lenient: a `rating` that is not a number counts as missing, `i64(seconds)` drops a fraction, and the other keys are ignored. `unknown_keys` lists the keys you did not expect.
 
-A number is an `f64` in JSON, which holds every integer up to 2^53. Past that, writing and reading round it without an error: give a long identifier as a string.
+A number is an `f64` in JSON, which holds every integer up to 2^53. Past that, writing and reading round it without an error: give a long identifier as a string. JSON has no NaN and no infinity either: they are written `null`.
 
 ## Keys known only at run time
 

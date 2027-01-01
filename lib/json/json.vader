@@ -19,6 +19,7 @@ import "std/string"
 import "std/char"
 import "std/string_builder"
 import "std/collections"
+import "std/math"
 import "std/numbers"
 
 // ---- value tree -----------------------------------------------------------
@@ -505,8 +506,15 @@ escape_of :: fn(c: u8) -> string | null = match c {
 // as `42`. Vader stores every JsonNumber as `f64` (the parser doesn't keep
 // an int/float distinction), so preserving `.0` would carry no information:
 // emit the canonical short form, matching JS `JSON.stringify`, Go
-// `encoding/json`, and RFC 8785 (JCS).
-write_number :: fn(sb: StringBuilder, v: f64) -> void = sb.append(v.to_compact_string())
+// `encoding/json`, and RFC 8785 (JCS). JSON has no text for a NaN nor an infinity,
+// which `JSON.stringify` writes `null` too.
+write_number :: fn(sb: StringBuilder, v: f64) -> void {
+    if is_finite(v) {
+        sb.append(v.to_compact_string())
+    } else {
+        sb.append("null")
+    }
+}
 
 write_value :: fn(sb: StringBuilder, v: JsonValue, indent: i32, depth: i32) -> void {
     match v {
@@ -576,7 +584,7 @@ write_object :: fn(sb: StringBuilder, o: JsonObject, indent: i32, depth: i32) ->
 }
 
 /// Serialise `v` to a JSON string, one line per element when `indent` is
-/// positive.
+/// positive. A NaN or an infinity, which JSON cannot hold, is written `null`.
 ///
 /// @param v       the value to serialise.
 /// @param indent  spaces per nesting level; 0, the default, and below write the
@@ -986,6 +994,13 @@ parsed_value :: fn(src: string) -> JsonValue {
     value :: parsed_value("{\"name\": \"vader\", \"port\": 8080}")
     assert_eq(string_member(value, "name") else "", "vader")
     assert(string_member(value, "port") == null, "a number is no string")
+}
+
+@test
+test_stringify_writes_null_for_what_is_no_json_number :: fn() -> void {
+    zero: f64: 0.0
+    items: JsonValue[*]: [JsonNumber(zero / zero), JsonNumber(1.0 / zero), JsonNumber(-1.5)]
+    assert_eq(stringify(JsonArray { .items }), "[null,null,-1.5]")
 }
 
 @test test_number_member :: fn() -> void {

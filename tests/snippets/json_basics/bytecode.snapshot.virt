@@ -6045,12 +6045,20 @@ fn 77 json$write_string (ref,string,string) -> void
 end
 
 fn 78 json$write_number (ref,f64) -> void
-  local $call_2 string
+  local $call_3 string
   local.get 1   ; arg 1
-  call 110   ; std_numbers$to_compact_string
-  local.set 2   ; $call_2
+  call 110   ; std_math$is_finite
+  if $L0 void
+    local.get 1   ; arg 1
+    call 111   ; std_numbers$to_compact_string
+    local.set 2   ; $call_3
+    local.get 0   ; arg 0
+    local.get 2   ; $call_3
+    call 105   ; std_string__builder$append
+    return
+  end $L0
   local.get 0   ; arg 0
-  local.get 2   ; $call_2
+  string.const 2   ; "null"
   call 105   ; std_string__builder$append
   return
 end
@@ -6440,7 +6448,7 @@ fn 83 json$escape_of (u8) -> any
           if $L6 void
             local.get 0   ; arg 0
             u8.to_i64
-            call 111   ; std_numbers$to_hex
+            call 112   ; std_numbers$to_hex
             i64.const 4
             char.const 48
             call 96   ; std_string$pad_start
@@ -7629,7 +7637,17 @@ fn 109 std_string__builder$byte_len (ref) -> i64
   return
 end
 
-fn 110 std_numbers$to_compact_string (f64) -> string
+fn 110 std_math$is_finite (f64) -> bool
+  local.get 0   ; arg 0
+  f64_to_bits
+  i64.const 9223372036854775807
+  i64.bitand
+  i64.const 9218868437227405312
+  u64.lt
+  return
+end
+
+fn 111 std_numbers$to_compact_string (f64) -> string
   local $unop_2 f64
   local __buf_0 ref
   local __off_1 i64
@@ -7680,15 +7698,15 @@ fn 110 std_numbers$to_compact_string (f64) -> string
   return
 end
 
-fn 111 std_numbers$to_hex (u64) -> string
+fn 112 std_numbers$to_hex (u64) -> string
   local.get 0   ; arg 0
   i64.const 16
   bool.const false
-  call 112   ; std_numbers$digits_in_base
+  call 113   ; std_numbers$digits_in_base
   return
 end
 
-fn 112 std_numbers$digits_in_base (u64,u64,bool) -> string
+fn 113 std_numbers$digits_in_base (u64,u64,bool) -> string
   local reversed ref
   local x u64
   local $call_12 char
@@ -7716,7 +7734,7 @@ fn 112 std_numbers$digits_in_base (u64,u64,bool) -> string
       local.get 1   ; arg 1
       u64.rem
       local.get 2   ; arg 2
-      call 113   ; std_numbers$digit_char
+      call 114   ; std_numbers$digit_char
       local.set 5   ; $call_12
       local.get 3   ; reversed
       local.get 5   ; $call_12
@@ -7766,7 +7784,7 @@ fn 112 std_numbers$digits_in_base (u64,u64,bool) -> string
   return
 end
 
-fn 113 std_numbers$digit_char (u64,bool) -> char
+fn 114 std_numbers$digit_char (u64,bool) -> char
   local $cast_5 u32
   local or_res bool
   local.get 1   ; arg 1
@@ -7816,17 +7834,17 @@ fn 113 std_numbers$digit_char (u64,bool) -> char
       end $L2
     else
       local.get 0   ; arg 0
-      call 114   ; std_numbers$hex_digit
+      call 115   ; std_numbers$hex_digit
       return
     end $L1
   else
     local.get 0   ; arg 0
-    call 114   ; std_numbers$hex_digit
+    call 115   ; std_numbers$hex_digit
     return
   end $L0
 end
 
-fn 114 std_numbers$hex_digit (u64) -> char
+fn 115 std_numbers$hex_digit (u64) -> char
   local $cast_4 u32
   local or_res bool
   local.get 0   ; arg 0

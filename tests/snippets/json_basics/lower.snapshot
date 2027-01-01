@@ -220,6 +220,8 @@
   std/io
     fn std_io$IOErrorKind$Equals$equals
     fn std_io$IOErrorKind$Equals$equals$guard
+  std/math
+    fn std.math.is_finite  // std_math$is_finite
   std/numbers
     fn std.numbers.digit_char  // std_numbers$digit_char
     fn std.numbers.digits_in_base  // std_numbers$digits_in_base
