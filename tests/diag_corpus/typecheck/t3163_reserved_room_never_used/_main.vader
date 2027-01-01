@@ -1,0 +1,49 @@
+// `[] * n` is empty with room for `n` elements, which only a growth fills: where a slice
+// is expected, that room is never used. The expected type decides, in a declaration, an
+// argument, a field and a `return` alike, and so does the array of a union or the one a
+// distinct is over.
+
+module "snippet"
+
+Cell :: struct {
+    value: i32
+}
+
+Row :: i32[]
+
+Grid :: struct {
+    cells: f64[]
+}
+
+total :: fn(xs: i32[]) -> i64 = xs.len()
+
+flags :: fn(width: i64) -> bool[] {
+    return [] * width
+}
+
+names :: fn(width: i64) -> (string | null)[] = [] * width
+
+// A `T[*]` uses the room, and a `T[N]` is filled: neither is reported.
+grown :: fn(width: i64) -> i32[*] = [] * width
+
+ROOM: i32[]: [] * 4
+
+main :: fn(argv: string[]) -> i32 {
+    width :: argv.len()
+    row: i32[]: [] * width
+    grid :: Grid { .cells = [] * width }
+    // No value of a `Cell` stands out: the advice comes with no fix.
+    cells: Cell[]: [] * width
+    maybe: u8[] | null: [] * width
+    distinct :: Row([] * width)
+    // The growing array of a union uses the room, and its elements are its own.
+    bytes: u8[*] | null: [] * width
+    filled: u8[*] | null: [0] * width
+    if bytes != null && filled != null {
+        bytes.push(filled[0])
+    }
+    picked: string[]: if width > 2 { [] * width } else { argv }
+    return i32(total([] * width) + row.len() + grid.cells.len() + cells.len() + picked.len()
+        + flags(width).len() + names(width).len() + grown(width).len() + ROOM.len()
+        + (maybe else []).len() + i32[](distinct).len())
+}

@@ -339,8 +339,14 @@ array_from_user_mul :: fn() -> void {
     v :: Vec { .x = 1, .y = 2 }
     println("${v * 3}")
     println("${[7, 9] * 2}")
-    reserved: i32[]: [] * 4
+    reserved: i32[*]: [] * 4
     println("${reserved.len()}")
+    reserved.push(1)
+    // The slot of a repetition is the array of its union.
+    bytes: u8[*] | null: [200] * 2
+    if bytes != null {
+        println("${bytes[1]}")
+    }
     println("${repeat_twice(["a"])}")
 }
 

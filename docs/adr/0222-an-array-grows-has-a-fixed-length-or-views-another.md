@@ -10,6 +10,9 @@ Amended (2026-12-31): a trait at one kind of array goes where it is asked at
 another when each of its members does. The same rule holds of `Self`, and a test
 that names a kind the value may not have is refused.
 
+Amended (2027-01-01): a written conversion follows the same one direction, and
+`[] * n` is refused where a slice is expected.
+
 ## Context
 
 One array type, `T[]`, served every use: a buffer a function fills, a table of
@@ -26,6 +29,14 @@ no way to say that a member holds `N` elements in place (`struct dirent`).
 - **The kinds mix in one direction.** A `T[*]` or a `T[N]` goes where a `T[]` is
   expected; the other way is an error. `push`, `push_all`, `remove_last`,
   `drop_last` and `clear` take a `T[*]`.
+- **A written conversion follows the same direction.** `i32[*](view)` shared the
+  array `view` looks at, so a push through the one grew the other. It is refused;
+  `clone()` gives a copy.
+- **`[] * n` is no slice.** Its room serves a growth only, so a `T[]` would stay
+  empty for good. The expected type decides alone: following the value to see
+  whether anything grows it was weighed and dropped, since the answer would then
+  depend on code far from the declaration. Filling the array with a default value
+  was dropped too: a struct has none, and a push would then land after `n` elements.
 - **A slice writes its elements and never grows.** `arr[r]` is a `T[]`; a write
   through it reaches the array it views. Refusing the write as well was weighed
   and dropped: the readers that fill a sub-range of a buffer (`read_into`) need it,

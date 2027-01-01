@@ -20,7 +20,8 @@ main :: fn() -> i32 {
     marks :: [Marker {}] * 2
     zeros :: [0] * 3
     nulls: (Cell | null)[]: [null] * 3
-    prealloc: i32[]: [] * 4
+    prealloc: i32[*]: [] * 4
+    prealloc.push(1)
     shared :: [rows] * 2
 
     return i32(rows.len() + cells.len() + maps.len() + marks.len()

@@ -1,0 +1,102 @@
+// vader/front/typecheck/reserved_room: T3163, `[] * n` where a slice is expected.
+//
+// `[] * n` is an empty array with room for `n` elements, which only a growth fills. A
+// slice never grows: read through a `T[]`, the array stays empty and the room is never
+// used (`docs/adr/0222`).
+
+module "vader/front/typecheck"
+
+import "toolchain/diagnostics"
+import "vader/core/types"
+import "vader/support/integer"
+
+AST :: import "toolchain/ast"
+
+// T3163 when `e` is `[] * n` and `slot`, the array expected there, a slice ; with the fix
+// that fills it.
+refuse_reserved_slice :: fn(
+    e: AST.BinaryExpr,
+    slot: ArrayType | null,
+    diags: Diagnostic[*],
+) -> void {
+    reserved :: reserved_literal(e) else return
+    if slot == null || slot.kind != .Slice {
+        return
+    }
+    element :: slot.element
+    refused :: typecheck_error(.ReservedRoomNeverUsed, e.span,
+        "${filling_advice(element)}, and a `${display_type(mk_dynamic_array(element))}` grows")
+    filling :: filling_edit(reserved, element) else {
+        diags.push(refused)
+        return
+    }
+    diags.push(refused.with_fix(Fix {
+        .title = "fill it with `${filling.new_text}`",
+        .applicability = .Suggested,
+        .edits = [filling],
+    }))
+}
+
+// The literal `[]` of `value` when it is `[] * n` ; null for anything else.
+reserved_literal :: fn(value: AST.Expr | null) -> AST.SeqLitExpr | null {
+    if value !is AST.BinaryExpr || value.op != .Mul {
+        return null
+    }
+    repeated :: value.left
+    if repeated !is AST.SeqLitExpr || !repeated.elements.is_empty() {
+        return null
+    }
+    return repeated
+}
+
+// How to get `n` elements of the type `element` instead of room for them.
+filling_advice :: fn(element: Type) -> string {
+    filler :: filler_of(element) else return "`filled(n, () -> ...)` makes `n` elements"
+    return "`[${filler}] * n` holds `n` elements"
+}
+
+// The edit that puts a first value of the type `element` in `reserved`, the `[]` of a
+// `[] * n` ; null when no value of it stands out.
+filling_edit :: fn(reserved: AST.SeqLitExpr, element: Type) -> Edit | null {
+    filler :: filler_of(element) else return null
+    return Edit {
+        .span = reserved.span,
+        .new_text = "[${filler}]",
+        .expected = "[]",
+    }
+}
+
+// The literal an array of `element` is filled with before its values are known ; null
+// for a type that has none, as a struct, an enum or a range without 0.
+filler_of :: fn(element: Type) -> string | null {
+    if element is UnresolvedType {
+        return null
+    }
+    if holds_null(element) { return "null" }
+    if is_float(element)   { return "0.0" }
+    if is_bool(element)    { return "false" }
+    if is_string(element)  { return "\"\"" }
+    if element is RangeType && holds_value(element.bounds, 0) {
+        return "0"
+    }
+    return null
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+@test
+test_filler_of_a_type_with_a_neutral_value :: fn() -> void {
+    assert_eq(filler_of(TY_I32), "0")
+    assert_eq(filler_of(TY_F64), "0.0")
+    assert_eq(filler_of(TY_BOOL), "false")
+    assert_eq(filler_of(TY_STRING), "\"\"")
+    assert_eq(filler_of(mk_union([TY_STRING, TY_NULL])), "null")
+}
+
+@test
+test_filler_of_a_type_without_one :: fn() -> void {
+    assert(filler_of(mk_array(TY_I32)) == null, "an array would be shared")
+    assert(filler_of(TY_CHAR) == null, "a char has no neutral value")
+}

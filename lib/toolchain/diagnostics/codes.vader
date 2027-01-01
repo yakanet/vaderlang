@@ -185,6 +185,7 @@ export TypecheckCode :: enum(CodeInfo) {
     InvalidDebugView                { .id = "T3160", .message = "invalid `@debug_view`" },
     PositionalValueCount            { .id = "T3161", .message = "a struct literal without field names gives a value to every field" },
     PositionalValueNamesOther       { .id = "T3162", .message = "a value given by position has the name of another field" },
+    ReservedRoomNeverUsed           { .id = "T3163", .message = "this array is empty and cannot grow, so the room it reserves is never used" },
 }
 
 // Parser-pass codes.

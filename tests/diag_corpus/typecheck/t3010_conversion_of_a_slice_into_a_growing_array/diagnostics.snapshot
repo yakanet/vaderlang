@@ -1,0 +1,7 @@
+[17:26] error[T3010] invalid cast: cannot cast i32[] | null to i32[*]
+[18:28] error[T3010] invalid cast: cannot cast i32[] | string to i32[*]
+[28:22] error[T3010] invalid cast: cannot cast i32[] to i32[*] ; `clone()` gives a copy that grows
+[30:16] error[T3010] invalid cast: cannot cast i32[] to Row ; `clone()` gives a copy that grows
+[31:22] error[T3010] invalid cast: cannot cast i32[] to Triple
+[33:20] error[T3010] invalid cast: cannot cast fn() -> i32[] to fn() -> i32[*]
+[35:26] error[T3010] invalid cast: cannot cast i32[3] to i32[*] ; `clone()` gives a copy that grows

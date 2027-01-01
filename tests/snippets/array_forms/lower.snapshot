@@ -496,13 +496,23 @@
       v: Vec = Vec { .x = 1, .y = 2 }
       std.console.println<string>(std.core.i32[].to_string(snippet.Vec.mul(v, 3)))
       std.console.println<string>(std.core.i32[].to_string(@array.repeat([7, 9] :i32[2], 2)))
-      reserved: i32[] = @array.reserve(4)
+      reserved: i32[*] = @array.reserve(4)
       std.console.println<string>({
           __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
           __off_1: i64 = 0
           __off_1 = std.core.write_int(__buf_0, __off_1, @array.len(reserved))
           std.core.finish_buffer(__buf_0, __off_1)
       } :string)
+      @array.push(reserved, 1)
+      bytes: null | u8[*] = @array.fill(u8(200), 2)
+      if !(bytes is null) {
+          std.console.println<string>({
+              __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+              __off_3: i64 = 0
+              __off_3 = std.core.write_unsigned(__buf_2, __off_3, u8[*](bytes)[1])
+              std.core.finish_buffer(__buf_2, __off_3)
+          } :string)
+      }
       std.console.println<string>(std.core.string[].to_string(snippet.repeat_twice<string>(["a"] :string[])))
   }
   snippet.main :: fn(argv: string[]) -> i32 {  // snippet$main

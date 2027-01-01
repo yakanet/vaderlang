@@ -1,0 +1,19 @@
+[21:12] error[T3163] this array is empty and cannot grow, so the room it reserves is never used: `[false] * n` holds `n` elements, and a `bool[*]` grows
+    help: fill it with `[false]`
+[24:48] error[T3163] this array is empty and cannot grow, so the room it reserves is never used: `[null] * n` holds `n` elements, and a `(null | string)[*]` grows
+    help: fill it with `[null]`
+[29:14] error[T3163] this array is empty and cannot grow, so the room it reserves is never used: `[0] * n` holds `n` elements, and a `i32[*]` grows
+    help: fill it with `[0]`
+[33:17] error[T3163] this array is empty and cannot grow, so the room it reserves is never used: `[0] * n` holds `n` elements, and a `i32[*]` grows
+    help: fill it with `[0]`
+[34:29] error[T3163] this array is empty and cannot grow, so the room it reserves is never used: `[0.0] * n` holds `n` elements, and a `f64[*]` grows
+    help: fill it with `[0.0]`
+[36:20] error[T3163] this array is empty and cannot grow, so the room it reserves is never used: `filled(n, () -> ...)` makes `n` elements, and a `Cell[*]` grows
+[37:25] error[T3163] this array is empty and cannot grow, so the room it reserves is never used: `[0] * n` holds `n` elements, and a `u8[*]` grows
+    help: fill it with `[0]`
+[38:21] error[T3163] this array is empty and cannot grow, so the room it reserves is never used: `[0] * n` holds `n` elements, and a `i32[*]` grows
+    help: fill it with `[0]`
+[45:38] error[T3163] this array is empty and cannot grow, so the room it reserves is never used: `[""] * n` holds `n` elements, and a `string[*]` grows
+    help: fill it with `[""]`
+[46:22] error[T3163] this array is empty and cannot grow, so the room it reserves is never used: `[0] * n` holds `n` elements, and a `i32[*]` grows
+    help: fill it with `[0]`

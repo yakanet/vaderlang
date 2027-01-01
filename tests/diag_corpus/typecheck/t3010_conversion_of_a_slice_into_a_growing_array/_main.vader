@@ -1,0 +1,45 @@
+// A slice converts into no array that grows, nor into one of a fixed length: the two
+// would share their elements, and growing one would grow the other. A copy does it.
+
+module "snippet"
+
+Row :: i32[*]
+
+Triple :: i32[3]
+
+Maker :: fn() -> i32[*]
+
+Made :: fn() -> i32[]
+
+view_of :: fn(xs: i32[]) -> Made = Made(() -> xs)
+
+maybe :: fn(xs: i32[] | null, name: string | i32[]) -> i64 {
+    from_union :: i32[*](xs)
+    from_variant :: i32[*](name)
+    from_union.push(1)
+    from_variant.push(1)
+    return from_union.len()
+}
+
+main :: fn() -> i32 {
+    grown: i32[*]: [1, 2, 3]
+    grown.push(4)
+    view: i32[]: grown
+    shared :: i32[*](view)
+    shared.push(5)
+    row :: Row(view)
+    triple :: Triple(view)
+    // Under a function's result as well.
+    maker :: Maker(view_of(view))
+    fixed: i32[3]: [1, 2, 3]
+    from_fixed :: i32[*](fixed)
+    from_fixed.push(1)
+    // The growing array under a distinct, a literal and a copy are converted.
+    same :: i32[*](Row([1, 2]))
+    same.push(1)
+    made :: Row([1, 2])
+    copied :: Row(view.clone())
+    sliced :: i32[](grown)
+    return i32(sliced.len() + i32[*](copied).len() + i32[*](made).len() + i32[*](row).len()
+        + maybe(null, view)) + triple[0]
+}

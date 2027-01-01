@@ -40,6 +40,8 @@ GrowingName :: struct {
     span: Span
     written: AST.TypeExpr
     element: Type
+    /// What a local starts with ; null for a parameter.
+    value: AST.Expr | null
 }
 
 // Warn on each `T[*]` parameter of a top-level function, and on each `T[*]` local,
@@ -106,7 +108,9 @@ warn_in_declaration :: fn(w: WalkedDecl, as_values: Set<string>) -> void {
         }
         if decl.body != null && value_key(w.typed.resolved.path, decl.name) !in as_values {
             for p in decl.params {
-                found :: growing_name(p.name, p.name_span, p.ty, w.typed.param_types[p.span.hash()])
+                found :: growing_name(
+                    p.name, p.name_span, p.ty, w.typed.param_types[p.span.hash()], null,
+                )
                     else continue
                 sym :: w.typed.resolved.idents[p.span.hash()] else continue
                 candidates[sym.id] = found
@@ -118,7 +122,9 @@ warn_in_declaration :: fn(w: WalkedDecl, as_values: Set<string>) -> void {
         if b !is AST.SimpleBinding {
             continue
         }
-        found :: growing_name(b.name, b.name_span, s.ty, w.typed.local_types[b.name_span.hash()])
+        found :: growing_name(
+            b.name, b.name_span, s.ty, w.typed.local_types[b.name_span.hash()], s.value,
+        )
             else continue
         sym :: w.typed.resolved.idents[b.name_span.hash()] else continue
         candidates[sym.id] = found
@@ -134,10 +140,14 @@ warn_in_declaration :: fn(w: WalkedDecl, as_values: Set<string>) -> void {
     }
 }
 
-// The name declared at `span` with the type `t`, written `written` ; null when that
-// is no `T[*]`.
+// The name declared at `span` with the type `t`, written `written`, and starting with
+// `value` ; null when that is no `T[*]`.
 growing_name :: fn(
-    name: string, span: Span, written: AST.TypeExpr | null, t: Type | null,
+    name: string,
+    span: Span,
+    written: AST.TypeExpr | null,
+    t: Type | null,
+    value: AST.Expr | null,
 ) -> GrowingName | null {
     if written == null || t !is ArrayType || t.kind != .Dynamic {
         return null
@@ -147,17 +157,44 @@ growing_name :: fn(
         .span,
         .written,
         .element = t.element,
+        .value,
     }
 }
 
 // W0026 on `found`, with the fix that drops the `*` of the type, when the type is
-// written there and not behind an alias.
+// written there and not behind an alias. A `[] * n` is filled by the same fix, since a
+// slice would leave it empty for good ; one deeper in the value, as in the arm of an
+// `if`, leaves the fix to the reader.
 never_grown :: fn(found: GrowingName) -> Diagnostic {
     repair :: "declare `${found.name}: ${display_type(mk_array(found.element))}`"
-    warned :: warning(.NeverGrownArray, found.span, repair)
-    written :: found.written
-    if written !is AST.ArrayTypeExpr {
+    value :: found.value
+    reserved :: reserved_literal(value)
+    advice :: if reserved == null {
+        repair
+    } else {
+        "${repair} and fill it: ${filling_advice(found.element)}"
+    }
+    warned :: warning(.NeverGrownArray, found.span, advice)
+    slicing :: slicing_edit(found.written) else return warned
+    if reserved != null {
+        filling :: filling_edit(reserved, found.element) else return warned
+        return warned.with_fix(Fix {
+            .title = "${repair} and fill it with `${filling.new_text}`",
+            .applicability = .Suggested,
+            .edits = [slicing, filling],
+        })
+    }
+    if value != null && AST.find_expr(value, (e) -> reserved_literal(e) != null) != null {
         return warned
+    }
+    return warned.with_fix(Fix { .title = repair, .edits = [slicing] })
+}
+
+// The edit that drops the `*` of `written` ; null when it is no array type, but the name
+// of one.
+slicing_edit :: fn(written: AST.TypeExpr) -> Edit | null {
+    if written !is AST.ArrayTypeExpr {
+        return null
     }
     // The last characters of the type: the span of an element in parentheses stops
     // before the closing one.
@@ -165,14 +202,11 @@ never_grown :: fn(found: GrowingName) -> Diagnostic {
     end :: written.span.end
     width :: suffix.byte_len()
     start :: Position { ...end, .offset = end.offset - width, .column = end.column - i32(width) }
-    return warned.with_fix(Fix {
-        .title = repair,
-        .edits = [Edit {
-            .span = Span { .start, .end },
-            .new_text = AST.array_suffix_text(.Slice, 0),
-            .expected = suffix,
-        }],
-    })
+    return Edit {
+        .span = Span { .start, .end },
+        .new_text = AST.array_suffix_text(.Slice, 0),
+        .expected = suffix,
+    }
 }
 
 // The symbol ids of the `candidates` some use in `decl` grows.

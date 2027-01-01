@@ -1300,13 +1300,7 @@ cast_call_target :: fn(c: AST.CallExpr, typed: TypedProgram, diags: Diagnostic[*
             && !converts_into_char(arg.value, src, typed, diags) {
             site = ERRONEOUS_CALLEE
         } else if !cast_allowed(src, target, typed) {
-            diags.push(
-                typecheck_error(
-                    .InvalidCast,
-                    arg.value.span,
-                    "cannot cast ${display_type(src)} to ${display_type(target)}",
-                ),
-            )
+            diags.push(refused_cast(arg.value.span, src, target))
             site = ERRONEOUS_CALLEE
         } else {
             note_cast_into(typed, arg.value, src, target)

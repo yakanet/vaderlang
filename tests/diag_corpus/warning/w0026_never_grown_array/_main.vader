@@ -71,7 +71,24 @@ locals :: fn() -> i32[*] {
     return returned
 }
 
+Cell :: struct {
+    value: i32
+}
+
+// Room reserved and never used: the fix fills the array, as a `T[]` would leave it empty.
+// A struct has no value to fill with, so the advice comes with no fix.
+reserved :: fn(width: i64) -> i64 {
+    row: i32[*]: [] * width
+    cells: Cell[*]: [] * width
+    // Dropping the `*` alone would be an error there: no fix.
+    picked: i32[*]: if width > 2 { [] * width } else { [] }
+    filled_later: i32[*]: [] * width
+    filled_later.push(1)
+    return row.len() + cells.len() + picked.len() + filled_later.len()
+}
+
 main :: fn() -> i32 {
+    println("${reserved(4)}")
     xs: i32[*]: [1, 2]
     append_twice(xs)
     measurer: fn(i32[*]) -> i64: measure

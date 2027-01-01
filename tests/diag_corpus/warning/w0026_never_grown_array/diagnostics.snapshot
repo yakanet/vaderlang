@@ -12,3 +12,7 @@
     fix: declare `maybe: (i32 | null)[]`
 [60:5] warning[W0026] an array declared `T[*]` is never grown: declare `rows: i32[*][]`
     fix: declare `rows: i32[*][]`
+[81:5] warning[W0026] an array declared `T[*]` is never grown: declare `row: i32[]` and fill it: `[0] * n` holds `n` elements
+    help: declare `row: i32[]` and fill it with `[0]`
+[82:5] warning[W0026] an array declared `T[*]` is never grown: declare `cells: Cell[]` and fill it: `filled(n, () -> ...)` makes `n` elements
+[84:5] warning[W0026] an array declared `T[*]` is never grown: declare `picked: i32[]`

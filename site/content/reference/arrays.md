@@ -31,7 +31,7 @@ An array has one of three kinds, written after its element type:
 
 The kinds mix in one direction:
 
-- A `T[*]` or a `T[N]` goes where a `T[]` is expected, so a function that only reads an array, or writes its elements, takes a `T[]`. The other way is an error, as is a `T[N]` where another length is expected.
+- A `T[*]` or a `T[N]` goes where a `T[]` is expected, so a function that only reads an array, or writes its elements, takes a `T[]`. The other way is an error, as is a `T[N]` where another length is expected. Converting does not help: `i32[*](view)` is an error when `view` is an `i32[]`, and `view.clone()` gives the copy that grows.
 - A trait at one kind of array goes where another is expected when its members do. An `Iterator<T[*]>` goes where an `Iterator<T[]>` is expected, since it only gives its elements back; a trait that only takes its argument goes the other way, and one that does both takes the same kind.
 - The compiler warns about a parameter or a local written `T[*]` that nothing grows: no use puts it where a `T[*]` may be expected. The parameters of a function whose type is imposed are exempt: an impl member, and one named as a value.
 - `clone()` gives an array of its own, which grows, from any kind.
@@ -143,6 +143,7 @@ buf: i32[*]: [] * 1024   // capacity 1024
 for x in src { buf.push(x) }   // no reallocation up to 1024 elements
 ```
 
+- `[] * n` where a `T[]` is expected is an error: a slice never grows, so the array would stay empty. `row: i32[]: [0] * n` holds `n` elements.
 - `([] * n)[0]` stops the program: the reserved room becomes readable only as `push` and `push_all` grow the length. `[v] * n` gives `n` readable elements.
 - The element type comes from the left side, or from the slot when the left side is empty or a free literal (`[] * n` or `[0] * n` into an annotated `T[*]`).
 - The left side is evaluated once, so a reference element is shared by every slot: after `rows :: [[]] * 3`, `rows[0].push(x)` grows all three. The compiler warns when that element is freshly allocated (an array or struct literal, a constructor call). `filled(n, make)` (`std/core`, in the prelude) calls `make` once per slot, in order, and `filled_indexed(n, make)` passes it each slot's index:

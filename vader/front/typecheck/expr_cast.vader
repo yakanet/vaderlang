@@ -10,6 +10,7 @@ module "vader/front/typecheck"
 
 import "std/iter"
 import "toolchain/diagnostics"
+import "toolchain/span"
 import "vader/core/types"
 import "vader/support/integer"
 // `display_type` and `is_numeric` live in sibling files of this module and are
@@ -28,10 +29,29 @@ infer_cast :: fn(e: AST.CastExpr, typed: TypedProgram, diags: Diagnostic[*]) -> 
     // operand narrows to i64 instead of staying FreeInt.
     src :: check_expr(e.value, cast_operand_expected(target), typed, diags)
     if !cast_allowed(src, target, typed) {
-        diags.push(typecheck_error(.InvalidCast, e.span,
-            "cannot cast ${display_type(src)} to ${display_type(target)}"))
+        diags.push(refused_cast(e.span, src, target))
     }
     return target
+}
+
+// T3010 at `span`: no conversion gives a `target` out of a `src`. A copy does when they
+// are two kinds of one array and `target` grows.
+refused_cast :: fn(span: Span, src: Type, target: Type) -> Diagnostic {
+    detail :: "cannot cast ${display_type(src)} to ${display_type(target)}"
+    wanted :: strip_distinct(target)
+    copied :: wanted is ArrayType && wanted.kind == .Dynamic
+        && array_kinds_meet(strip_distinct(src), wanted) != null
+    hint :: if copied { " ; `clone()` gives a copy that grows" } else { "" }
+    return typecheck_error(.InvalidCast, span, "${detail}${hint}")
+}
+
+// Whether `src`, or a variant of it, is a `target` but for the kind of an array, at any
+// depth, that does not go where `target` is expected: a slice where an array that grows
+// is. Converting would share the array it views, so that growing one grows the other.
+changes_array_kind :: fn(src: Type, target: Type) -> bool {
+    wanted :: (union_variants(target) else [target]).map(slices_within).collect()
+    return (union_variants(src) else [src]).any_match((held) -> !is_assignable(held, target)
+        && wanted.any_match((t) -> equals_type(slices_within(held), t)))
 }
 
 /// The type a cast `T(x)` hands its operand as expected : the target, an `i64` for
@@ -113,7 +133,10 @@ cast_allowed :: fn(src: Type, target: Type, typed: TypedProgram) -> bool {
     }
     // Identity / compatible either direction : `i32(x: i32)`, a free literal
     // narrowed to the target, a subtype widen (`Animal(cat)`).
-    if is_assignable(src, target) || is_assignable(target, src) {
+    if is_assignable(src, target) {
+        return true
+    }
+    if is_assignable(target, src) && !changes_array_kind(src, target) {
         return true
     }
     // Explicit `Into<Target>` conversion: last resort.

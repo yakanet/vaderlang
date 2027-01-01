@@ -39,8 +39,9 @@ infer_binary :: fn(
     // expectation into the LHS so an empty `[]` (or a `[lit]` whose element is a
     // free literal) recovers its element type from the slot: extends `[]`'s
     // existing context-typing across the `*`. See `check_arith`'s Mul/array case.
-    fixed :: fixed_repeat_slot(e, expected)
-    left_ctx :: repeated_literal_slot(e, expected, fixed)
+    slot :: repetition_slot(e, expected)
+    fixed :: fixed_repeat_slot(slot)
+    left_ctx :: if fixed != null { mk_array(fixed.element) } else { slot }
     record_site(typed, e, .Operator, operator_default(e.op))
     // `.Variant == x` : the variant's enum comes from the right operand, checked
     // first. A literal calls nothing and narrows nothing, so the order changes
@@ -106,6 +107,7 @@ infer_binary :: fn(
     }
     return match classify(e.op) {
         .Arith    -> {
+            refuse_reserved_slice(e, slot, diags)
             filled_fixed_array(e, fixed, check_arith(e, left, right, typed, diags), diags)
         }
         .Compare  -> { check_compare(e, left, right, typed, diags) }
@@ -118,28 +120,26 @@ infer_binary :: fn(
     }
 }
 
-// The `T[N]` slot `[x] * n` fills ; null for any other expression and slot.
-fixed_repeat_slot :: fn(e: AST.BinaryExpr, expected: Type | null) -> ArrayType | null {
-    if e.op != .Mul || expected !is ArrayType || expected.kind != .Fixed {
+// The array `e` is expected to be when it multiplies: the slot itself, the one array of
+// a union, or what a distinct is over ; null for any other expression and slot.
+repetition_slot :: fn(e: AST.BinaryExpr, expected: Type | null) -> ArrayType | null {
+    if e.op != .Mul || expected == null {
         return null
     }
-    return expected
+    if expected is UnionType {
+        arrays :: expected.variants.filter_is<ArrayType>().collect()
+        return if arrays.len() == 1 { arrays[0] } else { null }
+    }
+    return array_backing(expected)
 }
 
-// The slot of the literal `[x]` in `[x] * n` : an array slot's, as a slice when
-// the repetition fills a `T[N]`, whose length the literal alone does not make.
-repeated_literal_slot :: fn(
-    e: AST.BinaryExpr,
-    expected: Type | null,
-    fixed: ArrayType | null,
-) -> Type | null {
-    if fixed != null {
-        return mk_array(fixed.element)
-    }
-    if e.op != .Mul || expected !is ArrayType {
+// `slot` when it is a `T[N]`, which `[x] * n` fills: its literal is checked as a slice,
+// since it does not make that length alone.
+fixed_repeat_slot :: fn(slot: ArrayType | null) -> ArrayType | null {
+    if slot == null || slot.kind != .Fixed {
         return null
     }
-    return expected
+    return slot
 }
 
 // `[x] * n` filling `fixed` is that `T[N]` when `n` is an integer literal and the

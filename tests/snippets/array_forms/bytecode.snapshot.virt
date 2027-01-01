@@ -38,6 +38,7 @@ type 35 fn () -> 1
 type 36 array 12
 type 37 array 32
 type 38 array* 18 17
+type 39 array* 24 23
 string 0 "sum = "
 string 1 "count = "
 string 2 "first="
@@ -2055,6 +2056,7 @@ fn 19 snippet$array_from_user_mul () -> void
   local __buf_0 ref
   local __off_1 i64
   local $len_21 i64
+  local $cast_38 u64
   i32.const 1
   i32.const 2
   struct.new 14   ; snippet$Vec
@@ -2089,6 +2091,37 @@ fn 19 snippet$array_from_user_mul () -> void
   local.get 2   ; __off_1
   call 25   ; std_core$finish_buffer
   call 38   ; std_console$println__string
+  local.get 0   ; reserved
+  i32.const 1
+  array.push 2   ; i32
+  i32.const 200
+  i64.const 2
+  array.fill 23   ; u8[]
+  local.tee 0   ; reserved
+  type_check 0   ; null
+  if $L0 void
+  else
+    i64.const 20
+    buffer.new
+    local.set 1   ; __buf_0
+    i64.const 0
+    local.set 2   ; __off_1
+    local.get 0   ; reserved
+    i32.const 1
+    array.get 39   ; u8[*]
+    ref.cast 24   ; u8
+    u8.to_i64
+    local.set 4   ; $cast_38
+    local.get 1   ; __buf_0
+    local.get 2   ; __off_1
+    local.get 4   ; $cast_38
+    call 28   ; std_core$write_unsigned
+    local.set 2   ; __off_1
+    local.get 1   ; __buf_0
+    local.get 2   ; __off_1
+    call 25   ; std_core$finish_buffer
+    call 38   ; std_console$println__string
+  end $L0
   string.const 38   ; "a"
   array.new 10 1   ; string[]
   call 22   ; snippet$repeat_twice__string
