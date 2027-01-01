@@ -10,53 +10,35 @@
 module "main"
 
 import "std/console"
-import "std/string_builder"
+import "std/iter"
+import "std/string"
 
 GENERATIONS :: 100
 WIDTH       :: GENERATIONS
 
-// Rule 110, as a bit pattern. `next_cell(l, m, r)` reads bit `(l<<2 | m<<1 | r)`
-// out of this byte to decide the centre cell's next state.
+// Bit `p` is the next state of a cell whose neighbourhood reads `p`.
 RULE :: 110
 
+// The three cells read as a binary number, `left` the highest bit.
 next_cell :: fn(left: i32, mid: i32, right: i32) -> i32 {
-    pattern :: (left << 0b10) | (mid << 0b01) | right << 0b00
+    pattern :: (left << 2) | (mid << 1) | right
     return (RULE >> pattern) & 1
 }
 
-// The next row, built fresh from `row`.
-step :: fn(row: i32[]) -> i32[*] {
+// The row that follows `row`, whose two ends are neighbours.
+step :: fn(row: i32[]) -> i32[] {
     n :: row.len()
-    next: i32[*]: []
-    for i in 0..<n {
-        // Wrap-around so the row is a closed loop.
-        left  :: row[(i - 1 + n) % n]
-        mid   :: row[i]
-        right :: row[(i + 1) % n]
-        next.push(next_cell(left, mid, right))
-    }
-    return next
+    return (0..<n)
+        .map((i) -> next_cell(row[(i - 1 + n) % n], row[i], row[(i + 1) % n]))
+        .collect()
 }
 
-format_row :: fn(row: i32[]) -> string {
-    sb :: StringBuilder {}
-    for cell in row {
-        if cell == 1 {
-            sb.append_char('#')
-        } else {
-            sb.append_char(' ')
-        }
-    }
-    return sb.to_string()
-}
+format_row :: fn(row: i32[]) -> string =
+    row.map((cell) -> if cell == 1 { "#" } else { " " }).join("")
 
 main :: fn() -> i32 {
-    row: i32[*] = []
-    for i in 0..<WIDTH {
-        // Seed: a single live cell on the right end.
-        row.push(if i == WIDTH - 1 { 1 } else { 0 })
-    }
-
+    row: i32[] = [0] * WIDTH
+    row[WIDTH - 1] = 1
     for 0..<GENERATIONS {
         println(format_row(row))
         row = step(row)
