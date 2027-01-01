@@ -1,31 +1,44 @@
 <script>
-	// The system's theme unless the reader picks one, kept in the browser for
-	// the next pages (`app.html` applies it before the first paint).
-	const CHOICES = ['system', 'light', 'dark'];
-	const KEY = 'vader-doc-theme';
+	// The system's theme unless the reader picks one, kept in the browser for the next
+	// pages: `app.html` applies it before the first paint, in every build of a site.
+	import { onMount } from 'svelte';
+	import HeaderIcon from './HeaderIcon.svelte';
 
-	let choice = $state('system');
+	const CHOICES = /** @type {const} */ ([
+		{ name: 'system', label: "The system's theme" },
+		{ name: 'light', label: 'Light theme' },
+		{ name: 'dark', label: 'Dark theme' }
+	]);
 
-	// What `app.html` applied before the first paint.
-	$effect(() => {
-		choice = document.documentElement.dataset.theme ?? 'system';
+	const THEME_KEY = 'vader-doc-theme';
+
+	let chosen = $state('system');
+
+	onMount(() => {
+		chosen = document.documentElement.dataset.theme ?? 'system';
 	});
 
-	/** @param {string} next */
-	function pick(next) {
-		choice = next;
+	/** @param {string} name */
+	function choose(name) {
+		chosen = name;
 		const root = document.documentElement;
-		if (next === 'system') delete root.dataset.theme;
-		else root.dataset.theme = next;
+		if (name === 'system') delete root.dataset.theme;
+		else root.dataset.theme = name;
 		try {
-			localStorage.setItem(KEY, next);
+			localStorage.setItem(THEME_KEY, name);
 		} catch {}
 	}
 </script>
 
 <div class="seg" role="group" aria-label="Theme">
-	{#each CHOICES as c (c)}
-		<button type="button" aria-pressed={choice === c} onclick={() => pick(c)}>{c}</button>
+	{#each CHOICES as { name, label } (name)}
+		<button
+			type="button"
+			aria-pressed={name === chosen}
+			aria-label={label}
+			title={label}
+			onclick={() => choose(name)}><HeaderIcon {name} /></button
+		>
 	{/each}
 </div>
 
@@ -39,13 +52,14 @@
 	}
 	button {
 		font: inherit;
-		font-size: var(--step--1);
 		background: var(--surface);
 		color: var(--muted);
 		border: 0;
-		padding: 2px var(--s3);
+		padding: var(--s1) var(--s2);
 		cursor: pointer;
-		text-transform: capitalize;
+	}
+	button:hover {
+		color: var(--fg);
 	}
 	button + button {
 		border-left: var(--hair) solid var(--line);
@@ -53,6 +67,5 @@
 	button[aria-pressed='true'] {
 		background: var(--accent-wash);
 		color: var(--accent-ink);
-		font-weight: 700;
 	}
 </style>

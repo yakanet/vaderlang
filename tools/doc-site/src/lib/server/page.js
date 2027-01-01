@@ -4,7 +4,8 @@
 // only places it.
 
 import path from 'node:path';
-import { anchor_of, entry_href, overloads_anchor } from '#lib/anchors.js';
+import { anchor_of, entry_href } from '#lib/anchors.js';
+import { overloads_anchor } from '#lib/search.js';
 import { code_html, code_lines_html } from './highlight.js';
 import { block_html, inline_html } from './markdown.js';
 import { index, module_paths, source_url } from './data.js';

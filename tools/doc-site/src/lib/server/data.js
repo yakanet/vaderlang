@@ -48,6 +48,16 @@ export const read_module = (module_path) => read_json(`modules/${module_path}.js
 export const site_title = process.env.VADER_DOC_TITLE ?? 'API reference';
 export const source_url = process.env.VADER_DOC_SOURCE_URL ?? '';
 
-// The page the logo leads to, when the reference is part of a larger site; ""
-// leaves it on the reference's own first page.
+// The site the reference is part of: the address of its first page, which ends with a
+// slash, and its header, in JSON. Neither for a reference on its own.
 export const home_url = process.env.VADER_DOC_HOME_URL ?? '';
+export const site_header = read_header(process.env.VADER_DOC_HEADER ?? '');
+
+/**
+ * @param {string} text
+ * @returns {import('../header.js').Description | null}
+ */
+function read_header(text) {
+	if (text === '') return null;
+	return JSON.parse(text);
+}

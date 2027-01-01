@@ -40,6 +40,8 @@
 	--accent: light-dark(#047857, #4cc79a);
 	--accent-ink: light-dark(#065f46, #7fdcb8);
 	--accent-wash: light-dark(#e2f0ea, #133126);
+	/* Text on a surface filled with the accent. */
+	--on-accent: light-dark(#ffffff, #0e1412);
 	--derived: light-dark(#8a5a00, #e0b45a);
 	--derived-wash: light-dark(#faf0d7, #2e2512);
 

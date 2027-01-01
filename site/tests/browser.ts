@@ -36,11 +36,12 @@ const WAITING_LIMIT = 30_000;
 
 /**
  * Serve `folder` under `base`, with its `404.html` for a path it does not have, as the host
- * of the site does.
+ * of the site does. What `beside` holds is served with it.
  */
-export function serve(folder: string, base = ''): Promise<{ url: string; close: () => void }> {
+export function serve(folder: string, base = '', beside = folder): Promise<{ url: string; close: () => void }> {
 	const server = http.createServer((request, response) => {
-		const file = file_at(folder, new URL(request.url ?? '/', 'http://site').pathname.slice(base.length));
+		const pathname = new URL(request.url ?? '/', 'http://site').pathname.slice(base.length);
+		const file = file_at(folder, pathname) ?? file_at(beside, pathname);
 		if (file) return send_file(response, file);
 		response.statusCode = 404;
 		const missing = path.join(folder, '404.html');

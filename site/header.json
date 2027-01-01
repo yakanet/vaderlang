@@ -1,0 +1,15 @@
+{
+	"docs": [
+		{ "path": "docs/", "label": "Documentation", "about": "The guides and the language reference" },
+		{ "path": "lib/", "label": "Library", "about": "Every module and what it exports" },
+		{ "path": "vader/", "label": "Compiler", "about": "The modules of the compiler itself" }
+	],
+	"sections": [
+		{ "path": "tutorial/", "label": "Tutorial" },
+		{ "path": "play/", "label": "Playground" }
+	],
+	"download": "download/",
+	"github": "https://github.com/yakanet/vaderlang",
+	"headings": "search.json",
+	"references": ["lib/"]
+}

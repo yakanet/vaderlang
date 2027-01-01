@@ -4,26 +4,28 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { module_href } from '#lib/anchors.js';
-	import Search from '#lib/Search.svelte';
-	import ThemeSwitch from '#lib/ThemeSwitch.svelte';
+	import { header_at } from '#lib/header.js';
+	import SiteHeader from '#lib/SiteHeader.svelte';
 
 	let { data, children } = $props();
 
 	let menu_open = $state(false);
 	let current = $derived(/** @type {string} */ (page.data.path ?? ''));
 
-	// Where the logo leads: the site the reference is part of, which another build
-	// serves, or the reference's first page.
-	function home_href() {
-		if (data.home === '') return resolve('/');
-		return data.home;
-	}
+	// The address of the reference is relative to the page in the HTML, and whole once the page
+	// runs: only the page knows it.
+	/** @param {string} href */
+	const is_outside = (href) => !href.startsWith(resolve('/'));
 
-	// The prerenderer follows a link without `rel="external"`, and fails on one
-	// outside the reference's base path.
-	function home_rel() {
-		if (data.home === '') return undefined;
-		return 'external';
+	// The header of the site the reference is part of, whose search reads this reference too,
+	// or one of its own.
+	/** @returns {import('#lib/header.js').Header} */
+	function page_header() {
+		const own = resolve('/');
+		const home = data.home || own;
+		if (!data.site_header) return { home, site: null, references: [own] };
+		const header = header_at(data.site_header, home);
+		return { ...header, references: [...new Set([...header.references, own])] };
 	}
 
 	// `aria-current` for the link to the module `path`: on the page of that one.
@@ -34,26 +36,17 @@
 	}
 </script>
 
-<header class="site-head">
-	<button
-		class="menu-btn"
-		type="button"
-		aria-expanded={menu_open}
-		aria-controls="side"
-		onclick={() => (menu_open = !menu_open)}>Modules</button
-	>
-	<span class="brand">
-		<a class="logo" href={home_href()} rel={home_rel()}>
-			<svg viewBox="0 0 16 16" aria-hidden="true"
-				><path d="M1 1 L4 1 L8 8 L12 1 L15 1 L8 15 Z" fill="var(--logo)" /></svg
-			>
-			Vader
-		</a>
-		<a class="title" href={resolve('/')}>{data.title}</a>
-	</span>
-	<Search />
-	<ThemeSwitch />
-</header>
+<SiteHeader header={page_header()} title={data.title} {is_outside}>
+	{#snippet lead()}
+		<button
+			class="menu-btn"
+			type="button"
+			aria-expanded={menu_open}
+			aria-controls="side"
+			onclick={() => (menu_open = !menu_open)}>Modules</button
+		>
+	{/snippet}
+</SiteHeader>
 
 <div class="site-body">
 	<nav id="side" class="side" class:open={menu_open} aria-label="Modules">
@@ -94,41 +87,6 @@
 {/snippet}
 
 <style>
-	.site-head {
-		position: sticky;
-		top: 0;
-		z-index: 5;
-		min-height: var(--head-h);
-		display: flex;
-		align-items: center;
-		gap: var(--s4);
-		padding: var(--s2) var(--s4);
-		border-bottom: var(--hair) solid var(--line);
-		background: var(--surface);
-		min-width: 0;
-	}
-	.brand {
-		display: flex;
-		align-items: center;
-		gap: var(--s2);
-		white-space: nowrap;
-	}
-	.logo {
-		display: flex;
-		align-items: center;
-		gap: var(--s2);
-		font-weight: 700;
-		color: var(--fg);
-		text-decoration: none;
-	}
-	.logo svg {
-		width: 20px;
-		height: 20px;
-	}
-	.title {
-		color: var(--muted);
-		text-decoration: none;
-	}
 	.menu-btn {
 		display: none;
 		font: inherit;
@@ -200,15 +158,6 @@
 		color: var(--muted);
 	}
 	@media (max-width: 760px) {
-		/* The header wraps, and scrolls away with the page: kept in place, it
-		   would hide the title a link lands on. Nothing is left to clear. */
-		.site-head {
-			flex-wrap: wrap;
-			position: static;
-		}
-		:global(:root) {
-			--head-h: 0rem;
-		}
 		.menu-btn {
 			display: inline-block;
 		}

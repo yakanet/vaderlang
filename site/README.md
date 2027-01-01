@@ -3,8 +3,9 @@
 The SvelteKit project behind the published site: a home page, a tutorial
 (`content/tutorial/`), a playground, and a documentation: the reference of the
 language (`content/reference/`) and the guides (`content/docs/`). A
-search covers their headings. The API references `vader doc` writes are other builds,
-published beside it under `lib/` and `vader/` (the `site` job of `.github/workflows/build.yml`).
+search covers their headings and the names of the library. The API references
+`vader doc` writes are other builds, published beside it under `lib/` and `vader/`
+(the `site` job of `.github/workflows/build.yml`).
 
 Each `##` section of `content/tutorial/` is a lesson: a text, one program, and the `text`
 block right after it, what the program prints. The page shows the program in the editor of
@@ -20,7 +21,7 @@ names nothing stops the build. A new page of the reference or of the guides is l
 |---|---|---|
 | `SITE_REPO` | the repository: the content of the site, the examples it shows and the TextMate grammar of Vader; the programs a page runs are those of the checkout | `..` |
 | `SITE_SOURCE_URL` | the prefix a file of the repository is read at online | the GitHub repository's `main` |
-| `SITE_API_DIR` | where the API references were built: the home page gives their size, and `dev` serves them | `build/api` of the repository, or neither when it is not there |
+| `SITE_API_DIR` | where the API references were built: the home page gives their size, `dev` serves them and the tests open them | `build/api` of the repository, or neither when it is not there |
 | `BASE_PATH` | the path the site is served under (`/repo`) | `/` |
 
 To work on it from a checkout:
@@ -31,7 +32,11 @@ npm ci
 npm run dev
 ```
 
-`npm run check` type-checks the sources.
+`npm run check` type-checks the sources, and those of `tools/doc-site` the pages use: run
+`npm ci` there once.
+
+The header and the search are components of `tools/doc-site`, which the API references show too.
+`header.json` says what the header lists.
 
 The playground and the page of the raycaster (`/docs/samples/raycaster/`) import Vader programs,
 which `tools/vader-vite-plugin` compiles with `build/vader` (`bash bootstrap/build.sh`).
@@ -41,7 +46,7 @@ compiler alone, once a page starts one of them.
 `dev` serves the API references too, once built from the root of the repository:
 
 ```sh
-export VADER_DOC_HOME_URL=/
+export VADER_DOC_HOME_URL=/ VADER_DOC_HEADER="$(cat site/header.json)"
 BASE_PATH=/lib VADER_DOC_TITLE=Library build/vader doc -o build/api/lib lib
 BASE_PATH=/vader VADER_DOC_TITLE=Compiler build/vader doc -o build/api/vader vader
 ```
