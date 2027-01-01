@@ -61,7 +61,7 @@ vader build
 
 ## Set up your editor
 
-The extensions for [VS Code](https://github.com/yakanet/vaderlang/tree/main/editors/vscode) and for [IntelliJ](https://github.com/yakanet/vaderlang/tree/main/editors/intellij) and the other JetBrains IDEs color the code and run `vader lsp`, the language server: completion, navigation, rename, formatting. They are installed from the repository for now.
+An extension for VS Code and a plugin for IntelliJ and the other JetBrains IDEs color the code, show the errors as you type and debug a program. [Editor and debugger](/docs/editor/) installs them.
 
 ## Read on
 
