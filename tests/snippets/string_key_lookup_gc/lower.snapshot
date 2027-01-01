@@ -2,17 +2,7 @@
 
 ## snippet
   snippet.main :: fn() -> i32 {  // snippet$main
-      known: Set<string> = Set<string> {
-          .inner = Map<string, bool> {
-              .ekeys = [] :string[*],
-              .evals = [] :bool[*],
-              .index = [] :i32[*],
-              .mask = i64(0),
-              .grow_at = i64(0),
-              .size = i64(0),
-              .tombs = i64(0),
-          },
-      }
+      known: Set<string> = std_collections$Set__string$$empty()
       {
           i: i32 = 0
           for i < 50 {
@@ -27,15 +17,7 @@
               i = i +% 1
           }
       }
-      counts: Map<string, i32> = Map<string, i32> {
-          .ekeys = [] :string[*],
-          .evals = [] :i32[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      counts: Map<string, i32> = std_collections$Map__string__i32$$empty()
       total: i32 = 0
       {
           round: i32 = 0
@@ -89,6 +71,31 @@
           std.core.finish_buffer(__buf_8, __off_9)
       } :string)
       return 0
+  }
+  std_collections$Map__string__bool$$empty :: fn() -> Map<string, bool> {
+      Map<string, bool> {
+          .ekeys = [] :string[*],
+          .evals = [] :bool[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+  }
+  std_collections$Set__string$$empty :: fn() -> Set<string> {
+      Set<string> { .inner = std_collections$Map__string__bool$$empty() }
+  }
+  std_collections$Map__string__i32$$empty :: fn() -> Map<string, i32> {
+      Map<string, i32> {
+          .ekeys = [] :string[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
   }
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)

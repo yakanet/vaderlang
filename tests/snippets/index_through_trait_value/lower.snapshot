@@ -27,15 +27,7 @@
       @vcall(std.core.IndexSet.set_at, store, i64(9000000000), 7)
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      m: Map<string, i32> = Map<string, i32> {
-          .ekeys = [] :string[*],
-          .evals = [] :i32[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      m: Map<string, i32> = std_collections$Map__string__i32$$empty()
       snippet.fill(m)
       snippet.pair_into<Map<string, i32>>(m)
       std.console.println<string>({
@@ -74,15 +66,7 @@
           __off_9 = std.core.write_string_at(__buf_8, __off_9, __p_7)
           std.core.finish_buffer(__buf_8, __off_9)
       } :string)
-      wide: Map<i64, i32> = Map<i64, i32> {
-          .ekeys = [] :i64[*],
-          .evals = [] :i32[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      wide: Map<i64, i32> = std_collections$Map__i64__i32$$empty()
       snippet.put_wide(wide)
       snippet.put_wider<Map<i64, i32>>(wide)
       k: i64 = 9000000000
@@ -115,6 +99,28 @@
   }
   snippet.put_wider<Map<i64, i32>> :: fn(c: Map<i64, i32>) -> void {  // snippet$put_wider__std_collections_Map_i64__i32_
       std.collections.Map<i64, i32>.set_at(c, i64(9000000001), 8)
+  }
+  std_collections$Map__string__i32$$empty :: fn() -> Map<string, i32> {
+      Map<string, i32> {
+          .ekeys = [] :string[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+  }
+  std_collections$Map__i64__i32$$empty :: fn() -> Map<i64, i32> {
+      Map<i64, i32> {
+          .ekeys = [] :i64[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
   }
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)

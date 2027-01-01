@@ -1,0 +1,219 @@
+# Lower
+
+## snippet
+  storage
+    const EMPTY: Limits  data pool #0, element 0
+  snippet.Fruit :: struct { name: string }  // snippet$Fruit
+  snippet.Tool :: struct { weight: i32 }  // snippet$Tool
+  snippet.Point :: struct { x: i32, y: i32 }  // snippet$Point
+  snippet.Basket :: struct { names: string[*], counts: Map<string, i32>, at: Point }  // snippet$Basket
+  snippet.opened :: fn() -> i32 {  // snippet$opened
+      std.console.println<string>("opened")
+      return 7
+  }
+  snippet.Journal :: struct { lines: string[*], drafts: string[*], number: i32 }  // snippet$Journal
+  snippet.Title :: struct { text: string }  // snippet$Title
+  snippet.string.into :: fn(self: string) -> Title {  // snippet$string$std_core$Into$into
+      std.console.println<string>("titled")
+      return Title { .text = self }
+  }
+  snippet.Ledger :: struct { lines: string[*], drafts: string[*], title: Title }  // snippet$Ledger
+  snippet.Limits :: struct { low: i32[], high: i32[] }  // snippet$Limits
+  snippet.build :: fn() -> i32 {  // snippet$build
+      a: Basket = snippet$Basket$$empty()
+      b: Basket = snippet$Basket$$empty()
+      @array.push(a.names, "apple")
+      std.collections.Map<string, i32>.set_at(a.counts, "apple", 3)
+      a.at.x = 10
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(62))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, @array.len(a.names))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, std.collections.len<string, i32>(a.counts))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, a.at.x)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(62))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_int(__buf_2, __off_3, @array.len(b.names))
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, std.collections.len<string, i32>(b.counts))
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, b.at.x)
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      return a.at.x + b.at.x
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.build())
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      fruits: Shelf<Fruit> = snippet$Shelf__AnyObject$$empty()
+      tools: Shelf<Tool> = snippet$Shelf__AnyObject$$empty()
+      numbers: Shelf<i32> = snippet$Shelf__i32$$empty()
+      @array.push(fruits.items, Fruit { .name = "pear" })
+      @array.push(tools.spare, Tool { .weight = 4 })
+      @array.push(numbers.items, 5)
+      std.console.println<string>({
+          __p_2: string = fruits.items[0].name
+          __buf_3: Buffer = std_core$Intrinsic$new_byte_buffer(i64(42) +% std_core$Intrinsic$byte_len(__p_2))
+          __off_4: i64 = 0
+          __off_4 = std.core.write_string_at(__buf_3, __off_4, __p_2)
+          __off_4 = std.core.write_string_at(__buf_3, __off_4, " ")
+          __off_4 = std.core.write_int(__buf_3, __off_4, tools.spare[0].weight)
+          __off_4 = std.core.write_string_at(__buf_3, __off_4, " ")
+          __off_4 = std.core.write_int(__buf_3, __off_4, numbers.items[0])
+          std.core.finish_buffer(__buf_3, __off_4)
+      } :string)
+      std.console.println<string>({
+          __buf_5: Buffer = std_core$Intrinsic$new_byte_buffer(i64(62))
+          __off_6: i64 = 0
+          __off_6 = std.core.write_int(__buf_5, __off_6, @array.len(fruits.spare))
+          __off_6 = std.core.write_string_at(__buf_5, __off_6, " ")
+          __off_6 = std.core.write_int(__buf_5, __off_6, @array.len(tools.items))
+          __off_6 = std.core.write_string_at(__buf_5, __off_6, " ")
+          __off_6 = std.core.write_int(__buf_5, __off_6, @array.len(numbers.spare))
+          std.core.finish_buffer(__buf_5, __off_6)
+      } :string)
+      journal: Journal = Journal {
+          .lines = [] :string[*],
+          .drafts = [] :string[*],
+          .number = snippet.opened(),
+      }
+      std.console.println<string>({
+          __buf_7: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
+          __off_8: i64 = 0
+          __off_8 = std.core.write_int(__buf_7, __off_8, journal.number)
+          __off_8 = std.core.write_string_at(__buf_7, __off_8, " ")
+          __off_8 = std.core.write_int(__buf_7, __off_8, @array.len(journal.lines))
+          std.core.finish_buffer(__buf_7, __off_8)
+      } :string)
+      ledger: Ledger = Ledger {
+          .lines = [] :string[*],
+          .drafts = [] :string[*],
+          .title = snippet.string.into("untitled"),
+      }
+      std.console.println<string>({
+          __p_9: string = ledger.title.text
+          __buf_10: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_9))
+          __off_11: i64 = 0
+          __off_11 = std.core.write_string_at(__buf_10, __off_11, __p_9)
+          __off_11 = std.core.write_string_at(__buf_10, __off_11, " ")
+          __off_11 = std.core.write_int(__buf_10, __off_11, @array.len(ledger.lines))
+          std.core.finish_buffer(__buf_10, __off_11)
+      } :string)
+      std.console.println<string>({
+          __buf_12: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_13: i64 = 0
+          __off_13 = std.core.write_int(__buf_12, __off_13, @array.len(snippet.EMPTY.low))
+          std.core.finish_buffer(__buf_12, __off_13)
+      } :string)
+      return 0
+  }
+  snippet.Shelf<Fruit> :: struct { items: AnyObject[*], spare: AnyObject[*] }  // snippet$Shelf__snippet_Fruit
+  snippet.Shelf<i32> :: struct { items: i32[*], spare: i32[*] }  // snippet$Shelf__i32
+  snippet.Shelf<AnyObject> :: struct { items: AnyObject[*], spare: AnyObject[*] }  // snippet$Shelf__AnyObject
+  snippet.Shelf<Tool> :: struct { items: AnyObject[*], spare: AnyObject[*] }  // snippet$Shelf__snippet_Tool
+  std_collections$Map__string__i32$$empty :: fn() -> Map<string, i32> {
+      Map<string, i32> {
+          .ekeys = [] :string[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+  }
+  snippet$Basket$$empty :: fn() -> Basket {
+      Basket {
+          .names = [] :string[*],
+          .counts = std_collections$Map__string__i32$$empty(),
+          .at = Point { .x = 1, .y = 2 },
+      }
+  }
+  snippet$Shelf__AnyObject$$empty :: fn() -> Shelf<AnyObject> {
+      Shelf<AnyObject> { .items = [] :AnyObject[*], .spare = [] :AnyObject[*] }
+  }
+  snippet$Shelf__i32$$empty :: fn() -> Shelf<i32> {
+      Shelf<i32> { .items = [] :i32[*], .spare = [] :i32[*] }
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  std_core$Runtime$panic :: fn(msg: string) -> void
+  vtable std.core.Into.into for string  snippet.string.into  // snippet$string$std_core$Into$into
+
+## lowered in dependencies
+  std/collections
+    fn std.collections.Map<string, i32>.at  // std_collections$Map$std_core$Index$at__string__i32
+    fn std.collections.Map<string, i32>.contains  // std_collections$Map$std_core$Contains$contains__string__i32
+    fn std.collections.Map<string, i32>.into  // std_collections$Map$std_core$Into$into__string__i32
+    fn std.collections.Map<string, i32>.set_at  // std_collections$Map$std_core$IndexSet$set_at__string__i32
+    fn std.collections.contains_key<string, i32>  // std_collections$contains_key__string__i32
+    fn std.collections.first_slot  // std_collections$first_slot
+    fn std.collections.get<string, i32>  // std_collections$get__string__i32
+    fn std.collections.grow_index<string, i32>  // std_collections$grow_index__string__i32
+    fn std.collections.len<string, i32>  // std_collections$len__string__i32
+    fn std.collections.next_slot  // std_collections$next_slot
+    fn std.collections.put<string, i32>  // std_collections$put__string__i32
+    fn std.collections.rehash<string, i32>  // std_collections$rehash__string__i32
+    fn std_collections$__gen_state_std_collections_0$Iterator$next
+    struct std.collections.Map<string, i32>  // std_collections$Map__string__i32
+    struct std_collections$__gen_state_std_collections_0
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+    struct std.core.Stop  // std_core$Stop
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.read  // system_posix$read
+    fn system.posix.write  // system_posix$write
+    fn system_posix$Fd$Equals$equals
+    fn system_posix$Fd$Equals$equals$guard
+    struct system.posix.Timespec  // system_posix$Timespec
+  system/windows
+    fn system_windows$SocketHandle$Equals$equals
+    fn system_windows$SocketHandle$Equals$equals$guard

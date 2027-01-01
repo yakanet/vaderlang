@@ -11,15 +11,7 @@
       concat_2(std.core.f64.to_string(f64(self)), " m")
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      users: Map<UserId, string> = Map<UserId, string> {
-          .ekeys = [] :UserId[*],
-          .evals = [] :string[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      users: Map<UserId, string> = std_collections$Map__snippet_UserId__string$$empty()
       std.collections.Map<UserId, string>.set_at(users, UserId(i64(3)), "vader")
       std.console.println<string>(concat_3({
           __fallback_0: null | string = std.collections.Map<UserId, string>.at(users, UserId(i64(13)))
@@ -36,15 +28,7 @@
           __off_3 = std.core.write_bool(__buf_2, __off_3, snippet.same<i64>(i64(3), i64(13)))
           std.core.finish_buffer(__buf_2, __off_3)
       } :string)
-      seats: Map<Seat, string> = Map<Seat, string> {
-          .ekeys = [] :Seat[*],
-          .evals = [] :string[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      seats: Map<Seat, string> = std_collections$Map__snippet_Seat__string$$empty()
       std.collections.Map<Seat, string>.set_at(seats, Seat(3), "aisle")
       found: string = {
           __fallback_4: null | string = std.collections.Map<Seat, string>.at(seats, Seat(3))
@@ -71,17 +55,7 @@
       nested: Box<Box<Meters>> = Box<AnyObject> { .value = metres }
       flat: Box<Box<f64>> = Box<AnyObject> { .value = plain }
       std.console.println<string>(concat_3(snippet.Box<AnyObject>.to_string(nested), " ", snippet.Box<AnyObject>.to_string(flat)))
-      pool: Set<Seat> = Set<Seat> {
-          .inner = Map<Seat, bool> {
-              .ekeys = [] :Seat[*],
-              .evals = [] :bool[*],
-              .index = [] :i32[*],
-              .mask = i64(0),
-              .grow_at = i64(0),
-              .size = i64(0),
-              .tombs = i64(0),
-          },
-      }
+      pool: Set<Seat> = std_collections$Set__snippet_Seat$$empty()
       std.collections.add<Seat>(pool, Seat(3))
       std.console.println<string>({
           __p_10: bool = std.collections.Set<Seat>.contains(pool, Seat(3))
@@ -157,6 +131,17 @@
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_intern_string(buf, c1)
   }
+  std_collections$Map__snippet_UserId__string$$empty :: fn() -> Map<UserId, string> {
+      Map<UserId, string> {
+          .ekeys = [] :UserId[*],
+          .evals = [] :string[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+  }
   concat_3 :: fn(p0: string, p1: string, p2: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
@@ -166,6 +151,31 @@
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_write_string(buf, c1, p2)
       std_core$Intrinsic$buffer_intern_string(buf, c2)
+  }
+  std_collections$Map__snippet_Seat__string$$empty :: fn() -> Map<Seat, string> {
+      Map<Seat, string> {
+          .ekeys = [] :Seat[*],
+          .evals = [] :string[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+  }
+  std_collections$Map__snippet_Seat__bool$$empty :: fn() -> Map<Seat, bool> {
+      Map<Seat, bool> {
+          .ekeys = [] :Seat[*],
+          .evals = [] :bool[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+  }
+  std_collections$Set__snippet_Seat$$empty :: fn() -> Set<Seat> {
+      Set<Seat> { .inner = std_collections$Map__snippet_Seat__bool$$empty() }
   }
   std_core$Runtime$panic :: fn(msg: string) -> void
   snippet$Meters$Equals$equals :: fn(self: Meters, other: Meters) -> bool {

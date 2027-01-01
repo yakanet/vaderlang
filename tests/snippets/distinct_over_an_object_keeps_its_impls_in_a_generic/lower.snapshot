@@ -71,33 +71,9 @@
       } :string
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      by_x: Map<ByX, i32> = Map<ByX, i32> {
-          .ekeys = [] :ByX[*],
-          .evals = [] :i32[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
-      by_y: Map<ByY, i32> = Map<ByY, i32> {
-          .ekeys = [] :ByY[*],
-          .evals = [] :i32[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
-      whole: Map<Point, i32> = Map<AnyObject, i32> {
-          .ekeys = [] :AnyObject[*],
-          .evals = [] :i32[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      by_x: Map<ByX, i32> = std_collections$Map__snippet_ByX__i32$$empty()
+      by_y: Map<ByY, i32> = std_collections$Map__snippet_ByY__i32$$empty()
+      whole: Map<Point, i32> = std_collections$Map__AnyObject__i32$$empty()
       std.collections.Map<ByX, i32>.set_at(by_x, ByX(snippet.point(1, 2)), 1)
       std.collections.Map<ByY, i32>.set_at(by_y, ByY(snippet.point(1, 2)), 2)
       std.collections.Map<AnyObject, i32>.set_at(whole, snippet.point(1, 2), 3)
@@ -129,15 +105,7 @@
           } :i32)
           std.core.finish_buffer(__buf_6, __off_7)
       } :string)
-      loose: Map<Loose, i32> = Map<Loose, i32> {
-          .ekeys = [] :Loose[*],
-          .evals = [] :i32[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      loose: Map<Loose, i32> = std_collections$Map__snippet_Loose__i32$$empty()
       std.collections.Map<Loose, i32>.set_at(loose, Loose(snippet.point(1, 2)), 4)
       std.console.println<string>({
           __buf_9: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
@@ -148,25 +116,9 @@
           } :i32)
           std.core.finish_buffer(__buf_9, __off_10)
       } :string)
-      names: Map<Names, i32> = Map<Names, i32> {
-          .ekeys = [] :Names[*],
-          .evals = [] :i32[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      names: Map<Names, i32> = std_collections$Map__snippet_Names__i32$$empty()
       std.collections.Map<Names, i32>.set_at(names, Names(["a"] :Names), 5)
-      firsts: Map<First, i32> = Map<First, i32> {
-          .ekeys = [] :First[*],
-          .evals = [] :i32[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      firsts: Map<First, i32> = std_collections$Map__snippet_First__i32$$empty()
       std.collections.Map<First, i32>.set_at(firsts, First(First { ._0 = 1, ._1 = 2 }), 6)
       std.console.println<string>({
           __buf_13: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
@@ -182,17 +134,7 @@
           } :i32)
           std.core.finish_buffer(__buf_13, __off_14)
       } :string)
-      seen: Set<ByX> = Set<ByX> {
-          .inner = Map<ByX, bool> {
-              .ekeys = [] :ByX[*],
-              .evals = [] :bool[*],
-              .index = [] :i32[*],
-              .mask = i64(0),
-              .grow_at = i64(0),
-              .size = i64(0),
-              .tombs = i64(0),
-          },
-      }
+      seen: Set<ByX> = std_collections$Set__snippet_ByX$$empty()
       std.console.println<string>({
           __buf_15: Buffer = std_core$Intrinsic$new_byte_buffer(i64(11))
           __off_16: i64 = 0
@@ -203,15 +145,7 @@
       } :string)
       boxed: Box<ByX> = Box<ByX> { .value = ByX(snippet.point(1, 2)) }
       std.console.println<string>(concat_5(snippet.Box<ByX>.to_string(boxed), " ", snippet.Box<AnyObject>.to_string(Box<AnyObject> { .value = snippet.point(1, 2) }), " ", snippet.Box<AnyObject>.to_string(Box<AnyObject> { .value = boxed })))
-      nested: Map<Box<ByX>, i32> = Map<AnyObject, i32> {
-          .ekeys = [] :AnyObject[*],
-          .evals = [] :i32[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      nested: Map<Box<ByX>, i32> = std_collections$Map__AnyObject__i32$$empty()
       std.collections.Map<AnyObject, i32>.set_at(nested, boxed, 7)
       std.console.println<string>({
           __buf_18: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
@@ -264,6 +198,86 @@
       } :bool
   }
   snippet.Box<AnyObject> :: struct { value: AnyObject }  // snippet$Box__AnyObject
+  std_collections$Map__snippet_ByX__i32$$empty :: fn() -> Map<ByX, i32> {
+      Map<ByX, i32> {
+          .ekeys = [] :ByX[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+  }
+  std_collections$Map__snippet_ByY__i32$$empty :: fn() -> Map<ByY, i32> {
+      Map<ByY, i32> {
+          .ekeys = [] :ByY[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+  }
+  std_collections$Map__AnyObject__i32$$empty :: fn() -> Map<AnyObject, i32> {
+      Map<AnyObject, i32> {
+          .ekeys = [] :AnyObject[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+  }
+  std_collections$Map__snippet_Loose__i32$$empty :: fn() -> Map<Loose, i32> {
+      Map<Loose, i32> {
+          .ekeys = [] :Loose[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+  }
+  std_collections$Map__snippet_Names__i32$$empty :: fn() -> Map<Names, i32> {
+      Map<Names, i32> {
+          .ekeys = [] :Names[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+  }
+  std_collections$Map__snippet_First__i32$$empty :: fn() -> Map<First, i32> {
+      Map<First, i32> {
+          .ekeys = [] :First[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+  }
+  std_collections$Map__snippet_ByX__bool$$empty :: fn() -> Map<ByX, bool> {
+      Map<ByX, bool> {
+          .ekeys = [] :ByX[*],
+          .evals = [] :bool[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+  }
+  std_collections$Set__snippet_ByX$$empty :: fn() -> Set<ByX> {
+      Set<ByX> { .inner = std_collections$Map__snippet_ByX__bool$$empty() }
+  }
   concat_5 :: fn(p0: string, p1: string, p2: string, p3: string, p4: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

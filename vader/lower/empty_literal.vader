@@ -1,0 +1,101 @@
+// vader/lower/empty_literal: the function that builds a struct literal naming no
+// field.
+//
+// The defaults of a struct are lowered at every literal that omits them
+// (`field_default.vader`), so a `Map<K, V> {}` would write out the three arrays and
+// the struct at each site, and a struct of ten maps ten times that. Such a literal
+// calls a function instead, one per struct instance.
+//
+// Only a struct whose defaults are plain values takes it (`arrays_of_value`): a
+// default that runs code of the program stays in the function that writes the literal,
+// where a call stack and `@call_site()` name it.
+
+module "vader/lower"
+
+import "std/collections"
+import "toolchain/ast"
+import "vader/core/mangle"
+import "vader/core/symbol"
+import "vader/core/types"
+import "vader/front/typecheck"
+import "vader/lower/ir"
+
+// The fewest arrays the defaults of a struct build for its empty literal to be a
+// function. Arrays are what counts: they always go to the heap, where a struct of
+// scalars, nested ones included, may stay on the stack of the body it is written in.
+SHARED_LITERAL_ARRAYS :: 2
+
+/// The call that builds `lit`, a literal of `type`, or null when it is built in place:
+/// it names a field, its defaults build too little or run code, or it is the value of a
+/// constant, which is data as long as it calls nothing.
+///
+/// @param ctx   the body the literal is in.
+/// @param lit   the literal.
+/// @param type  its type.
+shared_empty_literal :: fn(ctx: FnLowerCtx, lit: StructLitExpr, type: Type) -> LoweredExpr | null {
+    if !lit.items.is_empty() || type !is StructType || ctx.entry.decl !is FnDecl {
+        return null
+    }
+    arrays :: default_arrays(ctx, type.symbol.id) else return null
+    if arrays < SHARED_LITERAL_ARRAYS {
+        return null
+    }
+    note_construction(ctx, type)
+    // The instances that share a layout share the function.
+    built :: erase_generic_struct_tag(ctx, type)
+    return mk_lowered_call(empty_literal(ctx, lit, type, built), [], built, lit.span)
+}
+
+// The function that returns `lit`, a literal of `st`, as `built`, its body lowered on
+// first use.
+empty_literal :: fn(ctx: FnLowerCtx, lit: StructLitExpr, st: StructType, built: Type) -> Symbol {
+    project :: ctx.project
+    name :: empty_literal_mangle(layout_instance_mangle(project, st))
+    cached :: project.empty_literals[name]
+    if cached != null {
+        return cached
+    }
+    symbol :: synth_entry_symbol(ctx, .Fn, name)
+    project.empty_literals[name] = symbol
+    body_ctx :: thunk_ctx(ctx, symbol, new_substitution(), built)
+    fields :: build_struct_lit_fields(body_ctx, built, Map<string, Expr> {}, lit, null)
+    push_thunk(body_ctx, new_struct_lit(body_ctx, built, fields, lit.span), lit.span)
+    return symbol
+}
+
+// How many arrays the defaults of the struct `struct_id` build, those of the structs they
+// build included, or null when a field has no default or one that is no plain value.
+//
+// The walk ends: T3100 refuses defaults that fill one another in through literals.
+default_arrays :: fn(ctx: FnLowerCtx, struct_id: i32) -> i64 | null {
+    fields :: ctx.typed.project.struct_fields[struct_id] else return null
+    total: i64 = 0
+    for [_, field] in fields {
+        default :: field.decl.default else return null
+        typed :: ctx.project.evaluated.typed.modules[field.owner.symbol.module] else return null
+        total += arrays_of_value(ctx, default, typed) else return null
+    }
+    return total
+}
+
+// How many arrays `value`, a default the module `typed` writes, builds, or null when it is
+// no plain value. One the typecheck converts is none: its `into` is code.
+arrays_of_value :: fn(ctx: FnLowerCtx, value: Expr, typed: TypedProgram) -> i64 | null {
+    if value.id in sites_of(typed.call_sites, .Into) {
+        return null
+    }
+    // @partial: any other form may run code of the program.
+    @partial match value {
+        is IntLitExpr | FloatLitExpr | BoolLitExpr | NullLitExpr | CharLitExpr | DotVariantExpr -> return 0
+        is StringLitExpr -> return if has_interpolation_part(value) { null } else { 0 }
+        is SeqLitExpr -> return if value.elements.is_empty() { 1 } else { null }
+        is StructLitExpr -> {
+            written :: typed.expr_types[value.id]
+            if written !is StructType || !value.items.is_empty() {
+                return null
+            }
+            return default_arrays(ctx, written.symbol.id)
+        }
+        _ -> return null
+    }
+}

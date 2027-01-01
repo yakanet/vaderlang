@@ -52,15 +52,7 @@
       } :string)
       cells: (Color | string)[] = [Color(1), "x"] :(Color | string)[]
       std.console.println<string>(snippet.cell_of(cells[0]))
-      by_name: Map<string, Color | string> = Map<string, Color | string> {
-          .ekeys = [] :string[*],
-          .evals = [] :(Color | string)[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      by_name: Map<string, Color | string> = std_collections$Map__string__snippet_Color___string$$empty()
       std.collections.Map<string, Color | string>.set_at(by_name, "sky", Color(2))
       std.console.println<string>(snippet.cell_of({
           __fallback_2: Color | null | string = std.collections.Map<string, Color | string>.at(by_name, "sky")
@@ -152,6 +144,17 @@
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_write_string(buf, c1, p2)
       std_core$Intrinsic$buffer_intern_string(buf, c2)
+  }
+  std_collections$Map__string__snippet_Color___string$$empty :: fn() -> Map<string, Color | string> {
+      Map<string, Color | string> {
+          .ekeys = [] :string[*],
+          .evals = [] :(Color | string)[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
   }
   snippet$Color$Equals$equals :: fn(self: Color, other: Color) -> bool {
       self == other

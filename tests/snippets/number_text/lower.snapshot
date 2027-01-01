@@ -351,15 +351,7 @@
       return i64(v)
   }
   snippet.wide_literal_pin :: fn() -> void {  // snippet$wide_literal_pin
-      keyed: Map<i64, i32> = Map<i64, i32> {
-          .ekeys = [] :i64[*],
-          .evals = [] :i32[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      keyed: Map<i64, i32> = std_collections$Map__i64__i32$$empty()
       anchor: i64 = 9000000000
       std.collections.Map<i64, i32>.set_at(keyed, anchor, 42)
       std.console.println<string>({
@@ -369,15 +361,7 @@
           __off_1 = std.core.write_int(__buf_0, __off_1, snippet.unwrap(std.collections.Map<i64, i32>.at(keyed, i64(9000000000))))
           std.core.finish_buffer(__buf_0, __off_1)
       } :string)
-      valued: Map<i32, i64> = Map<i32, i64> {
-          .ekeys = [] :i32[*],
-          .evals = [] :i64[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      valued: Map<i32, i64> = std_collections$Map__i32__i64$$empty()
       std.collections.Map<i32, i64>.set_at(valued, 1, i64(9000000000))
       std.console.println<string>({
           __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(37))
@@ -386,15 +370,7 @@
           __off_3 = std.core.write_int(__buf_2, __off_3, snippet.unwrap_i64(std.collections.Map<i32, i64>.at(valued, 1)))
           std.core.finish_buffer(__buf_2, __off_3)
       } :string)
-      setkey: Map<i64, i32> = Map<i64, i32> {
-          .ekeys = [] :i64[*],
-          .evals = [] :i32[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      setkey: Map<i64, i32> = std_collections$Map__i64__i32$$empty()
       std.collections.Map<i64, i32>.set_at(setkey, i64(9000000000), 7)
       probe: i64 = 9000000000
       std.console.println<string>({
@@ -498,6 +474,28 @@
       std_core$Intrinsic$buffer_write_string(buf, c6, p7)
       std_core$Intrinsic$buffer_write_string(buf, c7, p8)
       std_core$Intrinsic$buffer_intern_string(buf, c8)
+  }
+  std_collections$Map__i64__i32$$empty :: fn() -> Map<i64, i32> {
+      Map<i64, i32> {
+          .ekeys = [] :i64[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+  }
+  std_collections$Map__i32__i64$$empty :: fn() -> Map<i32, i64> {
+      Map<i32, i64> {
+          .ekeys = [] :i32[*],
+          .evals = [] :i64[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
   }
   std_core$Runtime$panic :: fn(msg: string) -> void
 

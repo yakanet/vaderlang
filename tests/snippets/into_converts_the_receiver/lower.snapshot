@@ -55,15 +55,7 @@
       } :string[*], ","))
       std.console.println<i64>(std.iter.count<i32>(snippet.Bag.into(b)))
       std.console.println<i64>(std.iter.count<i32>(snippet.Bag.into(b)))
-      counts: Map<string, i32> = Map<string, i32> {
-          .ekeys = [] :string[*],
-          .evals = [] :i32[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      counts: Map<string, i32> = std_collections$Map__string__i32$$empty()
       std.collections.Map<string, i32>.set_at(counts, "a", 2)
       std.collections.Map<string, i32>.set_at(counts, "b", 1)
       std.console.println<string>(std.string.join({
@@ -92,9 +84,9 @@
           n: i64 = 1
           total: i64 = 0
           {
-              $exit$i46: {
+              $exit$i47: {
                   if n <= i64(0) {
-                      break $exit$i46
+                      break $exit$i47
                   }
                   i: i64 = 0
                   {
@@ -179,6 +171,17 @@
       } :string
   }
   std_core$Runtime$panic :: fn(msg: string) -> void
+  std_collections$Map__string__i32$$empty :: fn() -> Map<string, i32> {
+      Map<string, i32> {
+          .ekeys = [] :string[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+  }
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

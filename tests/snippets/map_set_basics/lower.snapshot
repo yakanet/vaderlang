@@ -17,15 +17,7 @@
       }
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      ints: Map<i32, i32> = Map<i32, i32> {
-          .ekeys = [] :i32[*],
-          .evals = [] :i32[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      ints: Map<i32, i32> = std_collections$Map__i32__i32$$empty()
       std.collections.Map<i32, i32>.set_at(ints, 1, 10)
       std.collections.Map<i32, i32>.set_at(ints, 2, 20)
       std.collections.Map<i32, i32>.set_at(ints, 17, 170)
@@ -49,15 +41,7 @@
       } :string)
       std.collections.Map<i32, i32>.set_at(ints, 1, 999)
       snippet.show("i32 keys: 1 updated", std.collections.Map<i32, i32>.at(ints, 1))
-      words: Map<string, i32> = Map<string, i32> {
-          .ekeys = [] :string[*],
-          .evals = [] :i32[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      words: Map<string, i32> = std_collections$Map__string__i32$$empty()
       std.collections.Map<string, i32>.set_at(words, "hello", 1)
       std.collections.Map<string, i32>.set_at(words, "world", 2)
       std.collections.Map<string, i32>.set_at(words, "vader", 42)
@@ -88,15 +72,7 @@
           std.console.println<string>("string keys: z !in")
       }
       keys: string[8] = ["alpha", "beta", "gamma", "collection", "x", "hello world", "a", ""] :string[8]
-      table: Map<string, i32> = Map<string, i32> {
-          .ekeys = [] :string[*],
-          .evals = [] :i32[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      table: Map<string, i32> = std_collections$Map__string__i32$$empty()
       i: i32 = 0
       {
           __for_arr_8: string[8] = keys
@@ -128,15 +104,7 @@
           __off_15 = std.core.write_int(__buf_14, __off_15, std.collections.len<string, i32>(table))
           std.core.finish_buffer(__buf_14, __off_15)
       } :string)
-      ordered: Map<string, i32> = Map<string, i32> {
-          .ekeys = [] :string[*],
-          .evals = [] :i32[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      ordered: Map<string, i32> = std_collections$Map__string__i32$$empty()
       std.collections.Map<string, i32>.set_at(ordered, "a", 1)
       std.collections.Map<string, i32>.set_at(ordered, "b", 2)
       std.collections.Map<string, i32>.set_at(ordered, "c", 3)
@@ -175,17 +143,7 @@
           __off_22 = std.core.write_int(__buf_21, __off_22, sum)
           std.core.finish_buffer(__buf_21, __off_22)
       } :string)
-      s: Set<i32> = Set<i32> {
-          .inner = Map<i32, bool> {
-              .ekeys = [] :i32[*],
-              .evals = [] :bool[*],
-              .index = [] :i32[*],
-              .mask = i64(0),
-              .grow_at = i64(0),
-              .size = i64(0),
-              .tombs = i64(0),
-          },
-      }
+      s: Set<i32> = std_collections$Set__i32$$empty()
       std.console.println<string>({
           __buf_23: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21))
           __off_24: i64 = 0
@@ -235,6 +193,28 @@
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_intern_string(buf, c1)
   }
+  std_collections$Map__i32__i32$$empty :: fn() -> Map<i32, i32> {
+      Map<i32, i32> {
+          .ekeys = [] :i32[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+  }
+  std_collections$Map__string__i32$$empty :: fn() -> Map<string, i32> {
+      Map<string, i32> {
+          .ekeys = [] :string[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+  }
   concat_3 :: fn(p0: string, p1: string, p2: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
@@ -244,6 +224,20 @@
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_write_string(buf, c1, p2)
       std_core$Intrinsic$buffer_intern_string(buf, c2)
+  }
+  std_collections$Map__i32__bool$$empty :: fn() -> Map<i32, bool> {
+      Map<i32, bool> {
+          .ekeys = [] :i32[*],
+          .evals = [] :bool[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+  }
+  std_collections$Set__i32$$empty :: fn() -> Set<i32> {
+      Set<i32> { .inner = std_collections$Map__i32__bool$$empty() }
   }
   std_core$Runtime$panic :: fn(msg: string) -> void
 

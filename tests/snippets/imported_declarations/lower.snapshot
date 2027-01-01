@@ -115,15 +115,7 @@
       box.item
   }
   snippet.namespace_generic_instance :: fn() -> void {  // snippet$namespace_generic_instance
-      words: Map<string, i32> = Map<string, i32> {
-          .ekeys = [] :string[*],
-          .evals = [] :i32[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      words: Map<string, i32> = std_collections$Map__string__i32$$empty()
       std.collections.Map<string, i32>.set_at(words, "a", 1)
       std.collections.Map<string, i32>.set_at(words, "b", 2)
       std.console.println<string>({
@@ -434,6 +426,17 @@
       std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  std_collections$Map__string__i32$$empty :: fn() -> Map<string, i32> {
+      Map<string, i32> {
+          .ekeys = [] :string[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
   }
   concat_3 :: fn(p0: string, p1: string, p2: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)

@@ -90,6 +90,9 @@ LowerProjectCtx :: struct {
     concat_symbols: Map<i32, Symbol> = Map<i32, Symbol> {}
     /// The thunks of field defaults, by name (`field_default.vader`).
     default_thunks: Map<string, DefaultThunk> = Map<string, DefaultThunk> {}
+    /// The functions that build a struct from its defaults alone, by name
+    /// (`empty_literal.vader`).
+    empty_literals: Map<string, Symbol> = Map<string, Symbol> {}
     /// The defaults being lowered in place, by their field's span hash: a literal reaching one
     /// of them again calls its thunk.
     expanding_defaults: Set<u64> = Set<u64> {}

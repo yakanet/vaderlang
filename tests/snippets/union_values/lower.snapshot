@@ -586,15 +586,7 @@
       u64(self.n)
   }
   snippet.equals_across_variants :: fn() -> void {  // snippet$equals_across_variants
-      seen: Map<Place | Rank, string> = Map<AnyObject, string> {
-          .ekeys = [] :AnyObject[*],
-          .evals = [] :string[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      seen: Map<Place | Rank, string> = std_collections$Map__AnyObject__string$$empty()
       std.collections.Map<AnyObject, string>.set_at(seen, Place { .x = 1 }, "point")
       std.console.println<string>(concat_3({
           __fallback_0: null | string = std.collections.Map<AnyObject, string>.at(seen, Rank { .n = 1 })
@@ -674,6 +666,17 @@
       std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  std_collections$Map__AnyObject__string$$empty :: fn() -> Map<AnyObject, string> {
+      Map<AnyObject, string> {
+          .ekeys = [] :AnyObject[*],
+          .evals = [] :string[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
   }
   std_core$Runtime$panic :: fn(msg: string) -> void
   snippet$Kind$Equals$equals :: fn(self: Kind, other: Kind) -> bool {

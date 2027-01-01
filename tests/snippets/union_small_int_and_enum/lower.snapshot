@@ -71,17 +71,7 @@
       local: string | u8 = "s"
       local = u8(11)
       std.console.println<string>(snippet.show_byte(local))
-      seen: Set<string | u8> = Set<string | u8> {
-          .inner = Map<string | u8, bool> {
-              .ekeys = [] :(string | u8)[*],
-              .evals = [] :bool[*],
-              .index = [] :i32[*],
-              .mask = i64(0),
-              .grow_at = i64(0),
-              .size = i64(0),
-              .tombs = i64(0),
-          },
-      }
+      seen: Set<string | u8> = std_collections$Set__string___u8$$empty()
       std.collections.add<string | u8>(seen, local)
       std.collections.add<string | u8>(seen, local)
       std.console.println<string>({
@@ -158,6 +148,20 @@
       @cell(__env_2.cap_0) = u8(15)
   }
   std_core$Runtime$panic :: fn(msg: string) -> void
+  std_collections$Map__string___u8__bool$$empty :: fn() -> Map<string | u8, bool> {
+      Map<string | u8, bool> {
+          .ekeys = [] :(string | u8)[*],
+          .evals = [] :bool[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+  }
+  std_collections$Set__string___u8$$empty :: fn() -> Set<string | u8> {
+      Set<string | u8> { .inner = std_collections$Map__string___u8__bool$$empty() }
+  }
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

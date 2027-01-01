@@ -67,15 +67,7 @@
       snippet.toolkit.draw() + snippet.toolkit.compute_bounding_box()
   }
   snippet.narrow_imported_map :: fn() -> i32 {  // snippet$narrow_imported_map
-      m: Map<i32, i32 | Wrap> = Map<i32, Any> {
-          .ekeys = [] :i32[*],
-          .evals = [] :Any[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      m: Map<i32, i32 | Wrap> = std_collections$Map__i32__Any$$empty()
       std.collections.Map<i32, Any>.set_at(m, 1, Wrap { .items = [42, 7] :i32[*] })
       r: null | Out = snippet.lib.pick(m, 1)
       if r is null {
@@ -313,6 +305,17 @@
   }
   __lambda_snippet_7 :: fn(x: i32) -> i32 {
       x + 1
+  }
+  std_collections$Map__i32__Any$$empty :: fn() -> Map<i32, Any> {
+      Map<i32, Any> {
+          .ekeys = [] :i32[*],
+          .evals = [] :Any[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
   }
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)

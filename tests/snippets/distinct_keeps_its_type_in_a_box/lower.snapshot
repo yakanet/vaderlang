@@ -89,17 +89,7 @@
       } :string)
       p: i32 | Seat = Seat(2)
       q: i32 | Seat = 2
-      bag: Set<i32 | Seat> = Set<Any> {
-          .inner = Map<Any, bool> {
-              .ekeys = [] :Any[*],
-              .evals = [] :bool[*],
-              .index = [] :i32[*],
-              .mask = i64(0),
-              .grow_at = i64(0),
-              .size = i64(0),
-              .tombs = i64(0),
-          },
-      }
+      bag: Set<i32 | Seat> = std_collections$Set__Any$$empty()
       std.collections.add<i32 | Seat>(bag, p)
       std.collections.add<i32 | Seat>(bag, q)
       std.console.println<string>({
@@ -173,6 +163,20 @@
       std_core$Intrinsic$buffer_write_string(buf, c4, p5)
       std_core$Intrinsic$buffer_write_string(buf, c5, p6)
       std_core$Intrinsic$buffer_intern_string(buf, c6)
+  }
+  std_collections$Map__Any__bool$$empty :: fn() -> Map<Any, bool> {
+      Map<Any, bool> {
+          .ekeys = [] :Any[*],
+          .evals = [] :bool[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+  }
+  std_collections$Set__Any$$empty :: fn() -> Set<Any> {
+      Set<Any> { .inner = std_collections$Map__Any__bool$$empty() }
   }
   std_core$Runtime$panic :: fn(msg: string) -> void
   snippet$Meters$Equals$equals :: fn(self: Meters, other: Meters) -> bool {

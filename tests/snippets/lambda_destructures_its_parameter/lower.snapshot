@@ -6,15 +6,7 @@
       [self.name, self.count] :[string, i32]
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      counts: Map<string, i32> = Map<string, i32> {
-          .ekeys = [] :string[*],
-          .evals = [] :i32[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      counts: Map<string, i32> = std_collections$Map__string__i32$$empty()
       {
           __for_arr_0: string[6] = ["a", "b", "a", "c", "a", "b"] :string[6]
           __for_len_1: i64 = @array.len(__for_arr_0)
@@ -252,6 +244,17 @@
       a: i32 = _[i64(0)]
       b: i32 = _[i64(1)]
       return a - b
+  }
+  std_collections$Map__string__i32$$empty :: fn() -> Map<string, i32> {
+      Map<string, i32> {
+          .ekeys = [] :string[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
   }
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)

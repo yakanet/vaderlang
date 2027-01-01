@@ -325,17 +325,7 @@
           __in_x_1: i32 = snippet.say("x", 7)
           !std.core.i32[].contains(snippet.pool("coll"), __in_x_1)
       } :bool { "not in: yes" } else { "not in: no" } :string)
-      seen: Set<i32> = Set<i32> {
-          .inner = Map<i32, bool> {
-              .ekeys = [] :i32[*],
-              .evals = [] :bool[*],
-              .index = [] :i32[*],
-              .mask = i64(0),
-              .grow_at = i64(0),
-              .size = i64(0),
-              .tombs = i64(0),
-          },
-      }
+      seen: Set<i32> = std_collections$Set__i32$$empty()
       std.collections.add<i32>(seen, 2)
       std.console.println<string>(if std.collections.Set<i32>.contains(seen, snippet.say("x", 2)) { "set: yes" } else { "set: no" } :string)
       part: i32[] = {
@@ -419,6 +409,20 @@
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_write_string(buf, c1, p2)
       std_core$Intrinsic$buffer_intern_string(buf, c2)
+  }
+  std_collections$Map__i32__bool$$empty :: fn() -> Map<i32, bool> {
+      Map<i32, bool> {
+          .ekeys = [] :i32[*],
+          .evals = [] :bool[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+  }
+  std_collections$Set__i32$$empty :: fn() -> Set<i32> {
+      Set<i32> { .inner = std_collections$Map__i32__bool$$empty() }
   }
   std_core$Runtime$panic :: fn(msg: string) -> void
   vtable snippet.Feed.feed for Sink  snippet$Sink$Feed$feed

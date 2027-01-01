@@ -6,8 +6,8 @@
 
 typedef struct vader_struct_snippet$Box__snippet_Direction_t vader_struct_snippet$Box__snippet_Direction_t;
 typedef struct vader_struct_snippet$Box__snippet_Color_t vader_struct_snippet$Box__snippet_Color_t;
-typedef struct vader_struct_std_core$Buffer_t vader_struct_std_core$Buffer_t;
 typedef struct vader_struct_std_collections$Map__snippet_HttpStatus__string_t vader_struct_std_collections$Map__snippet_HttpStatus__string_t;
+typedef struct vader_struct_std_core$Buffer_t vader_struct_std_core$Buffer_t;
 
 struct vader_struct_snippet$Box__snippet_Direction_t {
 	vader_obj_header_t header;
@@ -16,9 +16,6 @@ struct vader_struct_snippet$Box__snippet_Direction_t {
 struct vader_struct_snippet$Box__snippet_Color_t {
 	vader_obj_header_t header;
 	uint8_t f_value;
-};
-struct vader_struct_std_core$Buffer_t {
-	vader_obj_header_t header;
 };
 struct vader_struct_std_collections$Map__snippet_HttpStatus__string_t {
 	vader_obj_header_t header;
@@ -29,6 +26,9 @@ struct vader_struct_std_collections$Map__snippet_HttpStatus__string_t {
 	int64_t f_grow_at;
 	int64_t f_size;
 	int64_t f_tombs;
+};
+struct vader_struct_std_core$Buffer_t {
+	vader_obj_header_t header;
 };
 
 /* Compile-time atom table. */
@@ -73,12 +73,12 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
  * Out-of-arena pointers are immortal to the GC (it never copies /
  * relocates them), so `data.const` boxes a zero-copy view. */
 static const VADER_ARRAY_STATIC_BUF(uint16_t, 3) vader_data_0_buf = {
-	VADER_STATIC_BUF_HEADER(13u, VADER_ARRAY_KIND_U16, 3u),
+	VADER_STATIC_BUF_HEADER(14u, VADER_ARRAY_KIND_U16, 3u),
 	.slots = { (uint16_t) UINT64_C(200), (uint16_t) UINT64_C(404), (uint16_t) UINT64_C(503) },
 };
 static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(28u, 3u, &vader_data_0_buf);
 static const VADER_ARRAY_STATIC_BUF(uint64_t, 1334) vader_data_1_buf = {
-	VADER_STATIC_BUF_HEADER(9u, VADER_ARRAY_KIND_U64, 1334u),
+	VADER_STATIC_BUF_HEADER(10u, VADER_ARRAY_KIND_U64, 1334u),
 	.slots = {
 		(uint64_t) UINT64_C(17218479456385750618), (uint64_t) UINT64_C(1242899115359157055),
 		(uint64_t) UINT64_C(10761549660241094136), (uint64_t) UINT64_C(5388497965526861063),
@@ -763,6 +763,7 @@ static int32_t snippet$main(void);
 static vader_string_t snippet$pair__snippet_HttpStatus__snippet_Color(uint8_t l0, uint8_t l1);
 static vader_box_t std_collections$Map$std_core$Index$at__snippet_HttpStatus__string(void* l0, uint8_t l1);
 static void std_collections$Map$std_core$IndexSet$set_at__snippet_HttpStatus__string(void* l0, uint8_t l1, vader_string_t l2);
+static void* std_collections$Map__snippet_HttpStatus__string$$empty(void);
 static int64_t std_collections$first_slot(uint64_t l0, int64_t l1);
 static vader_box_t std_collections$get__snippet_HttpStatus__string(void* l0, uint8_t l1);
 static void std_collections$grow_index__snippet_HttpStatus__string(void* l0);
@@ -838,20 +839,20 @@ const vader_type_info_t vader_type_info_table[30] = {
 	[6] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Box__snippet_Color_t),
 	},
-	[8] = { .kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t) },
-	[18] = {
-		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t),
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3u,
+	[8] = {
+		.kind = VADER_TYPE_KIND_STRUCT,
+		.size = sizeof(vader_struct_std_collections$Map__snippet_HttpStatus__string_t),
+		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_std_collections$Map__snippet_HttpStatus__string_t, f_ekeys), offsetof(vader_struct_std_collections$Map__snippet_HttpStatus__string_t, f_evals), offsetof(vader_struct_std_collections$Map__snippet_HttpStatus__string_t, f_index) },
+		.ref_count = 3,
 	},
+	[9] = { .kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t) },
 	[19] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t),
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3u,
 	},
 	[20] = {
-		.kind = VADER_TYPE_KIND_STRUCT,
-		.size = sizeof(vader_struct_std_collections$Map__snippet_HttpStatus__string_t),
-		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_std_collections$Map__snippet_HttpStatus__string_t, f_ekeys), offsetof(vader_struct_std_collections$Map__snippet_HttpStatus__string_t, f_evals), offsetof(vader_struct_std_collections$Map__snippet_HttpStatus__string_t, f_index) },
-		.ref_count = 3,
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t),
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3u,
 	},
 	[22] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t),
@@ -875,11 +876,11 @@ const vader_type_info_t vader_type_info_table[30] = {
 	},
 	[28] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t),
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 13u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 14u,
 	},
 	[29] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t),
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 9u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 10u,
 	},
 };
 const size_t vader_type_info_count = 30;
@@ -897,7 +898,7 @@ _Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(typ
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes(a0, 19u);
+	return (void*) vader_string_bytes(a0, 20u);
 }
 
 static vader_string_t vader_host_std_core$Runtime$bytes_to_string(void* a0) {
@@ -933,18 +934,18 @@ static vader_string_t std_core$Display$to_string$$dispatch(vader_box_t recv);
 
 static int32_t snippet$main(void) {
 	void* l0 = NULL;
-	void* l5 = NULL;
-	void* l6 = NULL;
+	void* l8 = NULL;
+	void* l9 = NULL;
 	int64_t l1, l2;
 	uint8_t l3;
 	bool l4;
+	vader_string_t l5 = 0;
 	vader_string_t l7 = 0;
-	vader_string_t l9 = 0;
-	vader_box_t l8 = vader_box_null();
+	vader_box_t l6 = vader_box_null();
 	vader_string_t t0 = 0;
 	vader_box_t t1 = vader_box_null();
 	static const vader_gc_shape_t gc_shape = { .nrefs = 2u, .nraw = 3u, .natoms = 3u };
-	void* gc_roots[8] = { &l8, &t1, &l0, &l5, &l6, &l7, &l9, &t0 };
+	void* gc_roots[8] = { &l6, &t1, &l0, &l8, &l9, &l5, &l7, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l0 = (void*) vader_buffer_new((size_t) INT64_C(62));
@@ -971,90 +972,75 @@ static int32_t snippet$main(void) {
 	l1 = std_core$write_bool(l0, l1, l4);
 	t0 = std_core$finish_buffer(l0, l1);
 	std_console$println__string(t0);
-	vader_array_t* _a0_arr = vader_array_new(19u, 0u, VADER_ARRAY_KIND_U8, 3u);
-	l0 = (void*) _a0_arr;
-	vader_array_t* _a1_arr = vader_array_new(23u, 0u, VADER_ARRAY_KIND_BOXED, 4u);
-	l5 = (void*) _a1_arr;
-	vader_array_t* _a2_arr = vader_array_new(25u, 0u, VADER_ARRAY_KIND_I32, 2u);
-	l6 = (void*) _a2_arr;
-	vader_struct_std_collections$Map__snippet_HttpStatus__string_t* _a3_obj = (vader_struct_std_collections$Map__snippet_HttpStatus__string_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__snippet_HttpStatus__string_t));
-	vader_obj_header_init(_a3_obj, 20u);
-	_a3_obj->f_ekeys = l0;
-	_a3_obj->f_evals = l5;
-	_a3_obj->f_index = l6;
-	_a3_obj->f_mask = INT64_C(0);
-	_a3_obj->f_grow_at = INT64_C(0);
-	_a3_obj->f_size = INT64_C(0);
-	_a3_obj->f_tombs = INT64_C(0);
-	l0 = (void*) _a3_obj;
+	l0 = std_collections$Map__snippet_HttpStatus__string$$empty();
 	std_collections$Map$std_core$IndexSet$set_at__snippet_HttpStatus__string(l0, (uint8_t) 1, 2u);
 	std_collections$Map$std_core$IndexSet$set_at__snippet_HttpStatus__string(l0, (uint8_t) 0, 3u);
-	l8 = std_collections$Map$std_core$Index$at__snippet_HttpStatus__string(l0, (uint8_t) 1);
-	if (l8.tag == 0u) {
+	l6 = std_collections$Map$std_core$Index$at__snippet_HttpStatus__string(l0, (uint8_t) 1);
+	if (l6.tag == 0u) {
+		l5 = 4u;
+	} else {
+		l5 = l6.payload.s;
+	}
+	l6 = std_collections$Map$std_core$Index$at__snippet_HttpStatus__string(l0, (uint8_t) 0);
+	if (l6.tag == 0u) {
 		l7 = 4u;
 	} else {
-		l7 = l8.payload.s;
+		l7 = l6.payload.s;
 	}
-	l8 = std_collections$Map$std_core$Index$at__snippet_HttpStatus__string(l0, (uint8_t) 0);
-	if (l8.tag == 0u) {
-		l9 = 4u;
-	} else {
-		l9 = l8.payload.s;
-	}
-	l1 = (int64_t) vader_string_byte_len(l7);
-	l2 = (int64_t) vader_string_byte_len(l9);
+	l1 = (int64_t) vader_string_byte_len(l5);
+	l2 = (int64_t) vader_string_byte_len(l7);
 	l1 = (l1 + l2);
-	l5 = (void*) vader_buffer_new((size_t) (INT64_C(22) + l1));
+	l8 = (void*) vader_buffer_new((size_t) (INT64_C(22) + l1));
 	l1 = INT64_C(0);
-	l1 = std_core$write_string_at(l5, l1, l7);
-	l1 = std_core$write_string_at(l5, l1, 1u);
-	l1 = std_core$write_string_at(l5, l1, l9);
-	l1 = std_core$write_string_at(l5, l1, 1u);
+	l1 = std_core$write_string_at(l8, l1, l5);
+	l1 = std_core$write_string_at(l8, l1, 1u);
+	l1 = std_core$write_string_at(l8, l1, l7);
+	l1 = std_core$write_string_at(l8, l1, 1u);
 	l2 = std_collections$len__snippet_HttpStatus__string(l0);
-	l1 = std_core$write_int(l5, l1, l2);
-	t0 = std_core$finish_buffer(l5, l1);
+	l1 = std_core$write_int(l8, l1, l2);
+	t0 = std_core$finish_buffer(l8, l1);
 	std_console$println__string(t0);
-	vader_array_t* _a4_arr = vader_array_new(19u, 2u, VADER_ARRAY_KIND_U8, 3u);
-	((uint8_t*) _a4_arr->buf->slots)[vader_array_offset(_a4_arr) + 1u] = (uint8_t) INT32_C(9);
-	((uint8_t*) _a4_arr->buf->slots)[vader_array_offset(_a4_arr) + 0u] = (uint8_t) INT32_C(7);
-	l0 = (void*) _a4_arr;
-	vader_struct_snippet$Box__snippet_Direction_t* _a5_obj = (vader_struct_snippet$Box__snippet_Direction_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Box__snippet_Direction_t));
-	vader_obj_header_init(_a5_obj, 5u);
-	_a5_obj->f_value = (uint8_t) 1;
-	l5 = (void*) _a5_obj;
-	vader_array_t* _a6_arr = vader_array_new(19u, 2u, VADER_ARRAY_KIND_U8, 3u);
-	((uint8_t*) _a6_arr->buf->slots)[vader_array_offset(_a6_arr) + 1u] = (uint8_t) INT32_C(9);
-	((uint8_t*) _a6_arr->buf->slots)[vader_array_offset(_a6_arr) + 0u] = (uint8_t) INT32_C(7);
-	l6 = (void*) _a6_arr;
-	l4 = std_core$content_equals__snippet_Color(l0, l6);
-	l7 = snippet$Box$std_core$Display$to_string__snippet_Direction(l5);
-	l1 = (int64_t) vader_string_byte_len(l7);
+	vader_array_t* _a0_arr = vader_array_new(20u, 2u, VADER_ARRAY_KIND_U8, 3u);
+	((uint8_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 1u] = (uint8_t) INT32_C(9);
+	((uint8_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (uint8_t) INT32_C(7);
+	l0 = (void*) _a0_arr;
+	vader_struct_snippet$Box__snippet_Direction_t* _a1_obj = (vader_struct_snippet$Box__snippet_Direction_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Box__snippet_Direction_t));
+	vader_obj_header_init(_a1_obj, 5u);
+	_a1_obj->f_value = (uint8_t) 1;
+	l8 = (void*) _a1_obj;
+	vader_array_t* _a2_arr = vader_array_new(20u, 2u, VADER_ARRAY_KIND_U8, 3u);
+	((uint8_t*) _a2_arr->buf->slots)[vader_array_offset(_a2_arr) + 1u] = (uint8_t) INT32_C(9);
+	((uint8_t*) _a2_arr->buf->slots)[vader_array_offset(_a2_arr) + 0u] = (uint8_t) INT32_C(7);
+	l9 = (void*) _a2_arr;
+	l4 = std_core$content_equals__snippet_Color(l0, l9);
+	l5 = snippet$Box$std_core$Display$to_string__snippet_Direction(l8);
+	l1 = (int64_t) vader_string_byte_len(l5);
 	l0 = (void*) vader_buffer_new((size_t) (INT64_C(6) + l1));
 	l1 = INT64_C(0);
 	l1 = std_core$write_bool(l0, l1, l4);
 	l1 = std_core$write_string_at(l0, l1, 1u);
-	l1 = std_core$write_string_at(l0, l1, l7);
+	l1 = std_core$write_string_at(l0, l1, l5);
 	t0 = std_core$finish_buffer(l0, l1);
 	std_console$println__string(t0);
-	vader_struct_snippet$Box__snippet_Color_t* _a7_obj = (vader_struct_snippet$Box__snippet_Color_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Box__snippet_Color_t));
-	vader_obj_header_init(_a7_obj, 6u);
-	_a7_obj->f_value = (uint8_t) 9;
-	l0 = (void*) _a7_obj;
-	vader_array_t* _a8_arr = vader_array_new(26u, 2u, VADER_ARRAY_KIND_BOXED, 27u);
-	vader_array_box_slots(_a8_arr->buf)[vader_array_offset(_a8_arr) + 1u] = vader_ref_box(l0);
-	vader_array_box_slots(_a8_arr->buf)[vader_array_offset(_a8_arr) + 0u] = vader_ref_box(l5);
-	l0 = (void*) _a8_arr;
-	vader_array_t* _a9_slotarr = ((vader_array_t*) l0);
-	VADER_ARRAY_RESOLVE_BUF(_a9_slotarr)
-	VADER_ARRAY_CHECK_INDEX(_a9_slotarr, INT32_C(1))
-	t1 = vader_array_ref_load_box(_a9_slotarr->buf, vader_array_offset(_a9_slotarr) + (size_t) INT32_C(1));
-	l7 = std_core$Display$to_string$$dispatch(t1);
-	l1 = (int64_t) vader_string_byte_len(l7);
+	vader_struct_snippet$Box__snippet_Color_t* _a3_obj = (vader_struct_snippet$Box__snippet_Color_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Box__snippet_Color_t));
+	vader_obj_header_init(_a3_obj, 6u);
+	_a3_obj->f_value = (uint8_t) 9;
+	l0 = (void*) _a3_obj;
+	vader_array_t* _a4_arr = vader_array_new(26u, 2u, VADER_ARRAY_KIND_BOXED, 27u);
+	vader_array_box_slots(_a4_arr->buf)[vader_array_offset(_a4_arr) + 1u] = vader_ref_box(l0);
+	vader_array_box_slots(_a4_arr->buf)[vader_array_offset(_a4_arr) + 0u] = vader_ref_box(l8);
+	l0 = (void*) _a4_arr;
+	vader_array_t* _a5_slotarr = ((vader_array_t*) l0);
+	VADER_ARRAY_RESOLVE_BUF(_a5_slotarr)
+	VADER_ARRAY_CHECK_INDEX(_a5_slotarr, INT32_C(1))
+	t1 = vader_array_ref_load_box(_a5_slotarr->buf, vader_array_offset(_a5_slotarr) + (size_t) INT32_C(1));
+	l5 = std_core$Display$to_string$$dispatch(t1);
+	l1 = (int64_t) vader_string_byte_len(l5);
 	l0 = (void*) vader_buffer_new((size_t) (INT64_C(6) + l1));
 	l1 = INT64_C(0);
-	l1 = std_core$write_string_at(l0, l1, l7);
+	l1 = std_core$write_string_at(l0, l1, l5);
 	l1 = std_core$write_string_at(l0, l1, 1u);
-	l4 = (l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 6u);
+	l4 = (l8 != NULL && ((vader_obj_header_t*) l8)->type_index == 6u);
 	l1 = std_core$write_bool(l0, l1, l4);
 	t0 = std_core$finish_buffer(l0, l1);
 	std_console$println__string(t0);
@@ -1119,7 +1105,7 @@ static int64_t snippet$as_int__snippet_HttpStatus(uint8_t l0) {
 	vader_array_t* _a0_slotarr = ((vader_array_t*) l1);
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 	VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l2)
-	t0 = vader_box_i32(13u, ((uint16_t*) _a0_slotarr->buf->slots)[vader_array_offset(_a0_slotarr) + (size_t) l2]);
+	t0 = vader_box_i32(14u, ((uint16_t*) _a0_slotarr->buf->slots)[vader_array_offset(_a0_slotarr) + (size_t) l2]);
 	t1 = ((uint16_t) t0.payload.i);
 	return ((int64_t) (uint16_t) t1);
 }
@@ -1146,7 +1132,7 @@ static vader_string_t snippet$pair__snippet_HttpStatus__snippet_Color(uint8_t l0
 	vader_array_t* _a0_slotarr = ((vader_array_t*) l4);
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 	VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l5)
-	t0 = vader_box_i32(13u, ((uint16_t*) _a0_slotarr->buf->slots)[vader_array_offset(_a0_slotarr) + (size_t) l5]);
+	t0 = vader_box_i32(14u, ((uint16_t*) _a0_slotarr->buf->slots)[vader_array_offset(_a0_slotarr) + (size_t) l5]);
 	t1 = ((uint16_t) t0.payload.i);
 	l5 = ((int64_t) (uint16_t) t1);
 	l3 = std_core$write_int(l2, l3, l5);
@@ -1155,6 +1141,34 @@ static vader_string_t snippet$pair__snippet_HttpStatus__snippet_Color(uint8_t l0
 	l3 = std_core$write_int(l2, l3, l5);
 	t2 = std_core$finish_buffer(l2, l3);
 	{ vader_string_t __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
+}
+
+static void* std_collections$Map__snippet_HttpStatus__string$$empty(void) {
+	void* l0 = NULL;
+	void* l1 = NULL;
+	void* l2 = NULL;
+	void* t0 = NULL;
+	static const vader_gc_shape_t gc_shape = { .nraw = 4u };
+	void* gc_roots[4] = { &l0, &l1, &l2, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
+	vader_gc_top = &gc_frame;
+	vader_array_t* _a0_arr = vader_array_new(20u, 0u, VADER_ARRAY_KIND_U8, 3u);
+	l0 = (void*) _a0_arr;
+	vader_array_t* _a1_arr = vader_array_new(23u, 0u, VADER_ARRAY_KIND_BOXED, 4u);
+	l1 = (void*) _a1_arr;
+	vader_array_t* _a2_arr = vader_array_new(25u, 0u, VADER_ARRAY_KIND_I32, 2u);
+	l2 = (void*) _a2_arr;
+	vader_struct_std_collections$Map__snippet_HttpStatus__string_t* _a3_obj = (vader_struct_std_collections$Map__snippet_HttpStatus__string_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__snippet_HttpStatus__string_t));
+	vader_obj_header_init(_a3_obj, 8u);
+	_a3_obj->f_ekeys = l0;
+	_a3_obj->f_evals = l1;
+	_a3_obj->f_index = l2;
+	_a3_obj->f_mask = INT64_C(0);
+	_a3_obj->f_grow_at = INT64_C(0);
+	_a3_obj->f_size = INT64_C(0);
+	_a3_obj->f_tombs = INT64_C(0);
+	t0 = (void*) _a3_obj;
+	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1) {
@@ -1501,12 +1515,12 @@ static void* std_core$utf8_encode(uint32_t l0) {
 	t0 = ((int32_t) (uint32_t) l0);
 	l1 = (uint32_t) (int32_t) t0;
 	if ((l1 < INT32_C(128))) {
-		vader_array_t* _a0_arr = vader_array_new(19u, 1u, VADER_ARRAY_KIND_U8, 3u);
+		vader_array_t* _a0_arr = vader_array_new(20u, 1u, VADER_ARRAY_KIND_U8, 3u);
 		((uint8_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (uint8_t) (((int32_t) (uint32_t) l1) & INT32_C(255));
 		t1 = (void*) _a0_arr;
 		{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_array_t* _a1_arr = vader_array_new(19u, 0u, VADER_ARRAY_KIND_U8, 3u);
+	vader_array_t* _a1_arr = vader_array_new(20u, 0u, VADER_ARRAY_KIND_U8, 3u);
 	l2 = (void*) _a1_arr;
 	if ((l1 < INT32_C(2048))) {
 		l3 = (l1 >> INT32_C(6));
@@ -2678,20 +2692,20 @@ static vader_string_t std_core$Display$to_string$$dispatch(vader_box_t recv) {
 	switch (recv.tag) {
 		case 5u: return snippet$Box$std_core$Display$to_string__snippet_Direction(recv.payload.obj);
 		case 6u: return snippet$Box$std_core$Display$to_string__snippet_Color(recv.payload.obj);
-		case 11u: return std_core$i8$Display$to_string(((int8_t) recv.payload.i));
-		case 12u: return std_core$i16$Display$to_string(((int16_t) recv.payload.i));
+		case 12u: return std_core$i8$Display$to_string(((int8_t) recv.payload.i));
+		case 13u: return std_core$i16$Display$to_string(((int16_t) recv.payload.i));
 		case 2u: return std_core$i32$Display$to_string(((int32_t) recv.payload.i));
 		case 7u: return std_core$i64$Display$to_string(((int64_t) recv.payload.i));
 		case 3u: return std_core$u8$Display$to_string(((uint8_t) recv.payload.i));
-		case 13u: return std_core$u16$Display$to_string(((uint16_t) recv.payload.i));
-		case 14u: return std_core$u32$Display$to_string(((uint32_t) recv.payload.i));
-		case 9u: return std_core$u64$Display$to_string(((uint64_t) recv.payload.i));
-		case 10u: return std_core$bool$Display$to_string(recv.payload.b);
-		case 15u: return std_core$char$Display$to_string(((uint32_t) recv.payload.i));
+		case 14u: return std_core$u16$Display$to_string(((uint16_t) recv.payload.i));
+		case 15u: return std_core$u32$Display$to_string(((uint32_t) recv.payload.i));
+		case 10u: return std_core$u64$Display$to_string(((uint64_t) recv.payload.i));
+		case 11u: return std_core$bool$Display$to_string(recv.payload.b);
+		case 16u: return std_core$char$Display$to_string(((uint32_t) recv.payload.i));
 		case 4u: return std_core$string$Display$to_string(recv.payload.s);
 		case 0u: return std_core$null$Display$to_string(recv);
-		case 16u: return std_core$f32$Display$to_string(((float) recv.payload.f));
-		case 17u: return std_core$f64$Display$to_string(((double) recv.payload.f));
+		case 17u: return std_core$f32$Display$to_string(((float) recv.payload.f));
+		case 18u: return std_core$f64$Display$to_string(((double) recv.payload.f));
 		default: vader_unreachable("vtable miss in std_core$Display.to_string");
 	}
 	vader_unreachable("vtable miss in std_core$Display.to_string");

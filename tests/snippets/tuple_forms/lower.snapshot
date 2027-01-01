@@ -261,15 +261,7 @@
           __off_26 = std.core.write_int(__buf_25, __off_26, r)
           std.core.finish_buffer(__buf_25, __off_26)
       } :string)
-      m: Map<string, i32> = Map<string, i32> {
-          .ekeys = [] :string[*],
-          .evals = [] :i32[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      m: Map<string, i32> = std_collections$Map__string__i32$$empty()
       std.collections.Map<string, i32>.set_at(m, "k", 1)
       z: i32 = 0
       {
@@ -441,6 +433,17 @@
       std_core$Intrinsic$buffer_write_string(buf, c2, p3)
       std_core$Intrinsic$buffer_write_string(buf, c3, p4)
       std_core$Intrinsic$buffer_intern_string(buf, c4)
+  }
+  std_collections$Map__string__i32$$empty :: fn() -> Map<string, i32> {
+      Map<string, i32> {
+          .ekeys = [] :string[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
   }
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)

@@ -2,15 +2,7 @@
 
 ## snippet
   snippet.main :: fn() -> i32 {  // snippet$main
-      mu8: Map<string, u8> = Map<string, u8> {
-          .ekeys = [] :string[*],
-          .evals = [] :u8[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      mu8: Map<string, u8> = std_collections$Map__string__u8$$empty()
       std.collections.Map<string, u8>.set_at(mu8, "x", u8(200))
       std.collections.Map<string, u8>.set_at(mu8, "y", u8(7))
       vx: null | u8 = std.collections.Map<string, u8>.at(mu8, "x")
@@ -29,15 +21,7 @@
               std.core.finish_buffer(__buf_2, __off_3)
           } :string)
       }
-      mbool: Map<string, bool> = Map<string, bool> {
-          .ekeys = [] :string[*],
-          .evals = [] :bool[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      mbool: Map<string, bool> = std_collections$Map__string__bool$$empty()
       std.collections.Map<string, bool>.set_at(mbool, "t", true)
       std.collections.Map<string, bool>.set_at(mbool, "f", false)
       vt: bool | null = std.collections.Map<string, bool>.at(mbool, "t")
@@ -55,15 +39,7 @@
               std.core.finish_buffer(__buf_4, __off_5)
           } :string)
       }
-      mchar: Map<string, char> = Map<string, char> {
-          .ekeys = [] :string[*],
-          .evals = [] :char[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      mchar: Map<string, char> = std_collections$Map__string__char$$empty()
       std.collections.Map<string, char>.set_at(mchar, "first", 'A')
       std.collections.Map<string, char>.set_at(mchar, "accent", '\u{e9}')
       vc: char | null = std.collections.Map<string, char>.at(mchar, "first")
@@ -72,15 +48,7 @@
       } else {
           std.console.println<string>(concat_4("char first=", std.core.char.to_string(char(vc)), " accent=", @vcall(std.core.Display.to_string, std.collections.Map<string, char>.at(mchar, "accent"))))
       }
-      mf32: Map<string, f32> = Map<string, f32> {
-          .ekeys = [] :string[*],
-          .evals = [] :f32[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      mf32: Map<string, f32> = std_collections$Map__string__f32$$empty()
       std.collections.Map<string, f32>.set_at(mf32, "pi", f32(3.5))
       vp: f32 | null = std.collections.Map<string, f32>.at(mf32, "pi")
       if vp is null {
@@ -88,15 +56,7 @@
       } else {
           std.console.println<string>(concat_2("f32 pi=", std.core.f32.to_string(f32(vp))))
       }
-      mf64: Map<string, f64> = Map<string, f64> {
-          .ekeys = [] :string[*],
-          .evals = [] :f64[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      mf64: Map<string, f64> = std_collections$Map__string__f64$$empty()
       std.collections.Map<string, f64>.set_at(mf64, "e", 2.25)
       ve: f64 | null = std.collections.Map<string, f64>.at(mf64, "e")
       if ve is null {
@@ -104,15 +64,7 @@
       } else {
           std.console.println<string>(concat_2("f64 e=", std.core.f64.to_string(f64(ve))))
       }
-      mi16: Map<string, i16> = Map<string, i16> {
-          .ekeys = [] :string[*],
-          .evals = [] :i16[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      mi16: Map<string, i16> = std_collections$Map__string__i16$$empty()
       std.collections.Map<string, i16>.set_at(mi16, "neg", i16(-1000))
       vn: i16 | null = std.collections.Map<string, i16>.at(mi16, "neg")
       if vn is null {
@@ -126,15 +78,7 @@
               std.core.finish_buffer(__buf_6, __off_7)
           } :string)
       }
-      mu16: Map<string, u16> = Map<string, u16> {
-          .ekeys = [] :string[*],
-          .evals = [] :u16[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      mu16: Map<string, u16> = std_collections$Map__string__u16$$empty()
       std.collections.Map<string, u16>.set_at(mu16, "big", u16(50000))
       vb: null | u16 = std.collections.Map<string, u16>.at(mu16, "big")
       if vb is null {
@@ -148,15 +92,7 @@
               std.core.finish_buffer(__buf_8, __off_9)
           } :string)
       }
-      mi64: Map<string, i64> = Map<string, i64> {
-          .ekeys = [] :string[*],
-          .evals = [] :i64[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      mi64: Map<string, i64> = std_collections$Map__string__i64$$empty()
       huge: i64 = 9000000000
       std.collections.Map<string, i64>.set_at(mi64, "huge", huge)
       vh: i64 | null = std.collections.Map<string, i64>.at(mi64, "huge")
@@ -185,6 +121,39 @@
       }
       return 0
   }
+  std_collections$Map__string__u8$$empty :: fn() -> Map<string, u8> {
+      Map<string, u8> {
+          .ekeys = [] :string[*],
+          .evals = [] :u8[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+  }
+  std_collections$Map__string__bool$$empty :: fn() -> Map<string, bool> {
+      Map<string, bool> {
+          .ekeys = [] :string[*],
+          .evals = [] :bool[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+  }
+  std_collections$Map__string__char$$empty :: fn() -> Map<string, char> {
+      Map<string, char> {
+          .ekeys = [] :string[*],
+          .evals = [] :char[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+  }
   concat_4 :: fn(p0: string, p1: string, p2: string, p3: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
@@ -197,6 +166,17 @@
       std_core$Intrinsic$buffer_write_string(buf, c2, p3)
       std_core$Intrinsic$buffer_intern_string(buf, c3)
   }
+  std_collections$Map__string__f32$$empty :: fn() -> Map<string, f32> {
+      Map<string, f32> {
+          .ekeys = [] :string[*],
+          .evals = [] :f32[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+  }
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
@@ -204,6 +184,50 @@
       std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  std_collections$Map__string__f64$$empty :: fn() -> Map<string, f64> {
+      Map<string, f64> {
+          .ekeys = [] :string[*],
+          .evals = [] :f64[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+  }
+  std_collections$Map__string__i16$$empty :: fn() -> Map<string, i16> {
+      Map<string, i16> {
+          .ekeys = [] :string[*],
+          .evals = [] :i16[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+  }
+  std_collections$Map__string__u16$$empty :: fn() -> Map<string, u16> {
+      Map<string, u16> {
+          .ekeys = [] :string[*],
+          .evals = [] :u16[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+  }
+  std_collections$Map__string__i64$$empty :: fn() -> Map<string, i64> {
+      Map<string, i64> {
+          .ekeys = [] :string[*],
+          .evals = [] :i64[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
   }
   std_core$Runtime$panic :: fn(msg: string) -> void
 

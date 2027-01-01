@@ -38,15 +38,7 @@
           __off_5 = std.core.write_bool(__buf_4, __off_5, true)
           std.core.finish_buffer(__buf_4, __off_5)
       } :string)
-      by_color: Map<Color, i32> = Map<Color, i32> {
-          .ekeys = [] :Color[*],
-          .evals = [] :i32[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      by_color: Map<Color, i32> = std_collections$Map__snippet_Color__i32$$empty()
       std.collections.Map<Color, i32>.set_at(by_color, Color(0), 1)
       std.collections.Map<Color, i32>.set_at(by_color, Color(2), 3)
       std.console.println<string>({
@@ -68,15 +60,7 @@
           } :i32)
           std.core.finish_buffer(__buf_9, __off_10)
       } :string)
-      by_status: Map<HttpStatus, string> = Map<HttpStatus, string> {
-          .ekeys = [] :HttpStatus[*],
-          .evals = [] :string[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      by_status: Map<HttpStatus, string> = std_collections$Map__snippet_HttpStatus__string$$empty()
       std.collections.Map<HttpStatus, string>.set_at(by_status, HttpStatus(1), "gone")
       std.collections.Map<HttpStatus, string>.set_at(by_status, HttpStatus(0), "here")
       std.collections.Map<HttpStatus, string>.set_at(by_status, HttpStatus(1), "missing")
@@ -106,15 +90,7 @@
           __off_18 = std.core.write_bool(__buf_17, __off_18, snippet.same_through_trait(Color(0), Color(2)))
           std.core.finish_buffer(__buf_17, __off_18)
       } :string)
-      walked: Map<Color, i32> = Map<Color, i32> {
-          .ekeys = [] :Color[*],
-          .evals = [] :i32[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      walked: Map<Color, i32> = std_collections$Map__snippet_Color__i32$$empty()
       {
           __for_v_21: u8 = 0
           for __for_v_21 <= u8(2) {
@@ -163,6 +139,28 @@
   __lambda_env_snippet_1 :: struct { cap_0: Color }
   __lambda_snippet_0 :: fn(__env_0: __lambda_env_snippet_1, x: Color) -> bool {
       x == __env_0.cap_0
+  }
+  std_collections$Map__snippet_Color__i32$$empty :: fn() -> Map<Color, i32> {
+      Map<Color, i32> {
+          .ekeys = [] :Color[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+  }
+  std_collections$Map__snippet_HttpStatus__string$$empty :: fn() -> Map<HttpStatus, string> {
+      Map<HttpStatus, string> {
+          .ekeys = [] :HttpStatus[*],
+          .evals = [] :string[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
   }
   std_core$Runtime$panic :: fn(msg: string) -> void
   concat_2 :: fn(p0: string, p1: string) -> string {

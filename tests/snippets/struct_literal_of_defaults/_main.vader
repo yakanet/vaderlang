@@ -1,0 +1,95 @@
+// A literal that names no field is built by one function per struct instance when
+// its defaults hold several arrays: `build` calls `Basket$$empty` twice, and that
+// one calls the one of `Map`. Each call gives a value of its own, and the instances
+// over references share a function (`Shelf<Fruit>`, `Shelf<Tool>`) where one over a
+// scalar has its own (`Shelf<i32>`).
+//
+// The others stay in place: `Point`, which holds no array and may live on the stack,
+// `Journal`, whose default runs code, `Ledger`, whose default is converted by an
+// `into`, and the constant `EMPTY`, which is data.
+
+module "snippet"
+
+import "std/collections"
+import "std/console"
+
+Fruit :: struct { name: string }
+Tool  :: struct { weight: i32 }
+
+Point :: struct {
+    x: i32 = 1
+    y: i32 = 2
+}
+
+Basket :: struct {
+    names:  string[*] = []
+    counts: Map<string, i32> = Map<string, i32> {}
+    at:     Point = Point {}
+}
+
+Shelf :: struct<T> {
+    items: T[*] = []
+    spare: T[*] = []
+}
+
+opened :: fn() -> i32 {
+    println("opened")
+    return 7
+}
+
+Journal :: struct {
+    lines:  string[*] = []
+    drafts: string[*] = []
+    number: i32 = opened()
+}
+
+Title :: struct { text: string }
+
+string implements Into<Title> {
+    into :: fn(self) -> Title {
+        println("titled")
+        return Title { .text = self }
+    }
+}
+
+Ledger :: struct {
+    lines:  string[*] = []
+    drafts: string[*] = []
+    title:  Title = "untitled"
+}
+
+Limits :: struct {
+    low:  i32[] = []
+    high: i32[] = []
+}
+
+EMPTY :: Limits {}
+
+build :: fn() -> i32 {
+    a :: Basket {}
+    b :: Basket {}
+    a.names.push("apple")
+    a.counts["apple"] = 3
+    a.at.x = 10
+    println("${a.names.len()} ${a.counts.len()} ${a.at.x}")
+    println("${b.names.len()} ${b.counts.len()} ${b.at.x}")
+    return a.at.x + b.at.x
+}
+
+main :: fn() -> i32 {
+    println("${build()}")
+    fruits :: Shelf<Fruit> {}
+    tools :: Shelf<Tool> {}
+    numbers :: Shelf<i32> {}
+    fruits.items.push(Fruit { .name = "pear" })
+    tools.spare.push(Tool { .weight = 4 })
+    numbers.items.push(5)
+    println("${fruits.items[0].name} ${tools.spare[0].weight} ${numbers.items[0]}")
+    println("${fruits.spare.len()} ${tools.items.len()} ${numbers.spare.len()}")
+    journal :: Journal {}
+    println("${journal.number} ${journal.lines.len()}")
+    ledger :: Ledger {}
+    println("${ledger.title.text} ${ledger.lines.len()}")
+    println("${EMPTY.low.len()}")
+    return 0
+}

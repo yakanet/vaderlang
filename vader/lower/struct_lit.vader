@@ -15,6 +15,10 @@ import "toolchain/span"
 import "std/abort"
 
 lower_struct_lit :: fn(ctx: FnLowerCtx, lit: StructLitExpr, type: Type) -> LoweredExpr {
+    shared :: shared_empty_literal(ctx, lit, type)
+    if shared != null {
+        return shared
+    }
     // Index the literal's provided values by name so we can walk the
     // struct decl in declaration order ; this yields a canonical field
     // ordering even when the source literal reorders

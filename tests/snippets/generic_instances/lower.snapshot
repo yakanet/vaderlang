@@ -298,17 +298,7 @@
   }
   snippet.Counts :: struct { by_name: Map<string, i32> }  // snippet$Counts
   snippet.map_field_and_generic_param :: fn() -> i32 {  // snippet$map_field_and_generic_param
-      c: Counts = Counts {
-          .by_name = Map<string, i32> {
-              .ekeys = [] :string[*],
-              .evals = [] :i32[*],
-              .index = [] :i32[*],
-              .mask = i64(0),
-              .grow_at = i64(0),
-              .size = i64(0),
-              .tombs = i64(0),
-          },
-      }
+      c: Counts = Counts { .by_name = std_collections$Map__string__i32$$empty() }
       std.collections.Map<string, i32>.set_at(c.by_name, "x", 7)
       v: i32 = {
           __fallback_0: i32 | null = std.collections.Map<string, i32>.at(c.by_name, "x")
@@ -640,6 +630,17 @@
   }
   snippet.Holder<Origin> :: struct { v: AnyObject }  // snippet$Holder__snippet_Origin
   snippet.Wrapped<AnyObject> :: struct { value: AnyObject }  // snippet$Wrapped__AnyObject
+  std_collections$Map__string__i32$$empty :: fn() -> Map<string, i32> {
+      Map<string, i32> {
+          .ekeys = [] :string[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+  }
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

@@ -5,27 +5,27 @@ type 2 scalar i32
 type 3 scalar u8
 type 4 scalar i64
 type 5 scalar string
-type 6 struct std_core$Buffer {  }
-type 7 scalar u64
-type 8 array 3
-type 9 struct snippet_codes$Info { id:5,message:5 }
-type 10 union any 11,12,13
-type 11 nominal snippet_failures$FailureCode u8
-type 12 struct snippet_failures$FailureMessage { text:5 }
-type 13 struct snippet_failures$Found { id:2 }
-type 14 struct snippet_palette$Shade { name:5,level:2 }
-type 15 struct std_collections$Map__snippet_alpha_Status__i64 { ekeys:19,evals:20,index:22,mask:4,grow_at:4,size:4,tombs:4 }
-type 16 union any 4,0
-type 17 struct std_collections$Map__snippet_beta_Status__i64 { ekeys:19,evals:20,index:22,mask:4,grow_at:4,size:4,tombs:4 }
+type 6 struct std_collections$Map__snippet_alpha_Status__i64 { ekeys:19,evals:20,index:22,mask:4,grow_at:4,size:4,tombs:4 }
+type 7 struct std_collections$Map__snippet_beta_Status__i64 { ekeys:19,evals:20,index:22,mask:4,grow_at:4,size:4,tombs:4 }
+type 8 struct std_core$Buffer {  }
+type 9 scalar u64
+type 10 array 3
+type 11 struct snippet_codes$Info { id:5,message:5 }
+type 12 union any 13,14,15
+type 13 nominal snippet_failures$FailureCode u8
+type 14 struct snippet_failures$FailureMessage { text:5 }
+type 15 struct snippet_failures$Found { id:2 }
+type 16 struct snippet_palette$Shade { name:5,level:2 }
+type 17 union any 4,0
 type 18 scalar bool
-type 19 array* 3 8
+type 19 array* 3 10
 type 20 array* 4 21
 type 21 array 4
 type 22 array* 2 23
 type 23 array 2
-type 24 array 14
-type 25 array 9
-type 26 union any 11,12
+type 24 array 16
+type 25 array 11
+type 26 union any 13,14
 string 0 " "
 string 1 ": "
 string 2 "a"
@@ -45,23 +45,23 @@ string 15 "X0002"
 string 16 "second"
 string 17 "red"
 string 18 "blue"
-data 0 structs 9 2 2 strref 13 strref 14 strref 15 strref 16
-data 1 structs 14 2 2 strref 17 i32 03000000 strref 18 i32 07000000
-import 0 bytes std_core$Runtime$bytes service=bytes result_type=8 param_types=5 param_c_out= param_by_address= (string) -> ref
-import 1 extern :write system_posix$write$extern_import result_type=4 param_types=2,8,7 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+data 0 structs 11 2 2 strref 13 strref 14 strref 15 strref 16
+data 1 structs 16 2 2 strref 17 i32 03000000 strref 18 i32 07000000
+import 0 bytes std_core$Runtime$bytes service=bytes result_type=10 param_types=5 param_c_out= param_by_address= (string) -> ref
+import 1 extern :write system_posix$write$extern_import result_type=4 param_types=2,10,9 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
 import 2 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
 import 3 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
-impl 15 std_core$Index
-impl 15 std_core$IndexSet
-impl 17 std_core$Index
-impl 17 std_core$IndexSet
-impl 6 std_core$ByteAccess
-impl 11 std_core$Equals
-impl 11 std_core$Hash
-impl 15 std_core$Into
-impl 15 std_core$Contains
-impl 17 std_core$Into
-impl 17 std_core$Contains
+impl 6 std_core$Index
+impl 6 std_core$IndexSet
+impl 7 std_core$Index
+impl 7 std_core$IndexSet
+impl 6 std_core$Into
+impl 6 std_core$Contains
+impl 7 std_core$Into
+impl 7 std_core$Contains
+impl 8 std_core$ByteAccess
+impl 13 std_core$Equals
+impl 13 std_core$Hash
 export main 4
 
 fn 0 snippet$variant_data_through_namespace_alias () -> void
@@ -79,7 +79,7 @@ fn 0 snippet$variant_data_through_namespace_alias () -> void
   local.get 1   ; $cast_2
   array.get 24   ; snippet_palette$Shade[]
   local.tee 0   ; $data_const_0
-  struct.get 14 0   ; snippet_palette$Shade.name
+  struct.get 16 0   ; snippet_palette$Shade.name
   ref.cast 5   ; string
   local.tee 2   ; __p_0
   string.byte_len
@@ -94,27 +94,27 @@ fn 0 snippet$variant_data_through_namespace_alias () -> void
   local.get 3   ; __buf_1
   local.get 1   ; $cast_2
   local.get 2   ; __p_0
-  call 10   ; std_core$write_string_at
+  call 12   ; std_core$write_string_at
   local.set 1   ; $cast_2
   local.get 3   ; __buf_1
   local.get 1   ; $cast_2
   string.const 0   ; " "
-  call 10   ; std_core$write_string_at
+  call 12   ; std_core$write_string_at
   local.set 1   ; $cast_2
   local.get 0   ; $data_const_0
-  struct.get 14 1   ; snippet_palette$Shade.level
+  struct.get 16 1   ; snippet_palette$Shade.level
   ref.cast 2   ; i32
   i32.to_i64
   local.set 4   ; $cast_18
   local.get 3   ; __buf_1
   local.get 1   ; $cast_2
   local.get 4   ; $cast_18
-  call 11   ; std_core$write_int
+  call 13   ; std_core$write_int
   local.set 1   ; $cast_2
   local.get 3   ; __buf_1
   local.get 1   ; $cast_2
-  call 9   ; std_core$finish_buffer
-  call 31   ; std_console$println__string
+  call 11   ; std_core$finish_buffer
+  call 33   ; std_console$println__string
   return
 end
 
@@ -134,7 +134,7 @@ fn 1 snippet$enum_variant_data_cross_module () -> void
   local.get 1   ; $data_const_2
   local.get 2   ; $cast_3
   array.get 25   ; snippet_codes$Info[]
-  struct.get 9 0   ; snippet_codes$Info.id
+  struct.get 11 0   ; snippet_codes$Info.id
   ref.cast 5   ; string
   local.set 3   ; $field_5
   data.const 0 25   ; pool[0] snippet_codes$Info[]
@@ -145,14 +145,14 @@ fn 1 snippet$enum_variant_data_cross_module () -> void
   local.get 1   ; $data_const_2
   local.get 2   ; $cast_3
   array.get 25   ; snippet_codes$Info[]
-  struct.get 9 1   ; snippet_codes$Info.message
+  struct.get 11 1   ; snippet_codes$Info.message
   ref.cast 5   ; string
   local.set 4   ; $field_10
   local.get 3   ; $field_5
   string.const 1   ; ": "
   local.get 4   ; $field_10
   call 7   ; concat_3
-  call 31   ; std_console$println__string
+  call 33   ; std_console$println__string
   data.const 0 25   ; pool[0] snippet_codes$Info[]
   local.set 1   ; $data_const_2
   local.get 0   ; c
@@ -161,15 +161,15 @@ fn 1 snippet$enum_variant_data_cross_module () -> void
   local.get 1   ; $data_const_2
   local.get 2   ; $cast_3
   array.get 25   ; snippet_codes$Info[]
-  struct.get 9 0   ; snippet_codes$Info.id
+  struct.get 11 0   ; snippet_codes$Info.id
   ref.cast 5   ; string
-  call 31   ; std_console$println__string
+  call 33   ; std_console$println__string
   string.const 2   ; "a"
   string.const 3   ; "b"
-  struct.new_stack 9   ; snippet_codes$Info
-  struct.get 9 1   ; snippet_codes$Info.message
+  struct.new_stack 11   ; snippet_codes$Info
+  struct.get 11 1   ; snippet_codes$Info.message
   ref.cast 5   ; string
-  call 31   ; std_console$println__string
+  call 33   ; std_console$println__string
   return
 end
 
@@ -193,24 +193,24 @@ fn 2 snippet$enum_width_in_union_through_namespace_alias () -> void
     i32.lt
     if $L1 void
       local.get 0   ; k
-      call 13   ; snippet_failures$look_up
+      call 15   ; snippet_failures$look_up
       local.tee 2   ; __fallback_0
       local.set 3   ; got
       local.get 2   ; __fallback_0
       type_check 26   ; union
       if $L2 void
         local.get 3   ; got
-        type_check 12   ; snippet_failures$FailureMessage
+        type_check 14   ; snippet_failures$FailureMessage
         if $L3 void
           local.get 3   ; got
-          ref.cast 12   ; snippet_failures$FailureMessage
-          struct.get 12 0   ; snippet_failures$FailureMessage.text
+          ref.cast 14   ; snippet_failures$FailureMessage
+          struct.get 14 0   ; snippet_failures$FailureMessage.text
           ref.cast 5   ; string
           local.set 4   ; $field_12
           string.const 4   ; "message "
           local.get 4   ; $field_12
           call 8   ; concat_2
-          call 31   ; std_console$println__string
+          call 33   ; std_console$println__string
         else
           i64.const 25
           buffer.new
@@ -220,7 +220,7 @@ fn 2 snippet$enum_width_in_union_through_namespace_alias () -> void
           local.get 5   ; __buf_1
           local.get 6   ; __off_2
           string.const 5   ; "code "
-          call 10   ; std_core$write_string_at
+          call 12   ; std_core$write_string_at
           local.set 6   ; __off_2
           local.get 3   ; got
           ref.cast 3   ; u8
@@ -230,12 +230,12 @@ fn 2 snippet$enum_width_in_union_through_namespace_alias () -> void
           local.get 5   ; __buf_1
           local.get 6   ; __off_2
           local.get 7   ; $cast_23
-          call 11   ; std_core$write_int
+          call 13   ; std_core$write_int
           local.set 6   ; __off_2
           local.get 5   ; __buf_1
           local.get 6   ; __off_2
-          call 9   ; std_core$finish_buffer
-          call 31   ; std_console$println__string
+          call 11   ; std_core$finish_buffer
+          call 33   ; std_console$println__string
         end $L3
         local.get 0   ; k
         i32.const 1
@@ -244,7 +244,7 @@ fn 2 snippet$enum_width_in_union_through_namespace_alias () -> void
         br $L0
       end $L2
       local.get 2   ; __fallback_0
-      ref.cast 13   ; snippet_failures$Found
+      ref.cast 15   ; snippet_failures$Found
       local.set 1   ; got
       i64.const 26
       buffer.new
@@ -254,22 +254,22 @@ fn 2 snippet$enum_width_in_union_through_namespace_alias () -> void
       local.get 8   ; __buf_3
       local.get 9   ; __off_4
       string.const 6   ; "found "
-      call 10   ; std_core$write_string_at
+      call 12   ; std_core$write_string_at
       local.set 9   ; __off_4
       local.get 1   ; got
-      struct.get 13 0   ; snippet_failures$Found.id
+      struct.get 15 0   ; snippet_failures$Found.id
       ref.cast 2   ; i32
       i32.to_i64
       local.set 10   ; $cast_37
       local.get 8   ; __buf_3
       local.get 9   ; __off_4
       local.get 10   ; $cast_37
-      call 11   ; std_core$write_int
+      call 13   ; std_core$write_int
       local.set 9   ; __off_4
       local.get 8   ; __buf_3
       local.get 9   ; __off_4
-      call 9   ; std_core$finish_buffer
-      call 31   ; std_console$println__string
+      call 11   ; std_core$finish_buffer
+      call 33   ; std_console$println__string
       local.get 0   ; k
       i32.const 1
       i32.add
@@ -284,9 +284,8 @@ fn 3 snippet$generic_enum_same_name () -> void
   local __buf_0 ref
   local __off_1 i64
   local $call_6 i64
-  local $arr_15 ref
-  local $arr_16 ref
-  local $arr_25 ref
+  local by_beta ref
+  local __buf_5 ref
   local __fallback_2 any
   i64.const 41
   buffer.new
@@ -299,12 +298,12 @@ fn 3 snippet$generic_enum_same_name () -> void
   local.get 0   ; __buf_0
   local.get 1   ; __off_1
   local.get 2   ; $call_6
-  call 11   ; std_core$write_int
+  call 13   ; std_core$write_int
   local.set 1   ; __off_1
   local.get 0   ; __buf_0
   local.get 1   ; __off_1
   string.const 0   ; " "
-  call 10   ; std_core$write_string_at
+  call 12   ; std_core$write_string_at
   local.set 1   ; __off_1
   i32.const 0
   call 6   ; snippet$as_int__snippet_beta_Status
@@ -312,145 +311,119 @@ fn 3 snippet$generic_enum_same_name () -> void
   local.get 0   ; __buf_0
   local.get 1   ; __off_1
   local.get 2   ; $call_6
-  call 11   ; std_core$write_int
+  call 13   ; std_core$write_int
   local.set 1   ; __off_1
   local.get 0   ; __buf_0
   local.get 1   ; __off_1
-  call 9   ; std_core$finish_buffer
-  call 31   ; std_console$println__string
-  array.new 8 0   ; u8[]
+  call 11   ; std_core$finish_buffer
+  call 33   ; std_console$println__string
+  call 9   ; std_collections$Map__snippet_alpha_Status__i64$$empty
   local.set 0   ; __buf_0
-  array.new 21 0   ; i64[]
-  local.set 3   ; $arr_15
-  array.new 23 0   ; i32[]
-  local.set 4   ; $arr_16
-  local.get 0   ; __buf_0
-  local.get 3   ; $arr_15
-  local.get 4   ; $arr_16
-  i64.const 0
-  i64.const 0
-  i64.const 0
-  i64.const 0
-  struct.new 15   ; std_collections$Map__snippet_alpha_Status__i64
-  local.set 0   ; __buf_0
-  array.new 8 0   ; u8[]
-  local.set 3   ; $arr_15
-  array.new 21 0   ; i64[]
-  local.set 4   ; $arr_16
-  array.new 23 0   ; i32[]
-  local.set 5   ; $arr_25
-  local.get 3   ; $arr_15
-  local.get 4   ; $arr_16
-  local.get 5   ; $arr_25
-  i64.const 0
-  i64.const 0
-  i64.const 0
-  i64.const 0
-  struct.new 17   ; std_collections$Map__snippet_beta_Status__i64
-  local.set 3   ; $arr_15
+  call 10   ; std_collections$Map__snippet_beta_Status__i64$$empty
+  local.set 3   ; by_beta
   local.get 0   ; __buf_0
   i32.const 1
   i64.const 405
-  call 15   ; std_collections$Map$std_core$IndexSet$set_at__snippet_alpha_Status__i64
-  local.get 3   ; $arr_15
+  call 17   ; std_collections$Map$std_core$IndexSet$set_at__snippet_alpha_Status__i64
+  local.get 3   ; by_beta
   i32.const 1
   i64.const 1001
-  call 17   ; std_collections$Map$std_core$IndexSet$set_at__snippet_beta_Status__i64
+  call 19   ; std_collections$Map$std_core$IndexSet$set_at__snippet_beta_Status__i64
   i32.const 0
   call 6   ; snippet$as_int__snippet_beta_Status
   local.set 1   ; __off_1
-  local.get 3   ; $arr_15
+  local.get 3   ; by_beta
   i32.const 0
   local.get 1   ; __off_1
-  call 17   ; std_collections$Map$std_core$IndexSet$set_at__snippet_beta_Status__i64
+  call 19   ; std_collections$Map$std_core$IndexSet$set_at__snippet_beta_Status__i64
   i64.const 62
   buffer.new
-  local.set 4   ; $arr_16
+  local.set 4   ; __buf_5
   i64.const 0
   local.set 1   ; __off_1
   local.get 0   ; __buf_0
   i32.const 1
-  call 14   ; std_collections$Map$std_core$Index$at__snippet_alpha_Status__i64
-  local.tee 6   ; __fallback_2
+  call 16   ; std_collections$Map$std_core$Index$at__snippet_alpha_Status__i64
+  local.tee 5   ; __fallback_2
   type_check 0   ; null
   if $L0 void
     i64.const -1
     local.set 2   ; $call_6
   else
-    local.get 6   ; __fallback_2
+    local.get 5   ; __fallback_2
     ref.cast 4   ; i64
     local.set 2   ; $call_6
   end $L0
-  local.get 4   ; $arr_16
+  local.get 4   ; __buf_5
   local.get 1   ; __off_1
   local.get 2   ; $call_6
-  call 11   ; std_core$write_int
+  call 13   ; std_core$write_int
   local.set 1   ; __off_1
-  local.get 4   ; $arr_16
+  local.get 4   ; __buf_5
   local.get 1   ; __off_1
   string.const 0   ; " "
-  call 10   ; std_core$write_string_at
+  call 12   ; std_core$write_string_at
   local.set 1   ; __off_1
-  local.get 3   ; $arr_15
+  local.get 3   ; by_beta
   i32.const 1
-  call 16   ; std_collections$Map$std_core$Index$at__snippet_beta_Status__i64
-  local.tee 6   ; __fallback_2
+  call 18   ; std_collections$Map$std_core$Index$at__snippet_beta_Status__i64
+  local.tee 5   ; __fallback_2
   type_check 0   ; null
   if $L1 void
     i64.const -1
     local.set 2   ; $call_6
   else
-    local.get 6   ; __fallback_2
+    local.get 5   ; __fallback_2
     ref.cast 4   ; i64
     local.set 2   ; $call_6
   end $L1
-  local.get 4   ; $arr_16
+  local.get 4   ; __buf_5
   local.get 1   ; __off_1
   local.get 2   ; $call_6
-  call 11   ; std_core$write_int
+  call 13   ; std_core$write_int
   local.set 1   ; __off_1
-  local.get 4   ; $arr_16
+  local.get 4   ; __buf_5
   local.get 1   ; __off_1
   string.const 0   ; " "
-  call 10   ; std_core$write_string_at
+  call 12   ; std_core$write_string_at
   local.set 1   ; __off_1
-  local.get 3   ; $arr_15
+  local.get 3   ; by_beta
   i32.const 0
-  call 16   ; std_collections$Map$std_core$Index$at__snippet_beta_Status__i64
-  local.tee 6   ; __fallback_2
+  call 18   ; std_collections$Map$std_core$Index$at__snippet_beta_Status__i64
+  local.tee 5   ; __fallback_2
   type_check 0   ; null
   if $L2 void
     i64.const -1
     local.set 2   ; $call_6
   else
-    local.get 6   ; __fallback_2
+    local.get 5   ; __fallback_2
     ref.cast 4   ; i64
     local.set 2   ; $call_6
   end $L2
-  local.get 4   ; $arr_16
+  local.get 4   ; __buf_5
   local.get 1   ; __off_1
   local.get 2   ; $call_6
-  call 11   ; std_core$write_int
+  call 13   ; std_core$write_int
   local.set 1   ; __off_1
-  local.get 4   ; $arr_16
+  local.get 4   ; __buf_5
   local.get 1   ; __off_1
-  call 9   ; std_core$finish_buffer
-  call 31   ; std_console$println__string
+  call 11   ; std_core$finish_buffer
+  call 33   ; std_console$println__string
   return
 end
 
 fn 4 snippet$main () -> i32
   string.const 7   ; "-- variant_data_through_namespace_alias"
-  call 31   ; std_console$println__string
+  call 33   ; std_console$println__string
   call 0   ; snippet$variant_data_through_namespace_alias
   string.const 8   ; "-- enum_variant_data_cross_module"
-  call 31   ; std_console$println__string
+  call 33   ; std_console$println__string
   call 1   ; snippet$enum_variant_data_cross_module
   string.const 9   ; "-- enum_width_in_union_through_namespace_alias"
-  call 31   ; std_console$println__string
+  call 33   ; std_console$println__string
   call 2   ; snippet$enum_width_in_union_through_namespace_alias
   string.const 10   ; "-- generic_enum_same_name"
-  call 31   ; std_console$println__string
+  call 33   ; std_console$println__string
   call 3   ; snippet$generic_enum_same_name
   i32.const 0
   return
@@ -542,14 +515,56 @@ fn 8 concat_2 (string,string) -> string
   return
 end
 
-fn 9 std_core$finish_buffer (ref,i64) -> string
+fn 9 std_collections$Map__snippet_alpha_Status__i64$$empty () -> ref
+  local $arr_0 ref
+  local $arr_1 ref
+  local $arr_2 ref
+  array.new 10 0   ; u8[]
+  local.set 0   ; $arr_0
+  array.new 21 0   ; i64[]
+  local.set 1   ; $arr_1
+  array.new 23 0   ; i32[]
+  local.set 2   ; $arr_2
+  local.get 0   ; $arr_0
+  local.get 1   ; $arr_1
+  local.get 2   ; $arr_2
+  i64.const 0
+  i64.const 0
+  i64.const 0
+  i64.const 0
+  struct.new 6   ; std_collections$Map__snippet_alpha_Status__i64
+  return
+end
+
+fn 10 std_collections$Map__snippet_beta_Status__i64$$empty () -> ref
+  local $arr_0 ref
+  local $arr_1 ref
+  local $arr_2 ref
+  array.new 10 0   ; u8[]
+  local.set 0   ; $arr_0
+  array.new 21 0   ; i64[]
+  local.set 1   ; $arr_1
+  array.new 23 0   ; i32[]
+  local.set 2   ; $arr_2
+  local.get 0   ; $arr_0
+  local.get 1   ; $arr_1
+  local.get 2   ; $arr_2
+  i64.const 0
+  i64.const 0
+  i64.const 0
+  i64.const 0
+  struct.new 7   ; std_collections$Map__snippet_beta_Status__i64
+  return
+end
+
+fn 11 std_core$finish_buffer (ref,i64) -> string
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   buffer_to_string
   return
 end
 
-fn 10 std_core$write_string_at (ref,i64,string) -> i64
+fn 12 std_core$write_string_at (ref,i64,string) -> i64
   local $call_3 i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
@@ -564,7 +579,7 @@ fn 10 std_core$write_string_at (ref,i64,string) -> i64
   return
 end
 
-fn 11 std_core$write_int (ref,i64,i64) -> i64
+fn 13 std_core$write_int (ref,i64,i64) -> i64
   local neg bool
   local ndigits i64
   local m i64
@@ -678,19 +693,19 @@ fn 11 std_core$write_int (ref,i64,i64) -> i64
   return
 end
 
-fn 12 std_core$u8$Hash$hash (u8) -> u64
+fn 14 std_core$u8$Hash$hash (u8) -> u64
   local.get 0   ; arg 0
   u8.to_i64
   return
 end
 
-fn 13 snippet_failures$look_up (i32) -> any
+fn 15 snippet_failures$look_up (i32) -> any
   local.get 0   ; arg 0
   i32.const 0
   i32.eq
   if $L0 void
     i32.const 1
-    struct.new 13   ; snippet_failures$Found
+    struct.new 15   ; snippet_failures$Found
     return
   end $L0
   local.get 0   ; arg 0
@@ -699,47 +714,47 @@ fn 13 snippet_failures$look_up (i32) -> any
   if $L1 void
   else
     string.const 11   ; "gone"
-    struct.new 12   ; snippet_failures$FailureMessage
+    struct.new 14   ; snippet_failures$FailureMessage
     return
   end $L1
   i32.const 1
-  retag 11   ; snippet_failures$FailureCode
+  retag 13   ; snippet_failures$FailureCode
   return
 end
 
-fn 14 std_collections$Map$std_core$Index$at__snippet_alpha_Status__i64 (ref,u8) -> any
+fn 16 std_collections$Map$std_core$Index$at__snippet_alpha_Status__i64 (ref,u8) -> any
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 26   ; std_collections$get__snippet_alpha_Status__i64
+  call 28   ; std_collections$get__snippet_alpha_Status__i64
   return
 end
 
-fn 15 std_collections$Map$std_core$IndexSet$set_at__snippet_alpha_Status__i64 (ref,u8,i64) -> void
+fn 17 std_collections$Map$std_core$IndexSet$set_at__snippet_alpha_Status__i64 (ref,u8,i64) -> void
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   local.get 2   ; arg 2
-  call 24   ; std_collections$put__snippet_alpha_Status__i64
+  call 26   ; std_collections$put__snippet_alpha_Status__i64
   drop
   return
 end
 
-fn 16 std_collections$Map$std_core$Index$at__snippet_beta_Status__i64 (ref,u8) -> any
+fn 18 std_collections$Map$std_core$Index$at__snippet_beta_Status__i64 (ref,u8) -> any
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 27   ; std_collections$get__snippet_beta_Status__i64
+  call 29   ; std_collections$get__snippet_beta_Status__i64
   return
 end
 
-fn 17 std_collections$Map$std_core$IndexSet$set_at__snippet_beta_Status__i64 (ref,u8,i64) -> void
+fn 19 std_collections$Map$std_core$IndexSet$set_at__snippet_beta_Status__i64 (ref,u8,i64) -> void
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   local.get 2   ; arg 2
-  call 25   ; std_collections$put__snippet_beta_Status__i64
+  call 27   ; std_collections$put__snippet_beta_Status__i64
   drop
   return
 end
 
-fn 18 std_collections$first_slot (u64,i64) -> i64
+fn 20 std_collections$first_slot (u64,i64) -> i64
   local.get 0   ; arg 0
   u64.to_i64
   local.get 1   ; arg 1
@@ -747,7 +762,7 @@ fn 18 std_collections$first_slot (u64,i64) -> i64
   return
 end
 
-fn 19 std_collections$next_slot (i64,u64,i64) -> i64
+fn 21 std_collections$next_slot (i64,u64,i64) -> i64
   local $mul_4 i64
   local $cast_5 i64
   local.get 0   ; arg 0
@@ -767,7 +782,7 @@ fn 19 std_collections$next_slot (i64,u64,i64) -> i64
   return
 end
 
-fn 20 std_collections$rehash__snippet_alpha_Status__i64 (ref,i64) -> void
+fn 22 std_collections$rehash__snippet_alpha_Status__i64 (ref,i64) -> void
   local if_res i64
   local fresh ref
   local e i64
@@ -812,7 +827,7 @@ fn 20 std_collections$rehash__snippet_alpha_Status__i64 (ref,i64) -> void
   i64.const 0
   local.set 4   ; e
   local.get 0   ; arg 0
-  struct.get 15 5   ; std_collections$Map__snippet_alpha_Status__i64.size
+  struct.get 6 5   ; std_collections$Map__snippet_alpha_Status__i64.size
   ref.cast 4   ; i64
   local.set 5   ; __for_hi_1
   loop $L3 void
@@ -821,13 +836,13 @@ fn 20 std_collections$rehash__snippet_alpha_Status__i64 (ref,i64) -> void
     i64.lt
     if $L4 void
       local.get 0   ; arg 0
-      struct.get 15 0   ; std_collections$Map__snippet_alpha_Status__i64.ekeys
+      struct.get 6 0   ; std_collections$Map__snippet_alpha_Status__i64.ekeys
       local.get 4   ; e
       array.get 19   ; u8[*]
-      call 12   ; std_core$u8$Hash$hash
+      call 14   ; std_core$u8$Hash$hash
       local.tee 6   ; perturb
       local.get 2   ; if_res
-      call 18   ; std_collections$first_slot
+      call 20   ; std_collections$first_slot
       local.set 7   ; s
       loop $L5 void
         local.get 3   ; fresh
@@ -843,7 +858,7 @@ fn 20 std_collections$rehash__snippet_alpha_Status__i64 (ref,i64) -> void
           local.get 7   ; s
           local.get 6   ; perturb
           local.get 2   ; if_res
-          call 19   ; std_collections$next_slot
+          call 21   ; std_collections$next_slot
           local.set 7   ; s
           br $L5
         end $L6
@@ -866,10 +881,10 @@ fn 20 std_collections$rehash__snippet_alpha_Status__i64 (ref,i64) -> void
   end $L3
   local.get 0   ; arg 0
   local.get 3   ; fresh
-  struct.set 15 2   ; std_collections$Map__snippet_alpha_Status__i64.index
+  struct.set 6 2   ; std_collections$Map__snippet_alpha_Status__i64.index
   local.get 0   ; arg 0
   local.get 2   ; if_res
-  struct.set 15 3   ; std_collections$Map__snippet_alpha_Status__i64.mask
+  struct.set 6 3   ; std_collections$Map__snippet_alpha_Status__i64.mask
   local.get 1   ; arg 1
   i64.const 4
   i64.div
@@ -878,14 +893,14 @@ fn 20 std_collections$rehash__snippet_alpha_Status__i64 (ref,i64) -> void
   local.set 2   ; if_res
   local.get 0   ; arg 0
   local.get 2   ; if_res
-  struct.set 15 4   ; std_collections$Map__snippet_alpha_Status__i64.grow_at
+  struct.set 6 4   ; std_collections$Map__snippet_alpha_Status__i64.grow_at
   local.get 0   ; arg 0
   i64.const 0
-  struct.set 15 6   ; std_collections$Map__snippet_alpha_Status__i64.tombs
+  struct.set 6 6   ; std_collections$Map__snippet_alpha_Status__i64.tombs
   return
 end
 
-fn 21 std_collections$rehash__snippet_beta_Status__i64 (ref,i64) -> void
+fn 23 std_collections$rehash__snippet_beta_Status__i64 (ref,i64) -> void
   local if_res i64
   local fresh ref
   local e i64
@@ -930,7 +945,7 @@ fn 21 std_collections$rehash__snippet_beta_Status__i64 (ref,i64) -> void
   i64.const 0
   local.set 4   ; e
   local.get 0   ; arg 0
-  struct.get 17 5   ; std_collections$Map__snippet_beta_Status__i64.size
+  struct.get 7 5   ; std_collections$Map__snippet_beta_Status__i64.size
   ref.cast 4   ; i64
   local.set 5   ; __for_hi_1
   loop $L3 void
@@ -939,13 +954,13 @@ fn 21 std_collections$rehash__snippet_beta_Status__i64 (ref,i64) -> void
     i64.lt
     if $L4 void
       local.get 0   ; arg 0
-      struct.get 17 0   ; std_collections$Map__snippet_beta_Status__i64.ekeys
+      struct.get 7 0   ; std_collections$Map__snippet_beta_Status__i64.ekeys
       local.get 4   ; e
       array.get 19   ; u8[*]
-      call 12   ; std_core$u8$Hash$hash
+      call 14   ; std_core$u8$Hash$hash
       local.tee 6   ; perturb
       local.get 2   ; if_res
-      call 18   ; std_collections$first_slot
+      call 20   ; std_collections$first_slot
       local.set 7   ; s
       loop $L5 void
         local.get 3   ; fresh
@@ -961,7 +976,7 @@ fn 21 std_collections$rehash__snippet_beta_Status__i64 (ref,i64) -> void
           local.get 7   ; s
           local.get 6   ; perturb
           local.get 2   ; if_res
-          call 19   ; std_collections$next_slot
+          call 21   ; std_collections$next_slot
           local.set 7   ; s
           br $L5
         end $L6
@@ -984,10 +999,10 @@ fn 21 std_collections$rehash__snippet_beta_Status__i64 (ref,i64) -> void
   end $L3
   local.get 0   ; arg 0
   local.get 3   ; fresh
-  struct.set 17 2   ; std_collections$Map__snippet_beta_Status__i64.index
+  struct.set 7 2   ; std_collections$Map__snippet_beta_Status__i64.index
   local.get 0   ; arg 0
   local.get 2   ; if_res
-  struct.set 17 3   ; std_collections$Map__snippet_beta_Status__i64.mask
+  struct.set 7 3   ; std_collections$Map__snippet_beta_Status__i64.mask
   local.get 1   ; arg 1
   i64.const 4
   i64.div
@@ -996,14 +1011,14 @@ fn 21 std_collections$rehash__snippet_beta_Status__i64 (ref,i64) -> void
   local.set 2   ; if_res
   local.get 0   ; arg 0
   local.get 2   ; if_res
-  struct.set 17 4   ; std_collections$Map__snippet_beta_Status__i64.grow_at
+  struct.set 7 4   ; std_collections$Map__snippet_beta_Status__i64.grow_at
   local.get 0   ; arg 0
   i64.const 0
-  struct.set 17 6   ; std_collections$Map__snippet_beta_Status__i64.tombs
+  struct.set 7 6   ; std_collections$Map__snippet_beta_Status__i64.tombs
   return
 end
 
-fn 22 std_collections$grow_index__snippet_alpha_Status__i64 (ref) -> void
+fn 24 std_collections$grow_index__snippet_alpha_Status__i64 (ref) -> void
   local new_count i64
   local $mul_checked_5 i64
   local $mul_checked_7 i64
@@ -1011,7 +1026,7 @@ fn 22 std_collections$grow_index__snippet_alpha_Status__i64 (ref) -> void
   local.set 1   ; new_count
   loop $L0 void
     local.get 0   ; arg 0
-    struct.get 15 5   ; std_collections$Map__snippet_alpha_Status__i64.size
+    struct.get 6 5   ; std_collections$Map__snippet_alpha_Status__i64.size
     ref.cast 4   ; i64
     i64.const 4
     i64.checked_mul
@@ -1033,11 +1048,11 @@ fn 22 std_collections$grow_index__snippet_alpha_Status__i64 (ref) -> void
   end $L0
   local.get 0   ; arg 0
   local.get 1   ; new_count
-  call 20   ; std_collections$rehash__snippet_alpha_Status__i64
+  call 22   ; std_collections$rehash__snippet_alpha_Status__i64
   return
 end
 
-fn 23 std_collections$grow_index__snippet_beta_Status__i64 (ref) -> void
+fn 25 std_collections$grow_index__snippet_beta_Status__i64 (ref) -> void
   local new_count i64
   local $mul_checked_5 i64
   local $mul_checked_7 i64
@@ -1045,7 +1060,7 @@ fn 23 std_collections$grow_index__snippet_beta_Status__i64 (ref) -> void
   local.set 1   ; new_count
   loop $L0 void
     local.get 0   ; arg 0
-    struct.get 17 5   ; std_collections$Map__snippet_beta_Status__i64.size
+    struct.get 7 5   ; std_collections$Map__snippet_beta_Status__i64.size
     ref.cast 4   ; i64
     i64.const 4
     i64.checked_mul
@@ -1067,11 +1082,11 @@ fn 23 std_collections$grow_index__snippet_beta_Status__i64 (ref) -> void
   end $L0
   local.get 0   ; arg 0
   local.get 1   ; new_count
-  call 21   ; std_collections$rehash__snippet_beta_Status__i64
+  call 23   ; std_collections$rehash__snippet_beta_Status__i64
   return
 end
 
-fn 24 std_collections$put__snippet_alpha_Status__i64 (ref,u8,i64) -> bool
+fn 26 std_collections$put__snippet_alpha_Status__i64 (ref,u8,i64) -> bool
   local first_tomb i64
   local empty i64
   local perturb u64
@@ -1085,25 +1100,25 @@ fn 24 std_collections$put__snippet_alpha_Status__i64 (ref,u8,i64) -> bool
   i64.const -1
   local.set 4   ; empty
   local.get 0   ; arg 0
-  struct.get 15 2   ; std_collections$Map__snippet_alpha_Status__i64.index
+  struct.get 6 2   ; std_collections$Map__snippet_alpha_Status__i64.index
   array.len
   i64.const 0
   i64.gt
   if $L0 void
     local.get 1   ; arg 1
-    call 12   ; std_core$u8$Hash$hash
+    call 14   ; std_core$u8$Hash$hash
     local.set 5   ; perturb
     local.get 0   ; arg 0
-    struct.get 15 3   ; std_collections$Map__snippet_alpha_Status__i64.mask
+    struct.get 6 3   ; std_collections$Map__snippet_alpha_Status__i64.mask
     ref.cast 4   ; i64
     local.set 6   ; $field_13
     local.get 5   ; perturb
     local.get 6   ; $field_13
-    call 18   ; std_collections$first_slot
+    call 20   ; std_collections$first_slot
     local.set 6   ; $field_13
     loop $L1 void
       local.get 0   ; arg 0
-      struct.get 15 2   ; std_collections$Map__snippet_alpha_Status__i64.index
+      struct.get 6 2   ; std_collections$Map__snippet_alpha_Status__i64.index
       local.get 6   ; $field_13
       load_slot_i32
       local.tee 7   ; slot
@@ -1129,14 +1144,14 @@ fn 24 std_collections$put__snippet_alpha_Status__i64 (ref,u8,i64) -> bool
           i64.checked_sub
           local.set 8   ; ei
           local.get 0   ; arg 0
-          struct.get 15 0   ; std_collections$Map__snippet_alpha_Status__i64.ekeys
+          struct.get 6 0   ; std_collections$Map__snippet_alpha_Status__i64.ekeys
           local.get 8   ; ei
           array.get 19   ; u8[*]
           local.get 1   ; arg 1
           i32.eq
           if $L5 void
             local.get 0   ; arg 0
-            struct.get 15 1   ; std_collections$Map__snippet_alpha_Status__i64.evals
+            struct.get 6 1   ; std_collections$Map__snippet_alpha_Status__i64.evals
             local.get 8   ; ei
             local.get 2   ; arg 2
             store_slot_i64
@@ -1149,13 +1164,13 @@ fn 24 std_collections$put__snippet_alpha_Status__i64 (ref,u8,i64) -> bool
         u64.shr
         local.set 5   ; perturb
         local.get 0   ; arg 0
-        struct.get 15 3   ; std_collections$Map__snippet_alpha_Status__i64.mask
+        struct.get 6 3   ; std_collections$Map__snippet_alpha_Status__i64.mask
         ref.cast 4   ; i64
         local.set 9   ; $field_36
         local.get 6   ; $field_13
         local.get 5   ; perturb
         local.get 9   ; $field_36
-        call 19   ; std_collections$next_slot
+        call 21   ; std_collections$next_slot
         local.set 6   ; $field_13
         br $L1
       end $L2
@@ -1164,11 +1179,11 @@ fn 24 std_collections$put__snippet_alpha_Status__i64 (ref,u8,i64) -> bool
     local.set 4   ; empty
   end $L0
   local.get 0   ; arg 0
-  struct.get 15 5   ; std_collections$Map__snippet_alpha_Status__i64.size
+  struct.get 6 5   ; std_collections$Map__snippet_alpha_Status__i64.size
   ref.cast 4   ; i64
   local.set 6   ; $field_13
   local.get 0   ; arg 0
-  struct.get 15 0   ; std_collections$Map__snippet_alpha_Status__i64.ekeys
+  struct.get 6 0   ; std_collections$Map__snippet_alpha_Status__i64.ekeys
   array.len
   local.set 8   ; ei
   local.get 6   ; $field_13
@@ -1176,22 +1191,22 @@ fn 24 std_collections$put__snippet_alpha_Status__i64 (ref,u8,i64) -> bool
   i64.lt
   if $L6 void
     local.get 0   ; arg 0
-    struct.get 15 0   ; std_collections$Map__snippet_alpha_Status__i64.ekeys
+    struct.get 6 0   ; std_collections$Map__snippet_alpha_Status__i64.ekeys
     local.get 6   ; $field_13
     local.get 1   ; arg 1
     array.set 19   ; u8[*]
     local.get 0   ; arg 0
-    struct.get 15 1   ; std_collections$Map__snippet_alpha_Status__i64.evals
+    struct.get 6 1   ; std_collections$Map__snippet_alpha_Status__i64.evals
     local.get 6   ; $field_13
     local.get 2   ; arg 2
     store_slot_i64
   else
     local.get 0   ; arg 0
-    struct.get 15 0   ; std_collections$Map__snippet_alpha_Status__i64.ekeys
+    struct.get 6 0   ; std_collections$Map__snippet_alpha_Status__i64.ekeys
     local.get 1   ; arg 1
     array.push 3   ; u8
     local.get 0   ; arg 0
-    struct.get 15 1   ; std_collections$Map__snippet_alpha_Status__i64.evals
+    struct.get 6 1   ; std_collections$Map__snippet_alpha_Status__i64.evals
     local.get 2   ; arg 2
     array.push 4   ; i64
   end $L6
@@ -1201,9 +1216,9 @@ fn 24 std_collections$put__snippet_alpha_Status__i64 (ref,u8,i64) -> bool
   local.set 8   ; ei
   local.get 0   ; arg 0
   local.get 8   ; ei
-  struct.set 15 5   ; std_collections$Map__snippet_alpha_Status__i64.size
+  struct.set 6 5   ; std_collections$Map__snippet_alpha_Status__i64.size
   local.get 0   ; arg 0
-  struct.get 15 6   ; std_collections$Map__snippet_alpha_Status__i64.tombs
+  struct.get 6 6   ; std_collections$Map__snippet_alpha_Status__i64.tombs
   ref.cast 4   ; i64
   local.set 8   ; ei
   local.get 6   ; $field_13
@@ -1211,7 +1226,7 @@ fn 24 std_collections$put__snippet_alpha_Status__i64 (ref,u8,i64) -> bool
   i64.checked_add
   local.set 8   ; ei
   local.get 0   ; arg 0
-  struct.get 15 4   ; std_collections$Map__snippet_alpha_Status__i64.grow_at
+  struct.get 6 4   ; std_collections$Map__snippet_alpha_Status__i64.grow_at
   ref.cast 4   ; i64
   local.set 9   ; $field_36
   local.get 8   ; ei
@@ -1219,7 +1234,7 @@ fn 24 std_collections$put__snippet_alpha_Status__i64 (ref,u8,i64) -> bool
   i64.ge
   if $L7 void
     local.get 0   ; arg 0
-    call 22   ; std_collections$grow_index__snippet_alpha_Status__i64
+    call 24   ; std_collections$grow_index__snippet_alpha_Status__i64
     bool.const true
     return
   end $L7
@@ -1228,16 +1243,16 @@ fn 24 std_collections$put__snippet_alpha_Status__i64 (ref,u8,i64) -> bool
   i64.ge
   if $L8 void
     local.get 0   ; arg 0
-    struct.get 15 6   ; std_collections$Map__snippet_alpha_Status__i64.tombs
+    struct.get 6 6   ; std_collections$Map__snippet_alpha_Status__i64.tombs
     ref.cast 4   ; i64
     i64.const 1
     i64.checked_sub
     local.set 8   ; ei
     local.get 0   ; arg 0
     local.get 8   ; ei
-    struct.set 15 6   ; std_collections$Map__snippet_alpha_Status__i64.tombs
+    struct.set 6 6   ; std_collections$Map__snippet_alpha_Status__i64.tombs
     local.get 0   ; arg 0
-    struct.get 15 2   ; std_collections$Map__snippet_alpha_Status__i64.index
+    struct.get 6 2   ; std_collections$Map__snippet_alpha_Status__i64.index
     local.set 10   ; $field_58
     local.get 6   ; $field_13
     i64.const 1
@@ -1250,7 +1265,7 @@ fn 24 std_collections$put__snippet_alpha_Status__i64 (ref,u8,i64) -> bool
     store_slot_i32
   else
     local.get 0   ; arg 0
-    struct.get 15 2   ; std_collections$Map__snippet_alpha_Status__i64.index
+    struct.get 6 2   ; std_collections$Map__snippet_alpha_Status__i64.index
     local.set 10   ; $field_58
     local.get 6   ; $field_13
     i64.const 1
@@ -1266,7 +1281,7 @@ fn 24 std_collections$put__snippet_alpha_Status__i64 (ref,u8,i64) -> bool
   return
 end
 
-fn 25 std_collections$put__snippet_beta_Status__i64 (ref,u8,i64) -> bool
+fn 27 std_collections$put__snippet_beta_Status__i64 (ref,u8,i64) -> bool
   local first_tomb i64
   local empty i64
   local perturb u64
@@ -1280,25 +1295,25 @@ fn 25 std_collections$put__snippet_beta_Status__i64 (ref,u8,i64) -> bool
   i64.const -1
   local.set 4   ; empty
   local.get 0   ; arg 0
-  struct.get 17 2   ; std_collections$Map__snippet_beta_Status__i64.index
+  struct.get 7 2   ; std_collections$Map__snippet_beta_Status__i64.index
   array.len
   i64.const 0
   i64.gt
   if $L0 void
     local.get 1   ; arg 1
-    call 12   ; std_core$u8$Hash$hash
+    call 14   ; std_core$u8$Hash$hash
     local.set 5   ; perturb
     local.get 0   ; arg 0
-    struct.get 17 3   ; std_collections$Map__snippet_beta_Status__i64.mask
+    struct.get 7 3   ; std_collections$Map__snippet_beta_Status__i64.mask
     ref.cast 4   ; i64
     local.set 6   ; $field_13
     local.get 5   ; perturb
     local.get 6   ; $field_13
-    call 18   ; std_collections$first_slot
+    call 20   ; std_collections$first_slot
     local.set 6   ; $field_13
     loop $L1 void
       local.get 0   ; arg 0
-      struct.get 17 2   ; std_collections$Map__snippet_beta_Status__i64.index
+      struct.get 7 2   ; std_collections$Map__snippet_beta_Status__i64.index
       local.get 6   ; $field_13
       load_slot_i32
       local.tee 7   ; slot
@@ -1324,14 +1339,14 @@ fn 25 std_collections$put__snippet_beta_Status__i64 (ref,u8,i64) -> bool
           i64.checked_sub
           local.set 8   ; ei
           local.get 0   ; arg 0
-          struct.get 17 0   ; std_collections$Map__snippet_beta_Status__i64.ekeys
+          struct.get 7 0   ; std_collections$Map__snippet_beta_Status__i64.ekeys
           local.get 8   ; ei
           array.get 19   ; u8[*]
           local.get 1   ; arg 1
           i32.eq
           if $L5 void
             local.get 0   ; arg 0
-            struct.get 17 1   ; std_collections$Map__snippet_beta_Status__i64.evals
+            struct.get 7 1   ; std_collections$Map__snippet_beta_Status__i64.evals
             local.get 8   ; ei
             local.get 2   ; arg 2
             store_slot_i64
@@ -1344,13 +1359,13 @@ fn 25 std_collections$put__snippet_beta_Status__i64 (ref,u8,i64) -> bool
         u64.shr
         local.set 5   ; perturb
         local.get 0   ; arg 0
-        struct.get 17 3   ; std_collections$Map__snippet_beta_Status__i64.mask
+        struct.get 7 3   ; std_collections$Map__snippet_beta_Status__i64.mask
         ref.cast 4   ; i64
         local.set 9   ; $field_36
         local.get 6   ; $field_13
         local.get 5   ; perturb
         local.get 9   ; $field_36
-        call 19   ; std_collections$next_slot
+        call 21   ; std_collections$next_slot
         local.set 6   ; $field_13
         br $L1
       end $L2
@@ -1359,11 +1374,11 @@ fn 25 std_collections$put__snippet_beta_Status__i64 (ref,u8,i64) -> bool
     local.set 4   ; empty
   end $L0
   local.get 0   ; arg 0
-  struct.get 17 5   ; std_collections$Map__snippet_beta_Status__i64.size
+  struct.get 7 5   ; std_collections$Map__snippet_beta_Status__i64.size
   ref.cast 4   ; i64
   local.set 6   ; $field_13
   local.get 0   ; arg 0
-  struct.get 17 0   ; std_collections$Map__snippet_beta_Status__i64.ekeys
+  struct.get 7 0   ; std_collections$Map__snippet_beta_Status__i64.ekeys
   array.len
   local.set 8   ; ei
   local.get 6   ; $field_13
@@ -1371,22 +1386,22 @@ fn 25 std_collections$put__snippet_beta_Status__i64 (ref,u8,i64) -> bool
   i64.lt
   if $L6 void
     local.get 0   ; arg 0
-    struct.get 17 0   ; std_collections$Map__snippet_beta_Status__i64.ekeys
+    struct.get 7 0   ; std_collections$Map__snippet_beta_Status__i64.ekeys
     local.get 6   ; $field_13
     local.get 1   ; arg 1
     array.set 19   ; u8[*]
     local.get 0   ; arg 0
-    struct.get 17 1   ; std_collections$Map__snippet_beta_Status__i64.evals
+    struct.get 7 1   ; std_collections$Map__snippet_beta_Status__i64.evals
     local.get 6   ; $field_13
     local.get 2   ; arg 2
     store_slot_i64
   else
     local.get 0   ; arg 0
-    struct.get 17 0   ; std_collections$Map__snippet_beta_Status__i64.ekeys
+    struct.get 7 0   ; std_collections$Map__snippet_beta_Status__i64.ekeys
     local.get 1   ; arg 1
     array.push 3   ; u8
     local.get 0   ; arg 0
-    struct.get 17 1   ; std_collections$Map__snippet_beta_Status__i64.evals
+    struct.get 7 1   ; std_collections$Map__snippet_beta_Status__i64.evals
     local.get 2   ; arg 2
     array.push 4   ; i64
   end $L6
@@ -1396,9 +1411,9 @@ fn 25 std_collections$put__snippet_beta_Status__i64 (ref,u8,i64) -> bool
   local.set 8   ; ei
   local.get 0   ; arg 0
   local.get 8   ; ei
-  struct.set 17 5   ; std_collections$Map__snippet_beta_Status__i64.size
+  struct.set 7 5   ; std_collections$Map__snippet_beta_Status__i64.size
   local.get 0   ; arg 0
-  struct.get 17 6   ; std_collections$Map__snippet_beta_Status__i64.tombs
+  struct.get 7 6   ; std_collections$Map__snippet_beta_Status__i64.tombs
   ref.cast 4   ; i64
   local.set 8   ; ei
   local.get 6   ; $field_13
@@ -1406,7 +1421,7 @@ fn 25 std_collections$put__snippet_beta_Status__i64 (ref,u8,i64) -> bool
   i64.checked_add
   local.set 8   ; ei
   local.get 0   ; arg 0
-  struct.get 17 4   ; std_collections$Map__snippet_beta_Status__i64.grow_at
+  struct.get 7 4   ; std_collections$Map__snippet_beta_Status__i64.grow_at
   ref.cast 4   ; i64
   local.set 9   ; $field_36
   local.get 8   ; ei
@@ -1414,7 +1429,7 @@ fn 25 std_collections$put__snippet_beta_Status__i64 (ref,u8,i64) -> bool
   i64.ge
   if $L7 void
     local.get 0   ; arg 0
-    call 23   ; std_collections$grow_index__snippet_beta_Status__i64
+    call 25   ; std_collections$grow_index__snippet_beta_Status__i64
     bool.const true
     return
   end $L7
@@ -1423,16 +1438,16 @@ fn 25 std_collections$put__snippet_beta_Status__i64 (ref,u8,i64) -> bool
   i64.ge
   if $L8 void
     local.get 0   ; arg 0
-    struct.get 17 6   ; std_collections$Map__snippet_beta_Status__i64.tombs
+    struct.get 7 6   ; std_collections$Map__snippet_beta_Status__i64.tombs
     ref.cast 4   ; i64
     i64.const 1
     i64.checked_sub
     local.set 8   ; ei
     local.get 0   ; arg 0
     local.get 8   ; ei
-    struct.set 17 6   ; std_collections$Map__snippet_beta_Status__i64.tombs
+    struct.set 7 6   ; std_collections$Map__snippet_beta_Status__i64.tombs
     local.get 0   ; arg 0
-    struct.get 17 2   ; std_collections$Map__snippet_beta_Status__i64.index
+    struct.get 7 2   ; std_collections$Map__snippet_beta_Status__i64.index
     local.set 10   ; $field_58
     local.get 6   ; $field_13
     i64.const 1
@@ -1445,7 +1460,7 @@ fn 25 std_collections$put__snippet_beta_Status__i64 (ref,u8,i64) -> bool
     store_slot_i32
   else
     local.get 0   ; arg 0
-    struct.get 17 2   ; std_collections$Map__snippet_beta_Status__i64.index
+    struct.get 7 2   ; std_collections$Map__snippet_beta_Status__i64.index
     local.set 10   ; $field_58
     local.get 6   ; $field_13
     i64.const 1
@@ -1461,14 +1476,14 @@ fn 25 std_collections$put__snippet_beta_Status__i64 (ref,u8,i64) -> bool
   return
 end
 
-fn 26 std_collections$get__snippet_alpha_Status__i64 (ref,u8) -> any
+fn 28 std_collections$get__snippet_alpha_Status__i64 (ref,u8) -> any
   local perturb u64
   local $field_9 i64
   local slot i32
   local ei i64
   local $field_31 i64
   local.get 0   ; arg 0
-  struct.get 15 2   ; std_collections$Map__snippet_alpha_Status__i64.index
+  struct.get 6 2   ; std_collections$Map__snippet_alpha_Status__i64.index
   array.len
   i64.const 0
   i64.eq
@@ -1477,19 +1492,19 @@ fn 26 std_collections$get__snippet_alpha_Status__i64 (ref,u8) -> any
     return
   end $L0
   local.get 1   ; arg 1
-  call 12   ; std_core$u8$Hash$hash
+  call 14   ; std_core$u8$Hash$hash
   local.set 2   ; perturb
   local.get 0   ; arg 0
-  struct.get 15 3   ; std_collections$Map__snippet_alpha_Status__i64.mask
+  struct.get 6 3   ; std_collections$Map__snippet_alpha_Status__i64.mask
   ref.cast 4   ; i64
   local.set 3   ; $field_9
   local.get 2   ; perturb
   local.get 3   ; $field_9
-  call 18   ; std_collections$first_slot
+  call 20   ; std_collections$first_slot
   local.set 3   ; $field_9
   loop $L1 void
     local.get 0   ; arg 0
-    struct.get 15 2   ; std_collections$Map__snippet_alpha_Status__i64.index
+    struct.get 6 2   ; std_collections$Map__snippet_alpha_Status__i64.index
     local.get 3   ; $field_9
     load_slot_i32
     local.tee 4   ; slot
@@ -1507,14 +1522,14 @@ fn 26 std_collections$get__snippet_alpha_Status__i64 (ref,u8) -> any
         i64.checked_sub
         local.set 5   ; ei
         local.get 0   ; arg 0
-        struct.get 15 0   ; std_collections$Map__snippet_alpha_Status__i64.ekeys
+        struct.get 6 0   ; std_collections$Map__snippet_alpha_Status__i64.ekeys
         local.get 5   ; ei
         array.get 19   ; u8[*]
         local.get 1   ; arg 1
         i32.eq
         if $L4 void
           local.get 0   ; arg 0
-          struct.get 15 1   ; std_collections$Map__snippet_alpha_Status__i64.evals
+          struct.get 6 1   ; std_collections$Map__snippet_alpha_Status__i64.evals
           local.get 5   ; ei
           load_slot_i64
           retag 4   ; i64
@@ -1526,13 +1541,13 @@ fn 26 std_collections$get__snippet_alpha_Status__i64 (ref,u8) -> any
       u64.shr
       local.set 2   ; perturb
       local.get 0   ; arg 0
-      struct.get 15 3   ; std_collections$Map__snippet_alpha_Status__i64.mask
+      struct.get 6 3   ; std_collections$Map__snippet_alpha_Status__i64.mask
       ref.cast 4   ; i64
       local.set 6   ; $field_31
       local.get 3   ; $field_9
       local.get 2   ; perturb
       local.get 6   ; $field_31
-      call 19   ; std_collections$next_slot
+      call 21   ; std_collections$next_slot
       local.set 3   ; $field_9
       br $L1
     end $L2
@@ -1541,14 +1556,14 @@ fn 26 std_collections$get__snippet_alpha_Status__i64 (ref,u8) -> any
   return
 end
 
-fn 27 std_collections$get__snippet_beta_Status__i64 (ref,u8) -> any
+fn 29 std_collections$get__snippet_beta_Status__i64 (ref,u8) -> any
   local perturb u64
   local $field_9 i64
   local slot i32
   local ei i64
   local $field_31 i64
   local.get 0   ; arg 0
-  struct.get 17 2   ; std_collections$Map__snippet_beta_Status__i64.index
+  struct.get 7 2   ; std_collections$Map__snippet_beta_Status__i64.index
   array.len
   i64.const 0
   i64.eq
@@ -1557,19 +1572,19 @@ fn 27 std_collections$get__snippet_beta_Status__i64 (ref,u8) -> any
     return
   end $L0
   local.get 1   ; arg 1
-  call 12   ; std_core$u8$Hash$hash
+  call 14   ; std_core$u8$Hash$hash
   local.set 2   ; perturb
   local.get 0   ; arg 0
-  struct.get 17 3   ; std_collections$Map__snippet_beta_Status__i64.mask
+  struct.get 7 3   ; std_collections$Map__snippet_beta_Status__i64.mask
   ref.cast 4   ; i64
   local.set 3   ; $field_9
   local.get 2   ; perturb
   local.get 3   ; $field_9
-  call 18   ; std_collections$first_slot
+  call 20   ; std_collections$first_slot
   local.set 3   ; $field_9
   loop $L1 void
     local.get 0   ; arg 0
-    struct.get 17 2   ; std_collections$Map__snippet_beta_Status__i64.index
+    struct.get 7 2   ; std_collections$Map__snippet_beta_Status__i64.index
     local.get 3   ; $field_9
     load_slot_i32
     local.tee 4   ; slot
@@ -1587,14 +1602,14 @@ fn 27 std_collections$get__snippet_beta_Status__i64 (ref,u8) -> any
         i64.checked_sub
         local.set 5   ; ei
         local.get 0   ; arg 0
-        struct.get 17 0   ; std_collections$Map__snippet_beta_Status__i64.ekeys
+        struct.get 7 0   ; std_collections$Map__snippet_beta_Status__i64.ekeys
         local.get 5   ; ei
         array.get 19   ; u8[*]
         local.get 1   ; arg 1
         i32.eq
         if $L4 void
           local.get 0   ; arg 0
-          struct.get 17 1   ; std_collections$Map__snippet_beta_Status__i64.evals
+          struct.get 7 1   ; std_collections$Map__snippet_beta_Status__i64.evals
           local.get 5   ; ei
           load_slot_i64
           retag 4   ; i64
@@ -1606,13 +1621,13 @@ fn 27 std_collections$get__snippet_beta_Status__i64 (ref,u8) -> any
       u64.shr
       local.set 2   ; perturb
       local.get 0   ; arg 0
-      struct.get 17 3   ; std_collections$Map__snippet_beta_Status__i64.mask
+      struct.get 7 3   ; std_collections$Map__snippet_beta_Status__i64.mask
       ref.cast 4   ; i64
       local.set 6   ; $field_31
       local.get 3   ; $field_9
       local.get 2   ; perturb
       local.get 6   ; $field_31
-      call 19   ; std_collections$next_slot
+      call 21   ; std_collections$next_slot
       local.set 3   ; $field_9
       br $L1
     end $L2
@@ -1621,7 +1636,7 @@ fn 27 std_collections$get__snippet_beta_Status__i64 (ref,u8) -> any
   return
 end
 
-fn 28 std_console$write (u8,string) -> void
+fn 30 std_console$write (u8,string) -> void
   local buf ref
   local sent i64
   local $len_7 i64
@@ -1631,7 +1646,7 @@ fn 28 std_console$write (u8,string) -> void
   local $cast_16 i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 29   ; std_console$write_text
+  call 31   ; std_console$write_text
   if $L0 void
     return
   end $L0
@@ -1655,11 +1670,11 @@ fn 28 std_console$write (u8,string) -> void
       local.get 2   ; buf
       local.get 3   ; sent
       local.get 5   ; $len_9
-      array.slice 8   ; u8[]
+      array.slice 10   ; u8[]
       local.set 6   ; chunk
       local.get 0   ; arg 0
       local.get 6   ; chunk
-      call 30   ; std_console$write_bytes
+      call 32   ; std_console$write_bytes
       local.tee 7   ; n
       i32.const 0
       i32.le
@@ -1679,12 +1694,12 @@ fn 28 std_console$write (u8,string) -> void
   return
 end
 
-fn 29 std_console$write_text (u8,string) -> bool
+fn 31 std_console$write_text (u8,string) -> bool
   bool.const false
   return
 end
 
-fn 30 std_console$write_bytes (u8,ref) -> i32
+fn 32 std_console$write_bytes (u8,ref) -> i32
   local fd i32
   local written i64
   local.get 0   ; arg 0
@@ -1699,7 +1714,7 @@ fn 30 std_console$write_bytes (u8,ref) -> i32
   end $L0
   local.get 2   ; fd
   local.get 1   ; arg 1
-  call 32   ; system_posix$write
+  call 34   ; system_posix$write
   local.tee 3   ; written
   i64.const 0
   i64.lt
@@ -1722,7 +1737,7 @@ fn 30 std_console$write_bytes (u8,ref) -> i32
   return
 end
 
-fn 31 std_console$println__string (string) -> void
+fn 33 std_console$println__string (string) -> void
   local $call_3 string
   local.get 0   ; arg 0
   string.const 12   ; "\n"
@@ -1730,11 +1745,11 @@ fn 31 std_console$println__string (string) -> void
   local.set 1   ; $call_3
   i32.const 0
   local.get 1   ; $call_3
-  call 28   ; std_console$write
+  call 30   ; std_console$write
   return
 end
 
-fn 32 system_posix$write (i32,ref) -> i64
+fn 34 system_posix$write (i32,ref) -> i64
   local $cast_3 u64
   local.get 1   ; arg 1
   array.len

@@ -54,15 +54,7 @@
       h: Holder = Holder { .l = Label { .text = "none" } }
       h.l = snippet$Celsius$std_core$Into$into(Celsius { .v = 6 })
       std.console.println<string>(concat_3("field [", h.l.text, "]"))
-      m: Map<string, Label> = Map<string, AnyObject> {
-          .ekeys = [] :string[*],
-          .evals = [] :AnyObject[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      m: Map<string, Label> = std_collections$Map__string__AnyObject$$empty()
       std.collections.Map<string, AnyObject>.set_at(m, "k", snippet$Celsius$std_core$Into$into(Celsius { .v = 8 }))
       got: Label = {
           __fallback_0: Label | null = std.collections.Map<string, AnyObject>.at(m, "k")
@@ -143,6 +135,17 @@
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_write_string(buf, c1, p2)
       std_core$Intrinsic$buffer_intern_string(buf, c2)
+  }
+  std_collections$Map__string__AnyObject$$empty :: fn() -> Map<string, AnyObject> {
+      Map<string, AnyObject> {
+          .ekeys = [] :string[*],
+          .evals = [] :AnyObject[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
   }
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)

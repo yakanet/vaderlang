@@ -100,15 +100,7 @@
   snippet.main :: fn() -> i32 {  // snippet$main
       std.console.println<string>(concat_5(std.core.f64.to_string(snippet.area_of(Sq { .s = 2.0 })), " ", std.core.f64.to_string(snippet.area_of(Circle { .r = 1.0 })), " ", std.core.f64.to_string(snippet.area_of([1.0] :f64[]))))
       std.console.println<string>(concat_3(snippet.shout(3), " ", snippet.shout("a")))
-      m: Map<string, i32> = Map<string, i32> {
-          .ekeys = [] :string[*],
-          .evals = [] :i32[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      m: Map<string, i32> = std_collections$Map__string__i32$$empty()
       snippet.put(m)
       l: Log = Log { .lines = [] :string[*] }
       snippet.put(l)
@@ -122,17 +114,7 @@
           __off_3 = std.core.write_string_at(__buf_2, __off_3, __p_1)
           std.core.finish_buffer(__buf_2, __off_3)
       } :string)
-      t: Tally = Tally {
-          .counts = Map<string, i32> {
-              .ekeys = [] :string[*],
-              .evals = [] :i32[*],
-              .index = [] :i32[*],
-              .mask = i64(0),
-              .grow_at = i64(0),
-              .size = i64(0),
-              .tombs = i64(0),
-          },
-      }
+      t: Tally = Tally { .counts = std_collections$Map__string__i32$$empty() }
       c: Cell = Cell { .cells = [5] :i32[*] }
       std.console.println<string>({
           __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
@@ -193,6 +175,17 @@
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_write_string(buf, c1, p2)
       std_core$Intrinsic$buffer_intern_string(buf, c2)
+  }
+  std_collections$Map__string__i32$$empty :: fn() -> Map<string, i32> {
+      Map<string, i32> {
+          .ekeys = [] :string[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
   }
   std_core$Runtime$panic :: fn(msg: string) -> void
   vtable snippet.Loud.loud for i32  snippet.i32.loud  // snippet$i32$Loud$loud

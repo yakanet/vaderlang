@@ -1,0 +1,167 @@
+# Typecheck
+
+## tests/snippets/struct_literal_of_defaults
+  StructDecl     Basket               :: Basket
+  FnDecl         build                :: fn() -> i32
+  ConstDecl      EMPTY                :: Limits
+  StructDecl     Fruit                :: Fruit
+  StructDecl     Journal              :: Journal
+  StructDecl     Ledger               :: Ledger
+  StructDecl     Limits               :: Limits
+  FnDecl         main                 :: fn() -> i32
+  FnDecl         opened               :: fn() -> i32
+  StructDecl     Point                :: Point
+  StructDecl     Shelf                :: Shelf<T>
+  StructDecl     Title                :: Title
+  StructDecl     Tool                 :: Tool
+  expr 25:25    SeqLitExpr     :: string[*]
+  expr 26:32    StructLitExpr  :: Map<string, i32>
+  expr 27:21    StructLitExpr  :: Point
+  expr 31:19    SeqLitExpr     :: T[*]
+  expr 32:19    SeqLitExpr     :: T[*]
+  expr 36:13    StringLitExpr  :: string
+  expr 36:5     CallExpr       :: void
+  expr 36:5     IdentExpr      :: fn(T) -> void
+  expr 41:25    SeqLitExpr     :: string[*]
+  expr 42:25    SeqLitExpr     :: string[*]
+  expr 43:19    CallExpr       :: i32
+  expr 43:19    IdentExpr      :: fn() -> i32
+  expr 50:17    StringLitExpr  :: string
+  expr 50:9     CallExpr       :: void
+  expr 50:9     IdentExpr      :: fn(T) -> void
+  expr 51:16    StructLitExpr  :: Title
+  expr 51:32    IdentExpr      :: string
+  expr 56:25    SeqLitExpr     :: string[*]
+  expr 57:25    SeqLitExpr     :: string[*]
+  expr 58:21    StringLitExpr  :: string
+  expr 62:19    SeqLitExpr     :: i32[]
+  expr 63:19    SeqLitExpr     :: i32[]
+  expr 66:10    StructLitExpr  :: Limits
+  expr 69:10    StructLitExpr  :: Basket
+  expr 70:10    StructLitExpr  :: Basket
+  expr 71:18    StringLitExpr  :: string
+  expr 71:5     CallExpr       :: void
+  expr 71:5     FieldExpr      :: fn(string) -> void
+  expr 71:5     FieldExpr      :: string[*]
+  expr 71:5     IdentExpr      :: Basket
+  expr 72:14    StringLitExpr  :: string
+  expr 72:5     FieldExpr      :: Map<string, i32>
+  expr 72:5     IdentExpr      :: Basket
+  expr 73:5     FieldExpr      :: Point
+  expr 73:5     FieldExpr      :: i32
+  expr 73:5     IdentExpr      :: Basket
+  expr 74:13    StringLitExpr  :: string
+  expr 74:16    CallExpr       :: i64
+  expr 74:16    FieldExpr      :: fn() -> i64
+  expr 74:16    FieldExpr      :: string[*]
+  expr 74:16    IdentExpr      :: Basket
+  expr 74:33    CallExpr       :: i64
+  expr 74:33    FieldExpr      :: Map<string, i32>
+  expr 74:33    FieldExpr      :: fn() -> i64
+  expr 74:33    IdentExpr      :: Basket
+  expr 74:5     CallExpr       :: void
+  expr 74:5     IdentExpr      :: fn(T) -> void
+  expr 74:51    FieldExpr      :: Point
+  expr 74:51    FieldExpr      :: i32
+  expr 74:51    IdentExpr      :: Basket
+  expr 75:13    StringLitExpr  :: string
+  expr 75:16    CallExpr       :: i64
+  expr 75:16    FieldExpr      :: fn() -> i64
+  expr 75:16    FieldExpr      :: string[*]
+  expr 75:16    IdentExpr      :: Basket
+  expr 75:33    CallExpr       :: i64
+  expr 75:33    FieldExpr      :: Map<string, i32>
+  expr 75:33    FieldExpr      :: fn() -> i64
+  expr 75:33    IdentExpr      :: Basket
+  expr 75:5     CallExpr       :: void
+  expr 75:5     IdentExpr      :: fn(T) -> void
+  expr 75:51    FieldExpr      :: Point
+  expr 75:51    FieldExpr      :: i32
+  expr 75:51    IdentExpr      :: Basket
+  expr 76:12    BinaryExpr     :: i32
+  expr 76:12    FieldExpr      :: Point
+  expr 76:12    FieldExpr      :: i32
+  expr 76:12    IdentExpr      :: Basket
+  expr 76:21    FieldExpr      :: Point
+  expr 76:21    FieldExpr      :: i32
+  expr 76:21    IdentExpr      :: Basket
+  expr 80:13    StringLitExpr  :: string
+  expr 80:16    CallExpr       :: i32
+  expr 80:16    IdentExpr      :: fn() -> i32
+  expr 80:5     CallExpr       :: void
+  expr 80:5     IdentExpr      :: fn(T) -> void
+  expr 81:15    StructLitExpr  :: Shelf<Fruit>
+  expr 82:14    StructLitExpr  :: Shelf<Tool>
+  expr 83:16    StructLitExpr  :: Shelf<i32>
+  expr 84:23    StructLitExpr  :: Fruit
+  expr 84:39    StringLitExpr  :: string
+  expr 84:5     CallExpr       :: void
+  expr 84:5     FieldExpr      :: Fruit[*]
+  expr 84:5     FieldExpr      :: fn(Fruit) -> void
+  expr 84:5     IdentExpr      :: Shelf<Fruit>
+  expr 85:22    StructLitExpr  :: Tool
+  expr 85:5     CallExpr       :: void
+  expr 85:5     FieldExpr      :: Tool[*]
+  expr 85:5     FieldExpr      :: fn(Tool) -> void
+  expr 85:5     IdentExpr      :: Shelf<Tool>
+  expr 86:5     CallExpr       :: void
+  expr 86:5     FieldExpr      :: fn(i32) -> void
+  expr 86:5     FieldExpr      :: i32[*]
+  expr 86:5     IdentExpr      :: Shelf<i32>
+  expr 87:13    StringLitExpr  :: string
+  expr 87:16    FieldExpr      :: Fruit[*]
+  expr 87:16    FieldExpr      :: string
+  expr 87:16    IdentExpr      :: Shelf<Fruit>
+  expr 87:16    IndexExpr      :: Fruit
+  expr 87:40    FieldExpr      :: Tool[*]
+  expr 87:40    FieldExpr      :: i32
+  expr 87:40    IdentExpr      :: Shelf<Tool>
+  expr 87:40    IndexExpr      :: Tool
+  expr 87:5     CallExpr       :: void
+  expr 87:5     IdentExpr      :: fn(T) -> void
+  expr 87:65    FieldExpr      :: i32[*]
+  expr 87:65    IdentExpr      :: Shelf<i32>
+  expr 87:65    IndexExpr      :: i32
+  expr 88:13    StringLitExpr  :: string
+  expr 88:16    CallExpr       :: i64
+  expr 88:16    FieldExpr      :: Fruit[*]
+  expr 88:16    FieldExpr      :: fn() -> i64
+  expr 88:16    IdentExpr      :: Shelf<Fruit>
+  expr 88:38    CallExpr       :: i64
+  expr 88:38    FieldExpr      :: Tool[*]
+  expr 88:38    FieldExpr      :: fn() -> i64
+  expr 88:38    IdentExpr      :: Shelf<Tool>
+  expr 88:5     CallExpr       :: void
+  expr 88:5     IdentExpr      :: fn(T) -> void
+  expr 88:59    CallExpr       :: i64
+  expr 88:59    FieldExpr      :: fn() -> i64
+  expr 88:59    FieldExpr      :: i32[*]
+  expr 88:59    IdentExpr      :: Shelf<i32>
+  expr 89:16    StructLitExpr  :: Journal
+  expr 90:13    StringLitExpr  :: string
+  expr 90:16    FieldExpr      :: i32
+  expr 90:16    IdentExpr      :: Journal
+  expr 90:34    CallExpr       :: i64
+  expr 90:34    FieldExpr      :: fn() -> i64
+  expr 90:34    FieldExpr      :: string[*]
+  expr 90:34    IdentExpr      :: Journal
+  expr 90:5     CallExpr       :: void
+  expr 90:5     IdentExpr      :: fn(T) -> void
+  expr 91:15    StructLitExpr  :: Ledger
+  expr 92:13    StringLitExpr  :: string
+  expr 92:16    FieldExpr      :: Title
+  expr 92:16    FieldExpr      :: string
+  expr 92:16    IdentExpr      :: Ledger
+  expr 92:37    CallExpr       :: i64
+  expr 92:37    FieldExpr      :: fn() -> i64
+  expr 92:37    FieldExpr      :: string[*]
+  expr 92:37    IdentExpr      :: Ledger
+  expr 92:5     CallExpr       :: void
+  expr 92:5     IdentExpr      :: fn(T) -> void
+  expr 93:13    StringLitExpr  :: string
+  expr 93:16    CallExpr       :: i64
+  expr 93:16    FieldExpr      :: fn() -> i64
+  expr 93:16    FieldExpr      :: i32[]
+  expr 93:16    IdentExpr      :: Limits
+  expr 93:5     CallExpr       :: void
+  expr 93:5     IdentExpr      :: fn(T) -> void

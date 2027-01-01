@@ -22,15 +22,7 @@
           __off_4 = std.core.write_int(__buf_3, __off_4, arr_total)
           std.core.finish_buffer(__buf_3, __off_4)
       } :string)
-      m: Map<string, i32> = Map<string, i32> {
-          .ekeys = [] :string[*],
-          .evals = [] :i32[*],
-          .index = [] :i32[*],
-          .mask = i64(0),
-          .grow_at = i64(0),
-          .size = i64(0),
-          .tombs = i64(0),
-      }
+      m: Map<string, i32> = std_collections$Map__string__i32$$empty()
       std.collections.Map<string, i32>.set_at(m, "a", 1)
       std.collections.Map<string, i32>.set_at(m, "b", 2)
       map_total: i32 = 0
@@ -57,17 +49,7 @@
           __off_8 = std.core.write_int(__buf_7, __off_8, map_total)
           std.core.finish_buffer(__buf_7, __off_8)
       } :string)
-      s: Set<i32> = Set<i32> {
-          .inner = Map<i32, bool> {
-              .ekeys = [] :i32[*],
-              .evals = [] :bool[*],
-              .index = [] :i32[*],
-              .mask = i64(0),
-              .grow_at = i64(0),
-              .size = i64(0),
-              .tombs = i64(0),
-          },
-      }
+      s: Set<i32> = std_collections$Set__i32$$empty()
       std.collections.add<i32>(s, 7)
       std.collections.add<i32>(s, 11)
       set_total: i32 = 0
@@ -127,6 +109,31 @@
           std.core.finish_buffer(__buf_11, __off_12)
       } :string)
       return 0
+  }
+  std_collections$Map__string__i32$$empty :: fn() -> Map<string, i32> {
+      Map<string, i32> {
+          .ekeys = [] :string[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+  }
+  std_collections$Map__i32__bool$$empty :: fn() -> Map<i32, bool> {
+      Map<i32, bool> {
+          .ekeys = [] :i32[*],
+          .evals = [] :bool[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+  }
+  std_collections$Set__i32$$empty :: fn() -> Set<i32> {
+      Set<i32> { .inner = std_collections$Map__i32__bool$$empty() }
   }
   std_core$Runtime$panic :: fn(msg: string) -> void
   concat_2 :: fn(p0: string, p1: string) -> string {

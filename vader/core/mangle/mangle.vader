@@ -170,6 +170,8 @@ export DerivedRole :: enum {
     Dispatcher
     /// The function that computes the default of a struct's field.
     FieldDefault
+    /// The function that builds a struct from its defaults alone.
+    EmptyLiteral
 }
 
 /// The name of the function `role` derives from `base`: `Point$Equals$equals$guard`.
@@ -192,6 +194,7 @@ export derived_mangle :: fn(base: string, role: DerivedRole) -> string = match r
     .EnumValue      -> "${base}\$value"
     .Dispatcher     -> "${base}\$\$dispatch"
     .FieldDefault   -> "${base}\$\$default"
+    .EmptyLiteral   -> "${base}\$\$empty"
 }
 
 /// A declaration the compiler writes as source, named after the one it serves.
@@ -300,6 +303,12 @@ TUPLE_STRUCT :: "__Tuple"
 /// @param field     the field's name.
 export field_default_mangle :: fn(instance: string, field: string) -> string =
     derived_mangle("${instance}\$${field}", .FieldDefault)
+
+/// The name of the function that builds the literal of the struct instance `instance`
+/// that names no field: `std_collections$Map__string__i32$$empty`.
+///
+/// @param instance  the instance's mangled name.
+export empty_literal_mangle :: fn(instance: string) -> string = derived_mangle(instance, .EmptyLiteral)
 
 /// What the lowering lifts out of a body to the level of its module.
 export LiftedKind :: enum {
@@ -566,6 +575,11 @@ test_field_default_mangle_ends_in_an_empty_part_and_a_word :: fn() -> void {
 }
 
 @test
+test_empty_literal_mangle_meets_no_field_default :: fn() -> void {
+    assert_eq(empty_literal_mangle(r"a$Box__i32"), r"a$Box__i32$$empty")
+}
+
+@test
 test_uniq_returns_candidate_when_free :: fn() -> void {
     seen :: Set<string> {}
     assert_eq(uniq(seen, "foo"), "foo")
@@ -652,6 +666,8 @@ test_function_label_of_a_function_the_compiler_writes :: fn() -> void {
     assert_eq(function_label("snippet\$fib\$\$intercepted"), "fib")
     assert_eq(function_label("snippet\$fib\$v"), "fib")
     assert_eq(function_label(field_default_mangle("snippet\$Box", "size")), "Box.size")
+    assert_eq(function_label(empty_literal_mangle("snippet\$Box")), "Box")
+    assert_eq(function_label(empty_literal_mangle("snippet\$Box__i32")), "Box")
     assert_eq(function_label("std_core\$__gen_state_std_core_0\$Iterator\$next"), "generator")
     assert_eq(function_label("snippet\$\$genstate_count\$Iterator\$next"), "generator")
 }

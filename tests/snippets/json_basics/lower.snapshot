@@ -45,6 +45,17 @@
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_intern_string(buf, c1)
   }
+  std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString$$empty :: fn() -> Map<string, JsonArray | JsonBool | JsonNull | JsonNumber | JsonObject | JsonString> {
+      Map<string, JsonArray | JsonBool | JsonNull | JsonNumber | JsonObject | JsonString> {
+          .ekeys = [] :string[*],
+          .evals = [] :(JsonArray | JsonBool | JsonNull | JsonNumber | JsonObject | JsonString)[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+  }
   std_core$Runtime$panic :: fn(msg: string) -> void
 
 ## lowered in dependencies
