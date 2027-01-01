@@ -11,7 +11,7 @@ import { require_listed } from './repo.js';
 const GUIDES = [
 	{ title: 'Introduction', files: ['start'] },
 	{ title: 'Working on a project', files: ['project', 'command-line', 'tests', 'build-plugins'] },
-	{ title: 'Writing programs', files: ['command-line-program'] },
+	{ title: 'Writing programs', files: ['command-line-program', 'several-things-at-once'] },
 	{ title: 'Other languages and platforms', files: ['calling-c', 'c-library', 'web-page', 'webassembly'] }
 ];
 
