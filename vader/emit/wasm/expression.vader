@@ -436,6 +436,10 @@ struct_get :: fn(type: i32, field: i32, reference: WasmExpression) -> WasmExpres
 ref_cast :: fn(type: i32, reference: WasmExpression) -> WasmExpression =
     apply(RefCast { .type_index = type }, [reference])
 
+// `array.new type`: `length` elements, each `element`.
+array_new :: fn(type: i32, element: WasmExpression, length: WasmExpression) -> WasmExpression =
+    apply(ArrayNew { .type_index = type }, [element, length])
+
 // `array.new_default type`: `length` elements, each zero or null.
 array_new_default :: fn(type: i32, length: WasmExpression) -> WasmExpression =
     apply(ArrayNewDefault { .type_index = type }, [length])

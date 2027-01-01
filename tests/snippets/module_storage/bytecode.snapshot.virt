@@ -1408,17 +1408,15 @@ end
 
 fn 7 snippet$slots$singleton () -> ref
   string.const 30   ; ""
-  array.new 6 1   ; string[]
   i64.const 24
-  array.repeat
+  array.fill 6   ; string[]
   return
 end
 
 fn 8 snippet$flags$singleton () -> ref
   bool.const false
-  array.new 9 1   ; bool[]
   i64.const 4
-  array.repeat
+  array.fill 9   ; bool[]
   return
 end
 

@@ -386,6 +386,7 @@ emit_op :: fn(s: FnState, pc: i32, op: Bc.Op) -> void {
         is Bc.ArraySet              -> emit_array_set(s, op)
         is Bc.ArraySlice            -> emit_array_slice(s, op)
         is Bc.ArrayReserve          -> emit_array_reserve(s, op)
+        is Bc.ArrayFill             -> emit_array_fill(s, op)
         is Bc.ArrayRepeat           -> emit_array_repeat(s)
         is Bc.ArrayPushAll          -> emit_array_push_all(s)
         is Bc.ArrayCopy             -> emit_array_copy(s)

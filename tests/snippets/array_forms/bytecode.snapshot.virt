@@ -903,12 +903,11 @@ fn 6 snippet$fixed_array_filled_by_repeat () -> void
   local board ref
   local __buf_0 ref
   local __off_1 i64
-  local $len_27 i64
-  local $cast_33 u64
+  local $len_25 i64
+  local $cast_31 u64
   i32.const 1
-  array.new 23 1   ; u8[]
   i64.const 4
-  array.repeat
+  array.fill 23   ; u8[]
   local.set 0   ; ones
   i32.const 1
   i32.const 2
@@ -917,9 +916,8 @@ fn 6 snippet$fixed_array_filled_by_repeat () -> void
   array.repeat
   local.set 1   ; pairs
   i32.const 0
-  array.new 23 1   ; u8[]
   i64.const 4
-  array.repeat
+  array.fill 23   ; u8[]
   struct.new 21   ; snippet$Board
   local.tee 2   ; board
   struct.get 21 0   ; snippet$Board.cells
@@ -938,10 +936,10 @@ fn 6 snippet$fixed_array_filled_by_repeat () -> void
   local.set 4   ; __off_1
   local.get 0   ; ones
   array.len
-  local.set 5   ; $len_27
+  local.set 5   ; $len_25
   local.get 3   ; __buf_0
   local.get 4   ; __off_1
-  local.get 5   ; $len_27
+  local.get 5   ; $len_25
   call 27   ; std_core$write_int
   local.set 4   ; __off_1
   local.get 3   ; __buf_0
@@ -954,10 +952,10 @@ fn 6 snippet$fixed_array_filled_by_repeat () -> void
   array.get 22   ; u8[4]
   ref.cast 24   ; u8
   u8.to_i64
-  local.set 6   ; $cast_33
+  local.set 6   ; $cast_31
   local.get 3   ; __buf_0
   local.get 4   ; __off_1
-  local.get 6   ; $cast_33
+  local.get 6   ; $cast_31
   call 28   ; std_core$write_unsigned
   local.set 4   ; __off_1
   local.get 3   ; __buf_0
@@ -976,10 +974,10 @@ fn 6 snippet$fixed_array_filled_by_repeat () -> void
   local.set 4   ; __off_1
   local.get 1   ; pairs
   array.len
-  local.set 5   ; $len_27
+  local.set 5   ; $len_25
   local.get 0   ; ones
   local.get 4   ; __off_1
-  local.get 5   ; $len_27
+  local.get 5   ; $len_25
   call 27   ; std_core$write_int
   local.set 4   ; __off_1
   local.get 0   ; ones
@@ -991,10 +989,10 @@ fn 6 snippet$fixed_array_filled_by_repeat () -> void
   i32.const 5
   load_slot_i32
   i32.to_i64
-  local.set 5   ; $len_27
+  local.set 5   ; $len_25
   local.get 0   ; ones
   local.get 4   ; __off_1
-  local.get 5   ; $len_27
+  local.get 5   ; $len_25
   call 27   ; std_core$write_int
   local.set 4   ; __off_1
   local.get 0   ; ones
@@ -1017,10 +1015,10 @@ fn 6 snippet$fixed_array_filled_by_repeat () -> void
   array.get 22   ; u8[4]
   ref.cast 24   ; u8
   u8.to_i64
-  local.set 6   ; $cast_33
+  local.set 6   ; $cast_31
   local.get 0   ; ones
   local.get 4   ; __off_1
-  local.get 6   ; $cast_33
+  local.get 6   ; $cast_31
   call 28   ; std_core$write_unsigned
   local.set 4   ; __off_1
   local.get 0   ; ones
@@ -1034,10 +1032,10 @@ fn 6 snippet$fixed_array_filled_by_repeat () -> void
   array.get 22   ; u8[4]
   ref.cast 24   ; u8
   u8.to_i64
-  local.set 6   ; $cast_33
+  local.set 6   ; $cast_31
   local.get 0   ; ones
   local.get 4   ; __off_1
-  local.get 6   ; $cast_33
+  local.get 6   ; $cast_31
   call 28   ; std_core$write_unsigned
   local.set 4   ; __off_1
   local.get 0   ; ones
@@ -1182,8 +1180,8 @@ fn 9 snippet$counts_below_zero (ref) -> void
   local xs ref
   local __buf_0 ref
   local __off_1 i64
-  local $len_21 i64
-  local $call_47 string
+  local $len_20 i64
+  local $call_46 string
   local.get 0   ; arg 0
   array.len
   i64.const 2
@@ -1205,14 +1203,13 @@ fn 9 snippet$counts_below_zero (ref) -> void
   call 26   ; std_core$write_string_at
   local.set 4   ; __off_1
   i32.const 7
-  array.new 9 1   ; i32[]
   local.get 1   ; below
-  array.repeat
+  array.fill 9   ; i32[]
   array.len
-  local.set 5   ; $len_21
+  local.set 5   ; $len_20
   local.get 3   ; __buf_0
   local.get 4   ; __off_1
-  local.get 5   ; $len_21
+  local.get 5   ; $len_20
   call 27   ; std_core$write_int
   local.set 4   ; __off_1
   local.get 3   ; __buf_0
@@ -1234,10 +1231,10 @@ fn 9 snippet$counts_below_zero (ref) -> void
   i64.const 2
   array.slice 9   ; i32[]
   array.len
-  local.set 5   ; $len_21
+  local.set 5   ; $len_20
   local.get 3   ; __buf_0
   local.get 4   ; __off_1
-  local.get 5   ; $len_21
+  local.get 5   ; $len_20
   call 27   ; std_core$write_int
   local.set 4   ; __off_1
   local.get 3   ; __buf_0
@@ -1252,10 +1249,10 @@ fn 9 snippet$counts_below_zero (ref) -> void
   i32.const 0
   load_slot_i32
   i32.to_i64
-  local.set 5   ; $len_21
+  local.set 5   ; $len_20
   local.get 3   ; __buf_0
   local.get 4   ; __off_1
-  local.get 5   ; $len_21
+  local.get 5   ; $len_20
   call 27   ; std_core$write_int
   local.set 4   ; __off_1
   local.get 3   ; __buf_0
@@ -1266,9 +1263,9 @@ fn 9 snippet$counts_below_zero (ref) -> void
   local.get 1   ; below
   i64.const 2
   string.byte_slice
-  local.set 6   ; $call_47
+  local.set 6   ; $call_46
   string.const 27   ; "bytes '"
-  local.get 6   ; $call_47
+  local.get 6   ; $call_46
   string.const 29   ; "'"
   call 23   ; concat_3
   call 38   ; std_console$println__string

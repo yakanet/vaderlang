@@ -1238,6 +1238,9 @@ static inline size_t vader_count_or_zero(int64_t v) {
  * own. Bounds are clamped (lo to `[0,len]`, hi to `[lo,len]`). */
 vader_array_t* vader_array_slice(vader_array_t* a, int64_t lo, int64_t hi);
 
+/* `[value] * n`: a fresh array of `n` elements, each `value`, stored as the
+ * element kind has it. A ref element is repeated by reference (shallow). */
+vader_array_t* vader_array_fill(uint32_t type_index, int64_t n, uint8_t element_kind, uint32_t element_tag, vader_box_t value);
 /* `src * n`: fresh array repeating `src`'s elements n times, `length =
  * src.length * n`. Ref elements are repeated by reference (shallow,
  * evaluate-once). Result reuses `src`'s type / kind / tag. */

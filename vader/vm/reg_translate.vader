@@ -503,7 +503,7 @@ widens_to_i64 :: fn(held: u8) -> bool = held & TAGS_I32 != 0 && tags_within(held
 
 // The ops `apply_boxed` runs.
 is_boxed :: fn(op: bc.Op) = op is bc.FnRef | bc.MakeClosure | bc.StructNew | bc.ArrayNew | bc.ArraySlice
-    | bc.ArrayReserve | bc.ArrayRepeat | bc.ArrayPushAll | bc.ArrayCopy | bc.ArrayRemoveLast
+    | bc.ArrayReserve | bc.ArrayFill | bc.ArrayRepeat | bc.ArrayPushAll | bc.ArrayCopy | bc.ArrayRemoveLast
     | bc.ArrayClear | bc.DataConst
     | bc.GlobalGet | bc.GlobalSet
     | bc.Convert | bc.I32Eq | bc.I32Ne | bc.BoolEq | bc.BoolNe

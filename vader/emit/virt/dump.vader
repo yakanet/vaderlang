@@ -896,6 +896,7 @@ write_op_refs :: fn(out: StringBuilder, refs: OperandRef[*], op: Op) -> void {
         }
         is ArraySlice               -> printed(out, refs, "array.slice", [refer(.Type, op.type_id)])
         is ArrayReserve             -> printed(out, refs, "array.reserve", [refer(.Type, op.type_id)])
+        is ArrayFill                -> printed(out, refs, "array.fill", [refer(.Type, op.type_id)])
         is ArrayRepeat              -> out.append("array.repeat")
         is ArrayPushAll             -> out.append("array.push_all")
         is ArrayCopy                -> out.append("array.copy")

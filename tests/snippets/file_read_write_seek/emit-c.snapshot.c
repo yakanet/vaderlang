@@ -917,11 +917,8 @@ static int32_t snippet$main(void) {
 		{ vader_gc_top = gc_frame.prev; return INT32_C(1); }
 	}
 	l1 = l2;
-	vader_array_t* _a1_arr = vader_array_new(11u, 1u, VADER_ARRAY_KIND_U8, 12u);
-	((uint8_t*) _a1_arr->buf->slots)[vader_array_offset(_a1_arr) + 0u] = (uint8_t) INT32_C(0);
-	t2 = (void*) _a1_arr;
-	vader_array_t* _a2_arr = vader_array_repeat((vader_array_t*) t2, (int64_t) INT64_C(2));
-	l2 = (void*) _a2_arr;
+	vader_array_t* _a1_arr = vader_array_fill(11u, (int64_t) INT64_C(2), VADER_ARRAY_KIND_U8, 12u, vader_box_i32(2u, INT32_C(0)));
+	l2 = (void*) _a1_arr;
 	t1 = std_fs$File$std_io$Reader$read(l1, l2);
 	if (t1.tag == 4u) {
 		l3 = vader_host_std_core$Runtime$bytes_to_string(l2);
@@ -947,17 +944,17 @@ static int32_t snippet$main(void) {
 	t0 = concat_2(10u, l3);
 	std_console$println__string(t0);
 	std_fs$seek(l1, INT64_C(0), (uint8_t) 0);
-	vader_array_t* _a3_arr = vader_array_new(11u, 0u, VADER_ARRAY_KIND_U8, 12u);
-	l4 = (void*) _a3_arr;
-	vader_struct_std_io$BufferedReader_t* _a4_obj = (vader_struct_std_io$BufferedReader_t*) vader_gc_alloc(sizeof(vader_struct_std_io$BufferedReader_t));
-	vader_obj_header_init(_a4_obj, 43u);
-	_a4_obj->f_source = vader_ref_box(l1);
-	_a4_obj->f_capacity = INT64_C(4);
-	_a4_obj->f_error = vader_box_obj(0u, NULL).payload.obj;
-	_a4_obj->f_buffer = l4;
-	_a4_obj->f_next = INT64_C(0);
-	_a4_obj->f_filled = INT64_C(0);
-	l4 = (void*) _a4_obj;
+	vader_array_t* _a2_arr = vader_array_new(11u, 0u, VADER_ARRAY_KIND_U8, 12u);
+	l4 = (void*) _a2_arr;
+	vader_struct_std_io$BufferedReader_t* _a3_obj = (vader_struct_std_io$BufferedReader_t*) vader_gc_alloc(sizeof(vader_struct_std_io$BufferedReader_t));
+	vader_obj_header_init(_a3_obj, 43u);
+	_a3_obj->f_source = vader_ref_box(l1);
+	_a3_obj->f_capacity = INT64_C(4);
+	_a3_obj->f_error = vader_box_obj(0u, NULL).payload.obj;
+	_a3_obj->f_buffer = l4;
+	_a3_obj->f_next = INT64_C(0);
+	_a3_obj->f_filled = INT64_C(0);
+	l4 = (void*) _a3_obj;
 	l5 = l4;
 	for (;;) {
 		l7 = std_io$read_line(l5, INT64_C(1048576));
@@ -1006,6 +1003,22 @@ static int32_t snippet$main(void) {
 	}
 	t0 = std_env$temp_dir();
 	l3 = concat_2(t0, 17u);
+	vader_struct_std_fs$OpenOptions_t* _a4_obj = (vader_struct_std_fs$OpenOptions_t*) vader_gc_alloc(sizeof(vader_struct_std_fs$OpenOptions_t));
+	vader_obj_header_init(_a4_obj, 23u);
+	_a4_obj->f_read = true;
+	_a4_obj->f_write = false;
+	_a4_obj->f_append = false;
+	_a4_obj->f_create = false;
+	_a4_obj->f_truncate = false;
+	_a4_obj->f_create_new = false;
+	l1 = (void*) _a4_obj;
+	l1 = std_fs$open(l3, l1);
+	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 5u)) {
+		l3 = std_io$IOErrorKind$std_core$Display$to_string(((vader_struct_std_io$IOError_t*) l1)->f_kind);
+		t0 = concat_2(18u, l3);
+		std_console$println__string(t0);
+	}
+	l3 = std_env$temp_dir();
 	vader_struct_std_fs$OpenOptions_t* _a5_obj = (vader_struct_std_fs$OpenOptions_t*) vader_gc_alloc(sizeof(vader_struct_std_fs$OpenOptions_t));
 	vader_obj_header_init(_a5_obj, 23u);
 	_a5_obj->f_read = true;
@@ -1018,30 +1031,14 @@ static int32_t snippet$main(void) {
 	l1 = std_fs$open(l3, l1);
 	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 5u)) {
 		l3 = std_io$IOErrorKind$std_core$Display$to_string(((vader_struct_std_io$IOError_t*) l1)->f_kind);
-		t0 = concat_2(18u, l3);
-		std_console$println__string(t0);
-	}
-	l3 = std_env$temp_dir();
-	vader_struct_std_fs$OpenOptions_t* _a6_obj = (vader_struct_std_fs$OpenOptions_t*) vader_gc_alloc(sizeof(vader_struct_std_fs$OpenOptions_t));
-	vader_obj_header_init(_a6_obj, 23u);
-	_a6_obj->f_read = true;
-	_a6_obj->f_write = false;
-	_a6_obj->f_append = false;
-	_a6_obj->f_create = false;
-	_a6_obj->f_truncate = false;
-	_a6_obj->f_create_new = false;
-	l1 = (void*) _a6_obj;
-	l1 = std_fs$open(l3, l1);
-	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 5u)) {
-		l3 = std_io$IOErrorKind$std_core$Display$to_string(((vader_struct_std_io$IOError_t*) l1)->f_kind);
 		t0 = concat_2(19u, l3);
 		std_console$println__string(t0);
 	}
-	vader_struct_std_fs$RemoveOptions_t* _a7_obj = (vader_struct_std_fs$RemoveOptions_t*) vader_gc_alloc(sizeof(vader_struct_std_fs$RemoveOptions_t));
-	vader_obj_header_init(_a7_obj, 24u);
-	_a7_obj->f_recursive = false;
-	_a7_obj->f_force = false;
-	l1 = (void*) _a7_obj;
+	vader_struct_std_fs$RemoveOptions_t* _a6_obj = (vader_struct_std_fs$RemoveOptions_t*) vader_gc_alloc(sizeof(vader_struct_std_fs$RemoveOptions_t));
+	vader_obj_header_init(_a6_obj, 24u);
+	_a6_obj->f_recursive = false;
+	_a6_obj->f_force = false;
+	l1 = (void*) _a6_obj;
 	std_fs$remove(l0, l1);
 	{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
 }
@@ -2534,23 +2531,20 @@ static void* std_io$io_error_of(int32_t l0, vader_string_t l1) {
 }
 
 static void std_io$reserve(void* l0) {
-	void* l1 = NULL;
-	int64_t l2;
+	int64_t l1;
+	void* l2 = NULL;
 	int64_t t0;
 	static const vader_gc_shape_t gc_shape = { .nraw = 2u };
-	void* gc_roots[2] = { &l0, &l1 };
+	void* gc_roots[2] = { &l0, &l2 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) ((vader_struct_std_io$BufferedReader_t*) l0)->f_buffer));
 	if (t0 == INT64_C(0)) {
-		vader_array_t* _a0_arr = vader_array_new(11u, 1u, VADER_ARRAY_KIND_U8, 12u);
-		((uint8_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (uint8_t) INT32_C(0);
-		l1 = (void*) _a0_arr;
-		l2 = ((vader_struct_std_io$BufferedReader_t*) l0)->f_capacity;
-		vader_array_t* _a1_arr = vader_array_repeat((vader_array_t*) l1, (int64_t) l2);
-		l1 = (void*) _a1_arr;
+		l1 = ((vader_struct_std_io$BufferedReader_t*) l0)->f_capacity;
+		vader_array_t* _a0_arr = vader_array_fill(11u, (int64_t) l1, VADER_ARRAY_KIND_U8, 12u, vader_box_i32(2u, INT32_C(0)));
+		l2 = (void*) _a0_arr;
 		VADER_SATB_REF((vader_struct_std_io$BufferedReader_t*) l0, ((vader_struct_std_io$BufferedReader_t*) l0)->f_buffer);
-		((vader_struct_std_io$BufferedReader_t*) l0)->f_buffer = l1;
+		((vader_struct_std_io$BufferedReader_t*) l0)->f_buffer = l2;
 		VADER_WRITE_BARRIER((vader_struct_std_io$BufferedReader_t*) l0);
 		{ vader_gc_top = gc_frame.prev; return; }
 	}

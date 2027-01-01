@@ -4514,32 +4514,26 @@ static bool std_glob$matches(void* l0, vader_string_t l1) {
 		break;
 	}
 	l2 = l3;
-	vader_array_t* _a1_arr = vader_array_new(92u, 1u, VADER_ARRAY_KIND_BOOL, 4u);
-	((uint8_t*) _a1_arr->buf->slots)[vader_array_offset(_a1_arr) + 0u] = (uint8_t) false;
+	t0 = vader_array_length(((vader_array_t*) l2));
+	l6 = vader_chk_add(i64, t0, INT64_C(1));
+	vader_array_t* _a1_arr = vader_array_fill(92u, (int64_t) l6, VADER_ARRAY_KIND_BOOL, 4u, vader_box_bool(4u, false));
 	l3 = (void*) _a1_arr;
 	t0 = vader_array_length(((vader_array_t*) l2));
 	l6 = vader_chk_add(i64, t0, INT64_C(1));
-	vader_array_t* _a2_arr = vader_array_repeat((vader_array_t*) l3, (int64_t) l6);
-	l3 = (void*) _a2_arr;
-	vader_array_t* _a3_arr = vader_array_new(92u, 1u, VADER_ARRAY_KIND_BOOL, 4u);
-	((uint8_t*) _a3_arr->buf->slots)[vader_array_offset(_a3_arr) + 0u] = (uint8_t) false;
-	l7 = (void*) _a3_arr;
-	t0 = vader_array_length(((vader_array_t*) l2));
-	l6 = vader_chk_add(i64, t0, INT64_C(1));
-	vader_array_t* _a4_arr = vader_array_repeat((vader_array_t*) l7, (int64_t) l6);
-	l7 = (void*) _a4_arr;
+	vader_array_t* _a2_arr = vader_array_fill(92u, (int64_t) l6, VADER_ARRAY_KIND_BOOL, 4u, vader_box_bool(4u, false));
+	l7 = (void*) _a2_arr;
 	l6 = vader_array_length(((vader_array_t*) l2));
-	vader_array_t* _a5_slotarr = ((vader_array_t*) l3);
-	VADER_ARRAY_RESOLVE_BUF(_a5_slotarr)
-	VADER_ARRAY_CHECK_INDEX(_a5_slotarr, l6)
-	((uint8_t*) _a5_slotarr->buf->slots)[vader_array_offset(_a5_slotarr) + (size_t) l6] = (uint8_t) true;
+	vader_array_t* _a3_slotarr = ((vader_array_t*) l3);
+	VADER_ARRAY_RESOLVE_BUF(_a3_slotarr)
+	VADER_ARRAY_CHECK_INDEX(_a3_slotarr, l6)
+	((uint8_t*) _a3_slotarr->buf->slots)[vader_array_offset(_a3_slotarr) + (size_t) l6] = (uint8_t) true;
 	t0 = vader_array_length(((vader_array_t*) ((vader_struct_std_glob$Glob_t*) l0)->f_tokens));
 	l6 = vader_chk_sub(i64, t0, INT64_C(1));
 	while ((l6 >= INT64_C(0))) {
-		vader_array_t* _a6_slotarr = ((vader_array_t*) ((vader_struct_std_glob$Glob_t*) l0)->f_tokens);
-		VADER_ARRAY_RESOLVE_BUF(_a6_slotarr)
-		VADER_ARRAY_CHECK_INDEX(_a6_slotarr, l6)
-		l8 = vader_array_ref_load_obj(_a6_slotarr->buf, vader_array_offset(_a6_slotarr) + (size_t) l6);
+		vader_array_t* _a4_slotarr = ((vader_array_t*) ((vader_struct_std_glob$Glob_t*) l0)->f_tokens);
+		VADER_ARRAY_RESOLVE_BUF(_a4_slotarr)
+		VADER_ARRAY_CHECK_INDEX(_a4_slotarr, l6)
+		l8 = vader_array_ref_load_obj(_a4_slotarr->buf, vader_array_offset(_a4_slotarr) + (size_t) l6);
 		l9 = ((vader_struct_std_glob$Glob_t*) l0)->f_options;
 		std_glob$fill_row(l8, l2, l3, l7, l9);
 		l10 = l7;
@@ -4547,10 +4541,10 @@ static bool std_glob$matches(void* l0, vader_string_t l1) {
 		l3 = l10;
 		l6 = vader_chk_sub(i64, l6, INT64_C(1));
 	}
-	vader_array_t* _a7_slotarr = ((vader_array_t*) l3);
-	VADER_ARRAY_RESOLVE_BUF(_a7_slotarr)
-	VADER_ARRAY_CHECK_INDEX(_a7_slotarr, INT32_C(0))
-	t1 = ((uint8_t*) _a7_slotarr->buf->slots)[vader_array_offset(_a7_slotarr) + (size_t) INT32_C(0)];
+	vader_array_t* _a5_slotarr = ((vader_array_t*) l3);
+	VADER_ARRAY_RESOLVE_BUF(_a5_slotarr)
+	VADER_ARRAY_CHECK_INDEX(_a5_slotarr, INT32_C(0))
+	t1 = ((uint8_t*) _a5_slotarr->buf->slots)[vader_array_offset(_a5_slotarr) + (size_t) INT32_C(0)];
 	t2 = t1;
 	{ bool __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 }

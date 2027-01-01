@@ -862,6 +862,9 @@ apply_boxed :: fn(
         is bc.ArrayReserve -> {
             outcome :: exec_array_reserve(frame, instr) else return outcome
         }
+        is bc.ArrayFill -> {
+            outcome :: exec_array_fill(frame, instr) else return outcome
+        }
         is bc.ArrayRepeat -> {
             outcome :: exec_array_repeat(frame) else return outcome
         }

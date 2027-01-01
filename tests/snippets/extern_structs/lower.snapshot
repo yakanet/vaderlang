@@ -242,7 +242,7 @@
       std_core$Runtime$bytes_to_string(buf[i64(0)..<i64(written)])
   }
   snippet.extern_variadic_ellipsis :: fn() -> void {  // snippet$extern_variadic_ellipsis
-      buf: u8[] = @array.repeat([u8(0)] :u8[], 32)
+      buf: u8[] = @array.fill(u8(0), 32)
       pair: i32 = snippet.format_pair(buf, u64(32), 7, -2)
       std.console.println<string>(concat_2("pair ", snippet.text_of(buf, pair)))
       real: i32 = snippet.format_real(buf, u64(32), "%.2f", 2.5)

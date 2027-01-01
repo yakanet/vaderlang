@@ -444,18 +444,15 @@ static int32_t snippet$main(void) {
 	vader_string_t l2 = 0;
 	int32_t l5, l7;
 	vader_box_t l6 = vader_box_null();
-	void* t0 = NULL;
-	vader_string_t t1 = 0;
+	vader_string_t t0 = 0;
+	void* t1 = NULL;
 	int32_t t2, t3;
 	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 3u, .natoms = 2u };
-	void* gc_roots[6] = { &l6, &l0, &l4, &t0, &l2, &t1 };
+	void* gc_roots[6] = { &l6, &l0, &l4, &t1, &l2, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(2u, 1u, VADER_ARRAY_KIND_U8, 3u);
-	((uint8_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (uint8_t) INT32_C(0);
-	t0 = (void*) _a0_arr;
-	vader_array_t* _a1_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) INT64_C(4));
-	l0 = (void*) _a1_arr;
+	vader_array_t* _a0_arr = vader_array_fill(2u, (int64_t) INT64_C(4), VADER_ARRAY_KIND_U8, 3u, vader_box_i32(8u, INT32_C(0)));
+	l0 = (void*) _a0_arr;
 	l1 = snippet$fill(l0, (uint64_t) 3);
 	l2 = std_core$$array$Display$to_string__u8(l0);
 	l3 = (int64_t) vader_string_byte_len(l2);
@@ -465,15 +462,15 @@ static int32_t snippet$main(void) {
 	l3 = std_core$write_int(l4, l3, l1);
 	l3 = std_core$write_string_at(l4, l3, 7u);
 	l3 = std_core$write_string_at(l4, l3, l2);
-	t1 = std_core$finish_buffer(l4, l3);
-	std_console$println__string(t1);
-	t0 = snippet$load_data(9u);
-	l2 = std_core$$array$Display$to_string__u8(t0);
-	t1 = concat_2(8u, l2);
-	std_console$println__string(t1);
+	t0 = std_core$finish_buffer(l4, l3);
+	std_console$println__string(t0);
+	t1 = snippet$load_data(9u);
+	l2 = std_core$$array$Display$to_string__u8(t1);
+	t0 = concat_2(8u, l2);
+	std_console$println__string(t0);
 	l2 = snippet$duplicate(11u);
-	t1 = concat_2(10u, l2);
-	std_console$println__string(t1);
+	t0 = concat_2(10u, l2);
+	std_console$println__string(t0);
 	l4 = snippet$make_name(INT32_C(7));
 	l5 = ((vader_struct___Tuple_i32_string_d0b3dcb6_t*) l4)->f__0;
 	l2 = ((vader_struct___Tuple_i32_string_d0b3dcb6_t*) l4)->f__1;
@@ -485,32 +482,32 @@ static int32_t snippet$main(void) {
 	l1 = std_core$write_int(l4, l1, l3);
 	l1 = std_core$write_string_at(l4, l1, 7u);
 	l1 = std_core$write_string_at(l4, l1, l2);
-	t1 = std_core$finish_buffer(l4, l1);
-	std_console$println__string(t1);
+	t0 = std_core$finish_buffer(l4, l1);
+	std_console$println__string(t0);
 	l6 = snippet$lookup_label(INT32_C(1));
 	if (l6.tag == 0u) {
 		l2 = 14u;
 	} else {
 		l2 = l6.payload.s;
 	}
-	t1 = concat_2(13u, l2);
-	std_console$println__string(t1);
+	t0 = concat_2(13u, l2);
+	std_console$println__string(t0);
 	l6 = snippet$lookup_label(INT32_C(2));
 	if (l6.tag == 0u) {
 		l2 = 14u;
 	} else {
 		l2 = l6.payload.s;
 	}
-	t1 = concat_2(15u, l2);
-	std_console$println__string(t1);
+	t0 = concat_2(15u, l2);
+	std_console$println__string(t0);
 	l4 = (void*) vader_buffer_new((size_t) INT64_C(28));
 	l1 = INT64_C(0);
 	l1 = std_core$write_string_at(l4, l1, 16u);
 	t2 = vader_host_snippet$square_of(INT32_C(9));
 	l3 = ((int64_t) (int32_t) t2);
 	l1 = std_core$write_int(l4, l1, l3);
-	t1 = std_core$finish_buffer(l4, l1);
-	std_console$println__string(t1);
+	t0 = std_core$finish_buffer(l4, l1);
+	std_console$println__string(t0);
 	snippet$bump(INT32_C(41), &t2, &t3);
 	l7 = t3;
 	l5 = t2;
@@ -522,23 +519,23 @@ static int32_t snippet$main(void) {
 	l1 = std_core$write_string_at(l4, l1, 7u);
 	l3 = ((int64_t) (int32_t) l7);
 	l1 = std_core$write_int(l4, l1, l3);
-	t1 = std_core$finish_buffer(l4, l1);
-	std_console$println__string(t1);
+	t0 = std_core$finish_buffer(l4, l1);
+	std_console$println__string(t0);
 	l4 = (void*) vader_buffer_new((size_t) INT64_C(30));
 	l1 = INT64_C(0);
 	l1 = std_core$write_string_at(l4, l1, 18u);
 	t2 = vader_host_snippet$released();
 	l3 = ((int64_t) (int32_t) t2);
 	l1 = std_core$write_int(l4, l1, l3);
-	t1 = std_core$finish_buffer(l4, l1);
-	std_console$println__string(t1);
+	t0 = std_core$finish_buffer(l4, l1);
+	std_console$println__string(t0);
 	std_console$println__string(19u);
 	l4 = (void*) vader_buffer_new((size_t) INT64_C(20));
 	l1 = INT64_C(0);
 	l3 = snippet$fill(l0, (uint64_t) 8);
 	l1 = std_core$write_int(l4, l1, l3);
-	t1 = std_core$finish_buffer(l4, l1);
-	std_console$println__string(t1);
+	t0 = std_core$finish_buffer(l4, l1);
+	std_console$println__string(t0);
 	{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
 }
 

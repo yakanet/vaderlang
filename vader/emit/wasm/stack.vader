@@ -102,8 +102,9 @@ pushed_types :: fn(
             | Bc.F32Mul | Bc.F32Div | Bc.F64Floor | Bc.F64Ceil | Bc.F64Trunc
             | Bc.F64Sqrt -> [.F64]
             is Bc.NullConst | Bc.VoidConst | Bc.DataConst | Bc.FnRef
-            | Bc.MakeClosure | Bc.StructNew | Bc.ArrayNew | Bc.ArrayReserve | Bc.ArrayRepeat
-            | Bc.ArraySlice | Bc.ArrayRemoveLast | Bc.BufferNew | Bc.Retag -> [.EqRef]
+            | Bc.MakeClosure | Bc.StructNew | Bc.ArrayNew | Bc.ArrayReserve | Bc.ArrayFill
+            | Bc.ArrayRepeat | Bc.ArraySlice | Bc.ArrayRemoveLast | Bc.BufferNew
+            | Bc.Retag -> [.EqRef]
         is Bc.CheckedArith | Bc.CheckedNeg -> [scalar_field_type(op.kind)]
         is Bc.Convert -> [converted_type(op.target)]
         is Bc.LocalGet | Bc.LocalTee -> [scalar_field_type(Bc.slot_val_type(f, op.slot))]

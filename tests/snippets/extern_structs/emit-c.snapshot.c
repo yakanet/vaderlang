@@ -884,29 +884,25 @@ static void snippet$extern_variadic_ellipsis(void) {
 	void* l0 = NULL;
 	int32_t l1;
 	vader_string_t l2 = 0;
-	void* t0 = NULL;
-	vader_string_t t1 = 0;
-	static const vader_gc_shape_t gc_shape = { .nraw = 2u, .natoms = 2u };
-	void* gc_roots[4] = { &l0, &t0, &l2, &t1 };
+	vader_string_t t0 = 0;
+	static const vader_gc_shape_t gc_shape = { .nraw = 1u, .natoms = 2u };
+	void* gc_roots[3] = { &l0, &l2, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(9u, 1u, VADER_ARRAY_KIND_U8, 10u);
-	((uint8_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (uint8_t) INT32_C(0);
-	t0 = (void*) _a0_arr;
-	vader_array_t* _a1_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) INT64_C(32));
-	l0 = (void*) _a1_arr;
+	vader_array_t* _a0_arr = vader_array_fill(9u, (int64_t) INT64_C(32), VADER_ARRAY_KIND_U8, 10u, vader_box_i32(3u, INT32_C(0)));
+	l0 = (void*) _a0_arr;
 	l1 = snippet$format_pair(l0, (uint64_t) 32, INT32_C(7), INT32_C(-2));
 	l2 = snippet$text_of(l0, l1);
-	t1 = concat_2(22u, l2);
-	std_console$println__string(t1);
+	t0 = concat_2(22u, l2);
+	std_console$println__string(t0);
 	l1 = snippet$format_real(l0, (uint64_t) 32, 23u, 2.5);
 	l2 = snippet$text_of(l0, l1);
-	t1 = concat_2(24u, l2);
-	std_console$println__string(t1);
+	t0 = concat_2(24u, l2);
+	std_console$println__string(t0);
 	l1 = snippet$format_plain(l0, (uint64_t) 32, 25u);
 	l2 = snippet$text_of(l0, l1);
-	t1 = concat_2(26u, l2);
-	std_console$println__string(t1);
+	t0 = concat_2(26u, l2);
+	std_console$println__string(t0);
 	{ vader_gc_top = gc_frame.prev; return; }
 }
 

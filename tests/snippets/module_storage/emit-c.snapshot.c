@@ -1020,11 +1020,8 @@ static void* snippet$slots$singleton(void) {
 	void* gc_roots[1] = { &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(6u, 1u, VADER_ARRAY_KIND_BOXED, 7u);
-	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 0u] = vader_box_string(7u, 0u);
+	vader_array_t* _a0_arr = vader_array_fill(6u, (int64_t) INT64_C(24), VADER_ARRAY_KIND_BOXED, 7u, vader_box_string(7u, 0u));
 	t0 = (void*) _a0_arr;
-	vader_array_t* _a1_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) INT64_C(24));
-	t0 = (void*) _a1_arr;
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
@@ -1034,11 +1031,8 @@ static void* snippet$flags$singleton(void) {
 	void* gc_roots[1] = { &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(9u, 1u, VADER_ARRAY_KIND_BOOL, 10u);
-	((uint8_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (uint8_t) false;
+	vader_array_t* _a0_arr = vader_array_fill(9u, (int64_t) INT64_C(4), VADER_ARRAY_KIND_BOOL, 10u, vader_box_bool(10u, false));
 	t0 = (void*) _a0_arr;
-	vader_array_t* _a1_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) INT64_C(4));
-	t0 = (void*) _a1_arr;
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 

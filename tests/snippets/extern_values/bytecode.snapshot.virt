@@ -624,54 +624,53 @@ end
 fn 9 snippet$extern_crossing_on_target_body () -> void
   local out ref
   local written i32
-  local $cast_9 i64
+  local $cast_8 i64
   local __p_0 string
-  local $cast_20 i64
+  local $cast_19 i64
   i32.const 0
-  array.new 2 1   ; u8[]
   i64.const 4
-  array.repeat
+  array.fill 2   ; u8[]
   local.tee 0   ; out
   i64.const 4
   call.import 15   ; snippet$fill
   local.tee 1   ; written
   i32.to_i64
-  local.set 2   ; $cast_9
+  local.set 2   ; $cast_8
   local.get 0   ; out
   i64.const 0
-  local.get 2   ; $cast_9
+  local.get 2   ; $cast_8
   array.slice 2   ; u8[]
   call.import 30   ; std_core$Runtime$bytes_to_string
   local.tee 3   ; __p_0
   string.byte_len
-  local.set 2   ; $cast_9
+  local.set 2   ; $cast_8
   i64.const 22
-  local.get 2   ; $cast_9
+  local.get 2   ; $cast_8
   i64.add
   buffer.new
   local.set 0   ; out
   i64.const 0
-  local.set 2   ; $cast_9
+  local.set 2   ; $cast_8
   local.get 1   ; written
   i32.to_i64
-  local.set 4   ; $cast_20
+  local.set 4   ; $cast_19
   local.get 0   ; out
-  local.get 2   ; $cast_9
-  local.get 4   ; $cast_20
+  local.get 2   ; $cast_8
+  local.get 4   ; $cast_19
   call 22   ; std_core$write_int
-  local.set 2   ; $cast_9
+  local.set 2   ; $cast_8
   local.get 0   ; out
-  local.get 2   ; $cast_9
+  local.get 2   ; $cast_8
   string.const 16   ; ": "
   call 21   ; std_core$write_string_at
-  local.set 2   ; $cast_9
+  local.set 2   ; $cast_8
   local.get 0   ; out
-  local.get 2   ; $cast_9
+  local.get 2   ; $cast_8
   local.get 3   ; __p_0
   call 21   ; std_core$write_string_at
-  local.set 2   ; $cast_9
+  local.set 2   ; $cast_8
   local.get 0   ; out
-  local.get 2   ; $cast_9
+  local.get 2   ; $cast_8
   call 20   ; std_core$finish_buffer
   call 30   ; std_console$println__string
   return

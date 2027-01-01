@@ -2267,11 +2267,8 @@ static vader_box_t std_fs$system_real_path(vader_string_t l0) {
 	void* gc_roots[6] = { &l2, &l1, &t0, &l0, &t1, &t2 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(8u, 1u, VADER_ARRAY_KIND_U8, 9u);
-	((uint8_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (uint8_t) INT32_C(0);
-	t0 = (void*) _a0_arr;
-	vader_array_t* _a1_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) INT64_C(4096));
-	l1 = (void*) _a1_arr;
+	vader_array_t* _a0_arr = vader_array_fill(8u, (int64_t) INT64_C(4096), VADER_ARRAY_KIND_U8, 9u, vader_box_i32(2u, INT32_C(0)));
+	l1 = (void*) _a0_arr;
 	l2 = vader_host_system_posix$realpath(l0, l1);
 	if (l2.tag == 0u) {
 		t0 = std_io$last_io_error(37u);
@@ -2292,11 +2289,8 @@ static vader_box_t std_fs$copy_chunks(void* l0, void* l1) {
 	void* gc_roots[9] = { &l3, &l4, &l7, &l8, &l0, &l1, &l2, &l6, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(8u, 1u, VADER_ARRAY_KIND_U8, 9u);
-	((uint8_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (uint8_t) INT32_C(0);
-	t0 = (void*) _a0_arr;
-	vader_array_t* _a1_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) INT64_C(65536));
-	l2 = (void*) _a1_arr;
+	vader_array_t* _a0_arr = vader_array_fill(8u, (int64_t) INT64_C(65536), VADER_ARRAY_KIND_U8, 9u, vader_box_i32(2u, INT32_C(0)));
+	l2 = (void*) _a0_arr;
 	for (;;) {
 		l4 = std_fs$File$std_io$Reader$read(l0, l2);
 		if (!(l4.tag == 0u)) {
@@ -2306,8 +2300,8 @@ static vader_box_t std_fs$copy_chunks(void* l0, void* l1) {
 				{ vader_box_t __vret = vader_ref_box(t0); vader_gc_top = gc_frame.prev; return __vret; }
 			}
 			l5 = ((int64_t) l3.payload.i);
-			vader_array_t* _a2_arr = vader_array_slice((vader_array_t*) l2, (int64_t) INT64_C(0), (int64_t) l5);
-			l6 = (void*) _a2_arr;
+			vader_array_t* _a1_arr = vader_array_slice((vader_array_t*) l2, (int64_t) INT64_C(0), (int64_t) l5);
+			l6 = (void*) _a1_arr;
 			l7 = std_fs$File$std_io$Writer$write(l1, vader_ref_box(l6));
 			l8 = l7;
 			if (!(l7.tag == 18u)) {

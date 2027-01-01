@@ -1231,12 +1231,12 @@ fn 18 std_io$read_exact (ref,i64) -> ref
   local out ref
   local done i64
   local got any
-  local $slice_16 ref
+  local $slice_15 ref
   local __fallback_0 any
   local got any
   local __buf_1 ref
   local __off_2 i64
-  local $cast_41 i64
+  local $cast_40 i64
   local.get 1   ; arg 1
   i64.const 0
   i64.lt
@@ -1248,9 +1248,8 @@ fn 18 std_io$read_exact (ref,i64) -> ref
     return
   end $L0
   i32.const 0
-  array.new 7 1   ; u8[]
   local.get 1   ; arg 1
-  array.repeat
+  array.fill 7   ; u8[]
   local.set 2   ; out
   i64.const 0
   local.set 3   ; done
@@ -1263,9 +1262,9 @@ fn 18 std_io$read_exact (ref,i64) -> ref
       local.get 3   ; done
       local.get 1   ; arg 1
       array.slice 7   ; u8[]
-      local.set 5   ; $slice_16
+      local.set 5   ; $slice_15
       local.get 0   ; arg 0
-      local.get 5   ; $slice_16
+      local.get 5   ; $slice_15
       call 32   ; std_io$BufferedReader$Reader$read
       local.tee 6   ; __fallback_0
       local.set 7   ; got
@@ -1320,9 +1319,9 @@ fn 18 std_io$read_exact (ref,i64) -> ref
       end $L4
       local.get 4   ; got
       ref.cast 11   ; i64
-      local.set 10   ; $cast_41
+      local.set 10   ; $cast_40
       local.get 3   ; done
-      local.get 10   ; $cast_41
+      local.get 10   ; $cast_40
       i64.checked_add
       local.set 3   ; done
       br $L1
@@ -1807,27 +1806,24 @@ fn 24 std_io$refill (ref) -> any
 end
 
 fn 25 std_io$reserve (ref) -> void
-  local $arr_6 ref
-  local $field_7 i64
+  local $field_6 i64
+  local $intrinsic_7 ref
   local.get 0   ; arg 0
   struct.get 15 3   ; std_io$BufferedReader.buffer
   array.len
   i64.const 0
   i64.eq
   if $L0 void
-    i32.const 0
-    array.new 7 1   ; u8[]
-    local.set 1   ; $arr_6
     local.get 0   ; arg 0
     struct.get 15 1   ; std_io$BufferedReader.capacity
     ref.cast 11   ; i64
-    local.set 2   ; $field_7
-    local.get 1   ; $arr_6
-    local.get 2   ; $field_7
-    array.repeat
-    local.set 1   ; $arr_6
+    local.set 1   ; $field_6
+    i32.const 0
+    local.get 1   ; $field_6
+    array.fill 7   ; u8[]
+    local.set 2   ; $intrinsic_7
     local.get 0   ; arg 0
-    local.get 1   ; $arr_6
+    local.get 2   ; $intrinsic_7
     struct.set 15 3   ; std_io$BufferedReader.buffer
     return
   end $L0

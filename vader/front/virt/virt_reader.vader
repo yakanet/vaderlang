@@ -322,6 +322,7 @@ parse_op_line :: fn(cleaned: string, head: string) -> Op | null {
     if head == "array.len"        { return ArrayLen {} }
     if head == "array.slice"      { return parse_array_slice(cleaned) }
     if head == "array.reserve"     { return parse_array_reserve(cleaned) }
+    if head == "array.fill"        { return parse_array_fill(cleaned) }
     if head == "array.repeat"      { return ArrayRepeat {} }
     if head == "array.push_all"    { return ArrayPushAll {} }
     if head == "array.copy"        { return ArrayCopy {} }
@@ -810,6 +811,11 @@ parse_array_reserve :: fn(line: string) -> Op | null {
     return ArrayReserve { .type_id = parsed }
 }
 
+parse_array_fill :: fn(line: string) -> Op | null {
+    parsed :: parse_int_after_prefix(line, "array.fill ") else return null
+    return ArrayFill { .type_id = parsed }
+}
+
 parse_data_const :: fn(line: string) -> Op | null {
     after :: line.trim_prefix("data.const ")
     sp :: after.index_of(' ') else return null
@@ -1013,6 +1019,7 @@ one_of_each_op :: fn() -> Op[] = [
     F64Trunc {},
     F64Sqrt {},
     ArrayReserve { .type_id = 29 },
+    ArrayFill { .type_id = 30 },
     ArrayRepeat {},
     ArrayPushAll {},
     ArrayCopy {},

@@ -1559,7 +1559,8 @@ emit_instr :: fn(ctx: FnEmitCfg, ins: Instruction, pos: i64) -> void {
         // Resolve the intrinsic name to its dedicated Op. Vader has no
         // generic Intrinsic Op: every name maps to one. Args push in
         // order ; the per-name Op handles its own stack discipline.
-        emit_operands_into(ctx, pos, ins.args, [], ins.span)
+        boxed_params :: ins.param_types.map(is_boxed_slot).collect()
+        emit_operands_into(ctx, pos, ins.args, boxed_params, ins.span)
         op_opt :: intrinsic_op_for_name(ins.name)
             else panic("emit/bytecode/emit: unhandled intrinsic `${ins.name}` in '${ctx.fn_.mangled}'. No dedicated Op ; add a case to intrinsic_op_for_name")
         // Unknown intrinsic at emit time: the args were already pushed and
@@ -1588,15 +1589,16 @@ emit_instr :: fn(ctx: FnEmitCfg, ins: Instruction, pos: i64) -> void {
     panic("emit/bytecode/emit: unhandled Instruction reached emit_instr, a variant has no emitter")
 }
 
-// `op` as `ins` runs it: an `ArrayReserve` takes the type of the array it builds,
-// the one of the local it lands in. The other ops carry no type, and the type of
-// what they yield is never interned for them.
+// `op` as `ins` runs it: an `ArrayReserve` or an `ArrayFill` takes the type of the
+// array it builds, the one of the local it lands in. The other ops carry no type,
+// and the type of what they yield is never interned for them.
 typed_intrinsic_op :: fn(ctx: FnEmitCfg, op: Op, ins: InstrIntrinsic) -> Op {
-    dst :: ins.dst
-    if op is ArrayReserve && dst != null {
-        return ArrayReserve { .type_id = intern_box_tag(ctx.fn_.locals[i64(dst)].type, ctx.project) }
+    dst :: ins.dst else return op
+    if op !is ArrayReserve && op !is ArrayFill {
+        return op
     }
-    return op
+    type_id :: intern_box_tag(ctx.fn_.locals[i64(dst)].type, ctx.project)
+    return if op is ArrayFill { ArrayFill { .type_id } } else { ArrayReserve { .type_id } }
 }
 
 // A value of a class narrower than the 32 bits it rides in is cut to its width

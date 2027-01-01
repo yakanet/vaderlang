@@ -344,10 +344,10 @@
       [0, 0, 0] :i32[*]
   }
   snippet$slots$singleton :: fn() -> string[*] {
-      @array.repeat([""] :string[*], 24)
+      @array.fill("", 24)
   }
   snippet$flags$singleton :: fn() -> bool[*] {
-      @array.repeat([false] :bool[*], 4)
+      @array.fill(false, 4)
   }
   snippet$queue$singleton :: fn() -> Spec[*] {
       [] :Spec[*]

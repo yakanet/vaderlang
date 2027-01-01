@@ -270,15 +270,14 @@ fn 6 snippet$main () -> i32
   local buf ref
   local __p_0 i64
   local __p_1 string
-  local $call_11 i64
+  local $call_10 i64
   local __buf_2 ref
   local code i32
   local __fallback_8 any
   local after i32
   i32.const 0
-  array.new 2 1   ; u8[]
   i64.const 4
-  array.repeat
+  array.fill 2   ; u8[]
   local.tee 0   ; buf
   i64.const 3
   call 0   ; snippet$fill
@@ -287,36 +286,36 @@ fn 6 snippet$main () -> i32
   call 11   ; std_core$$array$Display$to_string__u8
   local.tee 2   ; __p_1
   string.byte_len
-  local.set 3   ; $call_11
+  local.set 3   ; $call_10
   i64.const 27
-  local.get 3   ; $call_11
+  local.get 3   ; $call_10
   i64.add
   buffer.new
   local.set 4   ; __buf_2
   i64.const 0
-  local.set 3   ; $call_11
+  local.set 3   ; $call_10
   local.get 4   ; __buf_2
-  local.get 3   ; $call_11
+  local.get 3   ; $call_10
   string.const 5   ; "fill: "
   call 9   ; std_core$write_string_at
-  local.set 3   ; $call_11
+  local.set 3   ; $call_10
   local.get 4   ; __buf_2
-  local.get 3   ; $call_11
+  local.get 3   ; $call_10
   local.get 1   ; __p_0
   call 10   ; std_core$write_int
-  local.set 3   ; $call_11
+  local.set 3   ; $call_10
   local.get 4   ; __buf_2
-  local.get 3   ; $call_11
+  local.get 3   ; $call_10
   string.const 6   ; " "
   call 9   ; std_core$write_string_at
-  local.set 3   ; $call_11
+  local.set 3   ; $call_10
   local.get 4   ; __buf_2
-  local.get 3   ; $call_11
+  local.get 3   ; $call_10
   local.get 2   ; __p_1
   call 9   ; std_core$write_string_at
-  local.set 3   ; $call_11
+  local.set 3   ; $call_10
   local.get 4   ; __buf_2
-  local.get 3   ; $call_11
+  local.get 3   ; $call_10
   call 8   ; std_core$finish_buffer
   call 17   ; std_console$println__string
   string.const 8   ; "map"
@@ -360,10 +359,10 @@ fn 6 snippet$main () -> i32
   local.set 1   ; __p_0
   local.get 5   ; code
   i32.to_i64
-  local.set 3   ; $call_11
+  local.set 3   ; $call_10
   local.get 4   ; __buf_2
   local.get 1   ; __p_0
-  local.get 3   ; $call_11
+  local.get 3   ; $call_10
   call 10   ; std_core$write_int
   local.set 1   ; __p_0
   local.get 4   ; __buf_2
@@ -425,10 +424,10 @@ fn 6 snippet$main () -> i32
   i32.const 9
   call.import 3   ; snippet$square_of
   i32.to_i64
-  local.set 3   ; $call_11
+  local.set 3   ; $call_10
   local.get 4   ; __buf_2
   local.get 1   ; __p_0
-  local.get 3   ; $call_11
+  local.get 3   ; $call_10
   call 10   ; std_core$write_int
   local.set 1   ; __p_0
   local.get 4   ; __buf_2
@@ -451,10 +450,10 @@ fn 6 snippet$main () -> i32
   local.set 1   ; __p_0
   local.get 5   ; code
   i32.to_i64
-  local.set 3   ; $call_11
+  local.set 3   ; $call_10
   local.get 4   ; __buf_2
   local.get 1   ; __p_0
-  local.get 3   ; $call_11
+  local.get 3   ; $call_10
   call 10   ; std_core$write_int
   local.set 1   ; __p_0
   local.get 4   ; __buf_2
@@ -464,10 +463,10 @@ fn 6 snippet$main () -> i32
   local.set 1   ; __p_0
   local.get 7   ; after
   i32.to_i64
-  local.set 3   ; $call_11
+  local.set 3   ; $call_10
   local.get 4   ; __buf_2
   local.get 1   ; __p_0
-  local.get 3   ; $call_11
+  local.get 3   ; $call_10
   call 10   ; std_core$write_int
   local.set 1   ; __p_0
   local.get 4   ; __buf_2
@@ -486,10 +485,10 @@ fn 6 snippet$main () -> i32
   local.set 1   ; __p_0
   call.import 1   ; snippet$released
   i32.to_i64
-  local.set 3   ; $call_11
+  local.set 3   ; $call_10
   local.get 4   ; __buf_2
   local.get 1   ; __p_0
-  local.get 3   ; $call_11
+  local.get 3   ; $call_10
   call 10   ; std_core$write_int
   local.set 1   ; __p_0
   local.get 4   ; __buf_2
@@ -506,10 +505,10 @@ fn 6 snippet$main () -> i32
   local.get 0   ; buf
   i64.const 8
   call 0   ; snippet$fill
-  local.set 3   ; $call_11
+  local.set 3   ; $call_10
   local.get 4   ; __buf_2
   local.get 1   ; __p_0
-  local.get 3   ; $call_11
+  local.get 3   ; $call_10
   call 10   ; std_core$write_int
   local.set 1   ; __p_0
   local.get 4   ; __buf_2

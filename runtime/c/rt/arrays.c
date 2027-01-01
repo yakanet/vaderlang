@@ -333,6 +333,14 @@ VADER_PURE VADER_NOINLINE vader_array_buf_t* vader_array_buf_forward(vader_array
     return buf;
 }
 
+/* The write barrier after a bulk store into `buf`, when its elements are
+ * references: `buf` may be old and what it now holds young. */
+static void vader_array_barrier_all(vader_array_buf_t* buf) {
+    if (buf->element_kind == VADER_ARRAY_KIND_BOXED || buf->element_kind == VADER_ARRAY_KIND_REF) {
+        VADER_WRITE_BARRIER(buf);   /* coarse card covers the whole buf */
+    }
+}
+
 /* Give `a` a buffer of its own with room for `need` elements: its elements
  * copied to the front of a fresh buffer of twice its capacity, at least 4 and
  * at least `need`. Every append that finds no room comes here, which is also
@@ -403,7 +411,8 @@ VADER_NOINLINE void vader_array_push_ref_slow(vader_array_t* a, void* obj) {
 
 /* Allocate an owning array with an explicit `length` AND `capacity`. The single
  * source of truth for array construction: `vader_array_new`,
- * `vader_array_reserve` and `vader_array_repeat` each pick the two.
+ * `vader_array_reserve`, `vader_array_fill` and `vader_array_repeat` each pick
+ * the two.
  *
  * Single-block alloc: the struct is followed by an inline buf in the same GC
  * alloc. A two-step alloc has a window where one half is unreachable from the
@@ -466,6 +475,32 @@ vader_array_t* vader_array_reserve(uint32_t type_index, int64_t n, uint8_t eleme
     return vader_array_alloc_cap(type_index, 0, cap, element_kind, element_tag);
 }
 
+/* Fill `data[0..total)` with copies of its first `filled` bytes: the filled
+ * prefix is copied onto the rest, doubling each time, so 65536 elements take 17
+ * copies. Each copy reads a prefix the write never reaches. */
+static void vader_array_stamp(uint8_t* data, size_t filled, size_t total) {
+    while (filled <= total - filled) {
+        memcpy(data + filled, data, filled);
+        filled *= 2;
+    }
+    memcpy(data + filled, data, total - filled);
+}
+
+vader_array_t* vader_array_fill(uint32_t type_index, int64_t n, uint8_t element_kind, uint32_t element_tag, vader_box_t value) {
+    size_t length = vader_count_or_zero(n);
+    size_t capacity = length < 4 ? 4 : length;
+    /* Root `value` across the allocation: a collection there forwards it. */
+    VADER_GC_PUSH1(value);
+    vader_array_t* out = vader_array_alloc_cap(type_index, length, capacity, element_kind, element_tag);
+    VADER_GC_POP();
+    if (length == 0) return out;
+    size_t element_size = vader_array_element_size(element_kind);
+    vader_array_store_slot(out->buf, 0, value);
+    vader_array_stamp(out->buf->slots, element_size, length * element_size);
+    vader_array_barrier_all(out->buf);
+    return out;
+}
+
 /* `src * n`: fresh array repeating `src`'s elements `n` times, `length =
  * src.length * n`. The result reuses `src`'s array type / element kind / tag.
  * For a ref element the SAME reference is repeated n times (shallow, evaluate-
@@ -492,22 +527,12 @@ vader_array_t* vader_array_repeat(vader_array_t* src, int64_t times) {
     src = (vader_array_t*) src_box.payload.obj;
     if (out_len == 0) return out;
     /* Recompute the source region after the possible relocation, then stamp the
-     * src block into the result n times: once, then the filled prefix copied onto
-     * the rest, doubling each time, so `[0] * 65536` is 17 copies. Each copy reads
-     * a prefix the write never reaches. No safepoint between here and return. */
+     * src block into the result n times. No safepoint between here and return. */
     const uint8_t* src_data = vader_array_src_region(src, 0, &kind, &tag, &esz);
     uint8_t* dst_data = out->buf->slots;
-    size_t total = out_len * esz;
-    size_t filled = src_len * esz;
-    memcpy(dst_data, src_data, filled);
-    while (filled <= total - filled) {
-        memcpy(dst_data + filled, dst_data, filled);
-        filled *= 2;
-    }
-    memcpy(dst_data + filled, dst_data, total - filled);
-    if (kind == VADER_ARRAY_KIND_BOXED || kind == VADER_ARRAY_KIND_REF) {
-        VADER_WRITE_BARRIER(out->buf);   /* coarse card covers the whole buf */
-    }
+    memcpy(dst_data, src_data, src_len * esz);
+    vader_array_stamp(dst_data, src_len * esz, out_len * esz);
+    vader_array_barrier_all(out->buf);
     return out;
 }
 
@@ -609,10 +634,7 @@ void vader_array_push_all(vader_array_t* dst, vader_array_t* src) {
     }
     vader_array_set_length(dst, need);
     dst->buf->length = need;
-    if (dst->buf->element_kind == VADER_ARRAY_KIND_BOXED ||
-        dst->buf->element_kind == VADER_ARRAY_KIND_REF) {
-        VADER_WRITE_BARRIER(dst->buf);
-    }
+    vader_array_barrier_all(dst->buf);
 }
 
 /* `src.copy_to(src_start, dst, dst_start, len)`: positional, overlap-safe
@@ -664,9 +686,7 @@ void vader_array_copy(vader_array_t* src, int64_t src_from, vader_array_t* dst, 
             vader_array_store_slot(dst->buf, dst->offset + dst_start + i, v);
         }
     }
-    if (kind == VADER_ARRAY_KIND_BOXED || kind == VADER_ARRAY_KIND_REF) {
-        VADER_WRITE_BARRIER(dst->buf);
-    }
+    vader_array_barrier_all(dst->buf);
 }
 
 /* After the length of `a` dropped. A buffer only `a` sees follows it, so a collection

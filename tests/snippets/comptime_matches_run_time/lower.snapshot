@@ -59,7 +59,7 @@
   }
   snippet.SHOWN: string: "[1, 2]"  // snippet$SHOWN
   snippet.__comptime_ZEROS :: fn() -> i32[*] {  // snippet$__comptime_ZEROS
-      @array.repeat([0] :i32[1], 4)
+      @array.fill(0, 4)
   }
   snippet.__comptime_TOP :: fn() -> string {  // snippet$__comptime_TOP
       snippet.Color.to_string(Color(2))
@@ -91,7 +91,7 @@
           __off_3: i64 = 0
           __off_3 = std.core.write_int(__buf_2, __off_3, @array.len(snippet.ZEROS))
           __off_3 = std.core.write_string_at(__buf_2, __off_3, " | ")
-          __off_3 = std.core.write_int(__buf_2, __off_3, @array.len(@array.repeat([0] :i32[1], 4)))
+          __off_3 = std.core.write_int(__buf_2, __off_3, @array.len(@array.fill(0, 4)))
           std.core.finish_buffer(__buf_2, __off_3)
       } :string)
       std.console.println<string>(concat_2("Blue | ", snippet.Color.to_string(Color(2))))

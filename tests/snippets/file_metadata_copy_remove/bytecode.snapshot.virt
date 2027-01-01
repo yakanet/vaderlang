@@ -2134,9 +2134,8 @@ fn 53 std_fs$system_real_path (string) -> any
   local resolved ref
   local __fallback_0 any
   i32.const 0
-  array.new 8 1   ; u8[]
   i64.const 4096
-  array.repeat
+  array.fill 8   ; u8[]
   local.set 1   ; resolved
   local.get 0   ; arg 0
   local.get 1   ; resolved
@@ -2159,14 +2158,13 @@ fn 54 std_fs$copy_chunks (ref,ref) -> any
   local chunk ref
   local n any
   local __fallback_0 any
-  local $cast_17 i64
-  local $slice_18 ref
+  local $cast_16 i64
+  local $slice_17 ref
   local __fallback_1 any
   local written any
   i32.const 0
-  array.new 8 1   ; u8[]
   i64.const 65536
-  array.repeat
+  array.fill 8   ; u8[]
   local.set 2   ; chunk
   loop $L0 void
     local.get 0   ; arg 0
@@ -2186,14 +2184,14 @@ fn 54 std_fs$copy_chunks (ref,ref) -> any
       end $L2
       local.get 3   ; n
       ref.cast 4   ; i64
-      local.set 5   ; $cast_17
+      local.set 5   ; $cast_16
       local.get 2   ; chunk
       i64.const 0
-      local.get 5   ; $cast_17
+      local.get 5   ; $cast_16
       array.slice 8   ; u8[]
-      local.set 6   ; $slice_18
+      local.set 6   ; $slice_17
       local.get 1   ; arg 1
-      local.get 6   ; $slice_18
+      local.get 6   ; $slice_17
       call 66   ; std_fs$File$std_io$Writer$write
       local.tee 7   ; __fallback_1
       local.set 8   ; written

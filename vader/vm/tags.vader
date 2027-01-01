@@ -424,7 +424,7 @@ pushed_tags :: fn(ctx: TagContext, op: bc.Op, state: u8[], top: u8) -> u8 = matc
     is bc.StringByteSlice -> TAGS_REF
     is bc.CheckedArith | bc.CheckedNeg -> integer_tags(op.kind)
     is bc.StringConst | bc.VoidConst | bc.DataConst | bc.FnRef | bc.FnAddr
-     | bc.MakeClosure | bc.StructNew | bc.ArrayNew | bc.ArrayReserve | bc.ArrayRepeat | bc.ArraySlice
+     | bc.MakeClosure | bc.StructNew | bc.ArrayNew | bc.ArrayReserve | bc.ArrayFill | bc.ArrayRepeat | bc.ArraySlice
      | bc.BufferNew | bc.BufferToString -> TAGS_REF
     is bc.LocalGet -> state[op.slot]
     is bc.LocalTee -> top
@@ -522,7 +522,7 @@ accepted_tags :: fn(op: bc.Op, back: i64) -> u8 | null = match op {
      | bc.StoreU8 | bc.MemoryCopy
      | bc.BufferToString | bc.BufferWriteString | bc.F64ToBits | bc.BitsToF64 | bc.F32ToBits
      | bc.BitsToF32 | bc.F64Floor | bc.F64Ceil | bc.F64Trunc | bc.F64Sqrt
-     | bc.ArrayReserve | bc.ArrayRepeat | bc.ArrayPushAll | bc.ArrayCopy
+     | bc.ArrayReserve | bc.ArrayFill | bc.ArrayRepeat | bc.ArrayPushAll | bc.ArrayCopy
      | bc.ArrayRemoveLast | bc.ArrayClear | bc.FnAddr | bc.GlobalGet | bc.GlobalSet
      | bc.StringByteLen | bc.StringByteAt | bc.StringByteSlice | bc.StringIsAscii
      | bc.StringHash -> null

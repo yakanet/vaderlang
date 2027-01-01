@@ -563,11 +563,11 @@ fn 14 std_fs$read_file_bytes (string,i64) -> ref
   local __fallback_0 ref
   local f ref
   local length i64
-  local $add_checked_27 i64
+  local $add_checked_26 i64
   local __fallback_2 any
   local got any
   local __result_3 ref
-  local $slice_67 ref
+  local $slice_65 ref
   bool.const true
   bool.const false
   bool.const false
@@ -601,16 +601,13 @@ fn 14 std_fs$read_file_bytes (string,i64) -> ref
   local.get 1   ; arg 1
   call 19   ; std_fs$reads_whole
   if $L1 void
-    i32.const 0
-    array.new 6 1   ; u8[]
-    local.set 4   ; f
     local.get 5   ; length
     i64.const 1
     i64.checked_add
-    local.set 6   ; $add_checked_27
-    local.get 4   ; f
-    local.get 6   ; $add_checked_27
-    array.repeat
+    local.set 6   ; $add_checked_26
+    i32.const 0
+    local.get 6   ; $add_checked_26
+    array.fill 6   ; u8[]
     local.set 4   ; f
     local.get 2   ; f
     struct.get 22 0   ; std_fs$File.handle
@@ -630,13 +627,13 @@ fn 14 std_fs$read_file_bytes (string,i64) -> ref
     end $L2
     local.get 7   ; __fallback_2
     ref.cast 5   ; i64
-    local.tee 6   ; $add_checked_27
+    local.tee 6   ; $add_checked_26
     local.get 5   ; length
     i64.le
     if $L3 void
       local.get 4   ; f
       i64.const 0
-      local.get 6   ; $add_checked_27
+      local.get 6   ; $add_checked_26
       array.slice 6   ; u8[]
       local.set 9   ; __result_3
       defer.pop_exec 1
@@ -647,9 +644,8 @@ fn 14 std_fs$read_file_bytes (string,i64) -> ref
     local.set 3   ; __fallback_0
   end $L1
   i32.const 0
-  array.new 6 1   ; u8[]
   i64.const 65536
-  array.repeat
+  array.fill 6   ; u8[]
   local.set 4   ; f
   loop $L4 void
     local.get 3   ; __fallback_0
@@ -688,9 +684,9 @@ fn 14 std_fs$read_file_bytes (string,i64) -> ref
       i64.const 0
       local.get 5   ; length
       array.slice 6   ; u8[]
-      local.set 10   ; $slice_67
+      local.set 10   ; $slice_65
       local.get 3   ; __fallback_0
-      local.get 10   ; $slice_67
+      local.get 10   ; $slice_65
       array.push_all
       br $L4
     end $L5

@@ -208,6 +208,7 @@ ArrayOp :: Bc.ArrayNew
          | Bc.ArrayPush
          | Bc.ArrayRemoveLast
          | Bc.ArraySlice
+         | Bc.ArrayFill
          | Bc.ArrayRepeat
          | Bc.ArrayPushAll
          | Bc.ArrayCopy
@@ -277,6 +278,16 @@ push_array_op :: fn(
                 [I32Const { .value = op.type_id }, Call { .function_index = ctx.array_slice() }],
             )
         }
+        is Bc.ArrayFill       -> {
+            access :: array_access(ctx, op.type_id, function) else return access
+            out.push_all(
+                [
+                    I32Const { .value = op.type_id },
+                    I32Const { .value = element_code(access) },
+                    Call { .function_index = ctx.array_fill(storage_of_access(access)) },
+                ],
+            )
+        }
         is Bc.ArrayRepeat     -> { out.push(Call { .function_index = ctx.array_repeat() }) }
         is Bc.ArrayPushAll    -> { out.push(Call { .function_index = ctx.array_push_all() }) }
         is Bc.ArrayCopy       -> { out.push(Call { .function_index = ctx.array_copy() }) }
@@ -296,7 +307,7 @@ push_array_op :: fn(
 // Where the integers `op` reads sit, counted from the top of the stack.
 integer_depths :: fn(op: ArrayOp) -> i64[] = match op {
     is Bc.ArrayGet | Bc.LoadSlotI32 | Bc.LoadSlotI64 | Bc.LoadSlotF64 | Bc.ArrayReserve
-        | Bc.ArrayRepeat -> [0]
+        | Bc.ArrayFill | Bc.ArrayRepeat -> [0]
     is Bc.ArraySet | Bc.StoreSlotI32 | Bc.StoreSlotI64 | Bc.StoreSlotF64 -> [1]
     is Bc.ArraySlice -> [0, 1]
     is Bc.ArrayCopy -> [0, 1, 3]
@@ -504,6 +515,47 @@ define_reserve :: fn(ctx: ModuleCtx, key: string, storage: WasmStorageType) -> i
     return ctx.define_tree_helper(key, frame, body)
 }
 
+// `(element, count: i64, type_id: i32, code: i32) -> array`: `count` times `element`,
+// stored as `storage`; none for a negative count.
+array_fill :: fn(ctx: ModuleCtx, storage: WasmStorageType) -> i32 {
+    key :: "array.fill.${storage_name(storage)}"
+    return ctx.helpers[key] else define_fill(ctx, key, storage)
+}
+
+define_fill :: fn(ctx: ModuleCtx, key: string, storage: WasmStorageType) -> i32 {
+    element :: 0
+    count :: 1
+    type_id :: 2
+    code :: 3
+    parameters: WasmValType[*]: [held_of_storage(storage), .I64, .I32, .I32]
+    frame :: HelperFrame { .signature = func_of(parameters, [.EqRef]) }
+    header :: HeaderFields {
+        .type_id = local_get(type_id),
+        .element = local_get(code),
+        .length = local_get(count),
+        .capacity = local_get(count),
+        .storage = array_new(
+            storage_type(ctx.gc, storage),
+            local_get(element),
+            i32_wrap_i64(local_get(count)),
+        ),
+    }
+    body: WasmExpression[]: [
+        clamp(count, i64_const(0), .I64LtS),
+        too_many_elements(ctx, local_get(count)),
+        new_header(ctx.gc, header),
+    ]
+    return ctx.define_tree_helper(key, frame, body)
+}
+
+// Stop the run when `count` is more elements than a storage holds.
+too_many_elements :: fn(ctx: ModuleCtx, count: WasmExpression) -> WasmExpression =
+    trap_if(
+        ctx,
+        binary(.I64GtS, count, i64_const(STORAGE_GREATEST)),
+        "an array of more than ${STORAGE_GREATEST} elements",
+    )
+
 // ---- recorded helpers -----------------------------------------------------
 
 // `(array, index: i64) -> eqref` through the `element` the array records: a
@@ -705,12 +757,6 @@ define_repeat :: fn(ctx: ModuleCtx) -> i32 {
     counter :: frame.local(.I64)
     capacity :: frame.local(.I64)
     storage :: frame.local(.EqRef)
-    too_many :: fn(value: WasmExpression) -> WasmExpression =
-        trap_if(
-            ctx,
-            binary(.I64GtS, value, i64_const(STORAGE_GREATEST)),
-            "an array of more than ${STORAGE_GREATEST} elements",
-        )
     header :: HeaderFields {
         .type_id = header_field(gc, array, HEADER_TYPE),
         .element = header_field(gc, array, HEADER_ELEMENT),
@@ -721,8 +767,9 @@ define_repeat :: fn(ctx: ModuleCtx) -> i32 {
     body: WasmExpression[]: [
         clamp(count, i64_const(0), .I64LtS),
         when(i64_eqz(header_field(gc, array, HEADER_LENGTH)), [local_set(count, i64_const(0))]),
-        too_many(local_get(count)),
-        too_many(
+        too_many_elements(ctx, local_get(count)),
+        too_many_elements(
+            ctx,
             local_tee(capacity, i64_mul(local_get(count), header_field(gc, array, HEADER_LENGTH))),
         ),
         storage_like(gc, array, capacity, storage),
@@ -971,6 +1018,23 @@ test_an_array_of_structs_stores_references :: fn() -> void {
     made :: wasm.functions[0].body.filter_is<ArrayNewFixed>().collect()
     references :: gc_types_of(program).storages[.EqRef] else -1
     assert(made.len() == 1 && made[0].type_index == references, "an `A[]` stores `eqref`")
+}
+
+@test
+test_a_fill_makes_one_array :: fn() -> void {
+    body: Bc.Op[*]: [
+        Bc.I32Const { .value = 7 },
+        Bc.I32Const { .value = 3 },
+        Bc.ArrayFill { .type_id = 2 },
+        Bc.Drop {},
+        Bc.I32Const { .value = 0 },
+        Bc.Return {},
+    ]
+    program :: program_over_arrays(body)
+    wasm :: wasm_module_of(program, "") else panic(wasm.reason)
+    made :: wasm.functions[1].body.filter_is<ArrayNew>().collect()
+    bytes :: gc_types_of(program).storages[.I8] else -1
+    assert(made.len() == 1 && made[0].type_index == bytes, "`array.new` over the storage of `u8`")
 }
 
 // `u8[]` read at an `i32` index: the main body, then the read it calls.

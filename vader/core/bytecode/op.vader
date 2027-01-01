@@ -160,6 +160,7 @@ export Op :: Unreachable
     | F64Trunc
     | F64Sqrt
     | ArrayReserve
+    | ArrayFill
     | ArrayRepeat
     | ArrayPushAll
     | ArrayCopy
@@ -355,13 +356,17 @@ export ArraySlice :: struct { type_id: i32 }
 
 // Array construction / bulk-mutation ops, reached via the intrinsic channel
 // (`intrinsic_op_for_name`), not a dedicated Lowered/Instr node. All but
-// `ArrayReserve` are parameterless: each backing runtime fn reads the element
-// kind/tag off the array buf, and the repeat result is boxed with the source
-// array's own `header.type_index`.
+// `ArrayReserve` and `ArrayFill` are parameterless: each backing runtime fn
+// reads the element kind/tag off the array buf, and the repeat result is boxed
+// with the source array's own `header.type_index`.
 
 /// `[] * n`: pop `n` (i64) ; push an empty array of the array type `type_id`
 /// with room for `n` elements. It has no source array to take its type from.
 export ArrayReserve :: struct { type_id: i32 }
+/// `[value] * n`: pop `n` (i64) then the value ; push an array of the array type
+/// `type_id` holding the value `n` times. A ref is repeated by reference
+/// (shallow).
+export ArrayFill :: struct { type_id: i32 }
 /// `src * n`: pop `n` (i64) then the source array ; push a fresh array
 /// repeating the source's elements n times, `length = src.length * n`. Ref
 /// elements are repeated by reference (shallow). The C runtime calls

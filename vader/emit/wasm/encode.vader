@@ -428,6 +428,7 @@ push_instr :: fn(out: u8[*], instr: WasmInstr) -> void {
         is RefTest         -> { out.push_heap_typed(0x14, instr.type_index) }
         is RefNull         -> { out.push_all([0xD0, HEAP_EQ]) }
         is ArrayNewFixed   -> { out.push_gc(0x08, [instr.type_index, instr.length]) }
+        is ArrayNew        -> { out.push_gc(0x06, [instr.type_index]) }
         is ArrayNewDefault -> { out.push_gc(0x07, [instr.type_index]) }
         is ArrayNewData    -> { out.push_gc(0x09, [instr.type_index, instr.segment]) }
         is ArrayGet        -> { out.push_gc(array_get_code(instr.extension), [instr.type_index]) }

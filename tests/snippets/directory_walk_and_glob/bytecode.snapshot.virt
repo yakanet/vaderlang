@@ -5526,10 +5526,10 @@ fn 109 std_glob$matches (ref,string) -> bool
   local out ref
   local __fuse_step_0 any
   local x char
-  local $add_checked_16 i64
-  local $arr_20 ref
-  local $idx_36 ref
-  local $field_37 ref
+  local $add_checked_15 i64
+  local row ref
+  local $idx_34 ref
+  local $field_35 ref
   local filled ref
   local.get 1   ; arg 1
   call 103   ; std_string$chars
@@ -5553,36 +5553,29 @@ fn 109 std_glob$matches (ref,string) -> bool
     end $L1
   end $L0
   local.get 3   ; out
-  local.set 2   ; chars
+  local.tee 2   ; chars
+  array.len
+  i64.const 1
+  i64.checked_add
+  local.set 6   ; $add_checked_15
   bool.const false
-  array.new 92 1   ; bool[]
+  local.get 6   ; $add_checked_15
+  array.fill 92   ; bool[]
   local.set 3   ; out
   local.get 2   ; chars
   array.len
   i64.const 1
   i64.checked_add
-  local.set 6   ; $add_checked_16
-  local.get 3   ; out
-  local.get 6   ; $add_checked_16
-  array.repeat
-  local.set 3   ; out
+  local.set 6   ; $add_checked_15
   bool.const false
-  array.new 92 1   ; bool[]
-  local.set 7   ; $arr_20
+  local.get 6   ; $add_checked_15
+  array.fill 92   ; bool[]
+  local.set 7   ; row
   local.get 2   ; chars
   array.len
-  i64.const 1
-  i64.checked_add
-  local.set 6   ; $add_checked_16
-  local.get 7   ; $arr_20
-  local.get 6   ; $add_checked_16
-  array.repeat
-  local.set 7   ; $arr_20
-  local.get 2   ; chars
-  array.len
-  local.set 6   ; $add_checked_16
+  local.set 6   ; $add_checked_15
   local.get 3   ; out
-  local.get 6   ; $add_checked_16
+  local.get 6   ; $add_checked_15
   bool.const true
   array.set 111   ; bool[*]
   local.get 0   ; arg 0
@@ -5590,36 +5583,36 @@ fn 109 std_glob$matches (ref,string) -> bool
   array.len
   i64.const 1
   i64.checked_sub
-  local.set 6   ; $add_checked_16
+  local.set 6   ; $add_checked_15
   loop $L2 void
-    local.get 6   ; $add_checked_16
+    local.get 6   ; $add_checked_15
     i64.const 0
     i64.ge
     if $L3 void
       local.get 0   ; arg 0
       struct.get 81 1   ; std_glob$Glob.tokens
-      local.get 6   ; $add_checked_16
+      local.get 6   ; $add_checked_15
       array.get 101   ; union[*]
-      local.set 8   ; $idx_36
+      local.set 8   ; $idx_34
       local.get 0   ; arg 0
       struct.get 81 0   ; std_glob$Glob.options
-      local.set 9   ; $field_37
-      local.get 8   ; $idx_36
+      local.set 9   ; $field_35
+      local.get 8   ; $idx_34
       local.get 2   ; chars
       local.get 3   ; out
-      local.get 7   ; $arr_20
-      local.get 9   ; $field_37
+      local.get 7   ; row
+      local.get 9   ; $field_35
       call 111   ; std_glob$fill_row
-      local.get 7   ; $arr_20
+      local.get 7   ; row
       local.set 10   ; filled
       local.get 3   ; out
-      local.set 7   ; $arr_20
+      local.set 7   ; row
       local.get 10   ; filled
       local.set 3   ; out
-      local.get 6   ; $add_checked_16
+      local.get 6   ; $add_checked_15
       i64.const 1
       i64.checked_sub
-      local.set 6   ; $add_checked_16
+      local.set 6   ; $add_checked_15
       br $L2
     end $L3
   end $L2

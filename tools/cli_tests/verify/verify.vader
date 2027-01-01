@@ -42,8 +42,8 @@ REPORTED_LINE :: r"^    \d+ x (.*)$"
 // Each kind of disagreement the compiler is known to hold, with its reason.
 EXPLAINED: [string, string][]: [
     [
-        r"fn mul( \(per instance\))? / no call array\.(repeat|reserve)",
-        "`[x] * n` emitted as the `array.repeat` intrinsic, `[] * n` as `array.reserve`",
+        r"fn mul( \(per instance\))? / no call array\.(fill|repeat|reserve)",
+        "`xs * n` emitted as an intrinsic: `array.fill`, `array.repeat` or `array.reserve`",
     ],
     [r".* / no call fused chain", "a generator, or a generator `into`, fused into the loop"],
     [r"fn compare / no call primitive", "`char` ordering compared as a primitive"],

@@ -1,9 +1,9 @@
 // tests/snippets/array_repeat_ops: array construction + bulk-mutation ops.
 //
-// Exercises the five new array primitives end to end (typer + lowering ->
+// Exercises the array primitives end to end (typer + lowering -> `array.fill` /
 // `array.repeat` / `array.push_all` / `array.copy` / `array.remove_last` /
 // `array.clear` ops -> C runtime + VM):
-//   - `[v] * n`  fill, `[a, b] * n` multi-element repeat
+//   - `[v] * n`  fill, in each kind of element storage, `[a, b] * n` multi-element repeat
 //   - `[] * n`   reserve (length 0, capacity n) then push
 //   - `push_all` bulk append
 //   - `copy_to`  positional overwrite, including an overlapping same-array copy
@@ -11,10 +11,47 @@
 //   - `clear`    then reuse
 //
 // Each independent check adds 1 to `pass` ; the exit code is the number of
-// checks that held (12 when everything works). A pass-count keeps the result a
+// checks that held (20 when everything works). A pass-count keeps the result a
 // stable u8 and pinpoints which group regressed.
 
 module "snippet"
+
+Point :: struct { x: i32 }
+
+// One fill per way an element is stored: packed, atom, reference, box.
+fills :: fn(n: i64) -> i32 {
+    pass: i32 = 0
+
+    bytes: u8[]: [200] * n
+    if bytes.len() == 3 && bytes[0] == 200 && bytes[2] == 200 { pass = pass + 1 }
+
+    wide: u64[]: [0xFFFF_FFFF_FFFF_FFF0] * n
+    if wide[2] == 0xFFFF_FFFF_FFFF_FFF0 { pass = pass + 1 }
+
+    halves: f32[]: [0.5] * n
+    if halves[1] == 0.5 { pass = pass + 1 }
+
+    words :: ["a${n}"] * n
+    if words[0] == "a3" && words[2] == "a3" { pass = pass + 1 }
+
+    // A reference is shared by every slot.
+    origin :: Point { .x = 0 }
+    points :: [origin] * n
+    points[0].x = 5
+    if points[2].x == 5 { pass = pass + 1 }
+
+    holes: (Point | null)[]: [null] * n
+    if holes.len() == 3 && holes[2] == null { pass = pass + 1 }
+
+    // A boxed element keeps its own type.
+    mixed: (i32 | string)[]: [7] * n
+    if mixed[1] is i32 { pass = pass + 1 }
+
+    // A count below 1 gives an empty array.
+    if ([7] * (n - 3)).len() == 0 && ([7] * -n).len() == 0 { pass = pass + 1 }
+
+    return pass
+}
 
 main :: fn() -> i32 {
     pass: i32 = 0
@@ -74,5 +111,5 @@ main :: fn() -> i32 {
     c.push(42)
     if c.len() == 1 && c[0] == 42 { pass = pass + 1 }
 
-    return pass
+    return pass + fills(3)
 }

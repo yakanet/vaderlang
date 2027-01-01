@@ -87,7 +87,8 @@ pc_update_live :: fn(live: i32[*], st: LoweredStmt) -> void {
     }
 }
 
-// An array literal, one reserved (`[] * n`), or a literal repeated (`[0] * n`):
+// An array literal, one reserved (`[] * n`), or a literal repeated (`[0] * n`,
+// `[0, 1] * n`):
 // either way a new array nothing else holds.
 is_fresh_array :: fn(value: LoweredExpr) -> bool {
     if value is LoweredArrayLit {
@@ -95,6 +96,7 @@ is_fresh_array :: fn(value: LoweredExpr) -> bool {
     }
     if value is LoweredIntrinsicCall {
         return value.name == INTRINSIC_ARRAY_RESERVE
+            || value.name == INTRINSIC_ARRAY_FILL
             || value.name == INTRINSIC_ARRAY_REPEAT && value.args.len() == 2
                 && value.args[0] is LoweredArrayLit
     }

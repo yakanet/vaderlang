@@ -245,15 +245,22 @@ lower_binary :: fn(ctx: FnLowerCtx, binary: BinaryExpr, type: Type) -> LoweredEx
     }
     // `src * n` on an array: the arrays' `Mul`, the count the `i64` it takes. The
     // source `[]` only reserves room, which needs no source array, and has no
-    // effect to order before the count's; any other source is repeated, and the
-    // runtime reuses its type / element kind / tag.
+    // effect to order before the count's; a literal of one element fills the
+    // result with it, without an array of its own; any other source is repeated,
+    // and the runtime reuses its type / element kind / tag.
     if binary.op == .Mul && runs_array_repeat(ctx, binary) {
         if is_empty_sequence(binary.left) {
-            observe_no_call(ctx, binary, .Operator, "array.reserve")
+            observe_no_call(ctx, binary, .Operator, INTRINSIC_ARRAY_RESERVE)
             return mk_array_reserve(lower_expr(ctx, binary.right), type, binary.span)
         }
-        observe_no_call(ctx, binary, .Operator, "array.repeat")
         parts :: lower_in_order(ctx, [binary.left, binary.right])
+        source :: parts[0]
+        if source is LoweredArrayLit && source.elements.len() == 1 {
+            observe_no_call(ctx, binary, .Operator, INTRINSIC_ARRAY_FILL)
+            element :: array_element_type(type)
+            return mk_array_fill(source.elements[0], element, parts[1], type, binary.span)
+        }
+        observe_no_call(ctx, binary, .Operator, INTRINSIC_ARRAY_REPEAT)
         return mk_array_repeat(parts[0], parts[1], type, binary.span)
     }
     // Arithmetic + / − / x / ÷ on a user struct with a matching impl

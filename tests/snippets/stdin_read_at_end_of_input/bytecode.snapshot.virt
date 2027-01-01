@@ -523,9 +523,8 @@ fn 9 std_console$read_ready (i64) -> ref
   local __for_discard_0 i32
   local got i64
   i32.const 0
-  array.new 8 1   ; u8[]
   local.get 0   ; arg 0
-  array.repeat
+  array.fill 8   ; u8[]
   local.set 1   ; buf
   i32.const 0
   local.set 2   ; __for_discard_0

@@ -349,9 +349,8 @@ fn 4 snippet$main () -> i32
   call 10   ; std_core$write_string_at
   local.set 4   ; __off_1
   i32.const 0
-  array.new 9 1   ; i32[]
   i64.const 4
-  array.repeat
+  array.fill 9   ; i32[]
   array.len
   local.set 6   ; $len_61
   local.get 3   ; __buf_0

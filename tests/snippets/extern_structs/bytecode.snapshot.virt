@@ -801,11 +801,10 @@ end
 fn 13 snippet$extern_variadic_ellipsis () -> void
   local buf ref
   local pair i32
-  local $call_11 string
+  local $call_10 string
   i32.const 0
-  array.new 9 1   ; u8[]
   i64.const 32
-  array.repeat
+  array.fill 9   ; u8[]
   local.tee 0   ; buf
   i64.const 32
   i32.const 7
@@ -815,9 +814,9 @@ fn 13 snippet$extern_variadic_ellipsis () -> void
   local.get 0   ; buf
   local.get 1   ; pair
   call 12   ; snippet$text_of
-  local.set 2   ; $call_11
+  local.set 2   ; $call_10
   string.const 21   ; "pair "
-  local.get 2   ; $call_11
+  local.get 2   ; $call_10
   call 19   ; concat_2
   call 31   ; std_console$println__string
   local.get 0   ; buf
@@ -829,9 +828,9 @@ fn 13 snippet$extern_variadic_ellipsis () -> void
   local.get 0   ; buf
   local.get 1   ; pair
   call 12   ; snippet$text_of
-  local.set 2   ; $call_11
+  local.set 2   ; $call_10
   string.const 23   ; "real "
-  local.get 2   ; $call_11
+  local.get 2   ; $call_10
   call 19   ; concat_2
   call 31   ; std_console$println__string
   local.get 0   ; buf
@@ -842,9 +841,9 @@ fn 13 snippet$extern_variadic_ellipsis () -> void
   local.get 0   ; buf
   local.get 1   ; pair
   call 12   ; snippet$text_of
-  local.set 2   ; $call_11
+  local.set 2   ; $call_10
   string.const 25   ; "plain "
-  local.get 2   ; $call_11
+  local.get 2   ; $call_10
   call 19   ; concat_2
   call 31   ; std_console$println__string
   return

@@ -68,6 +68,7 @@ export stack_effect :: fn(module: BytecodeModule, f: BcFunction, op: Op) -> Stac
         is StructNew -> struct_new_effect(module, op.type_id)
         is ArrayNew -> if op.length >= 0 { effect(i64(op.length), 1) } else { null }
         is ArrayReserve -> indexed_effect(op.type_id, module.types.len(), 1, 1)
+        is ArrayFill -> indexed_effect(op.type_id, module.types.len(), 2, 1)
         is TypeCheck -> indexed_effect(op.type_id, module.types.len(), 1, 1)
         is CheckedArith -> if is_integer_val(op.kind) { effect(2, 1) } else { null }
         is CheckedNeg -> if is_integer_val(op.kind) { effect(1, 1) } else { null }

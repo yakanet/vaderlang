@@ -855,6 +855,8 @@ export LoweredMakeClosure :: struct {
 /// Lowered/Instr node is needed.
 /// `[] * n`: an empty array with room for `n` elements, of the call's type.
 export INTRINSIC_ARRAY_RESERVE :: "array.reserve"
+/// `[value] * n`: an array of the call's type, holding `value` `n` times.
+export INTRINSIC_ARRAY_FILL :: "array.fill"
 /// `src * n`: the elements of `src`, `n` times over.
 export INTRINSIC_ARRAY_REPEAT :: "array.repeat"
 /// `dst.push_all(src)`: append every element of `src` to `dst` (grows dst).
@@ -881,6 +883,29 @@ export mk_array_reserve :: fn(count: LoweredExpr, type: Type, span: Span) -> Low
         .name = INTRINSIC_ARRAY_RESERVE,
         .args = [count],
         .param_types = [TY_I64],
+    }
+
+/// `[value] * count`, of the array type `type`: the `array.fill` intrinsic, which
+/// builds no array for the literal.
+///
+/// @param value    the element repeated, evaluated once.
+/// @param element  the element type of `type`.
+/// @param count    how many times.
+/// @param type     the resulting array type.
+/// @param span     the source construct.
+export mk_array_fill :: fn(
+    value: LoweredExpr,
+    element: Type,
+    count: LoweredExpr,
+    type: Type,
+    span: Span,
+) -> LoweredIntrinsicCall =
+    LoweredIntrinsicCall {
+        .span,
+        .type,
+        .name = INTRINSIC_ARRAY_FILL,
+        .args = [value, count],
+        .param_types = [element, TY_I64],
     }
 
 /// `source * count`, of the array type `type`: the `array.repeat` intrinsic,

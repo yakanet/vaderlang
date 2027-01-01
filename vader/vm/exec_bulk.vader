@@ -116,6 +116,18 @@ exec_array_reserve :: fn(frame: Frame, instr: bc.ArrayReserve) -> void | Trap {
     frame.pc = frame.pc + 1
 }
 
+/// `array.fill`: a value, `n` times over.
+///
+/// @param instr  the op itself: the array carries its `type_id`.
+exec_array_fill :: fn(frame: Frame, instr: bc.ArrayFill) -> void | Trap {
+    count_unwrap :: read_i32(peek_val(frame, frame.sp - 1), frame.pc, "array.fill count")
+        else return count_unwrap
+    elements :: [peek_owned(frame, frame.sp - 2)] * clamp_nonneg(i32(count_unwrap))
+    push_val(frame, frame.sp - 2, ArrayVal { .type_id = instr.type_id, .elements })
+    frame.sp = frame.sp - 1
+    frame.pc = frame.pc + 1
+}
+
 /// `array.repeat`: the elements of an array, `n` times over.
 exec_array_repeat :: fn(frame: Frame) -> void | Trap {
     count_unwrap :: read_i32(peek_val(frame, frame.sp - 1), frame.pc, "array.repeat count")

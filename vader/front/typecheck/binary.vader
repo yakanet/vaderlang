@@ -391,7 +391,7 @@ check_arith :: fn(
     // preallocation) dispatches through the declared `T[] implements<T> Mul<i64>`
     // (std/core) via the trait-impl lookup below: a concrete array matches the
     // blanket through the `"[]"` base key (`impl_base_key`), and the lowerer
-    // devirtualises to the `array.reserve` / `array.repeat` intrinsics
+    // devirtualises to the `array.reserve` / `array.fill` / `array.repeat` intrinsics
     // (`lower_binary`). Skip the numeric path for all three so they reach the
     // lookup ; a missing/mismatched impl is then a clean error (`instant +
     // instant`, `[...] * <non-i64>`).
@@ -458,7 +458,7 @@ check_arith :: fn(
 
 /// Warn when `[<fresh>] * n` repeats a freshly allocated mutable object (W0013).
 ///
-/// `array.repeat` copies the source buffer, so all `n` slots end up holding THE
+/// A repetition evaluates its element once, so all `n` slots end up holding THE
 /// SAME reference (reference §*Repeat / preallocate*). When the element was allocated
 /// right there (an array / struct literal, a constructor call) nobody else
 /// holds that object, so the sharing can't be what the author meant :

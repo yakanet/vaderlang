@@ -228,6 +228,9 @@ Pop `hi`, `lo` and an array; push the elements in `lo..<hi`.
 ### `array.reserve <type>`
 Pop a count `n`; push a new empty array of the type, with room for `n` elements.
 
+### `array.fill <type>`
+Pop a count `n`, then a value; push a new array of the type, holding the value `n` times.
+
 ### `array.repeat`
 Pop a count `n`, then an array; push a new array repeating its elements `n` times.
 

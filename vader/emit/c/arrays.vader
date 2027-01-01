@@ -276,9 +276,29 @@ emit_array_reserve :: fn(s: FnState, op: Bc.ArrayReserve) -> void {
     push_object(s, verbatim(declare_array(s, "vader_array_reserve", op.type_id, as_count(n))))
 }
 
+/// `[value] * n`: pop `n` then the value ; push an array of `op.type_id` holding it
+/// `n` times. The value goes to the runtime in a box, which it roots across the
+/// allocation.
+emit_array_fill :: fn(s: FnState, op: Bc.ArrayFill) -> void {
+    n :: pop(s)
+    value :: pop(s)
+    boxed :: coerced_as(s, value, .Any)
+    push_object(
+        s,
+        verbatim(declare_array(s, "vader_array_fill", op.type_id, as_count(n), [boxed])),
+    )
+}
+
 // Declare a new array of the array type `type_id`, which the runtime fn `ctor`
-// builds from `size` and the element kind and tag of that type: its C name.
-declare_array :: fn(s: FnState, ctor: string, type_id: i32, size: CExpression) -> string {
+// builds from `size`, the element kind and tag of that type, and what it takes
+// beside them: its C name.
+declare_array :: fn(
+    s: FnState,
+    ctor: string,
+    type_id: i32,
+    size: CExpression,
+    others: CExpression[] = [],
+) -> string {
     types :: s.ctx.module.types
     elem_tag :: array_element_tag(types, type_id)
     kind :: Bc.array_kind_of(types[elem_tag])
@@ -294,6 +314,7 @@ declare_array :: fn(s: FnState, ctor: string, type_id: i32, size: CExpression) -
                 size,
                 array_kind_constant(kind),
                 verbatim("${elem_tag}u"),
+                ...others,
             ],
         ),
     )

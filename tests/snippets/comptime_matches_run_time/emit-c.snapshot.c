@@ -311,11 +311,8 @@ static int32_t snippet$main(void) {
 	l6 = vader_array_length(((vader_array_t*) t2));
 	l4 = std_core$write_int(l3, l4, l6);
 	l4 = std_core$write_string_at(l3, l4, 8u);
-	vader_array_t* _a1_arr = vader_array_new(9u, 1u, VADER_ARRAY_KIND_I32, 2u);
-	((int32_t*) _a1_arr->buf->slots)[vader_array_offset(_a1_arr) + 0u] = (int32_t) INT32_C(0);
+	vader_array_t* _a1_arr = vader_array_fill(9u, (int64_t) INT64_C(4), VADER_ARRAY_KIND_I32, 2u, vader_box_i32(2u, INT32_C(0)));
 	t2 = (void*) _a1_arr;
-	vader_array_t* _a2_arr = vader_array_repeat((vader_array_t*) t2, (int64_t) INT64_C(4));
-	t2 = (void*) _a2_arr;
 	l6 = vader_array_length(((vader_array_t*) t2));
 	l4 = std_core$write_int(l3, l4, l6);
 	t0 = std_core$finish_buffer(l3, l4);

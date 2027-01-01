@@ -1042,15 +1042,12 @@ static void* std_io$read_exact(void* l0, int64_t l1) {
 		t0 = (void*) _a0_obj;
 		{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_array_t* _a1_arr = vader_array_new(7u, 1u, VADER_ARRAY_KIND_U8, 8u);
-	((uint8_t*) _a1_arr->buf->slots)[vader_array_offset(_a1_arr) + 0u] = (uint8_t) INT32_C(0);
-	t0 = (void*) _a1_arr;
-	vader_array_t* _a2_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) l1);
-	l2 = (void*) _a2_arr;
+	vader_array_t* _a1_arr = vader_array_fill(7u, (int64_t) l1, VADER_ARRAY_KIND_U8, 8u, vader_box_i32(2u, INT32_C(0)));
+	l2 = (void*) _a1_arr;
 	l3 = INT64_C(0);
 	while ((l3 < l1)) {
-		vader_array_t* _a3_arr = vader_array_slice((vader_array_t*) l2, (int64_t) l3, (int64_t) l1);
-		l5 = (void*) _a3_arr;
+		vader_array_t* _a2_arr = vader_array_slice((vader_array_t*) l2, (int64_t) l3, (int64_t) l1);
+		l5 = (void*) _a2_arr;
 		l6 = std_io$BufferedReader$Reader$read(l0, l5);
 		l7 = l6;
 		if (l6.tag == 4u) {
@@ -1067,12 +1064,12 @@ static void* std_io$read_exact(void* l0, int64_t l1) {
 			l9 = std_core$write_int(l8, l9, l1);
 			l9 = std_core$write_string_at(l8, l9, 36u);
 			t1 = std_core$finish_buffer(l8, l9);
-			vader_struct_std_io$IOError_t* _a4_obj = (vader_struct_std_io$IOError_t*) vader_gc_alloc(sizeof(vader_struct_std_io$IOError_t));
-			vader_obj_header_init(_a4_obj, 4u);
-			_a4_obj->f_msg = t1;
-			_a4_obj->f_kind = (uint8_t) 13;
-			_a4_obj->f_code = INT32_C(0);
-			t0 = (void*) _a4_obj;
+			vader_struct_std_io$IOError_t* _a3_obj = (vader_struct_std_io$IOError_t*) vader_gc_alloc(sizeof(vader_struct_std_io$IOError_t));
+			vader_obj_header_init(_a3_obj, 4u);
+			_a3_obj->f_msg = t1;
+			_a3_obj->f_kind = (uint8_t) 13;
+			_a3_obj->f_code = INT32_C(0);
+			t0 = (void*) _a3_obj;
 			{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 		}
 		l10 = ((int64_t) l4.payload.i);
@@ -1333,23 +1330,20 @@ static vader_box_t std_io$refill(void* l0) {
 }
 
 static void std_io$reserve(void* l0) {
-	void* l1 = NULL;
-	int64_t l2;
+	int64_t l1;
+	void* l2 = NULL;
 	int64_t t0;
 	static const vader_gc_shape_t gc_shape = { .nraw = 2u };
-	void* gc_roots[2] = { &l0, &l1 };
+	void* gc_roots[2] = { &l0, &l2 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) ((vader_struct_std_io$BufferedReader_t*) l0)->f_buffer));
 	if (t0 == INT64_C(0)) {
-		vader_array_t* _a0_arr = vader_array_new(7u, 1u, VADER_ARRAY_KIND_U8, 8u);
-		((uint8_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (uint8_t) INT32_C(0);
-		l1 = (void*) _a0_arr;
-		l2 = ((vader_struct_std_io$BufferedReader_t*) l0)->f_capacity;
-		vader_array_t* _a1_arr = vader_array_repeat((vader_array_t*) l1, (int64_t) l2);
-		l1 = (void*) _a1_arr;
+		l1 = ((vader_struct_std_io$BufferedReader_t*) l0)->f_capacity;
+		vader_array_t* _a0_arr = vader_array_fill(7u, (int64_t) l1, VADER_ARRAY_KIND_U8, 8u, vader_box_i32(2u, INT32_C(0)));
+		l2 = (void*) _a0_arr;
 		VADER_SATB_REF((vader_struct_std_io$BufferedReader_t*) l0, ((vader_struct_std_io$BufferedReader_t*) l0)->f_buffer);
-		((vader_struct_std_io$BufferedReader_t*) l0)->f_buffer = l1;
+		((vader_struct_std_io$BufferedReader_t*) l0)->f_buffer = l2;
 		VADER_WRITE_BARRIER((vader_struct_std_io$BufferedReader_t*) l0);
 		{ vader_gc_top = gc_frame.prev; return; }
 	}

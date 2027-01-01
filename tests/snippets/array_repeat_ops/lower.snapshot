@@ -1,13 +1,57 @@
 # Lower
 
 ## snippet
+  snippet.Point :: struct { x: i32 }  // snippet$Point
+  snippet.fills :: fn(n: i64) -> i32 {  // snippet$fills
+      pass: i32 = 0
+      bytes: u8[] = @array.fill(u8(200), n)
+      if ((@array.len(bytes) == i64(3)) && (bytes[0] == u8(200))) && (bytes[2] == u8(200)) {
+          pass = pass + 1
+      }
+      wide: u64[] = @array.fill(u64(18446744073709551600), n)
+      if wide[2] == u64(18446744073709551600) {
+          pass = pass + 1
+      }
+      halves: f32[] = @array.fill(f32(0.5), n)
+      if halves[1] == f32(0.5) {
+          pass = pass + 1
+      }
+      words: string[*] = @array.fill({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "a")
+          __off_1 = std.core.write_int(__buf_0, __off_1, n)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string, n)
+      if (words[0] == "a3") && (words[2] == "a3") {
+          pass = pass + 1
+      }
+      origin: Point = Point { .x = 0 }
+      points: Point[*] = @array.fill(origin, n)
+      points[0].x = 5
+      if points[2].x == 5 {
+          pass = pass + 1
+      }
+      holes: (null | Point)[] = @array.fill(null, n)
+      if (@array.len(holes) == i64(3)) && (holes[2] is null) {
+          pass = pass + 1
+      }
+      mixed: (i32 | string)[] = @array.fill(7, n)
+      if mixed[1] is i32 {
+          pass = pass + 1
+      }
+      if (@array.len(@array.fill(7, n - i64(3))) == i64(0)) && (@array.len(@array.fill(7, -n)) == i64(0)) {
+          pass = pass + 1
+      }
+      return pass
+  }
   snippet.main :: fn() -> i32 {  // snippet$main
       pass: i32 = 0
-      zeros: i32[*] = @array.repeat([0] :i32[1], 3)
+      zeros: i32[*] = @array.fill(0, 3)
       if ((@array.len(zeros) == i64(3)) && (zeros[0] == 0)) && (zeros[2] == 0) {
           pass = pass + 1
       }
-      ones: i32[*] = @array.repeat([1] :i32[1], 4)
+      ones: i32[*] = @array.fill(1, 4)
       if ((@array.len(ones) == i64(4)) && (ones[0] == 1)) && (ones[3] == 1) {
           pass = pass + 1
       }
@@ -41,7 +85,7 @@
       if ((((@array.len(dup) == i64(4)) && (dup[0] == 8)) && (dup[1] == 9)) && (dup[2] == 8)) && (dup[3] == 9) {
           pass = pass + 1
       }
-      dst: i32[*] = @array.repeat([0] :i32[1], 5)
+      dst: i32[*] = @array.fill(0, 5)
       src: i32[3] = [11, 22, 33] :i32[3]
       @array.copy(src, i64(0), dst, i64(1), i64(3))
       if ((((dst[0] == 0) && (dst[1] == 11)) && (dst[2] == 22)) && (dst[3] == 33)) && (dst[4] == 0) {
@@ -68,11 +112,16 @@
       if (@array.len(c) == i64(1)) && (c[0] == 42) {
           pass = pass + 1
       }
-      return pass
+      return pass + snippet.fills(i64(3))
   }
 
 ## lowered in dependencies
   std/core
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
     fn std_core$CAccess$Equals$equals
     fn std_core$CAccess$Equals$equals$guard
     fn std_core$CollectorStatistic$Equals$equals
@@ -81,6 +130,7 @@
     fn std_core$DecoratorTarget$Equals$equals$guard
     fn std_core$Readiness$Equals$equals
     fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
   std/target
     fn std_target$Arch$Equals$equals
     fn std_target$Arch$Equals$equals$guard

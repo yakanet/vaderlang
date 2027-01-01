@@ -348,31 +348,33 @@ try_pool_struct :: fn(
 
 // The array literal a const's value pools from, expanding the repeat form.
 //
-// `[0] * 4` lowers to an `array.repeat` intrinsic over a literal LHS and a literal
-// count, which is the idiomatic way to declare a fixed-size table. A non-constant
-// count, or anything else, returns null and takes the accessor / inline bucket.
+// `[0] * 4` lowers to an `array.fill` intrinsic, and `[0, 1] * 4` to an
+// `array.repeat` over a literal: with a literal count, the idiomatic way to declare
+// a fixed-size table. A non-constant count, or anything else, returns null and takes
+// the accessor / inline bucket.
 pool_literal_of :: fn(value: LoweredExpr) -> LoweredArrayLit | null {
     if value is LoweredArrayLit { return value }
-    if value is LoweredIntrinsicCall {
-        if value.name != INTRINSIC_ARRAY_REPEAT || value.args.len() != 2 {
-            return null
-        }
-        base :: value.args[0]
-        if base is LoweredArrayLit {
-            count :: value.args[1]
-            if count is LoweredIntLit {
-                if count.value <= 0 { return null }
-                elements: LoweredExpr[*]: []
-                for _ in 0..<count.value {
-                    for el in base.elements { elements.push(el) }
-                }
-                return LoweredArrayLit {
-                    .span = base.span, .type = base.type, .elements,
-                }
-            }
-        }
+    if value !is LoweredIntrinsicCall { return null }
+    repeated :: repeated_elements(value) else return null
+    count :: value.args[1]
+    if count !is LoweredIntLit || count.value <= 0 { return null }
+    return LoweredArrayLit {
+        .span     = value.span,
+        .type     = value.type,
+        .elements = repeated * count.value,
     }
-    return null
+}
+
+// The elements `call` repeats, when they are written out: null for any other call.
+repeated_elements :: fn(call: LoweredIntrinsicCall) -> LoweredExpr[] | null {
+    if call.name == INTRINSIC_ARRAY_FILL {
+        return [call.args[0]]
+    }
+    if call.name != INTRINSIC_ARRAY_REPEAT {
+        return null
+    }
+    source :: call.args[0]
+    return if source is LoweredArrayLit { source.elements } else { null }
 }
 
 // Build the pooled entry for an array literal, or null when an element isn't

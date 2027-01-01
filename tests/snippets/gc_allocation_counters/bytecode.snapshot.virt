@@ -30,16 +30,15 @@ fn 0 snippet$main () -> i32
   local buffer ref
   local __buf_0 ref
   local __off_1 i64
-  local $gt_17 bool
+  local $gt_16 bool
   call.import 2   ; std_core$Runtime$count_allocations
   call 10   ; std_runtime$allocations
   local.set 0   ; allocations_before
   call 11   ; std_runtime$allocated_bytes
   local.set 1   ; bytes_before
   i32.const 0
-  array.new 8 1   ; u8[]
   i64.const 100000
-  array.repeat
+  array.fill 8   ; u8[]
   local.set 2   ; buffer
   i64.const 29
   buffer.new
@@ -54,10 +53,10 @@ fn 0 snippet$main () -> i32
   call 10   ; std_runtime$allocations
   local.get 0   ; allocations_before
   i64.gt
-  local.set 5   ; $gt_17
+  local.set 5   ; $gt_16
   local.get 3   ; __buf_0
   local.get 4   ; __off_1
-  local.get 5   ; $gt_17
+  local.get 5   ; $gt_16
   call 5   ; std_core$write_bool
   local.set 4   ; __off_1
   local.get 3   ; __buf_0
@@ -79,10 +78,10 @@ fn 0 snippet$main () -> i32
   i64.checked_sub
   i64.const 100000
   i64.ge
-  local.set 5   ; $gt_17
+  local.set 5   ; $gt_16
   local.get 3   ; __buf_0
   local.get 0   ; allocations_before
-  local.get 5   ; $gt_17
+  local.get 5   ; $gt_16
   call 5   ; std_core$write_bool
   local.set 0   ; allocations_before
   local.get 3   ; __buf_0

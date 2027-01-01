@@ -125,6 +125,7 @@ export WasmInstr :: I32Const
            | RefTest
            | RefNull
            | ArrayNewFixed
+           | ArrayNew
            | ArrayNewDefault
            | ArrayNewData
            | ArrayGet
@@ -207,6 +208,10 @@ export GlobalGet :: struct { index: i32 }
 
 /// `global.set index`.
 export GlobalSet :: struct { index: i32 }
+
+/// `array.new type_index`: an array of the `i32` length on top, each element the
+/// value under it.
+export ArrayNew :: struct { type_index: i32 }
 
 /// `array.new_default type_index`: an array of the `i32` length on top, each
 /// element zero or null.

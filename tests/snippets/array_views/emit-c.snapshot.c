@@ -2223,29 +2223,26 @@ static bool std_core$is_permutation_of__i32(void* l0, void* l1) {
 	if (l2 != l3) {
 		{ vader_gc_top = gc_frame.prev; return false; }
 	}
-	vader_array_t* _a0_arr = vader_array_new(37u, 1u, VADER_ARRAY_KIND_BOOL, 14u);
-	((uint8_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (uint8_t) false;
-	l4 = (void*) _a0_arr;
 	l2 = vader_array_length(((vader_array_t*) l1));
-	vader_array_t* _a1_arr = vader_array_repeat((vader_array_t*) l4, (int64_t) l2);
-	l4 = (void*) _a1_arr;
+	vader_array_t* _a0_arr = vader_array_fill(37u, (int64_t) l2, VADER_ARRAY_KIND_BOOL, 14u, vader_box_bool(14u, false));
+	l4 = (void*) _a0_arr;
 	l5 = l0;
 	l2 = vader_array_length(((vader_array_t*) l5));
 	l3 = INT64_C(0);
 	while ((l3 < l2)) {
-		vader_array_t* _a2_slotarr = ((vader_array_t*) l5);
-		VADER_ARRAY_RESOLVE_BUF(_a2_slotarr)
-		VADER_ARRAY_CHECK_INDEX(_a2_slotarr, l3)
-		l6 = ((int32_t*) _a2_slotarr->buf->slots)[vader_array_offset(_a2_slotarr) + (size_t) l3];
+		vader_array_t* _a1_slotarr = ((vader_array_t*) l5);
+		VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
+		VADER_ARRAY_CHECK_INDEX(_a1_slotarr, l3)
+		l6 = ((int32_t*) _a1_slotarr->buf->slots)[vader_array_offset(_a1_slotarr) + (size_t) l3];
 		l8 = std_core$first_unmatched__i32(l1, l4, l6);
 		if (l8.tag == 0u) {
 			{ vader_gc_top = gc_frame.prev; return false; }
 		}
 		l7 = ((int64_t) l8.payload.i);
-		vader_array_t* _a3_slotarr = ((vader_array_t*) l4);
-		VADER_ARRAY_RESOLVE_BUF(_a3_slotarr)
-		VADER_ARRAY_CHECK_INDEX(_a3_slotarr, l7)
-		((uint8_t*) _a3_slotarr->buf->slots)[vader_array_offset(_a3_slotarr) + (size_t) l7] = (uint8_t) true;
+		vader_array_t* _a2_slotarr = ((vader_array_t*) l4);
+		VADER_ARRAY_RESOLVE_BUF(_a2_slotarr)
+		VADER_ARRAY_CHECK_INDEX(_a2_slotarr, l7)
+		((uint8_t*) _a2_slotarr->buf->slots)[vader_array_offset(_a2_slotarr) + (size_t) l7] = (uint8_t) true;
 		l3 = (l3 + INT64_C(1));
 	}
 	{ vader_gc_top = gc_frame.prev; return true; }
