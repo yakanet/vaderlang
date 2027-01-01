@@ -8,10 +8,13 @@ import { promisify } from 'node:util';
 
 export const REPO = path.resolve(import.meta.dirname, '../..');
 
+/** The compiler the repository builds. */
+export const COMPILER = path.join(REPO, 'build/vader');
+
 /** Build for a browser what `args` name, in the way of `vader build`. */
 export async function build(...args: string[]) {
 	const env = { ...process.env, VADER_HOME: REPO };
-	await promisify(execFile)(path.join(REPO, 'build/vader'), ['build', '--target=browser-wasm32', ...args], { env });
+	await promisify(execFile)(COMPILER, ['build', '--target=browser-wasm32', ...args], { env });
 }
 
 /** A fresh copy of the folder `source` of the repository, without what a build left there. */

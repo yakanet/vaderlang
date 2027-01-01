@@ -2,7 +2,9 @@
 	"extends": "$app/tsconfig",
 	"compilerOptions": {
 		"strict": true,
-		"types": ["$app/types", "node"]
+		"types": ["$app/types", "node"],
+		// For the plugin of `tools/`, which installs no package of its own.
+		"paths": { "vite": ["./node_modules/vite/dist/node/index.d.ts"] }
 	},
 	"include": ["src", "tests", "*"],
 	"exclude": ["src/service-worker"]

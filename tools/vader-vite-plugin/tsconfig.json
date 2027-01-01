@@ -1,0 +1,18 @@
+{
+	"compilerOptions": {
+		"strict": true,
+		"noEmit": true,
+		"target": "ESNext",
+		"module": "NodeNext",
+		"skipLibCheck": true,
+		// Node runs these files as they are, and only leaves the types out.
+		"allowImportingTsExtensions": true,
+		"erasableSyntaxOnly": true,
+		"verbatimModuleSyntax": true,
+		"types": ["node"],
+		// The packages are those of the site: this folder installs none.
+		"typeRoots": ["../../site/node_modules/@types"],
+		"paths": { "vite": ["../../site/node_modules/vite/dist/node/index.d.ts"] }
+	},
+	"include": ["*.ts"]
+}

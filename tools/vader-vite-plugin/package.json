@@ -1,0 +1,13 @@
+{
+	"name": "vader-vite-plugin",
+	"private": true,
+	"version": "0.0.0",
+	"type": "module",
+	"exports": "./index.ts",
+	"engines": {
+		"node": ">=22.18.0"
+	},
+	"peerDependencies": {
+		"vite": "^8.0.0"
+	}
+}
