@@ -5,8 +5,6 @@
 	import { OLDEST_BROWSERS } from './platform.js';
 	import '../../../examples/raycaster/page.css';
 
-	let { program, licence }: { program: string | null; licence: string } = $props();
-
 	let playing = $state(false);
 	let problem = $state('');
 
@@ -17,7 +15,7 @@
 		async function run() {
 			const [{ window_in }, { start }] = await Promise.all([
 				import('../../../examples/raycaster/page.js'),
-				import(/* @vite-ignore */ program!)
+				import('../../../examples/raycaster/raycaster.vader')
 			]);
 			if (left) return;
 			const game = window_in(holder);
@@ -39,31 +37,23 @@
 	}
 </script>
 
-{#snippet picture()}
-	<img src={under_base('raycaster.webp')} width="960" height="540" alt="A zombie by a column, in a hall with red walls" />
-{/snippet}
-
 <figure>
 	{#if playing}
 		<div class="raycaster game" {@attach play}></div>
-	{:else if program}
+	{:else}
 		<button type="button" class="poster" onclick={ask}>
-			{@render picture()}
+			<img src={under_base('raycaster.webp')} width="960" height="540" alt="A zombie by a column, in a hall with red walls" />
 			<span class="button primary play">Play</span>
 		</button>
-	{:else}
-		{@render picture()}
 	{/if}
 	<figcaption>
 		{#if problem}<p role="alert">The game stopped: {problem}.</p>{/if}
-		{#if program}
-			<p>
-				Play downloads the game, about 0.7 MB. It takes the keyboard once clicked, and Escape gives the mouse back. It
-				needs {OLDEST_BROWSERS}.
-			</p>
-		{/if}
 		<p>
-			Sprites and sounds: the Freedoom project, <a href={licence}>under its licence</a>. Textures: ambientCG, CC0.
+			Play downloads the game, about 0.7 MB. It takes the keyboard once clicked, and Escape gives the mouse back. It
+			needs {OLDEST_BROWSERS}.
+		</p>
+		<p>
+			Sprites and sounds: the Freedoom project, <a href={under_base('games/raycaster/COPYING.txt')}>under its licence</a>. Textures: ambientCG, CC0.
 			<a href="{GITHUB}/blob/main/examples/raycaster/assets/README.md">What comes from where</a>.
 		</p>
 	</figcaption>

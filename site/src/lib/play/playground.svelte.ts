@@ -44,7 +44,7 @@ export class Playground {
 	can_run = $derived(this.#able && !this.#run_wanted && this.#busy !== 'output');
 	can_stop = $derived(this.#busy !== null);
 
-	#files: string[];
+	#library: string;
 	#worker: Worker | undefined;
 	// What the program printed since the last frame, a text per change of stream.
 	#unshown: Printed[] = [];
@@ -52,11 +52,11 @@ export class Playground {
 	#staged = new Map<Panel, string>();
 
 	/**
-	 * @param files   where the toolchain is, for the worker.
-	 * @param source  the program to start with.
+	 * @param library  where the library is, for the worker.
+	 * @param source   the program to start with.
 	 */
-	constructor(files: string[], source: string) {
-		this.#files = files;
+	constructor(library: string, source: string) {
+		this.#library = library;
 		this.source = source;
 	}
 
@@ -118,7 +118,7 @@ export class Playground {
 		else if (panel === 'output') this.status = 'Running...';
 		else this.status = 'Compiling...';
 		this.#worker ??= this.#start_worker();
-		this.#worker.postMessage({ job: job_of(panel), source: this.source, files: this.#files } satisfies Request);
+		this.#worker.postMessage({ job: job_of(panel), source: this.source, library: this.#library } satisfies Request);
 	}
 
 	#start_worker() {

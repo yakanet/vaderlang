@@ -8,9 +8,8 @@ published beside it under `lib/` and `vader/` (the `site` job of `.github/workfl
 
 Each `##` section of `content/tutorial/` is a lesson: a text, one program, and the `text`
 block right after it, what the program prints. The page shows the program in the editor of
-the playground, whole, hidden lines included; built without the compiler, the site shows
-the lessons as plain pages. The programs of `examples/` that run in a browser are offered
-by the playground, the others are pages of the documentation.
+the playground, whole, hidden lines included. The programs of `examples/` that run in a
+browser are offered by the playground, the others are pages of the documentation.
 
 A citation of the reference, `§*Title*`, becomes a link to the page or the section of that
 title, and in the reference a link to a file of the repository leads to its source. One that
@@ -19,9 +18,8 @@ names nothing stops the build. A new page of the reference or of the guides is l
 
 | Variable | What it names | Without it |
 |---|---|---|
-| `SITE_REPO` | the repository: the content of the site, the examples and the TextMate grammar of Vader | `..` |
+| `SITE_REPO` | the repository: the content of the site, the examples it shows and the TextMate grammar of Vader; the programs a page runs are those of the checkout | `..` |
 | `SITE_SOURCE_URL` | the prefix a file of the repository is read at online | the GitHub repository's `main` |
-| `SITE_PLAYGROUND_COMPILER` | the command line of Vader built for `wasi-wasm32`, which `/play/` runs | `build/playground.wasm` of the repository, or no playground when it is not there |
 | `SITE_API_DIR` | where the API references were built: the home page gives their size, and `dev` serves them | `build/api` of the repository, or neither when it is not there |
 | `BASE_PATH` | the path the site is served under (`/repo`) | `/` |
 
@@ -35,20 +33,10 @@ npm run dev
 
 `npm run check` type-checks the sources.
 
-The playground needs the compiler built for WASI, which `--release` hands to `wasm-opt`:
-
-```sh
-build/vader build --release --target=wasi-wasm32 --out=build/playground.wasm vader/tools/cli/main.vader
-```
-
-`npm run dev` and `npm run build` take it from there; `dev` looks for it when it starts.
-
-The page of the raycaster (`/docs/samples/raycaster/`) plays the game once it is built, and
-shows its picture alone otherwise:
-
-```sh
-build/vader build --release --target=browser-wasm32 --entry=raycaster examples/raycaster
-```
+The playground and the page of the raycaster (`/docs/samples/raycaster/`) import Vader programs,
+which `tools/vader-vite-plugin` compiles with `build/vader` (`bash bootstrap/build.sh`).
+`npm run build` stops without that compiler or without `wasm-opt`; `npm run dev` needs the
+compiler alone, once a page starts one of them.
 
 `dev` serves the API references too, once built from the root of the repository:
 

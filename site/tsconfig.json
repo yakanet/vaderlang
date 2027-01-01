@@ -2,6 +2,8 @@
 	"extends": "$app/tsconfig",
 	"compilerOptions": {
 		"strict": true,
+		// `app.d.vader.ts` declares the import of `app.vader`.
+		"allowArbitraryExtensions": true,
 		"types": ["$app/types", "node"],
 		// For the plugin of `tools/`, which installs no package of its own.
 		"paths": { "vite": ["./node_modules/vite/dist/node/index.d.ts"] }

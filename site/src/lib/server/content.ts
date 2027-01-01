@@ -21,7 +21,6 @@ import { whole_program } from './hidden_lines.js';
 import { assign_heading_ids, code_body, heading_id, page_renderers, plain } from './markdown.js';
 import { CONTENT, REPO } from './repo.js';
 import { reference, resolve_references } from './reference.js';
-import { HAS_PLAYGROUND } from './playground.js';
 import { find_playable, imports_of, runs_in_page, try_link } from './try.js';
 
 type Heading = Tokens.Heading;
@@ -171,12 +170,6 @@ function program_of(tokens: Token[], where: string) {
 	return { before: blocks.slice(0, at), program, output: output.text, after: blocks.slice(at + 2) };
 }
 
-/** The program of a lesson as its text shows it, "" when an editor beside it does. */
-function read_code(program: Code) {
-	if (HAS_PLAYGROUND) return '';
-	return code_body(program.text, 'vader');
-}
-
 /**
  * A chapter of the tutorial: its title, what it says before its first `##` section, and a
  * lesson per section.
@@ -195,14 +188,13 @@ export function content_lessons(name: string) {
 		const where = `${name}: ${heading.text}`;
 		const { before, program, output, after } = program_of(tokens.slice(i + 1, starts[n + 1]?.i), where);
 		const source = whole_program(program.text);
-		if (HAS_PLAYGROUND && !runs_in_page(source)) throw new Error(`${where}: the page cannot run its program`);
+		if (!runs_in_page(source)) throw new Error(`${where}: the page cannot run its program`);
 		return {
 			slug: heading_id(heading),
 			title: plain(heading.text),
 			title_html: markdown.parseInline(heading.text) as string,
 			before: html_of(before),
 			program: source,
-			code: read_code(program),
 			output,
 			after: html_of(after)
 		};

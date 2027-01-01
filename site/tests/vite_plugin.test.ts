@@ -92,6 +92,17 @@ describe('a program', () => {
 		fs.rmSync(root, { recursive: true });
 	});
 
+	test('has its types beside it, which need no other file and compile nothing', async () => {
+		const app = program('app.vader');
+		await app.built();
+		const declaration = path.join(folder, 'app.d.vader.ts');
+		const types = fs.readFileSync(declaration, 'utf8');
+		assert.match(types, /export function start\(page: Page, options\?: Options\)/);
+		assert.match(types, /export interface Options/);
+		assert.doesNotMatch(types, /^import /m);
+		assert.ok(!app.may_read(declaration));
+	});
+
 	test('is compiled once for all who ask, and again after a change', async () => {
 		const app = program('app.vader');
 		const [first, same] = await Promise.all([app.built(), app.built()]);

@@ -1,7 +1,8 @@
 // The files a program sees in a browser: a tree kept in memory.
 
 /**
- * A file. Its bytes are replaced, never changed in place: two trees may share them.
+ * A file. Its bytes are replaced, never changed in place: a page may give the same ones to
+ * more than one start.
  * @typedef {{ bytes: Uint8Array }} File
  */
 
@@ -9,13 +10,6 @@
 export class MemoryFiles {
 	/** @type {Map<string, File | null>} */
 	#nodes = new Map([['/', null]]);
-
-	/** A tree of the same files, which changes on its own. */
-	copy() {
-		const copied = new MemoryFiles();
-		for (const [path, node] of this.#nodes) copied.#nodes.set(path, node && { ...node });
-		return copied;
-	}
 
 	/**
 	 * What `path` holds, `undefined` when there is nothing there.

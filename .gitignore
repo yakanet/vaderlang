@@ -4,6 +4,9 @@ build/
 *.wasm
 *.tsbuildinfo
 
+# The types of a program a page imports, written beside it by the Vite plugin.
+*.d.vader.ts
+
 # Scratch / throwaway POC + run dirs (not part of the tree)
 tmp_mappoc/
 tmp_vrun/

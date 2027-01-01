@@ -577,9 +577,11 @@ For `browser-wasm32` the core module is the whole `.wasm`. `page.vader` writes, 
 it, the module of JavaScript that describes the functions it imports from the page, and
 `vader/pipeline/page_program.vader` copies the runtime there: `runtime/browser/`, whose
 `program.js` starts a program, `values.js` converts what crosses by the canonical ABI, and
-`host.js` serves WASI and the canonical built-ins. The playground of the site runs the
-command line, a component, on the same host
+`host.js` serves WASI and the canonical built-ins
 ([ADR 0277](adr/0277-a-browser-program-is-a-core-module-and-a-runtime-in-js.md)).
+`tools/vader-vite-plugin/` runs this build for a Vite project that imports a `.vader` file: the
+site takes the raycaster that way, and the command line its playground runs
+([ADR 0306](adr/0306-a-page-imports-a-vader-program-through-a-vite-plugin.md)).
 
 A run that stops before its end goes through `stop.vader`: it calls the functions of
 `std/runtime/stop`, which hand the reason to the host, runs the pending defers and

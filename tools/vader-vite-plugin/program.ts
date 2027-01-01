@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { compile, type Compiler } from './compile.ts';
+import { is_declaration, write_declaration } from './declaration.ts';
 
 /** What makes a folder a project. */
 const PROJECT_FILES = ['vader.json', 'build.vader'];
@@ -51,7 +52,7 @@ export class Program {
 	 * of the page, and only its modules and its interfaces count.
 	 */
 	may_read(file: string) {
-		if (!file.startsWith(`${this.folder}/`)) return false;
+		if (!file.startsWith(`${this.folder}/`) || is_declaration(file)) return false;
 		const folders = file.slice(this.folder.length + 1).split('/').slice(0, -1);
 		if (folders.some((folder) => FOREIGN_FOLDERS.includes(folder))) return false;
 		return this.#in_project || is_source(file);
@@ -78,6 +79,7 @@ export class Program {
 	async #compile(began: number): Promise<Built> {
 		fs.mkdirSync(path.dirname(this.#out), { recursive: true });
 		const warnings = await compile(this.#compiler, this.#file, `${this.#out}.wasm`);
+		write_declaration(this.#file, `${this.#out}.d.ts`);
 		return { script: `${this.#out}.js`, warnings, began };
 	}
 }

@@ -1,6 +1,5 @@
 // The raycaster played in the page of its example, on the built site, in a headless Chrome.
 //
-//   build/vader build --release --target=browser-wasm32 --entry=raycaster examples/raycaster
 //   npm run build && npm test
 
 import assert from 'node:assert/strict';
@@ -28,9 +27,9 @@ const press = async (code: string, key: string) => {
 	for (const type of ['keyDown', 'keyUp']) await page.command('Input.dispatchKeyEvent', { type, code, key });
 };
 
-/** The files of the game the page downloaded. */
+/** The programs the page downloaded. */
 const downloads = () =>
-	page.evaluate(`performance.getEntriesByType('resource').map(({ name }) => name).filter((name) => name.includes('/games/'))`);
+	page.evaluate(`performance.getEntriesByType('resource').map(({ name }) => name).filter((name) => name.endsWith('.wasm'))`);
 
 /** Click on "Play", and wait for the title of the game. */
 async function play() {
@@ -41,7 +40,7 @@ async function play() {
 test('nothing of the game is downloaded before the click, which starts it', async () => {
 	assert.deepEqual(await downloads(), []);
 	await play();
-	assert.ok((await downloads()).some((name: string) => name.endsWith('raycaster.wasm')));
+	assert.match((await downloads()).join(), /\/raycaster\.[^/]+\.wasm$/);
 	const title = await page.evaluate(`${CANVAS}.toDataURL()`);
 	await press('Enter', 'Enter');
 	await page.until(`${CANVAS}.toDataURL() !== ${JSON.stringify(title)}`);

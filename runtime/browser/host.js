@@ -1,10 +1,9 @@
 /// <reference path="./jspi.d.ts" />
 
-// The host of a program `vader build` wrote for WASM, in the browser: what `wasmtime run`
-// gives a component, over files in memory. A `browser-wasm32` build is one core module
-// (`program.js`), a `wasi-wasm32` one a component around it.
+// The host of a program `vader build` wrote for the browser: what `wasmtime run` gives a
+// component, over files in memory. `program.js` starts one.
 //
-// The core module imports two sorts of functions, which take and return integers alone,
+// The module imports two sorts of functions, which take and return integers alone,
 // a string or a record going through the linear memory as the canonical ABI lays it out
 // (`CanonicalABI.md` of the `WebAssembly/component-model` repository):
 //
@@ -283,25 +282,13 @@ const random = (memory) => ({
  */
 
 /**
- * Run the component whose core modules are `modules`: the one that holds its memory,
- * then its own.
- * @param {WebAssembly.Module[]} modules
- * @param {Setup} setup
- * @returns {Promise<boolean>} whether `main` succeeded; rejected when the program
- *   traps, or with what a sink of `setup` threw.
- */
-export async function run_component([memory_module, program], setup) {
-	const support = (await WebAssembly.instantiate(memory_module)).exports;
-	return run_program(program, /** @type {Support} */ (/** @type {unknown} */ (support)), setup);
-}
-
-/**
  * Run a core module.
  * @param {WebAssembly.Module} program
  * @param {Support} support
  * @param {Setup} setup
  * @param {Interfaces} interfaces  those it imports beside the ones of WASI.
- * @returns {Promise<boolean>} as `run_component`.
+ * @returns {Promise<boolean>} whether `main` succeeded; rejected when the program
+ *   traps, or with what a sink of `setup` threw.
  */
 export async function run_program(program, support, setup, interfaces = () => ({})) {
 	const { realloc = () => 0, table } = support;

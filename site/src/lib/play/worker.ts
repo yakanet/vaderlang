@@ -1,18 +1,14 @@
-// The worker of the playground: the command line of Vader, built for WASI, which
-// compiles the program it is sent, then runs it on its VM or writes a stage of it. The page stays free
-// meanwhile, and stops a program by ending the worker.
+// The worker of the playground: the command line of Vader, which compiles the program it is
+// sent, then runs it on its VM or writes a stage of it. The page stays free meanwhile, and
+// stops a program by ending the worker.
 
-import { MemoryFiles } from '../../../../runtime/browser/files.js';
-import { run_component } from '../../../../runtime/browser/host.js';
+import { start } from '../../../../vader/tools/cli/main.vader';
 import { own_part, stage_command, type Stage } from './stages.js';
 
 type Job = 'run' | Stage;
 
-/**
- * What the page sends: a program, to run or to show a stage of, and where the toolchain
- * is, the core modules of the compiler then the library.
- */
-export type Request = { job: Job; source: string; files: string[] };
+/** What the page sends: a program, to run or to show a stage of, and where the library is. */
+export type Request = { job: Job; source: string; library: string };
 
 /** For the program that asked, the text it reads on stdin; null for its end. */
 export type Input = { input: string | null };
@@ -43,21 +39,14 @@ const encoder = new TextEncoder();
 
 const answer = (answer: Answer) => postMessage(answer);
 
-async function fetched(url: string) {
-	const response = await fetch(url);
-	if (!response.ok) throw new Error(`${url} answered ${response.status}`);
-	return response;
-}
-
-async function load([memory, compiler, library]: string[]) {
-	const [memory_module, program, texts] = await Promise.all([
-		WebAssembly.compileStreaming(fetched(memory)),
-		WebAssembly.compileStreaming(fetched(compiler)),
-		fetched(library).then((response): Promise<Record<string, string>> => response.json())
-	]);
-	const files = new MemoryFiles();
-	for (const [path, text] of Object.entries(texts)) files.write(`${HOME}/${path}`, encoder.encode(text));
-	return { modules: [memory_module, program], library: files };
+/** The files of the library at `address`, where the compiler finds them. */
+async function load(address: string) {
+	const response = await fetch(address);
+	if (!response.ok) throw new Error(`${address} answered ${response.status}`);
+	const texts: Record<string, string> = await response.json();
+	const files: Record<string, Uint8Array> = {};
+	for (const [path, text] of Object.entries(texts)) files[`${HOME}/${path}`] = encoder.encode(text);
+	return files;
 }
 
 let loaded: ReturnType<typeof load> | undefined;
@@ -81,13 +70,11 @@ type Writer = ReturnType<typeof output_writer>;
 
 let give_input: (input: string | null) => void = () => {};
 
-async function perform({ job, source, files: toolchain }: Request) {
-	loaded ??= load(toolchain);
-	const { modules, library } = await loaded;
-	const files = library.copy();
-	files.write(`${FOLDER}/${FILE}`, encoder.encode(source));
+async function perform({ job, source, library }: Request) {
+	loaded ??= load(library);
+	const files = { ...(await loaded), [`${FOLDER}/${FILE}`]: source };
 	const vader = (args: string[], writer: Writer, stdin: () => Promise<Uint8Array | null>) =>
-		run_component(modules, {
+		start({}, {
 			args,
 			env: { VADER_HOME: HOME },
 			cwd: FOLDER,
@@ -109,12 +96,12 @@ async function perform({ job, source, files: toolchain }: Request) {
 		return encoder.encode(input);
 	};
 
-	const start = performance.now();
+	const began = performance.now();
 	let succeeded = false;
 	let cut = false;
 	if (job === 'run') {
 		try {
-			succeeded = await vader(['vader', 'run', FILE], output_writer(), read_input);
+			succeeded = await vader(['run', FILE], output_writer(), read_input);
 		} catch (error) {
 			if (!(error instanceof OutputLimit)) throw error;
 			cut = true;
@@ -130,7 +117,7 @@ async function perform({ job, source, files: toolchain }: Request) {
 		succeeded = own !== null;
 		answer({ kind: 'stage', found: succeeded, text: own ?? dump.trim() });
 	}
-	answer({ kind: 'done', succeeded, cut, milliseconds: performance.now() - start - waited });
+	answer({ kind: 'done', succeeded, cut, milliseconds: performance.now() - began - waited });
 }
 
 onmessage = async ({ data }: MessageEvent<Request | Input>) => {

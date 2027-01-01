@@ -38,7 +38,7 @@
 
 	<!-- Each lesson has a playground of its own, and opens at its top. -->
 	{#key data.href}
-		<div class="panes" class:alone={!data.toolchain}>
+		<div class="panes">
 			<article class="doc lesson">
 				{#if data.welcome !== ''}
 					<div class="callout">{@html data.welcome}</div>
@@ -46,9 +46,6 @@
 				<h1>{@html data.title_html}</h1>
 				{@html data.introduction}
 				{@html data.before}
-				{#if data.code !== ''}
-					<pre class="code"><code>{@html data.code}</code></pre>
-				{/if}
 				<p class="prints">The program prints:</p>
 				<pre class="code" data-expected>{data.output}</pre>
 				{@html data.after}
@@ -61,18 +58,16 @@
 					{/if}
 				</p>
 			</article>
-			{#if data.toolchain}
-				<Workspace
-					toolchain={data.toolchain}
-					program={data.program}
-					introduction="Run the program to see what it prints. The first run downloads the compiler, about 1.2 MB."
-					stacked
-				>
-					{#snippet actions({ open })}
-						<button class="button small" type="button" data-program onclick={() => open(data.program)}>Reset</button>
-					{/snippet}
-				</Workspace>
-			{/if}
+			<Workspace
+				toolchain={data.toolchain}
+				program={data.program}
+				introduction="Run the program to see what it prints. The first run downloads the compiler, about 1.2 MB."
+				stacked
+			>
+				{#snippet actions({ open })}
+					<button class="button small" type="button" data-program onclick={() => open(data.program)}>Reset</button>
+				{/snippet}
+			</Workspace>
 		</div>
 	{/key}
 </main>
@@ -122,10 +117,6 @@
 		max-width: none;
 		overflow: auto;
 		padding: var(--s5) var(--s5) var(--s6);
-	}
-	/* Without the compiler, the lesson is a page to read. */
-	.alone {
-		grid-template-columns: minmax(0, 52rem);
 	}
 	.callout {
 		margin-bottom: var(--s5);

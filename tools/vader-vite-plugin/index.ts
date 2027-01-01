@@ -63,8 +63,9 @@ export default function vader(options: Options = {}): Plugin {
 		},
 
 		buildStart() {
-			// A build that runs again is not told what changed in between.
-			if (server === undefined) programs.clear();
+			// A build that runs again is not told what changed in between. One that does not
+			// compiles a program once for the page and for its rendering on the server.
+			if (this.meta.watchMode) for (const program of programs.values()) program.touch(Date.now());
 		},
 
 		load: {

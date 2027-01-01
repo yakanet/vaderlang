@@ -163,10 +163,14 @@ function console_lines(log) {
 	};
 }
 
-/** @param {Record<string, string | Uint8Array>} given */
-function memory_files(given) {
+/**
+ * @param {string} cwd  the folder the program starts in, made with those above it
+ * @param {Record<string, string | Uint8Array>} given
+ */
+function memory_files(cwd, given) {
 	const files = new MemoryFiles();
 	files.make_folder('/tmp');
+	files.make_folder(cwd);
 	for (const [path, content] of Object.entries(given)) {
 		if (typeof content === 'string') files.write(path, new TextEncoder().encode(content));
 		else files.write(path, content);
@@ -202,6 +206,32 @@ class Stop {
 // ---- the start ------------------------------------------------------------------------------
 
 /**
+ * The modules compiled so far, by address. A browser optimises the code of a module as it
+ * runs: compiled again at each start, a program would begin with slow code every time.
+ * @type {Map<string, Promise<WebAssembly.Module>>}
+ */
+const compiled_modules = new Map();
+
+/** @param {URL} address */
+function compiled_module(address) {
+	let module = compiled_modules.get(address.href);
+	if (module === undefined) {
+		module = compile(address);
+		compiled_modules.set(address.href, module);
+		// A download that failed is tried again at the next start.
+		module.catch(() => compiled_modules.delete(address.href));
+	}
+	return module;
+}
+
+/** @param {URL} address */
+async function compile(address) {
+	const response = await fetch(address);
+	if (!response.ok) throw new Error(`${address} answered ${response.status}`);
+	return WebAssembly.compileStreaming(response);
+}
+
+/**
  * Run `program` in this page.
  * @param {Program} program
  * @param {Functions} functions  the ones it calls of the page.
@@ -214,9 +244,7 @@ export async function start_program({ module, slots, allocator, interfaces, publ
 	if (!('Suspending' in WebAssembly)) {
 		throw new Error('this browser is too old for the program: it lacks JavaScript Promise Integration');
 	}
-	const response = await fetch(module);
-	if (!response.ok) throw new Error(`${module} answered ${response.status}`);
-	const compiled = await WebAssembly.compileStreaming(response);
+	const compiled = await compiled_module(module);
 
 	const table = new WebAssembly.Table({ element: 'anyfunc', initial: slots, maximum: slots });
 	/** @type {import('./host.js').Support} */
@@ -226,11 +254,12 @@ export async function start_program({ module, slots, allocator, interfaces, publ
 	}
 	const stdout = console_lines(console.log);
 	const stderr = console_lines(console.error);
+	const cwd = options.cwd ?? '/';
 	const setup = {
 		args: [module.pathname, ...(options.args ?? [])],
 		env: options.env ?? {},
-		cwd: '/',
-		files: memory_files(options.files ?? {}),
+		cwd,
+		files: memory_files(cwd, options.files ?? {}),
 		stdin: options.stdin ?? (async () => null),
 		stdout: options.stdout ?? stdout.write,
 		stderr: options.stderr ?? stderr.write

@@ -6,7 +6,7 @@ import type { Token, Tokens } from 'marked';
 import { resolve } from '$app/paths';
 import { fragment_of } from '../play/address.js';
 import { compiled_code, IMPORT, whole_program } from './hidden_lines.js';
-import { HAS_PLAYGROUND, serves } from './playground.js';
+import { serves } from './playground.js';
 
 type Code = Tokens.Code;
 
@@ -19,7 +19,7 @@ export const imports_of = (source: string) =>
  * the page serves.
  */
 export function runs_in_page(source: string) {
-	if (!HAS_PLAYGROUND || /^@extern\(/m.test(source)) return false;
+	if (/^@extern\(/m.test(source)) return false;
 	return imports_of(source).every(serves);
 }
 

@@ -1,6 +1,6 @@
 // The playground of the built site, in a headless Chrome.
 //
-//   SITE_PLAYGROUND_COMPILER=... npm run build && npm test
+//   npm run build && npm test
 
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

@@ -146,29 +146,20 @@ jobs:
         run: |
           mkdir -p build
           tar -xzf "$RUNNER_TEMP/bundle/vader-linux-x64.tar.gz" -C build --strip-components=1 vader-linux-x64/vader
-      # `--release` hands a WebAssembly build to wasm-opt: the compiler of the
-      # playground and the game below, and the programs the tests of the site build.
+      # `--release` hands a WebAssembly build to wasm-opt: the programs the site
+      # compiles as it is built, the raycaster and the compiler of the playground,
+      # and those its tests build.
       - name: Install wasm-opt
         env:
           BINARYEN: version_133
         run: |
           curl -fsSL "https://github.com/WebAssembly/binaryen/releases/download/$BINARYEN/binaryen-$BINARYEN-x86_64-linux.tar.gz" | tar -xz -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/binaryen-$BINARYEN/bin" >> "$GITHUB_PATH"
-      # The playground runs the command line built for WASI.
-      - name: Build the compiler of the playground
-        env:
-          VADER_HOME: ${{ github.workspace }}
-        run: |
-          ./build/vader build --release --target=wasi-wasm32 --out="$RUNNER_TEMP/vader.wasm" vader/tools/cli/main.vader
-          echo "SITE_PLAYGROUND_COMPILER=$RUNNER_TEMP/vader.wasm" >> "$GITHUB_ENV"
-      # The page of the example plays it, from where this build leaves it.
-      - name: Build the raycaster
-        env:
-          VADER_HOME: ${{ github.workspace }}
-        run: ./build/vader build --release --target=browser-wasm32 --entry=raycaster examples/raycaster
       - id: pages
         if: env.PUBLISH == 'true'
         uses: actions/configure-pages@v6
+      # The check comes after the build, which writes the types of the programs the
+      # pages import.
       - name: Build the sites
         env:
           BASE: ${{ steps.pages.outputs.base_path }}
@@ -177,7 +168,7 @@ jobs:
           export VADER_DOC_HOME_URL="$BASE/"
           BASE_PATH="$BASE/lib" VADER_DOC_TITLE="Library" ./build/vader doc -o _site/lib lib
           BASE_PATH="$BASE/vader" VADER_DOC_TITLE="Compiler" ./build/vader doc -o _site/vader vader
-          (cd site && npm ci --no-audit --no-fund --prefer-offline && npm run check && BASE_PATH="$BASE" SITE_SOURCE_URL="$VADER_DOC_SOURCE_URL" SITE_API_DIR=../_site npm run build && BASE_PATH="$BASE" npm test)
+          (cd site && npm ci --no-audit --no-fund --prefer-offline && BASE_PATH="$BASE" SITE_SOURCE_URL="$VADER_DOC_SOURCE_URL" SITE_API_DIR=../_site npm run build && npm run check && BASE_PATH="$BASE" npm test)
           cp -R site/build/. _site/
           for api in lib vader; do
             test -e "_site/$api/index.html" || { echo "the site links to $api/, which was not built"; exit 1; }

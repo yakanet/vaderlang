@@ -46,39 +46,29 @@ main :: fn() -> i32 {
 	<meta name="description" content="Write a Vader program and run it in the browser." />
 </svelte:head>
 
-{#if data.toolchain}
-	<main class="fill">
-		<h1 class="unseen">Playground</h1>
-		<Workspace toolchain={data.toolchain} program={PROGRAM} introduction={INTRODUCTION}>
-			{#snippet actions({ open, share })}
-				<button class="button small" type="button" popovertarget="examples">Examples</button>
-				<div class="drawer" id="examples" popover aria-label="Examples" role="dialog">
-					{#each programs as { name, caption, source } (name)}
-						<section class="example">
-							<h3><button
-									type="button"
-									data-program
-									popovertarget="examples"
-									popovertargetaction="hide"
-									onclick={() => open(source)}>{name}</button
-								></h3>
-							{@html caption}
-						</section>
-					{/each}
-				</div>
-				<button class="button small" type="button" data-play="share" onclick={share}>Copy link</button>
-			{/snippet}
-		</Workspace>
-	</main>
-{:else}
-	<main class="page">
-		<h1>Playground</h1>
-		<p class="callout">
-			This build of the site has no playground: it was made without the compiler, which
-			<code class="ic">site/README.md</code> says how to build.
-		</p>
-	</main>
-{/if}
+<main class="fill">
+	<h1 class="unseen">Playground</h1>
+	<Workspace toolchain={data.toolchain} program={PROGRAM} introduction={INTRODUCTION}>
+		{#snippet actions({ open, share })}
+			<button class="button small" type="button" popovertarget="examples">Examples</button>
+			<div class="drawer" id="examples" popover aria-label="Examples" role="dialog">
+				{#each programs as { name, caption, source } (name)}
+					<section class="example">
+						<h3><button
+								type="button"
+								data-program
+								popovertarget="examples"
+								popovertargetaction="hide"
+								onclick={() => open(source)}>{name}</button
+							></h3>
+						{@html caption}
+					</section>
+				{/each}
+			</div>
+			<button class="button small" type="button" data-play="share" onclick={share}>Copy link</button>
+		{/snippet}
+	</Workspace>
+</main>
 
 <style>
 	.example {

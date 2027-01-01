@@ -5,6 +5,8 @@ export interface Options {
 	args?: string[];
 	/** Its environment. */
 	env?: Record<string, string>;
+	/** The folder it starts in, `/` without it. */
+	cwd?: string;
 	/** The files it finds, by absolute path. They live in memory, as those it writes. */
 	files?: Record<string, string | Uint8Array>;
 	/** The next bytes it reads on stdin, null at the end; stdin is empty without it. */

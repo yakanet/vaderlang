@@ -19,8 +19,8 @@
 	<p class="where">
 		<a href="{GITHUB}/tree/main/examples/{data.title}">examples/{data.title}</a> in the repository.
 	</p>
-	{#if data.game}
-		<Raycaster {...data.game} />
+	{#if data.title === 'raycaster'}
+		<Raycaster />
 	{/if}
 	<!-- Each sample opens on its source. -->
 	{#key data.href}

@@ -61,7 +61,7 @@ function named_lines(dump: string, code: string) {
 }
 
 /** The command that writes `stage` of the program in `file`. */
-export const stage_command = (stage: Stage, file: string) => ['vader', 'dump', ...STAGES[stage].args, file];
+export const stage_command = (stage: Stage, file: string) => ['dump', ...STAGES[stage].args, file];
 
 /**
  * The part of `dump` that comes from the module of `source`; null when there is none, as
@@ -73,7 +73,7 @@ export function own_part(stage: Stage, source: string, dump: string) {
 	const found = dump.match(parts(`${module.replaceAll(/\W/g, '_')}\\$`));
 	if (module === '' || found === null) return null;
 	const command = stage_command(stage, 'main.vader').join(' ');
-	const head = `${comment} What comes from this module, and what it names. The whole program:\n${comment} ${command}`;
+	const head = `${comment} What comes from this module, and what it names. The whole program:\n${comment} vader ${command}`;
 	const lines = named_lines(dump, found.join('\n'));
 	const blocks = found.filter((part) => part.includes('\n'));
 	return `${[head, lines.join('\n'), ...blocks].filter(Boolean).join('\n\n')}\n`;

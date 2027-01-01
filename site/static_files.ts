@@ -29,7 +29,7 @@ export function file_at(folder: string, pathname: string) {
 }
 
 /** The content type of `file`, by its extension. */
-export const content_type = (file: string) => TYPES[path.extname(file)] ?? 'application/octet-stream';
+const content_type = (file: string) => TYPES[path.extname(file)] ?? 'application/octet-stream';
 
 export function send_file(response: ServerResponse, file: string) {
 	response.setHeader('content-type', content_type(file));

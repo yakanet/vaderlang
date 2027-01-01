@@ -2,7 +2,9 @@
 
 ## Status
 
-Accepted (2026-12-29). Follows
+Accepted (2026-12-29), amended by
+[0306](0306-a-page-imports-a-vader-program-through-a-vite-plugin.md): the playground runs the
+command line built for the browser. Follows
 [0176](0176-a-wasm-program-reaches-its-host-through-the-component-model.md), and settles
 for the playground the choice it left open for a browser.
 

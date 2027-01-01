@@ -3,6 +3,7 @@
 
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { Page, serve } from './browser.ts';
@@ -180,6 +181,38 @@ describe('what a page calls of a program', () => {
 		await with_app("await app.fail_later('nobody waits')");
 		await page.until('errors.length > 0');
 		assert.deepEqual(await page.evaluate('errors'), ['Uncaught Error: vader: panic: nobody waits']);
+	});
+});
+
+describe('a program started twice', () => {
+	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'vader-page-'));
+	fs.writeFileSync(path.join(folder, 'index.html'), '<!doctype html>');
+	fs.writeFileSync(path.join(folder, 'main.vader'), `module "main"
+
+import "std/console"
+import "std/env"
+import "std/fs"
+
+main :: fn() -> i32 {
+    println("\${current_working_directory()} \${read_file_string("name.txt") else "nobody"}")
+    return 0
+}
+`);
+	const page = in_page(folder, `--out=${folder}/app.wasm`, `${folder}/main.vader`);
+
+	test('is downloaded once, and finds its files from the folder it starts in', async () => {
+		await page.until("location.protocol === 'http:' && document.readyState === 'complete'");
+		const printed = await page.evaluate(`import('/app.js').then(async ({ start }) => {
+			const decoder = new TextDecoder();
+			let text = '';
+			const options = { cwd: '/home', files: { '/home/name.txt': 'Vader' }, stdout: (bytes) => { text += decoder.decode(bytes); } };
+			await start({}, options);
+			await start({}, options);
+			return text;
+		})`);
+		assert.equal(printed, '/home Vader\n/home Vader\n');
+		const downloads = "performance.getEntriesByType('resource').filter(({ name }) => name.endsWith('app.wasm')).length";
+		assert.equal(await page.evaluate(downloads), 1);
 	});
 });
 

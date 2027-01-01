@@ -181,6 +181,7 @@ In a published signature, a struct is a `record`, an array a `list`, `T | null` 
 await start(page, {
     args: ['--verbose'],
     env: { LANG: 'fr' },
+    cwd: '/data',                               // where it starts, / without it
     files: { '/data/words.txt': 'one two three' },
     stdin: async () => null,                    // the next bytes, null at the end
     stdout: (bytes) => show(decoder.decode(bytes)),

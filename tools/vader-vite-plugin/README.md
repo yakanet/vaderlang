@@ -26,6 +26,25 @@ name; `--release` needs `wasm-opt`.
 | `home` | the toolchain whose library the compiler reads | `VADER_HOME` |
 | `release` | whether to optimise | in a build, and not in `dev` |
 
+## Its types, for TypeScript
+
+Each compile writes `app.d.vader.ts` beside `app.vader`, which TypeScript reads for the import:
+the functions the program calls of the page, and those it publishes. It takes two settings:
+
+```json
+{ "compilerOptions": { "allowArbitraryExtensions": true } }
+```
+
+```ts
+/// <reference path="../../tools/vader-vite-plugin/client.d.ts" />
+```
+
+The second, in any `.d.ts` of the project, types the import loosely until the first compile. Leave
+`*.d.vader.ts` out of git.
+
+A program a worker imports needs the plugin in `worker.plugins` too: Vite applies `plugins` to
+the workers in `dev` alone.
+
 ## What compiles the program again
 
 - In a project, the folder of the nearest `vader.json` or `build.vader`: any file of it, since a

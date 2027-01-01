@@ -16,7 +16,7 @@
 	import { press_tab, tab_index } from './tabs.js';
 
 	type Props = {
-		toolchain: { files: string[]; grammars: string };
+		toolchain: { library: string; grammars: string };
 		program: string;
 		introduction: string;
 		stacked?: boolean;
@@ -33,7 +33,7 @@
 	// How long the reader stops typing before an open stage follows the program.
 	const TYPING_PAUSE = 400;
 
-	const playground = untrack(() => new Playground(toolchain.files, program));
+	const playground = untrack(() => new Playground(toolchain.library, program));
 	let split = $state(untrack(() => first_split()));
 	let code_html: ((code: string, language: string) => string) | null = $state.raw(null);
 	let editor: Editor;
