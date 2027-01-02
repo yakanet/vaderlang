@@ -133,7 +133,7 @@ static vader_string_t snippet$name_of(uint8_t c) {
 	if (c == 0) {
 		return 2u;
 	}
-	if (!(c == 1)) {
+	if (c != 1) {
 		return 4u;
 	}
 	return 3u;

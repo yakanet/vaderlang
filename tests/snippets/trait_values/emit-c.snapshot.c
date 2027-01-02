@@ -1159,7 +1159,7 @@ static int64_t snippet$count_ls(vader_string_t s) {
 	total = 0;
 	for (;;) {
 		l3 = std_string$StringChars$std_core$Iterator$next(l1);
-		if (!(l3.tag == 45u)) {
+		if (l3.tag != 45u) {
 			t0 = (uint32_t) l3.payload.i;
 			t1 = snippet$is_l(t0);
 			if (t1) {

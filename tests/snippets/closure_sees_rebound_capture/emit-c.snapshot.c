@@ -284,7 +284,7 @@ static int32_t snippet$main(void) {
 	l3 = snippet$stepped(1);
 	for (;;) {
 		l4 = std_core$Iterator$next$$dispatch(l3);
-		if (!(l4.tag == 8u)) {
+		if (l4.tag != 8u) {
 			v = (int32_t) l4.payload.i;
 			l0 = vader_buffer_new((size_t) 30);
 			l1 = 0;
@@ -366,7 +366,7 @@ static vader_box_t snippet$$genstate_stepped$Iterator$next(void* self) {
 					VADER_FIELD(snippet$$genstate_stepped, self, s2) = 0;
 					l1 = 2;
 				} else {
-					if (!(l1 == 6)) {
+					if (l1 != 6) {
 						VADER_FIELD(snippet$$genstate_stepped, self, state) = -1;
 						t2 = (void*) &vader_data_0;
 						VADER_ARRAY_BIND(_a1_slotarr, t2)

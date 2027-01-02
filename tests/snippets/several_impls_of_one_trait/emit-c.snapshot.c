@@ -1390,7 +1390,7 @@ static int32_t snippet$main(void) {
 	l0 = _a13_obj;
 	for (;;) {
 		l14 = snippet$Counter$std_core$Iterator$next(l0);
-		if (!(l14.tag == 15u)) {
+		if (l14.tag != 15u) {
 			l9 = (int32_t) l14.payload.i;
 			l1 = vader_buffer_new((size_t) 26);
 			l10 = 0;

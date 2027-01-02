@@ -199,7 +199,7 @@ static int32_t snippet$main(void) {
 	l0 = std_core$$array$Into$into__i32(t0);
 	for (;;) {
 		l1 = std_core$Iterator$next$$dispatch(l0);
-		if (!(l1.tag == 6u)) {
+		if (l1.tag != 6u) {
 			x = (int32_t) l1.payload.i;
 			l3 = vader_buffer_new((size_t) 29);
 			l4 = 0;
@@ -476,7 +476,7 @@ static vader_box_t std_core$__gen_state_std_core_0$Iterator$next(void* self) {
 					VADER_FIELD(std_core$__gen_state_std_core_0, self, state) = 3;
 					return vader_box_i32(2u, l7);
 				}
-				if (!(l1 == 5)) {
+				if (l1 != 5) {
 					VADER_FIELD(std_core$__gen_state_std_core_0, self, state) = -1;
 					t1 = (void*) &vader_data_0;
 					VADER_ARRAY_BIND(_a1_slotarr, t1)
@@ -538,7 +538,7 @@ static vader_box_t std_core$__gen_state_std_core_1$Iterator$next(void* self) {
 					VADER_FIELD(std_core$__gen_state_std_core_1, self, state) = 3;
 					return vader_box_string(3u, l7);
 				}
-				if (!(l1 == 5)) {
+				if (l1 != 5) {
 					VADER_FIELD(std_core$__gen_state_std_core_1, self, state) = -1;
 					t2 = (void*) &vader_data_0;
 					VADER_ARRAY_BIND(_a1_slotarr, t2)

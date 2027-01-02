@@ -255,7 +255,7 @@ static vader_string_t snippet$primitive_is(vader_box_t v) {
 	int32_t t1;
 	void* gc_roots[4] = { &v, &l1, &l4, &t0 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 1u, .natoms = 2u);
-	if (!(v.tag == 9u)) {
+	if (v.tag != 9u) {
 		l4 = v.payload.s;
 		t0 = concat_2(6u, l4);
 		VADER_GC_RETURN(vader_string_t, t0);
@@ -278,7 +278,7 @@ static vader_string_t snippet$primitive_not_is(vader_box_t v) {
 	vader_string_t t1 = 0;
 	void* gc_roots[4] = { &v, &l1, &l4, &t1 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 1u, .natoms = 2u);
-	if (!(v.tag == 5u)) {
+	if (v.tag != 5u) {
 		l1 = vader_buffer_new((size_t) 24);
 		l2 = 0;
 		l2 = std_core$write_string_at(l1, l2, 5u);
@@ -298,7 +298,7 @@ static vader_string_t snippet$unwrap_or(void* value, vader_string_t fallback) {
 	vader_string_t t0 = 0;
 	void* gc_roots[4] = { &value, &fallback, &l2, &t0 };
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 3u);
-	if (!(value == NULL)) {
+	if (value != NULL) {
 		l2 = VADER_FIELD(snippet$Cat, value, name);
 		t0 = concat_2(1u, l2);
 		VADER_GC_RETURN(vader_string_t, t0);

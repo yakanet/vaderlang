@@ -521,7 +521,7 @@ static void snippet$custom_iter(void) {
 	l0 = _a0_obj;
 	for (;;) {
 		l1 = snippet$Countdown$std_core$Iterator$next(l0);
-		if (!(l1.tag == 5u)) {
+		if (l1.tag != 5u) {
 			x = (int32_t) l1.payload.i;
 			l3 = vader_buffer_new((size_t) 20);
 			l4 = 0;
@@ -552,7 +552,7 @@ static void snippet$custom_iter_generic(void) {
 	sum = 0;
 	for (;;) {
 		l2 = snippet$Repeat$std_core$Iterator$next__i32(l1);
-		if (!(l2.tag == 5u)) {
+		if (l2.tag != 5u) {
 			x = (int32_t) l2.payload.i;
 			sum = vader_chk_add(i32, sum, x);
 			continue;
@@ -614,7 +614,7 @@ static void snippet$iterator_terminals(void) {
 		t0 = (int32_t) v.payload.i;
 		std_console$println__i32(t0);
 	} else {
-		if (!(l2.tag == 0u)) {
+		if (l2.tag != 0u) {
 			vader_unreachable("no arm matches");
 		}
 		std_console$println__string(5u);
@@ -639,7 +639,7 @@ static void snippet$iterator_terminals(void) {
 	total = 0;
 	for (;;) {
 		t1 = snippet$Remaining$std_core$Iterator$next(l5);
-		if (!(t1.tag == 5u)) {
+		if (t1.tag != 5u) {
 			total = vader_chk_add(i64, total, 1);
 			continue;
 		}
@@ -805,7 +805,7 @@ static void snippet$iter_zip_chain(void) {
 	l13 = std_iter$flat_map__i32__i32(l13, l0);
 	for (;;) {
 		l14 = std_core$Iterator$next$$dispatch(l13);
-		if (!(l14.tag == 5u)) {
+		if (l14.tag != 5u) {
 			l6 = (int32_t) l14.payload.i;
 			l0 = vader_buffer_new((size_t) 22);
 			l2 = 0;
@@ -1530,7 +1530,7 @@ static vader_box_t std_core$__gen_state_std_core_0$Iterator$next(void* self) {
 					VADER_FIELD(std_core$__gen_state_std_core_0, self, state) = 3;
 					return vader_box_i32(2u, l7);
 				}
-				if (!(l1 == 5)) {
+				if (l1 != 5) {
 					VADER_FIELD(std_core$__gen_state_std_core_0, self, state) = -1;
 					t1 = (void*) &vader_data_0;
 					VADER_ARRAY_BIND(_a1_slotarr, t1)
@@ -1795,7 +1795,7 @@ static vader_box_t std_iter$__gen_state_std_iter_0$Iterator$next(void* self) {
 					VADER_WRITE_BARRIER((vader_struct_std_iter$__gen_state_std_iter_0_t*) self);
 					l1 = 14;
 				} else {
-					if (!(l1 == 16)) {
+					if (l1 != 16) {
 						VADER_FIELD(std_iter$__gen_state_std_iter_0, self, state) = -1;
 						t3 = (void*) &vader_data_0;
 						VADER_ARRAY_BIND(_a2_slotarr, t3)

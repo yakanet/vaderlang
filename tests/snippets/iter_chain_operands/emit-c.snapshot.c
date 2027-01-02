@@ -628,7 +628,7 @@ static int32_t snippet$main(void) {
 	l0 = _a29_obj;
 	for (;;) {
 		l10 = std_core$Range$Iterator$next__i32(l0);
-		if (!(l10.tag == 13u)) {
+		if (l10.tag != 13u) {
 			l11 = (int32_t) l10.payload.i;
 			l1 = vader_buffer_new((size_t) 36);
 			l3 = 0;

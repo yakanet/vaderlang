@@ -271,7 +271,7 @@ static int32_t snippet$main(void) {
 	l3 = l0 == 2;
 	l2 = std_core$write_bool(l1, l2, l3);
 	l2 = std_core$write_string_at(l1, l2, 1u);
-	l3 = !(l0 == 0);
+	l3 = l0 != 0;
 	l2 = std_core$write_bool(l1, l2, l3);
 	t0 = std_core$finish_buffer(l1, l2);
 	std_console$println__string(t0);
@@ -601,7 +601,7 @@ static uint64_t std_core$u8$Hash$hash(uint8_t self) {
 static bool std_core$string$Contains$contains(vader_string_t self, vader_string_t sub) {
 	vader_box_t t0;
 	t0 = std_core$first_byte_offset(self, sub);
-	return !(t0.tag == 0u);
+	return t0.tag != 0u;
 }
 
 static vader_box_t std_core$first_byte_offset(vader_string_t s, vader_string_t sub) {
@@ -1063,7 +1063,7 @@ static bool std_collections$put__snippet_Color__i32(void* self, uint8_t key, int
 			VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__snippet_Color__i32, self, index))
 			VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l6)
 			l7 = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l6);
-			if (!(l7 == 0)) {
+			if (l7 != 0) {
 				if (l7 == -1) {
 					if (first_tomb < 0) {
 						first_tomb = l6;
@@ -1152,7 +1152,7 @@ static bool std_collections$put__snippet_HttpStatus__string(void* self, uint8_t 
 			VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__snippet_HttpStatus__string, self, index))
 			VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l6)
 			l7 = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l6);
-			if (!(l7 == 0)) {
+			if (l7 != 0) {
 				if (l7 == -1) {
 					if (first_tomb < 0) {
 						first_tomb = l6;
@@ -1241,7 +1241,7 @@ static vader_box_t std_collections$get__snippet_Color__i32(void* self, uint8_t k
 		VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__snippet_Color__i32, self, index))
 		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l3)
 		slot = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l3);
-		if (!(slot == 0)) {
+		if (slot != 0) {
 			if (slot != -1) {
 				ei = vader_chk_sub(i64, (int64_t) (int32_t) slot, 1);
 				VADER_ARRAY_BIND(_a1_slotarr, VADER_FIELD(std_collections$Map__snippet_Color__i32, self, ekeys))
@@ -1282,7 +1282,7 @@ static vader_box_t std_collections$get__snippet_HttpStatus__string(void* self, u
 		VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__snippet_HttpStatus__string, self, index))
 		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l3)
 		slot = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l3);
-		if (!(slot == 0)) {
+		if (slot != 0) {
 			if (slot != -1) {
 				ei = vader_chk_sub(i64, (int64_t) (int32_t) slot, 1);
 				VADER_ARRAY_BIND(_a1_slotarr, VADER_FIELD(std_collections$Map__snippet_HttpStatus__string, self, ekeys))
@@ -1323,7 +1323,7 @@ static bool std_collections$contains_key__snippet_Color__i32(void* self, uint8_t
 		VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__snippet_Color__i32, self, index))
 		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l3)
 		slot = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l3);
-		if (!(slot == 0)) {
+		if (slot != 0) {
 			if (slot != -1) {
 				ei = vader_chk_sub(i64, (int64_t) (int32_t) slot, 1);
 				VADER_ARRAY_BIND(_a1_slotarr, VADER_FIELD(std_collections$Map__snippet_Color__i32, self, ekeys))
@@ -1360,7 +1360,7 @@ static bool std_collections$contains_key__snippet_HttpStatus__string(void* self,
 		VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__snippet_HttpStatus__string, self, index))
 		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l3)
 		slot = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l3);
-		if (!(slot == 0)) {
+		if (slot != 0) {
 			if (slot != -1) {
 				ei = vader_chk_sub(i64, (int64_t) (int32_t) slot, 1);
 				VADER_ARRAY_BIND(_a1_slotarr, VADER_FIELD(std_collections$Map__snippet_HttpStatus__string, self, ekeys))

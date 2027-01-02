@@ -942,7 +942,7 @@ static int32_t snippet$main(void) {
 	VADER_ARRAY_BIND(_a2_slotarr, t1)
 	t1 = vader_array_ref_load_obj(_a2_slotarr->buf, VADER_ARRAY_AT(_a2_slotarr, 0));
 	m = VADER_FIELD(snippet$Style, t1, maybe);
-	if (!(m.tag == 0u)) {
+	if (m.tag != 0u) {
 		l0 = vader_buffer_new((size_t) 20);
 		l1 = 0;
 		t3 = (int32_t) m.payload.i;

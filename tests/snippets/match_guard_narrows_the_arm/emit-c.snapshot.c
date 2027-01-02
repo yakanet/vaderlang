@@ -152,7 +152,7 @@ static int64_t snippet$header(void* b) {
 	bool and_res;
 	vader_string_t t0;
 	label = VADER_FIELD(snippet$Box, b, label);
-	if (!(label.tag == 0u)) {
+	if (label.tag != 0u) {
 		t0 = label.payload.s;
 		and_res = (int64_t) vader_string_byte_len(t0) > 2;
 	} else {
@@ -191,7 +191,7 @@ static vader_string_t snippet$bound_by_the_pattern(void* v) {
 	VADER_GC_ENTER(.nraw = 4u, .natoms = 1u);
 	l1 = v;
 	if (l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 5u) {
-		and_res = !(VADER_FIELD(snippet$Box, l1, label).tag == 0u);
+		and_res = VADER_FIELD(snippet$Box, l1, label).tag != 0u;
 	} else {
 		and_res = false;
 	}
@@ -215,7 +215,7 @@ static vader_string_t snippet$bound_by_the_pattern(void* v) {
 	} else if (l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 5u) {
 		if_res = 2u;
 	} else {
-		if (!(l1 == NULL)) {
+		if (l1 != NULL) {
 			vader_unreachable("no arm matches");
 		}
 		if_res = 3u;
@@ -227,7 +227,7 @@ static int64_t snippet$another_name(int64_t n, vader_box_t s) {
 	bool and_res;
 	vader_string_t t0;
 	if (n == 1) {
-		and_res = !(s.tag == 0u);
+		and_res = s.tag != 0u;
 	} else {
 		and_res = false;
 	}
@@ -255,7 +255,7 @@ static int64_t snippet$after_the_pattern(void* v) {
 	if (l1 != NULL && (((vader_obj_header_t*) l1)->type_index == 8u || ((vader_obj_header_t*) l1)->type_index == 9u)) {
 		if_res = 0;
 	} else {
-		if (!(l1 == NULL)) {
+		if (l1 != NULL) {
 			vader_unreachable("no arm matches");
 		}
 		if_res = -1;
@@ -271,7 +271,7 @@ static uint8_t snippet$digit(uint8_t n) {
 }
 
 static bool snippet$is_present(vader_box_t s) {
-	return !(s.tag == 0u);
+	return s.tag != 0u;
 }
 
 static int64_t snippet$by_a_guard_function(vader_box_t s) {

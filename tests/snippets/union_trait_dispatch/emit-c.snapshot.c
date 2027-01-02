@@ -1725,7 +1725,7 @@ static vader_string_t std_core$string$Add$add(vader_string_t self, vader_string_
 static bool std_core$string$Contains$contains(vader_string_t self, vader_string_t sub) {
 	vader_box_t t0;
 	t0 = std_core$first_byte_offset(self, sub);
-	return !(t0.tag == 0u);
+	return t0.tag != 0u;
 }
 
 static uint32_t std_core$string$Index$at(vader_string_t self, int64_t i) {
@@ -3019,7 +3019,7 @@ static bool std_collections$put__string__i32(void* self, vader_string_t key, int
 			VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__string__i32, self, index))
 			VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l6)
 			l7 = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l6);
-			if (!(l7 == 0)) {
+			if (l7 != 0) {
 				if (l7 == -1) {
 					if (first_tomb < 0) {
 						first_tomb = l6;
@@ -3109,7 +3109,7 @@ static vader_box_t std_collections$get__string__i32(void* self, vader_string_t k
 		VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__string__i32, self, index))
 		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l3)
 		slot = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l3);
-		if (!(slot == 0)) {
+		if (slot != 0) {
 			if (slot != -1) {
 				ei = vader_chk_sub(i64, (int64_t) (int32_t) slot, 1);
 				VADER_ARRAY_BIND(_a1_slotarr, VADER_FIELD(std_collections$Map__string__i32, self, ekeys))
@@ -3151,7 +3151,7 @@ static bool std_collections$contains_key__string__i32(void* self, vader_string_t
 		VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__string__i32, self, index))
 		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l3)
 		slot = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l3);
-		if (!(slot == 0)) {
+		if (slot != 0) {
 			if (slot != -1) {
 				ei = vader_chk_sub(i64, (int64_t) (int32_t) slot, 1);
 				VADER_ARRAY_BIND(_a1_slotarr, VADER_FIELD(std_collections$Map__string__i32, self, ekeys))

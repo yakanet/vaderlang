@@ -1185,6 +1185,16 @@ test_text_of_parenthesises_a_conditional_operand :: fn() -> void {
 }
 
 @test
+test_negation_turns_an_equality_into_its_opposite :: fn() -> void {
+    local :: slot_local(0)
+    zero :: number(0)
+    assert_eq(text_of(negation(binary(.Equal, local, zero))), "l0 != 0")
+    assert_eq(text_of(negation(binary(.NotEqual, local, zero))), "l0 == 0")
+    assert_eq(text_of(negation(binary(.Less, local, zero))), "!(l0 < 0)")
+    assert_eq(text_of(negation(local)), "!l0")
+}
+
+@test
 test_text_of_parenthesises_a_member_base :: fn() -> void {
     pointer :: cast("box_t*", slot_local(0))
     assert_eq(

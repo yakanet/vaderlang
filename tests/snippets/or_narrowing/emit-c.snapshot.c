@@ -137,7 +137,7 @@ static void* snippet$pick(int32_t n) {
 		t0 = _a0_obj;
 		VADER_GC_RETURN(void*, t0);
 	}
-	if (!(n == 1)) {
+	if (n != 1) {
 		VADER_NEW(snippet$Bird, _a1_obj, 4u);
 		_a1_obj->f_name = 3u;
 		t0 = _a1_obj;

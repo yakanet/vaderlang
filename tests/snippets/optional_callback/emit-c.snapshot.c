@@ -972,7 +972,7 @@ static int32_t snippet$run(void* f, int32_t x) {
 	int32_t t1;
 	void* gc_roots[3] = { &t0, &f, &l2 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 2u);
-	if (!(f == NULL)) {
+	if (f != NULL) {
 		l2 = f;
 		vader_fn_t* _a0_fnobj = (vader_fn_t*) l2;
 		t0 = ((vader_fn_erased_sig_1_t) _a0_fnobj->code)(_a0_fnobj->env, vader_box_i32(2u, x));
@@ -1020,7 +1020,7 @@ static vader_string_t snippet$describe(vader_box_t how, int64_t n) {
 	vader_string_t t1 = 0;
 	void* gc_roots[4] = { &how, &t0, &l2, &t1 };
 	VADER_GC_ENTER(.nrefs = 2u, .nraw = 1u, .natoms = 1u);
-	if (!(how.tag == 8u)) {
+	if (how.tag != 8u) {
 		l2 = how.payload.obj;
 		vader_fn_t* _a0_fnobj = (vader_fn_t*) l2;
 		t0 = ((vader_fn_erased_sig_1_t) _a0_fnobj->code)(_a0_fnobj->env, vader_box_i64(11u, n));

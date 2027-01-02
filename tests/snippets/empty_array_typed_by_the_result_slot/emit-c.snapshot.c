@@ -322,7 +322,7 @@ static int32_t snippet$main(void) {
 	t0 = _a6_arr;
 	t1 = snippet$cell__AnyObject(t0);
 	l3 = ((vader_obj_header_t*) t1)->type_index == 10u ? VADER_FIELD(snippet$Cell__string__, t1, value) : VADER_FIELD(snippet$Cell__i64_____null, t1, value);
-	if (!(l3 == NULL)) {
+	if (l3 != NULL) {
 		vader_array_push_i64(l3, 4);
 		t2 = std_core$$array$Display$to_string__i64(l3);
 		std_console$println__string(t2);

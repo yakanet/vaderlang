@@ -242,7 +242,7 @@ static vader_string_t __const_snippet$NAMED_PLAIN(void) {
 	vader_string_t value;
 	int32_t t0;
 	t0 = vader_global$snippet$NAMED_PLAIN$state;
-	if (!(t0 == 1)) {
+	if (t0 != 1) {
 		vader_global$snippet$NAMED_PLAIN$state = 1;
 		value = snippet$name_of__i32(1);
 		vader_global$snippet$NAMED_PLAIN$state = 0;
@@ -338,7 +338,7 @@ static vader_string_t snippet$Color$std_core$Display$to_string(uint8_t self) {
 	if (self == 1) {
 		if_res = 12u;
 	} else {
-		if (!(self == 2)) {
+		if (self != 2) {
 			vader_unreachable("no arm matches");
 		}
 		if_res = 13u;

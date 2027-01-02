@@ -936,7 +936,7 @@ static int32_t snippet$main(void) {
 	t0 = concat_5(l1, 2u, l2, 2u, l3);
 	std_console$println__string(t0);
 	v = snippet$maybe_direction(true);
-	if (!(v.tag == 0u)) {
+	if (v.tag != 0u) {
 		t1 = (uint8_t) v.payload.i;
 		l1 = snippet$Direction$std_core$Display$to_string(t1);
 		t0 = concat_2(3u, l1);
@@ -991,7 +991,7 @@ static vader_string_t snippet$Direction$std_core$Display$to_string(uint8_t self)
 	} else if (self == 2) {
 		if_res = 7u;
 	} else {
-		if (!(self == 3)) {
+		if (self != 3) {
 			vader_unreachable("no arm matches");
 		}
 		if_res = 8u;
@@ -1003,7 +1003,7 @@ static vader_string_t snippet$Status$std_core$Display$to_string(uint8_t self) {
 	if (self == 0) {
 		return 9u;
 	}
-	if (!(self == 1)) {
+	if (self != 1) {
 		vader_unreachable("no arm matches");
 	}
 	return 10u;

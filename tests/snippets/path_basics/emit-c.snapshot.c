@@ -759,7 +759,7 @@ static bool std_path$starts_with(vader_string_t self, vader_string_t prefix) {
 		return true;
 	}
 	l4 = vader_chk_sub(i64, prefix_len, 1);
-	if (!(vader_string_byte_at(pfx, (size_t) l4) == 47)) {
+	if (vader_string_byte_at(pfx, (size_t) l4) != 47) {
 		return vader_string_byte_at(s, (size_t) prefix_len) == 47;
 	}
 	return true;
@@ -785,7 +785,7 @@ static bool std_path$ends_with(vader_string_t self, vader_string_t suffix) {
 		return true;
 	}
 	l4 = vader_chk_sub(i64, l4, suffix_len);
-	if (!(vader_string_byte_at(sfx, (size_t) 0) == 47)) {
+	if (vader_string_byte_at(sfx, (size_t) 0) != 47) {
 		l4 = vader_chk_sub(i64, l4, 1);
 		return vader_string_byte_at(s, (size_t) l4) == 47;
 	}
@@ -817,7 +817,7 @@ static vader_string_t std_path$without_trailing_separators(vader_string_t s, uin
 	l3 = std_path$root_length(s, os);
 	while (l2 > l3) {
 		l4 = vader_chk_sub(i64, l2, 1);
-		if (!(vader_string_byte_at(s, (size_t) l4) == 47)) {
+		if (vader_string_byte_at(s, (size_t) l4) != 47) {
 			break;
 		}
 		l2 = vader_chk_sub(i64, l2, 1);
@@ -986,7 +986,7 @@ static vader_box_t std_path$last_separator(vader_string_t s, int64_t from) {
 	for (;;) {
 		if (i > from) {
 			i = vader_chk_sub(i64, i, 1);
-			if (!(vader_string_byte_at(s, (size_t) i) == 47)) {
+			if (vader_string_byte_at(s, (size_t) i) != 47) {
 				continue;
 			}
 			return vader_box_i64(5u, i);

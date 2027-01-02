@@ -214,7 +214,7 @@ static vader_string_t snippet$describe_sign(uint8_t s) {
 	if (s == 0) {
 		return 4u;
 	}
-	if (!(s == 1)) {
+	if (s != 1) {
 		vader_unreachable("no arm matches");
 	}
 	return 5u;

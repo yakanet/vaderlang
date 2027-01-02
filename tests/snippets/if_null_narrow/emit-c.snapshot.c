@@ -132,7 +132,7 @@ static vader_string_t snippet$greet(void* a) {
 	vader_string_t t0 = 0;
 	void* gc_roots[3] = { &a, &l1, &t0 };
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 2u);
-	if (!(a == NULL)) {
+	if (a != NULL) {
 		l1 = VADER_UNION_FIELD(vader_string_t, vader_struct_snippet$Cat_t, f_name, a);
 		t0 = concat_2(1u, l1);
 		VADER_GC_RETURN(vader_string_t, t0);
@@ -145,7 +145,7 @@ static vader_string_t snippet$greet_v2(void* a) {
 	vader_string_t t0 = 0;
 	void* gc_roots[3] = { &a, &l1, &t0 };
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 2u);
-	if (!(a == NULL)) {
+	if (a != NULL) {
 		l1 = VADER_UNION_FIELD(vader_string_t, vader_struct_snippet$Cat_t, f_name, a);
 		t0 = concat_2(3u, l1);
 		VADER_GC_RETURN(vader_string_t, t0);
@@ -158,7 +158,7 @@ static vader_string_t snippet$greet_v3(void* a) {
 	vader_string_t t0 = 0;
 	void* gc_roots[3] = { &a, &l1, &t0 };
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 2u);
-	if (!(a == NULL)) {
+	if (a != NULL) {
 		l1 = VADER_UNION_FIELD(vader_string_t, vader_struct_snippet$Cat_t, f_name, a);
 		t0 = concat_2(4u, l1);
 		VADER_GC_RETURN(vader_string_t, t0);
@@ -171,7 +171,7 @@ static vader_string_t snippet$greet_v4(void* a) {
 	vader_string_t t0 = 0;
 	void* gc_roots[3] = { &a, &l1, &t0 };
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 2u);
-	if (!(a == NULL)) {
+	if (a != NULL) {
 		l1 = VADER_UNION_FIELD(vader_string_t, vader_struct_snippet$Cat_t, f_name, a);
 		t0 = concat_2(6u, l1);
 		VADER_GC_RETURN(vader_string_t, t0);
@@ -188,7 +188,7 @@ static vader_string_t snippet$combine(void* a, void* b) {
 	if (a == NULL) {
 		{ VADER_GC_LEAVE(); return 8u; }
 	}
-	if (!(b == NULL)) {
+	if (b != NULL) {
 		l2 = VADER_UNION_FIELD(vader_string_t, vader_struct_snippet$Cat_t, f_name, a);
 		l3 = VADER_UNION_FIELD(vader_string_t, vader_struct_snippet$Cat_t, f_name, b);
 		t0 = concat_3(l2, 10u, l3);

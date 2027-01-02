@@ -1632,7 +1632,7 @@ static void* std_core$scan_decimal(vader_string_t s) {
 			{ VADER_GC_LEAVE(); return vader_box_obj(0u, NULL).payload.obj; }
 		}
 	}
-	if (!(i != n)) {
+	if (i == n) {
 		VADER_NEW(std_core$DecimalParts, _a0_obj, 16u);
 		_a0_obj->f_w = w;
 		_a0_obj->f_q = q;
@@ -2586,7 +2586,7 @@ static uint64_t std_core$bits64(void* self, int32_t off) {
 	w0 = std_core$limb(self, l2);
 	l5 = vader_chk_add(i64, l2, 1);
 	l6 = std_core$limb(self, l5);
-	if (!(sh == 0)) {
+	if (sh != 0) {
 		l2 = vader_chk_add(i64, l2, 2);
 		l7 = std_core$limb(self, l2);
 		t1 = (int64_t) (int32_t) sh;
@@ -3614,7 +3614,7 @@ static void json$write_value(void* sb, vader_box_t v, int32_t indent, int32_t de
 		l6 = v.payload.obj;
 		json$write_array(sb, l6, indent, depth);
 	} else {
-		if (!(v.tag == 28u)) {
+		if (v.tag != 28u) {
 			vader_unreachable("no arm matches");
 		}
 		l6 = v.payload.obj;
@@ -3757,7 +3757,7 @@ static void* json$parse_object(void* p, int32_t depth) {
 				VADER_POLL()
 				continue;
 			}
-			if (!(c == 125u)) {
+			if (c != 125u) {
 				t0 = json$fail(p, 43u);
 				VADER_GC_RETURN(void*, t0);
 			}
@@ -3828,7 +3828,7 @@ static void* json$parse_array(void* p, int32_t depth) {
 				VADER_POLL()
 				continue;
 			}
-			if (!(c == 93u)) {
+			if (c != 93u) {
 				t0 = json$fail(p, 45u);
 				VADER_GC_RETURN(void*, t0);
 			}
@@ -4028,7 +4028,7 @@ static vader_box_t json$parse_number(void* p) {
 		t3 = (double) parsed.payload.f;
 		VADER_GC_RETURN(vader_box_t, vader_box_f64(27u, t3));
 	}
-	if (!(parsed.tag == 50u)) {
+	if (parsed.tag != 50u) {
 		vader_unreachable("no arm matches");
 	}
 	t2 = json$fail(p, 52u);
@@ -4205,7 +4205,7 @@ static vader_box_t json$expect_byte(void* p, uint32_t expected) {
 		VADER_GC_RETURN(vader_box_t, vader_ref_box(t1));
 	}
 	t2 = json$peek_byte(p);
-	if (!(t2 != expected)) {
+	if (t2 == expected) {
 		json$advance(p);
 		{ VADER_GC_LEAVE(); return vader_box_obj(1u, NULL); }
 	}
@@ -4266,7 +4266,7 @@ static vader_box_t json$parse_string_with_escapes(void* p, void* sb) {
 					l7 = (uint32_t) 12;
 					std_string__builder$append_char(sb, l7);
 				} else {
-					if (!(esc == 117u)) {
+					if (esc != 117u) {
 						t2 = json$fail(p, 64u);
 						VADER_GC_RETURN(vader_box_t, vader_ref_box(t2));
 					}
@@ -4285,12 +4285,12 @@ static vader_box_t json$parse_string_with_escapes(void* p, void* sb) {
 				if (!t0) {
 					l9 = VADER_FIELD(json$Parser, p, src);
 					l10 = VADER_FIELD(json$Parser, p, pos);
-					if (!(vader_string_byte_at(l9, (size_t) l10) != 34)) {
+					if (vader_string_byte_at(l9, (size_t) l10) == 34) {
 						break;
 					}
 					l11 = VADER_FIELD(json$Parser, p, src);
 					l12 = VADER_FIELD(json$Parser, p, pos);
-					if (!(vader_string_byte_at(l11, (size_t) l12) != 92)) {
+					if (vader_string_byte_at(l11, (size_t) l12) == 92) {
 						break;
 					}
 					json$advance(p);
@@ -4419,7 +4419,7 @@ static bool json$decode_unicode_escape(void* p, void* sb) {
 						l7 = vader_chk_add(i64, t3, 2);
 						VADER_FIELD(json$Parser, p, pos) = l7;
 						l2 = json$read_hex4(p);
-						if (!(l2.tag == 0u)) {
+						if (l2.tag != 0u) {
 							t0 = (int32_t) l2.payload.i;
 							t2 = std_string$is_low_surrogate((uint32_t) (int32_t) t0);
 							if (t2) {
@@ -4649,7 +4649,7 @@ static bool std_collections$put__string__json_JsonArray___json_JsonBool___json_J
 			VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString, self, index))
 			VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l6)
 			l7 = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l6);
-			if (!(l7 == 0)) {
+			if (l7 != 0) {
 				if (l7 == -1) {
 					if (first_tomb < 0) {
 						first_tomb = l6;

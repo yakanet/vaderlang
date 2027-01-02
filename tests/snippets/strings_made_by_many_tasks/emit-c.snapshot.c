@@ -937,7 +937,7 @@ static void std_task$started$keep(void) {
 	void* gc_roots[1] = { &t1 };
 	VADER_GC_ENTER(.nraw = 1u);
 	t0 = __atomic_load_n(&vader_global$std_task$started$state, __ATOMIC_ACQUIRE);
-	if (!(t0 == 2)) {
+	if (t0 != 2) {
 		t1 = std_task$started$singleton();
 		vader_global$std_task$started$instance = t1;
 		__atomic_store_n(&vader_global$std_task$started$state, 2, __ATOMIC_RELEASE);
@@ -1084,7 +1084,7 @@ static void std_task$end__string__(void* task) {
 		VADER_ARRAY_CHECK_INDEX(_a2_slotarr, l4)
 		l2 = vader_array_ref_load_obj(_a2_slotarr->buf, VADER_ARRAY_AT(_a2_slotarr, l4));
 		l5 = VADER_FIELD(std_task$Waiter, l2, group);
-		if (!(l5 == NULL)) {
+		if (l5 != NULL) {
 			l6 = l5;
 			l7 = VADER_FIELD(std_task$Waiter, l2, index);
 			l8 = VADER_FIELD(std_task$Waiter, l2, thread);
@@ -1168,7 +1168,7 @@ static void* std_task$outcome__string__(void* task) {
 	int64_t t0;
 	void* t1;
 	t0 = vader_array_length(VADER_FIELD(std_task$Task__string__, task, result));
-	if (!(t0 == 0)) {
+	if (t0 != 0) {
 		VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_task$Task__string__, task, result))
 		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, 0)
 		t1 = vader_array_ref_load_obj(_a0_slotarr->buf, VADER_ARRAY_AT(_a0_slotarr, 0));
@@ -1344,7 +1344,7 @@ static bool std_runtime_scheduler$take_gate(void* gate, int64_t me) {
 	t1 = _a1_closure;
 	vader_defer_push(vader_ref_box(t1));
 	t2 = VADER_FIELD(std_runtime_scheduler$InitGate, gate, owner);
-	if (!(t2 == me)) {
+	if (t2 != me) {
 		std_runtime_scheduler$await_gate(gate, me);
 		std_runtime_scheduler$hold_gate(gate, me);
 		vader_defer_pop_exec(1u);

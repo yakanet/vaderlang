@@ -904,7 +904,7 @@ static vader_string_t snippet$located(void* site) {
 	vader_string_t t1 = 0;
 	void* gc_roots[3] = { &site, &l1, &t1 };
 	VADER_GC_ENTER(.nraw = 2u, .natoms = 1u);
-	if (!(site == NULL)) {
+	if (site != NULL) {
 		l1 = vader_buffer_new((size_t) 25);
 		l2 = 0;
 		l2 = std_core$write_string_at(l1, l2, 3u);
@@ -953,7 +953,7 @@ static vader_string_t snippet$Level$std_core$Display$to_string(uint8_t self) {
 	if (self == 0) {
 		return 8u;
 	}
-	if (!(self == 1)) {
+	if (self != 1) {
 		vader_unreachable("no arm matches");
 	}
 	return 9u;

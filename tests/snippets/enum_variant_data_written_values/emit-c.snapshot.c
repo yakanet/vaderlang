@@ -220,7 +220,7 @@ static vader_string_t snippet$describe(uint8_t s) {
 	if (s == 1) {
 		if_res = 2u;
 	} else {
-		if (!(s == 2)) {
+		if (s != 2) {
 			vader_unreachable("no arm matches");
 		}
 		if_res = 3u;
@@ -459,7 +459,7 @@ static vader_string_t snippet$HttpStatus$std_core$Display$to_string(uint8_t self
 	if (self == 1) {
 		if_res = 15u;
 	} else {
-		if (!(self == 2)) {
+		if (self != 2) {
 			vader_unreachable("no arm matches");
 		}
 		if_res = 16u;

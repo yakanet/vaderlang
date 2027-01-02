@@ -310,7 +310,7 @@ static vader_string_t snippet$classify(vader_box_t x) {
 	} else if (l1.tag == 4u) {
 		if_res = x.payload.s;
 	} else {
-		if (!(l1.tag == 0u)) {
+		if (l1.tag != 0u) {
 			vader_unreachable("no arm matches");
 		}
 		if_res = 3u;
@@ -341,7 +341,7 @@ static int64_t snippet$byte_count(vader_box_t x) {
 	vader_string_t t2 = 0;
 	void* gc_roots[3] = { &x, &t0, &t2 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 1u, .natoms = 1u);
-	if (!(x.tag == 4u)) {
+	if (x.tag != 4u) {
 		t0 = x.payload.obj;
 		t1 = vader_array_length(t0);
 		VADER_GC_RETURN(int64_t, t1);
@@ -499,7 +499,7 @@ static vader_box_t snippet$pick(int32_t n) {
 	if (n == 0) {
 		return vader_box_obj(0u, NULL);
 	}
-	if (!(n == 1)) {
+	if (n != 1) {
 		return vader_box_i32(18u, 1);
 	}
 	return vader_box_i32(18u, 0);
@@ -542,7 +542,7 @@ static vader_box_t snippet$null_from_branches(bool c) {
 	} else {
 		x = vader_box_obj(0u, NULL);
 	}
-	if (!(x.payload.obj == vader_box_obj(0u, NULL).payload.obj)) {
+	if (x.payload.obj != vader_box_obj(0u, NULL).payload.obj) {
 		return vader_box_obj(0u, NULL);
 	}
 	return vader_box_string(4u, 8u);
@@ -557,7 +557,7 @@ static void snippet$null_blockres(void) {
 		std_console$println__string(9u);
 		{ VADER_GC_LEAVE(); return; }
 	}
-	if (!(l0.tag == 0u)) {
+	if (l0.tag != 0u) {
 		vader_unreachable("no arm matches");
 	}
 	std_console$println__string(3u);
@@ -758,7 +758,7 @@ static vader_box_t snippet$scale(uint64_t factor) {
 	void* t2 = NULL;
 	void* gc_roots[1] = { &t2 };
 	VADER_GC_ENTER(.nraw = 1u);
-	if (!(factor == 0)) {
+	if (factor != 0) {
 		t0 = vader_chk_mul(u64, factor, 10);
 		t1 = vader_chk_add(u64, t0, 2);
 		VADER_GC_RETURN(vader_box_t, vader_box_i64(26u, t1));
@@ -780,7 +780,7 @@ static int32_t snippet$show_scaled(uint64_t factor) {
 		t0 = (uint64_t) n.payload.i;
 		VADER_GC_RETURN(int32_t, (int32_t) (uint64_t) t0);
 	}
-	if (!(l1.tag == 28u)) {
+	if (l1.tag != 28u) {
 		vader_unreachable("no arm matches");
 	}
 	{ VADER_GC_LEAVE(); return -1; }
@@ -852,7 +852,7 @@ static void snippet$error_union_widen(void) {
 		t0 = concat_2(26u, l2);
 		std_console$println__string(t0);
 	} else {
-		if (!(l0.tag == 4u)) {
+		if (l0.tag != 4u) {
 			vader_unreachable("no arm matches");
 		}
 		l2 = e.payload.s;

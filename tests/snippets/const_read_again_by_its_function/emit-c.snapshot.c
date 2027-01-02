@@ -114,7 +114,7 @@ static int32_t __const_snippet$CACHED(void) {
 	int32_t value;
 	int32_t t0;
 	t0 = vader_global$snippet$CACHED$state;
-	if (!(t0 == 1)) {
+	if (t0 != 1) {
 		vader_global$snippet$CACHED$state = 1;
 		value = snippet$build(false);
 		vader_global$snippet$CACHED$state = 0;
@@ -137,7 +137,7 @@ static int32_t __const_snippet$LOOP(void) {
 	int32_t value;
 	int32_t t0;
 	t0 = vader_global$snippet$LOOP$state;
-	if (!(t0 == 1)) {
+	if (t0 != 1) {
 		vader_global$snippet$LOOP$state = 1;
 		value = snippet$next();
 		vader_global$snippet$LOOP$state = 0;

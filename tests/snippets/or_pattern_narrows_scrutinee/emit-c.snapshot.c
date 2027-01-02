@@ -158,7 +158,7 @@ static int32_t snippet$due(void* p) {
 
 static vader_string_t snippet$till(void* s) {
 	vader_string_t t0;
-	if (!(s == NULL)) {
+	if (s != NULL) {
 		t0 = VADER_FIELD(snippet$Cash, s, drawer);
 		return t0;
 	}

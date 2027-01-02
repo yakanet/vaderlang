@@ -264,7 +264,7 @@ static int32_t snippet$Square$Shape$side_of(void* self, vader_box_t v) {
 		l5 = snippet$Square$Shape$size(self);
 		if_res = vader_chk_mul(i32, side, l5);
 	} else {
-		if (!(v.tag == 3u)) {
+		if (v.tag != 3u) {
 			vader_unreachable("no arm matches");
 		}
 		if_res = (int32_t) v.payload.i;
@@ -375,7 +375,7 @@ static int32_t snippet$Circle$Shape$side_of(void* self, vader_box_t v) {
 		l5 = snippet$Circle$Shape$size(self);
 		if_res = vader_chk_mul(i32, side, l5);
 	} else {
-		if (!(v.tag == 3u)) {
+		if (v.tag != 3u) {
 			vader_unreachable("no arm matches");
 		}
 		if_res = (int32_t) v.payload.i;
@@ -593,7 +593,7 @@ static int32_t snippet$main(void) {
 	l7 = snippet$Square$Shape$multiples(l0, 3);
 	for (;;) {
 		l8 = std_core$Iterator$next$$dispatch(l7);
-		if (!(l8.tag == 16u)) {
+		if (l8.tag != 16u) {
 			m = (int32_t) l8.payload.i;
 			l0 = vader_buffer_new((size_t) 27);
 			l3 = 0;
@@ -610,7 +610,7 @@ static int32_t snippet$main(void) {
 	l7 = snippet$Circle$Shape$multiples(c, 2);
 	for (;;) {
 		l8 = std_core$Iterator$next$$dispatch(l7);
-		if (!(l8.tag == 16u)) {
+		if (l8.tag != 16u) {
 			m = (int32_t) l8.payload.i;
 			l0 = vader_buffer_new((size_t) 27);
 			l3 = 0;
@@ -688,7 +688,7 @@ static vader_box_t snippet$__gen_state_snippet_2$Iterator$next(void* self) {
 					VADER_FIELD(snippet$__gen_state_snippet_2, self, state) = 3;
 					return vader_box_i32(3u, l7);
 				}
-				if (!(l1 == 5)) {
+				if (l1 != 5) {
 					VADER_FIELD(snippet$__gen_state_snippet_2, self, state) = -1;
 					t1 = (void*) &vader_data_0;
 					VADER_ARRAY_BIND(_a0_slotarr, t1)
@@ -764,7 +764,7 @@ static vader_box_t snippet$__gen_state_snippet_5$Iterator$next(void* self) {
 					VADER_FIELD(snippet$__gen_state_snippet_5, self, state) = 3;
 					return vader_box_i32(3u, l7);
 				}
-				if (!(l1 == 5)) {
+				if (l1 != 5) {
 					VADER_FIELD(snippet$__gen_state_snippet_5, self, state) = -1;
 					t1 = (void*) &vader_data_0;
 					VADER_ARRAY_BIND(_a0_slotarr, t1)

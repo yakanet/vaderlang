@@ -1039,7 +1039,7 @@ static int32_t snippet$main(void) {
 	VADER_ARRAY_BIND(_a10_slotarr, VADER_FIELD(snippet$Shelf, t0, points))
 	VADER_ARRAY_CHECK_INDEX(_a10_slotarr, 0)
 	l0 = vader_array_ref_load_obj(_a10_slotarr->buf, VADER_ARRAY_AT(_a10_slotarr, 0));
-	if (!(l0 == NULL)) {
+	if (l0 != NULL) {
 		l1 = vader_buffer_new((size_t) 20);
 		l2 = 0;
 		l3 = VADER_FIELD(snippet$Point, l0, x);

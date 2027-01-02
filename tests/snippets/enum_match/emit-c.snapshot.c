@@ -103,7 +103,7 @@ static uint8_t snippet$classify(int32_t n) {
 	if (n < 0) {
 		return (uint8_t) 2;
 	}
-	if (!(n == 0)) {
+	if (n != 0) {
 		return (uint8_t) 0;
 	}
 	return (uint8_t) 1;
@@ -118,7 +118,7 @@ static vader_string_t snippet$label(uint8_t c) {
 	if (c == 1) {
 		if_res = 2u;
 	} else {
-		if (!(c == 2)) {
+		if (c != 2) {
 			vader_unreachable("no arm matches");
 		}
 		if_res = 3u;
@@ -175,7 +175,7 @@ static int32_t snippet$main(void) {
 	} else if (l0 == 1) {
 		std_console$println__string(5u);
 	} else {
-		if (!(l0 == 2)) {
+		if (l0 != 2) {
 			vader_unreachable("no arm matches");
 		}
 		std_console$println__string(6u);
@@ -186,7 +186,7 @@ static int32_t snippet$main(void) {
 	} else if (l0 == 1) {
 		std_console$println__string(5u);
 	} else {
-		if (!(l0 == 2)) {
+		if (l0 != 2) {
 			vader_unreachable("no arm matches");
 		}
 		std_console$println__string(6u);
@@ -199,7 +199,7 @@ static int32_t snippet$main(void) {
 	if (l0 == 1) {
 		std_console$println__string(5u);
 	} else {
-		if (!(l0 == 2)) {
+		if (l0 != 2) {
 			vader_unreachable("no arm matches");
 		}
 		std_console$println__string(6u);

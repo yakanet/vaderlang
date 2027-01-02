@@ -479,6 +479,22 @@ export binary :: fn(
     .right,
 }
 
+/// `!condition`, or the opposite comparison when `condition` is an equality. An order has no
+/// opposite: neither `a < b` nor `a >= b` holds on a NaN.
+///
+/// @param condition  the truth value to negate.
+export negation :: fn(condition: CExpression) -> CExpression {
+    if condition is CBinary {
+        if condition.operator == .Equal {
+            return CBinary { ...condition, .operator = .NotEqual }
+        }
+        if condition.operator == .NotEqual {
+            return CBinary { ...condition, .operator = .Equal }
+        }
+    }
+    return CUnary { .operator = "!", .operand = condition }
+}
+
 /// `&operand`.
 ///
 /// @param operand  the object whose address is taken.

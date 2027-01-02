@@ -256,7 +256,7 @@ static vader_string_t snippet$Page$snippet_records$Record$record(void* self) {
 		_a2_obj->f_rank = 7;
 		_a2_obj->f_tags = l2;
 		l2 = _a2_obj;
-		if (!(l2 == NULL)) {
+		if (l2 != NULL) {
 			l3 = VADER_FIELD(snippet_marks$label, l2, text);
 			l4 = (int64_t) vader_string_byte_len(l3);
 			l5 = vader_buffer_new((size_t) (44 + l4));
@@ -289,7 +289,7 @@ static vader_string_t snippet$Page$snippet_records$Record$record(void* self) {
 	}
 	if (vader_box_obj(0u, NULL).tag == 0u) {
 		l2 = vader_box_obj(0u, NULL).payload.obj;
-		if (!(l2 == NULL)) {
+		if (l2 != NULL) {
 			l3 = VADER_FIELD(snippet_marks$label, l2, text);
 			l4 = (int64_t) vader_string_byte_len(l3);
 			l5 = vader_buffer_new((size_t) (44 + l4));
@@ -320,7 +320,7 @@ static vader_string_t snippet$Page$snippet_records$Record$record(void* self) {
 		_a5_obj->f_rank = 2;
 		_a5_obj->f_tags = l2;
 		l2 = _a5_obj;
-		if (!(l2 == NULL)) {
+		if (l2 != NULL) {
 			l3 = VADER_FIELD(snippet_marks$label, l2, text);
 			l4 = (int64_t) vader_string_byte_len(l3);
 			l5 = vader_buffer_new((size_t) (44 + l4));
@@ -375,7 +375,7 @@ static vader_string_t snippet$Box$snippet_records$Record$record__i32(void* self)
 		_a2_obj->f_rank = 7;
 		_a2_obj->f_tags = l2;
 		l2 = _a2_obj;
-		if (!(l2 == NULL)) {
+		if (l2 != NULL) {
 			l3 = VADER_FIELD(snippet_marks$label, l2, text);
 			l4 = (int64_t) vader_string_byte_len(l3);
 			l5 = vader_buffer_new((size_t) (44 + l4));
@@ -447,19 +447,19 @@ static vader_string_t snippet$renamed__snippet_Page(void* value) {
 	_a2_obj->f_rank = 7;
 	_a2_obj->f_tags = l2;
 	l2 = _a2_obj;
-	if (!(l2 == NULL)) {
+	if (l2 != NULL) {
 		l3 = VADER_FIELD(snippet_marks$label, l2, text);
 		l3 = concat_3(19u, l3, 12u);
 		out = concat_2(out, l3);
 	}
 	l2 = vader_box_obj(0u, NULL).payload.obj;
-	if (!(l2 == NULL)) {
+	if (l2 != NULL) {
 		l3 = VADER_FIELD(snippet_marks$label, l2, text);
 		l3 = concat_3(20u, l3, 12u);
 		out = concat_2(out, l3);
 	}
 	l2 = vader_box_obj(0u, NULL).payload.obj;
-	if (!(l2 == NULL)) {
+	if (l2 != NULL) {
 		l3 = VADER_FIELD(snippet_marks$label, l2, text);
 		l3 = concat_3(21u, l3, 12u);
 		out = concat_2(out, l3);

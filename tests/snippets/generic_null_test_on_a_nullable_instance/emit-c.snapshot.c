@@ -200,7 +200,7 @@ static bool snippet$is_absent__null___string(vader_box_t x) {
 }
 
 static bool snippet$is_present__i32___null(vader_box_t x) {
-	return !(x.tag == 0u);
+	return x.tag != 0u;
 }
 
 static bool snippet$against_a_local__i32___null(vader_box_t x) {

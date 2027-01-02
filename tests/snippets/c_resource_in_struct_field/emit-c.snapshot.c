@@ -235,7 +235,7 @@ static void* snippet$slot_take(int32_t number) {
 	void* gc_roots[2] = { &handed, &t0 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 1u);
 	handed = vader_host_snippet$slot_take$extern_import(number);
-	if (!(handed.tag == 0u)) {
+	if (handed.tag != 0u) {
 		VADER_NEW(std_core$CResource, _a0_obj, 3u);
 		_a0_obj->f_address = handed;
 		_a0_obj->f_freed = false;
@@ -275,7 +275,7 @@ static void* snippet$slot_same(void* slot) {
 		vader_unreachable("a no-return call returned");
 	} else {
 		handed = vader_host_snippet$slot_same$extern_import(VADER_FIELD(std_core$CResource, slot, address));
-		if (!(handed.tag == 0u)) {
+		if (handed.tag != 0u) {
 			VADER_NEW(std_core$CResource, _a0_obj, 3u);
 			_a0_obj->f_address = handed;
 			_a0_obj->f_freed = false;
@@ -375,7 +375,7 @@ static int32_t snippet$order_fill(void* order) {
 		t1 = (void*) (intptr_t) l2.payload.i;
 		if_res$9 = (int64_t) (void*) t1;
 	}
-	if (!(if_res == if_res$9)) {
+	if (if_res != if_res$9) {
 		l2 = l7;
 		if (l2.tag == 0u) {
 			l1 = vader_box_obj(0u, NULL).payload.obj;
@@ -430,7 +430,7 @@ static int32_t snippet$order_given(void* order) {
 	int32_t t1;
 	void* gc_roots[1] = { &order };
 	VADER_GC_ENTER(.nraw = 1u);
-	if (!(VADER_FIELD(snippet$Order, order, given) == NULL)) {
+	if (VADER_FIELD(snippet$Order, order, given) != NULL) {
 		t0 = VADER_FIELD(std_core$CResource, VADER_FIELD(snippet$Order, order, given), freed);
 		if (t0) {
 			vader_host_std_core$Runtime$panic(9u);
@@ -460,7 +460,7 @@ static vader_string_t snippet$shown(void* slot) {
 	vader_string_t t1 = 0;
 	void* gc_roots[3] = { &slot, &l1, &t1 };
 	VADER_GC_ENTER(.nraw = 2u, .natoms = 1u);
-	if (!(slot == NULL)) {
+	if (slot != NULL) {
 		l1 = vader_buffer_new((size_t) 25);
 		l2 = 0;
 		l2 = std_core$write_string_at(l1, l2, 12u);

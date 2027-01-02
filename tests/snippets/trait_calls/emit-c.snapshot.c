@@ -427,7 +427,7 @@ static void snippet$primitive_hash_eq(void) {
 static vader_string_t snippet$name_of(vader_box_t marked) {
 	void* t0;
 	vader_string_t t1;
-	if (!(marked.tag == 20u)) {
+	if (marked.tag != 20u) {
 		return 9u;
 	}
 	t0 = marked.payload.obj;

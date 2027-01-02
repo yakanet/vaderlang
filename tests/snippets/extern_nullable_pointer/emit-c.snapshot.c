@@ -227,7 +227,7 @@ static vader_string_t snippet$describe(vader_box_t p, void* a) {
 	t0 = (void*) (intptr_t) p.payload.i;
 	l2 = (int64_t) (void*) t0;
 	l3 = (int64_t) (void*) a;
-	if (!(l2 == l3)) {
+	if (l2 != l3) {
 		return 3u;
 	}
 	return 2u;
@@ -236,7 +236,7 @@ static vader_string_t snippet$describe(vader_box_t p, void* a) {
 static vader_string_t snippet$describe_handle(vader_box_t h, void* a) {
 	void* t0;
 	vader_string_t t1;
-	if (!(h.tag == 0u)) {
+	if (h.tag != 0u) {
 		t0 = (void*) (intptr_t) h.payload.i;
 		t1 = snippet$describe(vader_box_i64(3u, (int64_t) (intptr_t) t0), a);
 		return t1;

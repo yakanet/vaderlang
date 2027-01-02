@@ -158,7 +158,7 @@ static int32_t snippet$sum_chain(void* head) {
 	cur = head;
 	for (;;) {
 		l4 = cur;
-		if (!(l4 == NULL)) {
+		if (l4 != NULL) {
 			node = l4;
 			l5 = VADER_FIELD(snippet$Node, node, value);
 			sum = vader_chk_add(i32, sum, l5);
@@ -195,7 +195,7 @@ static int32_t snippet$chain_survives(void) {
 	}
 	sum = snippet$sum_chain(l0);
 	expected = vader_div_i32(39800, 2);
-	if (!(sum != expected)) {
+	if (sum == expected) {
 		l2 = vader_buffer_new((size_t) 54);
 		l6 = 0;
 		l6 = std_core$write_string_at(l2, l6, 4u);
@@ -245,7 +245,7 @@ static int32_t snippet$chain_survives_three_collections(void) {
 	}
 	sum = snippet$sum_chain(l0);
 	expected = vader_div_i32(2450, 2);
-	if (!(sum != expected)) {
+	if (sum == expected) {
 		l2 = vader_buffer_new((size_t) 64);
 		l6 = 0;
 		l6 = std_core$write_string_at(l2, l6, 8u);
@@ -333,7 +333,7 @@ static int32_t snippet$array_survives(void) {
 		l4 = l4 + 1;
 	}
 	l5 = vader_div_i32(39800, 2);
-	if (!(l1 != l5)) {
+	if (l1 == l5) {
 		l3 = vader_buffer_new((size_t) 63);
 		l6 = 0;
 		l6 = std_core$write_string_at(l3, l6, 11u);

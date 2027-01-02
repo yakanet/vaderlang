@@ -318,7 +318,7 @@ static vader_string_t snippet$inspect(vader_box_t load) {
 	if (l1.tag == 3u) {
 		if_res = 2u;
 	} else {
-		if (!(l1.tag == 4u)) {
+		if (l1.tag != 4u) {
 			vader_unreachable("no arm matches");
 		}
 		if_res = load.payload.s;
@@ -343,7 +343,7 @@ static vader_string_t snippet$wave_through(vader_box_t load, bool trusted) {
 	if (l2.tag == 3u) {
 		if_res = 4u;
 	} else {
-		if (!(l2.tag == 4u)) {
+		if (l2.tag != 4u) {
 			vader_unreachable("no arm matches");
 		}
 		if_res = 5u;
@@ -368,7 +368,7 @@ static vader_string_t snippet$lane_call(uint8_t l, bool rush) {
 	if (l2 == 1) {
 		if_res = 7u;
 	} else {
-		if (!(l2 == 0)) {
+		if (l2 != 0) {
 			vader_unreachable("no arm matches");
 		}
 		if_res = 8u;
@@ -583,7 +583,7 @@ static vader_string_t snippet$day_kind(uint8_t d) {
 	if (d == 6) {
 		if_res = 15u;
 	} else {
-		if (!(d == 0)) {
+		if (d != 0) {
 			vader_unreachable("no arm matches");
 		}
 		if_res = 16u;
@@ -608,7 +608,7 @@ static vader_string_t snippet$label(uint8_t c) {
 	if (c == 0) {
 		return 17u;
 	}
-	if (!(c == 1)) {
+	if (c != 1) {
 		vader_unreachable("@unreachable match: no arm matches");
 	}
 	return 18u;
@@ -804,7 +804,7 @@ static int32_t snippet$kind(vader_box_t s) {
 	if (s.tag == 5u || s.tag == 3u) {
 		return 1;
 	}
-	if (!(s.tag == 4u)) {
+	if (s.tag != 4u) {
 		vader_unreachable("no arm matches");
 	}
 	return 2;
@@ -876,7 +876,7 @@ static vader_string_t snippet$describe(void* p) {
 		l7 = std_core$write_int(l6, l7, l8);
 		if_res = std_core$finish_buffer(l6, l7);
 	} else {
-		if (!(l1 == NULL)) {
+		if (l1 != NULL) {
 			vader_unreachable("no arm matches");
 		}
 		l1 = vader_buffer_new((size_t) 25);
@@ -906,7 +906,7 @@ static void* snippet$adder(void* p) {
 		t1 = _a1_closure;
 		VADER_GC_RETURN(void*, t1);
 	}
-	if (!(p == NULL)) {
+	if (p != NULL) {
 		vader_unreachable("no arm matches");
 	}
 	t1 = (void*) &vader_fn_static___lambda_snippet_1;

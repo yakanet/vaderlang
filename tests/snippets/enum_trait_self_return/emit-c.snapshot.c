@@ -113,7 +113,7 @@ static uint8_t snippet$Direction$Turnable$turn_left(uint8_t self) {
 	} else if (self == 2) {
 		if_res = (uint8_t) 1;
 	} else {
-		if (!(self == 1)) {
+		if (self != 1) {
 			vader_unreachable("no arm matches");
 		}
 		if_res = (uint8_t) 0;
@@ -132,7 +132,7 @@ static uint8_t snippet$Direction$Turnable$turn_right(uint8_t self) {
 	} else if (self == 2) {
 		if_res = (uint8_t) 3;
 	} else {
-		if (!(self == 3)) {
+		if (self != 3) {
 			vader_unreachable("no arm matches");
 		}
 		if_res = (uint8_t) 0;
@@ -151,7 +151,7 @@ static vader_string_t snippet$Direction$std_core$Display$to_string(uint8_t self)
 	} else if (self == 2) {
 		if_res = 3u;
 	} else {
-		if (!(self == 3)) {
+		if (self != 3) {
 			vader_unreachable("no arm matches");
 		}
 		if_res = 4u;

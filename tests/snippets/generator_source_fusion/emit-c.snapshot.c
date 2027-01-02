@@ -321,7 +321,7 @@ static int32_t snippet$main(void) {
 	l0 = _a1_arr;
 	for (;;) {
 		l6 = std_core$Iterator$next$$dispatch(l5);
-		if (!(l6.tag == 9u)) {
+		if (l6.tag != 9u) {
 			t0 = (int32_t) l6.payload.i;
 			l1 = snippet$double(t0);
 			vader_array_push_i32(l0, l1);
@@ -357,7 +357,7 @@ static int32_t snippet$main(void) {
 	l8 = 0;
 	for (;;) {
 		l6 = std_core$Iterator$next$$dispatch(l5);
-		if (!(l6.tag == 9u)) {
+		if (l6.tag != 9u) {
 			t0 = (int32_t) l6.payload.i;
 			t2 = snippet$odd(t0);
 			if (t2) {
@@ -407,7 +407,7 @@ static int32_t snippet$main(void) {
 			if (l2 == 99) break;
 			t0 = vader_chk_mul(i32, l2, 10);
 			l3 = snippet$double(t0);
-			if (!(l3 == 2)) {
+			if (l3 != 2) {
 				if (l3 > 50) break;
 				l1 = vader_chk_add(i32, l1, l3);
 			}
@@ -417,7 +417,7 @@ static int32_t snippet$main(void) {
 				t1 = vader_chk_add(i32, t0, l4);
 				t0 = vader_chk_add(i32, t1, 1);
 				x = snippet$double(t0);
-				if (!(x == 2)) {
+				if (x != 2) {
 					if (x > 50) goto end_254;
 					l1 = vader_chk_add(i32, l1, x);
 				}
@@ -574,7 +574,7 @@ static vader_box_t snippet$$genstate_pairs_until$Iterator$next(void* self) {
 								l1 = 9;
 							}
 						} else {
-							if (!(l1 == 13)) {
+							if (l1 != 13) {
 								VADER_FIELD(snippet$$genstate_pairs_until, self, state) = -1;
 								t1 = (void*) &vader_data_0;
 								VADER_ARRAY_BIND(_a1_slotarr, t1)
@@ -635,7 +635,7 @@ static vader_box_t snippet$$genstate_squares$Iterator$next(void* self) {
 					VADER_FIELD(snippet$$genstate_squares, self, state) = 3;
 					return vader_box_i32(2u, l8);
 				}
-				if (!(l1 == 5)) {
+				if (l1 != 5) {
 					VADER_FIELD(snippet$$genstate_squares, self, state) = -1;
 					t2 = (void*) &vader_data_0;
 					VADER_ARRAY_BIND(_a0_slotarr, t2)
@@ -875,7 +875,7 @@ static void* std_iter$__gen_state_std_iter_0$Iterator$next(void* self) {
 					VADER_FIELD(std_iter$__gen_state_std_iter_0, self, s4) = 0;
 					l1 = 2;
 				} else {
-					if (!(l1 == 6)) {
+					if (l1 != 6) {
 						VADER_FIELD(std_iter$__gen_state_std_iter_0, self, state) = -1;
 						t1 = (void*) &vader_data_0;
 						VADER_ARRAY_BIND(_a1_slotarr, t1)

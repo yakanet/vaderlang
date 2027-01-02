@@ -218,9 +218,9 @@ static int32_t snippet$main(void* argv) {
 	} else {
 		l7 = l5 == 100;
 	}
-	if (!(l5 == 0)) {
-		if (!(l5 == 50)) {
-			if (!(l5 == 100)) {
+	if (l5 != 0) {
+		if (l5 != 50) {
+			if (l5 != 100) {
 				vader_host_std_core$Runtime$panic(7u);
 				vader_unreachable("a no-return call returned");
 			}
@@ -283,7 +283,7 @@ static vader_string_t snippet$Weekday$std_core$Display$to_string(uint8_t self) {
 	} else if (self == 5) {
 		if_res = 13u;
 	} else {
-		if (!(self == 6)) {
+		if (self != 6) {
 			vader_unreachable("no arm matches");
 		}
 		if_res = 14u;
@@ -300,7 +300,7 @@ static vader_string_t snippet$Discount$std_core$Display$to_string(uint8_t self) 
 	if (self == 0) {
 		if_res = 16u;
 	} else {
-		if (!(self == 50)) {
+		if (self != 50) {
 			vader_unreachable("no arm matches");
 		}
 		if_res = 17u;

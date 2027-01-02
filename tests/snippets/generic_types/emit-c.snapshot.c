@@ -1470,7 +1470,7 @@ static void snippet$generic_param_over_wide_union(void) {
 		VADER_ARRAY_BIND(_a1_slotarr, l1)
 		VADER_ARRAY_CHECK_INDEX(_a1_slotarr, l3)
 		l4 = vader_array_box_slots(_a1_slotarr->buf)[VADER_ARRAY_AT(_a1_slotarr, l3)];
-		if (!(l4.tag == 0u)) {
+		if (l4.tag != 0u) {
 			t0 = snippet$describe_present(l4);
 			std_console$println__string(t0);
 		}
@@ -1478,7 +1478,7 @@ static void snippet$generic_param_over_wide_union(void) {
 		VADER_POLL()
 	}
 	l4 = snippet$first_present__i32___string(l0);
-	if (!(l4.tag == 0u)) {
+	if (l4.tag != 0u) {
 		l5 = snippet$describe_present(l4);
 		t0 = concat_2(18u, l5);
 		std_console$println__string(t0);
@@ -1557,7 +1557,7 @@ static void snippet$generic_type_alias(void) {
 	if (l0.tag == 0u) {
 		std_console$println__string(24u);
 	} else {
-		if (!(l0.tag == 4u)) {
+		if (l0.tag != 4u) {
 			vader_unreachable("no arm matches");
 		}
 		l2 = vader_buffer_new((size_t) 24);
@@ -1572,7 +1572,7 @@ static void snippet$generic_type_alias(void) {
 	if (y.tag == 0u) {
 		std_console$println__string(26u);
 	} else {
-		if (!(y.tag == 4u)) {
+		if (y.tag != 4u) {
 			vader_unreachable("no arm matches");
 		}
 		l2 = vader_buffer_new((size_t) 24);
@@ -1596,7 +1596,7 @@ static void snippet$generic_type_alias(void) {
 		std_console$println__string(t1);
 		{ VADER_GC_LEAVE(); return; }
 	}
-	if (!(l0.tag == 8u)) {
+	if (l0.tag != 8u) {
 		vader_unreachable("no arm matches");
 	}
 	l5 = l0.payload.s;
@@ -1969,7 +1969,7 @@ static vader_box_t snippet$first_present__i32___string(void* xs) {
 		VADER_ARRAY_BIND(_a0_slotarr, l1)
 		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l3)
 		x = vader_array_box_slots(_a0_slotarr->buf)[VADER_ARRAY_AT(_a0_slotarr, l3)];
-		if (!(x.tag == 0u)) {
+		if (x.tag != 0u) {
 			return x;
 		}
 		l3 = l3 + 1;

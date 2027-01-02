@@ -331,7 +331,7 @@ static int32_t snippet$string_ops(void) {
 	VADER_GC_ENTER(.natoms = 2u);
 	t0 = concat_2(8u, 7u);
 	full = concat_2(t0, 9u);
-	if (!(full == 10u)) {
+	if (full != 10u) {
 		{ VADER_GC_LEAVE(); return 1; }
 	}
 	std_console$println__string(full);
@@ -539,7 +539,7 @@ static void snippet$string_chars_held_as_iterator(void) {
 	count = 0;
 	for (;;) {
 		t1 = std_core$Iterator$next$$dispatch(l1);
-		if (!(t1.tag == 9u)) {
+		if (t1.tag != 9u) {
 			count = vader_chk_add(i32, count, 1);
 			continue;
 		}

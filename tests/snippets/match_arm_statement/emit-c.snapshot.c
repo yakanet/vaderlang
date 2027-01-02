@@ -110,7 +110,7 @@ static int32_t snippet$area(uint8_t s) {
 	if (s == 2) {
 		return 0;
 	}
-	if (!(s == 3)) {
+	if (s != 3) {
 		vader_unreachable("no arm matches");
 	}
 	return -1;
@@ -169,7 +169,7 @@ static vader_string_t snippet$describe(vader_box_t x) {
 		t0 = concat_2(2u, l2);
 		VADER_GC_RETURN(vader_string_t, t0);
 	}
-	if (!(x.tag == 3u)) {
+	if (x.tag != 3u) {
 		vader_unreachable("no arm matches");
 	}
 	n = (int32_t) x.payload.i;

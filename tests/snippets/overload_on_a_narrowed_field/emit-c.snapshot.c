@@ -199,12 +199,12 @@ static int32_t snippet$main(void) {
 	_a0_obj->f_value = vader_box_i32(3u, 3);
 	h = _a0_obj;
 	start = snippet$metres(1);
-	if (!(VADER_FIELD(snippet$Holder, h, value).tag == 0u)) {
+	if (VADER_FIELD(snippet$Holder, h, value).tag != 0u) {
 		t0 = (int32_t) VADER_FIELD(snippet$Holder, h, value).payload.i;
 		t1 = snippet$known(t0);
 		snippet$show(t1, 3u);
 	}
-	if (!(VADER_FIELD(snippet$Holder, h, value).tag == 0u)) {
+	if (VADER_FIELD(snippet$Holder, h, value).tag != 0u) {
 		t0 = (int32_t) VADER_FIELD(snippet$Holder, h, value).payload.i;
 		t1 = snippet$known(t0);
 		vader_array_t* _a1_arr = vader_array_new(5u, 1u, VADER_ARRAY_KIND_I32, 3u);
@@ -212,7 +212,7 @@ static int32_t snippet$main(void) {
 		t2 = _a1_arr;
 		snippet$show_1(t2, 4u);
 	}
-	if (!(VADER_FIELD(snippet$Holder, h, value).tag == 0u)) {
+	if (VADER_FIELD(snippet$Holder, h, value).tag != 0u) {
 		t0 = (int32_t) VADER_FIELD(snippet$Holder, h, value).payload.i;
 		l2 = snippet$known(t0);
 		t2 = snippet$Metres$std_core$Add$add(start, l2);

@@ -156,7 +156,7 @@ static void* snippet$counter_new(int32_t start) {
 	void* gc_roots[2] = { &handed, &t0 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 1u);
 	handed = vader_host_snippet$counter_new$extern_import(start);
-	if (!(handed.tag == 0u)) {
+	if (handed.tag != 0u) {
 		VADER_NEW(std_core$CResource, _a0_obj, 3u);
 		_a0_obj->f_address = handed;
 		_a0_obj->f_freed = false;
@@ -175,7 +175,7 @@ static void* snippet$counter_shared(void) {
 	void* gc_roots[2] = { &handed, &t0 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 1u);
 	handed = vader_host_snippet$counter_shared$extern_import();
-	if (!(handed.tag == 0u)) {
+	if (handed.tag != 0u) {
 		VADER_NEW(std_core$CResource, _a0_obj, 3u);
 		_a0_obj->f_address = handed;
 		_a0_obj->f_freed = false;

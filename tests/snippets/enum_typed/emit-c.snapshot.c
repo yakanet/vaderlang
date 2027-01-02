@@ -131,7 +131,7 @@ static vader_string_t snippet$describe(uint8_t d) {
 	} else if (d == 4) {
 		if_res = 3u;
 	} else {
-		if (!(d == 8)) {
+		if (d != 8) {
 			vader_unreachable("no arm matches");
 		}
 		if_res = 4u;
@@ -150,7 +150,7 @@ static vader_string_t snippet$name(int8_t l) {
 	} else if (l == 0) {
 		if_res = 7u;
 	} else {
-		if (!(l == 127)) {
+		if (l != 127) {
 			vader_unreachable("no arm matches");
 		}
 		if_res = 8u;
@@ -197,7 +197,7 @@ static int32_t snippet$main(void) {
 	} else if (op == 101) {
 		std_console$println__string(13u);
 	} else {
-		if (!(op == 102)) {
+		if (op != 102) {
 			vader_unreachable("no arm matches");
 		}
 		std_console$println__string(14u);

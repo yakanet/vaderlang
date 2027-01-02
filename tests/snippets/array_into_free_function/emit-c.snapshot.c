@@ -222,7 +222,7 @@ static int32_t snippet$main(void) {
 	l2 = snippet$into(l0);
 	for (;;) {
 		l3 = snippet$Reversed$std_core$Iterator$next(l2);
-		if (!(l3.tag == 5u)) {
+		if (l3.tag != 5u) {
 			x = (int32_t) l3.payload.i;
 			vader_array_push_i32(l1, x);
 			continue;
@@ -236,7 +236,7 @@ static int32_t snippet$main(void) {
 	l1 = _a2_arr;
 	for (;;) {
 		l3 = snippet$Reversed$std_core$Iterator$next(l0);
-		if (!(l3.tag == 5u)) {
+		if (l3.tag != 5u) {
 			t1 = (int32_t) l3.payload.i;
 			x = __lambda_snippet_0(t1);
 			vader_array_push_i32(l1, x);

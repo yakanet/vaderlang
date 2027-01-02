@@ -184,7 +184,7 @@ static vader_string_t snippet$label_by_name(void* x) {
 
 static int32_t snippet$id_or_zero(void* u) {
 	int32_t t0;
-	if (!(VADER_UNION_FIELD(void*, vader_struct_snippet$Flag_t, f_at, u) == NULL)) {
+	if (VADER_UNION_FIELD(void*, vader_struct_snippet$Flag_t, f_at, u) != NULL) {
 		t0 = VADER_FIELD(snippet$Point, VADER_UNION_FIELD(void*, vader_struct_snippet$Flag_t, f_at, u), id);
 		return t0;
 	}

@@ -349,7 +349,7 @@ static vader_string_t snippet$HttpStatus$std_core$Display$to_string(uint8_t self
 	if (self == 1) {
 		if_res = 7u;
 	} else {
-		if (!(self == 2)) {
+		if (self != 2) {
 			vader_unreachable("no arm matches");
 		}
 		if_res = 8u;

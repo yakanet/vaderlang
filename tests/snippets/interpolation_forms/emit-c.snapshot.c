@@ -1227,7 +1227,7 @@ static void snippet$run_mode(vader_string_t mode) {
 	vader_string_t t0 = 0;
 	void* gc_roots[2] = { &mode, &t0 };
 	VADER_GC_ENTER(.natoms = 2u);
-	if (!(mode == 24u)) {
+	if (mode != 24u) {
 		t0 = concat_2(mode, 26u);
 		std_abort$todo(t0);
 		vader_unreachable("a no-return call returned");

@@ -141,7 +141,7 @@ static uint8_t snippet$nested(vader_box_t s, bool deep, int32_t n) {
 		t0 = vader_chk_add(u8, k, l4);
 		return (uint8_t) (int32_t) t0;
 	}
-	if (!(s.tag == 0u)) {
+	if (s.tag != 0u) {
 		vader_unreachable("no arm matches");
 	}
 	if (deep) {
@@ -221,7 +221,7 @@ static vader_string_t snippet$optional(bool a, bool b) {
 		VADER_GC_RETURN(vader_string_t, t2);
 	}
 	t3 = k;
-	if (!(t3.payload.obj == vader_box_obj(0u, NULL).payload.obj)) {
+	if (t3.payload.obj != vader_box_obj(0u, NULL).payload.obj) {
 		{ VADER_GC_LEAVE(); return 3u; }
 	}
 	{ VADER_GC_LEAVE(); return 2u; }
@@ -242,7 +242,7 @@ static vader_string_t snippet$beside_optional(bool a, vader_box_t m) {
 	} else {
 		k = vader_box_i32(6u, 200);
 	}
-	if (!(k.tag == 6u)) {
+	if (k.tag != 6u) {
 		{ VADER_GC_LEAVE(); return 3u; }
 	}
 	l3 = vader_buffer_new((size_t) 23);

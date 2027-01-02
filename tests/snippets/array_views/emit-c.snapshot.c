@@ -649,7 +649,7 @@ static vader_string_t snippet$describe(vader_box_t v) {
 	if (v.tag == 8u) {
 		if_res = 11u;
 	} else {
-		if (!(v.tag == 2u)) {
+		if (v.tag != 2u) {
 			vader_unreachable("no arm matches");
 		}
 		l2 = vader_buffer_new((size_t) 25);
@@ -1078,7 +1078,7 @@ static int32_t snippet$array_slice_gc_frame(void) {
 	r = snippet$leaf(t0, l0);
 	l2 = 10;
 	l2 = vader_chk_mul(i32, 5000, l2);
-	if (!(r == l2)) {
+	if (r != l2) {
 		l0 = vader_buffer_new((size_t) 24);
 		l3 = 0;
 		l3 = std_core$write_string_at(l0, l3, 36u);
@@ -1253,7 +1253,7 @@ static void* snippet$seen(void) {
 		VADER_GC_RETURN(void*, t1);
 	}
 	t0 = vader_global$snippet$seen$state;
-	if (!(t0 == 1)) {
+	if (t0 != 1) {
 		vader_global$snippet$seen$state = 1;
 		t1 = snippet$seen$singleton();
 		vader_global$snippet$seen$instance = t1;
@@ -1428,7 +1428,7 @@ static int64_t snippet$total_of(vader_box_t it) {
 	l2 = it;
 	for (;;) {
 		l3 = std_core$Iterator$next$$dispatch(l2);
-		if (!(l3.tag == 26u)) {
+		if (l3.tag != 26u) {
 			x = (int64_t) l3.payload.i;
 			sum = vader_chk_add(i64, sum, x);
 			continue;
@@ -1454,7 +1454,7 @@ static void snippet$array_literal_into_iterator(void) {
 	l1 = snippet$empty();
 	for (;;) {
 		l2 = std_core$Iterator$next$$dispatch(l1);
-		if (!(l2.tag == 26u)) {
+		if (l2.tag != 26u) {
 			x = (int32_t) l2.payload.i;
 			n = vader_chk_add(i32, n, x);
 			continue;
@@ -1640,7 +1640,7 @@ static int32_t snippet$count_it__string(vader_box_t it) {
 	l2 = it;
 	for (;;) {
 		t0 = std_core$Iterator$next$$dispatch(l2);
-		if (!(t0.tag == 26u)) {
+		if (t0.tag != 26u) {
 			n = vader_chk_add(i32, n, 1);
 			continue;
 		}
@@ -1893,7 +1893,7 @@ static vader_box_t std_core$__gen_state_std_core_0$Iterator$next(void* self) {
 					VADER_FIELD(std_core$__gen_state_std_core_0, self, state) = 3;
 					return vader_box_i32(3u, l7);
 				}
-				if (!(l1 == 5)) {
+				if (l1 != 5) {
 					VADER_FIELD(std_core$__gen_state_std_core_0, self, state) = -1;
 					t1 = (void*) &vader_data_2;
 					VADER_ARRAY_BIND(_a1_slotarr, t1)
@@ -1952,7 +1952,7 @@ static vader_box_t std_core$__gen_state_std_core_1$Iterator$next(void* self) {
 					VADER_FIELD(std_core$__gen_state_std_core_1, self, state) = 3;
 					return vader_box_i64(19u, l7);
 				}
-				if (!(l1 == 5)) {
+				if (l1 != 5) {
 					VADER_FIELD(std_core$__gen_state_std_core_1, self, state) = -1;
 					t1 = (void*) &vader_data_2;
 					VADER_ARRAY_BIND(_a1_slotarr, t1)
@@ -2014,7 +2014,7 @@ static vader_box_t std_core$__gen_state_std_core_2$Iterator$next(void* self) {
 					VADER_FIELD(std_core$__gen_state_std_core_2, self, state) = 3;
 					return vader_box_string(8u, l7);
 				}
-				if (!(l1 == 5)) {
+				if (l1 != 5) {
 					VADER_FIELD(std_core$__gen_state_std_core_2, self, state) = -1;
 					t2 = (void*) &vader_data_2;
 					VADER_ARRAY_BIND(_a1_slotarr, t2)

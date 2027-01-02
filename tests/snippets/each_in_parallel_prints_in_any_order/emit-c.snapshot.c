@@ -2108,7 +2108,7 @@ static bool std_task$gather__i64__bool(void* parallel, void* fold) {
 	void* gc_roots[5] = { &parallel, &fold, &l4, &t0, &t3 };
 	VADER_GC_ENTER(.nraw = 5u);
 	l2 = vader_host_std_core$Scheduler$worker_count();
-	if (!(VADER_FIELD(std_task$Parallel__i64, parallel, pull) == NULL)) {
+	if (VADER_FIELD(std_task$Parallel__i64, parallel, pull) != NULL) {
 		l3 = std_task$lanes_for(l2);
 		l3 = std_task$within_at_most__i64(parallel, l3);
 		t0 = std_task$run_of__i64__bool(parallel, fold, l3);
@@ -2141,7 +2141,7 @@ static bool std_task$gather__string__bool(void* parallel, void* fold) {
 	void* gc_roots[5] = { &parallel, &fold, &l4, &t0, &t3 };
 	VADER_GC_ENTER(.nraw = 5u);
 	l2 = vader_host_std_core$Scheduler$worker_count();
-	if (!(VADER_FIELD(std_task$Parallel__string, parallel, pull) == NULL)) {
+	if (VADER_FIELD(std_task$Parallel__string, parallel, pull) != NULL) {
 		l3 = std_task$lanes_for(l2);
 		l3 = std_task$within_at_most__string(parallel, l3);
 		t0 = std_task$run_of__string__bool(parallel, fold, l3);
@@ -2509,7 +2509,7 @@ static bool std_task$drain__i64__bool(void* run, int64_t lanes) {
 		VADER_ARRAY_BIND(_a4_slotarr, l2)
 		VADER_ARRAY_CHECK_INDEX(_a4_slotarr, l5)
 		l3 = vader_array_ref_load_obj(_a4_slotarr->buf, VADER_ARRAY_AT(_a4_slotarr, l5));
-		if (!(l3 == NULL)) {
+		if (l3 != NULL) {
 			l6 = VADER_FIELD(std_task$Fold__i64__bool, VADER_FIELD(std_task$Run__i64__bool, run, fold), combine);
 			l9 = VADER_FIELD(std_task$Folded__bool, l3, value);
 			vader_fn_t* _a5_fnobj = (vader_fn_t*) l6;
@@ -2565,7 +2565,7 @@ static bool std_task$drain__string__bool(void* run, int64_t lanes) {
 		VADER_ARRAY_BIND(_a4_slotarr, l2)
 		VADER_ARRAY_CHECK_INDEX(_a4_slotarr, l5)
 		l3 = vader_array_ref_load_obj(_a4_slotarr->buf, VADER_ARRAY_AT(_a4_slotarr, l5));
-		if (!(l3 == NULL)) {
+		if (l3 != NULL) {
 			l6 = VADER_FIELD(std_task$Fold__string__bool, VADER_FIELD(std_task$Run__string__bool, run, fold), combine);
 			l9 = VADER_FIELD(std_task$Folded__bool, l3, value);
 			vader_fn_t* _a5_fnobj = (vader_fn_t*) l6;

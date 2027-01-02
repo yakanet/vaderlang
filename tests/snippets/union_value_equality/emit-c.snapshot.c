@@ -609,7 +609,7 @@ static int32_t snippet$main(void) {
 	VADER_NEW(snippet$Box__AnyObject, _a9_obj, 7u);
 	_a9_obj->f_value = l1;
 	l1 = _a9_obj;
-	if (!(l0 == NULL)) {
+	if (l0 != NULL) {
 		l9 = snippet$Box$std_core$Equals$equals__AnyObject(l0, l1);
 	} else {
 		l9 = false;
@@ -619,7 +619,7 @@ static int32_t snippet$main(void) {
 	VADER_NEW(snippet$Box__AnyObject, _a10_obj, 7u);
 	_a10_obj->f_value = l2;
 	l1 = _a10_obj;
-	if (!(l0 == NULL)) {
+	if (l0 != NULL) {
 		l9 = snippet$Box$std_core$Equals$equals__AnyObject(l0, l1);
 	} else {
 		l9 = false;
@@ -655,7 +655,7 @@ static bool snippet$Box$std_core$Equals$equals__AnyObject(void* self, void* othe
 static bool snippet$same_opt__AnyObject(void* a, void* b) {
 	void* l2;
 	bool t0;
-	if (!(a == NULL)) {
+	if (a != NULL) {
 		l2 = a;
 		t0 = std_core$Equals$equals$$dispatch(vader_ref_box(l2), vader_ref_box(b));
 		return t0;

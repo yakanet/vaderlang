@@ -453,7 +453,7 @@ static int32_t snippet$main(void) {
 	VADER_ARRAY_SLOT(int32_t, _a37_arr, 0u) = (int32_t) 100;
 	l1 = _a37_arr;
 	last = vader_array_remove_last(l1);
-	if (!(last.tag == 0u)) {
+	if (last.tag != 0u) {
 		t1 = (int32_t) last.payload.i;
 		if (t1 == 200) {
 			t0 = vader_array_length(l1);

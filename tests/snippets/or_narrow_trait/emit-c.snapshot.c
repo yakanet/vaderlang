@@ -113,7 +113,7 @@ static int32_t snippet$classify(vader_box_t x) {
 		t1 = VADER_FIELD(snippet$Timeout, t0, seconds);
 		return t1;
 	}
-	if (!(x.tag == 3u)) {
+	if (x.tag != 3u) {
 		return 0;
 	}
 	t0 = x.payload.obj;
@@ -125,7 +125,7 @@ static int32_t snippet$remainder(vader_box_t x) {
 	if (x.tag == 14u || x.tag == 3u || x.tag == 5u) {
 		return 1;
 	}
-	if (!(x.tag == 4u)) {
+	if (x.tag != 4u) {
 		return 2;
 	}
 	return 1;

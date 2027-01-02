@@ -1566,7 +1566,7 @@ static int64_t snippet$work(void* pipes, vader_string_t name) {
 	l3 = VADER_FIELD(snippet$Pipes, pipes, jobs);
 	for (;;) {
 		l4 = std_task$Channel$std_core$Iterator$next__i64(l3);
-		if (!(l4.tag == 34u)) {
+		if (l4.tag != 34u) {
 			job = (int64_t) l4.payload.i;
 			l6 = VADER_FIELD(snippet$Pipes, pipes, results);
 			l7 = vader_chk_mul(i64, job, job);
@@ -1710,7 +1710,7 @@ static int32_t snippet$main(void) {
 	l2 = VADER_FIELD(snippet$Pipes, l0, results);
 	for (;;) {
 		l13 = std_task$Channel$std_core$Iterator$next__i64(l2);
-		if (!(l13.tag == 34u)) {
+		if (l13.tag != 34u) {
 			l11 = (int64_t) l13.payload.i;
 			l7 = vader_chk_add(i64, l7, l11);
 			VADER_POLL()
@@ -2418,7 +2418,7 @@ static vader_box_t std_core$__gen_state_std_core_0$Iterator$next(void* self) {
 					VADER_FIELD(std_core$__gen_state_std_core_0, self, state) = 3;
 					return vader_box_string(3u, l7);
 				}
-				if (!(l1 == 5)) {
+				if (l1 != 5) {
 					VADER_FIELD(std_core$__gen_state_std_core_0, self, state) = -1;
 					t2 = (void*) &vader_data_1;
 					VADER_ARRAY_BIND(_a1_slotarr, t2)
@@ -3423,7 +3423,7 @@ static void* std_iter$collect__string(vader_box_t it) {
 	l2 = it;
 	for (;;) {
 		l3 = std_core$Iterator$next$$dispatch(l2);
-		if (!(l3.tag == 34u)) {
+		if (l3.tag != 34u) {
 			x = l3.payload.s;
 			vader_array_push_scalar(out, vader_box_string(3u, x));
 			VADER_POLL()
@@ -3703,7 +3703,7 @@ static vader_box_t std_task$Channel$std_core$Iterator$next__i64(void* self) {
 	void* gc_roots[3] = { &message, &self, &t1 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 2u);
 	message = std_task$receive__i64(self);
-	if (!(message.tag == 46u)) {
+	if (message.tag != 46u) {
 		t0 = (int64_t) message.payload.i;
 		VADER_GC_RETURN(vader_box_t, vader_box_i64(4u, t0));
 	}
@@ -3815,7 +3815,7 @@ static void std_task$started$keep(void) {
 	void* gc_roots[1] = { &t1 };
 	VADER_GC_ENTER(.nraw = 1u);
 	t0 = __atomic_load_n(&vader_global$std_task$started$state, __ATOMIC_ACQUIRE);
-	if (!(t0 == 2)) {
+	if (t0 != 2) {
 		t1 = std_task$started$singleton();
 		vader_global$std_task$started$instance = t1;
 		__atomic_store_n(&vader_global$std_task$started$state, 2, __ATOMIC_RELEASE);
@@ -3847,7 +3847,7 @@ static void std_task$send__i64(void* channel, int64_t message) {
 		vader_unreachable("a no-return call returned");
 	} else {
 		l3 = vader_host_std_core$Runtime$channel_await_room__std_task_Channel_i64_(channel);
-		if (!(l3 == -1)) {
+		if (l3 != -1) {
 			std_task$put__i64(channel, l3, message);
 			{ VADER_GC_LEAVE(); return; }
 		}
@@ -3864,7 +3864,7 @@ static vader_box_t std_task$receive__i64(void* channel) {
 	void* gc_roots[2] = { &channel, &t1 };
 	VADER_GC_ENTER(.nraw = 2u);
 	place = vader_host_std_core$Runtime$channel_await_message__std_task_Channel_i64_(channel);
-	if (!(place == -1)) {
+	if (place != -1) {
 		t0 = std_task$taken_at__i64(channel, place);
 		VADER_GC_RETURN(vader_box_t, vader_box_i64(4u, t0));
 	}
@@ -4207,7 +4207,7 @@ static void std_task$end__i64(void* task) {
 		VADER_ARRAY_CHECK_INDEX(_a2_slotarr, l4)
 		l2 = vader_array_ref_load_obj(_a2_slotarr->buf, VADER_ARRAY_AT(_a2_slotarr, l4));
 		l5 = VADER_FIELD(std_task$Waiter, l2, group);
-		if (!(l5 == NULL)) {
+		if (l5 != NULL) {
 			l6 = l5;
 			l7 = VADER_FIELD(std_task$Waiter, l2, index);
 			l8 = VADER_FIELD(std_task$Waiter, l2, thread);
@@ -4292,7 +4292,7 @@ static vader_box_t std_task$outcome__i64(void* task) {
 	int64_t t0;
 	void* t1;
 	t0 = vader_array_length(VADER_FIELD(std_task$Task__i64, task, result));
-	if (!(t0 == 0)) {
+	if (t0 != 0) {
 		VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_task$Task__i64, task, result))
 		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, 0)
 		t0 = VADER_ARRAY_SLOT(int64_t, _a0_slotarr, 0);
@@ -4575,7 +4575,7 @@ static bool std_runtime_scheduler$take_gate(void* gate, int64_t me) {
 	t1 = _a1_closure;
 	vader_defer_push(vader_ref_box(t1));
 	t2 = VADER_FIELD(std_runtime_scheduler$InitGate, gate, owner);
-	if (!(t2 == me)) {
+	if (t2 != me) {
 		std_runtime_scheduler$await_gate(gate, me);
 		std_runtime_scheduler$hold_gate(gate, me);
 		vader_defer_pop_exec(1u);

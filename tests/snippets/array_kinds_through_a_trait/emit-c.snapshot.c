@@ -204,7 +204,7 @@ static void* snippet$Rows$std_core$Iterator$next(void* self) {
 	void* gc_roots[2] = { &self, &t1 };
 	VADER_GC_ENTER(.nraw = 2u);
 	t0 = VADER_FIELD(snippet$Rows, self, left);
-	if (!(t0 == 0)) {
+	if (t0 != 0) {
 		t0 = VADER_FIELD(snippet$Rows, self, left);
 		l1 = vader_chk_sub(i32, t0, 1);
 		VADER_FIELD(snippet$Rows, self, left) = l1;
@@ -259,7 +259,7 @@ static vader_box_t snippet$Grid$Table$rest(void* self) {
 	void* gc_roots[2] = { &self, &t2 };
 	VADER_GC_ENTER(.nraw = 2u);
 	t0 = VADER_FIELD(snippet$Grid, self, height);
-	if (!(t0 == 0)) {
+	if (t0 != 0) {
 		t0 = VADER_FIELD(snippet$Grid, self, height);
 		t1 = vader_chk_sub(i32, t0, 1);
 		VADER_NEW(snippet$Grid, _a0_obj, 12u);

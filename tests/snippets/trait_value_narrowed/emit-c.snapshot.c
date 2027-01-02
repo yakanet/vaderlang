@@ -891,7 +891,7 @@ static vader_string_t snippet$describe(vader_box_t s) {
 		t2 = concat_2(3u, l4);
 		VADER_GC_RETURN(vader_string_t, t2);
 	}
-	if (!(s.tag == 2u)) {
+	if (s.tag != 2u) {
 		{ VADER_GC_LEAVE(); return 5u; }
 	}
 	l1 = vader_buffer_new((size_t) 35);
@@ -937,7 +937,7 @@ static void* snippet$later(vader_box_t s) {
 	void* t0 = NULL;
 	void* gc_roots[2] = { &s, &t0 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 1u);
-	if (!(s.tag == 2u)) {
+	if (s.tag != 2u) {
 		t0 = (void*) &vader_fn_static___lambda_snippet_2;
 		VADER_GC_RETURN(void*, t0);
 	}

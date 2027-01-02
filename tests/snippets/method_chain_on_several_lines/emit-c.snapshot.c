@@ -250,7 +250,7 @@ static vader_string_t snippet$symbol(uint8_t k) {
 }
 
 static uint8_t snippet$pick(uint8_t k) {
-	if (!(k == 0)) {
+	if (k != 0) {
 		return (uint8_t) 2;
 	}
 	return (uint8_t) 1;
@@ -669,7 +669,7 @@ static vader_box_t std_core$__gen_state_std_core_0$Iterator$next(void* self) {
 					VADER_FIELD(std_core$__gen_state_std_core_0, self, state) = 3;
 					return vader_box_i32(5u, l7);
 				}
-				if (!(l1 == 5)) {
+				if (l1 != 5) {
 					VADER_FIELD(std_core$__gen_state_std_core_0, self, state) = -1;
 					t1 = (void*) &vader_data_0;
 					VADER_ARRAY_BIND(_a1_slotarr, t1)
@@ -845,7 +845,7 @@ static void* std_iter$collect__i32(vader_box_t it) {
 	l2 = it;
 	for (;;) {
 		l3 = std_core$Iterator$next$$dispatch(l2);
-		if (!(l3.tag == 12u)) {
+		if (l3.tag != 12u) {
 			x = (int32_t) l3.payload.i;
 			vader_array_push_i32(out, x);
 			continue;

@@ -188,7 +188,7 @@ static int32_t snippet$turns(void* r) {
 	l2 = r;
 	for (;;) {
 		t0 = std_core$Range$Iterator$next__u8(l2);
-		if (!(t0.tag == 11u)) {
+		if (t0.tag != 11u) {
 			n = vader_chk_add(i32, n, 1);
 			continue;
 		}
@@ -205,7 +205,7 @@ static int32_t snippet$signed_turns(void* r) {
 	l2 = r;
 	for (;;) {
 		t0 = std_core$Range$Iterator$next__i8(l2);
-		if (!(t0.tag == 11u)) {
+		if (t0.tag != 11u) {
 			n = vader_chk_add(i32, n, 1);
 			continue;
 		}
@@ -222,7 +222,7 @@ static int32_t snippet$wide_turns(void* r) {
 	l2 = r;
 	for (;;) {
 		t0 = std_core$Range$Iterator$next__u64(l2);
-		if (!(t0.tag == 11u)) {
+		if (t0.tag != 11u) {
 			n = vader_chk_add(i32, n, 1);
 			continue;
 		}
@@ -243,7 +243,7 @@ static vader_string_t snippet$letters(void* r) {
 	l2 = r;
 	for (;;) {
 		l3 = std_core$Range$Iterator$next__char(l2);
-		if (!(l3.tag == 11u)) {
+		if (l3.tag != 11u) {
 			t0 = (uint32_t) l3.payload.i;
 			l4 = std_core$char$Display$to_string(t0);
 			out = concat_2(out, l4);

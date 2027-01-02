@@ -167,7 +167,7 @@ static void* __const_snippet$ROOM(void) {
 	void* gc_roots[2] = { &value, &t1 };
 	VADER_GC_ENTER(.nraw = 2u);
 	t0 = vader_global$snippet$ROOM$state;
-	if (!(t0 == 1)) {
+	if (t0 != 1) {
 		vader_global$snippet$ROOM$state = 1;
 		VADER_NEW(snippet$Celsius, _a0_obj, 2u);
 		_a0_obj->f_degrees = 21;
@@ -187,7 +187,7 @@ static void* __const_snippet$NOTE(void) {
 	void* gc_roots[1] = { &value };
 	VADER_GC_ENTER(.nraw = 1u);
 	t0 = vader_global$snippet$NOTE$state;
-	if (!(t0 == 1)) {
+	if (t0 != 1) {
 		vader_global$snippet$NOTE$state = 1;
 		value = snippet$string$std_core$Into$into(6u);
 		vader_global$snippet$NOTE$state = 0;

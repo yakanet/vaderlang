@@ -954,7 +954,7 @@ static int32_t snippet$main(void) {
 	l5 = l4;
 	for (;;) {
 		l7 = std_io$read_line(l5, 1048576);
-		if (!(l7.tag == 0u)) {
+		if (l7.tag != 0u) {
 			l6 = l7;
 			if (l6.tag == 5u) {
 				l8 = l6.payload.obj;
@@ -1043,7 +1043,7 @@ static vader_string_t snippet$position(vader_box_t at) {
 	void* t1 = NULL;
 	void* gc_roots[4] = { &at, &l1, &t1, &t0 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 2u, .natoms = 1u);
-	if (!(at.tag == 5u)) {
+	if (at.tag != 5u) {
 		l1 = vader_buffer_new((size_t) 20);
 		l2 = 0;
 		l3 = (int64_t) at.payload.i;
@@ -1059,7 +1059,7 @@ static vader_string_t snippet$position(vader_box_t at) {
 static vader_string_t snippet$outcome(vader_box_t failure) {
 	void* t0;
 	vader_string_t t1;
-	if (!(failure.tag == 5u)) {
+	if (failure.tag != 5u) {
 		return 20u;
 	}
 	t0 = failure.payload.obj;
@@ -1333,7 +1333,7 @@ static vader_string_t std_env$temp_dir_of(vader_box_t env) {
 	} else {
 		e = l2.payload.s;
 	}
-	if (!(e == 0u)) {
+	if (e != 0u) {
 		t0 = std_path$to_path(e);
 		return t0;
 	}
@@ -1484,7 +1484,7 @@ static vader_box_t std_fs$system_close(vader_box_t handle) {
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 1u);
 	t0 = std_fs$fd_of(handle);
 	t1 = vader_host_system_posix$close(t0);
-	if (!(t1 != 0)) {
+	if (t1 == 0) {
 		{ VADER_GC_LEAVE(); return vader_box_obj(1u, NULL); }
 	}
 	t2 = std_io$last_io_error(27u);
@@ -1636,7 +1636,7 @@ static int64_t std_fs$system_size(vader_box_t handle) {
 	}
 	t2 = VADER_FIELD(system_posix$LinuxX86Stat, l1, st_mode);
 	t3 = std_fs$kind_of_mode((int64_t) (uint32_t) t2);
-	if (!(t3 != 0)) {
+	if (t3 == 0) {
 		t4 = VADER_FIELD(system_posix$LinuxX86Stat, l1, st_size);
 		VADER_GC_RETURN(int64_t, t4);
 	}
@@ -1650,7 +1650,7 @@ static bool std_fs$has_nul(vader_string_t path) {
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 1u, .natoms = 1u);
 	t0 = vader_host_std_core$Runtime$bytes(path);
 	t1 = std_core$index_of__u8(t0, (uint8_t) 0);
-	VADER_GC_RETURN(bool, !(t1.tag == 0u));
+	VADER_GC_RETURN(bool, t1.tag != 0u);
 }
 
 static vader_box_t std_fs$system_remove(vader_string_t path, void* options) {
@@ -1665,7 +1665,7 @@ static vader_box_t std_fs$system_remove(vader_string_t path, void* options) {
 	if (l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 5u) {
 		VADER_GC_RETURN(vader_box_t, vader_ref_box(record));
 	}
-	if (!(VADER_FIELD(std_fs$StatRecord, l2, kind) == 1)) {
+	if (VADER_FIELD(std_fs$StatRecord, l2, kind) != 1) {
 		t0 = vader_host_system_posix$unlink(path);
 		t1 = std_io$failure_unless(t0 == 0, 34u);
 		VADER_GC_RETURN(vader_box_t, t1);
@@ -1676,7 +1676,7 @@ static vader_box_t std_fs$system_remove(vader_string_t path, void* options) {
 
 static int32_t std_fs$fd_of(vader_box_t handle) {
 	int32_t t0;
-	if (!(handle.tag == 26u)) {
+	if (handle.tag != 26u) {
 		vader_unreachable("@unreachable match: no arm matches");
 	}
 	t0 = (int32_t) handle.payload.i;
@@ -1818,7 +1818,7 @@ static int32_t std_fs$whence_of(uint8_t from) {
 	if (from == 1) {
 		if_res = 1;
 	} else {
-		if (!(from == 2)) {
+		if (from != 2) {
 			vader_unreachable("no arm matches");
 		}
 		if_res = 2;
@@ -1835,7 +1835,7 @@ static uint8_t std_fs$kind_of_mode(int64_t mode) {
 	if (file_type == 16384) {
 		return (uint8_t) 1;
 	}
-	if (!(file_type == 40960)) {
+	if (file_type != 40960) {
 		return (uint8_t) 3;
 	}
 	return (uint8_t) 2;
@@ -1874,7 +1874,7 @@ static void* std_fs$stat_record(vader_string_t path, bool follow_links) {
 	_a2_obj->f_st_mtim = l3;
 	l2 = _a2_obj;
 	t0 = std_fs$probe(path, follow_links, l2);
-	if (!(t0 != 0)) {
+	if (t0 == 0) {
 		t1 = VADER_FIELD(system_posix$LinuxX86Stat, l2, st_mode);
 		l4 = std_fs$kind_of_mode((int64_t) (uint32_t) t1);
 		t1 = VADER_FIELD(system_posix$LinuxX86Stat, l2, st_mode);
@@ -2027,14 +2027,14 @@ static void* std_fs$list_dir(vader_string_t path) {
 	out = _a2_arr;
 	for (;;) {
 		l4 = system_posix$readdir(l1);
-		if (!(l4 == NULL)) {
+		if (l4 != NULL) {
 			p = l4;
 			name = std_core$string_until_nul(VADER_FIELD(system_posix$LinuxDirent, p, d_name));
-			if (!(name != 41u)) {
+			if (name == 41u) {
 				VADER_POLL()
 				continue;
 			}
-			if (!(name != 42u)) {
+			if (name == 42u) {
 				VADER_POLL()
 				continue;
 			}
@@ -2104,7 +2104,7 @@ static vader_box_t std_fs$File$std_io$Reader$read(void* self, void* into) {
 		VADER_GC_RETURN(vader_box_t, vader_ref_box(t1));
 	}
 	count = (int64_t) l3.payload.i;
-	if (!(count == 0)) {
+	if (count != 0) {
 		VADER_GC_RETURN(vader_box_t, vader_box_i64(4u, count));
 	}
 	{ VADER_GC_LEAVE(); return vader_box_obj(0u, NULL); }
@@ -2170,7 +2170,7 @@ static vader_box_t std_fs$system_read(vader_box_t handle, void* into) {
 		n = system_posix$read(t0, into);
 		if (!(n >= 0)) {
 			t0 = vader_host_system_runtime$vader_last_errno();
-			if (!(t0 != 4)) {
+			if (t0 == 4) {
 				VADER_POLL()
 				continue;
 			}
@@ -2193,7 +2193,7 @@ static vader_box_t std_fs$system_write(vader_box_t handle, void* bytes) {
 		n = system_posix$write(t0, bytes);
 		if (!(n >= 0)) {
 			t0 = vader_host_system_runtime$vader_last_errno();
-			if (!(t0 != 4)) {
+			if (t0 == 4) {
 				VADER_POLL()
 				continue;
 			}
@@ -2257,7 +2257,7 @@ static void* std_io$take_through(void* r, uint8_t delimiter, int64_t max) {
 			}
 			if (l6.tag == 0u) {
 				t1 = vader_array_length(run);
-				if (!(t1 == 0)) {
+				if (t1 != 0) {
 					VADER_GC_RETURN(void*, run);
 				}
 				{ VADER_GC_LEAVE(); return vader_box_obj(0u, NULL).payload.obj; }
@@ -2303,7 +2303,7 @@ static void* std_io$take_through(void* r, uint8_t delimiter, int64_t max) {
 		l19 = vader_chk_add(i64, l17, l18);
 		VADER_FIELD(std_io$BufferedReader, r, next) = l19;
 		t1 = vader_array_length(run);
-		if (!(t1 == 0)) {
+		if (t1 != 0) {
 			l21 = vader_chk_add(i64, taken, 1);
 			vader_array_t* _a3_arr = vader_array_slice(unread, (int64_t) 0, (int64_t) l21);
 			l22 = _a3_arr;
@@ -2372,7 +2372,7 @@ static vader_box_t std_io$refill(void* r) {
 		{ VADER_GC_LEAVE(); return vader_box_obj(0u, NULL); }
 	}
 	l1 = l2;
-	if (!(l1.tag == 5u)) {
+	if (l1.tag != 5u) {
 		VADER_FIELD(std_io$BufferedReader, r, next) = 0;
 		l3 = (int64_t) l1.payload.i;
 		VADER_FIELD(std_io$BufferedReader, r, filled) = l3;
@@ -2501,7 +2501,7 @@ static uint8_t std_io$errno_kind(int32_t e) {
 	if (e == 24) {
 		return (uint8_t) 20;
 	}
-	if (!(e == 23)) {
+	if (e != 23) {
 		return (uint8_t) 0;
 	}
 	return (uint8_t) 20;
@@ -2552,7 +2552,7 @@ static vader_string_t std_io$describe_io_error_kind(uint8_t kind, vader_string_t
 	} else if (kind == 20) {
 		if_res = 66u;
 	} else {
-		if (!(kind == 0)) {
+		if (kind != 0) {
 			vader_unreachable("no arm matches");
 		}
 		if_res = fallback;
@@ -2658,7 +2658,7 @@ static vader_string_t std_io$IOErrorKind$std_core$Display$to_string(uint8_t self
 	} else if (self == 19) {
 		if_res = 86u;
 	} else {
-		if (!(self == 20)) {
+		if (self != 20) {
 			vader_unreachable("no arm matches");
 		}
 		if_res = 87u;
@@ -2825,7 +2825,7 @@ static vader_string_t std_path$without_trailing_separators(vader_string_t s, uin
 	l3 = std_path$root_length(s, os);
 	while (l2 > l3) {
 		l4 = vader_chk_sub(i64, l2, 1);
-		if (!(vader_string_byte_at(s, (size_t) l4) == 47)) {
+		if (vader_string_byte_at(s, (size_t) l4) != 47) {
 			break;
 		}
 		l2 = vader_chk_sub(i64, l2, 1);

@@ -167,7 +167,7 @@ static vader_string_t snippet$by_condition(void* p) {
 	vader_box_t t1;
 	void* gc_roots[4] = { &p, &l1, &l2, &t0 };
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 3u);
-	if (!(p == NULL)) {
+	if (p != NULL) {
 		t0 = snippet$describe(p);
 		VADER_GC_RETURN(vader_string_t, t0);
 	}
@@ -208,7 +208,7 @@ static vader_string_t snippet$by_field(void* h) {
 	vader_box_t t1;
 	void* gc_roots[4] = { &h, &l1, &l2, &t0 };
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 3u);
-	if (!(VADER_FIELD(snippet$Holder, h, card) == NULL)) {
+	if (VADER_FIELD(snippet$Holder, h, card) != NULL) {
 		t0 = snippet$describe(VADER_FIELD(snippet$Holder, h, card));
 		VADER_GC_RETURN(vader_string_t, t0);
 	}
@@ -236,7 +236,7 @@ static vader_string_t snippet$by_capture(void* start) {
 	VADER_NEW(__lambda_env_snippet_1, _a1_obj, 7u);
 	_a1_obj->f_cap_0 = card;
 	fill = _a1_obj;
-	if (!(VADER_FIELD($Cell_Union_Struct_snippet_Card_null__292022a4, card.payload.obj, value) == NULL)) {
+	if (VADER_FIELD($Cell_Union_Struct_snippet_Card_null__292022a4, card.payload.obj, value) != NULL) {
 		t1 = snippet$describe(VADER_FIELD($Cell_Union_Struct_snippet_Card_null__292022a4, card.payload.obj, value));
 		VADER_GC_RETURN(vader_string_t, t1);
 	}

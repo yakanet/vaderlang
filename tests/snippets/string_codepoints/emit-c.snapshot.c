@@ -219,7 +219,7 @@ static int32_t snippet$main(void) {
 	l0 = std_string$chars(1u);
 	for (;;) {
 		l1 = std_string$StringChars$std_core$Iterator$next(l0);
-		if (!(l1.tag == 13u)) {
+		if (l1.tag != 13u) {
 			t0 = (uint32_t) l1.payload.i;
 			l2 = std_core$char$Display$to_string(t0);
 			t1 = concat_2(2u, l2);
@@ -232,7 +232,7 @@ static int32_t snippet$main(void) {
 	l0 = std_string$chars(3u);
 	for (;;) {
 		l1 = std_string$StringChars$std_core$Iterator$next(l0);
-		if (!(l1.tag == 13u)) {
+		if (l1.tag != 13u) {
 			t0 = (uint32_t) l1.payload.i;
 			l2 = std_core$char$Display$to_string(t0);
 			t1 = concat_2(4u, l2);
@@ -246,7 +246,7 @@ static int32_t snippet$main(void) {
 	l0 = std_string$chars(5u);
 	for (;;) {
 		t2 = std_string$StringChars$std_core$Iterator$next(l0);
-		if (!(t2.tag == 13u)) {
+		if (t2.tag != 13u) {
 			n = vader_chk_add(i32, n, 1);
 			continue;
 		}
@@ -266,7 +266,7 @@ static int32_t snippet$main(void) {
 	l0 = std_string$chars(0u);
 	for (;;) {
 		t2 = std_string$StringChars$std_core$Iterator$next(l0);
-		if (!(t2.tag == 13u)) {
+		if (t2.tag != 13u) {
 			std_console$println__string(8u);
 			VADER_POLL()
 			continue;

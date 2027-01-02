@@ -1102,7 +1102,7 @@ static int32_t snippet$tuple_destructure_after_narrow(void) {
 		_a1_obj->f__1 = l2;
 		l0 = _a1_obj;
 	}
-	if (!(l0 == NULL)) {
+	if (l0 != NULL) {
 		l1 = VADER_FIELD(__Tuple_i32_i32_3103e027, l0, _0);
 		l2 = VADER_FIELD(__Tuple_i32_i32_3103e027, l0, _1);
 		l0 = vader_buffer_new((size_t) 45);
@@ -1208,7 +1208,7 @@ static void* snippet$lookup(vader_string_t key) {
 	void* t0 = NULL;
 	void* gc_roots[2] = { &t0, &key };
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 1u);
-	if (!(key == 16u)) {
+	if (key != 16u) {
 		{ VADER_GC_LEAVE(); return vader_box_obj(0u, NULL).payload.obj; }
 	}
 	VADER_NEW(__Tuple_i32_string_d0b3dcb6, _a0_obj, 8u);
@@ -2582,7 +2582,7 @@ static bool std_collections$put__string__i32(void* self, vader_string_t key, int
 			VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__string__i32, self, index))
 			VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l6)
 			l7 = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l6);
-			if (!(l7 == 0)) {
+			if (l7 != 0) {
 				if (l7 == -1) {
 					if (first_tomb < 0) {
 						first_tomb = l6;
@@ -2672,7 +2672,7 @@ static vader_box_t std_collections$get__string__i32(void* self, vader_string_t k
 		VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__string__i32, self, index))
 		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l3)
 		slot = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l3);
-		if (!(slot == 0)) {
+		if (slot != 0) {
 			if (slot != -1) {
 				ei = vader_chk_sub(i64, (int64_t) (int32_t) slot, 1);
 				VADER_ARRAY_BIND(_a1_slotarr, VADER_FIELD(std_collections$Map__string__i32, self, ekeys))

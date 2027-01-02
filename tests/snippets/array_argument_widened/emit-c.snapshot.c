@@ -182,7 +182,7 @@ static int32_t snippet$present(void* xs) {
 		VADER_ARRAY_BIND(_a0_slotarr, l2)
 		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l4)
 		t0 = vader_array_ref_load_obj(_a0_slotarr->buf, VADER_ARRAY_AT(_a0_slotarr, l4));
-		if (!(t0 == NULL)) {
+		if (t0 != NULL) {
 			n = vader_chk_add(i32, n, 1);
 		}
 		l4 = l4 + 1;

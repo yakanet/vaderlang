@@ -660,7 +660,7 @@ static bool std_core$$array$Contains$contains__i32(void* self, int32_t value) {
 static bool std_core$string$Contains$contains(vader_string_t self, vader_string_t sub) {
 	vader_box_t t0;
 	t0 = std_core$first_byte_offset(self, sub);
-	return !(t0.tag == 0u);
+	return t0.tag != 0u;
 }
 
 static vader_box_t std_core$first_byte_offset(vader_string_t s, vader_string_t sub) {

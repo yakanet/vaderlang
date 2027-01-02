@@ -415,7 +415,7 @@ static int32_t snippet$main(void) {
 	l12 = _a5_obj;
 	for (;;) {
 		l13 = std_core$Range$Iterator$next__char(l12);
-		if (!(l13.tag == 11u)) {
+		if (l13.tag != 11u) {
 			t3 = (uint32_t) l13.payload.i;
 			l4 = snippet$walk_codes(t3);
 			vader_array_push_scalar(l0, vader_box_string(3u, l4));

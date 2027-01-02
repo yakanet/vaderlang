@@ -1178,7 +1178,7 @@ static vader_string_t snippet$Color$std_core$Display$to_string(uint8_t self) {
 	if (self == 0) {
 		return 6u;
 	}
-	if (!(self == 1)) {
+	if (self != 1) {
 		vader_unreachable("no arm matches");
 	}
 	return 7u;

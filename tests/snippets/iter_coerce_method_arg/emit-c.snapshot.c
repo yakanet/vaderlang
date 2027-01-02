@@ -171,7 +171,7 @@ static int32_t snippet$walk(vader_box_t it) {
 	sum = 0;
 	for (;;) {
 		v = std_core$Iterator$next$$dispatch(it);
-		if (!(v.tag == 11u)) {
+		if (v.tag != 11u) {
 			l3 = (int32_t) v.payload.i;
 			sum = vader_chk_add(i32, sum, l3);
 			continue;
@@ -202,7 +202,7 @@ static int32_t snippet$Tally$Adder$add_all(void* self, vader_box_t xs) {
 	l3 = xs;
 	for (;;) {
 		l4 = std_core$Iterator$next$$dispatch(l3);
-		if (!(l4.tag == 11u)) {
+		if (l4.tag != 11u) {
 			x = (int32_t) l4.payload.i;
 			out = vader_chk_add(i32, out, x);
 			continue;
@@ -290,7 +290,7 @@ static int32_t snippet$main(void) {
 	}
 	for (;;) {
 		l2 = std_core$Iterator$next$$dispatch(l1);
-		if (!(l2.tag == 11u)) {
+		if (l2.tag != 11u) {
 			l3 = (int32_t) l2.payload.i;
 			l0 = vader_chk_add(i32, l0, l3);
 			continue;
@@ -314,7 +314,7 @@ static int32_t snippet$main(void) {
 	}
 	for (;;) {
 		l2 = std_core$Iterator$next$$dispatch(l1);
-		if (!(l2.tag == 11u)) {
+		if (l2.tag != 11u) {
 			l3 = (int32_t) l2.payload.i;
 			l0 = vader_chk_add(i32, l0, l3);
 			continue;
@@ -476,7 +476,7 @@ static vader_box_t std_core$__gen_state_std_core_0$Iterator$next(void* self) {
 					VADER_FIELD(std_core$__gen_state_std_core_0, self, state) = 3;
 					return vader_box_i32(3u, l7);
 				}
-				if (!(l1 == 5)) {
+				if (l1 != 5) {
 					VADER_FIELD(std_core$__gen_state_std_core_0, self, state) = -1;
 					t1 = (void*) &vader_data_0;
 					VADER_ARRAY_BIND(_a1_slotarr, t1)

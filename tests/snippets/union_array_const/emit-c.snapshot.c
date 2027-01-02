@@ -1012,7 +1012,7 @@ static vader_string_t snippet$mixed(vader_box_t m) {
 		l5 = std_core$char$Display$to_string(t1);
 		l1 = concat_2(5u, l5);
 	} else {
-		if (!(m.tag == 4u)) {
+		if (m.tag != 4u) {
 			vader_unreachable("no arm matches");
 		}
 		l5 = m.payload.s;

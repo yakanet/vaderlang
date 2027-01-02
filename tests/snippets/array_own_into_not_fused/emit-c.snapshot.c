@@ -446,7 +446,7 @@ static void* snippet$$genstate_scaled$Iterator$next(void* self) {
 					VADER_WRITE_BARRIER((vader_struct_snippet$$genstate_scaled_t*) self);
 					l1 = 4;
 				} else {
-					if (!(l1 == 6)) {
+					if (l1 != 6) {
 						VADER_FIELD(snippet$$genstate_scaled, self, state) = -1;
 						t3 = (void*) &vader_data_1;
 						VADER_ARRAY_BIND(_a2_slotarr, t3)
@@ -536,7 +536,7 @@ static void* snippet$$genstate_labels$Iterator$next(void* self) {
 					VADER_WRITE_BARRIER((vader_struct_snippet$$genstate_labels_t*) self);
 					l1 = 4;
 				} else {
-					if (!(l1 == 6)) {
+					if (l1 != 6) {
 						VADER_FIELD(snippet$$genstate_labels, self, state) = -1;
 						t3 = (void*) &vader_data_1;
 						VADER_ARRAY_BIND(_a2_slotarr, t3)
@@ -619,7 +619,7 @@ static void* snippet$$genstate_shifted$Iterator$next(void* self) {
 					VADER_WRITE_BARRIER((vader_struct_snippet$$genstate_shifted_t*) self);
 					l1 = 4;
 				} else {
-					if (!(l1 == 6)) {
+					if (l1 != 6) {
 						VADER_FIELD(snippet$$genstate_shifted, self, state) = -1;
 						t3 = (void*) &vader_data_1;
 						VADER_ARRAY_BIND(_a2_slotarr, t3)

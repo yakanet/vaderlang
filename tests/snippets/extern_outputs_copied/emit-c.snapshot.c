@@ -1022,7 +1022,7 @@ static void* snippet$make_name(int32_t key) {
 	VADER_ARRAY_BIND(_a1_slotarr, out1)
 	VADER_ARRAY_CHECK_INDEX(_a1_slotarr, 0)
 	written = vader_array_box_slots(_a1_slotarr->buf)[VADER_ARRAY_AT(_a1_slotarr, 0)];
-	if (!(written.tag == 0u)) {
+	if (written.tag != 0u) {
 		t0 = (void*) (intptr_t) written.payload.i;
 		t1 = (int64_t) (void*) t0;
 		copied = vader_host___c_string_at(t1);
@@ -1078,7 +1078,7 @@ static vader_string_t snippet$label_of(int32_t key) {
 	VADER_ARRAY_BIND(_a1_slotarr, out1)
 	VADER_ARRAY_CHECK_INDEX(_a1_slotarr, 0)
 	written = vader_array_box_slots(_a1_slotarr->buf)[VADER_ARRAY_AT(_a1_slotarr, 0)];
-	if (!(written.tag == 0u)) {
+	if (written.tag != 0u) {
 		t0 = (void*) (intptr_t) written.payload.i;
 		t1 = (int64_t) (void*) t0;
 		t2 = vader_host___c_string_at(t1);

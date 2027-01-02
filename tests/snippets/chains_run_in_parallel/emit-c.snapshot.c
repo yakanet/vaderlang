@@ -3844,7 +3844,7 @@ static vader_box_t snippet$$genstate_evens$Iterator$next(void* self) {
 						l1 = 3;
 					}
 				} else {
-					if (!(l1 == 7)) {
+					if (l1 != 7) {
 						VADER_FIELD(snippet$$genstate_evens, self, state) = -1;
 						t2 = (void*) &vader_data_0;
 						VADER_ARRAY_BIND(_a0_slotarr, t2)
@@ -6085,7 +6085,7 @@ static void* std_task$take__i64(void* stream, int64_t n, int64_t at_most) {
 				break;
 			}
 			t2 = vader_host_std_core$Scheduler$park_count();
-			if (!(t2 == l5)) {
+			if (t2 != l5) {
 				break;
 			}
 			next = std_core$Iterator$next$$dispatch(VADER_FIELD(std_task$Stream__i64, stream, items));
@@ -6100,7 +6100,7 @@ static void* std_task$take__i64(void* stream, int64_t n, int64_t at_most) {
 		break;
 	}
 	t2 = vader_array_length(l4);
-	if (!(t2 == 0)) {
+	if (t2 != 0) {
 		l3 = VADER_FIELD(std_task$Stream__i64, stream, taken);
 		t2 = VADER_FIELD(std_task$Stream__i64, stream, taken);
 		l5 = vader_chk_add(i64, t2, 1);
@@ -7728,7 +7728,7 @@ static bool std_task$any_match__i64(void* parallel, void* pred) {
 	l2 = std_task$map__i64__bool(parallel, pred);
 	l3 = (void*) &vader_fn_static___lambda_std_task_46;
 	t0 = std_task$find__bool(l2, l3);
-	VADER_GC_RETURN(bool, !(t0.tag == 0u));
+	VADER_GC_RETURN(bool, t0.tag != 0u);
 }
 
 static bool __lambda_std_task_46(bool holds) {
@@ -7902,7 +7902,7 @@ static vader_box_t std_task$gather__bool__bool___null(void* parallel, void* fold
 	void* gc_roots[6] = { &t1, &parallel, &fold, &l4, &t0, &t3 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 5u);
 	l2 = vader_host_std_core$Scheduler$worker_count();
-	if (!(VADER_FIELD(std_task$Parallel__bool, parallel, pull) == NULL)) {
+	if (VADER_FIELD(std_task$Parallel__bool, parallel, pull) != NULL) {
 		l3 = std_task$lanes_for(l2);
 		l3 = std_task$within_at_most__bool(parallel, l3);
 		t0 = std_task$run_of__bool__Any(parallel, fold, l3);
@@ -7934,7 +7934,7 @@ static void* std_task$gather__i32__i32__(void* parallel, void* fold) {
 	void* gc_roots[5] = { &parallel, &fold, &l4, &t0, &t1 };
 	VADER_GC_ENTER(.nraw = 5u);
 	l2 = vader_host_std_core$Scheduler$worker_count();
-	if (!(VADER_FIELD(std_task$Parallel__i32, parallel, pull) == NULL)) {
+	if (VADER_FIELD(std_task$Parallel__i32, parallel, pull) != NULL) {
 		l3 = std_task$lanes_for(l2);
 		l3 = std_task$within_at_most__i32(parallel, l3);
 		t0 = std_task$run_of__i32__AnyObject(parallel, fold, l3);
@@ -7966,7 +7966,7 @@ static int64_t std_task$gather__i64__i64(void* parallel, void* fold) {
 	void* gc_roots[5] = { &parallel, &fold, &l4, &t0, &t2 };
 	VADER_GC_ENTER(.nraw = 5u);
 	l2 = vader_host_std_core$Scheduler$worker_count();
-	if (!(VADER_FIELD(std_task$Parallel__i64, parallel, pull) == NULL)) {
+	if (VADER_FIELD(std_task$Parallel__i64, parallel, pull) != NULL) {
 		l3 = std_task$lanes_for(l2);
 		l3 = std_task$within_at_most__i64(parallel, l3);
 		t0 = std_task$run_of__i64__i64(parallel, fold, l3);
@@ -7998,7 +7998,7 @@ static void* std_task$gather__i64__i64__(void* parallel, void* fold) {
 	void* gc_roots[5] = { &parallel, &fold, &l4, &t0, &t1 };
 	VADER_GC_ENTER(.nraw = 5u);
 	l2 = vader_host_std_core$Scheduler$worker_count();
-	if (!(VADER_FIELD(std_task$Parallel__i64, parallel, pull) == NULL)) {
+	if (VADER_FIELD(std_task$Parallel__i64, parallel, pull) != NULL) {
 		l3 = std_task$lanes_for(l2);
 		l3 = std_task$within_at_most__i64(parallel, l3);
 		t0 = std_task$run_of__i64__AnyObject(parallel, fold, l3);
@@ -8030,7 +8030,7 @@ static void* std_task$gather__std_task_Keyed_string__i64___std_task_Keyed_string
 	void* gc_roots[5] = { &parallel, &fold, &l4, &t0, &t1 };
 	VADER_GC_ENTER(.nraw = 5u);
 	l2 = vader_host_std_core$Scheduler$worker_count();
-	if (!(VADER_FIELD(std_task$Parallel__std_task_Keyed_string__i64_, parallel, pull) == NULL)) {
+	if (VADER_FIELD(std_task$Parallel__std_task_Keyed_string__i64_, parallel, pull) != NULL) {
 		l3 = std_task$lanes_for(l2);
 		l3 = std_task$within_at_most__std_task_Keyed_string__i64_(parallel, l3);
 		t0 = std_task$run_of__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null(parallel, fold, l3);
@@ -8062,7 +8062,7 @@ static void* std_task$gather__string__string__(void* parallel, void* fold) {
 	void* gc_roots[5] = { &parallel, &fold, &l4, &t0, &t1 };
 	VADER_GC_ENTER(.nraw = 5u);
 	l2 = vader_host_std_core$Scheduler$worker_count();
-	if (!(VADER_FIELD(std_task$Parallel__string, parallel, pull) == NULL)) {
+	if (VADER_FIELD(std_task$Parallel__string, parallel, pull) != NULL) {
 		l3 = std_task$lanes_for(l2);
 		l3 = std_task$within_at_most__string(parallel, l3);
 		t0 = std_task$run_of__string__string__(parallel, fold, l3);
@@ -8956,7 +8956,7 @@ static vader_box_t std_task$drain__bool__bool___null(void* run, int64_t lanes) {
 		VADER_ARRAY_BIND(_a4_slotarr, l2)
 		VADER_ARRAY_CHECK_INDEX(_a4_slotarr, l5)
 		l3 = vader_array_ref_load_obj(_a4_slotarr->buf, VADER_ARRAY_AT(_a4_slotarr, l5));
-		if (!(l3 == NULL)) {
+		if (l3 != NULL) {
 			l6 = VADER_FIELD(std_task$Fold__bool__bool___null, VADER_FIELD(std_task$Run__bool__bool___null, run, fold), combine);
 			l9 = ((vader_obj_header_t*) l3)->type_index == 41u ? vader_ref_box(VADER_FIELD(std_task$Folded__std_task_Keyed_string__i64____null, l3, value)) : (((vader_obj_header_t*) l3)->type_index == 47u ? vader_ref_box(VADER_FIELD(std_task$Folded__string__, l3, value)) : (((vader_obj_header_t*) l3)->type_index == 78u ? vader_ref_box(VADER_FIELD(std_task$Folded__i32__, l3, value)) : (((vader_obj_header_t*) l3)->type_index == 86u ? vader_ref_box(VADER_FIELD(std_task$Folded__i64__, l3, value)) : (((vader_obj_header_t*) l3)->type_index == 268u ? vader_ref_box(VADER_FIELD(std_task$Folded__AnyObject, l3, value)) : VADER_FIELD(std_task$Folded__bool___null, l3, value)))));
 			vader_fn_t* _a5_fnobj = (vader_fn_t*) l6;
@@ -9011,7 +9011,7 @@ static void* std_task$drain__i32__i32__(void* run, int64_t lanes) {
 		VADER_ARRAY_BIND(_a4_slotarr, l3)
 		VADER_ARRAY_CHECK_INDEX(_a4_slotarr, l5)
 		packet = vader_array_ref_load_obj(_a4_slotarr->buf, VADER_ARRAY_AT(_a4_slotarr, l5));
-		if (!(packet == NULL)) {
+		if (packet != NULL) {
 			l8 = VADER_FIELD(std_task$Fold__i32__i32__, VADER_FIELD(std_task$Run__i32__i32__, run, fold), combine);
 			l9 = ((vader_obj_header_t*) packet)->type_index == 41u ? VADER_FIELD(std_task$Folded__std_task_Keyed_string__i64____null, packet, value) : (((vader_obj_header_t*) packet)->type_index == 47u ? VADER_FIELD(std_task$Folded__string__, packet, value) : (((vader_obj_header_t*) packet)->type_index == 74u ? VADER_FIELD(std_task$Folded__bool___null, packet, value).payload.obj : (((vader_obj_header_t*) packet)->type_index == 267u ? VADER_FIELD(std_task$Folded__Any, packet, value).payload.obj : VADER_FIELD(std_task$Folded__i32__, packet, value))));
 			vader_fn_t* _a5_fnobj = (vader_fn_t*) l8;
@@ -9066,7 +9066,7 @@ static int64_t std_task$drain__i64__i64(void* run, int64_t lanes) {
 		VADER_ARRAY_BIND(_a4_slotarr, l2)
 		VADER_ARRAY_CHECK_INDEX(_a4_slotarr, l7)
 		l3 = vader_array_ref_load_obj(_a4_slotarr->buf, VADER_ARRAY_AT(_a4_slotarr, l7));
-		if (!(l3 == NULL)) {
+		if (l3 != NULL) {
 			l6 = VADER_FIELD(std_task$Fold__i64__i64, VADER_FIELD(std_task$Run__i64__i64, run, fold), combine);
 			l8 = ((vader_obj_header_t*) l3)->type_index == 74u ? (int64_t) VADER_FIELD(std_task$Folded__bool___null, l3, value).payload.i : (((vader_obj_header_t*) l3)->type_index == 267u ? (int64_t) VADER_FIELD(std_task$Folded__Any, l3, value).payload.i : VADER_FIELD(std_task$Folded__i64, l3, value));
 			vader_fn_t* _a5_fnobj = (vader_fn_t*) l6;
@@ -9122,7 +9122,7 @@ static void* std_task$drain__i64__i64__(void* run, int64_t lanes) {
 		VADER_ARRAY_BIND(_a4_slotarr, l3)
 		VADER_ARRAY_CHECK_INDEX(_a4_slotarr, l5)
 		packet = vader_array_ref_load_obj(_a4_slotarr->buf, VADER_ARRAY_AT(_a4_slotarr, l5));
-		if (!(packet == NULL)) {
+		if (packet != NULL) {
 			l8 = VADER_FIELD(std_task$Fold__i64__i64__, VADER_FIELD(std_task$Run__i64__i64__, run, fold), combine);
 			l9 = ((vader_obj_header_t*) packet)->type_index == 41u ? VADER_FIELD(std_task$Folded__std_task_Keyed_string__i64____null, packet, value) : (((vader_obj_header_t*) packet)->type_index == 47u ? VADER_FIELD(std_task$Folded__string__, packet, value) : (((vader_obj_header_t*) packet)->type_index == 74u ? VADER_FIELD(std_task$Folded__bool___null, packet, value).payload.obj : (((vader_obj_header_t*) packet)->type_index == 267u ? VADER_FIELD(std_task$Folded__Any, packet, value).payload.obj : VADER_FIELD(std_task$Folded__i64__, packet, value))));
 			vader_fn_t* _a5_fnobj = (vader_fn_t*) l8;
@@ -9178,7 +9178,7 @@ static void* std_task$drain__std_task_Keyed_string__i64___std_task_Keyed_string_
 		VADER_ARRAY_BIND(_a4_slotarr, l3)
 		VADER_ARRAY_CHECK_INDEX(_a4_slotarr, l5)
 		packet = vader_array_ref_load_obj(_a4_slotarr->buf, VADER_ARRAY_AT(_a4_slotarr, l5));
-		if (!(packet == NULL)) {
+		if (packet != NULL) {
 			l8 = VADER_FIELD(std_task$Fold__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null, VADER_FIELD(std_task$Run__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null, run, fold), combine);
 			l9 = ((vader_obj_header_t*) packet)->type_index == 74u ? VADER_FIELD(std_task$Folded__bool___null, packet, value).payload.obj : (((vader_obj_header_t*) packet)->type_index == 78u ? VADER_FIELD(std_task$Folded__i32__, packet, value) : (((vader_obj_header_t*) packet)->type_index == 86u ? VADER_FIELD(std_task$Folded__i64__, packet, value) : (((vader_obj_header_t*) packet)->type_index == 267u ? VADER_FIELD(std_task$Folded__Any, packet, value).payload.obj : (((vader_obj_header_t*) packet)->type_index == 268u ? VADER_FIELD(std_task$Folded__AnyObject, packet, value) : VADER_FIELD(std_task$Folded__std_task_Keyed_string__i64____null, packet, value)))));
 			vader_fn_t* _a5_fnobj = (vader_fn_t*) l8;
@@ -9234,7 +9234,7 @@ static void* std_task$drain__string__string__(void* run, int64_t lanes) {
 		VADER_ARRAY_BIND(_a4_slotarr, l3)
 		VADER_ARRAY_CHECK_INDEX(_a4_slotarr, l5)
 		packet = vader_array_ref_load_obj(_a4_slotarr->buf, VADER_ARRAY_AT(_a4_slotarr, l5));
-		if (!(packet == NULL)) {
+		if (packet != NULL) {
 			l8 = VADER_FIELD(std_task$Fold__string__string__, VADER_FIELD(std_task$Run__string__string__, run, fold), combine);
 			l9 = ((vader_obj_header_t*) packet)->type_index == 74u ? VADER_FIELD(std_task$Folded__bool___null, packet, value).payload.obj : (((vader_obj_header_t*) packet)->type_index == 78u ? VADER_FIELD(std_task$Folded__i32__, packet, value) : (((vader_obj_header_t*) packet)->type_index == 86u ? VADER_FIELD(std_task$Folded__i64__, packet, value) : (((vader_obj_header_t*) packet)->type_index == 267u ? VADER_FIELD(std_task$Folded__Any, packet, value).payload.obj : (((vader_obj_header_t*) packet)->type_index == 268u ? VADER_FIELD(std_task$Folded__AnyObject, packet, value) : VADER_FIELD(std_task$Folded__string__, packet, value)))));
 			vader_fn_t* _a5_fnobj = (vader_fn_t*) l8;

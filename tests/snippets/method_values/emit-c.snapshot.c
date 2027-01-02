@@ -2396,7 +2396,7 @@ static vader_box_t std_core$__gen_state_std_core_0$Iterator$next(void* self) {
 					VADER_FIELD(std_core$__gen_state_std_core_0, self, state) = 3;
 					return vader_box_i32(4u, l7);
 				}
-				if (!(l1 == 5)) {
+				if (l1 != 5) {
 					VADER_FIELD(std_core$__gen_state_std_core_0, self, state) = -1;
 					t1 = (void*) &vader_data_1;
 					VADER_ARRAY_BIND(_a1_slotarr, t1)
@@ -3344,7 +3344,7 @@ static int32_t std_iter$sum__i32(vader_box_t self) {
 	l2 = self;
 	for (;;) {
 		l3 = std_core$Iterator$next$$dispatch(l2);
-		if (!(l3.tag == 5u)) {
+		if (l3.tag != 5u) {
 			x = (int32_t) l3.payload.i;
 			s = vader_chk_add(i32, s, x);
 			continue;

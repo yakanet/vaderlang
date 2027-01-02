@@ -237,8 +237,8 @@ static int32_t snippet$main(void) {
 		VADER_ARRAY_BIND(_a8_slotarr, l3)
 		VADER_ARRAY_CHECK_INDEX(_a8_slotarr, l6)
 		l7 = VADER_ARRAY_SLOT(int32_t, _a8_slotarr, l6);
-		if (!(l7 == 2)) {
-			if (!(l7 == 20)) {
+		if (l7 != 2) {
+			if (l7 != 20) {
 				l2 = vader_chk_add(i32, l2, l7);
 				l6 = l6 + 1;
 				continue;
@@ -252,8 +252,8 @@ static int32_t snippet$main(void) {
 		VADER_ARRAY_BIND(_a9_slotarr, l4)
 		VADER_ARRAY_CHECK_INDEX(_a9_slotarr, l6)
 		l7 = VADER_ARRAY_SLOT(int32_t, _a9_slotarr, l6);
-		if (!(l7 == 2)) {
-			if (!(l7 == 20)) {
+		if (l7 != 2) {
+			if (l7 != 20) {
 				l2 = vader_chk_add(i32, l2, l7);
 				l6 = l6 + 1;
 				continue;

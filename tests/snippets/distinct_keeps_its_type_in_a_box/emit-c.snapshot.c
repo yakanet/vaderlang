@@ -1082,14 +1082,14 @@ static bool snippet$is_last(void* pace, int64_t taken, int64_t began) {
 	void* gc_roots[2] = { &l3, &pace };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 1u);
 	l3 = VADER_FIELD(snippet$Pace, pace, requests);
-	if (!(l3.tag == 0u)) {
+	if (l3.tag != 0u) {
 		l4 = (int64_t) l3.payload.i;
 		if (taken >= l4) {
 			{ VADER_GC_LEAVE(); return true; }
 		}
 	}
 	l3 = VADER_FIELD(snippet$Pace, pace, lifetime);
-	if (!(l3.tag == 0u)) {
+	if (l3.tag != 0u) {
 		l4 = std_time$since(began);
 		l5 = (int64_t) l3.payload.i;
 		VADER_GC_RETURN(bool, l4 >= l5);
@@ -1137,7 +1137,7 @@ static vader_string_t snippet$name_of(vader_box_t v) {
 		t1 = concat_2(3u, l1);
 		VADER_GC_RETURN(vader_string_t, t1);
 	}
-	if (!(v.tag == 2u)) {
+	if (v.tag != 2u) {
 		vader_unreachable("no arm matches");
 	}
 	t0 = (double) v.payload.f;
@@ -2921,7 +2921,7 @@ static bool std_collections$put__i32___snippet_Seat__bool(void* self, vader_box_
 			VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__i32___snippet_Seat__bool, self, index))
 			VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l6)
 			l7 = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l6);
-			if (!(l7 == 0)) {
+			if (l7 != 0) {
 				if (l7 == -1) {
 					if (first_tomb < 0) {
 						first_tomb = l6;
@@ -3011,7 +3011,7 @@ static bool std_collections$contains_key__Any__bool(void* self, vader_box_t key)
 		VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__Any__bool, self, index))
 		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l3)
 		slot = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l3);
-		if (!(slot == 0)) {
+		if (slot != 0) {
 			if (slot != -1) {
 				ei = vader_chk_sub(i64, (int64_t) (int32_t) slot, 1);
 				VADER_ARRAY_BIND(_a1_slotarr, VADER_FIELD(std_collections$Map__Any__bool, self, ekeys))
@@ -3147,7 +3147,7 @@ static int64_t std_time$monotonic_ns(void) {
 	_a0_obj->f_tv_nsec = 0;
 	ts = _a0_obj;
 	t0 = vader_host_system_posix$clock_gettime(1, ts);
-	if (!(t0 != 0)) {
+	if (t0 == 0) {
 		t1 = system_posix$nanoseconds_of_timespec(ts);
 		VADER_GC_RETURN(int64_t, t1);
 	}

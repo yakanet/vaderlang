@@ -198,7 +198,7 @@ static void snippet$report(void* b) {
 
 static int32_t snippet$total(void* b) {
 	int32_t t0;
-	if (!(VADER_FIELD(snippet$Bag, b, items) == NULL)) {
+	if (VADER_FIELD(snippet$Bag, b, items) != NULL) {
 		t0 = snippet$count(VADER_FIELD(snippet$Bag, b, items));
 		return t0;
 	}
@@ -207,7 +207,7 @@ static int32_t snippet$total(void* b) {
 
 static int32_t snippet$convert(void* d) {
 	int32_t t0;
-	if (!(VADER_FIELD(snippet$Decl, d, body) == NULL)) {
+	if (VADER_FIELD(snippet$Decl, d, body) != NULL) {
 		t0 = VADER_FIELD(snippet$Block, VADER_FIELD(snippet$Decl, d, body), span);
 		return t0;
 	}
@@ -225,7 +225,7 @@ static int32_t snippet$span_if_block(void* d) {
 
 static int32_t snippet$span_if_present(void* d) {
 	int32_t t0;
-	if (!(VADER_FIELD(snippet$Decl, d, body) == NULL)) {
+	if (VADER_FIELD(snippet$Decl, d, body) != NULL) {
 		t0 = VADER_FIELD(snippet$Block, VADER_FIELD(snippet$Decl, d, body), span);
 		return t0;
 	}
@@ -244,7 +244,7 @@ static int32_t snippet$count_match(void* o) {
 
 static int32_t snippet$unwrap(void* o) {
 	int32_t t0;
-	if (!(VADER_FIELD(snippet$Inner, VADER_FIELD(snippet$Outer, o, inner), flag).tag == 0u)) {
+	if (VADER_FIELD(snippet$Inner, VADER_FIELD(snippet$Outer, o, inner), flag).tag != 0u) {
 		t0 = (int32_t) VADER_FIELD(snippet$Inner, VADER_FIELD(snippet$Outer, o, inner), flag).payload.i;
 		return t0;
 	}

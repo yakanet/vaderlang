@@ -137,7 +137,7 @@ static vader_box_t snippet$store_twice(bool fail) {
 	}
 	l1 = snippet$store(fail);
 	l2 = l1;
-	if (!(l1.tag == 4u)) {
+	if (l1.tag != 4u) {
 		std_console$println__string(2u);
 		{ VADER_GC_LEAVE(); return vader_box_obj(1u, NULL); }
 	}
@@ -169,7 +169,7 @@ static vader_string_t snippet$describe(vader_box_t outcome) {
 	if (outcome.tag == 0u) {
 		if_res = 4u;
 	} else {
-		if (!(outcome.tag == 4u)) {
+		if (outcome.tag != 4u) {
 			vader_unreachable("no arm matches");
 		}
 		t0 = outcome.payload.obj;
@@ -215,7 +215,7 @@ static int32_t snippet$main(void) {
 }
 
 static bool snippet$present__void(vader_box_t value) {
-	return !(value.tag == 0u);
+	return value.tag != 0u;
 }
 
 static vader_string_t concat_2(vader_string_t p0, vader_string_t p1) {

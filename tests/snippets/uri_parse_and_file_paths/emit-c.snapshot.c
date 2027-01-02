@@ -838,9 +838,9 @@ static int64_t std_uri$scheme_length(vader_string_t text) {
 			}
 			t0 = std_ascii$is_digit_byte(b);
 			if (!t0) {
-				if (!(b == 43)) {
-					if (!(b == 45)) {
-						if (!(b == 46)) {
+				if (b != 43) {
+					if (b != 45) {
+						if (b != 46) {
 							return 0;
 						}
 					}
@@ -956,7 +956,7 @@ static vader_string_t std_uri$percent_decode(vader_string_t text) {
 	while (i < n) {
 		value = std_uri$escape_at(text, i, n);
 		if (vader_string_byte_at(text, (size_t) i) == 37) {
-			if (!(value.tag == 0u)) {
+			if (value.tag != 0u) {
 				l5 = (uint8_t) value.payload.i;
 				vader_array_push_u8(out, (int32_t) (uint8_t) l5);
 				i = vader_chk_add(i64, i, 3);
@@ -992,10 +992,10 @@ static vader_box_t std_uri$file_path(void* uri, uint8_t os) {
 		t1 = _a0_obj;
 		VADER_GC_RETURN(vader_box_t, vader_ref_box(t1));
 	}
-	if (!(VADER_FIELD(std_uri$Uri, uri, query).tag == 0u)) {
+	if (VADER_FIELD(std_uri$Uri, uri, query).tag != 0u) {
 		or_res = true;
 	} else {
-		or_res = !(VADER_FIELD(std_uri$Uri, uri, fragment).tag == 0u);
+		or_res = VADER_FIELD(std_uri$Uri, uri, fragment).tag != 0u;
 	}
 	if (or_res) {
 		VADER_NEW(std_uri$UriError, _a1_obj, 15u);
@@ -1015,11 +1015,11 @@ static vader_box_t std_uri$file_path(void* uri, uint8_t os) {
 	}
 	l2 = std_uri$decoded_path(uri);
 	authority = VADER_FIELD(std_uri$Uri, uri, authority);
-	if (!(authority == NULL)) {
-		if (!(VADER_FIELD(std_uri$Authority, authority, userinfo).tag == 0u)) {
+	if (authority != NULL) {
+		if (VADER_FIELD(std_uri$Authority, authority, userinfo).tag != 0u) {
 			or_res = true;
 		} else {
-			or_res = !(VADER_FIELD(std_uri$Authority, authority, port).tag == 0u);
+			or_res = VADER_FIELD(std_uri$Authority, authority, port).tag != 0u;
 		}
 		if (or_res) {
 			VADER_NEW(std_uri$UriError, _a3_obj, 15u);
@@ -1031,7 +1031,7 @@ static vader_box_t std_uri$file_path(void* uri, uint8_t os) {
 		l5 = VADER_FIELD(std_uri$Authority, authority, host);
 		if (l5 != 0u) {
 			if (l5 != 20u) {
-				if (!(os != 0)) {
+				if (os == 0) {
 					t0 = concat_3(10u, l5, l2);
 					VADER_GC_RETURN(vader_box_t, vader_box_string(3u, t0));
 				}
@@ -1095,7 +1095,7 @@ static int64_t std_uri$end_of(vader_string_t text, int64_t from, vader_string_t 
 	while (i < l5) {
 		l6 = vader_string_byte_at(text, (size_t) i);
 		t0 = std_core$index_of__u8(stop_bytes, l6);
-		if (!(t0.tag == 0u)) {
+		if (t0.tag != 0u) {
 			VADER_GC_RETURN(int64_t, i);
 		}
 		i = i + 1;
@@ -1117,7 +1117,7 @@ static void* std_uri$parse_authority(vader_string_t text, int64_t from, int64_t 
 	l3 = std_uri$byte_offset_of(text, (uint8_t) 64, from, to);
 	userinfo = vader_box_obj(0u, NULL);
 	host_from = from;
-	if (!(l3.tag == 0u)) {
+	if (l3.tag != 0u) {
 		l6 = (int64_t) l3.payload.i;
 		l7 = (void*) &vader_fn_static_std_uri$is_userinfo_byte;
 		l8 = std_uri$normalized(text, from, l6, l7);
@@ -1679,7 +1679,7 @@ static vader_string_t std_uri$Uri$std_core$Display$to_string(void* self) {
 	std_string__builder$append(sb, l2);
 	std_string__builder$append(sb, 30u);
 	authority = VADER_FIELD(std_uri$Uri, self, authority);
-	if (!(authority == NULL)) {
+	if (authority != NULL) {
 		std_string__builder$append(sb, 10u);
 		l2 = std_uri$Authority$std_core$Display$to_string(authority);
 		std_string__builder$append(sb, l2);
@@ -1687,7 +1687,7 @@ static vader_string_t std_uri$Uri$std_core$Display$to_string(void* self) {
 	l2 = VADER_FIELD(std_uri$Uri, self, path);
 	std_string__builder$append(sb, l2);
 	l4 = VADER_FIELD(std_uri$Uri, self, query);
-	if (!(l4.tag == 0u)) {
+	if (l4.tag != 0u) {
 		std_string__builder$append(sb, 31u);
 		l2 = l4.payload.s;
 		std_string__builder$append(sb, l2);
@@ -1720,7 +1720,7 @@ static vader_string_t std_uri$Authority$std_core$Display$to_string(void* self) {
 	_a1_obj->f_parts = t0;
 	sb = _a1_obj;
 	l2 = VADER_FIELD(std_uri$Authority, self, userinfo);
-	if (!(l2.tag == 0u)) {
+	if (l2.tag != 0u) {
 		l3 = l2.payload.s;
 		std_string__builder$append(sb, l3);
 		std_string__builder$append(sb, 32u);

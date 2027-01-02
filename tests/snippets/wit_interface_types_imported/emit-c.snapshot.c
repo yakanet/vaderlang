@@ -240,7 +240,7 @@ static vader_string_t snippet$describe(vader_box_t t) {
 		}
 		VADER_GC_RETURN(vader_string_t, if_res);
 	}
-	if (!(t.tag == 4u)) {
+	if (t.tag != 4u) {
 		vader_unreachable("no arm matches");
 	}
 	t1 = t.payload.obj;
@@ -625,7 +625,7 @@ static vader_string_t wasi_0filesystem_types_10_23_20$ErrorCodeCase$std_core$Err
 	} else if (self == 34) {
 		if_res = 45u;
 	} else {
-		if (!(self == 35)) {
+		if (self != 35) {
 			vader_unreachable("no arm matches");
 		}
 		if_res = 46u;

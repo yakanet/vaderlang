@@ -1397,7 +1397,7 @@ static int32_t snippet$narrow_imported_map(void) {
 		_a3_obj->f_first = l4;
 		l0 = _a3_obj;
 	}
-	if (!(l0 == NULL)) {
+	if (l0 != NULL) {
 		l1 = vader_buffer_new((size_t) 20);
 		l2 = 0;
 		t1 = VADER_FIELD(snippet_lib$Out, l0, first);
@@ -1546,7 +1546,7 @@ static vader_string_t snippet$describe_reading(vader_box_t r) {
 		t2 = concat_2(t1, 8u);
 		VADER_GC_RETURN(vader_string_t, t2);
 	}
-	if (!(r.tag == 11u)) {
+	if (r.tag != 11u) {
 		vader_unreachable("no arm matches");
 	}
 	t1 = r.payload.s;
@@ -1606,7 +1606,7 @@ static vader_string_t snippet$describe_op(void* op) {
 		l3 = std_core$write_int(l2, l3, l4);
 		if_res = std_core$finish_buffer(l2, l3);
 	} else {
-		if (!(op == NULL)) {
+		if (op != NULL) {
 			vader_unreachable("no arm matches");
 		}
 		if_res = 13u;
@@ -2582,7 +2582,7 @@ static void snippet_lib$pick(void* m, int32_t k, int32_t* __o0, int32_t* __o1) {
 	if (v.tag == 0u) {
 		*__o1 = 0; *__o0 = 0; return;
 	}
-	if (!(v.tag == 27u)) {
+	if (v.tag != 27u) {
 		*__o1 = 0; *__o0 = 0; return;
 	}
 	t0 = v.payload.obj;
@@ -2664,7 +2664,7 @@ static vader_string_t snippet_util$describe(void* c) {
 	} else if (l2 == 1) {
 		l1 = 46u;
 	} else {
-		if (!(l2 == 2)) {
+		if (l2 != 2) {
 			vader_unreachable("no arm matches");
 		}
 		l1 = 47u;
@@ -2850,7 +2850,7 @@ static bool std_collections$put__i32__Any(void* self, int32_t key, vader_box_t v
 			VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__i32__Any, self, index))
 			VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l6)
 			l7 = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l6);
-			if (!(l7 == 0)) {
+			if (l7 != 0) {
 				if (l7 == -1) {
 					if (first_tomb < 0) {
 						first_tomb = l6;
@@ -2939,7 +2939,7 @@ static vader_box_t std_collections$get__i32__Any(void* self, int32_t key) {
 		VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__i32__Any, self, index))
 		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l3)
 		slot = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l3);
-		if (!(slot == 0)) {
+		if (slot != 0) {
 			if (slot != -1) {
 				ei = vader_chk_sub(i64, (int64_t) (int32_t) slot, 1);
 				VADER_ARRAY_BIND(_a1_slotarr, VADER_FIELD(std_collections$Map__i32__Any, self, ekeys))

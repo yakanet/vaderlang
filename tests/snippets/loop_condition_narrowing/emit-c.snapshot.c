@@ -112,7 +112,7 @@ static int32_t snippet$count_up(void) {
 	int32_t t0;
 	n = vader_box_i32(2u, 0);
 	total = 0;
-	while (!(n.tag == 0u)) {
+	while (n.tag != 0u) {
 		l2 = (int32_t) n.payload.i;
 		total = vader_chk_add(i32, total, l2);
 		t0 = (int32_t) n.payload.i;
@@ -126,7 +126,7 @@ static int32_t snippet$sum_after_head(void* head) {
 	int32_t total, l3;
 	node = head;
 	total = 0;
-	while (!(VADER_FIELD(snippet$Node, node, next) == NULL)) {
+	while (VADER_FIELD(snippet$Node, node, next) != NULL) {
 		l3 = VADER_FIELD(snippet$Node, VADER_FIELD(snippet$Node, node, next), value);
 		total = vader_chk_add(i32, total, l3);
 		node = VADER_FIELD(snippet$Node, node, next);
@@ -140,7 +140,7 @@ static int32_t snippet$sum_below(void* head, int32_t limit) {
 	int32_t t0;
 	cursor = head;
 	total = 0;
-	while (!(cursor == NULL)) {
+	while (cursor != NULL) {
 		t0 = VADER_FIELD(snippet$Node, cursor, value);
 		if (!(t0 < limit)) {
 			break;

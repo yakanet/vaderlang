@@ -1783,7 +1783,7 @@ static void snippet$self_ref_struct(void) {
 	_a2_obj->f_value = 10;
 	_a2_obj->f_next = l0;
 	l0 = _a2_obj;
-	while (!(l0 == NULL)) {
+	while (l0 != NULL) {
 		l1 = vader_buffer_new((size_t) 28);
 		l2 = 0;
 		l2 = std_core$write_string_at(l1, l2, 25u);

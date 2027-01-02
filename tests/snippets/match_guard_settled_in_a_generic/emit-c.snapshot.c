@@ -975,7 +975,7 @@ static vader_string_t snippet$describe__AnyObject(void* p, void* v) {
 	} else if (l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 7u) {
 		l3 = 6u;
 	} else {
-		if (!(l2 == NULL)) {
+		if (l2 != NULL) {
 			vader_unreachable("no arm matches");
 		}
 		l3 = 7u;
@@ -989,7 +989,7 @@ static vader_string_t snippet$describe__bool(void* p, bool v) {
 	if (l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 7u) {
 		return 6u;
 	}
-	if (!(l2 == NULL)) {
+	if (l2 != NULL) {
 		vader_unreachable("no arm matches");
 	}
 	return 7u;
@@ -1019,7 +1019,7 @@ static vader_string_t snippet$describe__f64(void* p, double v) {
 	if (l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 7u) {
 		l3 = 6u;
 	} else {
-		if (!(l2 == NULL)) {
+		if (l2 != NULL) {
 			vader_unreachable("no arm matches");
 		}
 		l3 = 7u;
@@ -1054,7 +1054,7 @@ static vader_string_t snippet$after_a_call__AnyObject(void* p, void* v) {
 	if (l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 7u) {
 		if_res = 6u;
 	} else {
-		if (!(l2 == NULL)) {
+		if (l2 != NULL) {
 			vader_unreachable("no arm matches");
 		}
 		if_res = 7u;
@@ -1078,7 +1078,7 @@ static vader_string_t snippet$after_a_call__i32(void* p, int32_t v) {
 	if (l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 7u) {
 		{ VADER_GC_LEAVE(); return 6u; }
 	}
-	if (!(l2 == NULL)) {
+	if (l2 != NULL) {
 		vader_unreachable("no arm matches");
 	}
 	{ VADER_GC_LEAVE(); return 7u; }

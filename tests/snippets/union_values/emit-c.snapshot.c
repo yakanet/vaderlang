@@ -1865,7 +1865,7 @@ static void* snippet$pick(int32_t k) {
 		t0 = _a1_obj;
 		VADER_GC_RETURN(void*, t0);
 	}
-	if (!(k == 2)) {
+	if (k != 2) {
 		{ VADER_GC_LEAVE(); return vader_box_obj(0u, NULL).payload.obj; }
 	}
 	VADER_NEW(snippet$Square, _a2_obj, 23u);
@@ -2032,7 +2032,7 @@ static vader_string_t snippet$describe(vader_box_t v) {
 	vader_string_t t0 = 0;
 	void* gc_roots[3] = { &v, &l1, &t0 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 1u, .natoms = 1u);
-	if (!(v.tag == 4u)) {
+	if (v.tag != 4u) {
 		{ VADER_GC_LEAVE(); return 34u; }
 	}
 	l1 = vader_buffer_new((size_t) 24);
@@ -2080,7 +2080,7 @@ static void snippet$literal_chosen_from_a_narrowed_field(void) {
 	VADER_NEW(snippet$Optional, _a0_obj, 40u);
 	_a0_obj->f_value = vader_box_i32(3u, 3);
 	h = _a0_obj;
-	if (!(VADER_FIELD(snippet$Optional, h, value).tag == 0u)) {
+	if (VADER_FIELD(snippet$Optional, h, value).tag != 0u) {
 		t0 = (int32_t) VADER_FIELD(snippet$Optional, h, value).payload.i;
 		t1 = snippet$known(t0);
 		if (t1 > 0) {
@@ -2091,7 +2091,7 @@ static void snippet$literal_chosen_from_a_narrowed_field(void) {
 		t2 = vader_chk_add(i64, l1, 4);
 		std_console$println__i64(t2);
 	}
-	if (!(VADER_FIELD(snippet$Optional, h, value).tag == 0u)) {
+	if (VADER_FIELD(snippet$Optional, h, value).tag != 0u) {
 		t0 = (int32_t) VADER_FIELD(snippet$Optional, h, value).payload.i;
 		t1 = snippet$known(t0);
 		if (t1 > 0) {
@@ -2102,7 +2102,7 @@ static void snippet$literal_chosen_from_a_narrowed_field(void) {
 		t0 = vader_chk_add(u8, if_res, 3);
 		std_console$println__u8((uint8_t) (int32_t) t0);
 	}
-	if (!(VADER_FIELD(snippet$Optional, h, value).tag == 0u)) {
+	if (VADER_FIELD(snippet$Optional, h, value).tag != 0u) {
 		t0 = (int32_t) VADER_FIELD(snippet$Optional, h, value).payload.i;
 		t1 = snippet$known(t0);
 		if (t1 > 0) {
@@ -2149,7 +2149,7 @@ static vader_box_t snippet$parse(uint32_t c) {
 	if (c == 83u) {
 		{ VADER_GC_LEAVE(); return vader_box_i32(30u, 2); }
 	}
-	if (!(c == 87u)) {
+	if (c != 87u) {
 		VADER_NEW(std_string$ParseError, _a0_obj, 31u);
 		_a0_obj->f_msg = 37u;
 		t0 = _a0_obj;
@@ -2169,7 +2169,7 @@ static vader_string_t snippet$dir_label(uint8_t d) {
 	} else if (d == 2) {
 		if_res = 40u;
 	} else {
-		if (!(d == 3)) {
+		if (d != 3) {
 			vader_unreachable("no arm matches");
 		}
 		if_res = 41u;
@@ -2190,7 +2190,7 @@ static void snippet$dot_variant_in_union(void) {
 		t1 = snippet$dir_label(t0);
 		std_console$println__string(t1);
 	} else {
-		if (!(l0.tag == 31u)) {
+		if (l0.tag != 31u) {
 			vader_unreachable("no arm matches");
 		}
 		std_console$println__string(42u);
@@ -2203,7 +2203,7 @@ static void snippet$dot_variant_in_union(void) {
 		std_console$println__string(t1);
 		{ VADER_GC_LEAVE(); return; }
 	}
-	if (!(l0.tag == 31u)) {
+	if (l0.tag != 31u) {
 		vader_unreachable("no arm matches");
 	}
 	std_console$println__string(42u);
@@ -2219,7 +2219,7 @@ static vader_string_t snippet$show_day(uint8_t d) {
 	if (d == 1) {
 		if_res = 44u;
 	} else {
-		if (!(d == 2)) {
+		if (d != 2) {
 			vader_unreachable("no arm matches");
 		}
 		if_res = 45u;
@@ -4170,7 +4170,7 @@ static bool std_collections$put__AnyObject__string(void* self, void* key, vader_
 			VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__AnyObject__string, self, index))
 			VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l6)
 			l7 = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l6);
-			if (!(l7 == 0)) {
+			if (l7 != 0) {
 				if (l7 == -1) {
 					if (first_tomb < 0) {
 						first_tomb = l6;
@@ -4263,7 +4263,7 @@ static vader_box_t std_collections$get__AnyObject__string(void* self, void* key)
 		VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__AnyObject__string, self, index))
 		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l3)
 		slot = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l3);
-		if (!(slot == 0)) {
+		if (slot != 0) {
 			if (slot != -1) {
 				ei = vader_chk_sub(i64, (int64_t) (int32_t) slot, 1);
 				VADER_ARRAY_BIND(_a1_slotarr, VADER_FIELD(std_collections$Map__AnyObject__string, self, ekeys))

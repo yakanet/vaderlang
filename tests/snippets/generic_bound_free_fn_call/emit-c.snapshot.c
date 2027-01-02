@@ -1074,7 +1074,7 @@ static int32_t snippet$summed__std_core_Range_i32_(void* it) {
 	s = std_core$i32$Zero$zero();
 	for (;;) {
 		l3 = std_core$Range$Iterator$next__i32(l1);
-		if (!(l3.tag == 13u)) {
+		if (l3.tag != 13u) {
 			x = (int32_t) l3.payload.i;
 			s = vader_chk_add(i32, s, x);
 			continue;
@@ -1092,7 +1092,7 @@ static int64_t snippet$counted__std_core_Range_i32_(void* it) {
 	total = 0;
 	for (;;) {
 		t0 = std_core$Range$Iterator$next__i32(l1);
-		if (!(t0.tag == 13u)) {
+		if (t0.tag != 13u) {
 			total = vader_chk_add(i64, total, 1);
 			continue;
 		}
@@ -1109,7 +1109,7 @@ static int32_t snippet$stepped__std_core_Range_i32_(void* it) {
 	n = 0;
 	for (;;) {
 		t0 = std_core$Range$Iterator$next__i32(l1);
-		if (!(t0.tag == 13u)) {
+		if (t0.tag != 13u) {
 			n = vader_chk_add(i32, n, 1);
 			continue;
 		}

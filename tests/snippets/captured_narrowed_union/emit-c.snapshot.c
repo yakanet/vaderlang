@@ -172,7 +172,7 @@ static void* snippet$scale(vader_box_t p) {
 	void* gc_roots[3] = { &p, &v, &t0 };
 	VADER_GC_ENTER(.nrefs = 2u, .nraw = 1u);
 	v = p;
-	if (!(v.tag == 3u)) {
+	if (v.tag != 3u) {
 		t0 = (void*) &vader_fn_static___lambda_snippet_2;
 		VADER_GC_RETURN(void*, t0);
 	}
@@ -193,7 +193,7 @@ static void* snippet$corner(vader_box_t p) {
 	void* gc_roots[3] = { &p, &v, &t0 };
 	VADER_GC_ENTER(.nrefs = 2u, .nraw = 1u);
 	v = p;
-	if (!(v.tag == 4u)) {
+	if (v.tag != 4u) {
 		t0 = (void*) &vader_fn_static___lambda_snippet_5;
 		VADER_GC_RETURN(void*, t0);
 	}
@@ -220,7 +220,7 @@ static int32_t snippet$in_arm(vader_box_t p) {
 		t1 = __lambda_snippet_8(t0);
 		VADER_GC_RETURN(int32_t, t1);
 	}
-	if (!(p.tag == 3u)) {
+	if (p.tag != 3u) {
 		vader_unreachable("no arm matches");
 	}
 	VADER_NEW(__lambda_env_snippet_7, _a1_obj, 8u);

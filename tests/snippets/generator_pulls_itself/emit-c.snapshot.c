@@ -160,7 +160,7 @@ static vader_string_t snippet$shown(vader_box_t step) {
 	vader_string_t t1 = 0;
 	void* gc_roots[3] = { &step, &l1, &t1 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 1u, .natoms = 1u);
-	if (!(step.tag == 3u)) {
+	if (step.tag != 3u) {
 		{ VADER_GC_LEAVE(); return 1u; }
 	}
 	l1 = vader_buffer_new((size_t) 20);
@@ -281,7 +281,7 @@ static vader_box_t snippet$$genstate_countdown$Iterator$next(void* self) {
 					VADER_FIELD(snippet$$genstate_countdown, self, state) = 2;
 					return vader_box_i32(3u, l3);
 				}
-				if (!(l1 == 4)) {
+				if (l1 != 4) {
 					VADER_FIELD(snippet$$genstate_countdown, self, state) = -1;
 					t1 = (void*) &vader_data_0;
 					VADER_ARRAY_BIND(_a0_slotarr, t1)
@@ -316,7 +316,7 @@ static vader_box_t snippet$$genstate_relayed$Iterator$next(void* self) {
 			VADER_FIELD(snippet$$genstate_relayed, self, state) = 0;
 			return vader_box_i32(3u, l2);
 		}
-		if (!(l1 == 2)) {
+		if (l1 != 2) {
 			VADER_FIELD(snippet$$genstate_relayed, self, state) = -1;
 			t1 = (void*) &vader_data_0;
 			VADER_ARRAY_BIND(_a0_slotarr, t1)

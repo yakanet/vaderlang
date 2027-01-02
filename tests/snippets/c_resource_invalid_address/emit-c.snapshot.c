@@ -276,7 +276,7 @@ static vader_string_t snippet$shown(void* taken) {
 	vader_string_t t1 = 0;
 	void* gc_roots[3] = { &taken, &l1, &t1 };
 	VADER_GC_ENTER(.nraw = 2u, .natoms = 1u);
-	if (!(taken == NULL)) {
+	if (taken != NULL) {
 		l1 = vader_buffer_new((size_t) 25);
 		l2 = 0;
 		l2 = std_core$write_string_at(l1, l2, 3u);
@@ -321,7 +321,7 @@ static int32_t snippet$main(void) {
 	l2 = snippet$shown(t1);
 	t0 = concat_2(6u, l2);
 	std_console$println__string(t0);
-	if (!(l0 == NULL)) {
+	if (l0 != NULL) {
 		snippet_pool$slot_give(l0);
 	}
 	l0 = snippet$slot_take_into(3);

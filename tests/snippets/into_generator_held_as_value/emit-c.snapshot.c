@@ -195,7 +195,7 @@ static int32_t snippet$total(vader_box_t it) {
 	l2 = it;
 	for (;;) {
 		l3 = std_core$Iterator$next$$dispatch(l2);
-		if (!(l3.tag == 9u)) {
+		if (l3.tag != 9u) {
 			x = (int32_t) l3.payload.i;
 			acc = vader_chk_add(i32, acc, x);
 			VADER_POLL()
@@ -217,7 +217,7 @@ static uint32_t snippet$codepoint_sum(vader_box_t it) {
 	l2 = it;
 	for (;;) {
 		l3 = std_core$Iterator$next$$dispatch(l2);
-		if (!(l3.tag == 9u)) {
+		if (l3.tag != 9u) {
 			t0 = (uint32_t) l3.payload.i;
 			t1 = (int32_t) (uint32_t) t0;
 			l4 = (uint32_t) (int32_t) t1;
@@ -287,7 +287,7 @@ static vader_box_t snippet$__gen_state_snippet_0$Iterator$next(void* self) {
 					VADER_FIELD(snippet$__gen_state_snippet_0, self, state) = 3;
 					return vader_box_i32(4u, l5);
 				}
-				if (!(l1 == 5)) {
+				if (l1 != 5) {
 					VADER_FIELD(snippet$__gen_state_snippet_0, self, state) = -1;
 					t1 = (void*) &vader_data_0;
 					VADER_ARRAY_BIND(_a0_slotarr, t1)
@@ -531,7 +531,7 @@ static vader_box_t std_core$__gen_state_std_core_0$Iterator$next(void* self) {
 						VADER_FIELD(std_core$__gen_state_std_core_0, self, s2) = l19;
 						l1 = 9;
 					} else {
-						if (!(l1 == 11)) {
+						if (l1 != 11) {
 							VADER_FIELD(std_core$__gen_state_std_core_0, self, state) = -1;
 							t4 = (void*) &vader_data_0;
 							VADER_ARRAY_BIND(_a1_slotarr, t4)

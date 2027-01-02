@@ -348,7 +348,7 @@ static vader_string_t snippet_shapes$Square$Drawable$locate(void* self, void* si
 	vader_string_t t1 = 0;
 	void* gc_roots[4] = { &self, &site, &l2, &t1 };
 	VADER_GC_ENTER(.nraw = 3u, .natoms = 1u);
-	if (!(site == NULL)) {
+	if (site != NULL) {
 		l2 = vader_buffer_new((size_t) 25);
 		l3 = 0;
 		l3 = std_core$write_string_at(l2, l3, 11u);

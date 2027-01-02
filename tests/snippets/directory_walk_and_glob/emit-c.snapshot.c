@@ -1359,7 +1359,7 @@ static int32_t snippet$main(void) {
 		for (;;) {
 			t1 = vader_array_remove_last(pending);
 			l6 = t1.payload.obj;
-			if (!(l6 == NULL)) {
+			if (l6 != NULL) {
 				l4 = l6;
 				entry = l4;
 				l8 = VADER_FIELD(std_fs$WalkEntry, entry, depth);
@@ -1377,7 +1377,7 @@ static int32_t snippet$main(void) {
 				l14 = std_core$write_string_at(l13, l14, l9);
 				t0 = std_core$finish_buffer(l13, l14);
 				std_console$println__string(t0);
-				if (!(VADER_FIELD(std_fs$WalkEntry, l4, kind) == 1)) {
+				if (VADER_FIELD(std_fs$WalkEntry, l4, kind) != 1) {
 					VADER_POLL()
 					continue;
 				}
@@ -1782,7 +1782,7 @@ static void* std_core$__gen_state_std_core_0$Iterator$next(void* self) {
 					VADER_FIELD(std_core$__gen_state_std_core_0, self, state) = 3;
 					return l7;
 				}
-				if (!(l1 == 5)) {
+				if (l1 != 5) {
 					VADER_FIELD(std_core$__gen_state_std_core_0, self, state) = -1;
 					t1 = (void*) &vader_data_2;
 					VADER_ARRAY_BIND(_a1_slotarr, t1)
@@ -1844,7 +1844,7 @@ static vader_box_t std_core$__gen_state_std_core_1$Iterator$next(void* self) {
 					VADER_FIELD(std_core$__gen_state_std_core_1, self, state) = 3;
 					return vader_box_string(5u, l7);
 				}
-				if (!(l1 == 5)) {
+				if (l1 != 5) {
 					VADER_FIELD(std_core$__gen_state_std_core_1, self, state) = -1;
 					t2 = (void*) &vader_data_2;
 					VADER_ARRAY_BIND(_a1_slotarr, t2)
@@ -2117,7 +2117,7 @@ static vader_string_t std_env$temp_dir_of(vader_box_t env) {
 	} else {
 		e = l2.payload.s;
 	}
-	if (!(e == 0u)) {
+	if (e != 0u) {
 		t0 = std_path$to_path(e);
 		return t0;
 	}
@@ -2242,7 +2242,7 @@ static vader_box_t std_fs$write_file(vader_string_t path, vader_box_t content) {
 	}
 	written = std_fs$File$std_io$Writer$write(l2, content);
 	closed = std_fs$close(l2);
-	if (!(written.tag == 35u)) {
+	if (written.tag != 35u) {
 		VADER_GC_RETURN(vader_box_t, closed);
 	}
 	t0 = written.payload.obj;
@@ -2368,14 +2368,14 @@ static void* std_fs$list_dir(vader_string_t path) {
 	out = _a2_arr;
 	for (;;) {
 		l4 = system_posix$readdir(l1);
-		if (!(l4 == NULL)) {
+		if (l4 != NULL) {
 			p = l4;
 			name = std_core$string_until_nul(VADER_FIELD(system_posix$LinuxDirent, p, d_name));
-			if (!(name != 27u)) {
+			if (name == 27u) {
 				VADER_POLL()
 				continue;
 			}
-			if (!(name != 28u)) {
+			if (name == 28u) {
 				VADER_POLL()
 				continue;
 			}
@@ -2464,7 +2464,7 @@ static void* std_fs$glob_files(vader_string_t root, vader_string_t pattern) {
 	for (;;) {
 		t1 = vader_array_remove_last(l5);
 		l8 = t1.payload.obj;
-		if (!(l8 == NULL)) {
+		if (l8 != NULL) {
 			l6 = l8;
 			entry = l6;
 			if (VADER_FIELD(std_fs$WalkEntry, entry, kind) != 1) {
@@ -2475,7 +2475,7 @@ static void* std_fs$glob_files(vader_string_t root, vader_string_t pattern) {
 					vader_array_push_scalar(l4, vader_box_string(5u, l10));
 				}
 			}
-			if (!(VADER_FIELD(std_fs$WalkEntry, l6, kind) == 1)) {
+			if (VADER_FIELD(std_fs$WalkEntry, l6, kind) != 1) {
 				VADER_POLL()
 				continue;
 			}
@@ -2526,7 +2526,7 @@ static bool std_fs$has_nul(vader_string_t path) {
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 1u, .natoms = 1u);
 	t0 = vader_host_std_core$Runtime$bytes(path);
 	t1 = std_core$index_of__u8(t0, (uint8_t) 0);
-	VADER_GC_RETURN(bool, !(t1.tag == 0u));
+	VADER_GC_RETURN(bool, t1.tag != 0u);
 }
 
 static vader_box_t std_fs$system_remove(vader_string_t path, void* options) {
@@ -2541,7 +2541,7 @@ static vader_box_t std_fs$system_remove(vader_string_t path, void* options) {
 	if (l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 35u) {
 		VADER_GC_RETURN(vader_box_t, vader_ref_box(record));
 	}
-	if (!(VADER_FIELD(std_fs$StatRecord, l2, kind) == 1)) {
+	if (VADER_FIELD(std_fs$StatRecord, l2, kind) != 1) {
 		t0 = vader_host_system_posix$unlink(path);
 		t1 = std_io$failure_unless(t0 == 0, 29u);
 		VADER_GC_RETURN(vader_box_t, t1);
@@ -2667,7 +2667,7 @@ static void* std_fs$stat_record(vader_string_t path, bool follow_links) {
 	_a2_obj->f_st_mtim = l3;
 	l2 = _a2_obj;
 	t0 = std_fs$probe(path, follow_links, l2);
-	if (!(t0 != 0)) {
+	if (t0 == 0) {
 		t1 = VADER_FIELD(system_posix$LinuxX86Stat, l2, st_mode);
 		l4 = std_fs$kind_of_mode((int64_t) (uint32_t) t1);
 		t1 = VADER_FIELD(system_posix$LinuxX86Stat, l2, st_mode);
@@ -2799,7 +2799,7 @@ static vader_box_t std_fs$system_close(vader_box_t handle) {
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 1u);
 	t0 = std_fs$fd_of(handle);
 	t1 = vader_host_system_posix$close(t0);
-	if (!(t1 != 0)) {
+	if (t1 == 0) {
 		{ VADER_GC_LEAVE(); return vader_box_obj(1u, NULL); }
 	}
 	t2 = std_io$last_io_error(32u);
@@ -2815,7 +2815,7 @@ static uint8_t std_fs$kind_of_mode(int64_t mode) {
 	if (file_type == 16384) {
 		return (uint8_t) 1;
 	}
-	if (!(file_type == 40960)) {
+	if (file_type != 40960) {
 		return (uint8_t) 3;
 	}
 	return (uint8_t) 2;
@@ -2970,7 +2970,7 @@ static vader_box_t std_fs$system_open(vader_string_t path, void* options) {
 
 static int32_t std_fs$fd_of(vader_box_t handle) {
 	int32_t t0;
-	if (!(handle.tag == 52u)) {
+	if (handle.tag != 52u) {
 		vader_unreachable("@unreachable match: no arm matches");
 	}
 	t0 = (int32_t) handle.payload.i;
@@ -3148,7 +3148,7 @@ static vader_string_t std_fs$EntryKind$std_core$Display$to_string(uint8_t self) 
 	} else if (self == 2) {
 		if_res = 44u;
 	} else {
-		if (!(self == 3)) {
+		if (self != 3) {
 			vader_unreachable("no arm matches");
 		}
 		if_res = 45u;
@@ -3167,7 +3167,7 @@ static vader_box_t std_fs$system_write(vader_box_t handle, void* bytes) {
 		n = system_posix$write(t0, bytes);
 		if (!(n >= 0)) {
 			t0 = vader_host_system_runtime$vader_last_errno();
-			if (!(t0 != 4)) {
+			if (t0 == 4) {
 				VADER_POLL()
 				continue;
 			}
@@ -3288,7 +3288,7 @@ static uint8_t std_io$errno_kind(int32_t e) {
 	if (e == 24) {
 		return (uint8_t) 20;
 	}
-	if (!(e == 23)) {
+	if (e != 23) {
 		return (uint8_t) 0;
 	}
 	return (uint8_t) 20;
@@ -3339,7 +3339,7 @@ static vader_string_t std_io$describe_io_error_kind(uint8_t kind, vader_string_t
 	} else if (kind == 20) {
 		if_res = 65u;
 	} else {
-		if (!(kind == 0)) {
+		if (kind != 0) {
 			vader_unreachable("no arm matches");
 		}
 		if_res = fallback;
@@ -3398,7 +3398,7 @@ static vader_string_t std_io$IOErrorKind$std_core$Display$to_string(uint8_t self
 	} else if (self == 19) {
 		if_res = 84u;
 	} else {
-		if (!(self == 20)) {
+		if (self != 20) {
 			vader_unreachable("no arm matches");
 		}
 		if_res = 85u;
@@ -3571,7 +3571,7 @@ static vader_string_t std_path$without_trailing_separators(vader_string_t s, uin
 	l3 = std_path$root_length(s, os);
 	while (l2 > l3) {
 		l4 = vader_chk_sub(i64, l2, 1);
-		if (!(vader_string_byte_at(s, (size_t) l4) == 47)) {
+		if (vader_string_byte_at(s, (size_t) l4) != 47) {
 			break;
 		}
 		l2 = vader_chk_sub(i64, l2, 1);
@@ -4205,7 +4205,7 @@ static void* std_iter$collect__string(vader_box_t it) {
 	l2 = it;
 	for (;;) {
 		l3 = std_core$Iterator$next$$dispatch(l2);
-		if (!(l3.tag == 20u)) {
+		if (l3.tag != 20u) {
 			x = l3.payload.s;
 			vader_array_push_scalar(out, vader_box_string(5u, x));
 			continue;
@@ -4233,7 +4233,7 @@ static void* std_glob$parse_glob(vader_string_t pattern, void* options) {
 	l3 = _a0_arr;
 	for (;;) {
 		l4 = std_string$StringChars$std_core$Iterator$next(l2);
-		if (!(l4.tag == 20u)) {
+		if (l4.tag != 20u) {
 			x = (uint32_t) l4.payload.i;
 			vader_array_push_i32(l3, (int32_t) (uint32_t) x);
 			continue;
@@ -4287,7 +4287,7 @@ static bool std_glob$matches(void* self, vader_string_t text) {
 	l3 = _a0_arr;
 	for (;;) {
 		l4 = std_string$StringChars$std_core$Iterator$next(l2);
-		if (!(l4.tag == 20u)) {
+		if (l4.tag != 20u) {
 			x = (uint32_t) l4.payload.i;
 			vader_array_push_i32(l3, (int32_t) (uint32_t) x);
 			continue;
@@ -4752,7 +4752,7 @@ static void* std_glob$bracket_token(void* chars, int64_t i, bool pathname) {
 			named = VADER_FIELD(__Tuple_u8_i64_485b013f, l16, _0);
 			after_class = VADER_FIELD(__Tuple_u8_i64_485b013f, l16, _1);
 			t1 = std_glob$range_end_at(chars, after_class);
-			if (!(t1 == NULL)) {
+			if (t1 != NULL) {
 				VADER_NEW(std_glob$GlobError, _a12_obj, 45u);
 				_a12_obj->f_msg = 93u;
 				_a12_obj->f_offset = after_class;
@@ -4785,7 +4785,7 @@ static void* std_glob$star_token(void* chars, int64_t i, bool globstar) {
 			VADER_ARRAY_BIND(_a0_slotarr, chars)
 			VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l3)
 			t0 = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l3);
-			if (!(t0 == 42u)) {
+			if (t0 != 42u) {
 				break;
 			}
 			l3 = vader_chk_add(i64, l3, 1);
@@ -4837,7 +4837,7 @@ static void* std_glob$star_token(void* chars, int64_t i, bool globstar) {
 	VADER_ARRAY_BIND(_a6_slotarr, chars)
 	VADER_ARRAY_CHECK_INDEX(_a6_slotarr, l3)
 	t0 = VADER_ARRAY_SLOT(int32_t, _a6_slotarr, l3);
-	if (!(t0 == 47u)) {
+	if (t0 != 47u) {
 		t2 = (void*) &vader_data_4;
 		VADER_ARRAY_BIND(_a7_slotarr, t2)
 		t2 = vader_array_ref_load_obj(_a7_slotarr->buf, VADER_ARRAY_AT(_a7_slotarr, 0));
@@ -4926,7 +4926,7 @@ static void* std_glob$range_end_at(void* chars, int64_t j) {
 	}
 	l2 = vader_chk_add(i64, j, 1);
 	t1 = std_glob$delimited_at(chars, l2, 58u);
-	if (!(t1 == NULL)) {
+	if (t1 != NULL) {
 		l2 = vader_chk_add(i64, j, 1);
 		VADER_NEW(std_glob$GlobError, _a2_obj, 45u);
 		_a2_obj->f_msg = 99u;
@@ -4959,7 +4959,7 @@ static void* std_glob$endpoint_at(void* chars, int64_t j) {
 	if (t0 == 92u) {
 		l2 = vader_chk_add(i64, j, 1);
 		l3 = vader_array_length(chars);
-		if (!(l2 == l3)) {
+		if (l2 != l3) {
 			l2 = vader_chk_add(i64, j, 1);
 			VADER_ARRAY_BIND(_a1_slotarr, chars)
 			VADER_ARRAY_CHECK_INDEX(_a1_slotarr, l2)
@@ -4996,7 +4996,7 @@ static void* std_glob$endpoint_at(void* chars, int64_t j) {
 			start = VADER_FIELD(__Tuple_i64_i64_f049c617, l7, _0);
 			close = VADER_FIELD(__Tuple_i64_i64_f049c617, l7, _1);
 			l10 = vader_chk_add(i64, start, 1);
-			if (!(close != l10)) {
+			if (close == l10) {
 				VADER_ARRAY_BIND(_a5_slotarr, chars)
 				VADER_ARRAY_CHECK_INDEX(_a5_slotarr, start)
 				t0 = VADER_ARRAY_SLOT(int32_t, _a5_slotarr, start);
@@ -5263,7 +5263,7 @@ static bool std_glob$holds(uint8_t class, uint32_t ch) {
 			if_res = false;
 		}
 	} else {
-		if (!(class == 11)) {
+		if (class != 11) {
 			vader_unreachable("no arm matches");
 		}
 		t0 = std_char$is_digit(ch);

@@ -618,7 +618,7 @@ static int32_t snippet$sum_ids(void* ids) {
 
 static int32_t snippet$unwrap_or(vader_box_t x, int32_t fallback) {
 	int64_t t0;
-	if (!(x.tag == 0u)) {
+	if (x.tag != 0u) {
 		t0 = (int64_t) x.payload.i;
 		return (int32_t) (int64_t) t0;
 	}

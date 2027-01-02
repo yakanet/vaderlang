@@ -162,7 +162,7 @@ static vader_box_t snippet$last_seen(void* readings) {
 	vader_box_t t1;
 	uint8_t t2;
 	t0 = vader_array_length(readings);
-	if (!(t0 == 0)) {
+	if (t0 != 0) {
 		t0 = vader_array_length(readings);
 		l1 = vader_chk_sub(i64, t0, 1);
 		VADER_ARRAY_BIND(_a0_slotarr, readings)

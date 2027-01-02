@@ -268,7 +268,7 @@ static vader_box_t snippet$find(int32_t n) {
 		t0 = snippet$by_x(n);
 		VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 	}
-	if (!(n == 1)) {
+	if (n != 1) {
 		VADER_GC_RETURN(vader_box_t, vader_box_i32(5u, n));
 	}
 	VADER_NEW(snippet$Node, _a0_obj, 7u);

@@ -1046,7 +1046,7 @@ static vader_string_t snippet$Color$std_core$Display$to_string(uint8_t self) {
 	if (self == 7) {
 		return 5u;
 	}
-	if (!(self == 9)) {
+	if (self != 9) {
 		vader_unreachable("no arm matches");
 	}
 	return 6u;
@@ -1056,7 +1056,7 @@ static vader_string_t snippet$Direction$std_core$Display$to_string(uint8_t self)
 	if (self == 0) {
 		return 7u;
 	}
-	if (!(self == 1)) {
+	if (self != 1) {
 		vader_unreachable("no arm matches");
 	}
 	return 8u;
@@ -2409,7 +2409,7 @@ static bool std_collections$put__snippet_HttpStatus__string(void* self, uint8_t 
 			VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__snippet_HttpStatus__string, self, index))
 			VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l6)
 			l7 = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l6);
-			if (!(l7 == 0)) {
+			if (l7 != 0) {
 				if (l7 == -1) {
 					if (first_tomb < 0) {
 						first_tomb = l6;
@@ -2498,7 +2498,7 @@ static vader_box_t std_collections$get__snippet_HttpStatus__string(void* self, u
 		VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__snippet_HttpStatus__string, self, index))
 		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l3)
 		slot = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l3);
-		if (!(slot == 0)) {
+		if (slot != 0) {
 			if (slot != -1) {
 				ei = vader_chk_sub(i64, (int64_t) (int32_t) slot, 1);
 				VADER_ARRAY_BIND(_a1_slotarr, VADER_FIELD(std_collections$Map__snippet_HttpStatus__string, self, ekeys))

@@ -332,7 +332,7 @@ static vader_string_t snippet$held_as_a_union(vader_box_t x) {
 	} else if (x.tag == 5u) {
 		if_res = 7u;
 	} else {
-		if (!(x.tag == 14u)) {
+		if (x.tag != 14u) {
 			vader_unreachable("no arm matches");
 		}
 		if_res = 8u;

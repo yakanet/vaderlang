@@ -1015,7 +1015,7 @@ static vader_string_t snippet$kind(vader_box_t v) {
 	if (v.tag == 0u) {
 		{ VADER_GC_LEAVE(); return 1u; }
 	}
-	if (!(v.tag == 3u)) {
+	if (v.tag != 3u) {
 		l1 = vader_buffer_new((size_t) 26);
 		l2 = 0;
 		l2 = std_core$write_string_at(l1, l2, 3u);

@@ -497,7 +497,7 @@ static int32_t snippet$main(void) {
 	l0 = _a14_obj;
 	for (;;) {
 		l7 = std_io$read_line(l0, 1048576);
-		if (!(l7.tag == 0u)) {
+		if (l7.tag != 0u) {
 			line = l7;
 			if (line.tag == 4u) {
 				l1 = line.payload.obj;
@@ -588,7 +588,7 @@ static vader_string_t snippet$line_text(vader_box_t line) {
 	vader_string_t t1 = 0;
 	void* gc_roots[3] = { &line, &t0, &t1 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 1u, .natoms = 1u);
-	if (!(line.tag == 5u)) {
+	if (line.tag != 5u) {
 		t0 = line.payload.obj;
 		t1 = snippet$outcome(vader_ref_box(t0));
 		VADER_GC_RETURN(vader_string_t, t1);
@@ -616,7 +616,7 @@ static vader_string_t snippet$outcome(vader_box_t result) {
 	vader_string_t t1 = 0;
 	void* gc_roots[5] = { &result, &t0, &l1, &l2, &t1 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 1u, .natoms = 3u);
-	if (!(result.tag == 4u)) {
+	if (result.tag != 4u) {
 		{ VADER_GC_LEAVE(); return 29u; }
 	}
 	t0 = result.payload.obj;
@@ -1091,7 +1091,7 @@ static vader_box_t std_io$flush(void* w) {
 	void* gc_roots[2] = { &l1, &w };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 1u);
 	t0 = vader_array_length(VADER_FIELD(std_io$BufferedWriter, w, buffer));
-	if (!(t0 == 0)) {
+	if (t0 != 0) {
 		l1 = VADER_FIELD(std_io$BufferedWriter, w, sink);
 		l1 = std_io$Writer$write$$dispatch(l1, vader_ref_box(VADER_FIELD(std_io$BufferedWriter, w, buffer)));
 		vader_array_clear(VADER_FIELD(std_io$BufferedWriter, w, buffer));
@@ -1127,7 +1127,7 @@ static void* std_io$take_through(void* r, uint8_t delimiter, int64_t max) {
 			}
 			if (l6.tag == 0u) {
 				t1 = vader_array_length(run);
-				if (!(t1 == 0)) {
+				if (t1 != 0) {
 					VADER_GC_RETURN(void*, run);
 				}
 				{ VADER_GC_LEAVE(); return vader_box_obj(0u, NULL).payload.obj; }
@@ -1173,7 +1173,7 @@ static void* std_io$take_through(void* r, uint8_t delimiter, int64_t max) {
 		l19 = vader_chk_add(i64, l17, l18);
 		VADER_FIELD(std_io$BufferedReader, r, next) = l19;
 		t1 = vader_array_length(run);
-		if (!(t1 == 0)) {
+		if (t1 != 0) {
 			l21 = vader_chk_add(i64, taken, 1);
 			vader_array_t* _a3_arr = vader_array_slice(unread, (int64_t) 0, (int64_t) l21);
 			l22 = _a3_arr;
@@ -1251,7 +1251,7 @@ static vader_box_t std_io$refill(void* r) {
 		{ VADER_GC_LEAVE(); return vader_box_obj(0u, NULL); }
 	}
 	l1 = l2;
-	if (!(l1.tag == 4u)) {
+	if (l1.tag != 4u) {
 		VADER_FIELD(std_io$BufferedReader, r, next) = 0;
 		l3 = (int64_t) l1.payload.i;
 		VADER_FIELD(std_io$BufferedReader, r, filled) = l3;
@@ -1301,7 +1301,7 @@ static vader_box_t std_io$BytesReader$Reader$read(void* self, void* into) {
 	l3 = vader_array_length(bytes);
 	l4 = VADER_FIELD(std_io$BytesReader, self, position);
 	l3 = vader_chk_sub(i64, l3, l4);
-	if (!(l3 == 0)) {
+	if (l3 != 0) {
 		l4 = vader_array_length(into);
 		l3 = std_math$min__i64(l3, l4);
 		l4 = VADER_FIELD(std_io$BytesReader, self, position);
@@ -1534,7 +1534,7 @@ static vader_string_t std_io$IOErrorKind$std_core$Display$to_string(uint8_t self
 	} else if (self == 19) {
 		if_res = 59u;
 	} else {
-		if (!(self == 20)) {
+		if (self != 20) {
 			vader_unreachable("no arm matches");
 		}
 		if_res = 60u;

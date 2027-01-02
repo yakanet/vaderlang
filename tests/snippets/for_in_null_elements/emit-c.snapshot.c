@@ -197,7 +197,7 @@ static int32_t snippet$main(void) {
 	gsum = 0;
 	for (;;) {
 		l9 = std_core$Iterator$next$$dispatch(l6);
-		if (!(l9.tag == 6u)) {
+		if (l9.tag != 6u) {
 			y = l9;
 			l2 = vader_chk_add(i32, l2, 1);
 			if (y.tag == 0u) {
@@ -256,7 +256,7 @@ static vader_box_t snippet$$genstate_maybe$Iterator$next(void* self) {
 			VADER_FIELD(snippet$$genstate_maybe, self, state) = 3;
 			return vader_box_obj(0u, NULL);
 		}
-		if (!(l1 == 5)) {
+		if (l1 != 5) {
 			VADER_FIELD(snippet$$genstate_maybe, self, state) = -1;
 			t0 = (void*) &vader_data_0;
 			VADER_ARRAY_BIND(_a0_slotarr, t0)

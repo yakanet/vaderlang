@@ -299,7 +299,7 @@ static void snippet$void_consumer(void) {
 	l7 = snippet$upto_stop(2);
 	for (;;) {
 		l8 = std_core$Iterator$next$$dispatch(l7);
-		if (!(l8.tag == 6u)) {
+		if (l8.tag != 6u) {
 			l1 = (int32_t) l8.payload.i;
 			l3 = vader_buffer_new((size_t) 21);
 			l4 = 0;
@@ -340,7 +340,7 @@ static int32_t snippet$lazy_value(void) {
 	l1 = snippet$upto_stop(3);
 	for (;;) {
 		l2 = std_core$Iterator$next$$dispatch(l1);
-		if (!(l2.tag == 6u)) {
+		if (l2.tag != 6u) {
 			v = (int32_t) l2.payload.i;
 			total = vader_chk_add(i32, total, v);
 			continue;
@@ -417,7 +417,7 @@ static void snippet$stage_consumer(void) {
 	l10 = snippet$until_negative(t1);
 	for (;;) {
 		l11 = std_core$Iterator$next$$dispatch(l10);
-		if (!(l11.tag == 6u)) {
+		if (l11.tag != 6u) {
 			l4 = (int32_t) l11.payload.i;
 			l1 = vader_buffer_new((size_t) 21);
 			l2 = 0;
@@ -506,7 +506,7 @@ static void snippet$across_two_loops(void) {
 	l14 = snippet$grid_until(11);
 	for (;;) {
 		l15 = std_core$Iterator$next$$dispatch(l14);
-		if (!(l15.tag == 6u)) {
+		if (l15.tag != 6u) {
 			l1 = (int32_t) l15.payload.i;
 			l5 = vader_buffer_new((size_t) 21);
 			l6 = 0;
@@ -575,7 +575,7 @@ static void snippet$relayed(void) {
 	l7 = snippet$relay();
 	for (;;) {
 		l8 = std_core$Iterator$next$$dispatch(l7);
-		if (!(l8.tag == 6u)) {
+		if (l8.tag != 6u) {
 			l1 = (int32_t) l8.payload.i;
 			l3 = vader_buffer_new((size_t) 21);
 			l4 = 0;
@@ -657,7 +657,7 @@ static void snippet$return_before_break(void) {
 		stop$7 = stop;
 		cap$8 = cap;
 		i = 0;
-		while (!(i == stop$7)) {
+		while (i != stop$7) {
 			if (i == cap$8) {
 				l15 = vader_buffer_new((size_t) 21);
 				l16 = 0;
@@ -683,7 +683,7 @@ static void snippet$return_before_break(void) {
 		l20 = snippet$counter(stop, cap);
 		for (;;) {
 			l21 = std_core$Iterator$next$$dispatch(l20);
-			if (!(l21.tag == 6u)) {
+			if (l21.tag != 6u) {
 				v$22 = (int32_t) l21.payload.i;
 				l23 = vader_buffer_new((size_t) 21);
 				l24 = 0;
@@ -747,7 +747,7 @@ static void snippet$loop_labelled_exit(void) {
 	VADER_GC_ENTER(.nrefs = 2u, .nraw = 2u, .natoms = 4u);
 	fused = 0u;
 	l1 = 0;
-	while (!(l1 == 2)) {
+	while (l1 != 2) {
 		if (l1 == 5) {
 			l7 = vader_buffer_new((size_t) 21);
 			l8 = 0;
@@ -773,7 +773,7 @@ static void snippet$loop_labelled_exit(void) {
 	l11 = snippet$labelled_exit();
 	for (;;) {
 		l12 = std_core$Iterator$next$$dispatch(l11);
-		if (!(l12.tag == 6u)) {
+		if (l12.tag != 6u) {
 			l1 = (int32_t) l12.payload.i;
 			l3 = vader_buffer_new((size_t) 21);
 			l4 = 0;
@@ -874,7 +874,7 @@ static vader_box_t snippet$$genstate_upto_stop$Iterator$next(void* self) {
 							l1 = 4;
 						}
 					} else {
-						if (!(l1 == 8)) {
+						if (l1 != 8) {
 							VADER_FIELD(snippet$$genstate_upto_stop, self, state) = -1;
 							t1 = (void*) &vader_data_0;
 							VADER_ARRAY_BIND(_a1_slotarr, t1)
@@ -959,7 +959,7 @@ static vader_box_t snippet$$genstate_until_negative$Iterator$next(void* self) {
 						VADER_WRITE_BARRIER((vader_struct_snippet$$genstate_until_negative_t*) self);
 						l1 = 12;
 					} else {
-						if (!(l1 == 14)) {
+						if (l1 != 14) {
 							VADER_FIELD(snippet$$genstate_until_negative, self, state) = -1;
 							t0 = (void*) &vader_data_0;
 							VADER_ARRAY_BIND(_a1_slotarr, t0)
@@ -1068,7 +1068,7 @@ static vader_box_t snippet$$genstate_grid_until$Iterator$next(void* self) {
 							VADER_FIELD(snippet$$genstate_grid_until, self, s2) = 0;
 							l1 = 7;
 						} else {
-							if (!(l1 == 15)) {
+							if (l1 != 15) {
 								VADER_FIELD(snippet$$genstate_grid_until, self, state) = -1;
 								t1 = (void*) &vader_data_0;
 								VADER_ARRAY_BIND(_a1_slotarr, t1)
@@ -1150,7 +1150,7 @@ static vader_box_t snippet$$genstate_relay$Iterator$next(void* self) {
 					VADER_FIELD(snippet$$genstate_relay, self, s1) = 0;
 					l1 = 5;
 				} else {
-					if (!(l1 == 13)) {
+					if (l1 != 13) {
 						VADER_FIELD(snippet$$genstate_relay, self, state) = -1;
 						t1 = (void*) &vader_data_0;
 						VADER_ARRAY_BIND(_a0_slotarr, t1)
@@ -1229,7 +1229,7 @@ static vader_box_t snippet$$genstate_counter$Iterator$next(void* self) {
 							l1 = 7;
 						}
 					} else {
-						if (!(l1 == 11)) {
+						if (l1 != 11) {
 							VADER_FIELD(snippet$$genstate_counter, self, state) = -1;
 							t1 = (void*) &vader_data_0;
 							VADER_ARRAY_BIND(_a1_slotarr, t1)
@@ -1307,7 +1307,7 @@ static vader_box_t snippet$$genstate_labelled_exit$Iterator$next(void* self) {
 							l1 = 7;
 						}
 					} else {
-						if (!(l1 == 11)) {
+						if (l1 != 11) {
 							VADER_FIELD(snippet$$genstate_labelled_exit, self, state) = -1;
 							t1 = (void*) &vader_data_0;
 							VADER_ARRAY_BIND(_a1_slotarr, t1)
@@ -1481,7 +1481,7 @@ static vader_box_t std_core$__gen_state_std_core_0$Iterator$next(void* self) {
 					VADER_FIELD(std_core$__gen_state_std_core_0, self, state) = 3;
 					return vader_box_i32(2u, l7);
 				}
-				if (!(l1 == 5)) {
+				if (l1 != 5) {
 					VADER_FIELD(std_core$__gen_state_std_core_0, self, state) = -1;
 					t1 = (void*) &vader_data_0;
 					VADER_ARRAY_BIND(_a1_slotarr, t1)

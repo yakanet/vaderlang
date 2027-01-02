@@ -154,7 +154,7 @@ static bool snippet$differs(vader_box_t u, vader_string_t t) {
 	vader_string_t l2;
 	if (u.tag == 4u) {
 		l2 = u.payload.s;
-		return !(t == l2);
+		return t != l2;
 	}
 	return !(false);
 }

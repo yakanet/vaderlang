@@ -2833,7 +2833,7 @@ static bool std_collections$put__snippet$Seat__bool(void* self, int32_t key, boo
 			VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__snippet_Seat__bool, self, index))
 			VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l6)
 			l7 = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l6);
-			if (!(l7 == 0)) {
+			if (l7 != 0) {
 				if (l7 == -1) {
 					if (first_tomb < 0) {
 						first_tomb = l6;
@@ -2922,7 +2922,7 @@ static bool std_collections$put__snippet$Seat__string(void* self, int32_t key, v
 			VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__snippet_Seat__string, self, index))
 			VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l6)
 			l7 = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l6);
-			if (!(l7 == 0)) {
+			if (l7 != 0) {
 				if (l7 == -1) {
 					if (first_tomb < 0) {
 						first_tomb = l6;
@@ -3013,7 +3013,7 @@ static bool std_collections$put__snippet$UserId__string(void* self, int64_t key,
 			VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__snippet_UserId__string, self, index))
 			VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l6)
 			l7 = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l6);
-			if (!(l7 == 0)) {
+			if (l7 != 0) {
 				if (l7 == -1) {
 					if (first_tomb < 0) {
 						first_tomb = l6;
@@ -3104,7 +3104,7 @@ static vader_box_t std_collections$get__snippet$Seat__string(void* self, int32_t
 		VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__snippet_Seat__string, self, index))
 		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l3)
 		slot = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l3);
-		if (!(slot == 0)) {
+		if (slot != 0) {
 			if (slot != -1) {
 				ei = vader_chk_sub(i64, (int64_t) (int32_t) slot, 1);
 				VADER_ARRAY_BIND(_a1_slotarr, VADER_FIELD(std_collections$Map__snippet_Seat__string, self, ekeys))
@@ -3147,7 +3147,7 @@ static vader_box_t std_collections$get__snippet$UserId__string(void* self, int64
 		VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__snippet_UserId__string, self, index))
 		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l3)
 		slot = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l3);
-		if (!(slot == 0)) {
+		if (slot != 0) {
 			if (slot != -1) {
 				ei = vader_chk_sub(i64, (int64_t) (int32_t) slot, 1);
 				VADER_ARRAY_BIND(_a1_slotarr, VADER_FIELD(std_collections$Map__snippet_UserId__string, self, ekeys))
@@ -3189,7 +3189,7 @@ static bool std_collections$contains_key__snippet$Seat__bool(void* self, int32_t
 		VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__snippet_Seat__bool, self, index))
 		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l3)
 		slot = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l3);
-		if (!(slot == 0)) {
+		if (slot != 0) {
 			if (slot != -1) {
 				ei = vader_chk_sub(i64, (int64_t) (int32_t) slot, 1);
 				VADER_ARRAY_BIND(_a1_slotarr, VADER_FIELD(std_collections$Map__snippet_Seat__bool, self, ekeys))

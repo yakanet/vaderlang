@@ -1645,7 +1645,7 @@ static void snippet$parse_int_match(void) {
 	if (l0.tag == 6u) {
 		std_console$println__string(20u);
 	} else {
-		if (!(l0.tag == 35u)) {
+		if (l0.tag != 35u) {
 			vader_unreachable("no arm matches");
 		}
 		std_console$println__string(21u);
@@ -1654,7 +1654,7 @@ static void snippet$parse_int_match(void) {
 	if (l0.tag == 6u) {
 		std_console$println__string(20u);
 	} else {
-		if (!(l0.tag == 35u)) {
+		if (l0.tag != 35u) {
 			vader_unreachable("no arm matches");
 		}
 		std_console$println__string(21u);
@@ -1663,7 +1663,7 @@ static void snippet$parse_int_match(void) {
 	if (l0.tag == 13u) {
 		std_console$println__string(24u);
 	} else {
-		if (!(l0.tag == 35u)) {
+		if (l0.tag != 35u) {
 			vader_unreachable("no arm matches");
 		}
 		std_console$println__string(25u);
@@ -1673,7 +1673,7 @@ static void snippet$parse_int_match(void) {
 		std_console$println__string(24u);
 		{ VADER_GC_LEAVE(); return; }
 	}
-	if (!(l0.tag == 35u)) {
+	if (l0.tag != 35u) {
 		vader_unreachable("no arm matches");
 	}
 	std_console$println__string(25u);
@@ -1682,7 +1682,7 @@ static void snippet$parse_int_match(void) {
 
 static int32_t snippet$unwrap(vader_box_t v) {
 	int32_t t0;
-	if (!(v.tag == 0u)) {
+	if (v.tag != 0u) {
 		t0 = (int32_t) v.payload.i;
 		return t0;
 	}
@@ -1691,7 +1691,7 @@ static int32_t snippet$unwrap(vader_box_t v) {
 
 static int64_t snippet$unwrap_i64(vader_box_t v) {
 	int64_t t0;
-	if (!(v.tag == 0u)) {
+	if (v.tag != 0u) {
 		t0 = (int64_t) v.payload.i;
 		return t0;
 	}
@@ -2481,7 +2481,7 @@ static void* std_core$scan_decimal(vader_string_t s) {
 			{ VADER_GC_LEAVE(); return vader_box_obj(0u, NULL).payload.obj; }
 		}
 	}
-	if (!(i != n)) {
+	if (i == n) {
 		VADER_NEW(std_core$DecimalParts, _a0_obj, 20u);
 		_a0_obj->f_w = w;
 		_a0_obj->f_q = q;
@@ -3318,7 +3318,7 @@ static uint64_t std_core$bits64(void* self, int32_t off) {
 	w0 = std_core$limb(self, l2);
 	l5 = vader_chk_add(i64, l2, 1);
 	l6 = std_core$limb(self, l5);
-	if (!(sh == 0)) {
+	if (sh != 0) {
 		l2 = vader_chk_add(i64, l2, 2);
 		l7 = std_core$limb(self, l2);
 		t1 = (int64_t) (int32_t) sh;
@@ -4531,7 +4531,7 @@ static bool std_collections$put__i32__i64(void* self, int32_t key, int64_t value
 			VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__i32__i64, self, index))
 			VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l6)
 			l7 = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l6);
-			if (!(l7 == 0)) {
+			if (l7 != 0) {
 				if (l7 == -1) {
 					if (first_tomb < 0) {
 						first_tomb = l6;
@@ -4619,7 +4619,7 @@ static bool std_collections$put__i64__i32(void* self, int64_t key, int32_t value
 			VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__i64__i32, self, index))
 			VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l6)
 			l7 = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l6);
-			if (!(l7 == 0)) {
+			if (l7 != 0) {
 				if (l7 == -1) {
 					if (first_tomb < 0) {
 						first_tomb = l6;
@@ -4705,7 +4705,7 @@ static vader_box_t std_collections$get__i32__i64(void* self, int32_t key) {
 		VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__i32__i64, self, index))
 		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l3)
 		slot = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l3);
-		if (!(slot == 0)) {
+		if (slot != 0) {
 			if (slot != -1) {
 				ei = vader_chk_sub(i64, (int64_t) (int32_t) slot, 1);
 				VADER_ARRAY_BIND(_a1_slotarr, VADER_FIELD(std_collections$Map__i32__i64, self, ekeys))
@@ -4745,7 +4745,7 @@ static vader_box_t std_collections$get__i64__i32(void* self, int64_t key) {
 		VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__i64__i32, self, index))
 		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l3)
 		slot = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l3);
-		if (!(slot == 0)) {
+		if (slot != 0) {
 			if (slot != -1) {
 				ei = vader_chk_sub(i64, (int64_t) (int32_t) slot, 1);
 				VADER_ARRAY_BIND(_a1_slotarr, VADER_FIELD(std_collections$Map__i64__i32, self, ekeys))
@@ -4995,7 +4995,7 @@ static void* std_numbers$rounded_for(void* d, void* f, int64_t places) {
 	if (VADER_FIELD(std_numbers$DecimalFormat, f, decimals).tag == 0u) {
 		VADER_GC_RETURN(void*, d);
 	}
-	if (!(VADER_FIELD(std_numbers$DecimalFormat, f, notation) == 1)) {
+	if (VADER_FIELD(std_numbers$DecimalFormat, f, notation) != 1) {
 		t0 = VADER_FIELD(std_numbers$DecimalDigits, d, point);
 		l3 = vader_chk_add(i64, t0, places);
 		t1 = std_numbers$round_at(d, l3);
@@ -5032,7 +5032,7 @@ static vader_string_t std_numbers$sign_text(bool negative, uint8_t mode) {
 	if (negative) {
 		return 46u;
 	}
-	if (!(mode == 1)) {
+	if (mode != 1) {
 		return 0u;
 	}
 	return 48u;
@@ -5045,7 +5045,7 @@ static vader_string_t std_numbers$notation_text(void* d, void* f, int64_t places
 	vader_string_t t0 = 0;
 	void* gc_roots[5] = { &d, &f, &l3, &l4, &t0 };
 	VADER_GC_ENTER(.nraw = 2u, .natoms = 3u);
-	if (!(VADER_FIELD(std_numbers$DecimalFormat, f, notation) == 1)) {
+	if (VADER_FIELD(std_numbers$DecimalFormat, f, notation) != 1) {
 		l3 = std_numbers$integer_digits(d);
 		l4 = VADER_FIELD(std_numbers$DecimalFormat, f, separator);
 		l5 = VADER_FIELD(std_numbers$DecimalFormat, f, group);
@@ -5248,7 +5248,7 @@ static void* std_numbers$round_at(void* d, int64_t keep) {
 				VADER_ARRAY_CHECK_INDEX(_a2_slotarr, l3)
 				t1 = vader_array_read_u8(_a2_slotarr, VADER_ARRAY_AT(_a2_slotarr, l3), 14u);
 				t2 = (uint8_t) t1.payload.i;
-				if (!(t2 == 57)) {
+				if (t2 != 57) {
 					break;
 				}
 				l3 = vader_chk_sub(i64, l3, 1);
@@ -5350,7 +5350,7 @@ static int64_t std_numbers$exponent_value(vader_string_t text) {
 	VADER_ARRAY_CHECK_INDEX(_a1_slotarr, 0)
 	t0 = vader_array_read_u8(_a1_slotarr, VADER_ARRAY_AT(_a1_slotarr, 0), 14u);
 	t1 = (uint8_t) t0.payload.i;
-	if (!(t1 == 45)) {
+	if (t1 != 45) {
 		VADER_GC_RETURN(int64_t, value);
 	}
 	t3 = vader_chk_neg(i64, value);
@@ -5396,7 +5396,7 @@ static vader_string_t std_numbers$with_point(vader_string_t whole, vader_string_
 	void* gc_roots[4] = { &whole, &fraction, &padded, &t0 };
 	VADER_GC_ENTER(.natoms = 4u);
 	padded = std_string$pad_end(fraction, places, 48u);
-	if (!(padded == 0u)) {
+	if (padded != 0u) {
 		t0 = concat_3(whole, 53u, padded);
 		VADER_GC_RETURN(vader_string_t, t0);
 	}
@@ -5509,7 +5509,7 @@ static void* std_numbers$trimmed(vader_string_t digits, int64_t point) {
 			VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l3)
 			t0 = vader_array_read_u8(_a0_slotarr, VADER_ARRAY_AT(_a0_slotarr, l3), 14u);
 			t1 = (uint8_t) t0.payload.i;
-			if (!(t1 == 48)) {
+			if (t1 != 48) {
 				break;
 			}
 			l3 = vader_chk_add(i64, l3, 1);
@@ -5524,12 +5524,12 @@ static void* std_numbers$trimmed(vader_string_t digits, int64_t point) {
 		VADER_ARRAY_CHECK_INDEX(_a1_slotarr, l5)
 		t0 = vader_array_read_u8(_a1_slotarr, VADER_ARRAY_AT(_a1_slotarr, l5), 14u);
 		t1 = (uint8_t) t0.payload.i;
-		if (!(t1 == 48)) {
+		if (t1 != 48) {
 			break;
 		}
 		l4 = vader_chk_sub(i64, l4, 1);
 	}
-	if (!(l3 == l4)) {
+	if (l3 != l4) {
 		l6 = vader_string_byte_slice(digits, l3, l4);
 		l3 = vader_chk_sub(i64, point, l3);
 		VADER_NEW(std_numbers$DecimalDigits, _a2_obj, 32u);
@@ -5702,7 +5702,7 @@ static vader_box_t std_string$parse_int(vader_string_t s) {
 	if (negative) {
 		VADER_GC_RETURN(vader_box_t, vader_box_i64(6u, below));
 	}
-	if (!(below == INT64_MIN)) {
+	if (below != INT64_MIN) {
 		t2 = vader_chk_neg(i64, below);
 		VADER_GC_RETURN(vader_box_t, vader_box_i64(6u, t2));
 	}
@@ -5766,7 +5766,7 @@ static void* std_string$cut_at(vader_string_t s, vader_box_t at, vader_string_t 
 	void* t0 = NULL;
 	void* gc_roots[6] = { &at, &t0, &s, &sep, &l4, &l6 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 1u, .natoms = 4u);
-	if (!(at.tag == 0u)) {
+	if (at.tag != 0u) {
 		l3 = (int64_t) at.payload.i;
 		l4 = vader_string_byte_slice(s, 0, l3);
 		l3 = (int64_t) at.payload.i;

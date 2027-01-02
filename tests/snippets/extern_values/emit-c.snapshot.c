@@ -933,7 +933,7 @@ static void snippet$extern_pointer_cells_typed(void) {
 		VADER_ARRAY_BIND(_a1_slotarr, l0)
 		VADER_ARRAY_CHECK_INDEX(_a1_slotarr, l3)
 		t0 = vader_array_box_slots(_a1_slotarr->buf)[VADER_ARRAY_AT(_a1_slotarr, l3)];
-		if (!(t0.tag == 0u)) {
+		if (t0.tag != 0u) {
 			filled = vader_chk_add(i32, filled, 1);
 		}
 		l3 = l3 + 1;

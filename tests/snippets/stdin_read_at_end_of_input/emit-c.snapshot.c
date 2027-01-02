@@ -411,7 +411,7 @@ static vader_box_t std_console$read_stdin_to_end(void) {
 		}
 		break;
 	}
-	if (!(VADER_FIELD(std_io$IOError, chunk$3, kind) == 13)) {
+	if (VADER_FIELD(std_io$IOError, chunk$3, kind) != 13) {
 		VADER_GC_RETURN(vader_box_t, vader_ref_box(chunk$3));
 	}
 	t0 = vader_host_std_core$Runtime$bytes_to_string(out);
@@ -590,7 +590,7 @@ static int64_t std_io$descriptor_word(vader_box_t d) {
 			if_res = (int64_t) (void*) t2;
 		}
 	} else {
-		if (!(d.tag == 17u)) {
+		if (d.tag != 17u) {
 			vader_unreachable("no arm matches");
 		}
 		t3 = (uint64_t) d.payload.i;
@@ -687,7 +687,7 @@ static uint8_t std_io$errno_kind(int32_t e) {
 	if (e == 24) {
 		return (uint8_t) 20;
 	}
-	if (!(e == 23)) {
+	if (e != 23) {
 		return (uint8_t) 0;
 	}
 	return (uint8_t) 20;
@@ -738,7 +738,7 @@ static vader_string_t std_io$describe_io_error_kind(uint8_t kind, vader_string_t
 	} else if (kind == 20) {
 		if_res = 27u;
 	} else {
-		if (!(kind == 0)) {
+		if (kind != 0) {
 			vader_unreachable("no arm matches");
 		}
 		if_res = fallback;

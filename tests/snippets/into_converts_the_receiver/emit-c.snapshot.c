@@ -352,7 +352,7 @@ static int32_t snippet$main(void) {
 	out = _a3_arr;
 	for (;;) {
 		l3 = std_core$Iterator$next$$dispatch(l2);
-		if (!(l3.tag == 10u)) {
+		if (l3.tag != 10u) {
 			t3 = (int32_t) l3.payload.i;
 			x = __lambda_snippet_1(t3);
 			vader_array_push_scalar(out, vader_box_string(4u, x));
@@ -398,7 +398,7 @@ static int32_t snippet$main(void) {
 	i = 0;
 	for (;;) {
 		t4 = std_core$Iterator$next$$dispatch(l2);
-		if (!(t4.tag == 10u)) {
+		if (t4.tag != 10u) {
 			total = vader_chk_add(i64, total, 1);
 			i = vader_chk_add(i64, i, 1);
 			if (i >= n) break;
@@ -459,7 +459,7 @@ static vader_box_t snippet$__gen_state_snippet_0$Iterator$next(void* self) {
 					VADER_FIELD(snippet$__gen_state_snippet_0, self, s4) = l8;
 					l1 = 4;
 				} else {
-					if (!(l1 == 6)) {
+					if (l1 != 6) {
 						VADER_FIELD(snippet$__gen_state_snippet_0, self, state) = -1;
 						t1 = (void*) &vader_data_0;
 						VADER_ARRAY_BIND(_a1_slotarr, t1)
@@ -905,7 +905,7 @@ static void* std_collections$__gen_state_std_collections_0$Iterator$next(void* s
 					VADER_FIELD(std_collections$__gen_state_std_collections_0, self, s4) = l12;
 					l1 = 2;
 				} else {
-					if (!(l1 == 6)) {
+					if (l1 != 6) {
 						VADER_FIELD(std_collections$__gen_state_std_collections_0, self, state) = -1;
 						t2 = (void*) &vader_data_0;
 						VADER_ARRAY_BIND(_a3_slotarr, t2)
@@ -1069,7 +1069,7 @@ static bool std_collections$put__string__i32(void* self, vader_string_t key, int
 			VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__string__i32, self, index))
 			VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l6)
 			l7 = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l6);
-			if (!(l7 == 0)) {
+			if (l7 != 0) {
 				if (l7 == -1) {
 					if (first_tomb < 0) {
 						first_tomb = l6;
@@ -1235,7 +1235,7 @@ static int64_t std_iter$count__i32(vader_box_t it) {
 	l2 = it;
 	for (;;) {
 		t0 = std_core$Iterator$next$$dispatch(l2);
-		if (!(t0.tag == 10u)) {
+		if (t0.tag != 10u) {
 			total = vader_chk_add(i64, total, 1);
 			VADER_POLL()
 			continue;

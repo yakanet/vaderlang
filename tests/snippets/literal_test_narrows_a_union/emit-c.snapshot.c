@@ -1041,7 +1041,7 @@ static vader_string_t snippet$arm(vader_box_t v) {
 			} else if (v.tag == 8u) {
 				if_res = 13u;
 			} else {
-				if (!(v.tag == 0u)) {
+				if (v.tag != 0u) {
 					vader_unreachable("no arm matches");
 				}
 				if_res = 14u;

@@ -868,7 +868,7 @@ static void snippet$skip_two(void) {
 	void* gc_roots[2] = { &l1, &t0 };
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 1u);
 	x = 1;
-	if (!(x == 2)) {
+	if (x != 2) {
 		l1 = vader_buffer_new((size_t) 25);
 		l2 = 0;
 		l2 = std_core$write_string_at(l1, l2, 1u);
@@ -878,7 +878,7 @@ static void snippet$skip_two(void) {
 		std_console$println__string(t0);
 	}
 	x = 2;
-	if (!(x == 2)) {
+	if (x != 2) {
 		l1 = vader_buffer_new((size_t) 25);
 		l2 = 0;
 		l2 = std_core$write_string_at(l1, l2, 1u);
@@ -1040,7 +1040,7 @@ static void snippet$headed(void) {
 	VADER_ARRAY_SLOT(int32_t, _a0_arr, 0u) = (int32_t) 1;
 	l0 = _a0_arr;
 	l1 = snippet$bump(0);
-	if (!(l1 == 1)) {
+	if (l1 != 1) {
 		l2 = vader_buffer_new((size_t) 27);
 		l3 = 0;
 		l3 = std_core$write_string_at(l2, l3, 7u);
@@ -1056,7 +1056,7 @@ static void snippet$headed(void) {
 		VADER_ARRAY_CHECK_INDEX(_a1_slotarr, l4)
 		t1 = VADER_ARRAY_SLOT(int32_t, _a1_slotarr, l4);
 		l1 = snippet$bump(t1);
-		if (!(l1 == 1)) {
+		if (l1 != 1) {
 			l2 = vader_buffer_new((size_t) 27);
 			l5 = 0;
 			l5 = std_core$write_string_at(l2, l5, 7u);

@@ -379,7 +379,7 @@ emit_op :: fn(s: FnState, pc: i32, op: Bc.Op) -> void {
         is Bc.Loop                  -> emit_open_scope(s, pc, .Loop)
         is Bc.Branch                -> emit_branch(s, pc, false)
         is Bc.BranchIf              -> emit_branch(s, pc, true)
-        is Bc.BoolNot               -> push_unop(s, "!", .Bool)
+        is Bc.BoolNot               -> push_expr(s, .Bool, negation(operand_as(s, pop(s), .Bool)))
         is Bc.StructNew             -> emit_struct_new(s, op)
         is Bc.StructGet             -> emit_struct_get(s, op)
         is Bc.StructSet             -> emit_struct_set(s, op)

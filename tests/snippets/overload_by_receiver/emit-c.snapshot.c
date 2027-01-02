@@ -170,7 +170,7 @@ static int32_t snippet$main(void) {
 
 static int32_t snippet$pick__i32(vader_box_t x, int32_t d) {
 	int32_t t0;
-	if (!(x.tag == 0u)) {
+	if (x.tag != 0u) {
 		t0 = (int32_t) x.payload.i;
 		return t0;
 	}
@@ -179,7 +179,7 @@ static int32_t snippet$pick__i32(vader_box_t x, int32_t d) {
 
 static int32_t snippet$pick__i32_1(vader_box_t x, int32_t d) {
 	int32_t t0;
-	if (!(x.tag == 6u)) {
+	if (x.tag != 6u) {
 		t0 = (int32_t) x.payload.i;
 		return t0;
 	}

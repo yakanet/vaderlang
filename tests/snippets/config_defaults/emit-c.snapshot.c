@@ -117,7 +117,7 @@ static vader_box_t snippet$setting(vader_string_t key) {
 	if (key == 1u) {
 		return vader_box_i32(4u, 80);
 	}
-	if (!(key == 2u)) {
+	if (key != 2u) {
 		return vader_box_obj(0u, NULL);
 	}
 	return vader_box_i32(4u, 25);

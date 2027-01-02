@@ -1233,7 +1233,7 @@ static void std_task$started$keep(void) {
 	void* gc_roots[1] = { &t1 };
 	VADER_GC_ENTER(.nraw = 1u);
 	t0 = __atomic_load_n(&vader_global$std_task$started$state, __ATOMIC_ACQUIRE);
-	if (!(t0 == 2)) {
+	if (t0 != 2) {
 		t1 = std_task$started$singleton();
 		vader_global$std_task$started$instance = t1;
 		__atomic_store_n(&vader_global$std_task$started$state, 2, __ATOMIC_RELEASE);
@@ -1261,7 +1261,7 @@ static void std_task$send__i32(void* channel, int32_t message) {
 		vader_unreachable("a no-return call returned");
 	} else {
 		l3 = vader_host_std_core$Runtime$channel_await_room__std_task_Channel_i32_(channel);
-		if (!(l3 == -1)) {
+		if (l3 != -1) {
 			std_task$put__i32(channel, l3, message);
 			{ VADER_GC_LEAVE(); return; }
 		}
@@ -1278,7 +1278,7 @@ static vader_box_t std_task$receive__i32(void* channel) {
 	void* gc_roots[2] = { &channel, &t1 };
 	VADER_GC_ENTER(.nraw = 2u);
 	place = vader_host_std_core$Runtime$channel_await_message__std_task_Channel_i32_(channel);
-	if (!(place == -1)) {
+	if (place != -1) {
 		t0 = std_task$taken_at__i32(channel, place);
 		VADER_GC_RETURN(vader_box_t, vader_box_i32(2u, t0));
 	}
@@ -1647,7 +1647,7 @@ static void std_task$end__Any(void* task) {
 		VADER_ARRAY_CHECK_INDEX(_a2_slotarr, l4)
 		l2 = vader_array_ref_load_obj(_a2_slotarr->buf, VADER_ARRAY_AT(_a2_slotarr, l4));
 		l5 = VADER_FIELD(std_task$Waiter, l2, group);
-		if (!(l5 == NULL)) {
+		if (l5 != NULL) {
 			l6 = l5;
 			l7 = VADER_FIELD(std_task$Waiter, l2, index);
 			l8 = VADER_FIELD(std_task$Waiter, l2, thread);
@@ -1696,7 +1696,7 @@ static void std_task$end__void(void* task) {
 		VADER_ARRAY_CHECK_INDEX(_a2_slotarr, l4)
 		l2 = vader_array_ref_load_obj(_a2_slotarr->buf, VADER_ARRAY_AT(_a2_slotarr, l4));
 		l5 = VADER_FIELD(std_task$Waiter, l2, group);
-		if (!(l5 == NULL)) {
+		if (l5 != NULL) {
 			l6 = l5;
 			l7 = VADER_FIELD(std_task$Waiter, l2, index);
 			l8 = VADER_FIELD(std_task$Waiter, l2, thread);
@@ -1782,7 +1782,7 @@ static vader_box_t std_task$outcome__void(void* task) {
 	vader_box_t t1;
 	void* t2;
 	t0 = vader_array_length(VADER_FIELD(std_task$Task__void, task, result));
-	if (!(t0 == 0)) {
+	if (t0 != 0) {
 		VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_task$Task__void, task, result))
 		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, 0)
 		t1 = vader_array_box_slots(_a0_slotarr->buf)[VADER_ARRAY_AT(_a0_slotarr, 0)];
@@ -1972,7 +1972,7 @@ static bool std_runtime_scheduler$take_gate(void* gate, int64_t me) {
 	t1 = _a1_closure;
 	vader_defer_push(vader_ref_box(t1));
 	t2 = VADER_FIELD(std_runtime_scheduler$InitGate, gate, owner);
-	if (!(t2 == me)) {
+	if (t2 != me) {
 		std_runtime_scheduler$await_gate(gate, me);
 		std_runtime_scheduler$hold_gate(gate, me);
 		vader_defer_pop_exec(1u);

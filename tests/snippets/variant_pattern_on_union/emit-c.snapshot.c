@@ -226,7 +226,7 @@ static vader_string_t snippet$or_text(vader_box_t c) {
 		t2 = std_core$finish_buffer(l3, l4);
 		VADER_GC_RETURN(vader_string_t, t2);
 	}
-	if (!(c.tag == 6u)) {
+	if (c.tag != 6u) {
 		vader_unreachable("no arm matches");
 	}
 	t2 = c.payload.s;

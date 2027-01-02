@@ -1070,7 +1070,7 @@ static vader_box_t semver$validate_sections(void* sections) {
 	void* gc_roots[7] = { &l1, &pre_error, &t1, &sections, &l3, &t0, &l2 };
 	VADER_GC_ENTER(.nrefs = 3u, .nraw = 3u, .natoms = 1u);
 	l1 = VADER_FIELD(semver$VersionSections, sections, prerelease);
-	if (!(l1.tag == 0u)) {
+	if (l1.tag != 0u) {
 		l2 = l1.payload.s;
 		l3 = (void*) &vader_fn_static_semver$validate_prerelease_id;
 		l1 = semver$validate_identifiers(l2, l3);
@@ -1263,7 +1263,7 @@ static void* semver$parse_clause(vader_string_t s) {
 		VADER_POLL()
 	}
 	t0 = vader_array_length(terms);
-	if (!(t0 == 0)) {
+	if (t0 != 0) {
 		VADER_NEW(semver$RangeClause, _a11_obj, 21u);
 		_a11_obj->f_terms = terms;
 		t1 = _a11_obj;
@@ -2115,7 +2115,7 @@ static void* semver$bounded(void* lo, void* upper) {
 	void* t0 = NULL;
 	void* gc_roots[5] = { &lo, &upper, &l2, &l3, &t0 };
 	VADER_GC_ENTER(.nraw = 5u);
-	if (!(upper == NULL)) {
+	if (upper != NULL) {
 		VADER_NEW(semver$RangeTerm, _a0_obj, 26u);
 		_a0_obj->f_op = (uint8_t) 4;
 		_a0_obj->f_version = lo;
@@ -2195,7 +2195,7 @@ static void* semver$caret_upper(void* p) {
 		t1 = semver$bump_major(maj);
 		VADER_GC_RETURN(void*, t1);
 	}
-	if (!(min != 0)) {
+	if (min == 0) {
 		t1 = semver$bump_patch(pat);
 		VADER_GC_RETURN(void*, t1);
 	}
@@ -2496,7 +2496,7 @@ static bool semver$term_satisfies(void* t, void* v) {
 	if (l4 == 3) {
 		VADER_GC_RETURN(bool, cmp > 0);
 	}
-	if (!(l4 == 4)) {
+	if (l4 != 4) {
 		vader_unreachable("no arm matches");
 	}
 	VADER_GC_RETURN(bool, cmp >= 0);
@@ -2540,10 +2540,10 @@ static int32_t semver$compare_id(vader_string_t a, vader_string_t b) {
 					}
 					{ VADER_GC_LEAVE(); return 1; }
 				}
-				if (!(l6.tag == 15u)) {
+				if (l6.tag != 15u) {
 					vader_unreachable("no arm matches");
 				}
-			} else if (!(l4.tag == 15u)) {
+			} else if (l4.tag != 15u) {
 				vader_unreachable("no arm matches");
 			}
 			l8 = (int64_t) vader_string_byte_len(a);
@@ -2765,7 +2765,7 @@ static void* std_string$cut_at(vader_string_t s, vader_box_t at, vader_string_t 
 	void* t0 = NULL;
 	void* gc_roots[6] = { &at, &t0, &s, &sep, &l4, &l6 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 1u, .natoms = 4u);
-	if (!(at.tag == 0u)) {
+	if (at.tag != 0u) {
 		l3 = (int64_t) at.payload.i;
 		l4 = vader_string_byte_slice(s, 0, l3);
 		l3 = (int64_t) at.payload.i;
@@ -2860,7 +2860,7 @@ static vader_box_t std_string$parse_int(vader_string_t s) {
 	if (negative) {
 		VADER_GC_RETURN(vader_box_t, vader_box_i64(6u, below));
 	}
-	if (!(below == INT64_MIN)) {
+	if (below != INT64_MIN) {
 		t2 = vader_chk_neg(i64, below);
 		VADER_GC_RETURN(vader_box_t, vader_box_i64(6u, t2));
 	}
@@ -2873,7 +2873,7 @@ static vader_box_t std_string$parse_int(vader_string_t s) {
 static bool std_string$contains_char(vader_string_t s, uint32_t c) {
 	vader_box_t t0;
 	t0 = std_string$index_of(s, c, 0);
-	return !(t0.tag == 0u);
+	return t0.tag != 0u;
 }
 
 static bool std_string$starts_with(vader_string_t s, vader_string_t prefix) {

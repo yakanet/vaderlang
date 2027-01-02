@@ -1087,7 +1087,7 @@ static int32_t snippet$main(void) {
 	t0 = (void*) &vader_data_1;
 	VADER_ARRAY_BIND(_a4_slotarr, t0)
 	t0 = vader_array_ref_load_obj(_a4_slotarr->buf, VADER_ARRAY_AT(_a4_slotarr, 0));
-	if (!(t0 == NULL)) {
+	if (t0 != NULL) {
 		l2 = vader_buffer_new((size_t) 27);
 		l1 = 0;
 		l1 = std_core$write_string_at(l2, l1, 5u);
@@ -1126,7 +1126,7 @@ static int32_t snippet$main(void) {
 	t0 = (void*) &vader_data_4;
 	VADER_ARRAY_BIND(_a8_slotarr, t0)
 	t0 = vader_array_ref_load_obj(_a8_slotarr->buf, VADER_ARRAY_AT(_a8_slotarr, 0));
-	if (!(VADER_FIELD(snippet$Slot, t0, hour).tag == 0u)) {
+	if (VADER_FIELD(snippet$Slot, t0, hour).tag != 0u) {
 		t0 = (void*) &vader_data_4;
 		VADER_ARRAY_BIND(_a9_slotarr, t0)
 		t0 = vader_array_ref_load_obj(_a9_slotarr->buf, VADER_ARRAY_AT(_a9_slotarr, 0));

@@ -170,7 +170,7 @@ static uint8_t snippet$east_of_greenwich(void* r) {
 
 static uint8_t snippet$wrapped(uint8_t h) {
 	int32_t t0;
-	if (!(h == 23)) {
+	if (h != 23) {
 		t0 = vader_chk_add(u8, h, 1);
 		return (uint8_t) (int32_t) t0;
 	}

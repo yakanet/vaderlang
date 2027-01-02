@@ -487,7 +487,7 @@ static void snippet$c_struct_lent_result(void) {
 	kept = _a1_arr;
 	for (;;) {
 		l3 = snippet$entry_next(cursor);
-		if (!(l3 == NULL)) {
+		if (l3 != NULL) {
 			l2 = l3;
 			vader_array_push_ref(kept, l2);
 			VADER_POLL()
@@ -718,7 +718,7 @@ static int32_t snippet$c_resource_taken_back(void) {
 	l1 = snippet$counter_open(20);
 	rc = VADER_FIELD(__Tuple_2_fabc84b830a60796, l1, _0);
 	l1 = VADER_FIELD(__Tuple_2_fabc84b830a60796, l1, _1);
-	if (!(l1 == NULL)) {
+	if (l1 != NULL) {
 		l5 = vader_buffer_new((size_t) 51);
 		l2 = 0;
 		l2 = std_core$write_string_at(l5, l2, 14u);
@@ -879,7 +879,7 @@ static vader_string_t snippet$make_greeting(vader_string_t name) {
 	void* gc_roots[3] = { &returned, &name, &copied };
 	VADER_GC_ENTER(.nrefs = 1u, .natoms = 2u);
 	returned = vader_host_snippet$make_greeting$extern_import(name);
-	if (!(returned.tag == 0u)) {
+	if (returned.tag != 0u) {
 		t0 = (void*) (intptr_t) returned.payload.i;
 		t1 = (int64_t) (void*) t0;
 		copied = vader_host___c_string_at(t1);
@@ -919,7 +919,7 @@ static vader_string_t snippet$name_of(int32_t key) {
 	void* gc_roots[2] = { &returned, &copied };
 	VADER_GC_ENTER(.nrefs = 1u, .natoms = 1u);
 	returned = vader_host_snippet$name_of$extern_import(key);
-	if (!(returned.tag == 0u)) {
+	if (returned.tag != 0u) {
 		t0 = (void*) (intptr_t) returned.payload.i;
 		t1 = (int64_t) (void*) t0;
 		copied = vader_host___c_string_at(t1);

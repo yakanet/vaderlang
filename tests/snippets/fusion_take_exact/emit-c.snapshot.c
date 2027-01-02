@@ -345,7 +345,7 @@ static void snippet$counting(int64_t n) {
 	l10 = std_iter$take__i32(t3, n);
 	for (;;) {
 		t2 = std_core$Iterator$next$$dispatch(l10);
-		if (!(t2.tag == 10u)) {
+		if (t2.tag != 10u) {
 			VADER_POLL()
 			continue;
 		}
@@ -451,7 +451,7 @@ static void snippet$through_flat_map(void) {
 	l14 = std_iter$take__i32(t2, 4);
 	for (;;) {
 		l15 = std_core$Iterator$next$$dispatch(l14);
-		if (!(l15.tag == 10u)) {
+		if (l15.tag != 10u) {
 			v = (int32_t) l15.payload.i;
 			l1 = vader_buffer_new((size_t) 21);
 			l2 = 0;
@@ -524,7 +524,7 @@ static void snippet$from_a_generator(void) {
 	l10 = std_iter$take__i32(t1, 2);
 	for (;;) {
 		l11 = std_core$Iterator$next$$dispatch(l10);
-		if (!(l11.tag == 10u)) {
+		if (l11.tag != 10u) {
 			l2 = (int32_t) l11.payload.i;
 			l3 = vader_buffer_new((size_t) 26);
 			l0 = 0;
@@ -612,7 +612,7 @@ static vader_box_t snippet$$genstate_produced$Iterator$next(void* self) {
 					std_console$println__string(t1);
 					l1 = 4;
 				} else {
-					if (!(l1 == 6)) {
+					if (l1 != 6) {
 						VADER_FIELD(snippet$$genstate_produced, self, state) = -1;
 						t2 = (void*) &vader_data_0;
 						VADER_ARRAY_BIND(_a0_slotarr, t2)
@@ -787,7 +787,7 @@ static vader_box_t std_core$__gen_state_std_core_0$Iterator$next(void* self) {
 					VADER_FIELD(std_core$__gen_state_std_core_0, self, state) = 3;
 					return vader_box_i32(3u, l7);
 				}
-				if (!(l1 == 5)) {
+				if (l1 != 5) {
 					VADER_FIELD(std_core$__gen_state_std_core_0, self, state) = -1;
 					t1 = (void*) &vader_data_0;
 					VADER_ARRAY_BIND(_a1_slotarr, t1)
@@ -994,7 +994,7 @@ static vader_box_t std_iter$__gen_state_std_iter_2$Iterator$next(void* self) {
 					VADER_WRITE_BARRIER((vader_struct_std_iter$__gen_state_std_iter_2_t*) self);
 					l1 = 14;
 				} else {
-					if (!(l1 == 16)) {
+					if (l1 != 16) {
 						VADER_FIELD(std_iter$__gen_state_std_iter_2, self, state) = -1;
 						t3 = (void*) &vader_data_0;
 						VADER_ARRAY_BIND(_a2_slotarr, t3)
@@ -1093,7 +1093,7 @@ static vader_box_t std_iter$__gen_state_std_iter_0$Iterator$next(void* self) {
 					VADER_WRITE_BARRIER((vader_struct_std_iter$__gen_state_std_iter_0_t*) self);
 					l1 = 9;
 				} else {
-					if (!(l1 == 11)) {
+					if (l1 != 11) {
 						VADER_FIELD(std_iter$__gen_state_std_iter_0, self, state) = -1;
 						t2 = (void*) &vader_data_0;
 						VADER_ARRAY_BIND(_a1_slotarr, t2)
@@ -1223,7 +1223,7 @@ static vader_box_t std_iter$__gen_state_std_iter_1$Iterator$next(void* self) {
 						t1 = vader_array_ref_load_obj(_a0_slotarr->buf, VADER_ARRAY_AT(_a0_slotarr, 0));
 						VADER_GC_RETURN(vader_box_t, vader_ref_box(t1));
 					}
-					if (!(l1 == 19)) {
+					if (l1 != 19) {
 						VADER_FIELD(std_iter$__gen_state_std_iter_1, self, state) = -1;
 						t1 = (void*) &vader_data_0;
 						VADER_ARRAY_BIND(_a1_slotarr, t1)

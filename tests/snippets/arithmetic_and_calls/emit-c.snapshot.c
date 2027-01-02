@@ -425,7 +425,7 @@ static bool snippet$past_one(int32_t x) {
 	if (x == 0) {
 		return !(true);
 	}
-	return !(x == 1);
+	return x != 1;
 }
 
 static bool snippet$not_both(bool a, bool b) {

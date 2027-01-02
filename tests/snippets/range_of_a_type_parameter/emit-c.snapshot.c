@@ -238,7 +238,7 @@ static int64_t snippet$stored__i64(int64_t lo, int64_t hi) {
 	total = 0;
 	for (;;) {
 		l4 = std_core$Range$Iterator$next__i64(l3);
-		if (!(l4.tag == 10u)) {
+		if (l4.tag != 10u) {
 			x = (int64_t) l4.payload.i;
 			total = vader_chk_add(i64, total, x);
 			continue;
@@ -267,7 +267,7 @@ static int64_t snippet$stored__u8(uint8_t lo, uint8_t hi) {
 	l2 = 0;
 	for (;;) {
 		l6 = std_core$Range$Iterator$next__i64(l5);
-		if (!(l6.tag == 10u)) {
+		if (l6.tag != 10u) {
 			l3 = (int64_t) l6.payload.i;
 			l2 = vader_chk_add(i64, l2, l3);
 			continue;

@@ -258,7 +258,7 @@ static int32_t snippet$effort(void* a) {
 }
 
 static bool snippet$has_name(vader_box_t name) {
-	return !(name.tag == 0u);
+	return name.tag != 0u;
 }
 
 static vader_string_t snippet$greet(vader_box_t name) {

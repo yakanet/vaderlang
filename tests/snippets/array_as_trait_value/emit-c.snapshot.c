@@ -958,7 +958,7 @@ static vader_string_t snippet$render(vader_box_t d) {
 	vader_string_t t0 = 0;
 	void* gc_roots[2] = { &d, &t0 };
 	VADER_GC_ENTER(.nrefs = 1u, .natoms = 1u);
-	if (!(d.tag == 0u)) {
+	if (d.tag != 0u) {
 		t0 = std_core$Display$to_string$$dispatch(d);
 		VADER_GC_RETURN(vader_string_t, t0);
 	}

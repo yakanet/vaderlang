@@ -710,7 +710,7 @@ static vader_string_t snippet$Weather$std_core$Display$to_string(uint8_t self) {
 	if (self == 0) {
 		return 25u;
 	}
-	if (!(self == 1)) {
+	if (self != 1) {
 		vader_unreachable("no arm matches");
 	}
 	return 26u;
@@ -879,7 +879,7 @@ static void snippet$print_first_difference__snippet_Point(void* a, void* b) {
 	}
 	l2 = VADER_FIELD(snippet$Point, a, y);
 	l3 = VADER_FIELD(snippet$Point, b, y);
-	if (!(l2 != l3)) {
+	if (l2 == l3) {
 		std_console$println__string(37u);
 		{ VADER_GC_LEAVE(); return; }
 	}
@@ -913,7 +913,7 @@ static void snippet$print_first_difference__snippet_Trip(void* a, void* b) {
 	VADER_GC_ENTER(.nraw = 3u, .natoms = 3u);
 	l2 = VADER_FIELD(snippet$Trip, a, length);
 	l3 = VADER_FIELD(snippet$Trip, b, length);
-	if (!(l2 == l3)) {
+	if (l2 != l3) {
 		l4 = snippet$Meters$std_core$Display$to_string(VADER_FIELD(snippet$Trip, a, length));
 		l5 = snippet$Meters$std_core$Display$to_string(VADER_FIELD(snippet$Trip, b, length));
 		t0 = concat_4(38u, l4, 36u, l5);
@@ -931,7 +931,7 @@ static void snippet$print_first_difference__snippet_Trip(void* a, void* b) {
 	}
 	l6 = VADER_FIELD(snippet$Trip, a, start);
 	l7 = VADER_FIELD(snippet$Trip, b, start);
-	if (!(l6 != l7)) {
+	if (l6 == l7) {
 		std_console$println__string(37u);
 		{ VADER_GC_LEAVE(); return; }
 	}

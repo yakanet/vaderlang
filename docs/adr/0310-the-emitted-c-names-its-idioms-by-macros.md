@@ -25,6 +25,9 @@ Reading better must cost nothing: neither in speed, nor in the size of the binar
   elsewhere, and in a call to a foreign function, which may be variadic.
 - **The gate is the object file.** A change that only makes the C read better gives the same
   object, byte for byte, with `-O3` and with `-O0`.
+- **One exception: `a != b` for `!(a == b)`.** The C compiler swaps the two branches of the
+  `if`, so the code of a few functions moves. The benchmarks compile to the same code, and the
+  compiler runs as fast. `!(a < b)` stays: `a >= b` is not its opposite on a NaN.
 
 ## Consequences
 
@@ -36,8 +39,6 @@ Reading better must cost nothing: neither in speed, nor in the size of the binar
 
 - **Inline functions of the runtime.** One that loaded an array element changed the machine
   code, in an optimised build too.
-- **`a != b` for `!(a == b)`.** The C compiler swaps the two branches of the `if`: the code is
-  as good, but it is not the same.
 - **Typed locals** (`Item* found` rather than `void* found`). The collector writes the roots
   through a `void**`: the C compiler may assume that a `T*` is not written that way, and keep
   the old address of an object that moved.

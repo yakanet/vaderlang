@@ -1611,7 +1611,7 @@ static void snippet$array_from_user_mul(void) {
 	vader_array_push_i32(l0, 1);
 	vader_array_t* _a4_arr = vader_array_fill(23u, (int64_t) 2, VADER_ARRAY_KIND_U8, 24u, vader_box_i32(2u, 200));
 	l0 = _a4_arr;
-	if (!(l0 == NULL)) {
+	if (l0 != NULL) {
 		l1 = vader_buffer_new((size_t) 20);
 		l2 = 0;
 		VADER_ARRAY_BIND(_a5_slotarr, l0)

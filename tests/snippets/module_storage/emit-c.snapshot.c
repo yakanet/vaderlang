@@ -338,7 +338,7 @@ static void* snippet$counts(void) {
 		VADER_GC_RETURN(void*, t1);
 	}
 	t0 = vader_global$snippet$counts$state;
-	if (!(t0 == 1)) {
+	if (t0 != 1) {
 		vader_global$snippet$counts$state = 1;
 		t1 = snippet$counts$singleton();
 		vader_global$snippet$counts$instance = t1;
@@ -362,7 +362,7 @@ static void* snippet$slots(void) {
 		VADER_GC_RETURN(void*, t1);
 	}
 	t0 = vader_global$snippet$slots$state;
-	if (!(t0 == 1)) {
+	if (t0 != 1) {
 		vader_global$snippet$slots$state = 1;
 		t1 = snippet$slots$singleton();
 		vader_global$snippet$slots$instance = t1;
@@ -386,7 +386,7 @@ static void* snippet$flags(void) {
 		VADER_GC_RETURN(void*, t1);
 	}
 	t0 = vader_global$snippet$flags$state;
-	if (!(t0 == 1)) {
+	if (t0 != 1) {
 		vader_global$snippet$flags$state = 1;
 		t1 = snippet$flags$singleton();
 		vader_global$snippet$flags$instance = t1;
@@ -410,7 +410,7 @@ static void* snippet$queue(void) {
 		VADER_GC_RETURN(void*, t1);
 	}
 	t0 = vader_global$snippet$queue$state;
-	if (!(t0 == 1)) {
+	if (t0 != 1) {
 		vader_global$snippet$queue$state = 1;
 		t1 = snippet$queue$singleton();
 		vader_global$snippet$queue$instance = t1;

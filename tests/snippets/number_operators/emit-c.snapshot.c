@@ -1453,7 +1453,7 @@ static void snippet$float_ieee_equality(void) {
 	}
 	l6 = std_core$write_bool(l13, l6, l7);
 	l6 = std_core$write_string_at(l13, l6, 1u);
-	l7 = !(VADER_FIELD(snippet$Nullable, l5, v).tag == 0u);
+	l7 = VADER_FIELD(snippet$Nullable, l5, v).tag != 0u;
 	l6 = std_core$write_bool(l13, l6, l7);
 	t0 = std_core$finish_buffer(l13, l6);
 	std_console$println__string(t0);

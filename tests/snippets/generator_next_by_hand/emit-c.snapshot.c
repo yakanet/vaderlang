@@ -267,7 +267,7 @@ static int32_t snippet$main(void) {
 	l1 = vader_ref_box(l0);
 	for (;;) {
 		l2 = std_core$Iterator$next$$dispatch(l1);
-		if (!(l2.tag == 5u)) {
+		if (l2.tag != 5u) {
 			l5 = (int64_t) l2.payload.i;
 			l6 = vader_buffer_new((size_t) 25);
 			l7 = 0;
@@ -357,7 +357,7 @@ static vader_box_t snippet$$genstate_count_to$Iterator$next(void* self) {
 					VADER_FIELD(snippet$$genstate_count_to, self, state) = 3;
 					return vader_box_i64(2u, l5);
 				}
-				if (!(l1 == 5)) {
+				if (l1 != 5) {
 					VADER_FIELD(snippet$$genstate_count_to, self, state) = -1;
 					t1 = (void*) &vader_data_0;
 					VADER_ARRAY_BIND(_a0_slotarr, t1)
@@ -414,7 +414,7 @@ static vader_box_t snippet$__gen_state_snippet_3$Iterator$next(void* self) {
 			VADER_FIELD(snippet$__gen_state_snippet_3, self, state) = 0;
 			return vader_box_i32(7u, l2);
 		}
-		if (!(l1 == 2)) {
+		if (l1 != 2) {
 			VADER_FIELD(snippet$__gen_state_snippet_3, self, state) = -1;
 			t0 = (void*) &vader_data_0;
 			VADER_ARRAY_BIND(_a0_slotarr, t0)
@@ -456,7 +456,7 @@ static vader_box_t snippet$__gen_state_snippet_4$Iterator$next(void* self) {
 			VADER_FIELD(snippet$__gen_state_snippet_4, self, state) = 0;
 			return vader_box_string(6u, l2);
 		}
-		if (!(l1 == 2)) {
+		if (l1 != 2) {
 			VADER_FIELD(snippet$__gen_state_snippet_4, self, state) = -1;
 			t0 = (void*) &vader_data_0;
 			VADER_ARRAY_BIND(_a0_slotarr, t0)
@@ -480,7 +480,7 @@ static int32_t snippet$steps__i32(int32_t x) {
 	count = 0;
 	for (;;) {
 		t0 = std_core$Iterator$next$$dispatch(vader_ref_box(it));
-		if (!(t0.tag == 5u)) {
+		if (t0.tag != 5u) {
 			count = vader_chk_add(i32, count, 1);
 			VADER_POLL()
 			continue;
@@ -501,7 +501,7 @@ static int32_t snippet$steps__string(vader_string_t x) {
 	count = 0;
 	for (;;) {
 		t0 = std_core$Iterator$next$$dispatch(vader_ref_box(it));
-		if (!(t0.tag == 5u)) {
+		if (t0.tag != 5u) {
 			count = vader_chk_add(i32, count, 1);
 			VADER_POLL()
 			continue;
@@ -759,7 +759,7 @@ static vader_box_t std_iter$__gen_state_std_iter_0$Iterator$next(void* self) {
 					VADER_WRITE_BARRIER((vader_struct_std_iter$__gen_state_std_iter_0_t*) self);
 					l1 = 9;
 				} else {
-					if (!(l1 == 11)) {
+					if (l1 != 11) {
 						VADER_FIELD(std_iter$__gen_state_std_iter_0, self, state) = -1;
 						t2 = (void*) &vader_data_0;
 						VADER_ARRAY_BIND(_a1_slotarr, t2)

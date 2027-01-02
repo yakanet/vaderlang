@@ -329,7 +329,7 @@ negated :: fn(statement: CIf, end_label: string) -> CIf | null {
         return null
     }
     return CIf {
-        .condition = CUnary { .operator = "!", .operand = statement.condition },
+        .condition = negation(statement.condition),
         .then_block = else_block,
         .end_label,
     }

@@ -352,7 +352,7 @@ static void* snippet$fib$$layer(void) {
 		VADER_GC_RETURN(void*, t1);
 	}
 	t0 = vader_global$snippet$fib$$layer$state;
-	if (!(t0 == 1)) {
+	if (t0 != 1) {
 		vader_global$snippet$fib$$layer$state = 1;
 		t1 = snippet$fib$$layer$singleton();
 		vader_global$snippet$fib$$layer$instance = t1;
@@ -397,7 +397,7 @@ static void* snippet$add$$layer(void) {
 		VADER_GC_RETURN(void*, t1);
 	}
 	t0 = vader_global$snippet$add$$layer$state;
-	if (!(t0 == 1)) {
+	if (t0 != 1) {
 		vader_global$snippet$add$$layer$state = 1;
 		t1 = snippet$add$$layer$singleton();
 		vader_global$snippet$add$$layer$instance = t1;

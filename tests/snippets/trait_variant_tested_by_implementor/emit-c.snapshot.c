@@ -178,7 +178,7 @@ static vader_string_t snippet$arm(vader_box_t x) {
 	} else if (x.tag == 3u) {
 		l1 = x.payload.s;
 	} else {
-		if (!(x.tag == 0u)) {
+		if (x.tag != 0u) {
 			vader_unreachable("no arm matches");
 		}
 		l1 = 5u;
@@ -196,7 +196,7 @@ static vader_box_t snippet$found(int32_t n) {
 		t0 = _a0_obj;
 		VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 	}
-	if (!(n == 1)) {
+	if (n != 1) {
 		{ VADER_GC_LEAVE(); return vader_box_obj(0u, NULL); }
 	}
 	VADER_NEW(snippet$Other, _a1_obj, 4u);

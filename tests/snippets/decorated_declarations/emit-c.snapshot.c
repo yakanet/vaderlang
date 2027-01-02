@@ -438,7 +438,7 @@ static vader_string_t snippet$Side$std_core$Display$to_string(uint8_t self) {
 	if (self == 0) {
 		return 23u;
 	}
-	if (!(self == 1)) {
+	if (self != 1) {
 		vader_unreachable("no arm matches");
 	}
 	return 24u;

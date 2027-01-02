@@ -906,7 +906,7 @@ static vader_string_t snippet$describe(vader_box_t r) {
 		t2 = concat_2(t1, 1u);
 		VADER_GC_RETURN(vader_string_t, t2);
 	}
-	if (!(r.tag == 4u)) {
+	if (r.tag != 4u) {
 		vader_unreachable("no arm matches");
 	}
 	l1 = r.payload.s;
@@ -927,7 +927,7 @@ static vader_string_t snippet$annotate(vader_box_t r) {
 		t2 = concat_2(t1, 1u);
 		VADER_GC_RETURN(vader_string_t, t2);
 	}
-	if (!(r.tag == 8u)) {
+	if (r.tag != 8u) {
 		vader_unreachable("no arm matches");
 	}
 	l1 = r.payload.s;
@@ -1078,7 +1078,7 @@ static vader_string_t snippet$name(uint8_t k) {
 	if (k == 0) {
 		return 13u;
 	}
-	if (!(k == 1)) {
+	if (k != 1) {
 		vader_unreachable("no arm matches");
 	}
 	return 14u;

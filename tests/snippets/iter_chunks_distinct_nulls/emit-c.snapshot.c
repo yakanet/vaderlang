@@ -419,7 +419,7 @@ static int32_t snippet$main(void) {
 	t2 = _a2_arr;
 	l9 = std_core$$array$Into$into__i32(t2);
 	l1 = 2;
-	if (!(l1 == 0)) {
+	if (l1 != 0) {
 		if (l1 < 1024) {
 			l2 = l1;
 		} else {
@@ -429,7 +429,7 @@ static int32_t snippet$main(void) {
 		l0 = _a3_arr;
 		for (;;) {
 			l10 = std_core$Iterator$next$$dispatch(l9);
-			if (!(l10.tag == 20u)) {
+			if (l10.tag != 20u) {
 				x = (int32_t) l10.payload.i;
 				vader_array_push_i32(l0, x);
 				t3 = vader_array_length(l0);
@@ -514,7 +514,7 @@ static int32_t snippet$main(void) {
 	l9 = std_iter$distinct__string(t0);
 	for (;;) {
 		l10 = std_core$Iterator$next$$dispatch(l9);
-		if (!(l10.tag == 20u)) {
+		if (l10.tag != 20u) {
 			l5 = l10.payload.s;
 			t1 = concat_2(13u, l5);
 			std_console$println__string(t1);
@@ -536,7 +536,7 @@ static int32_t snippet$main(void) {
 		VADER_ARRAY_BIND(_a10_slotarr, l7)
 		VADER_ARRAY_CHECK_INDEX(_a10_slotarr, l2)
 		l9 = vader_array_box_slots(_a10_slotarr->buf)[VADER_ARRAY_AT(_a10_slotarr, l2)];
-		if (!(l9.tag == 0u)) {
+		if (l9.tag != 0u) {
 			x = (int32_t) l9.payload.i;
 			l13 = vader_buffer_new((size_t) 29);
 			l3 = 0;
@@ -554,7 +554,7 @@ static int32_t snippet$main(void) {
 	l9 = std_iter$filter_not_null__i32(t0);
 	for (;;) {
 		l10 = std_core$Iterator$next$$dispatch(l9);
-		if (!(l10.tag == 20u)) {
+		if (l10.tag != 20u) {
 			x = (int32_t) l10.payload.i;
 			l0 = vader_buffer_new((size_t) 34);
 			l1 = 0;
@@ -873,7 +873,7 @@ static vader_box_t std_core$__gen_state_std_core_0$Iterator$next(void* self) {
 					VADER_FIELD(std_core$__gen_state_std_core_0, self, state) = 3;
 					return vader_box_i32(2u, l7);
 				}
-				if (!(l1 == 5)) {
+				if (l1 != 5) {
 					VADER_FIELD(std_core$__gen_state_std_core_0, self, state) = -1;
 					t1 = (void*) &vader_data_0;
 					VADER_ARRAY_BIND(_a1_slotarr, t1)
@@ -935,7 +935,7 @@ static vader_box_t std_core$__gen_state_std_core_1$Iterator$next(void* self) {
 					VADER_FIELD(std_core$__gen_state_std_core_1, self, state) = 3;
 					return vader_box_string(3u, l7);
 				}
-				if (!(l1 == 5)) {
+				if (l1 != 5) {
 					VADER_FIELD(std_core$__gen_state_std_core_1, self, state) = -1;
 					t2 = (void*) &vader_data_0;
 					VADER_ARRAY_BIND(_a1_slotarr, t2)
@@ -995,7 +995,7 @@ static vader_box_t std_core$__gen_state_std_core_2$Iterator$next(void* self) {
 					VADER_FIELD(std_core$__gen_state_std_core_2, self, state) = 3;
 					return l7;
 				}
-				if (!(l1 == 5)) {
+				if (l1 != 5) {
 					VADER_FIELD(std_core$__gen_state_std_core_2, self, state) = -1;
 					t1 = (void*) &vader_data_0;
 					VADER_ARRAY_BIND(_a1_slotarr, t1)
@@ -1278,7 +1278,7 @@ static void* std_iter$__gen_state_std_iter_0$Iterator$next(void* self) {
 							t1 = vader_array_ref_load_obj(_a2_slotarr->buf, VADER_ARRAY_AT(_a2_slotarr, 0));
 							VADER_GC_RETURN(void*, t1);
 						}
-						if (!(l1 == 20)) {
+						if (l1 != 20) {
 							VADER_FIELD(std_iter$__gen_state_std_iter_0, self, state) = -1;
 							t1 = (void*) &vader_data_0;
 							VADER_ARRAY_BIND(_a3_slotarr, t1)
@@ -1398,7 +1398,7 @@ static vader_box_t std_iter$__gen_state_std_iter_1$Iterator$next(void* self) {
 					VADER_WRITE_BARRIER((vader_struct_std_iter$__gen_state_std_iter_1_t*) self);
 					l1 = 2;
 				} else {
-					if (!(l1 == 14)) {
+					if (l1 != 14) {
 						VADER_FIELD(std_iter$__gen_state_std_iter_1, self, state) = -1;
 						t1 = (void*) &vader_data_0;
 						VADER_ARRAY_BIND(_a0_slotarr, t1)
@@ -1500,7 +1500,7 @@ static vader_box_t std_iter$__gen_state_std_iter_2$Iterator$next(void* self) {
 					VADER_WRITE_BARRIER((vader_struct_std_iter$__gen_state_std_iter_2_t*) self);
 					l1 = 11;
 				} else {
-					if (!(l1 == 13)) {
+					if (l1 != 13) {
 						VADER_FIELD(std_iter$__gen_state_std_iter_2, self, state) = -1;
 						t0 = (void*) &vader_data_0;
 						VADER_ARRAY_BIND(_a0_slotarr, t0)
@@ -1777,7 +1777,7 @@ static bool std_collections$put__i32__bool(void* self, int32_t key, bool value) 
 			VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__i32__bool, self, index))
 			VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l6)
 			l7 = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l6);
-			if (!(l7 == 0)) {
+			if (l7 != 0) {
 				if (l7 == -1) {
 					if (first_tomb < 0) {
 						first_tomb = l6;
@@ -1867,7 +1867,7 @@ static bool std_collections$put__string__bool(void* self, vader_string_t key, bo
 			VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__string__bool, self, index))
 			VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l6)
 			l7 = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l6);
-			if (!(l7 == 0)) {
+			if (l7 != 0) {
 				if (l7 == -1) {
 					if (first_tomb < 0) {
 						first_tomb = l6;

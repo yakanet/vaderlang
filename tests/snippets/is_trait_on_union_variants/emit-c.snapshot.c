@@ -909,7 +909,7 @@ static vader_string_t snippet$kind(vader_box_t x) {
 	if (x.tag == 3u || x.tag == 4u || (x.tag == 33u || x.tag == 4u || x.tag == 6u || x.tag == 12u) || x.tag == 5u || x.tag == 8u) {
 		return 1u;
 	}
-	if (!(x.tag == 7u)) {
+	if (x.tag != 7u) {
 		vader_unreachable("no arm matches");
 	}
 	return 2u;
@@ -970,7 +970,7 @@ static vader_string_t snippet$hashable(vader_box_t v) {
 	if (v.tag == 37u || v.tag == 4u || v.tag == 12u || v.tag == 8u) {
 		{ VADER_GC_LEAVE(); return 5u; }
 	}
-	if (!(v.tag == 7u)) {
+	if (v.tag != 7u) {
 		vader_unreachable("no arm matches");
 	}
 	l1 = vader_buffer_new((size_t) 26);
@@ -998,7 +998,7 @@ static vader_string_t snippet$shown(void* v) {
 }
 
 static vader_string_t snippet$shown_points(vader_box_t v) {
-	if (!(v.tag == 8u)) {
+	if (v.tag != 8u) {
 		return 7u;
 	}
 	return 6u;

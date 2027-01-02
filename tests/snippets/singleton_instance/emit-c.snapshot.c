@@ -189,7 +189,7 @@ static void* snippet$counter(void) {
 		VADER_GC_RETURN(void*, t1);
 	}
 	t0 = vader_global$snippet$counter$state;
-	if (!(t0 == 1)) {
+	if (t0 != 1) {
 		vader_global$snippet$counter$state = 1;
 		t1 = snippet$counter$singleton();
 		vader_global$snippet$counter$instance = t1;
@@ -213,7 +213,7 @@ static void* snippet$log(void) {
 		VADER_GC_RETURN(void*, t1);
 	}
 	t0 = vader_global$snippet$log$state;
-	if (!(t0 == 1)) {
+	if (t0 != 1) {
 		vader_global$snippet$log$state = 1;
 		t1 = snippet$log$singleton();
 		vader_global$snippet$log$instance = t1;
@@ -237,7 +237,7 @@ static void* snippet$start(void) {
 		VADER_GC_RETURN(void*, t1);
 	}
 	t0 = vader_global$snippet$start$state;
-	if (!(t0 == 1)) {
+	if (t0 != 1) {
 		vader_global$snippet$start$state = 1;
 		t1 = snippet$start$singleton();
 		vader_global$snippet$start$instance = t1;
@@ -259,7 +259,7 @@ static vader_string_t snippet$greeting(void) {
 		return t1;
 	}
 	t0 = vader_global$snippet$greeting$state;
-	if (!(t0 == 1)) {
+	if (t0 != 1) {
 		vader_global$snippet$greeting$state = 1;
 		t1 = snippet$greeting$singleton();
 		vader_global$snippet$greeting$instance = t1;
@@ -281,7 +281,7 @@ static bool snippet$probed(void) {
 		VADER_GC_RETURN(bool, t1);
 	}
 	t0 = vader_global$snippet$probed$state;
-	if (!(t0 == 1)) {
+	if (t0 != 1) {
 		vader_global$snippet$probed$state = 1;
 		t1 = snippet$probed$singleton();
 		vader_global$snippet$probed$instance = t1;
@@ -302,7 +302,7 @@ static void snippet$announce(void) {
 		{ VADER_GC_LEAVE(); return; }
 	}
 	t0 = vader_global$snippet$announce$state;
-	if (!(t0 == 1)) {
+	if (t0 != 1) {
 		vader_global$snippet$announce$state = 1;
 		snippet$announce$singleton();
 		vader_global$snippet$announce$state = 2;

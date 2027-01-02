@@ -460,7 +460,7 @@ static int32_t snippet$main(void) {
 		l15 = vader_box_obj(0u, NULL).payload.obj;
 	} end_391: ;
 	l2 = l15;
-	if (!(l2 == NULL)) {
+	if (l2 != NULL) {
 		l3 = vader_buffer_new((size_t) 53);
 		l5 = 0;
 		l5 = std_core$write_string_at(l3, l5, 9u);
@@ -497,7 +497,7 @@ static int32_t snippet$main(void) {
 		_a22_obj->f__1 = l9;
 		t0 = _a22_obj;
 		x$17 = snippet$product(t0);
-		if (!(x$17 == 10)) {
+		if (x$17 != 10) {
 			if (x$17 > 15) break;
 			l7 = vader_chk_add(i32, l7, x$17);
 		}
@@ -814,7 +814,7 @@ static void* std_iter$__gen_state_std_iter_0$Iterator$next(void* self) {
 					VADER_FIELD(std_iter$__gen_state_std_iter_0, self, s3) = 0;
 					l1 = 2;
 				} else {
-					if (!(l1 == 6)) {
+					if (l1 != 6) {
 						VADER_FIELD(std_iter$__gen_state_std_iter_0, self, state) = -1;
 						t1 = (void*) &vader_data_0;
 						VADER_ARRAY_BIND(_a3_slotarr, t1)

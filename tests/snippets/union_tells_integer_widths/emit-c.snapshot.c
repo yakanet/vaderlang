@@ -111,21 +111,21 @@ static int32_t snippet$tag(vader_box_t x) {
 	if (x.tag == 5u) {
 		return 1;
 	}
-	if (!(x.tag == 4u)) {
+	if (x.tag != 4u) {
 		return 3;
 	}
 	return 2;
 }
 
 static vader_string_t snippet$wide_first(vader_box_t x) {
-	if (!(x.tag == 4u)) {
+	if (x.tag != 4u) {
 		return 2u;
 	}
 	return 1u;
 }
 
 static vader_string_t snippet$float_kind(vader_box_t x) {
-	if (!(x.tag == 9u)) {
+	if (x.tag != 9u) {
 		return 4u;
 	}
 	return 3u;

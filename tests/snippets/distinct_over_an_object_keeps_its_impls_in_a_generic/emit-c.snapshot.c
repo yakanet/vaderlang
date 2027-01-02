@@ -3978,7 +3978,7 @@ static bool std_collections$put__AnyObject__i32(void* self, void* key, int32_t v
 			VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__AnyObject__i32, self, index))
 			VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l6)
 			l7 = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l6);
-			if (!(l7 == 0)) {
+			if (l7 != 0) {
 				if (l7 == -1) {
 					if (first_tomb < 0) {
 						first_tomb = l6;
@@ -4070,7 +4070,7 @@ static bool std_collections$put__snippet$ByX__bool(void* self, void* key, bool v
 			VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__snippet_ByX__bool, self, index))
 			VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l6)
 			l7 = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l6);
-			if (!(l7 == 0)) {
+			if (l7 != 0) {
 				if (l7 == -1) {
 					if (first_tomb < 0) {
 						first_tomb = l6;
@@ -4162,7 +4162,7 @@ static bool std_collections$put__snippet$ByX__i32(void* self, void* key, int32_t
 			VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__snippet_ByX__i32, self, index))
 			VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l6)
 			l7 = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l6);
-			if (!(l7 == 0)) {
+			if (l7 != 0) {
 				if (l7 == -1) {
 					if (first_tomb < 0) {
 						first_tomb = l6;
@@ -4254,7 +4254,7 @@ static bool std_collections$put__snippet$ByY__i32(void* self, void* key, int32_t
 			VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__snippet_ByY__i32, self, index))
 			VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l6)
 			l7 = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l6);
-			if (!(l7 == 0)) {
+			if (l7 != 0) {
 				if (l7 == -1) {
 					if (first_tomb < 0) {
 						first_tomb = l6;
@@ -4346,7 +4346,7 @@ static bool std_collections$put__snippet$First__i32(void* self, void* key, int32
 			VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__snippet_First__i32, self, index))
 			VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l6)
 			l7 = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l6);
-			if (!(l7 == 0)) {
+			if (l7 != 0) {
 				if (l7 == -1) {
 					if (first_tomb < 0) {
 						first_tomb = l6;
@@ -4438,7 +4438,7 @@ static bool std_collections$put__snippet$Loose__i32(void* self, void* key, int32
 			VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__snippet_Loose__i32, self, index))
 			VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l6)
 			l7 = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l6);
-			if (!(l7 == 0)) {
+			if (l7 != 0) {
 				if (l7 == -1) {
 					if (first_tomb < 0) {
 						first_tomb = l6;
@@ -4530,7 +4530,7 @@ static bool std_collections$put__snippet$Names__i32(void* self, void* key, int32
 			VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__snippet_Names__i32, self, index))
 			VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l6)
 			l7 = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l6);
-			if (!(l7 == 0)) {
+			if (l7 != 0) {
 				if (l7 == -1) {
 					if (first_tomb < 0) {
 						first_tomb = l6;
@@ -4620,7 +4620,7 @@ static vader_box_t std_collections$get__AnyObject__i32(void* self, void* key) {
 		VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__AnyObject__i32, self, index))
 		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l3)
 		slot = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l3);
-		if (!(slot == 0)) {
+		if (slot != 0) {
 			if (slot != -1) {
 				ei = vader_chk_sub(i64, (int64_t) (int32_t) slot, 1);
 				VADER_ARRAY_BIND(_a1_slotarr, VADER_FIELD(std_collections$Map__AnyObject__i32, self, ekeys))
@@ -4663,7 +4663,7 @@ static vader_box_t std_collections$get__snippet$ByX__i32(void* self, void* key) 
 		VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__snippet_ByX__i32, self, index))
 		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l3)
 		slot = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l3);
-		if (!(slot == 0)) {
+		if (slot != 0) {
 			if (slot != -1) {
 				ei = vader_chk_sub(i64, (int64_t) (int32_t) slot, 1);
 				VADER_ARRAY_BIND(_a1_slotarr, VADER_FIELD(std_collections$Map__snippet_ByX__i32, self, ekeys))
@@ -4706,7 +4706,7 @@ static vader_box_t std_collections$get__snippet$ByY__i32(void* self, void* key) 
 		VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__snippet_ByY__i32, self, index))
 		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l3)
 		slot = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l3);
-		if (!(slot == 0)) {
+		if (slot != 0) {
 			if (slot != -1) {
 				ei = vader_chk_sub(i64, (int64_t) (int32_t) slot, 1);
 				VADER_ARRAY_BIND(_a1_slotarr, VADER_FIELD(std_collections$Map__snippet_ByY__i32, self, ekeys))
@@ -4749,7 +4749,7 @@ static vader_box_t std_collections$get__snippet$First__i32(void* self, void* key
 		VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__snippet_First__i32, self, index))
 		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l3)
 		slot = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l3);
-		if (!(slot == 0)) {
+		if (slot != 0) {
 			if (slot != -1) {
 				ei = vader_chk_sub(i64, (int64_t) (int32_t) slot, 1);
 				VADER_ARRAY_BIND(_a1_slotarr, VADER_FIELD(std_collections$Map__snippet_First__i32, self, ekeys))
@@ -4792,7 +4792,7 @@ static vader_box_t std_collections$get__snippet$Loose__i32(void* self, void* key
 		VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__snippet_Loose__i32, self, index))
 		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l3)
 		slot = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l3);
-		if (!(slot == 0)) {
+		if (slot != 0) {
 			if (slot != -1) {
 				ei = vader_chk_sub(i64, (int64_t) (int32_t) slot, 1);
 				VADER_ARRAY_BIND(_a1_slotarr, VADER_FIELD(std_collections$Map__snippet_Loose__i32, self, ekeys))
@@ -4835,7 +4835,7 @@ static vader_box_t std_collections$get__snippet$Names__i32(void* self, void* key
 		VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(std_collections$Map__snippet_Names__i32, self, index))
 		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l3)
 		slot = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, l3);
-		if (!(slot == 0)) {
+		if (slot != 0) {
 			if (slot != -1) {
 				ei = vader_chk_sub(i64, (int64_t) (int32_t) slot, 1);
 				VADER_ARRAY_BIND(_a1_slotarr, VADER_FIELD(std_collections$Map__snippet_Names__i32, self, ekeys))

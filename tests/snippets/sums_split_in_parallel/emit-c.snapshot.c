@@ -1383,7 +1383,7 @@ static vader_box_t snippet$digit(vader_string_t text) {
 	void* t0 = NULL;
 	void* gc_roots[2] = { &t0, &text };
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 1u);
-	if (!(text == 1u)) {
+	if (text != 1u) {
 		VADER_NEW(snippet$ParseError, _a0_obj, 6u);
 		_a0_obj->f_text = text;
 		t0 = _a0_obj;

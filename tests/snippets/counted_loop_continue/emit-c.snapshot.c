@@ -574,7 +574,7 @@ static void snippet$generator_continue(void) {
 	l0 = snippet$evens(6);
 	for (;;) {
 		l1 = std_core$Iterator$next$$dispatch(l0);
-		if (!(l1.tag == 8u)) {
+		if (l1.tag != 8u) {
 			x = (int32_t) l1.payload.i;
 			l3 = vader_buffer_new((size_t) 30);
 			l4 = 0;
@@ -675,7 +675,7 @@ static vader_box_t snippet$$genstate_evens$Iterator$next(void* self) {
 						l1 = 4;
 					}
 				} else {
-					if (!(l1 == 8)) {
+					if (l1 != 8) {
 						VADER_FIELD(snippet$$genstate_evens, self, state) = -1;
 						t2 = (void*) &vader_data_0;
 						VADER_ARRAY_BIND(_a0_slotarr, t2)

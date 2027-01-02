@@ -502,7 +502,7 @@ static void snippet$joiner$keep(void) {
 	void* gc_roots[1] = { &t1 };
 	VADER_GC_ENTER(.nraw = 1u);
 	t0 = __atomic_load_n(&vader_global$snippet$joiner$state, __ATOMIC_ACQUIRE);
-	if (!(t0 == 2)) {
+	if (t0 != 2) {
 		t1 = snippet$joiner$singleton();
 		vader_global$snippet$joiner$instance = t1;
 		__atomic_store_n(&vader_global$snippet$joiner$state, 2, __ATOMIC_RELEASE);
@@ -883,7 +883,7 @@ static bool std_runtime_scheduler$take_gate(void* gate, int64_t me) {
 	t1 = _a1_closure;
 	vader_defer_push(vader_ref_box(t1));
 	t2 = VADER_FIELD(std_runtime_scheduler$InitGate, gate, owner);
-	if (!(t2 == me)) {
+	if (t2 != me) {
 		std_runtime_scheduler$await_gate(gate, me);
 		std_runtime_scheduler$hold_gate(gate, me);
 		vader_defer_pop_exec(1u);

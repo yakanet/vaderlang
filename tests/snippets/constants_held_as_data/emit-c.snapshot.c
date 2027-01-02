@@ -926,7 +926,7 @@ static vader_string_t snippet$describe(void* item) {
 	int32_t t1;
 	void* gc_roots[4] = { &item, &l1, &l5, &t0 };
 	VADER_GC_ENTER(.nraw = 2u, .natoms = 2u);
-	if (!(VADER_FIELD(snippet$Item, item, parent).tag == 0u)) {
+	if (VADER_FIELD(snippet$Item, item, parent).tag != 0u) {
 		l4 = VADER_FIELD(snippet$Item, item, code);
 		l5 = VADER_FIELD(snippet$Item, item, parent).payload.s;
 		l2 = (int64_t) vader_string_byte_len(l5);

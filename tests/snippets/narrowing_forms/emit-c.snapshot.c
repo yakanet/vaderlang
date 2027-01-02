@@ -458,7 +458,7 @@ static void snippet$const_narrowed_by_null_check(void) {
 
 static int32_t snippet$unwrap(void* b) {
 	int32_t t0;
-	if (!(b == NULL)) {
+	if (b != NULL) {
 		t0 = VADER_FIELD(snippet$Box, b, v);
 		return t0;
 	}
@@ -470,7 +470,7 @@ static int32_t snippet$unwrap_logged(void* b) {
 	int32_t t0;
 	void* gc_roots[1] = { &b };
 	VADER_GC_ENTER(.nraw = 1u);
-	if (!(b == NULL)) {
+	if (b != NULL) {
 		t0 = VADER_FIELD(snippet$Box, b, v);
 		VADER_GC_RETURN(int32_t, t0);
 	}
@@ -746,7 +746,7 @@ static void* snippet$deferred(vader_box_t p) {
 		t0 = _a1_closure;
 		VADER_GC_RETURN(void*, t0);
 	}
-	if (!(p.tag == 6u)) {
+	if (p.tag != 6u) {
 		vader_unreachable("no arm matches");
 	}
 	VADER_NEW(__lambda_env_snippet_1, _a2_obj, 30u);
@@ -782,7 +782,7 @@ static int32_t snippet$mixed(vader_box_t p) {
 		t2 = (int32_t) t1.payload.i;
 		VADER_GC_RETURN(int32_t, t2);
 	}
-	if (!(p.tag == 6u)) {
+	if (p.tag != 6u) {
 		vader_unreachable("no arm matches");
 	}
 	VADER_NEW(__lambda_env_snippet_5, _a3_obj, 32u);
