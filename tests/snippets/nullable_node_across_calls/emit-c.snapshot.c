@@ -102,10 +102,7 @@ static void* snippet$cons(int32_t head, void* tail) {
 	void* t0 = NULL;
 	void* gc_roots[2] = { &tail, &t0 };
 	VADER_GC_ENTER(.nraw = 2u);
-	VADER_NEW(snippet$Node, _a0_obj, 4u);
-	_a0_obj->f_value = head;
-	_a0_obj->f_next = tail;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Node, 4u, new->f_value = head, new->f_next = tail);
 	VADER_GC_RETURN(void*, t0);
 }
 

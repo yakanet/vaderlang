@@ -993,10 +993,9 @@ static void* snippet$lookup(int32_t key) {
 	VADER_ARRAY_BIND(_a1_slotarr, out1)
 	VADER_ARRAY_CHECK_INDEX(_a1_slotarr, 0)
 	l3 = vader_array_box_slots(_a1_slotarr->buf)[VADER_ARRAY_AT(_a1_slotarr, 0)];
-	VADER_NEW(__Tuple_i32_Union_CPointer_null__35beb17d, _a2_obj, 5u);
-	_a2_obj->f__0 = returned;
-	_a2_obj->f__1 = l3;
-	t0 = _a2_obj;
+	VADER_NEW(t0, __Tuple_i32_Union_CPointer_null__35beb17d, 5u,
+		new->f__0 = returned,
+		new->f__1 = l3);
 	VADER_GC_RETURN(void*, t0);
 }
 

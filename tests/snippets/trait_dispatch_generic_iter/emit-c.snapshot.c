@@ -152,14 +152,8 @@ static int32_t snippet$main(void) {
 	vader_string_t t1 = 0;
 	void* gc_roots[4] = { &l0, &o, &l2, &t1 };
 	VADER_GC_ENTER(.nraw = 3u, .natoms = 1u);
-	VADER_NEW(snippet$Repeat__i32, _a0_obj, 4u);
-	_a0_obj->f_value = 7;
-	_a0_obj->f_remaining = 3;
-	l0 = _a0_obj;
-	VADER_NEW(snippet$Once__i32, _a1_obj, 7u);
-	_a1_obj->f_value = 100;
-	_a1_obj->f_yielded = false;
-	o = _a1_obj;
+	VADER_NEW(l0, snippet$Repeat__i32, 4u, new->f_value = 7, new->f_remaining = 3);
+	VADER_NEW(o, snippet$Once__i32, 7u, new->f_value = 100, new->f_yielded = false);
 	l2 = vader_buffer_new((size_t) 27);
 	l3 = 0;
 	l3 = std_core$write_string_at(l2, l3, 1u);

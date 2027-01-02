@@ -132,20 +132,14 @@ static void* snippet$pick(int32_t n) {
 	void* gc_roots[1] = { &t0 };
 	VADER_GC_ENTER(.nraw = 1u);
 	if (n == 0) {
-		VADER_NEW(snippet$Dog, _a0_obj, 6u);
-		_a0_obj->f_name = 1u;
-		t0 = _a0_obj;
+		VADER_NEW(t0, snippet$Dog, 6u, new->f_name = 1u);
 		VADER_GC_RETURN(void*, t0);
 	}
 	if (n != 1) {
-		VADER_NEW(snippet$Bird, _a1_obj, 4u);
-		_a1_obj->f_name = 3u;
-		t0 = _a1_obj;
+		VADER_NEW(t0, snippet$Bird, 4u, new->f_name = 3u);
 		VADER_GC_RETURN(void*, t0);
 	}
-	VADER_NEW(snippet$Cat, _a2_obj, 5u);
-	_a2_obj->f_name = 2u;
-	t0 = _a2_obj;
+	VADER_NEW(t0, snippet$Cat, 5u, new->f_name = 2u);
 	VADER_GC_RETURN(void*, t0);
 }
 

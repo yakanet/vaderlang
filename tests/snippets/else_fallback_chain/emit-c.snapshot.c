@@ -149,11 +149,7 @@ static vader_box_t snippet$open_thing(int32_t n) {
 		t0 = std_core$finish_buffer(l1, l2);
 		VADER_GC_RETURN(vader_box_t, vader_box_string(6u, t0));
 	}
-	VADER_NEW(std_io$IOError, _a0_obj, 5u);
-	_a0_obj->f_msg = 1u;
-	_a0_obj->f_kind = (uint8_t) 0;
-	_a0_obj->f_code = 1;
-	t1 = _a0_obj;
+	VADER_NEW(t1, std_io$IOError, 5u, new->f_msg = 1u, new->f_kind = (uint8_t) 0, new->f_code = 1);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t1));
 }
 

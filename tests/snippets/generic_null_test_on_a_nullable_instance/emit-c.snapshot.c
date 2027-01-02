@@ -151,10 +151,7 @@ static int32_t snippet$main(void) {
 	l5 = snippet$is_absent__null___string(name);
 	l4 = std_core$write_bool(l3, l4, l5);
 	l4 = std_core$write_string_at(l3, l4, 1u);
-	VADER_NEW(snippet$Point, _a0_obj, 8u);
-	_a0_obj->f_x = 1;
-	_a0_obj->f_y = 2;
-	t1 = _a0_obj;
+	VADER_NEW(t1, snippet$Point, 8u, new->f_x = 1, new->f_y = 2);
 	l5 = snippet$is_absent__AnyObject(t1);
 	l4 = std_core$write_bool(l3, l4, l5);
 	t0 = std_core$finish_buffer(l3, l4);

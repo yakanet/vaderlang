@@ -193,9 +193,7 @@ static void* snippet$by_x(int32_t x) {
 	void* t0 = NULL;
 	void* gc_roots[1] = { &t0 };
 	VADER_GC_ENTER(.nraw = 1u);
-	VADER_NEW(snippet$Point, _a0_obj, 2u);
-	_a0_obj->f_x = x;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Point, 2u, new->f_x = x);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -271,9 +269,7 @@ static vader_box_t snippet$find(int32_t n) {
 	if (n != 1) {
 		VADER_GC_RETURN(vader_box_t, vader_box_i32(5u, n));
 	}
-	VADER_NEW(snippet$Node, _a0_obj, 7u);
-	_a0_obj->f_id = n;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Node, 7u, new->f_id = n);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 
@@ -337,9 +333,7 @@ static int32_t snippet$main(void) {
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 4u);
 	t0 = snippet$by_x(1);
 	l0 = snippet$in_if(t0);
-	VADER_NEW(snippet$Node, _a0_obj, 7u);
-	_a0_obj->f_id = 1;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Node, 7u, new->f_id = 1);
 	l1 = snippet$in_if(t0);
 	t1 = concat_3(l0, 7u, l1);
 	std_console$println__string(t1);
@@ -349,20 +343,14 @@ static int32_t snippet$main(void) {
 	t1 = concat_3(l0, 7u, l1);
 	std_console$println__string(t1);
 	t0 = snippet$by_x(3);
-	VADER_NEW(snippet$Holder, _a1_obj, 9u);
-	_a1_obj->f_held = t0;
-	t0 = _a1_obj;
+	VADER_NEW(t0, snippet$Holder, 9u, new->f_held = t0);
 	t1 = snippet$on_field(t0);
 	std_console$println__string(t1);
 	t0 = snippet$by_x(4);
 	l0 = snippet$in_match(t0);
-	VADER_NEW(snippet$Circle, _a2_obj, 4u);
-	_a2_obj->f_radius = 5;
-	t0 = _a2_obj;
+	VADER_NEW(t0, snippet$Circle, 4u, new->f_radius = 5);
 	l1 = snippet$in_match(t0);
-	VADER_NEW(snippet$Node, _a3_obj, 7u);
-	_a3_obj->f_id = 6;
-	t0 = _a3_obj;
+	VADER_NEW(t0, snippet$Node, 7u, new->f_id = 6);
 	l2 = snippet$in_match(t0);
 	t1 = concat_5(l0, 7u, l1, 7u, l2);
 	std_console$println__string(t1);
@@ -371,9 +359,7 @@ static int32_t snippet$main(void) {
 	l2 = snippet$in_else(2);
 	t1 = concat_5(l0, 7u, l1, 7u, l2);
 	std_console$println__string(t1);
-	VADER_NEW(snippet$Point, _a4_obj, 2u);
-	_a4_obj->f_x = 7;
-	t0 = _a4_obj;
+	VADER_NEW(t0, snippet$Point, 2u, new->f_x = 7);
 	t1 = snippet$on_plain(t0);
 	std_console$println__string(t1);
 	{ VADER_GC_LEAVE(); return 0; }

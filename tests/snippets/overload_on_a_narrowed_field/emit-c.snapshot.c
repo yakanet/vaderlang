@@ -125,9 +125,7 @@ static void* snippet$Metres$std_core$Add$add(void* self, int32_t other) {
 	VADER_GC_ENTER(.nraw = 2u);
 	t0 = VADER_FIELD(snippet$Metres, self, count);
 	t1 = vader_chk_add(i32, t0, other);
-	VADER_NEW(snippet$Metres, _a0_obj, 2u);
-	_a0_obj->f_count = t1;
-	t2 = _a0_obj;
+	VADER_NEW(t2, snippet$Metres, 2u, new->f_count = t1);
 	VADER_GC_RETURN(void*, t2);
 }
 
@@ -139,9 +137,7 @@ static void* snippet$metres(int32_t count) {
 	void* t0 = NULL;
 	void* gc_roots[1] = { &t0 };
 	VADER_GC_ENTER(.nraw = 1u);
-	VADER_NEW(snippet$Metres, _a0_obj, 2u);
-	_a0_obj->f_count = count;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Metres, 2u, new->f_count = count);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -195,9 +191,7 @@ static int32_t snippet$main(void) {
 	void* t3 = NULL;
 	void* gc_roots[4] = { &h, &start, &t2, &t3 };
 	VADER_GC_ENTER(.nraw = 4u);
-	VADER_NEW(snippet$Holder, _a0_obj, 6u);
-	_a0_obj->f_value = vader_box_i32(3u, 3);
-	h = _a0_obj;
+	VADER_NEW(h, snippet$Holder, 6u, new->f_value = vader_box_i32(3u, 3));
 	start = snippet$metres(1);
 	if (VADER_FIELD(snippet$Holder, h, value).tag != 0u) {
 		t0 = (int32_t) VADER_FIELD(snippet$Holder, h, value).payload.i;
@@ -207,9 +201,9 @@ static int32_t snippet$main(void) {
 	if (VADER_FIELD(snippet$Holder, h, value).tag != 0u) {
 		t0 = (int32_t) VADER_FIELD(snippet$Holder, h, value).payload.i;
 		t1 = snippet$known(t0);
-		vader_array_t* _a1_arr = vader_array_new(5u, 1u, VADER_ARRAY_KIND_I32, 3u);
-		VADER_ARRAY_SLOT(int32_t, _a1_arr, 0u) = (int32_t) t1;
-		t2 = _a1_arr;
+		vader_array_t* _a0_arr = vader_array_new(5u, 1u, VADER_ARRAY_KIND_I32, 3u);
+		VADER_ARRAY_SLOT(int32_t, _a0_arr, 0u) = (int32_t) t1;
+		t2 = _a0_arr;
 		snippet$show_1(t2, 4u);
 	}
 	if (VADER_FIELD(snippet$Holder, h, value).tag != 0u) {

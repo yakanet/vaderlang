@@ -169,32 +169,20 @@ static int32_t snippet$main(void) {
 	vader_string_t t3 = 0;
 	void* gc_roots[5] = { &h, &l1, &t0, &t1, &t3 };
 	VADER_GC_ENTER(.nraw = 4u, .natoms = 1u);
-	VADER_NEW(snippet$Wrapper__i32, _a0_obj, 4u);
-	_a0_obj->f_v = 1;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Wrapper__i32, 4u, new->f_v = 1);
 	t1 = snippet$Wrapper$std_core$Into$into__i32(t0);
 	snippet$show(t1);
-	VADER_NEW(snippet$Wrapper__string, _a1_obj, 5u);
-	_a1_obj->f_v = 1u;
-	t0 = _a1_obj;
+	VADER_NEW(t0, snippet$Wrapper__string, 5u, new->f_v = 1u);
 	t1 = snippet$Wrapper$std_core$Into$into__string(t0);
 	snippet$show(t1);
-	VADER_NEW(snippet$Mon, _a2_obj, 11u);
-	_a2_obj->f_n = 3;
-	t0 = _a2_obj;
-	VADER_NEW(snippet$Wrapper__snippet_Mon, _a3_obj, 6u);
-	_a3_obj->f_v = t0;
-	t0 = _a3_obj;
+	VADER_NEW(t0, snippet$Mon, 11u, new->f_n = 3);
+	VADER_NEW(t0, snippet$Wrapper__snippet_Mon, 6u, new->f_v = t0);
 	t1 = snippet$Wrapper$std_core$Into$into__snippet_Mon$1(t0);
 	snippet$show(t1);
-	VADER_NEW(snippet$Wrapper__i64, _a4_obj, 7u);
-	_a4_obj->f_v = 9;
-	t0 = _a4_obj;
+	VADER_NEW(t0, snippet$Wrapper__i64, 7u, new->f_v = 9);
 	t1 = snippet$Wrapper$std_core$Into$into__i64(t0);
 	snippet$show(t1);
-	VADER_NEW(snippet$Plain__i32, _a5_obj, 8u);
-	_a5_obj->f_v = 7;
-	t0 = _a5_obj;
+	VADER_NEW(t0, snippet$Plain__i32, 8u, new->f_v = 7);
 	h = snippet$Plain$std_core$Into$into__i32(t0);
 	l1 = vader_buffer_new((size_t) 20);
 	l2 = 0;
@@ -221,9 +209,7 @@ static void* snippet$Wrapper$std_core$Into$into__i32(void* self) {
 	l3 = (int64_t) (int32_t) t0;
 	l2 = std_core$write_int(l1, l2, l3);
 	t1 = std_core$finish_buffer(l1, l2);
-	VADER_NEW(snippet$Label, _a0_obj, 2u);
-	_a0_obj->f_s = t1;
-	t2 = _a0_obj;
+	VADER_NEW(t2, snippet$Label, 2u, new->f_s = t1);
 	VADER_GC_RETURN(void*, t2);
 }
 
@@ -235,9 +221,7 @@ static void* snippet$Wrapper$std_core$Into$into__string(void* self) {
 	VADER_GC_ENTER(.nraw = 2u, .natoms = 2u);
 	l1 = VADER_FIELD(snippet$Wrapper__string, self, v);
 	t0 = concat_2(2u, l1);
-	VADER_NEW(snippet$Label, _a0_obj, 2u);
-	_a0_obj->f_s = t0;
-	t1 = _a0_obj;
+	VADER_NEW(t1, snippet$Label, 2u, new->f_s = t0);
 	VADER_GC_RETURN(void*, t1);
 }
 
@@ -256,9 +240,7 @@ static void* snippet$Wrapper$std_core$Into$into__snippet_Mon$1(void* self) {
 	l3 = (int64_t) (int32_t) t0;
 	l2 = std_core$write_int(l1, l2, l3);
 	t1 = std_core$finish_buffer(l1, l2);
-	VADER_NEW(snippet$Label, _a0_obj, 2u);
-	_a0_obj->f_s = t1;
-	t2 = _a0_obj;
+	VADER_NEW(t2, snippet$Label, 2u, new->f_s = t1);
 	VADER_GC_RETURN(void*, t2);
 }
 
@@ -275,9 +257,7 @@ static void* snippet$Wrapper$std_core$Into$into__i64(void* self) {
 	l3 = VADER_FIELD(snippet$Wrapper__i64, self, v);
 	l2 = std_core$write_int(l1, l2, l3);
 	t0 = std_core$finish_buffer(l1, l2);
-	VADER_NEW(snippet$Label, _a0_obj, 2u);
-	_a0_obj->f_s = t0;
-	t1 = _a0_obj;
+	VADER_NEW(t1, snippet$Label, 2u, new->f_s = t0);
 	VADER_GC_RETURN(void*, t1);
 }
 
@@ -287,9 +267,7 @@ static void* snippet$Plain$std_core$Into$into__i32(void* self) {
 	void* gc_roots[2] = { &self, &t1 };
 	VADER_GC_ENTER(.nraw = 2u);
 	t0 = VADER_FIELD(snippet$Plain__i32, self, v);
-	VADER_NEW(snippet$Holder__i32, _a0_obj, 9u);
-	_a0_obj->f_item = t0;
-	t1 = _a0_obj;
+	VADER_NEW(t1, snippet$Holder__i32, 9u, new->f_item = t0);
 	VADER_GC_RETURN(void*, t1);
 }
 

@@ -3652,11 +3652,7 @@ static vader_box_t snippet$evens(int64_t n) {
 	void* t0 = NULL;
 	void* gc_roots[1] = { &t0 };
 	VADER_GC_ENTER(.nraw = 1u);
-	VADER_NEW(snippet$$genstate_evens, _a0_obj, 6u);
-	_a0_obj->f_s0 = n;
-	_a0_obj->f_s1 = 0;
-	_a0_obj->f_state = 7;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$$genstate_evens, 6u, new->f_s0 = n, new->f_s1 = 0, new->f_state = 7);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 
@@ -3705,13 +3701,12 @@ static int32_t snippet$main(void) {
 	}
 	std_console$println__string(if_res);
 	l5 = 1000;
-	VADER_NEW(std_core$Range__i64, _a1_obj, 14u);
-	_a1_obj->f_start = 1;
-	_a1_obj->f_end = l5;
-	_a1_obj->f_inclusive = true;
-	_a1_obj->f_done = false;
-	_a1_obj->f_cursor = 1;
-	t0 = _a1_obj;
+	VADER_NEW(t0, std_core$Range__i64, 14u,
+		new->f_start = 1,
+		new->f_end = l5,
+		new->f_inclusive = true,
+		new->f_done = false,
+		new->f_cursor = 1);
 	l0 = std_task$in_parallel__i64(t0, 0);
 	l1 = (void*) &vader_fn_static___lambda_snippet_3;
 	l0 = std_task$filter__i64(l0, l1);
@@ -3719,26 +3714,24 @@ static int32_t snippet$main(void) {
 	t0 = std_task$map__i64__i64(l0, l1);
 	t3 = std_task$sum__i64(t0);
 	std_console$println__i64(t3);
-	VADER_NEW(std_core$Range__i32, _a2_obj, 15u);
-	_a2_obj->f_start = 0;
-	_a2_obj->f_end = 10;
-	_a2_obj->f_inclusive = false;
-	_a2_obj->f_done = false;
-	_a2_obj->f_cursor = 0;
-	t0 = _a2_obj;
+	VADER_NEW(t0, std_core$Range__i32, 15u,
+		new->f_start = 0,
+		new->f_end = 10,
+		new->f_inclusive = false,
+		new->f_done = false,
+		new->f_cursor = 0);
 	l0 = std_task$in_parallel__i32(t0, 0);
 	l1 = (void*) &vader_fn_static___lambda_snippet_5;
 	t0 = std_task$flat_map__i32__i32(l0, l1);
 	t1 = std_task$collect__i32(t0);
 	t2 = std_core$$array$Display$to_string__i32(t1);
 	std_console$println__string(t2);
-	VADER_NEW(std_core$Range__i64, _a3_obj, 14u);
-	_a3_obj->f_start = 0;
-	_a3_obj->f_end = l5;
-	_a3_obj->f_inclusive = false;
-	_a3_obj->f_done = false;
-	_a3_obj->f_cursor = 0;
-	t0 = _a3_obj;
+	VADER_NEW(t0, std_core$Range__i64, 14u,
+		new->f_start = 0,
+		new->f_end = l5,
+		new->f_inclusive = false,
+		new->f_done = false,
+		new->f_cursor = 0);
 	l0 = std_task$in_parallel__i64(t0, 0);
 	l1 = (void*) &vader_fn_static___lambda_snippet_6;
 	t4 = std_task$any_match__i64(l0, l1);
@@ -3756,32 +3749,22 @@ static int32_t snippet$main(void) {
 	t0 = std_task$filter__i64(l0, l1);
 	t3 = std_task$count__i64(t0);
 	std_console$println__i64(t3);
-	VADER_NEW(std_task$AtomicInt, _a4_obj, 13u);
-	_a4_obj->f_value = 0;
-	l0 = _a4_obj;
-	VADER_NEW(std_task$AtomicInt, _a5_obj, 13u);
-	_a5_obj->f_value = 0;
-	l1 = _a5_obj;
-	VADER_NEW(snippet$Peak, _a6_obj, 2u);
-	_a6_obj->f_now = l0;
-	_a6_obj->f_most = l1;
-	l0 = _a6_obj;
-	VADER_NEW(std_core$Range__i32, _a7_obj, 15u);
-	_a7_obj->f_start = 0;
-	_a7_obj->f_end = 24;
-	_a7_obj->f_inclusive = false;
-	_a7_obj->f_done = false;
-	_a7_obj->f_cursor = 0;
-	t0 = _a7_obj;
+	VADER_NEW(l0, std_task$AtomicInt, 13u, new->f_value = 0);
+	VADER_NEW(l1, std_task$AtomicInt, 13u, new->f_value = 0);
+	VADER_NEW(l0, snippet$Peak, 2u, new->f_now = l0, new->f_most = l1);
+	VADER_NEW(t0, std_core$Range__i32, 15u,
+		new->f_start = 0,
+		new->f_end = 24,
+		new->f_inclusive = false,
+		new->f_done = false,
+		new->f_cursor = 0);
 	l1 = std_task$in_parallel__i32(t0, 3);
-	VADER_NEW(__lambda_env_snippet_10, _a8_obj, 12u);
-	_a8_obj->f_cap_0 = l0;
-	t0 = _a8_obj;
-	vader_fn_t* _a9_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a9_closure, 129u);
-	_a9_closure->code = (void*) &vader_fn_lift___lambda_snippet_9;
-	_a9_closure->env = t0;
-	l2 = _a9_closure;
+	VADER_NEW(t0, __lambda_env_snippet_10, 12u, new->f_cap_0 = l0);
+	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a1_closure, 129u);
+	_a1_closure->code = (void*) &vader_fn_lift___lambda_snippet_9;
+	_a1_closure->env = t0;
+	l2 = _a1_closure;
 	t0 = std_task$map__i32__i64(l1, l2);
 	l5 = std_task$sum__i64(t0);
 	l1 = vader_buffer_new((size_t) 54);
@@ -4540,27 +4523,22 @@ static void* std_task$start_fork__AnyObject(void* entry) {
 	void* t0 = NULL;
 	void* gc_roots[4] = { &entry, &l1, &l2, &t0 };
 	VADER_GC_ENTER(.nraw = 4u);
-	VADER_NEW(std_runtime_scheduler$Mutex, _a0_obj, 22u);
-	_a0_obj->f_word = (uint32_t) 0;
-	l1 = _a0_obj;
-	vader_array_t* _a1_arr = vader_array_new(253u, 0u, VADER_ARRAY_KIND_REF, 28u);
-	l2 = _a1_arr;
-	VADER_NEW(std_task$Fork__AnyObject, _a2_obj, 29u);
-	_a2_obj->f_entry = entry;
-	_a2_obj->f_thread = -1;
-	_a2_obj->f_mutex = l1;
-	_a2_obj->f_ended = false;
-	_a2_obj->f_result = l2;
-	_a2_obj->f_waiter = -1;
-	l1 = _a2_obj;
-	VADER_NEW(__lambda_env_std_task_130, _a3_obj, 30u);
-	_a3_obj->f_cap_0 = l1;
-	t0 = _a3_obj;
-	vader_fn_t* _a4_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a4_closure, 21u);
-	_a4_closure->code = (void*) &vader_fn_lift___lambda_std_task_129;
-	_a4_closure->env = t0;
-	t0 = _a4_closure;
+	VADER_NEW(l1, std_runtime_scheduler$Mutex, 22u, new->f_word = (uint32_t) 0);
+	vader_array_t* _a0_arr = vader_array_new(253u, 0u, VADER_ARRAY_KIND_REF, 28u);
+	l2 = _a0_arr;
+	VADER_NEW(l1, std_task$Fork__AnyObject, 29u,
+		new->f_entry = entry,
+		new->f_thread = -1,
+		new->f_mutex = l1,
+		new->f_ended = false,
+		new->f_result = l2,
+		new->f_waiter = -1);
+	VADER_NEW(t0, __lambda_env_std_task_130, 30u, new->f_cap_0 = l1);
+	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a1_closure, 21u);
+	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_129;
+	_a1_closure->env = t0;
+	t0 = _a1_closure;
 	l3 = vader_host_std_core$Scheduler$spawn_thread(t0, -1, 0u, true);
 	VADER_FIELD(std_task$Fork__AnyObject, l1, thread) = l3;
 	VADER_GC_RETURN(void*, l1);
@@ -4578,27 +4556,22 @@ static void* std_task$start_fork__bool___null(void* entry) {
 	void* t0 = NULL;
 	void* gc_roots[4] = { &entry, &l1, &l2, &t0 };
 	VADER_GC_ENTER(.nraw = 4u);
-	VADER_NEW(std_runtime_scheduler$Mutex, _a0_obj, 22u);
-	_a0_obj->f_word = (uint32_t) 0;
-	l1 = _a0_obj;
-	vader_array_t* _a1_arr = vader_array_new(262u, 0u, VADER_ARRAY_KIND_BOXED, 32u);
-	l2 = _a1_arr;
-	VADER_NEW(std_task$Fork__Any, _a2_obj, 33u);
-	_a2_obj->f_entry = entry;
-	_a2_obj->f_thread = -1;
-	_a2_obj->f_mutex = l1;
-	_a2_obj->f_ended = false;
-	_a2_obj->f_result = l2;
-	_a2_obj->f_waiter = -1;
-	l1 = _a2_obj;
-	VADER_NEW(__lambda_env_std_task_196, _a3_obj, 34u);
-	_a3_obj->f_cap_0 = l1;
-	t0 = _a3_obj;
-	vader_fn_t* _a4_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a4_closure, 21u);
-	_a4_closure->code = (void*) &vader_fn_lift___lambda_std_task_195;
-	_a4_closure->env = t0;
-	t0 = _a4_closure;
+	VADER_NEW(l1, std_runtime_scheduler$Mutex, 22u, new->f_word = (uint32_t) 0);
+	vader_array_t* _a0_arr = vader_array_new(262u, 0u, VADER_ARRAY_KIND_BOXED, 32u);
+	l2 = _a0_arr;
+	VADER_NEW(l1, std_task$Fork__Any, 33u,
+		new->f_entry = entry,
+		new->f_thread = -1,
+		new->f_mutex = l1,
+		new->f_ended = false,
+		new->f_result = l2,
+		new->f_waiter = -1);
+	VADER_NEW(t0, __lambda_env_std_task_196, 34u, new->f_cap_0 = l1);
+	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a1_closure, 21u);
+	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_195;
+	_a1_closure->env = t0;
+	t0 = _a1_closure;
 	l3 = vader_host_std_core$Scheduler$spawn_thread(t0, -1, 0u, true);
 	VADER_FIELD(std_task$Fork__Any, l1, thread) = l3;
 	VADER_GC_RETURN(void*, l1);
@@ -4616,27 +4589,22 @@ static void* std_task$start_fork__i64(void* entry) {
 	void* t0 = NULL;
 	void* gc_roots[4] = { &entry, &l1, &l2, &t0 };
 	VADER_GC_ENTER(.nraw = 4u);
-	VADER_NEW(std_runtime_scheduler$Mutex, _a0_obj, 22u);
-	_a0_obj->f_word = (uint32_t) 0;
-	l1 = _a0_obj;
-	vader_array_t* _a1_arr = vader_array_new(18u, 0u, VADER_ARRAY_KIND_I64, 3u);
-	l2 = _a1_arr;
-	VADER_NEW(std_task$Fork__i64, _a2_obj, 36u);
-	_a2_obj->f_entry = entry;
-	_a2_obj->f_thread = -1;
-	_a2_obj->f_mutex = l1;
-	_a2_obj->f_ended = false;
-	_a2_obj->f_result = l2;
-	_a2_obj->f_waiter = -1;
-	l1 = _a2_obj;
-	VADER_NEW(__lambda_env_std_task_148, _a3_obj, 37u);
-	_a3_obj->f_cap_0 = l1;
-	t0 = _a3_obj;
-	vader_fn_t* _a4_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a4_closure, 21u);
-	_a4_closure->code = (void*) &vader_fn_lift___lambda_std_task_147;
-	_a4_closure->env = t0;
-	t0 = _a4_closure;
+	VADER_NEW(l1, std_runtime_scheduler$Mutex, 22u, new->f_word = (uint32_t) 0);
+	vader_array_t* _a0_arr = vader_array_new(18u, 0u, VADER_ARRAY_KIND_I64, 3u);
+	l2 = _a0_arr;
+	VADER_NEW(l1, std_task$Fork__i64, 36u,
+		new->f_entry = entry,
+		new->f_thread = -1,
+		new->f_mutex = l1,
+		new->f_ended = false,
+		new->f_result = l2,
+		new->f_waiter = -1);
+	VADER_NEW(t0, __lambda_env_std_task_148, 37u, new->f_cap_0 = l1);
+	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a1_closure, 21u);
+	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_147;
+	_a1_closure->env = t0;
+	t0 = _a1_closure;
 	l3 = vader_host_std_core$Scheduler$spawn_thread(t0, -1, 0u, true);
 	VADER_FIELD(std_task$Fork__i64, l1, thread) = l3;
 	VADER_GC_RETURN(void*, l1);
@@ -4654,27 +4622,22 @@ static void* std_task$start_fork__std_task_Folded_std_task_Keyed_string__i64____
 	void* t0 = NULL;
 	void* gc_roots[4] = { &entry, &l1, &l2, &t0 };
 	VADER_GC_ENTER(.nraw = 4u);
-	VADER_NEW(std_runtime_scheduler$Mutex, _a0_obj, 22u);
-	_a0_obj->f_word = (uint32_t) 0;
-	l1 = _a0_obj;
-	vader_array_t* _a1_arr = vader_array_new(265u, 0u, VADER_ARRAY_KIND_REF, 40u);
-	l2 = _a1_arr;
-	VADER_NEW(std_task$Fork__std_task_Folded_std_task_Keyed_string__i64____null___, _a2_obj, 42u);
-	_a2_obj->f_entry = entry;
-	_a2_obj->f_thread = -1;
-	_a2_obj->f_mutex = l1;
-	_a2_obj->f_ended = false;
-	_a2_obj->f_result = l2;
-	_a2_obj->f_waiter = -1;
-	l1 = _a2_obj;
-	VADER_NEW(__lambda_env_std_task_202, _a3_obj, 43u);
-	_a3_obj->f_cap_0 = l1;
-	t0 = _a3_obj;
-	vader_fn_t* _a4_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a4_closure, 21u);
-	_a4_closure->code = (void*) &vader_fn_lift___lambda_std_task_201;
-	_a4_closure->env = t0;
-	t0 = _a4_closure;
+	VADER_NEW(l1, std_runtime_scheduler$Mutex, 22u, new->f_word = (uint32_t) 0);
+	vader_array_t* _a0_arr = vader_array_new(265u, 0u, VADER_ARRAY_KIND_REF, 40u);
+	l2 = _a0_arr;
+	VADER_NEW(l1, std_task$Fork__std_task_Folded_std_task_Keyed_string__i64____null___, 42u,
+		new->f_entry = entry,
+		new->f_thread = -1,
+		new->f_mutex = l1,
+		new->f_ended = false,
+		new->f_result = l2,
+		new->f_waiter = -1);
+	VADER_NEW(t0, __lambda_env_std_task_202, 43u, new->f_cap_0 = l1);
+	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a1_closure, 21u);
+	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_201;
+	_a1_closure->env = t0;
+	t0 = _a1_closure;
 	l3 = vader_host_std_core$Scheduler$spawn_thread(t0, -1, 0u, true);
 	VADER_FIELD(std_task$Fork__std_task_Folded_std_task_Keyed_string__i64____null___, l1, thread) = l3;
 	VADER_GC_RETURN(void*, l1);
@@ -4692,27 +4655,22 @@ static void* std_task$start_fork__std_task_Folded_string_____(void* entry) {
 	void* t0 = NULL;
 	void* gc_roots[4] = { &entry, &l1, &l2, &t0 };
 	VADER_GC_ENTER(.nraw = 4u);
-	VADER_NEW(std_runtime_scheduler$Mutex, _a0_obj, 22u);
-	_a0_obj->f_word = (uint32_t) 0;
-	l1 = _a0_obj;
-	vader_array_t* _a1_arr = vader_array_new(258u, 0u, VADER_ARRAY_KIND_REF, 46u);
-	l2 = _a1_arr;
-	VADER_NEW(std_task$Fork__std_task_Folded_string_____, _a2_obj, 48u);
-	_a2_obj->f_entry = entry;
-	_a2_obj->f_thread = -1;
-	_a2_obj->f_mutex = l1;
-	_a2_obj->f_ended = false;
-	_a2_obj->f_result = l2;
-	_a2_obj->f_waiter = -1;
-	l1 = _a2_obj;
-	VADER_NEW(__lambda_env_std_task_166, _a3_obj, 49u);
-	_a3_obj->f_cap_0 = l1;
-	t0 = _a3_obj;
-	vader_fn_t* _a4_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a4_closure, 21u);
-	_a4_closure->code = (void*) &vader_fn_lift___lambda_std_task_165;
-	_a4_closure->env = t0;
-	t0 = _a4_closure;
+	VADER_NEW(l1, std_runtime_scheduler$Mutex, 22u, new->f_word = (uint32_t) 0);
+	vader_array_t* _a0_arr = vader_array_new(258u, 0u, VADER_ARRAY_KIND_REF, 46u);
+	l2 = _a0_arr;
+	VADER_NEW(l1, std_task$Fork__std_task_Folded_string_____, 48u,
+		new->f_entry = entry,
+		new->f_thread = -1,
+		new->f_mutex = l1,
+		new->f_ended = false,
+		new->f_result = l2,
+		new->f_waiter = -1);
+	VADER_NEW(t0, __lambda_env_std_task_166, 49u, new->f_cap_0 = l1);
+	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a1_closure, 21u);
+	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_165;
+	_a1_closure->env = t0;
+	t0 = _a1_closure;
 	l3 = vader_host_std_core$Scheduler$spawn_thread(t0, -1, 0u, true);
 	VADER_FIELD(std_task$Fork__std_task_Folded_string_____, l1, thread) = l3;
 	VADER_GC_RETURN(void*, l1);
@@ -4730,27 +4688,22 @@ static void* std_task$start_fork__std_task_Keyed_string__i64____null(void* entry
 	void* t0 = NULL;
 	void* gc_roots[4] = { &entry, &l1, &l2, &t0 };
 	VADER_GC_ENTER(.nraw = 4u);
-	VADER_NEW(std_runtime_scheduler$Mutex, _a0_obj, 22u);
-	_a0_obj->f_word = (uint32_t) 0;
-	l1 = _a0_obj;
-	vader_array_t* _a1_arr = vader_array_new(260u, 0u, VADER_ARRAY_KIND_REF, 51u);
-	l2 = _a1_arr;
-	VADER_NEW(std_task$Fork__std_task_Keyed_string__i64____null, _a2_obj, 52u);
-	_a2_obj->f_entry = entry;
-	_a2_obj->f_thread = -1;
-	_a2_obj->f_mutex = l1;
-	_a2_obj->f_ended = false;
-	_a2_obj->f_result = l2;
-	_a2_obj->f_waiter = -1;
-	l1 = _a2_obj;
-	VADER_NEW(__lambda_env_std_task_180, _a3_obj, 53u);
-	_a3_obj->f_cap_0 = l1;
-	t0 = _a3_obj;
-	vader_fn_t* _a4_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a4_closure, 21u);
-	_a4_closure->code = (void*) &vader_fn_lift___lambda_std_task_179;
-	_a4_closure->env = t0;
-	t0 = _a4_closure;
+	VADER_NEW(l1, std_runtime_scheduler$Mutex, 22u, new->f_word = (uint32_t) 0);
+	vader_array_t* _a0_arr = vader_array_new(260u, 0u, VADER_ARRAY_KIND_REF, 51u);
+	l2 = _a0_arr;
+	VADER_NEW(l1, std_task$Fork__std_task_Keyed_string__i64____null, 52u,
+		new->f_entry = entry,
+		new->f_thread = -1,
+		new->f_mutex = l1,
+		new->f_ended = false,
+		new->f_result = l2,
+		new->f_waiter = -1);
+	VADER_NEW(t0, __lambda_env_std_task_180, 53u, new->f_cap_0 = l1);
+	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a1_closure, 21u);
+	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_179;
+	_a1_closure->env = t0;
+	t0 = _a1_closure;
 	l3 = vader_host_std_core$Scheduler$spawn_thread(t0, -1, 0u, true);
 	VADER_FIELD(std_task$Fork__std_task_Keyed_string__i64____null, l1, thread) = l3;
 	VADER_GC_RETURN(void*, l1);
@@ -4768,27 +4721,22 @@ static void* std_task$start_fork__string__(void* entry) {
 	void* t0 = NULL;
 	void* gc_roots[4] = { &entry, &l1, &l2, &t0 };
 	VADER_GC_ENTER(.nraw = 4u);
-	VADER_NEW(std_runtime_scheduler$Mutex, _a0_obj, 22u);
-	_a0_obj->f_word = (uint32_t) 0;
-	l1 = _a0_obj;
-	vader_array_t* _a1_arr = vader_array_new(255u, 0u, VADER_ARRAY_KIND_REF, 19u);
-	l2 = _a1_arr;
-	VADER_NEW(std_task$Fork__string__, _a2_obj, 56u);
-	_a2_obj->f_entry = entry;
-	_a2_obj->f_thread = -1;
-	_a2_obj->f_mutex = l1;
-	_a2_obj->f_ended = false;
-	_a2_obj->f_result = l2;
-	_a2_obj->f_waiter = -1;
-	l1 = _a2_obj;
-	VADER_NEW(__lambda_env_std_task_138, _a3_obj, 57u);
-	_a3_obj->f_cap_0 = l1;
-	t0 = _a3_obj;
-	vader_fn_t* _a4_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a4_closure, 21u);
-	_a4_closure->code = (void*) &vader_fn_lift___lambda_std_task_137;
-	_a4_closure->env = t0;
-	t0 = _a4_closure;
+	VADER_NEW(l1, std_runtime_scheduler$Mutex, 22u, new->f_word = (uint32_t) 0);
+	vader_array_t* _a0_arr = vader_array_new(255u, 0u, VADER_ARRAY_KIND_REF, 19u);
+	l2 = _a0_arr;
+	VADER_NEW(l1, std_task$Fork__string__, 56u,
+		new->f_entry = entry,
+		new->f_thread = -1,
+		new->f_mutex = l1,
+		new->f_ended = false,
+		new->f_result = l2,
+		new->f_waiter = -1);
+	VADER_NEW(t0, __lambda_env_std_task_138, 57u, new->f_cap_0 = l1);
+	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a1_closure, 21u);
+	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_137;
+	_a1_closure->env = t0;
+	t0 = _a1_closure;
 	l3 = vader_host_std_core$Scheduler$spawn_thread(t0, -1, 0u, true);
 	VADER_FIELD(std_task$Fork__string__, l1, thread) = l3;
 	VADER_GC_RETURN(void*, l1);
@@ -4805,19 +4753,17 @@ static void std_task$run_fork__Any(void* forked) {
 	bool t1;
 	void* gc_roots[3] = { &value, &forked, &t0 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 2u);
-	VADER_NEW(__defer_env_std_task_212, _a0_obj, 58u);
-	_a0_obj->f_cap_0 = forked;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 21u);
-	_a1_closure->code = (void*) &vader_fn_lift___defer_std_task_211;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __defer_env_std_task_212, 58u, new->f_cap_0 = forked);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 21u);
+	_a0_closure->code = (void*) &vader_fn_lift___defer_std_task_211;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	vader_defer_push(vader_ref_box(t0));
 	t1 = vader_host_std_core$Scheduler$is_cancelled();
 	if (!t1) {
-		vader_fn_t* _a2_fnobj = (vader_fn_t*) VADER_FIELD(std_task$Fork__Any, forked, entry);
-		value = ((vader_fn_erased_sig_0_t) _a2_fnobj->code)(_a2_fnobj->env);
+		vader_fn_t* _a1_fnobj = (vader_fn_t*) VADER_FIELD(std_task$Fork__Any, forked, entry);
+		value = ((vader_fn_erased_sig_0_t) _a1_fnobj->code)(_a1_fnobj->env);
 		vader_host_std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex(VADER_FIELD(std_task$Fork__Any, forked, mutex));
 		vader_array_push(VADER_FIELD(std_task$Fork__Any, forked, result), value);
 		vader_host_std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex(VADER_FIELD(std_task$Fork__Any, forked, mutex));
@@ -4840,19 +4786,17 @@ static void std_task$run_fork__AnyObject(void* forked) {
 	vader_box_t t2 = vader_box_null();
 	void* gc_roots[4] = { &t2, &forked, &value, &t0 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 3u);
-	VADER_NEW(__defer_env_std_task_162, _a0_obj, 59u);
-	_a0_obj->f_cap_0 = forked;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 21u);
-	_a1_closure->code = (void*) &vader_fn_lift___defer_std_task_161;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __defer_env_std_task_162, 59u, new->f_cap_0 = forked);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 21u);
+	_a0_closure->code = (void*) &vader_fn_lift___defer_std_task_161;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	vader_defer_push(vader_ref_box(t0));
 	t1 = vader_host_std_core$Scheduler$is_cancelled();
 	if (!t1) {
-		vader_fn_t* _a2_fnobj = (vader_fn_t*) VADER_FIELD(std_task$Fork__AnyObject, forked, entry);
-		t2 = ((vader_fn_erased_sig_0_t) _a2_fnobj->code)(_a2_fnobj->env);
+		vader_fn_t* _a1_fnobj = (vader_fn_t*) VADER_FIELD(std_task$Fork__AnyObject, forked, entry);
+		t2 = ((vader_fn_erased_sig_0_t) _a1_fnobj->code)(_a1_fnobj->env);
 		value = t2.payload.obj;
 		vader_host_std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex(VADER_FIELD(std_task$Fork__AnyObject, forked, mutex));
 		vader_array_push_ref(VADER_FIELD(std_task$Fork__AnyObject, forked, result), value);
@@ -4876,19 +4820,17 @@ static void std_task$run_fork__i64(void* forked) {
 	vader_box_t t2 = vader_box_null();
 	void* gc_roots[3] = { &t2, &forked, &t0 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 2u);
-	VADER_NEW(__defer_env_std_task_184, _a0_obj, 60u);
-	_a0_obj->f_cap_0 = forked;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 21u);
-	_a1_closure->code = (void*) &vader_fn_lift___defer_std_task_183;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __defer_env_std_task_184, 60u, new->f_cap_0 = forked);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 21u);
+	_a0_closure->code = (void*) &vader_fn_lift___defer_std_task_183;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	vader_defer_push(vader_ref_box(t0));
 	t1 = vader_host_std_core$Scheduler$is_cancelled();
 	if (!t1) {
-		vader_fn_t* _a2_fnobj = (vader_fn_t*) VADER_FIELD(std_task$Fork__i64, forked, entry);
-		t2 = ((vader_fn_erased_sig_0_t) _a2_fnobj->code)(_a2_fnobj->env);
+		vader_fn_t* _a1_fnobj = (vader_fn_t*) VADER_FIELD(std_task$Fork__i64, forked, entry);
+		t2 = ((vader_fn_erased_sig_0_t) _a1_fnobj->code)(_a1_fnobj->env);
 		value = (int64_t) t2.payload.i;
 		vader_host_std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex(VADER_FIELD(std_task$Fork__i64, forked, mutex));
 		vader_array_push_i64(VADER_FIELD(std_task$Fork__i64, forked, result), value);
@@ -4912,19 +4854,17 @@ static void std_task$run_fork__std_task_Folded_std_task_Keyed_string__i64____nul
 	vader_box_t t2 = vader_box_null();
 	void* gc_roots[4] = { &t2, &forked, &value, &t0 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 3u);
-	VADER_NEW(__defer_env_std_task_216, _a0_obj, 61u);
-	_a0_obj->f_cap_0 = forked;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 21u);
-	_a1_closure->code = (void*) &vader_fn_lift___defer_std_task_215;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __defer_env_std_task_216, 61u, new->f_cap_0 = forked);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 21u);
+	_a0_closure->code = (void*) &vader_fn_lift___defer_std_task_215;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	vader_defer_push(vader_ref_box(t0));
 	t1 = vader_host_std_core$Scheduler$is_cancelled();
 	if (!t1) {
-		vader_fn_t* _a2_fnobj = (vader_fn_t*) VADER_FIELD(std_task$Fork__std_task_Folded_std_task_Keyed_string__i64____null___, forked, entry);
-		t2 = ((vader_fn_erased_sig_0_t) _a2_fnobj->code)(_a2_fnobj->env);
+		vader_fn_t* _a1_fnobj = (vader_fn_t*) VADER_FIELD(std_task$Fork__std_task_Folded_std_task_Keyed_string__i64____null___, forked, entry);
+		t2 = ((vader_fn_erased_sig_0_t) _a1_fnobj->code)(_a1_fnobj->env);
 		value = t2.payload.obj;
 		vader_host_std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex(VADER_FIELD(std_task$Fork__std_task_Folded_std_task_Keyed_string__i64____null___, forked, mutex));
 		vader_array_push_ref(VADER_FIELD(std_task$Fork__std_task_Folded_std_task_Keyed_string__i64____null___, forked, result), value);
@@ -4948,19 +4888,17 @@ static void std_task$run_fork__std_task_Folded_string_____(void* forked) {
 	vader_box_t t2 = vader_box_null();
 	void* gc_roots[4] = { &t2, &forked, &value, &t0 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 3u);
-	VADER_NEW(__defer_env_std_task_198, _a0_obj, 62u);
-	_a0_obj->f_cap_0 = forked;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 21u);
-	_a1_closure->code = (void*) &vader_fn_lift___defer_std_task_197;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __defer_env_std_task_198, 62u, new->f_cap_0 = forked);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 21u);
+	_a0_closure->code = (void*) &vader_fn_lift___defer_std_task_197;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	vader_defer_push(vader_ref_box(t0));
 	t1 = vader_host_std_core$Scheduler$is_cancelled();
 	if (!t1) {
-		vader_fn_t* _a2_fnobj = (vader_fn_t*) VADER_FIELD(std_task$Fork__std_task_Folded_string_____, forked, entry);
-		t2 = ((vader_fn_erased_sig_0_t) _a2_fnobj->code)(_a2_fnobj->env);
+		vader_fn_t* _a1_fnobj = (vader_fn_t*) VADER_FIELD(std_task$Fork__std_task_Folded_string_____, forked, entry);
+		t2 = ((vader_fn_erased_sig_0_t) _a1_fnobj->code)(_a1_fnobj->env);
 		value = t2.payload.obj;
 		vader_host_std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex(VADER_FIELD(std_task$Fork__std_task_Folded_string_____, forked, mutex));
 		vader_array_push_ref(VADER_FIELD(std_task$Fork__std_task_Folded_string_____, forked, result), value);
@@ -4984,19 +4922,17 @@ static void std_task$run_fork__std_task_Keyed_string__i64____null(void* forked) 
 	vader_box_t t2 = vader_box_null();
 	void* gc_roots[4] = { &t2, &forked, &value, &t0 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 3u);
-	VADER_NEW(__defer_env_std_task_206, _a0_obj, 63u);
-	_a0_obj->f_cap_0 = forked;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 21u);
-	_a1_closure->code = (void*) &vader_fn_lift___defer_std_task_205;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __defer_env_std_task_206, 63u, new->f_cap_0 = forked);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 21u);
+	_a0_closure->code = (void*) &vader_fn_lift___defer_std_task_205;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	vader_defer_push(vader_ref_box(t0));
 	t1 = vader_host_std_core$Scheduler$is_cancelled();
 	if (!t1) {
-		vader_fn_t* _a2_fnobj = (vader_fn_t*) VADER_FIELD(std_task$Fork__std_task_Keyed_string__i64____null, forked, entry);
-		t2 = ((vader_fn_erased_sig_0_t) _a2_fnobj->code)(_a2_fnobj->env);
+		vader_fn_t* _a1_fnobj = (vader_fn_t*) VADER_FIELD(std_task$Fork__std_task_Keyed_string__i64____null, forked, entry);
+		t2 = ((vader_fn_erased_sig_0_t) _a1_fnobj->code)(_a1_fnobj->env);
 		value = t2.payload.obj;
 		vader_host_std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex(VADER_FIELD(std_task$Fork__std_task_Keyed_string__i64____null, forked, mutex));
 		vader_array_push_ref(VADER_FIELD(std_task$Fork__std_task_Keyed_string__i64____null, forked, result), value);
@@ -5020,19 +4956,17 @@ static void std_task$run_fork__string__(void* forked) {
 	vader_box_t t2 = vader_box_null();
 	void* gc_roots[4] = { &t2, &forked, &value, &t0 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 3u);
-	VADER_NEW(__defer_env_std_task_170, _a0_obj, 64u);
-	_a0_obj->f_cap_0 = forked;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 21u);
-	_a1_closure->code = (void*) &vader_fn_lift___defer_std_task_169;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __defer_env_std_task_170, 64u, new->f_cap_0 = forked);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 21u);
+	_a0_closure->code = (void*) &vader_fn_lift___defer_std_task_169;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	vader_defer_push(vader_ref_box(t0));
 	t1 = vader_host_std_core$Scheduler$is_cancelled();
 	if (!t1) {
-		vader_fn_t* _a2_fnobj = (vader_fn_t*) VADER_FIELD(std_task$Fork__string__, forked, entry);
-		t2 = ((vader_fn_erased_sig_0_t) _a2_fnobj->code)(_a2_fnobj->env);
+		vader_fn_t* _a1_fnobj = (vader_fn_t*) VADER_FIELD(std_task$Fork__string__, forked, entry);
+		t2 = ((vader_fn_erased_sig_0_t) _a1_fnobj->code)(_a1_fnobj->env);
 		value = t2.payload.obj;
 		vader_host_std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex(VADER_FIELD(std_task$Fork__string__, forked, mutex));
 		vader_array_push_ref(VADER_FIELD(std_task$Fork__string__, forked, result), value);
@@ -5503,14 +5437,12 @@ static void std_task$wait_for_fork__AnyObject(void* forked) {
 	void* gc_roots[2] = { &forked, &t0 };
 	VADER_GC_ENTER(.nraw = 2u);
 	vader_host_std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex(VADER_FIELD(std_task$Fork__AnyObject, forked, mutex));
-	VADER_NEW(__defer_env_std_task_164, _a0_obj, 87u);
-	_a0_obj->f_cap_0 = forked;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 21u);
-	_a1_closure->code = (void*) &vader_fn_lift___defer_std_task_163;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __defer_env_std_task_164, 87u, new->f_cap_0 = forked);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 21u);
+	_a0_closure->code = (void*) &vader_fn_lift___defer_std_task_163;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	vader_defer_push(vader_ref_box(t0));
 	l1 = vader_host_std_core$Scheduler$current_thread();
 	VADER_FIELD(std_task$Fork__AnyObject, forked, waiter) = l1;
@@ -5539,14 +5471,12 @@ static void std_task$wait_for_fork__bool___null(void* forked) {
 	void* gc_roots[2] = { &forked, &t0 };
 	VADER_GC_ENTER(.nraw = 2u);
 	vader_host_std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex(VADER_FIELD(std_task$Fork__Any, forked, mutex));
-	VADER_NEW(__defer_env_std_task_214, _a0_obj, 88u);
-	_a0_obj->f_cap_0 = forked;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 21u);
-	_a1_closure->code = (void*) &vader_fn_lift___defer_std_task_213;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __defer_env_std_task_214, 88u, new->f_cap_0 = forked);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 21u);
+	_a0_closure->code = (void*) &vader_fn_lift___defer_std_task_213;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	vader_defer_push(vader_ref_box(t0));
 	l1 = vader_host_std_core$Scheduler$current_thread();
 	VADER_FIELD(std_task$Fork__Any, forked, waiter) = l1;
@@ -5575,14 +5505,12 @@ static void std_task$wait_for_fork__i64(void* forked) {
 	void* gc_roots[2] = { &forked, &t0 };
 	VADER_GC_ENTER(.nraw = 2u);
 	vader_host_std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex(VADER_FIELD(std_task$Fork__i64, forked, mutex));
-	VADER_NEW(__defer_env_std_task_186, _a0_obj, 89u);
-	_a0_obj->f_cap_0 = forked;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 21u);
-	_a1_closure->code = (void*) &vader_fn_lift___defer_std_task_185;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __defer_env_std_task_186, 89u, new->f_cap_0 = forked);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 21u);
+	_a0_closure->code = (void*) &vader_fn_lift___defer_std_task_185;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	vader_defer_push(vader_ref_box(t0));
 	l1 = vader_host_std_core$Scheduler$current_thread();
 	VADER_FIELD(std_task$Fork__i64, forked, waiter) = l1;
@@ -5611,14 +5539,12 @@ static void std_task$wait_for_fork__std_task_Folded_std_task_Keyed_string__i64__
 	void* gc_roots[2] = { &forked, &t0 };
 	VADER_GC_ENTER(.nraw = 2u);
 	vader_host_std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex(VADER_FIELD(std_task$Fork__std_task_Folded_std_task_Keyed_string__i64____null___, forked, mutex));
-	VADER_NEW(__defer_env_std_task_218, _a0_obj, 90u);
-	_a0_obj->f_cap_0 = forked;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 21u);
-	_a1_closure->code = (void*) &vader_fn_lift___defer_std_task_217;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __defer_env_std_task_218, 90u, new->f_cap_0 = forked);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 21u);
+	_a0_closure->code = (void*) &vader_fn_lift___defer_std_task_217;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	vader_defer_push(vader_ref_box(t0));
 	l1 = vader_host_std_core$Scheduler$current_thread();
 	VADER_FIELD(std_task$Fork__std_task_Folded_std_task_Keyed_string__i64____null___, forked, waiter) = l1;
@@ -5647,14 +5573,12 @@ static void std_task$wait_for_fork__std_task_Folded_string_____(void* forked) {
 	void* gc_roots[2] = { &forked, &t0 };
 	VADER_GC_ENTER(.nraw = 2u);
 	vader_host_std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex(VADER_FIELD(std_task$Fork__std_task_Folded_string_____, forked, mutex));
-	VADER_NEW(__defer_env_std_task_200, _a0_obj, 91u);
-	_a0_obj->f_cap_0 = forked;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 21u);
-	_a1_closure->code = (void*) &vader_fn_lift___defer_std_task_199;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __defer_env_std_task_200, 91u, new->f_cap_0 = forked);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 21u);
+	_a0_closure->code = (void*) &vader_fn_lift___defer_std_task_199;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	vader_defer_push(vader_ref_box(t0));
 	l1 = vader_host_std_core$Scheduler$current_thread();
 	VADER_FIELD(std_task$Fork__std_task_Folded_string_____, forked, waiter) = l1;
@@ -5683,14 +5607,12 @@ static void std_task$wait_for_fork__std_task_Keyed_string__i64____null(void* for
 	void* gc_roots[2] = { &forked, &t0 };
 	VADER_GC_ENTER(.nraw = 2u);
 	vader_host_std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex(VADER_FIELD(std_task$Fork__std_task_Keyed_string__i64____null, forked, mutex));
-	VADER_NEW(__defer_env_std_task_208, _a0_obj, 92u);
-	_a0_obj->f_cap_0 = forked;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 21u);
-	_a1_closure->code = (void*) &vader_fn_lift___defer_std_task_207;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __defer_env_std_task_208, 92u, new->f_cap_0 = forked);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 21u);
+	_a0_closure->code = (void*) &vader_fn_lift___defer_std_task_207;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	vader_defer_push(vader_ref_box(t0));
 	l1 = vader_host_std_core$Scheduler$current_thread();
 	VADER_FIELD(std_task$Fork__std_task_Keyed_string__i64____null, forked, waiter) = l1;
@@ -5719,14 +5641,12 @@ static void std_task$wait_for_fork__string__(void* forked) {
 	void* gc_roots[2] = { &forked, &t0 };
 	VADER_GC_ENTER(.nraw = 2u);
 	vader_host_std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex(VADER_FIELD(std_task$Fork__string__, forked, mutex));
-	VADER_NEW(__defer_env_std_task_172, _a0_obj, 93u);
-	_a0_obj->f_cap_0 = forked;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 21u);
-	_a1_closure->code = (void*) &vader_fn_lift___defer_std_task_171;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __defer_env_std_task_172, 93u, new->f_cap_0 = forked);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 21u);
+	_a0_closure->code = (void*) &vader_fn_lift___defer_std_task_171;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	vader_defer_push(vader_ref_box(t0));
 	l1 = vader_host_std_core$Scheduler$current_thread();
 	VADER_FIELD(std_task$Fork__string__, forked, waiter) = l1;
@@ -5755,20 +5675,17 @@ static void* std_task$in_parallel__i64_2(void* items, int64_t at_most) {
 	void* gc_roots[3] = { &items, &l3, &t0 };
 	VADER_GC_ENTER(.nraw = 3u);
 	l2 = vader_array_length(items);
-	VADER_NEW(__lambda_env_std_task_120, _a0_obj, 96u);
-	_a0_obj->f_cap_0 = items;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 163u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_119;
-	_a1_closure->env = t0;
-	l3 = _a1_closure;
-	VADER_NEW(std_task$Parallel__i64, _a2_obj, 94u);
-	_a2_obj->f_length = l2;
-	_a2_obj->f_feed = l3;
-	_a2_obj->f_pull = vader_box_obj(0u, NULL).payload.obj;
-	_a2_obj->f_at_most = at_most;
-	t0 = _a2_obj;
+	VADER_NEW(t0, __lambda_env_std_task_120, 96u, new->f_cap_0 = items);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 163u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_119;
+	_a0_closure->env = t0;
+	l3 = _a0_closure;
+	VADER_NEW(t0, std_task$Parallel__i64, 94u,
+		new->f_length = l2,
+		new->f_feed = l3,
+		new->f_pull = vader_box_obj(0u, NULL).payload.obj,
+		new->f_at_most = at_most);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -5792,15 +5709,12 @@ static void* __lambda_std_task_119(void* l0, void* sink) {
 	void* gc_roots[4] = { &l0, &sink, &l2, &t0 };
 	VADER_GC_ENTER(.nraw = 4u);
 	l2 = VADER_FIELD(__lambda_env_std_task_120, l0, cap_0);
-	VADER_NEW(__lambda_env_std_task_122, _a0_obj, 95u);
-	_a0_obj->f_cap_0 = sink;
-	_a0_obj->f_cap_1 = l2;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 97u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_121;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __lambda_env_std_task_122, 95u, new->f_cap_0 = sink, new->f_cap_1 = l2);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 97u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_121;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -5811,20 +5725,17 @@ static void* std_task$in_parallel__string(void* items, int64_t at_most) {
 	void* gc_roots[3] = { &items, &l3, &t0 };
 	VADER_GC_ENTER(.nraw = 3u);
 	l2 = vader_array_length(items);
-	VADER_NEW(__lambda_env_std_task_1, _a0_obj, 100u);
-	_a0_obj->f_cap_0 = items;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 229u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_0;
-	_a1_closure->env = t0;
-	l3 = _a1_closure;
-	VADER_NEW(std_task$Parallel__string, _a2_obj, 98u);
-	_a2_obj->f_length = l2;
-	_a2_obj->f_feed = l3;
-	_a2_obj->f_pull = vader_box_obj(0u, NULL).payload.obj;
-	_a2_obj->f_at_most = at_most;
-	t0 = _a2_obj;
+	VADER_NEW(t0, __lambda_env_std_task_1, 100u, new->f_cap_0 = items);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 229u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_0;
+	_a0_closure->env = t0;
+	l3 = _a0_closure;
+	VADER_NEW(t0, std_task$Parallel__string, 98u,
+		new->f_length = l2,
+		new->f_feed = l3,
+		new->f_pull = vader_box_obj(0u, NULL).payload.obj,
+		new->f_at_most = at_most);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -5850,15 +5761,12 @@ static void* __lambda_std_task_0(void* l0, void* sink) {
 	void* gc_roots[4] = { &l0, &sink, &l2, &t0 };
 	VADER_GC_ENTER(.nraw = 4u);
 	l2 = VADER_FIELD(__lambda_env_std_task_1, l0, cap_0);
-	VADER_NEW(__lambda_env_std_task_3, _a0_obj, 99u);
-	_a0_obj->f_cap_0 = sink;
-	_a0_obj->f_cap_1 = l2;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 97u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_2;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __lambda_env_std_task_3, 99u, new->f_cap_0 = sink, new->f_cap_1 = l2);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 97u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_2;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -5876,20 +5784,17 @@ static void* std_task$in_parallel__i32(void* range, int64_t at_most) {
 	l3 = (int64_t) (int32_t) t0;
 	l4 = VADER_FIELD(std_core$Range__i32, range, inclusive);
 	l3 = std_task$range_length(first, l3, l4);
-	VADER_NEW(__lambda_env_std_task_36, _a0_obj, 104u);
-	_a0_obj->f_cap_0 = first;
-	t1 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 240u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_35;
-	_a1_closure->env = t1;
-	l5 = _a1_closure;
-	VADER_NEW(std_task$Parallel__i32, _a2_obj, 102u);
-	_a2_obj->f_length = l3;
-	_a2_obj->f_feed = l5;
-	_a2_obj->f_pull = vader_box_obj(0u, NULL).payload.obj;
-	_a2_obj->f_at_most = at_most;
-	t1 = _a2_obj;
+	VADER_NEW(t1, __lambda_env_std_task_36, 104u, new->f_cap_0 = first);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 240u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_35;
+	_a0_closure->env = t1;
+	l5 = _a0_closure;
+	VADER_NEW(t1, std_task$Parallel__i32, 102u,
+		new->f_length = l3,
+		new->f_feed = l5,
+		new->f_pull = vader_box_obj(0u, NULL).payload.obj,
+		new->f_at_most = at_most);
 	VADER_GC_RETURN(void*, t1);
 }
 
@@ -5924,15 +5829,12 @@ static void* __lambda_std_task_35(void* l0, void* sink) {
 	void* gc_roots[3] = { &l0, &sink, &t0 };
 	VADER_GC_ENTER(.nraw = 3u);
 	l2 = VADER_FIELD(__lambda_env_std_task_36, l0, cap_0);
-	VADER_NEW(__lambda_env_std_task_38, _a0_obj, 103u);
-	_a0_obj->f_cap_0 = sink;
-	_a0_obj->f_cap_1 = l2;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 97u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_37;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __lambda_env_std_task_38, 103u, new->f_cap_0 = sink, new->f_cap_1 = l2);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 97u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_37;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -5947,20 +5849,17 @@ static void* std_task$in_parallel__i64(void* range, int64_t at_most) {
 	l3 = VADER_FIELD(std_core$Range__i64, range, end);
 	l4 = VADER_FIELD(std_core$Range__i64, range, inclusive);
 	l3 = std_task$range_length(first, l3, l4);
-	VADER_NEW(__lambda_env_std_task_21, _a0_obj, 107u);
-	_a0_obj->f_cap_0 = first;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 163u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_20;
-	_a1_closure->env = t0;
-	l5 = _a1_closure;
-	VADER_NEW(std_task$Parallel__i64, _a2_obj, 94u);
-	_a2_obj->f_length = l3;
-	_a2_obj->f_feed = l5;
-	_a2_obj->f_pull = vader_box_obj(0u, NULL).payload.obj;
-	_a2_obj->f_at_most = at_most;
-	t0 = _a2_obj;
+	VADER_NEW(t0, __lambda_env_std_task_21, 107u, new->f_cap_0 = first);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 163u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_20;
+	_a0_closure->env = t0;
+	l5 = _a0_closure;
+	VADER_NEW(t0, std_task$Parallel__i64, 94u,
+		new->f_length = l3,
+		new->f_feed = l5,
+		new->f_pull = vader_box_obj(0u, NULL).payload.obj,
+		new->f_at_most = at_most);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -5983,15 +5882,12 @@ static void* __lambda_std_task_20(void* l0, void* sink) {
 	void* gc_roots[3] = { &l0, &sink, &t0 };
 	VADER_GC_ENTER(.nraw = 3u);
 	l2 = VADER_FIELD(__lambda_env_std_task_21, l0, cap_0);
-	VADER_NEW(__lambda_env_std_task_23, _a0_obj, 106u);
-	_a0_obj->f_cap_0 = sink;
-	_a0_obj->f_cap_1 = l2;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 97u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_22;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __lambda_env_std_task_23, 106u, new->f_cap_0 = sink, new->f_cap_1 = l2);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 97u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_22;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -6001,33 +5897,27 @@ static void* std_task$in_parallel__i64_1(vader_box_t items, int64_t at_most) {
 	void* t0 = NULL;
 	void* gc_roots[4] = { &items, &l2, &l3, &t0 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 3u);
-	VADER_NEW(std_runtime_scheduler$ParkingLock, _a0_obj, 23u);
-	_a0_obj->f_word = (uint32_t) 0;
-	_a0_obj->f_holder = -1;
-	l2 = _a0_obj;
-	VADER_NEW(std_task$Stream__i64, _a1_obj, 111u);
-	_a1_obj->f_items = items;
-	_a1_obj->f_guard = l2;
-	_a1_obj->f_taken = 0;
-	_a1_obj->f_given = 0;
-	_a1_obj->f_done = false;
-	l2 = _a1_obj;
+	VADER_NEW(l2, std_runtime_scheduler$ParkingLock, 23u,
+		new->f_word = (uint32_t) 0,
+		new->f_holder = -1);
+	VADER_NEW(l2, std_task$Stream__i64, 111u,
+		new->f_items = items,
+		new->f_guard = l2,
+		new->f_taken = 0,
+		new->f_given = 0,
+		new->f_done = false);
 	l3 = (void*) &vader_fn_static___lambda_std_task_47;
-	VADER_NEW(__lambda_env_std_task_50, _a2_obj, 108u);
-	_a2_obj->f_cap_0 = l2;
-	_a2_obj->f_cap_1 = at_most;
-	t0 = _a2_obj;
-	vader_fn_t* _a3_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a3_closure, 238u);
-	_a3_closure->code = (void*) &vader_fn_lift___lambda_std_task_49;
-	_a3_closure->env = t0;
-	l2 = _a3_closure;
-	VADER_NEW(std_task$Parallel__i64, _a4_obj, 94u);
-	_a4_obj->f_length = 0;
-	_a4_obj->f_feed = l3;
-	_a4_obj->f_pull = l2;
-	_a4_obj->f_at_most = at_most;
-	t0 = _a4_obj;
+	VADER_NEW(t0, __lambda_env_std_task_50, 108u, new->f_cap_0 = l2, new->f_cap_1 = at_most);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 238u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_49;
+	_a0_closure->env = t0;
+	l2 = _a0_closure;
+	VADER_NEW(t0, std_task$Parallel__i64, 94u,
+		new->f_length = 0,
+		new->f_feed = l3,
+		new->f_pull = l2,
+		new->f_at_most = at_most);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -6064,18 +5954,16 @@ static void* std_task$take__i64(void* stream, int64_t n, int64_t at_most) {
 	void* gc_roots[5] = { &next, &stream, &l4, &l8, &t0 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 4u);
 	vader_host_std_core$Scheduler$parking_lock__std_runtime_scheduler_ParkingLock(VADER_FIELD(std_task$Stream__i64, stream, guard));
-	VADER_NEW(__defer_env_std_task_92, _a0_obj, 112u);
-	_a0_obj->f_cap_0 = stream;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 21u);
-	_a1_closure->code = (void*) &vader_fn_lift___defer_std_task_91;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __defer_env_std_task_92, 112u, new->f_cap_0 = stream);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 21u);
+	_a0_closure->code = (void*) &vader_fn_lift___defer_std_task_91;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	vader_defer_push(vader_ref_box(t0));
 	l3 = std_task$packet_most__i64(stream, n);
-	vader_array_t* _a2_arr = vader_array_new(18u, 0u, VADER_ARRAY_KIND_I64, 3u);
-	l4 = _a2_arr;
+	vader_array_t* _a1_arr = vader_array_new(18u, 0u, VADER_ARRAY_KIND_I64, 3u);
+	l4 = _a1_arr;
 	l5 = vader_host_std_core$Scheduler$park_count();
 	for (;;) {
 		t1 = VADER_FIELD(std_task$Stream__i64, stream, done);
@@ -6111,12 +5999,11 @@ static void* std_task$take__i64(void* stream, int64_t n, int64_t at_most) {
 		VADER_FIELD(std_task$Stream__i64, stream, given) = l5;
 		l8 = std_task$in_parallel__i64_2(l4, at_most);
 		l5 = vader_array_length(l4);
-		VADER_NEW(std_task$Pulled__i64, _a3_obj, 110u);
-		_a3_obj->f_index = l3;
-		_a3_obj->f_elements = l8;
-		_a3_obj->f_first = 0;
-		_a3_obj->f_end = l5;
-		l4 = _a3_obj;
+		VADER_NEW(l4, std_task$Pulled__i64, 110u,
+			new->f_index = l3,
+			new->f_elements = l8,
+			new->f_first = 0,
+			new->f_end = l5);
 		vader_defer_pop_exec(1u);
 		VADER_GC_RETURN(void*, l4);
 	}
@@ -6137,14 +6024,12 @@ static void* std_task$take_from__bool(void* cursor, void* parallel, int64_t n, i
 	void* gc_roots[4] = { &cursor, &parallel, &l8, &t0 };
 	VADER_GC_ENTER(.nraw = 4u);
 	vader_host_std_core$Scheduler$parking_lock__std_runtime_scheduler_ParkingLock(VADER_FIELD(std_task$Cursor, cursor, guard));
-	VADER_NEW(__defer_env_std_task_192, _a0_obj, 117u);
-	_a0_obj->f_cap_0 = cursor;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 21u);
-	_a1_closure->code = (void*) &vader_fn_lift___defer_std_task_191;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __defer_env_std_task_192, 117u, new->f_cap_0 = cursor);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 21u);
+	_a0_closure->code = (void*) &vader_fn_lift___defer_std_task_191;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	vader_defer_push(vader_ref_box(t0));
 	first = VADER_FIELD(std_task$Cursor, cursor, next);
 	t1 = VADER_FIELD(std_task$Parallel__bool, parallel, length);
@@ -6159,12 +6044,11 @@ static void* std_task$take_from__bool(void* cursor, void* parallel, int64_t n, i
 		l5 = vader_chk_add(i64, l7, l5);
 		VADER_FIELD(std_task$Cursor, cursor, next) = l5;
 		l5 = VADER_FIELD(std_task$Cursor, cursor, next);
-		VADER_NEW(std_task$Pulled__bool, _a2_obj, 116u);
-		_a2_obj->f_index = index;
-		_a2_obj->f_elements = parallel;
-		_a2_obj->f_first = first;
-		_a2_obj->f_end = l5;
-		l8 = _a2_obj;
+		VADER_NEW(l8, std_task$Pulled__bool, 116u,
+			new->f_index = index,
+			new->f_elements = parallel,
+			new->f_first = first,
+			new->f_end = l5);
 		vader_defer_pop_exec(1u);
 		VADER_GC_RETURN(void*, l8);
 	}
@@ -6185,14 +6069,12 @@ static void* std_task$take_from__i32(void* cursor, void* parallel, int64_t n, in
 	void* gc_roots[4] = { &cursor, &parallel, &l8, &t0 };
 	VADER_GC_ENTER(.nraw = 4u);
 	vader_host_std_core$Scheduler$parking_lock__std_runtime_scheduler_ParkingLock(VADER_FIELD(std_task$Cursor, cursor, guard));
-	VADER_NEW(__defer_env_std_task_152, _a0_obj, 120u);
-	_a0_obj->f_cap_0 = cursor;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 21u);
-	_a1_closure->code = (void*) &vader_fn_lift___defer_std_task_151;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __defer_env_std_task_152, 120u, new->f_cap_0 = cursor);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 21u);
+	_a0_closure->code = (void*) &vader_fn_lift___defer_std_task_151;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	vader_defer_push(vader_ref_box(t0));
 	first = VADER_FIELD(std_task$Cursor, cursor, next);
 	t1 = VADER_FIELD(std_task$Parallel__i32, parallel, length);
@@ -6207,12 +6089,11 @@ static void* std_task$take_from__i32(void* cursor, void* parallel, int64_t n, in
 		l5 = vader_chk_add(i64, l7, l5);
 		VADER_FIELD(std_task$Cursor, cursor, next) = l5;
 		l5 = VADER_FIELD(std_task$Cursor, cursor, next);
-		VADER_NEW(std_task$Pulled__i32, _a2_obj, 119u);
-		_a2_obj->f_index = index;
-		_a2_obj->f_elements = parallel;
-		_a2_obj->f_first = first;
-		_a2_obj->f_end = l5;
-		l8 = _a2_obj;
+		VADER_NEW(l8, std_task$Pulled__i32, 119u,
+			new->f_index = index,
+			new->f_elements = parallel,
+			new->f_first = first,
+			new->f_end = l5);
 		vader_defer_pop_exec(1u);
 		VADER_GC_RETURN(void*, l8);
 	}
@@ -6233,14 +6114,12 @@ static void* std_task$take_from__i64(void* cursor, void* parallel, int64_t n, in
 	void* gc_roots[4] = { &cursor, &parallel, &l8, &t0 };
 	VADER_GC_ENTER(.nraw = 4u);
 	vader_host_std_core$Scheduler$parking_lock__std_runtime_scheduler_ParkingLock(VADER_FIELD(std_task$Cursor, cursor, guard));
-	VADER_NEW(__defer_env_std_task_126, _a0_obj, 121u);
-	_a0_obj->f_cap_0 = cursor;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 21u);
-	_a1_closure->code = (void*) &vader_fn_lift___defer_std_task_125;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __defer_env_std_task_126, 121u, new->f_cap_0 = cursor);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 21u);
+	_a0_closure->code = (void*) &vader_fn_lift___defer_std_task_125;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	vader_defer_push(vader_ref_box(t0));
 	first = VADER_FIELD(std_task$Cursor, cursor, next);
 	t1 = VADER_FIELD(std_task$Parallel__i64, parallel, length);
@@ -6255,12 +6134,11 @@ static void* std_task$take_from__i64(void* cursor, void* parallel, int64_t n, in
 		l5 = vader_chk_add(i64, l7, l5);
 		VADER_FIELD(std_task$Cursor, cursor, next) = l5;
 		l5 = VADER_FIELD(std_task$Cursor, cursor, next);
-		VADER_NEW(std_task$Pulled__i64, _a2_obj, 110u);
-		_a2_obj->f_index = index;
-		_a2_obj->f_elements = parallel;
-		_a2_obj->f_first = first;
-		_a2_obj->f_end = l5;
-		l8 = _a2_obj;
+		VADER_NEW(l8, std_task$Pulled__i64, 110u,
+			new->f_index = index,
+			new->f_elements = parallel,
+			new->f_first = first,
+			new->f_end = l5);
 		vader_defer_pop_exec(1u);
 		VADER_GC_RETURN(void*, l8);
 	}
@@ -6281,14 +6159,12 @@ static void* std_task$take_from__std_task_Keyed_string__i64_(void* cursor, void*
 	void* gc_roots[4] = { &cursor, &parallel, &l8, &t0 };
 	VADER_GC_ENTER(.nraw = 4u);
 	vader_host_std_core$Scheduler$parking_lock__std_runtime_scheduler_ParkingLock(VADER_FIELD(std_task$Cursor, cursor, guard));
-	VADER_NEW(__defer_env_std_task_176, _a0_obj, 125u);
-	_a0_obj->f_cap_0 = cursor;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 21u);
-	_a1_closure->code = (void*) &vader_fn_lift___defer_std_task_175;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __defer_env_std_task_176, 125u, new->f_cap_0 = cursor);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 21u);
+	_a0_closure->code = (void*) &vader_fn_lift___defer_std_task_175;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	vader_defer_push(vader_ref_box(t0));
 	first = VADER_FIELD(std_task$Cursor, cursor, next);
 	t1 = VADER_FIELD(std_task$Parallel__std_task_Keyed_string__i64_, parallel, length);
@@ -6303,12 +6179,11 @@ static void* std_task$take_from__std_task_Keyed_string__i64_(void* cursor, void*
 		l5 = vader_chk_add(i64, l7, l5);
 		VADER_FIELD(std_task$Cursor, cursor, next) = l5;
 		l5 = VADER_FIELD(std_task$Cursor, cursor, next);
-		VADER_NEW(std_task$Pulled__std_task_Keyed_string__i64_, _a2_obj, 124u);
-		_a2_obj->f_index = index;
-		_a2_obj->f_elements = parallel;
-		_a2_obj->f_first = first;
-		_a2_obj->f_end = l5;
-		l8 = _a2_obj;
+		VADER_NEW(l8, std_task$Pulled__std_task_Keyed_string__i64_, 124u,
+			new->f_index = index,
+			new->f_elements = parallel,
+			new->f_first = first,
+			new->f_end = l5);
 		vader_defer_pop_exec(1u);
 		VADER_GC_RETURN(void*, l8);
 	}
@@ -6329,14 +6204,12 @@ static void* std_task$take_from__string(void* cursor, void* parallel, int64_t n,
 	void* gc_roots[4] = { &cursor, &parallel, &l8, &t0 };
 	VADER_GC_ENTER(.nraw = 4u);
 	vader_host_std_core$Scheduler$parking_lock__std_runtime_scheduler_ParkingLock(VADER_FIELD(std_task$Cursor, cursor, guard));
-	VADER_NEW(__defer_env_std_task_134, _a0_obj, 128u);
-	_a0_obj->f_cap_0 = cursor;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 21u);
-	_a1_closure->code = (void*) &vader_fn_lift___defer_std_task_133;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __defer_env_std_task_134, 128u, new->f_cap_0 = cursor);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 21u);
+	_a0_closure->code = (void*) &vader_fn_lift___defer_std_task_133;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	vader_defer_push(vader_ref_box(t0));
 	first = VADER_FIELD(std_task$Cursor, cursor, next);
 	t1 = VADER_FIELD(std_task$Parallel__string, parallel, length);
@@ -6351,12 +6224,11 @@ static void* std_task$take_from__string(void* cursor, void* parallel, int64_t n,
 		l5 = vader_chk_add(i64, l7, l5);
 		VADER_FIELD(std_task$Cursor, cursor, next) = l5;
 		l5 = VADER_FIELD(std_task$Cursor, cursor, next);
-		VADER_NEW(std_task$Pulled__string, _a2_obj, 127u);
-		_a2_obj->f_index = index;
-		_a2_obj->f_elements = parallel;
-		_a2_obj->f_first = first;
-		_a2_obj->f_end = l5;
-		l8 = _a2_obj;
+		VADER_NEW(l8, std_task$Pulled__string, 127u,
+			new->f_index = index,
+			new->f_elements = parallel,
+			new->f_first = first,
+			new->f_end = l5);
 		vader_defer_pop_exec(1u);
 		VADER_GC_RETURN(void*, l8);
 	}
@@ -6383,14 +6255,12 @@ static void* std_task$map__i32__i64(void* parallel, void* f) {
 	void* t0 = NULL;
 	void* gc_roots[4] = { &parallel, &f, &l2, &t0 };
 	VADER_GC_ENTER(.nraw = 4u);
-	VADER_NEW(__lambda_env_std_task_55, _a0_obj, 131u);
-	_a0_obj->f_cap_0 = f;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 157u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_54;
-	_a1_closure->env = t0;
-	l2 = _a1_closure;
+	VADER_NEW(t0, __lambda_env_std_task_55, 131u, new->f_cap_0 = f);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 157u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_54;
+	_a0_closure->env = t0;
+	l2 = _a0_closure;
 	t0 = std_task$through__i32__i64(parallel, l2);
 	VADER_GC_RETURN(void*, t0);
 }
@@ -6418,15 +6288,12 @@ static void* __lambda_std_task_54(void* l0, void* sink) {
 	void* gc_roots[4] = { &l0, &sink, &l2, &t0 };
 	VADER_GC_ENTER(.nraw = 4u);
 	l2 = VADER_FIELD(__lambda_env_std_task_55, l0, cap_0);
-	VADER_NEW(__lambda_env_std_task_57, _a0_obj, 130u);
-	_a0_obj->f_cap_0 = sink;
-	_a0_obj->f_cap_1 = l2;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 105u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_56;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __lambda_env_std_task_57, 130u, new->f_cap_0 = sink, new->f_cap_1 = l2);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 105u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_56;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -6435,14 +6302,12 @@ static void* std_task$map__i64__bool(void* parallel, void* f) {
 	void* t0 = NULL;
 	void* gc_roots[4] = { &parallel, &f, &l2, &t0 };
 	VADER_GC_ENTER(.nraw = 4u);
-	VADER_NEW(__lambda_env_std_task_84, _a0_obj, 134u);
-	_a0_obj->f_cap_0 = f;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 160u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_83;
-	_a1_closure->env = t0;
-	l2 = _a1_closure;
+	VADER_NEW(t0, __lambda_env_std_task_84, 134u, new->f_cap_0 = f);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 160u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_83;
+	_a0_closure->env = t0;
+	l2 = _a0_closure;
 	t0 = std_task$through__i64__bool(parallel, l2);
 	VADER_GC_RETURN(void*, t0);
 }
@@ -6470,15 +6335,12 @@ static void* __lambda_std_task_83(void* l0, void* sink) {
 	void* gc_roots[4] = { &l0, &sink, &l2, &t0 };
 	VADER_GC_ENTER(.nraw = 4u);
 	l2 = VADER_FIELD(__lambda_env_std_task_84, l0, cap_0);
-	VADER_NEW(__lambda_env_std_task_86, _a0_obj, 133u);
-	_a0_obj->f_cap_0 = sink;
-	_a0_obj->f_cap_1 = l2;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 97u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_85;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __lambda_env_std_task_86, 133u, new->f_cap_0 = sink, new->f_cap_1 = l2);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 97u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_85;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -6487,14 +6349,12 @@ static void* std_task$map__i64__i64(void* parallel, void* f) {
 	void* t0 = NULL;
 	void* gc_roots[4] = { &parallel, &f, &l2, &t0 };
 	VADER_GC_ENTER(.nraw = 4u);
-	VADER_NEW(__lambda_env_std_task_29, _a0_obj, 138u);
-	_a0_obj->f_cap_0 = f;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 163u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_28;
-	_a1_closure->env = t0;
-	l2 = _a1_closure;
+	VADER_NEW(t0, __lambda_env_std_task_29, 138u, new->f_cap_0 = f);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 163u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_28;
+	_a0_closure->env = t0;
+	l2 = _a0_closure;
 	t0 = std_task$through__i64__i64(parallel, l2);
 	VADER_GC_RETURN(void*, t0);
 }
@@ -6522,15 +6382,12 @@ static void* __lambda_std_task_28(void* l0, void* sink) {
 	void* gc_roots[4] = { &l0, &sink, &l2, &t0 };
 	VADER_GC_ENTER(.nraw = 4u);
 	l2 = VADER_FIELD(__lambda_env_std_task_29, l0, cap_0);
-	VADER_NEW(__lambda_env_std_task_31, _a0_obj, 137u);
-	_a0_obj->f_cap_0 = sink;
-	_a0_obj->f_cap_1 = l2;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 97u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_30;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __lambda_env_std_task_31, 137u, new->f_cap_0 = sink, new->f_cap_1 = l2);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 97u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_30;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -6539,14 +6396,12 @@ static void* std_task$map__string__i64(void* parallel, void* f) {
 	void* t0 = NULL;
 	void* gc_roots[4] = { &parallel, &f, &l2, &t0 };
 	VADER_GC_ENTER(.nraw = 4u);
-	VADER_NEW(__lambda_env_std_task_5, _a0_obj, 141u);
-	_a0_obj->f_cap_0 = f;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 166u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_4;
-	_a1_closure->env = t0;
-	l2 = _a1_closure;
+	VADER_NEW(t0, __lambda_env_std_task_5, 141u, new->f_cap_0 = f);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 166u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_4;
+	_a0_closure->env = t0;
+	l2 = _a0_closure;
 	t0 = std_task$through__string__i64(parallel, l2);
 	VADER_GC_RETURN(void*, t0);
 }
@@ -6574,15 +6429,12 @@ static void* __lambda_std_task_4(void* l0, void* sink) {
 	void* gc_roots[4] = { &l0, &sink, &l2, &t0 };
 	VADER_GC_ENTER(.nraw = 4u);
 	l2 = VADER_FIELD(__lambda_env_std_task_5, l0, cap_0);
-	VADER_NEW(__lambda_env_std_task_7, _a0_obj, 140u);
-	_a0_obj->f_cap_0 = sink;
-	_a0_obj->f_cap_1 = l2;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 101u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_6;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __lambda_env_std_task_7, 140u, new->f_cap_0 = sink, new->f_cap_1 = l2);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 101u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_6;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -6591,14 +6443,12 @@ static void* std_task$map__string__std_task_Keyed_string__i64_(void* parallel, v
 	void* t0 = NULL;
 	void* gc_roots[4] = { &parallel, &f, &l2, &t0 };
 	VADER_GC_ENTER(.nraw = 4u);
-	VADER_NEW(__lambda_env_std_task_67, _a0_obj, 144u);
-	_a0_obj->f_cap_0 = f;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 169u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_66;
-	_a1_closure->env = t0;
-	l2 = _a1_closure;
+	VADER_NEW(t0, __lambda_env_std_task_67, 144u, new->f_cap_0 = f);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 169u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_66;
+	_a0_closure->env = t0;
+	l2 = _a0_closure;
 	t0 = std_task$through__string__std_task_Keyed_string__i64_(parallel, l2);
 	VADER_GC_RETURN(void*, t0);
 }
@@ -6626,15 +6476,12 @@ static void* __lambda_std_task_66(void* l0, void* sink) {
 	void* gc_roots[4] = { &l0, &sink, &l2, &t0 };
 	VADER_GC_ENTER(.nraw = 4u);
 	l2 = VADER_FIELD(__lambda_env_std_task_67, l0, cap_0);
-	VADER_NEW(__lambda_env_std_task_69, _a0_obj, 143u);
-	_a0_obj->f_cap_0 = sink;
-	_a0_obj->f_cap_1 = l2;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 101u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_68;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __lambda_env_std_task_69, 143u, new->f_cap_0 = sink, new->f_cap_1 = l2);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 101u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_68;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -6643,14 +6490,12 @@ static void* std_task$filter__i64(void* parallel, void* pred) {
 	void* t0 = NULL;
 	void* gc_roots[4] = { &parallel, &pred, &l2, &t0 };
 	VADER_GC_ENTER(.nraw = 4u);
-	VADER_NEW(__lambda_env_std_task_25, _a0_obj, 147u);
-	_a0_obj->f_cap_0 = pred;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 163u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_24;
-	_a1_closure->env = t0;
-	l2 = _a1_closure;
+	VADER_NEW(t0, __lambda_env_std_task_25, 147u, new->f_cap_0 = pred);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 163u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_24;
+	_a0_closure->env = t0;
+	l2 = _a0_closure;
 	t0 = std_task$through__i64__i64(parallel, l2);
 	VADER_GC_RETURN(void*, t0);
 }
@@ -6678,15 +6523,14 @@ static void* __lambda_std_task_24(void* l0, void* sink) {
 	void* t0 = NULL;
 	void* gc_roots[3] = { &l0, &sink, &t0 };
 	VADER_GC_ENTER(.nraw = 3u);
-	VADER_NEW(__lambda_env_std_task_27, _a0_obj, 146u);
-	_a0_obj->f_cap_0 = VADER_FIELD(__lambda_env_std_task_25, l0, cap_0);
-	_a0_obj->f_cap_1 = sink;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 97u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_26;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __lambda_env_std_task_27, 146u,
+		new->f_cap_0 = VADER_FIELD(__lambda_env_std_task_25, l0, cap_0),
+		new->f_cap_1 = sink);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 97u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_26;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -6695,14 +6539,12 @@ static void* std_task$filter__string(void* parallel, void* pred) {
 	void* t0 = NULL;
 	void* gc_roots[4] = { &parallel, &pred, &l2, &t0 };
 	VADER_GC_ENTER(.nraw = 4u);
-	VADER_NEW(__lambda_env_std_task_12, _a0_obj, 150u);
-	_a0_obj->f_cap_0 = pred;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 172u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_11;
-	_a1_closure->env = t0;
-	l2 = _a1_closure;
+	VADER_NEW(t0, __lambda_env_std_task_12, 150u, new->f_cap_0 = pred);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 172u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_11;
+	_a0_closure->env = t0;
+	l2 = _a0_closure;
 	t0 = std_task$through__string__string(parallel, l2);
 	VADER_GC_RETURN(void*, t0);
 }
@@ -6730,15 +6572,14 @@ static void* __lambda_std_task_11(void* l0, void* sink) {
 	void* t0 = NULL;
 	void* gc_roots[3] = { &l0, &sink, &t0 };
 	VADER_GC_ENTER(.nraw = 3u);
-	VADER_NEW(__lambda_env_std_task_14, _a0_obj, 149u);
-	_a0_obj->f_cap_0 = VADER_FIELD(__lambda_env_std_task_12, l0, cap_0);
-	_a0_obj->f_cap_1 = sink;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 101u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_13;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __lambda_env_std_task_14, 149u,
+		new->f_cap_0 = VADER_FIELD(__lambda_env_std_task_12, l0, cap_0),
+		new->f_cap_1 = sink);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 101u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_13;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -6747,14 +6588,12 @@ static void* std_task$flat_map__i32__i32(void* parallel, void* f) {
 	void* t0 = NULL;
 	void* gc_roots[4] = { &parallel, &f, &l2, &t0 };
 	VADER_GC_ENTER(.nraw = 4u);
-	VADER_NEW(__lambda_env_std_task_40, _a0_obj, 153u);
-	_a0_obj->f_cap_0 = f;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 154u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_39;
-	_a1_closure->env = t0;
-	l2 = _a1_closure;
+	VADER_NEW(t0, __lambda_env_std_task_40, 153u, new->f_cap_0 = f);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 154u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_39;
+	_a0_closure->env = t0;
+	l2 = _a0_closure;
 	t0 = std_task$through__i32__i32(parallel, l2);
 	VADER_GC_RETURN(void*, t0);
 }
@@ -6790,15 +6629,14 @@ static void* __lambda_std_task_39(void* l0, void* sink) {
 	void* t0 = NULL;
 	void* gc_roots[3] = { &l0, &sink, &t0 };
 	VADER_GC_ENTER(.nraw = 3u);
-	VADER_NEW(__lambda_env_std_task_42, _a0_obj, 152u);
-	_a0_obj->f_cap_0 = VADER_FIELD(__lambda_env_std_task_40, l0, cap_0);
-	_a0_obj->f_cap_1 = sink;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 105u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_41;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __lambda_env_std_task_42, 152u,
+		new->f_cap_0 = VADER_FIELD(__lambda_env_std_task_40, l0, cap_0),
+		new->f_cap_1 = sink);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 105u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_41;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -6810,35 +6648,28 @@ static void* std_task$through__i32__i32(void* parallel, void* wrap) {
 	void* gc_roots[5] = { &parallel, &wrap, &l3, &l5, &t0 };
 	VADER_GC_ENTER(.nraw = 5u);
 	l2 = VADER_FIELD(std_task$Parallel__i32, parallel, length);
-	VADER_NEW(__lambda_env_std_task_80, _a0_obj, 155u);
-	_a0_obj->f_cap_0 = parallel;
-	_a0_obj->f_cap_1 = wrap;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 240u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_79;
-	_a1_closure->env = t0;
-	l3 = _a1_closure;
+	VADER_NEW(t0, __lambda_env_std_task_80, 155u, new->f_cap_0 = parallel, new->f_cap_1 = wrap);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 240u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_79;
+	_a0_closure->env = t0;
+	l3 = _a0_closure;
 	l4 = VADER_FIELD(std_task$Parallel__i32, parallel, at_most);
-	VADER_NEW(std_task$Parallel__i32, _a2_obj, 102u);
-	_a2_obj->f_length = l2;
-	_a2_obj->f_feed = l3;
-	_a2_obj->f_pull = vader_box_obj(0u, NULL).payload.obj;
-	_a2_obj->f_at_most = l4;
-	l3 = _a2_obj;
+	VADER_NEW(l3, std_task$Parallel__i32, 102u,
+		new->f_length = l2,
+		new->f_feed = l3,
+		new->f_pull = vader_box_obj(0u, NULL).payload.obj,
+		new->f_at_most = l4);
 	l5 = VADER_FIELD(std_task$Parallel__i32, parallel, pull);
 	if (l5 == NULL) {
 		VADER_GC_RETURN(void*, l3);
 	}
-	VADER_NEW(__lambda_env_std_task_82, _a3_obj, 156u);
-	_a3_obj->f_cap_0 = l5;
-	_a3_obj->f_cap_1 = wrap;
-	t0 = _a3_obj;
-	vader_fn_t* _a4_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a4_closure, 242u);
-	_a4_closure->code = (void*) &vader_fn_lift___lambda_std_task_81;
-	_a4_closure->env = t0;
-	l5 = _a4_closure;
+	VADER_NEW(t0, __lambda_env_std_task_82, 156u, new->f_cap_0 = l5, new->f_cap_1 = wrap);
+	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a1_closure, 242u);
+	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_81;
+	_a1_closure->env = t0;
+	l5 = _a1_closure;
 	VADER_SATB_REF((vader_struct_std_task$Parallel__i32_t*) l3, VADER_FIELD(std_task$Parallel__i32, l3, pull));
 	VADER_FIELD(std_task$Parallel__i32, l3, pull) = l5;
 	VADER_WRITE_BARRIER((vader_struct_std_task$Parallel__i32_t*) l3);
@@ -6886,12 +6717,11 @@ static void* __lambda_std_task_81(void* l0, int64_t n) {
 	l3 = std_task$through__i32__i32(l3, l5);
 	l6 = VADER_FIELD(std_task$Pulled__i32, l2, first);
 	l7 = VADER_FIELD(std_task$Pulled__i32, l2, end);
-	VADER_NEW(std_task$Pulled__i32, _a1_obj, 119u);
-	_a1_obj->f_index = l4;
-	_a1_obj->f_elements = l3;
-	_a1_obj->f_first = l6;
-	_a1_obj->f_end = l7;
-	t1 = _a1_obj;
+	VADER_NEW(t1, std_task$Pulled__i32, 119u,
+		new->f_index = l4,
+		new->f_elements = l3,
+		new->f_first = l6,
+		new->f_end = l7);
 	VADER_GC_RETURN(void*, t1);
 }
 
@@ -6903,35 +6733,28 @@ static void* std_task$through__i32__i64(void* parallel, void* wrap) {
 	void* gc_roots[5] = { &parallel, &wrap, &l3, &l5, &t0 };
 	VADER_GC_ENTER(.nraw = 5u);
 	l2 = VADER_FIELD(std_task$Parallel__i32, parallel, length);
-	VADER_NEW(__lambda_env_std_task_94, _a0_obj, 158u);
-	_a0_obj->f_cap_0 = parallel;
-	_a0_obj->f_cap_1 = wrap;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 163u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_93;
-	_a1_closure->env = t0;
-	l3 = _a1_closure;
+	VADER_NEW(t0, __lambda_env_std_task_94, 158u, new->f_cap_0 = parallel, new->f_cap_1 = wrap);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 163u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_93;
+	_a0_closure->env = t0;
+	l3 = _a0_closure;
 	l4 = VADER_FIELD(std_task$Parallel__i32, parallel, at_most);
-	VADER_NEW(std_task$Parallel__i64, _a2_obj, 94u);
-	_a2_obj->f_length = l2;
-	_a2_obj->f_feed = l3;
-	_a2_obj->f_pull = vader_box_obj(0u, NULL).payload.obj;
-	_a2_obj->f_at_most = l4;
-	l3 = _a2_obj;
+	VADER_NEW(l3, std_task$Parallel__i64, 94u,
+		new->f_length = l2,
+		new->f_feed = l3,
+		new->f_pull = vader_box_obj(0u, NULL).payload.obj,
+		new->f_at_most = l4);
 	l5 = VADER_FIELD(std_task$Parallel__i32, parallel, pull);
 	if (l5 == NULL) {
 		VADER_GC_RETURN(void*, l3);
 	}
-	VADER_NEW(__lambda_env_std_task_96, _a3_obj, 159u);
-	_a3_obj->f_cap_0 = l5;
-	_a3_obj->f_cap_1 = wrap;
-	t0 = _a3_obj;
-	vader_fn_t* _a4_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a4_closure, 238u);
-	_a4_closure->code = (void*) &vader_fn_lift___lambda_std_task_95;
-	_a4_closure->env = t0;
-	l5 = _a4_closure;
+	VADER_NEW(t0, __lambda_env_std_task_96, 159u, new->f_cap_0 = l5, new->f_cap_1 = wrap);
+	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a1_closure, 238u);
+	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_95;
+	_a1_closure->env = t0;
+	l5 = _a1_closure;
 	VADER_SATB_REF((vader_struct_std_task$Parallel__i64_t*) l3, VADER_FIELD(std_task$Parallel__i64, l3, pull));
 	VADER_FIELD(std_task$Parallel__i64, l3, pull) = l5;
 	VADER_WRITE_BARRIER((vader_struct_std_task$Parallel__i64_t*) l3);
@@ -6979,12 +6802,11 @@ static void* __lambda_std_task_95(void* l0, int64_t n) {
 	l3 = std_task$through__i32__i64(l3, l5);
 	l6 = VADER_FIELD(std_task$Pulled__i32, l2, first);
 	l7 = VADER_FIELD(std_task$Pulled__i32, l2, end);
-	VADER_NEW(std_task$Pulled__i64, _a1_obj, 110u);
-	_a1_obj->f_index = l4;
-	_a1_obj->f_elements = l3;
-	_a1_obj->f_first = l6;
-	_a1_obj->f_end = l7;
-	t1 = _a1_obj;
+	VADER_NEW(t1, std_task$Pulled__i64, 110u,
+		new->f_index = l4,
+		new->f_elements = l3,
+		new->f_first = l6,
+		new->f_end = l7);
 	VADER_GC_RETURN(void*, t1);
 }
 
@@ -6996,35 +6818,28 @@ static void* std_task$through__i64__bool(void* parallel, void* wrap) {
 	void* gc_roots[5] = { &parallel, &wrap, &l3, &l5, &t0 };
 	VADER_GC_ENTER(.nraw = 5u);
 	l2 = VADER_FIELD(std_task$Parallel__i64, parallel, length);
-	VADER_NEW(__lambda_env_std_task_116, _a0_obj, 161u);
-	_a0_obj->f_cap_0 = parallel;
-	_a0_obj->f_cap_1 = wrap;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 160u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_115;
-	_a1_closure->env = t0;
-	l3 = _a1_closure;
+	VADER_NEW(t0, __lambda_env_std_task_116, 161u, new->f_cap_0 = parallel, new->f_cap_1 = wrap);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 160u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_115;
+	_a0_closure->env = t0;
+	l3 = _a0_closure;
 	l4 = VADER_FIELD(std_task$Parallel__i64, parallel, at_most);
-	VADER_NEW(std_task$Parallel__bool, _a2_obj, 114u);
-	_a2_obj->f_length = l2;
-	_a2_obj->f_feed = l3;
-	_a2_obj->f_pull = vader_box_obj(0u, NULL).payload.obj;
-	_a2_obj->f_at_most = l4;
-	l3 = _a2_obj;
+	VADER_NEW(l3, std_task$Parallel__bool, 114u,
+		new->f_length = l2,
+		new->f_feed = l3,
+		new->f_pull = vader_box_obj(0u, NULL).payload.obj,
+		new->f_at_most = l4);
 	l5 = VADER_FIELD(std_task$Parallel__i64, parallel, pull);
 	if (l5 == NULL) {
 		VADER_GC_RETURN(void*, l3);
 	}
-	VADER_NEW(__lambda_env_std_task_118, _a3_obj, 162u);
-	_a3_obj->f_cap_0 = l5;
-	_a3_obj->f_cap_1 = wrap;
-	t0 = _a3_obj;
-	vader_fn_t* _a4_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a4_closure, 251u);
-	_a4_closure->code = (void*) &vader_fn_lift___lambda_std_task_117;
-	_a4_closure->env = t0;
-	l5 = _a4_closure;
+	VADER_NEW(t0, __lambda_env_std_task_118, 162u, new->f_cap_0 = l5, new->f_cap_1 = wrap);
+	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a1_closure, 251u);
+	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_117;
+	_a1_closure->env = t0;
+	l5 = _a1_closure;
 	VADER_SATB_REF((vader_struct_std_task$Parallel__bool_t*) l3, VADER_FIELD(std_task$Parallel__bool, l3, pull));
 	VADER_FIELD(std_task$Parallel__bool, l3, pull) = l5;
 	VADER_WRITE_BARRIER((vader_struct_std_task$Parallel__bool_t*) l3);
@@ -7072,12 +6887,11 @@ static void* __lambda_std_task_117(void* l0, int64_t n) {
 	l3 = std_task$through__i64__bool(l3, l5);
 	l6 = VADER_FIELD(std_task$Pulled__i64, l2, first);
 	l7 = VADER_FIELD(std_task$Pulled__i64, l2, end);
-	VADER_NEW(std_task$Pulled__bool, _a1_obj, 116u);
-	_a1_obj->f_index = l4;
-	_a1_obj->f_elements = l3;
-	_a1_obj->f_first = l6;
-	_a1_obj->f_end = l7;
-	t1 = _a1_obj;
+	VADER_NEW(t1, std_task$Pulled__bool, 116u,
+		new->f_index = l4,
+		new->f_elements = l3,
+		new->f_first = l6,
+		new->f_end = l7);
 	VADER_GC_RETURN(void*, t1);
 }
 
@@ -7089,35 +6903,28 @@ static void* std_task$through__i64__i64(void* parallel, void* wrap) {
 	void* gc_roots[5] = { &parallel, &wrap, &l3, &l5, &t0 };
 	VADER_GC_ENTER(.nraw = 5u);
 	l2 = VADER_FIELD(std_task$Parallel__i64, parallel, length);
-	VADER_NEW(__lambda_env_std_task_76, _a0_obj, 164u);
-	_a0_obj->f_cap_0 = parallel;
-	_a0_obj->f_cap_1 = wrap;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 163u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_75;
-	_a1_closure->env = t0;
-	l3 = _a1_closure;
+	VADER_NEW(t0, __lambda_env_std_task_76, 164u, new->f_cap_0 = parallel, new->f_cap_1 = wrap);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 163u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_75;
+	_a0_closure->env = t0;
+	l3 = _a0_closure;
 	l4 = VADER_FIELD(std_task$Parallel__i64, parallel, at_most);
-	VADER_NEW(std_task$Parallel__i64, _a2_obj, 94u);
-	_a2_obj->f_length = l2;
-	_a2_obj->f_feed = l3;
-	_a2_obj->f_pull = vader_box_obj(0u, NULL).payload.obj;
-	_a2_obj->f_at_most = l4;
-	l3 = _a2_obj;
+	VADER_NEW(l3, std_task$Parallel__i64, 94u,
+		new->f_length = l2,
+		new->f_feed = l3,
+		new->f_pull = vader_box_obj(0u, NULL).payload.obj,
+		new->f_at_most = l4);
 	l5 = VADER_FIELD(std_task$Parallel__i64, parallel, pull);
 	if (l5 == NULL) {
 		VADER_GC_RETURN(void*, l3);
 	}
-	VADER_NEW(__lambda_env_std_task_78, _a3_obj, 165u);
-	_a3_obj->f_cap_0 = l5;
-	_a3_obj->f_cap_1 = wrap;
-	t0 = _a3_obj;
-	vader_fn_t* _a4_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a4_closure, 238u);
-	_a4_closure->code = (void*) &vader_fn_lift___lambda_std_task_77;
-	_a4_closure->env = t0;
-	l5 = _a4_closure;
+	VADER_NEW(t0, __lambda_env_std_task_78, 165u, new->f_cap_0 = l5, new->f_cap_1 = wrap);
+	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a1_closure, 238u);
+	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_77;
+	_a1_closure->env = t0;
+	l5 = _a1_closure;
 	VADER_SATB_REF((vader_struct_std_task$Parallel__i64_t*) l3, VADER_FIELD(std_task$Parallel__i64, l3, pull));
 	VADER_FIELD(std_task$Parallel__i64, l3, pull) = l5;
 	VADER_WRITE_BARRIER((vader_struct_std_task$Parallel__i64_t*) l3);
@@ -7165,12 +6972,11 @@ static void* __lambda_std_task_77(void* l0, int64_t n) {
 	l3 = std_task$through__i64__i64(l3, l5);
 	l6 = VADER_FIELD(std_task$Pulled__i64, l2, first);
 	l7 = VADER_FIELD(std_task$Pulled__i64, l2, end);
-	VADER_NEW(std_task$Pulled__i64, _a1_obj, 110u);
-	_a1_obj->f_index = l4;
-	_a1_obj->f_elements = l3;
-	_a1_obj->f_first = l6;
-	_a1_obj->f_end = l7;
-	t1 = _a1_obj;
+	VADER_NEW(t1, std_task$Pulled__i64, 110u,
+		new->f_index = l4,
+		new->f_elements = l3,
+		new->f_first = l6,
+		new->f_end = l7);
 	VADER_GC_RETURN(void*, t1);
 }
 
@@ -7182,35 +6988,28 @@ static void* std_task$through__string__i64(void* parallel, void* wrap) {
 	void* gc_roots[5] = { &parallel, &wrap, &l3, &l5, &t0 };
 	VADER_GC_ENTER(.nraw = 5u);
 	l2 = VADER_FIELD(std_task$Parallel__string, parallel, length);
-	VADER_NEW(__lambda_env_std_task_59, _a0_obj, 167u);
-	_a0_obj->f_cap_0 = parallel;
-	_a0_obj->f_cap_1 = wrap;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 163u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_58;
-	_a1_closure->env = t0;
-	l3 = _a1_closure;
+	VADER_NEW(t0, __lambda_env_std_task_59, 167u, new->f_cap_0 = parallel, new->f_cap_1 = wrap);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 163u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_58;
+	_a0_closure->env = t0;
+	l3 = _a0_closure;
 	l4 = VADER_FIELD(std_task$Parallel__string, parallel, at_most);
-	VADER_NEW(std_task$Parallel__i64, _a2_obj, 94u);
-	_a2_obj->f_length = l2;
-	_a2_obj->f_feed = l3;
-	_a2_obj->f_pull = vader_box_obj(0u, NULL).payload.obj;
-	_a2_obj->f_at_most = l4;
-	l3 = _a2_obj;
+	VADER_NEW(l3, std_task$Parallel__i64, 94u,
+		new->f_length = l2,
+		new->f_feed = l3,
+		new->f_pull = vader_box_obj(0u, NULL).payload.obj,
+		new->f_at_most = l4);
 	l5 = VADER_FIELD(std_task$Parallel__string, parallel, pull);
 	if (l5 == NULL) {
 		VADER_GC_RETURN(void*, l3);
 	}
-	VADER_NEW(__lambda_env_std_task_61, _a3_obj, 168u);
-	_a3_obj->f_cap_0 = l5;
-	_a3_obj->f_cap_1 = wrap;
-	t0 = _a3_obj;
-	vader_fn_t* _a4_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a4_closure, 238u);
-	_a4_closure->code = (void*) &vader_fn_lift___lambda_std_task_60;
-	_a4_closure->env = t0;
-	l5 = _a4_closure;
+	VADER_NEW(t0, __lambda_env_std_task_61, 168u, new->f_cap_0 = l5, new->f_cap_1 = wrap);
+	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a1_closure, 238u);
+	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_60;
+	_a1_closure->env = t0;
+	l5 = _a1_closure;
 	VADER_SATB_REF((vader_struct_std_task$Parallel__i64_t*) l3, VADER_FIELD(std_task$Parallel__i64, l3, pull));
 	VADER_FIELD(std_task$Parallel__i64, l3, pull) = l5;
 	VADER_WRITE_BARRIER((vader_struct_std_task$Parallel__i64_t*) l3);
@@ -7258,12 +7057,11 @@ static void* __lambda_std_task_60(void* l0, int64_t n) {
 	l3 = std_task$through__string__i64(l3, l5);
 	l6 = VADER_FIELD(std_task$Pulled__string, l2, first);
 	l7 = VADER_FIELD(std_task$Pulled__string, l2, end);
-	VADER_NEW(std_task$Pulled__i64, _a1_obj, 110u);
-	_a1_obj->f_index = l4;
-	_a1_obj->f_elements = l3;
-	_a1_obj->f_first = l6;
-	_a1_obj->f_end = l7;
-	t1 = _a1_obj;
+	VADER_NEW(t1, std_task$Pulled__i64, 110u,
+		new->f_index = l4,
+		new->f_elements = l3,
+		new->f_first = l6,
+		new->f_end = l7);
 	VADER_GC_RETURN(void*, t1);
 }
 
@@ -7275,35 +7073,28 @@ static void* std_task$through__string__std_task_Keyed_string__i64_(void* paralle
 	void* gc_roots[5] = { &parallel, &wrap, &l3, &l5, &t0 };
 	VADER_GC_ENTER(.nraw = 5u);
 	l2 = VADER_FIELD(std_task$Parallel__string, parallel, length);
-	VADER_NEW(__lambda_env_std_task_106, _a0_obj, 170u);
-	_a0_obj->f_cap_0 = parallel;
-	_a0_obj->f_cap_1 = wrap;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 247u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_105;
-	_a1_closure->env = t0;
-	l3 = _a1_closure;
+	VADER_NEW(t0, __lambda_env_std_task_106, 170u, new->f_cap_0 = parallel, new->f_cap_1 = wrap);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 247u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_105;
+	_a0_closure->env = t0;
+	l3 = _a0_closure;
 	l4 = VADER_FIELD(std_task$Parallel__string, parallel, at_most);
-	VADER_NEW(std_task$Parallel__std_task_Keyed_string__i64_, _a2_obj, 122u);
-	_a2_obj->f_length = l2;
-	_a2_obj->f_feed = l3;
-	_a2_obj->f_pull = vader_box_obj(0u, NULL).payload.obj;
-	_a2_obj->f_at_most = l4;
-	l3 = _a2_obj;
+	VADER_NEW(l3, std_task$Parallel__std_task_Keyed_string__i64_, 122u,
+		new->f_length = l2,
+		new->f_feed = l3,
+		new->f_pull = vader_box_obj(0u, NULL).payload.obj,
+		new->f_at_most = l4);
 	l5 = VADER_FIELD(std_task$Parallel__string, parallel, pull);
 	if (l5 == NULL) {
 		VADER_GC_RETURN(void*, l3);
 	}
-	VADER_NEW(__lambda_env_std_task_108, _a3_obj, 171u);
-	_a3_obj->f_cap_0 = l5;
-	_a3_obj->f_cap_1 = wrap;
-	t0 = _a3_obj;
-	vader_fn_t* _a4_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a4_closure, 249u);
-	_a4_closure->code = (void*) &vader_fn_lift___lambda_std_task_107;
-	_a4_closure->env = t0;
-	l5 = _a4_closure;
+	VADER_NEW(t0, __lambda_env_std_task_108, 171u, new->f_cap_0 = l5, new->f_cap_1 = wrap);
+	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a1_closure, 249u);
+	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_107;
+	_a1_closure->env = t0;
+	l5 = _a1_closure;
 	VADER_SATB_REF((vader_struct_std_task$Parallel__std_task_Keyed_string__i64__t*) l3, VADER_FIELD(std_task$Parallel__std_task_Keyed_string__i64_, l3, pull));
 	VADER_FIELD(std_task$Parallel__std_task_Keyed_string__i64_, l3, pull) = l5;
 	VADER_WRITE_BARRIER((vader_struct_std_task$Parallel__std_task_Keyed_string__i64__t*) l3);
@@ -7351,12 +7142,11 @@ static void* __lambda_std_task_107(void* l0, int64_t n) {
 	l3 = std_task$through__string__std_task_Keyed_string__i64_(l3, l5);
 	l6 = VADER_FIELD(std_task$Pulled__string, l2, first);
 	l7 = VADER_FIELD(std_task$Pulled__string, l2, end);
-	VADER_NEW(std_task$Pulled__std_task_Keyed_string__i64_, _a1_obj, 124u);
-	_a1_obj->f_index = l4;
-	_a1_obj->f_elements = l3;
-	_a1_obj->f_first = l6;
-	_a1_obj->f_end = l7;
-	t1 = _a1_obj;
+	VADER_NEW(t1, std_task$Pulled__std_task_Keyed_string__i64_, 124u,
+		new->f_index = l4,
+		new->f_elements = l3,
+		new->f_first = l6,
+		new->f_end = l7);
 	VADER_GC_RETURN(void*, t1);
 }
 
@@ -7368,35 +7158,28 @@ static void* std_task$through__string__string(void* parallel, void* wrap) {
 	void* gc_roots[5] = { &parallel, &wrap, &l3, &l5, &t0 };
 	VADER_GC_ENTER(.nraw = 5u);
 	l2 = VADER_FIELD(std_task$Parallel__string, parallel, length);
-	VADER_NEW(__lambda_env_std_task_63, _a0_obj, 173u);
-	_a0_obj->f_cap_0 = parallel;
-	_a0_obj->f_cap_1 = wrap;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 229u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_62;
-	_a1_closure->env = t0;
-	l3 = _a1_closure;
+	VADER_NEW(t0, __lambda_env_std_task_63, 173u, new->f_cap_0 = parallel, new->f_cap_1 = wrap);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 229u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_62;
+	_a0_closure->env = t0;
+	l3 = _a0_closure;
 	l4 = VADER_FIELD(std_task$Parallel__string, parallel, at_most);
-	VADER_NEW(std_task$Parallel__string, _a2_obj, 98u);
-	_a2_obj->f_length = l2;
-	_a2_obj->f_feed = l3;
-	_a2_obj->f_pull = vader_box_obj(0u, NULL).payload.obj;
-	_a2_obj->f_at_most = l4;
-	l3 = _a2_obj;
+	VADER_NEW(l3, std_task$Parallel__string, 98u,
+		new->f_length = l2,
+		new->f_feed = l3,
+		new->f_pull = vader_box_obj(0u, NULL).payload.obj,
+		new->f_at_most = l4);
 	l5 = VADER_FIELD(std_task$Parallel__string, parallel, pull);
 	if (l5 == NULL) {
 		VADER_GC_RETURN(void*, l3);
 	}
-	VADER_NEW(__lambda_env_std_task_65, _a3_obj, 174u);
-	_a3_obj->f_cap_0 = l5;
-	_a3_obj->f_cap_1 = wrap;
-	t0 = _a3_obj;
-	vader_fn_t* _a4_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a4_closure, 231u);
-	_a4_closure->code = (void*) &vader_fn_lift___lambda_std_task_64;
-	_a4_closure->env = t0;
-	l5 = _a4_closure;
+	VADER_NEW(t0, __lambda_env_std_task_65, 174u, new->f_cap_0 = l5, new->f_cap_1 = wrap);
+	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a1_closure, 231u);
+	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_64;
+	_a1_closure->env = t0;
+	l5 = _a1_closure;
 	VADER_SATB_REF((vader_struct_std_task$Parallel__string_t*) l3, VADER_FIELD(std_task$Parallel__string, l3, pull));
 	VADER_FIELD(std_task$Parallel__string, l3, pull) = l5;
 	VADER_WRITE_BARRIER((vader_struct_std_task$Parallel__string_t*) l3);
@@ -7444,12 +7227,11 @@ static void* __lambda_std_task_64(void* l0, int64_t n) {
 	l3 = std_task$through__string__string(l3, l5);
 	l6 = VADER_FIELD(std_task$Pulled__string, l2, first);
 	l7 = VADER_FIELD(std_task$Pulled__string, l2, end);
-	VADER_NEW(std_task$Pulled__string, _a1_obj, 127u);
-	_a1_obj->f_index = l4;
-	_a1_obj->f_elements = l3;
-	_a1_obj->f_first = l6;
-	_a1_obj->f_end = l7;
-	t1 = _a1_obj;
+	VADER_NEW(t1, std_task$Pulled__string, 127u,
+		new->f_index = l4,
+		new->f_elements = l3,
+		new->f_first = l6,
+		new->f_end = l7);
 	VADER_GC_RETURN(void*, t1);
 }
 
@@ -7464,15 +7246,12 @@ static void* std_task$collect__i32(void* parallel) {
 	l1 = (void*) &vader_fn_static___lambda_std_task_43;
 	l2 = (void*) &vader_fn_static___lambda_std_task_44;
 	l3 = (void*) &vader_fn_static___lambda_std_task_45;
-	VADER_NEW(std_task$AtomicBool, _a0_obj, 25u);
-	_a0_obj->f_value = 0;
-	l4 = _a0_obj;
-	VADER_NEW(std_task$Fold__i32__AnyObject, _a1_obj, 190u);
-	_a1_obj->f_start = l1;
-	_a1_obj->f_add = l2;
-	_a1_obj->f_combine = l3;
-	_a1_obj->f_stop = l4;
-	l1 = _a1_obj;
+	VADER_NEW(l4, std_task$AtomicBool, 25u, new->f_value = 0);
+	VADER_NEW(l1, std_task$Fold__i32__AnyObject, 190u,
+		new->f_start = l1,
+		new->f_add = l2,
+		new->f_combine = l3,
+		new->f_stop = l4);
 	t0 = std_task$gather__i32__i32__(parallel, l1);
 	VADER_GC_RETURN(void*, t0);
 }
@@ -7511,15 +7290,12 @@ static void* std_task$collect__i64(void* parallel) {
 	l1 = (void*) &vader_fn_static___lambda_std_task_8;
 	l2 = (void*) &vader_fn_static___lambda_std_task_9;
 	l3 = (void*) &vader_fn_static___lambda_std_task_10;
-	VADER_NEW(std_task$AtomicBool, _a0_obj, 25u);
-	_a0_obj->f_value = 0;
-	l4 = _a0_obj;
-	VADER_NEW(std_task$Fold__i64__AnyObject, _a1_obj, 192u);
-	_a1_obj->f_start = l1;
-	_a1_obj->f_add = l2;
-	_a1_obj->f_combine = l3;
-	_a1_obj->f_stop = l4;
-	l1 = _a1_obj;
+	VADER_NEW(l4, std_task$AtomicBool, 25u, new->f_value = 0);
+	VADER_NEW(l1, std_task$Fold__i64__AnyObject, 192u,
+		new->f_start = l1,
+		new->f_add = l2,
+		new->f_combine = l3,
+		new->f_stop = l4);
 	t0 = std_task$gather__i64__i64__(parallel, l1);
 	VADER_GC_RETURN(void*, t0);
 }
@@ -7558,15 +7334,12 @@ static void* std_task$collect__string(void* parallel) {
 	l1 = (void*) &vader_fn_static___lambda_std_task_15;
 	l2 = (void*) &vader_fn_static___lambda_std_task_16;
 	l3 = (void*) &vader_fn_static___lambda_std_task_17;
-	VADER_NEW(std_task$AtomicBool, _a0_obj, 25u);
-	_a0_obj->f_value = 0;
-	l4 = _a0_obj;
-	VADER_NEW(std_task$Fold__string__string__, _a1_obj, 187u);
-	_a1_obj->f_start = l1;
-	_a1_obj->f_add = l2;
-	_a1_obj->f_combine = l3;
-	_a1_obj->f_stop = l4;
-	l1 = _a1_obj;
+	VADER_NEW(l4, std_task$AtomicBool, 25u, new->f_value = 0);
+	VADER_NEW(l1, std_task$Fold__string__string__, 187u,
+		new->f_start = l1,
+		new->f_add = l2,
+		new->f_combine = l3,
+		new->f_stop = l4);
 	t0 = std_task$gather__string__string__(parallel, l1);
 	VADER_GC_RETURN(void*, t0);
 }
@@ -7605,15 +7378,12 @@ static int64_t std_task$sum__i64(void* parallel) {
 	l1 = (void*) &vader_fn_static___lambda_std_task_32;
 	l2 = (void*) &vader_fn_static___lambda_std_task_33;
 	l3 = (void*) &vader_fn_static___lambda_std_task_34;
-	VADER_NEW(std_task$AtomicBool, _a0_obj, 25u);
-	_a0_obj->f_value = 0;
-	l4 = _a0_obj;
-	VADER_NEW(std_task$Fold__i64__i64, _a1_obj, 184u);
-	_a1_obj->f_start = l1;
-	_a1_obj->f_add = l2;
-	_a1_obj->f_combine = l3;
-	_a1_obj->f_stop = l4;
-	l1 = _a1_obj;
+	VADER_NEW(l4, std_task$AtomicBool, 25u, new->f_value = 0);
+	VADER_NEW(l1, std_task$Fold__i64__i64, 184u,
+		new->f_start = l1,
+		new->f_add = l2,
+		new->f_combine = l3,
+		new->f_stop = l4);
 	t0 = std_task$gather__i64__i64(parallel, l1);
 	VADER_GC_RETURN(int64_t, t0);
 }
@@ -7647,15 +7417,12 @@ static int64_t std_task$count__i64(void* parallel) {
 	l1 = (void*) &vader_fn_static___lambda_std_task_51;
 	l2 = (void*) &vader_fn_static___lambda_std_task_52;
 	l3 = (void*) &vader_fn_static___lambda_std_task_53;
-	VADER_NEW(std_task$AtomicBool, _a0_obj, 25u);
-	_a0_obj->f_value = 0;
-	l4 = _a0_obj;
-	VADER_NEW(std_task$Fold__i64__i64, _a1_obj, 184u);
-	_a1_obj->f_start = l1;
-	_a1_obj->f_add = l2;
-	_a1_obj->f_combine = l3;
-	_a1_obj->f_stop = l4;
-	l1 = _a1_obj;
+	VADER_NEW(l4, std_task$AtomicBool, 25u, new->f_value = 0);
+	VADER_NEW(l1, std_task$Fold__i64__i64, 184u,
+		new->f_start = l1,
+		new->f_add = l2,
+		new->f_combine = l3,
+		new->f_stop = l4);
 	t0 = std_task$gather__i64__i64(parallel, l1);
 	VADER_GC_RETURN(int64_t, t0);
 }
@@ -7683,14 +7450,12 @@ static vader_box_t std_task$min_by__string__i64(void* parallel, void* key) {
 	vader_string_t t1 = 0;
 	void* gc_roots[6] = { &parallel, &key, &l2, &l3, &t0, &t1 };
 	VADER_GC_ENTER(.nraw = 5u, .natoms = 1u);
-	VADER_NEW(__lambda_env_std_task_19, _a0_obj, 176u);
-	_a0_obj->f_cap_0 = key;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 142u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_18;
-	_a1_closure->env = t0;
-	l2 = _a1_closure;
+	VADER_NEW(t0, __lambda_env_std_task_19, 176u, new->f_cap_0 = key);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 142u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_18;
+	_a0_closure->env = t0;
+	l2 = _a0_closure;
 	l2 = std_task$map__string__std_task_Keyed_string__i64_(parallel, l2);
 	l3 = (void*) &vader_fn_static_std_task$least_of__std_task_Keyed_string__i64_;
 	l2 = std_task$extreme__std_task_Keyed_string__i64_(l2, l3);
@@ -7712,10 +7477,7 @@ static void* __lambda_std_task_18(void* l0, vader_string_t x) {
 	vader_fn_t* _a0_fnobj = (vader_fn_t*) l2;
 	t0 = ((vader_fn_erased_sig_1_t) _a0_fnobj->code)(_a0_fnobj->env, vader_box_string(9u, x));
 	l3 = (int64_t) t0.payload.i;
-	VADER_NEW(std_task$Keyed__string__i64, _a1_obj, 26u);
-	_a1_obj->f_value = x;
-	_a1_obj->f_key = l3;
-	t1 = _a1_obj;
+	VADER_NEW(t1, std_task$Keyed__string__i64, 26u, new->f_value = x, new->f_key = l3);
 	VADER_GC_RETURN(void*, t1);
 }
 
@@ -7744,26 +7506,20 @@ static vader_box_t std_task$find__bool(void* parallel, void* pred) {
 	vader_box_t t1 = vader_box_null();
 	void* gc_roots[8] = { &t1, &parallel, &pred, &l2, &l3, &l4, &l5, &t0 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 7u);
-	VADER_NEW(std_task$AtomicBool, _a0_obj, 25u);
-	_a0_obj->f_value = 0;
-	l2 = _a0_obj;
+	VADER_NEW(l2, std_task$AtomicBool, 25u, new->f_value = 0);
 	l3 = (void*) &vader_fn_static___lambda_std_task_87;
-	VADER_NEW(__lambda_env_std_task_89, _a1_obj, 178u);
-	_a1_obj->f_cap_0 = l2;
-	_a1_obj->f_cap_1 = pred;
-	t0 = _a1_obj;
-	vader_fn_t* _a2_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a2_closure, 304u);
-	_a2_closure->code = (void*) &vader_fn_lift___lambda_std_task_88;
-	_a2_closure->env = t0;
-	l4 = _a2_closure;
+	VADER_NEW(t0, __lambda_env_std_task_89, 178u, new->f_cap_0 = l2, new->f_cap_1 = pred);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 304u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_88;
+	_a0_closure->env = t0;
+	l4 = _a0_closure;
 	l5 = (void*) &vader_fn_static___lambda_std_task_90;
-	VADER_NEW(std_task$Fold__bool__Any, _a3_obj, 188u);
-	_a3_obj->f_start = l3;
-	_a3_obj->f_add = l4;
-	_a3_obj->f_combine = l5;
-	_a3_obj->f_stop = l2;
-	l2 = _a3_obj;
+	VADER_NEW(l2, std_task$Fold__bool__Any, 188u,
+		new->f_start = l3,
+		new->f_add = l4,
+		new->f_combine = l5,
+		new->f_stop = l2);
 	t1 = std_task$gather__bool__bool___null(parallel, l2);
 	VADER_GC_RETURN(vader_box_t, t1);
 }
@@ -7814,31 +7570,24 @@ static void* std_task$extreme__std_task_Keyed_string__i64_(void* parallel, void*
 	void* gc_roots[7] = { &parallel, &pick, &l2, &l3, &l4, &l5, &t0 };
 	VADER_GC_ENTER(.nraw = 7u);
 	l2 = (void*) &vader_fn_static___lambda_std_task_70;
-	VADER_NEW(__lambda_env_std_task_72, _a0_obj, 180u);
-	_a0_obj->f_cap_0 = pick;
-	t0 = _a0_obj;
+	VADER_NEW(t0, __lambda_env_std_task_72, 180u, new->f_cap_0 = pick);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 244u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_71;
+	_a0_closure->env = t0;
+	l3 = _a0_closure;
+	VADER_NEW(t0, __lambda_env_std_task_74, 181u, new->f_cap_0 = pick);
 	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 244u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_71;
+	vader_obj_header_init(_a1_closure, 179u);
+	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_73;
 	_a1_closure->env = t0;
-	l3 = _a1_closure;
-	VADER_NEW(__lambda_env_std_task_74, _a2_obj, 181u);
-	_a2_obj->f_cap_0 = pick;
-	t0 = _a2_obj;
-	vader_fn_t* _a3_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a3_closure, 179u);
-	_a3_closure->code = (void*) &vader_fn_lift___lambda_std_task_73;
-	_a3_closure->env = t0;
-	l4 = _a3_closure;
-	VADER_NEW(std_task$AtomicBool, _a4_obj, 25u);
-	_a4_obj->f_value = 0;
-	l5 = _a4_obj;
-	VADER_NEW(std_task$Fold__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null, _a5_obj, 186u);
-	_a5_obj->f_start = l2;
-	_a5_obj->f_add = l3;
-	_a5_obj->f_combine = l4;
-	_a5_obj->f_stop = l5;
-	l2 = _a5_obj;
+	l4 = _a1_closure;
+	VADER_NEW(l5, std_task$AtomicBool, 25u, new->f_value = 0);
+	VADER_NEW(l2, std_task$Fold__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null, 186u,
+		new->f_start = l2,
+		new->f_add = l3,
+		new->f_combine = l4,
+		new->f_stop = l5);
 	t0 = std_task$gather__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null(parallel, l2);
 	VADER_GC_RETURN(void*, t0);
 }
@@ -8093,14 +7842,11 @@ static void* std_task$run_of__bool__Any(void* parallel, void* fold, int64_t part
 	VADER_GC_ENTER(.nraw = 4u);
 	t0 = VADER_FIELD(std_task$Parallel__bool, parallel, at_most);
 	t1 = vader_chk_sub(i64, t0, parts);
-	VADER_NEW(std_task$AtomicInt, _a0_obj, 13u);
-	_a0_obj->f_value = t1;
-	l3 = _a0_obj;
-	VADER_NEW(std_task$Run__bool__Any, _a1_obj, 189u);
-	_a1_obj->f_parallel = parallel;
-	_a1_obj->f_fold = fold;
-	_a1_obj->f_left = l3;
-	t2 = _a1_obj;
+	VADER_NEW(l3, std_task$AtomicInt, 13u, new->f_value = t1);
+	VADER_NEW(t2, std_task$Run__bool__Any, 189u,
+		new->f_parallel = parallel,
+		new->f_fold = fold,
+		new->f_left = l3);
 	VADER_GC_RETURN(void*, t2);
 }
 
@@ -8112,14 +7858,11 @@ static void* std_task$run_of__i32__AnyObject(void* parallel, void* fold, int64_t
 	VADER_GC_ENTER(.nraw = 4u);
 	t0 = VADER_FIELD(std_task$Parallel__i32, parallel, at_most);
 	t1 = vader_chk_sub(i64, t0, parts);
-	VADER_NEW(std_task$AtomicInt, _a0_obj, 13u);
-	_a0_obj->f_value = t1;
-	l3 = _a0_obj;
-	VADER_NEW(std_task$Run__i32__AnyObject, _a1_obj, 191u);
-	_a1_obj->f_parallel = parallel;
-	_a1_obj->f_fold = fold;
-	_a1_obj->f_left = l3;
-	t2 = _a1_obj;
+	VADER_NEW(l3, std_task$AtomicInt, 13u, new->f_value = t1);
+	VADER_NEW(t2, std_task$Run__i32__AnyObject, 191u,
+		new->f_parallel = parallel,
+		new->f_fold = fold,
+		new->f_left = l3);
 	VADER_GC_RETURN(void*, t2);
 }
 
@@ -8131,14 +7874,11 @@ static void* std_task$run_of__i64__AnyObject(void* parallel, void* fold, int64_t
 	VADER_GC_ENTER(.nraw = 4u);
 	t0 = VADER_FIELD(std_task$Parallel__i64, parallel, at_most);
 	t1 = vader_chk_sub(i64, t0, parts);
-	VADER_NEW(std_task$AtomicInt, _a0_obj, 13u);
-	_a0_obj->f_value = t1;
-	l3 = _a0_obj;
-	VADER_NEW(std_task$Run__i64__AnyObject, _a1_obj, 193u);
-	_a1_obj->f_parallel = parallel;
-	_a1_obj->f_fold = fold;
-	_a1_obj->f_left = l3;
-	t2 = _a1_obj;
+	VADER_NEW(l3, std_task$AtomicInt, 13u, new->f_value = t1);
+	VADER_NEW(t2, std_task$Run__i64__AnyObject, 193u,
+		new->f_parallel = parallel,
+		new->f_fold = fold,
+		new->f_left = l3);
 	VADER_GC_RETURN(void*, t2);
 }
 
@@ -8150,14 +7890,11 @@ static void* std_task$run_of__i64__i64(void* parallel, void* fold, int64_t parts
 	VADER_GC_ENTER(.nraw = 4u);
 	t0 = VADER_FIELD(std_task$Parallel__i64, parallel, at_most);
 	t1 = vader_chk_sub(i64, t0, parts);
-	VADER_NEW(std_task$AtomicInt, _a0_obj, 13u);
-	_a0_obj->f_value = t1;
-	l3 = _a0_obj;
-	VADER_NEW(std_task$Run__i64__i64, _a1_obj, 194u);
-	_a1_obj->f_parallel = parallel;
-	_a1_obj->f_fold = fold;
-	_a1_obj->f_left = l3;
-	t2 = _a1_obj;
+	VADER_NEW(l3, std_task$AtomicInt, 13u, new->f_value = t1);
+	VADER_NEW(t2, std_task$Run__i64__i64, 194u,
+		new->f_parallel = parallel,
+		new->f_fold = fold,
+		new->f_left = l3);
 	VADER_GC_RETURN(void*, t2);
 }
 
@@ -8169,14 +7906,11 @@ static void* std_task$run_of__std_task_Keyed_string__i64___std_task_Keyed_string
 	VADER_GC_ENTER(.nraw = 4u);
 	t0 = VADER_FIELD(std_task$Parallel__std_task_Keyed_string__i64_, parallel, at_most);
 	t1 = vader_chk_sub(i64, t0, parts);
-	VADER_NEW(std_task$AtomicInt, _a0_obj, 13u);
-	_a0_obj->f_value = t1;
-	l3 = _a0_obj;
-	VADER_NEW(std_task$Run__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null, _a1_obj, 195u);
-	_a1_obj->f_parallel = parallel;
-	_a1_obj->f_fold = fold;
-	_a1_obj->f_left = l3;
-	t2 = _a1_obj;
+	VADER_NEW(l3, std_task$AtomicInt, 13u, new->f_value = t1);
+	VADER_NEW(t2, std_task$Run__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null, 195u,
+		new->f_parallel = parallel,
+		new->f_fold = fold,
+		new->f_left = l3);
 	VADER_GC_RETURN(void*, t2);
 }
 
@@ -8188,14 +7922,11 @@ static void* std_task$run_of__string__string__(void* parallel, void* fold, int64
 	VADER_GC_ENTER(.nraw = 4u);
 	t0 = VADER_FIELD(std_task$Parallel__string, parallel, at_most);
 	t1 = vader_chk_sub(i64, t0, parts);
-	VADER_NEW(std_task$AtomicInt, _a0_obj, 13u);
-	_a0_obj->f_value = t1;
-	l3 = _a0_obj;
-	VADER_NEW(std_task$Run__string__string__, _a1_obj, 196u);
-	_a1_obj->f_parallel = parallel;
-	_a1_obj->f_fold = fold;
-	_a1_obj->f_left = l3;
-	t2 = _a1_obj;
+	VADER_NEW(l3, std_task$AtomicInt, 13u, new->f_value = t1);
+	VADER_NEW(t2, std_task$Run__string__string__, 196u,
+		new->f_parallel = parallel,
+		new->f_fold = fold,
+		new->f_left = l3);
 	VADER_GC_RETURN(void*, t2);
 }
 
@@ -8207,35 +7938,28 @@ static void* std_task$in_lanes__bool(void* parallel, int64_t lanes) {
 	void* t0 = NULL;
 	void* gc_roots[5] = { &parallel, &l2, &l3, &l5, &t0 };
 	VADER_GC_ENTER(.nraw = 5u);
-	VADER_NEW(std_runtime_scheduler$ParkingLock, _a0_obj, 23u);
-	_a0_obj->f_word = (uint32_t) 0;
-	_a0_obj->f_holder = -1;
-	t0 = _a0_obj;
-	VADER_NEW(std_task$Cursor, _a1_obj, 113u);
-	_a1_obj->f_guard = t0;
-	_a1_obj->f_packets = 0;
-	_a1_obj->f_next = 0;
-	l2 = _a1_obj;
+	VADER_NEW(t0, std_runtime_scheduler$ParkingLock, 23u,
+		new->f_word = (uint32_t) 0,
+		new->f_holder = -1);
+	VADER_NEW(l2, std_task$Cursor, 113u, new->f_guard = t0, new->f_packets = 0, new->f_next = 0);
 	l3 = parallel;
 	l4 = VADER_FIELD(std_task$Parallel__bool, l3, length);
 	l5 = VADER_FIELD(std_task$Parallel__bool, l3, feed);
-	VADER_NEW(__lambda_env_std_task_156, _a2_obj, 197u);
-	_a2_obj->f_cap_0 = l2;
-	_a2_obj->f_cap_1 = parallel;
-	_a2_obj->f_cap_2 = lanes;
-	t0 = _a2_obj;
-	vader_fn_t* _a3_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a3_closure, 251u);
-	_a3_closure->code = (void*) &vader_fn_lift___lambda_std_task_155;
-	_a3_closure->env = t0;
-	l2 = _a3_closure;
+	VADER_NEW(t0, __lambda_env_std_task_156, 197u,
+		new->f_cap_0 = l2,
+		new->f_cap_1 = parallel,
+		new->f_cap_2 = lanes);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 251u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_155;
+	_a0_closure->env = t0;
+	l2 = _a0_closure;
 	l6 = VADER_FIELD(std_task$Parallel__bool, l3, at_most);
-	VADER_NEW(std_task$Parallel__bool, _a4_obj, 114u);
-	_a4_obj->f_length = l4;
-	_a4_obj->f_feed = l5;
-	_a4_obj->f_pull = l2;
-	_a4_obj->f_at_most = l6;
-	t0 = _a4_obj;
+	VADER_NEW(t0, std_task$Parallel__bool, 114u,
+		new->f_length = l4,
+		new->f_feed = l5,
+		new->f_pull = l2,
+		new->f_at_most = l6);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -8261,35 +7985,28 @@ static void* std_task$in_lanes__i32(void* parallel, int64_t lanes) {
 	void* t0 = NULL;
 	void* gc_roots[5] = { &parallel, &l2, &l3, &l5, &t0 };
 	VADER_GC_ENTER(.nraw = 5u);
-	VADER_NEW(std_runtime_scheduler$ParkingLock, _a0_obj, 23u);
-	_a0_obj->f_word = (uint32_t) 0;
-	_a0_obj->f_holder = -1;
-	t0 = _a0_obj;
-	VADER_NEW(std_task$Cursor, _a1_obj, 113u);
-	_a1_obj->f_guard = t0;
-	_a1_obj->f_packets = 0;
-	_a1_obj->f_next = 0;
-	l2 = _a1_obj;
+	VADER_NEW(t0, std_runtime_scheduler$ParkingLock, 23u,
+		new->f_word = (uint32_t) 0,
+		new->f_holder = -1);
+	VADER_NEW(l2, std_task$Cursor, 113u, new->f_guard = t0, new->f_packets = 0, new->f_next = 0);
 	l3 = parallel;
 	l4 = VADER_FIELD(std_task$Parallel__i32, l3, length);
 	l5 = VADER_FIELD(std_task$Parallel__i32, l3, feed);
-	VADER_NEW(__lambda_env_std_task_112, _a2_obj, 198u);
-	_a2_obj->f_cap_0 = l2;
-	_a2_obj->f_cap_1 = parallel;
-	_a2_obj->f_cap_2 = lanes;
-	t0 = _a2_obj;
-	vader_fn_t* _a3_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a3_closure, 242u);
-	_a3_closure->code = (void*) &vader_fn_lift___lambda_std_task_111;
-	_a3_closure->env = t0;
-	l2 = _a3_closure;
+	VADER_NEW(t0, __lambda_env_std_task_112, 198u,
+		new->f_cap_0 = l2,
+		new->f_cap_1 = parallel,
+		new->f_cap_2 = lanes);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 242u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_111;
+	_a0_closure->env = t0;
+	l2 = _a0_closure;
 	l6 = VADER_FIELD(std_task$Parallel__i32, l3, at_most);
-	VADER_NEW(std_task$Parallel__i32, _a4_obj, 102u);
-	_a4_obj->f_length = l4;
-	_a4_obj->f_feed = l5;
-	_a4_obj->f_pull = l2;
-	_a4_obj->f_at_most = l6;
-	t0 = _a4_obj;
+	VADER_NEW(t0, std_task$Parallel__i32, 102u,
+		new->f_length = l4,
+		new->f_feed = l5,
+		new->f_pull = l2,
+		new->f_at_most = l6);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -8315,35 +8032,28 @@ static void* std_task$in_lanes__i64(void* parallel, int64_t lanes) {
 	void* t0 = NULL;
 	void* gc_roots[5] = { &parallel, &l2, &l3, &l5, &t0 };
 	VADER_GC_ENTER(.nraw = 5u);
-	VADER_NEW(std_runtime_scheduler$ParkingLock, _a0_obj, 23u);
-	_a0_obj->f_word = (uint32_t) 0;
-	_a0_obj->f_holder = -1;
-	t0 = _a0_obj;
-	VADER_NEW(std_task$Cursor, _a1_obj, 113u);
-	_a1_obj->f_guard = t0;
-	_a1_obj->f_packets = 0;
-	_a1_obj->f_next = 0;
-	l2 = _a1_obj;
+	VADER_NEW(t0, std_runtime_scheduler$ParkingLock, 23u,
+		new->f_word = (uint32_t) 0,
+		new->f_holder = -1);
+	VADER_NEW(l2, std_task$Cursor, 113u, new->f_guard = t0, new->f_packets = 0, new->f_next = 0);
 	l3 = parallel;
 	l4 = VADER_FIELD(std_task$Parallel__i64, l3, length);
 	l5 = VADER_FIELD(std_task$Parallel__i64, l3, feed);
-	VADER_NEW(__lambda_env_std_task_98, _a2_obj, 199u);
-	_a2_obj->f_cap_0 = l2;
-	_a2_obj->f_cap_1 = parallel;
-	_a2_obj->f_cap_2 = lanes;
-	t0 = _a2_obj;
-	vader_fn_t* _a3_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a3_closure, 238u);
-	_a3_closure->code = (void*) &vader_fn_lift___lambda_std_task_97;
-	_a3_closure->env = t0;
-	l2 = _a3_closure;
+	VADER_NEW(t0, __lambda_env_std_task_98, 199u,
+		new->f_cap_0 = l2,
+		new->f_cap_1 = parallel,
+		new->f_cap_2 = lanes);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 238u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_97;
+	_a0_closure->env = t0;
+	l2 = _a0_closure;
 	l6 = VADER_FIELD(std_task$Parallel__i64, l3, at_most);
-	VADER_NEW(std_task$Parallel__i64, _a4_obj, 94u);
-	_a4_obj->f_length = l4;
-	_a4_obj->f_feed = l5;
-	_a4_obj->f_pull = l2;
-	_a4_obj->f_at_most = l6;
-	t0 = _a4_obj;
+	VADER_NEW(t0, std_task$Parallel__i64, 94u,
+		new->f_length = l4,
+		new->f_feed = l5,
+		new->f_pull = l2,
+		new->f_at_most = l6);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -8369,35 +8079,28 @@ static void* std_task$in_lanes__std_task_Keyed_string__i64_(void* parallel, int6
 	void* t0 = NULL;
 	void* gc_roots[5] = { &parallel, &l2, &l3, &l5, &t0 };
 	VADER_GC_ENTER(.nraw = 5u);
-	VADER_NEW(std_runtime_scheduler$ParkingLock, _a0_obj, 23u);
-	_a0_obj->f_word = (uint32_t) 0;
-	_a0_obj->f_holder = -1;
-	t0 = _a0_obj;
-	VADER_NEW(std_task$Cursor, _a1_obj, 113u);
-	_a1_obj->f_guard = t0;
-	_a1_obj->f_packets = 0;
-	_a1_obj->f_next = 0;
-	l2 = _a1_obj;
+	VADER_NEW(t0, std_runtime_scheduler$ParkingLock, 23u,
+		new->f_word = (uint32_t) 0,
+		new->f_holder = -1);
+	VADER_NEW(l2, std_task$Cursor, 113u, new->f_guard = t0, new->f_packets = 0, new->f_next = 0);
 	l3 = parallel;
 	l4 = VADER_FIELD(std_task$Parallel__std_task_Keyed_string__i64_, l3, length);
 	l5 = VADER_FIELD(std_task$Parallel__std_task_Keyed_string__i64_, l3, feed);
-	VADER_NEW(__lambda_env_std_task_140, _a2_obj, 200u);
-	_a2_obj->f_cap_0 = l2;
-	_a2_obj->f_cap_1 = parallel;
-	_a2_obj->f_cap_2 = lanes;
-	t0 = _a2_obj;
-	vader_fn_t* _a3_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a3_closure, 249u);
-	_a3_closure->code = (void*) &vader_fn_lift___lambda_std_task_139;
-	_a3_closure->env = t0;
-	l2 = _a3_closure;
+	VADER_NEW(t0, __lambda_env_std_task_140, 200u,
+		new->f_cap_0 = l2,
+		new->f_cap_1 = parallel,
+		new->f_cap_2 = lanes);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 249u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_139;
+	_a0_closure->env = t0;
+	l2 = _a0_closure;
 	l6 = VADER_FIELD(std_task$Parallel__std_task_Keyed_string__i64_, l3, at_most);
-	VADER_NEW(std_task$Parallel__std_task_Keyed_string__i64_, _a4_obj, 122u);
-	_a4_obj->f_length = l4;
-	_a4_obj->f_feed = l5;
-	_a4_obj->f_pull = l2;
-	_a4_obj->f_at_most = l6;
-	t0 = _a4_obj;
+	VADER_NEW(t0, std_task$Parallel__std_task_Keyed_string__i64_, 122u,
+		new->f_length = l4,
+		new->f_feed = l5,
+		new->f_pull = l2,
+		new->f_at_most = l6);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -8423,35 +8126,28 @@ static void* std_task$in_lanes__string(void* parallel, int64_t lanes) {
 	void* t0 = NULL;
 	void* gc_roots[5] = { &parallel, &l2, &l3, &l5, &t0 };
 	VADER_GC_ENTER(.nraw = 5u);
-	VADER_NEW(std_runtime_scheduler$ParkingLock, _a0_obj, 23u);
-	_a0_obj->f_word = (uint32_t) 0;
-	_a0_obj->f_holder = -1;
-	t0 = _a0_obj;
-	VADER_NEW(std_task$Cursor, _a1_obj, 113u);
-	_a1_obj->f_guard = t0;
-	_a1_obj->f_packets = 0;
-	_a1_obj->f_next = 0;
-	l2 = _a1_obj;
+	VADER_NEW(t0, std_runtime_scheduler$ParkingLock, 23u,
+		new->f_word = (uint32_t) 0,
+		new->f_holder = -1);
+	VADER_NEW(l2, std_task$Cursor, 113u, new->f_guard = t0, new->f_packets = 0, new->f_next = 0);
 	l3 = parallel;
 	l4 = VADER_FIELD(std_task$Parallel__string, l3, length);
 	l5 = VADER_FIELD(std_task$Parallel__string, l3, feed);
-	VADER_NEW(__lambda_env_std_task_102, _a2_obj, 201u);
-	_a2_obj->f_cap_0 = l2;
-	_a2_obj->f_cap_1 = parallel;
-	_a2_obj->f_cap_2 = lanes;
-	t0 = _a2_obj;
-	vader_fn_t* _a3_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a3_closure, 231u);
-	_a3_closure->code = (void*) &vader_fn_lift___lambda_std_task_101;
-	_a3_closure->env = t0;
-	l2 = _a3_closure;
+	VADER_NEW(t0, __lambda_env_std_task_102, 201u,
+		new->f_cap_0 = l2,
+		new->f_cap_1 = parallel,
+		new->f_cap_2 = lanes);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 231u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_101;
+	_a0_closure->env = t0;
+	l2 = _a0_closure;
 	l6 = VADER_FIELD(std_task$Parallel__string, l3, at_most);
-	VADER_NEW(std_task$Parallel__string, _a4_obj, 98u);
-	_a4_obj->f_length = l4;
-	_a4_obj->f_feed = l5;
-	_a4_obj->f_pull = l2;
-	_a4_obj->f_at_most = l6;
-	t0 = _a4_obj;
+	VADER_NEW(t0, std_task$Parallel__string, 98u,
+		new->f_length = l4,
+		new->f_feed = l5,
+		new->f_pull = l2,
+		new->f_at_most = l6);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -8561,24 +8257,23 @@ static vader_box_t std_task$split__bool__bool___null(void* run, int64_t lo, int6
 		t1 = vader_chk_mul(i64, t0, half);
 		l6 = vader_div_i64(t1, l4);
 		l6 = vader_chk_add(i64, lo, l6);
-		VADER_NEW(__lambda_env_std_task_158, _a0_obj, 203u);
-		_a0_obj->f_cap_0 = run;
-		_a0_obj->f_cap_1 = l6;
-		_a0_obj->f_cap_2 = hi;
-		_a0_obj->f_cap_3 = l4;
-		_a0_obj->f_cap_4 = half;
-		t2 = _a0_obj;
-		vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-		vader_obj_header_init(_a1_closure, 273u);
-		_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_157;
-		_a1_closure->env = t2;
-		t2 = _a1_closure;
+		VADER_NEW(t2, __lambda_env_std_task_158, 203u,
+			new->f_cap_0 = run,
+			new->f_cap_1 = l6,
+			new->f_cap_2 = hi,
+			new->f_cap_3 = l4,
+			new->f_cap_4 = half);
+		vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+		vader_obj_header_init(_a0_closure, 273u);
+		_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_157;
+		_a0_closure->env = t2;
+		t2 = _a0_closure;
 		right = std_task$start_fork__bool___null(t2);
 		left = std_task$split__bool__bool___null(run, lo, l6, half);
 		l9 = VADER_FIELD(std_task$Fold__bool__bool___null, VADER_FIELD(std_task$Run__bool__bool___null, run, fold), combine);
 		l10 = std_task$finish_fork__bool___null(right);
-		vader_fn_t* _a2_fnobj = (vader_fn_t*) l9;
-		t3 = ((vader_fn_erased_sig_2_t) _a2_fnobj->code)(_a2_fnobj->env, left, l10);
+		vader_fn_t* _a1_fnobj = (vader_fn_t*) l9;
+		t3 = ((vader_fn_erased_sig_2_t) _a1_fnobj->code)(_a1_fnobj->env, left, l10);
 		VADER_GC_RETURN(vader_box_t, t3);
 	}
 	t3 = std_task$part__bool__bool___null(run, lo, hi, true);
@@ -8623,24 +8318,23 @@ static void* std_task$split__i32__i32__(void* run, int64_t lo, int64_t hi, int64
 		t1 = vader_chk_mul(i64, t0, half);
 		l6 = vader_div_i64(t1, l4);
 		l6 = vader_chk_add(i64, lo, l6);
-		VADER_NEW(__lambda_env_std_task_114, _a0_obj, 205u);
-		_a0_obj->f_cap_0 = run;
-		_a0_obj->f_cap_1 = l6;
-		_a0_obj->f_cap_2 = hi;
-		_a0_obj->f_cap_3 = l4;
-		_a0_obj->f_cap_4 = half;
-		t2 = _a0_obj;
-		vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-		vader_obj_header_init(_a1_closure, 276u);
-		_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_113;
-		_a1_closure->env = t2;
-		t2 = _a1_closure;
+		VADER_NEW(t2, __lambda_env_std_task_114, 205u,
+			new->f_cap_0 = run,
+			new->f_cap_1 = l6,
+			new->f_cap_2 = hi,
+			new->f_cap_3 = l4,
+			new->f_cap_4 = half);
+		vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+		vader_obj_header_init(_a0_closure, 276u);
+		_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_113;
+		_a0_closure->env = t2;
+		t2 = _a0_closure;
 		l7 = std_task$start_fork__AnyObject(t2);
 		left = std_task$split__i32__i32__(run, lo, l6, half);
 		l9 = VADER_FIELD(std_task$Fold__i32__i32__, VADER_FIELD(std_task$Run__i32__i32__, run, fold), combine);
 		l7 = std_task$finish_fork__i32__(l7);
-		vader_fn_t* _a2_fnobj = (vader_fn_t*) l9;
-		t3 = ((vader_fn_erased_sig_2_t) _a2_fnobj->code)(_a2_fnobj->env, vader_ref_box(left), vader_ref_box(l7));
+		vader_fn_t* _a1_fnobj = (vader_fn_t*) l9;
+		t3 = ((vader_fn_erased_sig_2_t) _a1_fnobj->code)(_a1_fnobj->env, vader_ref_box(left), vader_ref_box(l7));
 		t2 = t3.payload.obj;
 		VADER_GC_RETURN(void*, t2);
 	}
@@ -8685,24 +8379,23 @@ static int64_t std_task$split__i64__i64(void* run, int64_t lo, int64_t hi, int64
 		t1 = vader_chk_mul(i64, t0, l5);
 		l6 = vader_div_i64(t1, l4);
 		l6 = vader_chk_add(i64, lo, l6);
-		VADER_NEW(__lambda_env_std_task_110, _a0_obj, 206u);
-		_a0_obj->f_cap_0 = run;
-		_a0_obj->f_cap_1 = l6;
-		_a0_obj->f_cap_2 = hi;
-		_a0_obj->f_cap_3 = l4;
-		_a0_obj->f_cap_4 = l5;
-		t2 = _a0_obj;
-		vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-		vader_obj_header_init(_a1_closure, 35u);
-		_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_109;
-		_a1_closure->env = t2;
-		t2 = _a1_closure;
+		VADER_NEW(t2, __lambda_env_std_task_110, 206u,
+			new->f_cap_0 = run,
+			new->f_cap_1 = l6,
+			new->f_cap_2 = hi,
+			new->f_cap_3 = l4,
+			new->f_cap_4 = l5);
+		vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+		vader_obj_header_init(_a0_closure, 35u);
+		_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_109;
+		_a0_closure->env = t2;
+		t2 = _a0_closure;
 		right = std_task$start_fork__i64(t2);
 		l4 = std_task$split__i64__i64(run, lo, l6, l5);
 		l8 = VADER_FIELD(std_task$Fold__i64__i64, VADER_FIELD(std_task$Run__i64__i64, run, fold), combine);
 		l5 = std_task$finish_fork__i64(right);
-		vader_fn_t* _a2_fnobj = (vader_fn_t*) l8;
-		t3 = ((vader_fn_erased_sig_2_t) _a2_fnobj->code)(_a2_fnobj->env, vader_box_i64(3u, l4), vader_box_i64(3u, l5));
+		vader_fn_t* _a1_fnobj = (vader_fn_t*) l8;
+		t3 = ((vader_fn_erased_sig_2_t) _a1_fnobj->code)(_a1_fnobj->env, vader_box_i64(3u, l4), vader_box_i64(3u, l5));
 		t0 = (int64_t) t3.payload.i;
 		VADER_GC_RETURN(int64_t, t0);
 	}
@@ -8748,24 +8441,23 @@ static void* std_task$split__i64__i64__(void* run, int64_t lo, int64_t hi, int64
 		t1 = vader_chk_mul(i64, t0, half);
 		l6 = vader_div_i64(t1, l4);
 		l6 = vader_chk_add(i64, lo, l6);
-		VADER_NEW(__lambda_env_std_task_100, _a0_obj, 208u);
-		_a0_obj->f_cap_0 = run;
-		_a0_obj->f_cap_1 = l6;
-		_a0_obj->f_cap_2 = hi;
-		_a0_obj->f_cap_3 = l4;
-		_a0_obj->f_cap_4 = half;
-		t2 = _a0_obj;
-		vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-		vader_obj_header_init(_a1_closure, 279u);
-		_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_99;
-		_a1_closure->env = t2;
-		t2 = _a1_closure;
+		VADER_NEW(t2, __lambda_env_std_task_100, 208u,
+			new->f_cap_0 = run,
+			new->f_cap_1 = l6,
+			new->f_cap_2 = hi,
+			new->f_cap_3 = l4,
+			new->f_cap_4 = half);
+		vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+		vader_obj_header_init(_a0_closure, 279u);
+		_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_99;
+		_a0_closure->env = t2;
+		t2 = _a0_closure;
 		l7 = std_task$start_fork__AnyObject(t2);
 		left = std_task$split__i64__i64__(run, lo, l6, half);
 		l9 = VADER_FIELD(std_task$Fold__i64__i64__, VADER_FIELD(std_task$Run__i64__i64__, run, fold), combine);
 		l7 = std_task$finish_fork__i64__(l7);
-		vader_fn_t* _a2_fnobj = (vader_fn_t*) l9;
-		t3 = ((vader_fn_erased_sig_2_t) _a2_fnobj->code)(_a2_fnobj->env, vader_ref_box(left), vader_ref_box(l7));
+		vader_fn_t* _a1_fnobj = (vader_fn_t*) l9;
+		t3 = ((vader_fn_erased_sig_2_t) _a1_fnobj->code)(_a1_fnobj->env, vader_ref_box(left), vader_ref_box(l7));
 		t2 = t3.payload.obj;
 		VADER_GC_RETURN(void*, t2);
 	}
@@ -8811,24 +8503,23 @@ static void* std_task$split__std_task_Keyed_string__i64___std_task_Keyed_string_
 		t1 = vader_chk_mul(i64, t0, half);
 		l6 = vader_div_i64(t1, l4);
 		l6 = vader_chk_add(i64, lo, l6);
-		VADER_NEW(__lambda_env_std_task_142, _a0_obj, 209u);
-		_a0_obj->f_cap_0 = run;
-		_a0_obj->f_cap_1 = l6;
-		_a0_obj->f_cap_2 = hi;
-		_a0_obj->f_cap_3 = l4;
-		_a0_obj->f_cap_4 = half;
-		t2 = _a0_obj;
-		vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-		vader_obj_header_init(_a1_closure, 50u);
-		_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_141;
-		_a1_closure->env = t2;
-		t2 = _a1_closure;
+		VADER_NEW(t2, __lambda_env_std_task_142, 209u,
+			new->f_cap_0 = run,
+			new->f_cap_1 = l6,
+			new->f_cap_2 = hi,
+			new->f_cap_3 = l4,
+			new->f_cap_4 = half);
+		vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+		vader_obj_header_init(_a0_closure, 50u);
+		_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_141;
+		_a0_closure->env = t2;
+		t2 = _a0_closure;
 		l7 = std_task$start_fork__std_task_Keyed_string__i64____null(t2);
 		left = std_task$split__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null(run, lo, l6, half);
 		l9 = VADER_FIELD(std_task$Fold__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null, VADER_FIELD(std_task$Run__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null, run, fold), combine);
 		l7 = std_task$finish_fork__std_task_Keyed_string__i64____null(l7);
-		vader_fn_t* _a2_fnobj = (vader_fn_t*) l9;
-		t3 = ((vader_fn_erased_sig_2_t) _a2_fnobj->code)(_a2_fnobj->env, vader_ref_box(left), vader_ref_box(l7));
+		vader_fn_t* _a1_fnobj = (vader_fn_t*) l9;
+		t3 = ((vader_fn_erased_sig_2_t) _a1_fnobj->code)(_a1_fnobj->env, vader_ref_box(left), vader_ref_box(l7));
 		t2 = t3.payload.obj;
 		VADER_GC_RETURN(void*, t2);
 	}
@@ -8874,24 +8565,23 @@ static void* std_task$split__string__string__(void* run, int64_t lo, int64_t hi,
 		t1 = vader_chk_mul(i64, t0, half);
 		l6 = vader_div_i64(t1, l4);
 		l6 = vader_chk_add(i64, lo, l6);
-		VADER_NEW(__lambda_env_std_task_104, _a0_obj, 210u);
-		_a0_obj->f_cap_0 = run;
-		_a0_obj->f_cap_1 = l6;
-		_a0_obj->f_cap_2 = hi;
-		_a0_obj->f_cap_3 = l4;
-		_a0_obj->f_cap_4 = half;
-		t2 = _a0_obj;
-		vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-		vader_obj_header_init(_a1_closure, 54u);
-		_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_103;
-		_a1_closure->env = t2;
-		t2 = _a1_closure;
+		VADER_NEW(t2, __lambda_env_std_task_104, 210u,
+			new->f_cap_0 = run,
+			new->f_cap_1 = l6,
+			new->f_cap_2 = hi,
+			new->f_cap_3 = l4,
+			new->f_cap_4 = half);
+		vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+		vader_obj_header_init(_a0_closure, 54u);
+		_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_103;
+		_a0_closure->env = t2;
+		t2 = _a0_closure;
 		l7 = std_task$start_fork__string__(t2);
 		left = std_task$split__string__string__(run, lo, l6, half);
 		l9 = VADER_FIELD(std_task$Fold__string__string__, VADER_FIELD(std_task$Run__string__string__, run, fold), combine);
 		l7 = std_task$finish_fork__string__(l7);
-		vader_fn_t* _a2_fnobj = (vader_fn_t*) l9;
-		t3 = ((vader_fn_erased_sig_2_t) _a2_fnobj->code)(_a2_fnobj->env, vader_ref_box(left), vader_ref_box(l7));
+		vader_fn_t* _a1_fnobj = (vader_fn_t*) l9;
+		t3 = ((vader_fn_erased_sig_2_t) _a1_fnobj->code)(_a1_fnobj->env, vader_ref_box(left), vader_ref_box(l7));
 		t2 = t3.payload.obj;
 		VADER_GC_RETURN(void*, t2);
 	}
@@ -9256,16 +8946,15 @@ static void* std_task$lanes__bool__bool___null(void* run, int64_t count) {
 	VADER_GC_ENTER(.nraw = 4u);
 	if (!(count <= 1)) {
 		half = vader_div_i64(count, 2);
-		VADER_NEW(__lambda_env_std_task_190, _a0_obj, 211u);
-		_a0_obj->f_cap_0 = run;
-		_a0_obj->f_cap_1 = count;
-		_a0_obj->f_cap_2 = half;
-		t0 = _a0_obj;
-		vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-		vader_obj_header_init(_a1_closure, 282u);
-		_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_189;
-		_a1_closure->env = t0;
-		t0 = _a1_closure;
+		VADER_NEW(t0, __lambda_env_std_task_190, 211u,
+			new->f_cap_0 = run,
+			new->f_cap_1 = count,
+			new->f_cap_2 = half);
+		vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+		vader_obj_header_init(_a0_closure, 282u);
+		_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_189;
+		_a0_closure->env = t0;
+		t0 = _a0_closure;
 		l3 = std_task$start_fork__AnyObject(t0);
 		left = std_task$lanes__bool__bool___null(run, half);
 		l3 = std_task$finish_fork__std_task_Folded_bool___null___(l3);
@@ -9299,16 +8988,15 @@ static void* std_task$lanes__i32__i32__(void* run, int64_t count) {
 	VADER_GC_ENTER(.nraw = 4u);
 	if (!(count <= 1)) {
 		half = vader_div_i64(count, 2);
-		VADER_NEW(__lambda_env_std_task_150, _a0_obj, 212u);
-		_a0_obj->f_cap_0 = run;
-		_a0_obj->f_cap_1 = count;
-		_a0_obj->f_cap_2 = half;
-		t0 = _a0_obj;
-		vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-		vader_obj_header_init(_a1_closure, 285u);
-		_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_149;
-		_a1_closure->env = t0;
-		t0 = _a1_closure;
+		VADER_NEW(t0, __lambda_env_std_task_150, 212u,
+			new->f_cap_0 = run,
+			new->f_cap_1 = count,
+			new->f_cap_2 = half);
+		vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+		vader_obj_header_init(_a0_closure, 285u);
+		_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_149;
+		_a0_closure->env = t0;
+		t0 = _a0_closure;
 		l3 = std_task$start_fork__AnyObject(t0);
 		left = std_task$lanes__i32__i32__(run, half);
 		l3 = std_task$finish_fork__std_task_Folded_i32_____(l3);
@@ -9342,16 +9030,15 @@ static void* std_task$lanes__i64__i64(void* run, int64_t count) {
 	VADER_GC_ENTER(.nraw = 4u);
 	if (!(count <= 1)) {
 		half = vader_div_i64(count, 2);
-		VADER_NEW(__lambda_env_std_task_144, _a0_obj, 213u);
-		_a0_obj->f_cap_0 = run;
-		_a0_obj->f_cap_1 = count;
-		_a0_obj->f_cap_2 = half;
-		t0 = _a0_obj;
-		vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-		vader_obj_header_init(_a1_closure, 288u);
-		_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_143;
-		_a1_closure->env = t0;
-		t0 = _a1_closure;
+		VADER_NEW(t0, __lambda_env_std_task_144, 213u,
+			new->f_cap_0 = run,
+			new->f_cap_1 = count,
+			new->f_cap_2 = half);
+		vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+		vader_obj_header_init(_a0_closure, 288u);
+		_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_143;
+		_a0_closure->env = t0;
+		t0 = _a0_closure;
 		l3 = std_task$start_fork__AnyObject(t0);
 		left = std_task$lanes__i64__i64(run, half);
 		l3 = std_task$finish_fork__std_task_Folded_i64___(l3);
@@ -9385,16 +9072,15 @@ static void* std_task$lanes__i64__i64__(void* run, int64_t count) {
 	VADER_GC_ENTER(.nraw = 4u);
 	if (!(count <= 1)) {
 		half = vader_div_i64(count, 2);
-		VADER_NEW(__lambda_env_std_task_124, _a0_obj, 214u);
-		_a0_obj->f_cap_0 = run;
-		_a0_obj->f_cap_1 = count;
-		_a0_obj->f_cap_2 = half;
-		t0 = _a0_obj;
-		vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-		vader_obj_header_init(_a1_closure, 291u);
-		_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_123;
-		_a1_closure->env = t0;
-		t0 = _a1_closure;
+		VADER_NEW(t0, __lambda_env_std_task_124, 214u,
+			new->f_cap_0 = run,
+			new->f_cap_1 = count,
+			new->f_cap_2 = half);
+		vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+		vader_obj_header_init(_a0_closure, 291u);
+		_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_123;
+		_a0_closure->env = t0;
+		t0 = _a0_closure;
 		l3 = std_task$start_fork__AnyObject(t0);
 		left = std_task$lanes__i64__i64__(run, half);
 		l3 = std_task$finish_fork__std_task_Folded_i64_____(l3);
@@ -9428,16 +9114,15 @@ static void* std_task$lanes__std_task_Keyed_string__i64___std_task_Keyed_string_
 	VADER_GC_ENTER(.nraw = 4u);
 	if (!(count <= 1)) {
 		half = vader_div_i64(count, 2);
-		VADER_NEW(__lambda_env_std_task_174, _a0_obj, 215u);
-		_a0_obj->f_cap_0 = run;
-		_a0_obj->f_cap_1 = count;
-		_a0_obj->f_cap_2 = half;
-		t0 = _a0_obj;
-		vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-		vader_obj_header_init(_a1_closure, 38u);
-		_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_173;
-		_a1_closure->env = t0;
-		t0 = _a1_closure;
+		VADER_NEW(t0, __lambda_env_std_task_174, 215u,
+			new->f_cap_0 = run,
+			new->f_cap_1 = count,
+			new->f_cap_2 = half);
+		vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+		vader_obj_header_init(_a0_closure, 38u);
+		_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_173;
+		_a0_closure->env = t0;
+		t0 = _a0_closure;
 		l3 = std_task$start_fork__std_task_Folded_std_task_Keyed_string__i64____null___(t0);
 		left = std_task$lanes__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null(run, half);
 		l3 = std_task$finish_fork__std_task_Folded_std_task_Keyed_string__i64____null___(l3);
@@ -9471,16 +9156,15 @@ static void* std_task$lanes__string__string__(void* run, int64_t count) {
 	VADER_GC_ENTER(.nraw = 4u);
 	if (!(count <= 1)) {
 		half = vader_div_i64(count, 2);
-		VADER_NEW(__lambda_env_std_task_132, _a0_obj, 216u);
-		_a0_obj->f_cap_0 = run;
-		_a0_obj->f_cap_1 = count;
-		_a0_obj->f_cap_2 = half;
-		t0 = _a0_obj;
-		vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-		vader_obj_header_init(_a1_closure, 44u);
-		_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_131;
-		_a1_closure->env = t0;
-		t0 = _a1_closure;
+		VADER_NEW(t0, __lambda_env_std_task_132, 216u,
+			new->f_cap_0 = run,
+			new->f_cap_1 = count,
+			new->f_cap_2 = half);
+		vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+		vader_obj_header_init(_a0_closure, 44u);
+		_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_131;
+		_a0_closure->env = t0;
+		t0 = _a0_closure;
 		l3 = std_task$start_fork__std_task_Folded_string_____(t0);
 		left = std_task$lanes__string__string__(run, half);
 		l3 = std_task$finish_fork__std_task_Folded_string_____(l3);
@@ -9546,19 +9230,15 @@ static void* std_task$lane__bool__bool___null(void* run) {
 			l9 = VADER_FIELD(std_task$Pulled__bool, pulled, elements);
 			l10 = VADER_FIELD(std_task$Run__bool__bool___null, l8, fold);
 			l11 = VADER_FIELD(std_task$Run__bool__bool___null, l8, left);
-			VADER_NEW(std_task$Run__bool__Any, _a2_obj, 189u);
-			_a2_obj->f_parallel = l9;
-			_a2_obj->f_fold = l10;
-			_a2_obj->f_left = l11;
-			packet = _a2_obj;
+			VADER_NEW(packet, std_task$Run__bool__Any, 189u,
+				new->f_parallel = l9,
+				new->f_fold = l10,
+				new->f_left = l11);
 			l12 = VADER_FIELD(std_task$Pulled__bool, pulled, index);
 			l13 = VADER_FIELD(std_task$Pulled__bool, pulled, first);
 			l14 = VADER_FIELD(std_task$Pulled__bool, pulled, end);
 			l15 = std_task$part__bool__bool___null(packet, l13, l14, true);
-			VADER_NEW(std_task$Folded__Any, _a3_obj, 267u);
-			_a3_obj->f_index = l12;
-			_a3_obj->f_value = l15;
-			l16 = _a3_obj;
+			VADER_NEW(l16, std_task$Folded__Any, 267u, new->f_index = l12, new->f_value = l15);
 			vader_array_push_ref(folded, l16);
 			t0 = std_task$is_full__bool__Any(run);
 			if (t0) {
@@ -9624,19 +9304,17 @@ static void* std_task$lane__i32__i32__(void* run) {
 			l9 = VADER_FIELD(std_task$Pulled__i32, pulled, elements);
 			l10 = VADER_FIELD(std_task$Run__i32__i32__, l8, fold);
 			l11 = VADER_FIELD(std_task$Run__i32__i32__, l8, left);
-			VADER_NEW(std_task$Run__i32__AnyObject, _a2_obj, 191u);
-			_a2_obj->f_parallel = l9;
-			_a2_obj->f_fold = l10;
-			_a2_obj->f_left = l11;
-			packet = _a2_obj;
+			VADER_NEW(packet, std_task$Run__i32__AnyObject, 191u,
+				new->f_parallel = l9,
+				new->f_fold = l10,
+				new->f_left = l11);
 			l12 = VADER_FIELD(std_task$Pulled__i32, pulled, index);
 			l13 = VADER_FIELD(std_task$Pulled__i32, pulled, first);
 			l14 = VADER_FIELD(std_task$Pulled__i32, pulled, end);
 			l15 = std_task$part__i32__i32__(packet, l13, l14, true);
-			VADER_NEW(std_task$Folded__AnyObject, _a3_obj, 268u);
-			_a3_obj->f_index = l12;
-			_a3_obj->f_value = l15;
-			l16 = _a3_obj;
+			VADER_NEW(l16, std_task$Folded__AnyObject, 268u,
+				new->f_index = l12,
+				new->f_value = l15);
 			vader_array_push_ref(folded, l16);
 			t0 = std_task$is_full__i32__AnyObject(run);
 			if (t0) {
@@ -9701,19 +9379,15 @@ static void* std_task$lane__i64__i64(void* run) {
 			l9 = VADER_FIELD(std_task$Pulled__i64, pulled, elements);
 			l10 = VADER_FIELD(std_task$Run__i64__i64, l8, fold);
 			l11 = VADER_FIELD(std_task$Run__i64__i64, l8, left);
-			VADER_NEW(std_task$Run__i64__i64, _a2_obj, 194u);
-			_a2_obj->f_parallel = l9;
-			_a2_obj->f_fold = l10;
-			_a2_obj->f_left = l11;
-			packet = _a2_obj;
+			VADER_NEW(packet, std_task$Run__i64__i64, 194u,
+				new->f_parallel = l9,
+				new->f_fold = l10,
+				new->f_left = l11);
 			l12 = VADER_FIELD(std_task$Pulled__i64, pulled, index);
 			l13 = VADER_FIELD(std_task$Pulled__i64, pulled, first);
 			l14 = VADER_FIELD(std_task$Pulled__i64, pulled, end);
 			l15 = std_task$part__i64__i64(packet, l13, l14, true);
-			VADER_NEW(std_task$Folded__i64, _a3_obj, 82u);
-			_a3_obj->f_index = l12;
-			_a3_obj->f_value = l15;
-			l16 = _a3_obj;
+			VADER_NEW(l16, std_task$Folded__i64, 82u, new->f_index = l12, new->f_value = l15);
 			vader_array_push_ref(folded, l16);
 			t0 = std_task$is_full__i64__i64(run);
 			if (t0) {
@@ -9779,19 +9453,17 @@ static void* std_task$lane__i64__i64__(void* run) {
 			l9 = VADER_FIELD(std_task$Pulled__i64, pulled, elements);
 			l10 = VADER_FIELD(std_task$Run__i64__i64__, l8, fold);
 			l11 = VADER_FIELD(std_task$Run__i64__i64__, l8, left);
-			VADER_NEW(std_task$Run__i64__AnyObject, _a2_obj, 193u);
-			_a2_obj->f_parallel = l9;
-			_a2_obj->f_fold = l10;
-			_a2_obj->f_left = l11;
-			packet = _a2_obj;
+			VADER_NEW(packet, std_task$Run__i64__AnyObject, 193u,
+				new->f_parallel = l9,
+				new->f_fold = l10,
+				new->f_left = l11);
 			l12 = VADER_FIELD(std_task$Pulled__i64, pulled, index);
 			l13 = VADER_FIELD(std_task$Pulled__i64, pulled, first);
 			l14 = VADER_FIELD(std_task$Pulled__i64, pulled, end);
 			l15 = std_task$part__i64__i64__(packet, l13, l14, true);
-			VADER_NEW(std_task$Folded__AnyObject, _a3_obj, 268u);
-			_a3_obj->f_index = l12;
-			_a3_obj->f_value = l15;
-			l16 = _a3_obj;
+			VADER_NEW(l16, std_task$Folded__AnyObject, 268u,
+				new->f_index = l12,
+				new->f_value = l15);
 			vader_array_push_ref(folded, l16);
 			t0 = std_task$is_full__i64__AnyObject(run);
 			if (t0) {
@@ -9857,19 +9529,17 @@ static void* std_task$lane__std_task_Keyed_string__i64___std_task_Keyed_string__
 			l9 = VADER_FIELD(std_task$Pulled__std_task_Keyed_string__i64_, pulled, elements);
 			l10 = VADER_FIELD(std_task$Run__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null, l8, fold);
 			l11 = VADER_FIELD(std_task$Run__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null, l8, left);
-			VADER_NEW(std_task$Run__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null, _a2_obj, 195u);
-			_a2_obj->f_parallel = l9;
-			_a2_obj->f_fold = l10;
-			_a2_obj->f_left = l11;
-			packet = _a2_obj;
+			VADER_NEW(packet, std_task$Run__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null, 195u,
+				new->f_parallel = l9,
+				new->f_fold = l10,
+				new->f_left = l11);
 			l12 = VADER_FIELD(std_task$Pulled__std_task_Keyed_string__i64_, pulled, index);
 			l13 = VADER_FIELD(std_task$Pulled__std_task_Keyed_string__i64_, pulled, first);
 			l14 = VADER_FIELD(std_task$Pulled__std_task_Keyed_string__i64_, pulled, end);
 			l15 = std_task$part__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null(packet, l13, l14, true);
-			VADER_NEW(std_task$Folded__std_task_Keyed_string__i64____null, _a3_obj, 41u);
-			_a3_obj->f_index = l12;
-			_a3_obj->f_value = l15;
-			l16 = _a3_obj;
+			VADER_NEW(l16, std_task$Folded__std_task_Keyed_string__i64____null, 41u,
+				new->f_index = l12,
+				new->f_value = l15);
 			vader_array_push_ref(folded, l16);
 			t0 = std_task$is_full__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null(run);
 			if (t0) {
@@ -9935,19 +9605,15 @@ static void* std_task$lane__string__string__(void* run) {
 			l9 = VADER_FIELD(std_task$Pulled__string, pulled, elements);
 			l10 = VADER_FIELD(std_task$Run__string__string__, l8, fold);
 			l11 = VADER_FIELD(std_task$Run__string__string__, l8, left);
-			VADER_NEW(std_task$Run__string__string__, _a2_obj, 196u);
-			_a2_obj->f_parallel = l9;
-			_a2_obj->f_fold = l10;
-			_a2_obj->f_left = l11;
-			packet = _a2_obj;
+			VADER_NEW(packet, std_task$Run__string__string__, 196u,
+				new->f_parallel = l9,
+				new->f_fold = l10,
+				new->f_left = l11);
 			l12 = VADER_FIELD(std_task$Pulled__string, pulled, index);
 			l13 = VADER_FIELD(std_task$Pulled__string, pulled, first);
 			l14 = VADER_FIELD(std_task$Pulled__string, pulled, end);
 			l15 = std_task$part__string__string__(packet, l13, l14, true);
-			VADER_NEW(std_task$Folded__string__, _a3_obj, 47u);
-			_a3_obj->f_index = l12;
-			_a3_obj->f_value = l15;
-			l16 = _a3_obj;
+			VADER_NEW(l16, std_task$Folded__string__, 47u, new->f_index = l12, new->f_value = l15);
 			vader_array_push_ref(folded, l16);
 			t0 = std_task$is_full__string__string__(run);
 			if (t0) {
@@ -9986,22 +9652,17 @@ static vader_box_t std_task$part__bool__bool___null(void* run, int64_t lo, int64
 	VADER_GC_ENTER(.nrefs = 4u, .nraw = 5u);
 	vader_fn_t* _a0_fnobj = (vader_fn_t*) VADER_FIELD(std_task$Fold__bool__bool___null, VADER_FIELD(std_task$Run__bool__bool___null, run, fold), start);
 	t0 = ((vader_fn_erased_sig_0_t) _a0_fnobj->code)(_a0_fnobj->env);
-	VADER_NEW($Cell_Union_bool_null__a94a96af, _a1_obj, 324u);
-	_a1_obj->f_value = t0;
-	t1 = _a1_obj;
+	VADER_NEW(t1, $Cell_Union_bool_null__a94a96af, 324u, new->f_value = t0);
 	folded = vader_ref_box(t1);
 	l5 = VADER_FIELD(std_task$Parallel__bool, VADER_FIELD(std_task$Run__bool__bool___null, run, parallel), feed);
-	VADER_NEW(__lambda_env_std_task_194, _a2_obj, 217u);
-	_a2_obj->f_cap_0 = folded;
-	_a2_obj->f_cap_1 = run;
-	t1 = _a2_obj;
-	vader_fn_t* _a3_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a3_closure, 135u);
-	_a3_closure->code = (void*) &vader_fn_lift___lambda_std_task_193;
-	_a3_closure->env = t1;
-	t1 = _a3_closure;
-	vader_fn_t* _a4_fnobj = (vader_fn_t*) l5;
-	t0 = ((vader_fn_erased_sig_1_t) _a4_fnobj->code)(_a4_fnobj->env, vader_ref_box(t1));
+	VADER_NEW(t1, __lambda_env_std_task_194, 217u, new->f_cap_0 = folded, new->f_cap_1 = run);
+	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a1_closure, 135u);
+	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_193;
+	_a1_closure->env = t1;
+	t1 = _a1_closure;
+	vader_fn_t* _a2_fnobj = (vader_fn_t*) l5;
+	t0 = ((vader_fn_erased_sig_1_t) _a2_fnobj->code)(_a2_fnobj->env, vader_ref_box(t1));
 	l5 = t0.payload.obj;
 	stop = VADER_FIELD(std_task$Fold__bool__bool___null, VADER_FIELD(std_task$Run__bool__bool___null, run, fold), stop);
 	parks = vader_host_std_core$Scheduler$park_count();
@@ -10009,8 +9670,8 @@ static vader_box_t std_task$part__bool__bool___null(void* run, int64_t lo, int64
 	while (i < hi) {
 		t2 = std_task$load_1(stop);
 		if (t2) break;
-		vader_fn_t* _a5_fnobj = (vader_fn_t*) l5;
-		((vader_fn_erased_sig_1_t) _a5_fnobj->code)(_a5_fnobj->env, vader_box_i64(3u, i));
+		vader_fn_t* _a3_fnobj = (vader_fn_t*) l5;
+		((vader_fn_erased_sig_1_t) _a3_fnobj->code)(_a3_fnobj->env, vader_box_i64(3u, i));
 		if (spreads) {
 			t3 = vader_chk_add(i64, i, 1);
 			if (t3 < hi) {
@@ -10020,8 +9681,8 @@ static vader_box_t std_task$part__bool__bool___null(void* run, int64_t lo, int64
 					l10 = VADER_FIELD($Cell_Union_bool_null__a94a96af, folded.payload.obj, value);
 					l11 = vader_chk_add(i64, i, 1);
 					l12 = std_task$spread__bool__bool___null(run, l11, hi);
-					vader_fn_t* _a6_fnobj = (vader_fn_t*) l9;
-					t0 = ((vader_fn_erased_sig_2_t) _a6_fnobj->code)(_a6_fnobj->env, l10, l12);
+					vader_fn_t* _a4_fnobj = (vader_fn_t*) l9;
+					t0 = ((vader_fn_erased_sig_2_t) _a4_fnobj->code)(_a4_fnobj->env, l10, l12);
 					VADER_GC_RETURN(vader_box_t, t0);
 				}
 			}
@@ -10064,22 +9725,17 @@ static void* std_task$part__i32__i32__(void* run, int64_t lo, int64_t hi, bool s
 	vader_fn_t* _a0_fnobj = (vader_fn_t*) VADER_FIELD(std_task$Fold__i32__i32__, VADER_FIELD(std_task$Run__i32__i32__, run, fold), start);
 	t0 = ((vader_fn_erased_sig_0_t) _a0_fnobj->code)(_a0_fnobj->env);
 	t1 = t0.payload.obj;
-	VADER_NEW($Cell_Array_i32__50448dcc, _a1_obj, 325u);
-	_a1_obj->f_value = t1;
-	t1 = _a1_obj;
+	VADER_NEW(t1, $Cell_Array_i32__50448dcc, 325u, new->f_value = t1);
 	folded = vader_ref_box(t1);
 	l5 = VADER_FIELD(std_task$Parallel__i32, VADER_FIELD(std_task$Run__i32__i32__, run, parallel), feed);
-	VADER_NEW(__lambda_env_std_task_154, _a2_obj, 218u);
-	_a2_obj->f_cap_0 = folded;
-	_a2_obj->f_cap_1 = run;
-	t1 = _a2_obj;
-	vader_fn_t* _a3_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a3_closure, 105u);
-	_a3_closure->code = (void*) &vader_fn_lift___lambda_std_task_153;
-	_a3_closure->env = t1;
-	t1 = _a3_closure;
-	vader_fn_t* _a4_fnobj = (vader_fn_t*) l5;
-	t0 = ((vader_fn_erased_sig_1_t) _a4_fnobj->code)(_a4_fnobj->env, vader_ref_box(t1));
+	VADER_NEW(t1, __lambda_env_std_task_154, 218u, new->f_cap_0 = folded, new->f_cap_1 = run);
+	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a1_closure, 105u);
+	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_153;
+	_a1_closure->env = t1;
+	t1 = _a1_closure;
+	vader_fn_t* _a2_fnobj = (vader_fn_t*) l5;
+	t0 = ((vader_fn_erased_sig_1_t) _a2_fnobj->code)(_a2_fnobj->env, vader_ref_box(t1));
 	l5 = t0.payload.obj;
 	stop = VADER_FIELD(std_task$Fold__i32__i32__, VADER_FIELD(std_task$Run__i32__i32__, run, fold), stop);
 	parks = vader_host_std_core$Scheduler$park_count();
@@ -10087,8 +9743,8 @@ static void* std_task$part__i32__i32__(void* run, int64_t lo, int64_t hi, bool s
 	while (i < hi) {
 		t2 = std_task$load_1(stop);
 		if (t2) break;
-		vader_fn_t* _a5_fnobj = (vader_fn_t*) l5;
-		((vader_fn_erased_sig_1_t) _a5_fnobj->code)(_a5_fnobj->env, vader_box_i64(3u, i));
+		vader_fn_t* _a3_fnobj = (vader_fn_t*) l5;
+		((vader_fn_erased_sig_1_t) _a3_fnobj->code)(_a3_fnobj->env, vader_box_i64(3u, i));
 		if (spreads) {
 			t3 = vader_chk_add(i64, i, 1);
 			if (t3 < hi) {
@@ -10098,8 +9754,8 @@ static void* std_task$part__i32__i32__(void* run, int64_t lo, int64_t hi, bool s
 					l10 = VADER_FIELD($Cell_Array_i32__50448dcc, folded.payload.obj, value);
 					l11 = vader_chk_add(i64, i, 1);
 					l12 = std_task$spread__i32__i32__(run, l11, hi);
-					vader_fn_t* _a6_fnobj = (vader_fn_t*) l9;
-					t0 = ((vader_fn_erased_sig_2_t) _a6_fnobj->code)(_a6_fnobj->env, vader_ref_box(l10), vader_ref_box(l12));
+					vader_fn_t* _a4_fnobj = (vader_fn_t*) l9;
+					t0 = ((vader_fn_erased_sig_2_t) _a4_fnobj->code)(_a4_fnobj->env, vader_ref_box(l10), vader_ref_box(l12));
 					t1 = t0.payload.obj;
 					VADER_GC_RETURN(void*, t1);
 				}
@@ -10143,22 +9799,17 @@ static int64_t std_task$part__i64__i64(void* run, int64_t lo, int64_t hi, bool s
 	vader_fn_t* _a0_fnobj = (vader_fn_t*) VADER_FIELD(std_task$Fold__i64__i64, VADER_FIELD(std_task$Run__i64__i64, run, fold), start);
 	t0 = ((vader_fn_erased_sig_0_t) _a0_fnobj->code)(_a0_fnobj->env);
 	t1 = (int64_t) t0.payload.i;
-	VADER_NEW($Cell_i64_2ae1af19, _a1_obj, 326u);
-	_a1_obj->f_value = t1;
-	t2 = _a1_obj;
+	VADER_NEW(t2, $Cell_i64_2ae1af19, 326u, new->f_value = t1);
 	folded = vader_ref_box(t2);
 	l5 = VADER_FIELD(std_task$Parallel__i64, VADER_FIELD(std_task$Run__i64__i64, run, parallel), feed);
-	VADER_NEW(__lambda_env_std_task_146, _a2_obj, 219u);
-	_a2_obj->f_cap_0 = folded;
-	_a2_obj->f_cap_1 = run;
-	t2 = _a2_obj;
-	vader_fn_t* _a3_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a3_closure, 97u);
-	_a3_closure->code = (void*) &vader_fn_lift___lambda_std_task_145;
-	_a3_closure->env = t2;
-	t2 = _a3_closure;
-	vader_fn_t* _a4_fnobj = (vader_fn_t*) l5;
-	t0 = ((vader_fn_erased_sig_1_t) _a4_fnobj->code)(_a4_fnobj->env, vader_ref_box(t2));
+	VADER_NEW(t2, __lambda_env_std_task_146, 219u, new->f_cap_0 = folded, new->f_cap_1 = run);
+	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a1_closure, 97u);
+	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_145;
+	_a1_closure->env = t2;
+	t2 = _a1_closure;
+	vader_fn_t* _a2_fnobj = (vader_fn_t*) l5;
+	t0 = ((vader_fn_erased_sig_1_t) _a2_fnobj->code)(_a2_fnobj->env, vader_ref_box(t2));
 	l5 = t0.payload.obj;
 	stop = VADER_FIELD(std_task$Fold__i64__i64, VADER_FIELD(std_task$Run__i64__i64, run, fold), stop);
 	parks = vader_host_std_core$Scheduler$park_count();
@@ -10166,8 +9817,8 @@ static int64_t std_task$part__i64__i64(void* run, int64_t lo, int64_t hi, bool s
 	while (i < hi) {
 		t3 = std_task$load_1(stop);
 		if (t3) break;
-		vader_fn_t* _a5_fnobj = (vader_fn_t*) l5;
-		((vader_fn_erased_sig_1_t) _a5_fnobj->code)(_a5_fnobj->env, vader_box_i64(3u, i));
+		vader_fn_t* _a3_fnobj = (vader_fn_t*) l5;
+		((vader_fn_erased_sig_1_t) _a3_fnobj->code)(_a3_fnobj->env, vader_box_i64(3u, i));
 		if (spreads) {
 			t1 = vader_chk_add(i64, i, 1);
 			if (t1 < hi) {
@@ -10177,8 +9828,8 @@ static int64_t std_task$part__i64__i64(void* run, int64_t lo, int64_t hi, bool s
 					l10 = VADER_FIELD($Cell_i64_2ae1af19, folded.payload.obj, value);
 					l11 = vader_chk_add(i64, i, 1);
 					l12 = std_task$spread__i64__i64(run, l11, hi);
-					vader_fn_t* _a6_fnobj = (vader_fn_t*) l9;
-					t0 = ((vader_fn_erased_sig_2_t) _a6_fnobj->code)(_a6_fnobj->env, vader_box_i64(3u, l10), vader_box_i64(3u, l12));
+					vader_fn_t* _a4_fnobj = (vader_fn_t*) l9;
+					t0 = ((vader_fn_erased_sig_2_t) _a4_fnobj->code)(_a4_fnobj->env, vader_box_i64(3u, l10), vader_box_i64(3u, l12));
 					t1 = (int64_t) t0.payload.i;
 					VADER_GC_RETURN(int64_t, t1);
 				}
@@ -10223,22 +9874,17 @@ static void* std_task$part__i64__i64__(void* run, int64_t lo, int64_t hi, bool s
 	vader_fn_t* _a0_fnobj = (vader_fn_t*) VADER_FIELD(std_task$Fold__i64__i64__, VADER_FIELD(std_task$Run__i64__i64__, run, fold), start);
 	t0 = ((vader_fn_erased_sig_0_t) _a0_fnobj->code)(_a0_fnobj->env);
 	t1 = t0.payload.obj;
-	VADER_NEW($Cell_Array_i64__7a395ccd, _a1_obj, 327u);
-	_a1_obj->f_value = t1;
-	t1 = _a1_obj;
+	VADER_NEW(t1, $Cell_Array_i64__7a395ccd, 327u, new->f_value = t1);
 	folded = vader_ref_box(t1);
 	l5 = VADER_FIELD(std_task$Parallel__i64, VADER_FIELD(std_task$Run__i64__i64__, run, parallel), feed);
-	VADER_NEW(__lambda_env_std_task_128, _a2_obj, 220u);
-	_a2_obj->f_cap_0 = folded;
-	_a2_obj->f_cap_1 = run;
-	t1 = _a2_obj;
-	vader_fn_t* _a3_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a3_closure, 97u);
-	_a3_closure->code = (void*) &vader_fn_lift___lambda_std_task_127;
-	_a3_closure->env = t1;
-	t1 = _a3_closure;
-	vader_fn_t* _a4_fnobj = (vader_fn_t*) l5;
-	t0 = ((vader_fn_erased_sig_1_t) _a4_fnobj->code)(_a4_fnobj->env, vader_ref_box(t1));
+	VADER_NEW(t1, __lambda_env_std_task_128, 220u, new->f_cap_0 = folded, new->f_cap_1 = run);
+	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a1_closure, 97u);
+	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_127;
+	_a1_closure->env = t1;
+	t1 = _a1_closure;
+	vader_fn_t* _a2_fnobj = (vader_fn_t*) l5;
+	t0 = ((vader_fn_erased_sig_1_t) _a2_fnobj->code)(_a2_fnobj->env, vader_ref_box(t1));
 	l5 = t0.payload.obj;
 	stop = VADER_FIELD(std_task$Fold__i64__i64__, VADER_FIELD(std_task$Run__i64__i64__, run, fold), stop);
 	parks = vader_host_std_core$Scheduler$park_count();
@@ -10246,8 +9892,8 @@ static void* std_task$part__i64__i64__(void* run, int64_t lo, int64_t hi, bool s
 	while (i < hi) {
 		t2 = std_task$load_1(stop);
 		if (t2) break;
-		vader_fn_t* _a5_fnobj = (vader_fn_t*) l5;
-		((vader_fn_erased_sig_1_t) _a5_fnobj->code)(_a5_fnobj->env, vader_box_i64(3u, i));
+		vader_fn_t* _a3_fnobj = (vader_fn_t*) l5;
+		((vader_fn_erased_sig_1_t) _a3_fnobj->code)(_a3_fnobj->env, vader_box_i64(3u, i));
 		if (spreads) {
 			t3 = vader_chk_add(i64, i, 1);
 			if (t3 < hi) {
@@ -10257,8 +9903,8 @@ static void* std_task$part__i64__i64__(void* run, int64_t lo, int64_t hi, bool s
 					l10 = VADER_FIELD($Cell_Array_i64__7a395ccd, folded.payload.obj, value);
 					l11 = vader_chk_add(i64, i, 1);
 					l12 = std_task$spread__i64__i64__(run, l11, hi);
-					vader_fn_t* _a6_fnobj = (vader_fn_t*) l9;
-					t0 = ((vader_fn_erased_sig_2_t) _a6_fnobj->code)(_a6_fnobj->env, vader_ref_box(l10), vader_ref_box(l12));
+					vader_fn_t* _a4_fnobj = (vader_fn_t*) l9;
+					t0 = ((vader_fn_erased_sig_2_t) _a4_fnobj->code)(_a4_fnobj->env, vader_ref_box(l10), vader_ref_box(l12));
 					t1 = t0.payload.obj;
 					VADER_GC_RETURN(void*, t1);
 				}
@@ -10304,22 +9950,17 @@ static void* std_task$part__std_task_Keyed_string__i64___std_task_Keyed_string__
 	vader_fn_t* _a0_fnobj = (vader_fn_t*) VADER_FIELD(std_task$Fold__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null, VADER_FIELD(std_task$Run__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null, run, fold), start);
 	t0 = ((vader_fn_erased_sig_0_t) _a0_fnobj->code)(_a0_fnobj->env);
 	t1 = t0.payload.obj;
-	VADER_NEW($Cell_19e837f5b80c649a, _a1_obj, 328u);
-	_a1_obj->f_value = t1;
-	t1 = _a1_obj;
+	VADER_NEW(t1, $Cell_19e837f5b80c649a, 328u, new->f_value = t1);
 	folded = vader_ref_box(t1);
 	l5 = VADER_FIELD(std_task$Parallel__std_task_Keyed_string__i64_, VADER_FIELD(std_task$Run__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null, run, parallel), feed);
-	VADER_NEW(__lambda_env_std_task_178, _a2_obj, 221u);
-	_a2_obj->f_cap_0 = folded;
-	_a2_obj->f_cap_1 = run;
-	t1 = _a2_obj;
-	vader_fn_t* _a3_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a3_closure, 145u);
-	_a3_closure->code = (void*) &vader_fn_lift___lambda_std_task_177;
-	_a3_closure->env = t1;
-	t1 = _a3_closure;
-	vader_fn_t* _a4_fnobj = (vader_fn_t*) l5;
-	t0 = ((vader_fn_erased_sig_1_t) _a4_fnobj->code)(_a4_fnobj->env, vader_ref_box(t1));
+	VADER_NEW(t1, __lambda_env_std_task_178, 221u, new->f_cap_0 = folded, new->f_cap_1 = run);
+	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a1_closure, 145u);
+	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_177;
+	_a1_closure->env = t1;
+	t1 = _a1_closure;
+	vader_fn_t* _a2_fnobj = (vader_fn_t*) l5;
+	t0 = ((vader_fn_erased_sig_1_t) _a2_fnobj->code)(_a2_fnobj->env, vader_ref_box(t1));
 	l5 = t0.payload.obj;
 	stop = VADER_FIELD(std_task$Fold__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null, VADER_FIELD(std_task$Run__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null, run, fold), stop);
 	parks = vader_host_std_core$Scheduler$park_count();
@@ -10327,8 +9968,8 @@ static void* std_task$part__std_task_Keyed_string__i64___std_task_Keyed_string__
 	while (i < hi) {
 		t2 = std_task$load_1(stop);
 		if (t2) break;
-		vader_fn_t* _a5_fnobj = (vader_fn_t*) l5;
-		((vader_fn_erased_sig_1_t) _a5_fnobj->code)(_a5_fnobj->env, vader_box_i64(3u, i));
+		vader_fn_t* _a3_fnobj = (vader_fn_t*) l5;
+		((vader_fn_erased_sig_1_t) _a3_fnobj->code)(_a3_fnobj->env, vader_box_i64(3u, i));
 		if (spreads) {
 			t3 = vader_chk_add(i64, i, 1);
 			if (t3 < hi) {
@@ -10338,8 +9979,8 @@ static void* std_task$part__std_task_Keyed_string__i64___std_task_Keyed_string__
 					l10 = VADER_FIELD($Cell_19e837f5b80c649a, folded.payload.obj, value);
 					l11 = vader_chk_add(i64, i, 1);
 					l12 = std_task$spread__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null(run, l11, hi);
-					vader_fn_t* _a6_fnobj = (vader_fn_t*) l9;
-					t0 = ((vader_fn_erased_sig_2_t) _a6_fnobj->code)(_a6_fnobj->env, vader_ref_box(l10), vader_ref_box(l12));
+					vader_fn_t* _a4_fnobj = (vader_fn_t*) l9;
+					t0 = ((vader_fn_erased_sig_2_t) _a4_fnobj->code)(_a4_fnobj->env, vader_ref_box(l10), vader_ref_box(l12));
 					t1 = t0.payload.obj;
 					VADER_GC_RETURN(void*, t1);
 				}
@@ -10385,22 +10026,17 @@ static void* std_task$part__string__string__(void* run, int64_t lo, int64_t hi, 
 	vader_fn_t* _a0_fnobj = (vader_fn_t*) VADER_FIELD(std_task$Fold__string__string__, VADER_FIELD(std_task$Run__string__string__, run, fold), start);
 	t0 = ((vader_fn_erased_sig_0_t) _a0_fnobj->code)(_a0_fnobj->env);
 	t1 = t0.payload.obj;
-	VADER_NEW($Cell_Array_string__a8e74f49, _a1_obj, 329u);
-	_a1_obj->f_value = t1;
-	t1 = _a1_obj;
+	VADER_NEW(t1, $Cell_Array_string__a8e74f49, 329u, new->f_value = t1);
 	folded = vader_ref_box(t1);
 	l5 = VADER_FIELD(std_task$Parallel__string, VADER_FIELD(std_task$Run__string__string__, run, parallel), feed);
-	VADER_NEW(__lambda_env_std_task_136, _a2_obj, 222u);
-	_a2_obj->f_cap_0 = folded;
-	_a2_obj->f_cap_1 = run;
-	t1 = _a2_obj;
-	vader_fn_t* _a3_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a3_closure, 101u);
-	_a3_closure->code = (void*) &vader_fn_lift___lambda_std_task_135;
-	_a3_closure->env = t1;
-	t1 = _a3_closure;
-	vader_fn_t* _a4_fnobj = (vader_fn_t*) l5;
-	t0 = ((vader_fn_erased_sig_1_t) _a4_fnobj->code)(_a4_fnobj->env, vader_ref_box(t1));
+	VADER_NEW(t1, __lambda_env_std_task_136, 222u, new->f_cap_0 = folded, new->f_cap_1 = run);
+	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a1_closure, 101u);
+	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_135;
+	_a1_closure->env = t1;
+	t1 = _a1_closure;
+	vader_fn_t* _a2_fnobj = (vader_fn_t*) l5;
+	t0 = ((vader_fn_erased_sig_1_t) _a2_fnobj->code)(_a2_fnobj->env, vader_ref_box(t1));
 	l5 = t0.payload.obj;
 	stop = VADER_FIELD(std_task$Fold__string__string__, VADER_FIELD(std_task$Run__string__string__, run, fold), stop);
 	parks = vader_host_std_core$Scheduler$park_count();
@@ -10408,8 +10044,8 @@ static void* std_task$part__string__string__(void* run, int64_t lo, int64_t hi, 
 	while (i < hi) {
 		t2 = std_task$load_1(stop);
 		if (t2) break;
-		vader_fn_t* _a5_fnobj = (vader_fn_t*) l5;
-		((vader_fn_erased_sig_1_t) _a5_fnobj->code)(_a5_fnobj->env, vader_box_i64(3u, i));
+		vader_fn_t* _a3_fnobj = (vader_fn_t*) l5;
+		((vader_fn_erased_sig_1_t) _a3_fnobj->code)(_a3_fnobj->env, vader_box_i64(3u, i));
 		if (spreads) {
 			t3 = vader_chk_add(i64, i, 1);
 			if (t3 < hi) {
@@ -10419,8 +10055,8 @@ static void* std_task$part__string__string__(void* run, int64_t lo, int64_t hi, 
 					l10 = VADER_FIELD($Cell_Array_string__a8e74f49, folded.payload.obj, value);
 					l11 = vader_chk_add(i64, i, 1);
 					l12 = std_task$spread__string__string__(run, l11, hi);
-					vader_fn_t* _a6_fnobj = (vader_fn_t*) l9;
-					t0 = ((vader_fn_erased_sig_2_t) _a6_fnobj->code)(_a6_fnobj->env, vader_ref_box(l10), vader_ref_box(l12));
+					vader_fn_t* _a4_fnobj = (vader_fn_t*) l9;
+					t0 = ((vader_fn_erased_sig_2_t) _a4_fnobj->code)(_a4_fnobj->env, vader_ref_box(l10), vader_ref_box(l12));
 					t1 = t0.payload.obj;
 					VADER_GC_RETURN(void*, t1);
 				}
@@ -10472,22 +10108,21 @@ static vader_box_t std_task$spread__bool__bool___null(void* run, int64_t lo, int
 		t0 = vader_chk_sub(i64, hi, lo);
 		l4 = vader_div_i64(t0, 2);
 		l4 = vader_chk_add(i64, lo, l4);
-		VADER_NEW(__lambda_env_std_task_210, _a0_obj, 223u);
-		_a0_obj->f_cap_0 = run;
-		_a0_obj->f_cap_1 = l4;
-		_a0_obj->f_cap_2 = hi;
-		t2 = _a0_obj;
-		vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-		vader_obj_header_init(_a1_closure, 273u);
-		_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_209;
-		_a1_closure->env = t2;
-		t2 = _a1_closure;
+		VADER_NEW(t2, __lambda_env_std_task_210, 223u,
+			new->f_cap_0 = run,
+			new->f_cap_1 = l4,
+			new->f_cap_2 = hi);
+		vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+		vader_obj_header_init(_a0_closure, 273u);
+		_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_209;
+		_a0_closure->env = t2;
+		t2 = _a0_closure;
 		right = std_task$start_fork__bool___null(t2);
 		l6 = std_task$spread__bool__bool___null(run, lo, l4);
 		l7 = VADER_FIELD(std_task$Fold__bool__bool___null, VADER_FIELD(std_task$Run__bool__bool___null, run, fold), combine);
 		l8 = std_task$finish_fork__bool___null(right);
-		vader_fn_t* _a2_fnobj = (vader_fn_t*) l7;
-		l6 = ((vader_fn_erased_sig_2_t) _a2_fnobj->code)(_a2_fnobj->env, l6, l8);
+		vader_fn_t* _a1_fnobj = (vader_fn_t*) l7;
+		l6 = ((vader_fn_erased_sig_2_t) _a1_fnobj->code)(_a1_fnobj->env, l6, l8);
 		std_task$give_fork__bool__Any(run);
 		VADER_GC_RETURN(vader_box_t, l6);
 	}
@@ -10531,22 +10166,21 @@ static void* std_task$spread__i32__i32__(void* run, int64_t lo, int64_t hi) {
 		t0 = vader_chk_sub(i64, hi, lo);
 		l4 = vader_div_i64(t0, 2);
 		l4 = vader_chk_add(i64, lo, l4);
-		VADER_NEW(__lambda_env_std_task_188, _a0_obj, 224u);
-		_a0_obj->f_cap_0 = run;
-		_a0_obj->f_cap_1 = l4;
-		_a0_obj->f_cap_2 = hi;
-		t2 = _a0_obj;
-		vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-		vader_obj_header_init(_a1_closure, 276u);
-		_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_187;
-		_a1_closure->env = t2;
-		t2 = _a1_closure;
+		VADER_NEW(t2, __lambda_env_std_task_188, 224u,
+			new->f_cap_0 = run,
+			new->f_cap_1 = l4,
+			new->f_cap_2 = hi);
+		vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+		vader_obj_header_init(_a0_closure, 276u);
+		_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_187;
+		_a0_closure->env = t2;
+		t2 = _a0_closure;
 		l5 = std_task$start_fork__AnyObject(t2);
 		left = std_task$spread__i32__i32__(run, lo, l4);
 		l7 = VADER_FIELD(std_task$Fold__i32__i32__, VADER_FIELD(std_task$Run__i32__i32__, run, fold), combine);
 		l5 = std_task$finish_fork__i32__(l5);
-		vader_fn_t* _a2_fnobj = (vader_fn_t*) l7;
-		t3 = ((vader_fn_erased_sig_2_t) _a2_fnobj->code)(_a2_fnobj->env, vader_ref_box(left), vader_ref_box(l5));
+		vader_fn_t* _a1_fnobj = (vader_fn_t*) l7;
+		t3 = ((vader_fn_erased_sig_2_t) _a1_fnobj->code)(_a1_fnobj->env, vader_ref_box(left), vader_ref_box(l5));
 		l5 = t3.payload.obj;
 		std_task$give_fork__i32__AnyObject(run);
 		VADER_GC_RETURN(void*, l5);
@@ -10590,22 +10224,21 @@ static int64_t std_task$spread__i64__i64(void* run, int64_t lo, int64_t hi) {
 		t0 = vader_chk_sub(i64, hi, lo);
 		l4 = vader_div_i64(t0, 2);
 		l4 = vader_chk_add(i64, lo, l4);
-		VADER_NEW(__lambda_env_std_task_182, _a0_obj, 225u);
-		_a0_obj->f_cap_0 = run;
-		_a0_obj->f_cap_1 = l4;
-		_a0_obj->f_cap_2 = hi;
-		t2 = _a0_obj;
-		vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-		vader_obj_header_init(_a1_closure, 35u);
-		_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_181;
-		_a1_closure->env = t2;
-		t2 = _a1_closure;
+		VADER_NEW(t2, __lambda_env_std_task_182, 225u,
+			new->f_cap_0 = run,
+			new->f_cap_1 = l4,
+			new->f_cap_2 = hi);
+		vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+		vader_obj_header_init(_a0_closure, 35u);
+		_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_181;
+		_a0_closure->env = t2;
+		t2 = _a0_closure;
 		right = std_task$start_fork__i64(t2);
 		l4 = std_task$spread__i64__i64(run, lo, l4);
 		l6 = VADER_FIELD(std_task$Fold__i64__i64, VADER_FIELD(std_task$Run__i64__i64, run, fold), combine);
 		l7 = std_task$finish_fork__i64(right);
-		vader_fn_t* _a2_fnobj = (vader_fn_t*) l6;
-		t3 = ((vader_fn_erased_sig_2_t) _a2_fnobj->code)(_a2_fnobj->env, vader_box_i64(3u, l4), vader_box_i64(3u, l7));
+		vader_fn_t* _a1_fnobj = (vader_fn_t*) l6;
+		t3 = ((vader_fn_erased_sig_2_t) _a1_fnobj->code)(_a1_fnobj->env, vader_box_i64(3u, l4), vader_box_i64(3u, l7));
 		l4 = (int64_t) t3.payload.i;
 		std_task$give_fork__i64__i64(run);
 		VADER_GC_RETURN(int64_t, l4);
@@ -10650,22 +10283,21 @@ static void* std_task$spread__i64__i64__(void* run, int64_t lo, int64_t hi) {
 		t0 = vader_chk_sub(i64, hi, lo);
 		l4 = vader_div_i64(t0, 2);
 		l4 = vader_chk_add(i64, lo, l4);
-		VADER_NEW(__lambda_env_std_task_160, _a0_obj, 226u);
-		_a0_obj->f_cap_0 = run;
-		_a0_obj->f_cap_1 = l4;
-		_a0_obj->f_cap_2 = hi;
-		t2 = _a0_obj;
-		vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-		vader_obj_header_init(_a1_closure, 279u);
-		_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_159;
-		_a1_closure->env = t2;
-		t2 = _a1_closure;
+		VADER_NEW(t2, __lambda_env_std_task_160, 226u,
+			new->f_cap_0 = run,
+			new->f_cap_1 = l4,
+			new->f_cap_2 = hi);
+		vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+		vader_obj_header_init(_a0_closure, 279u);
+		_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_159;
+		_a0_closure->env = t2;
+		t2 = _a0_closure;
 		l5 = std_task$start_fork__AnyObject(t2);
 		left = std_task$spread__i64__i64__(run, lo, l4);
 		l7 = VADER_FIELD(std_task$Fold__i64__i64__, VADER_FIELD(std_task$Run__i64__i64__, run, fold), combine);
 		l5 = std_task$finish_fork__i64__(l5);
-		vader_fn_t* _a2_fnobj = (vader_fn_t*) l7;
-		t3 = ((vader_fn_erased_sig_2_t) _a2_fnobj->code)(_a2_fnobj->env, vader_ref_box(left), vader_ref_box(l5));
+		vader_fn_t* _a1_fnobj = (vader_fn_t*) l7;
+		t3 = ((vader_fn_erased_sig_2_t) _a1_fnobj->code)(_a1_fnobj->env, vader_ref_box(left), vader_ref_box(l5));
 		l5 = t3.payload.obj;
 		std_task$give_fork__i64__AnyObject(run);
 		VADER_GC_RETURN(void*, l5);
@@ -10710,22 +10342,21 @@ static void* std_task$spread__std_task_Keyed_string__i64___std_task_Keyed_string
 		t0 = vader_chk_sub(i64, hi, lo);
 		l4 = vader_div_i64(t0, 2);
 		l4 = vader_chk_add(i64, lo, l4);
-		VADER_NEW(__lambda_env_std_task_204, _a0_obj, 227u);
-		_a0_obj->f_cap_0 = run;
-		_a0_obj->f_cap_1 = l4;
-		_a0_obj->f_cap_2 = hi;
-		t2 = _a0_obj;
-		vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-		vader_obj_header_init(_a1_closure, 50u);
-		_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_203;
-		_a1_closure->env = t2;
-		t2 = _a1_closure;
+		VADER_NEW(t2, __lambda_env_std_task_204, 227u,
+			new->f_cap_0 = run,
+			new->f_cap_1 = l4,
+			new->f_cap_2 = hi);
+		vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+		vader_obj_header_init(_a0_closure, 50u);
+		_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_203;
+		_a0_closure->env = t2;
+		t2 = _a0_closure;
 		l5 = std_task$start_fork__std_task_Keyed_string__i64____null(t2);
 		left = std_task$spread__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null(run, lo, l4);
 		l7 = VADER_FIELD(std_task$Fold__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null, VADER_FIELD(std_task$Run__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null, run, fold), combine);
 		l5 = std_task$finish_fork__std_task_Keyed_string__i64____null(l5);
-		vader_fn_t* _a2_fnobj = (vader_fn_t*) l7;
-		t3 = ((vader_fn_erased_sig_2_t) _a2_fnobj->code)(_a2_fnobj->env, vader_ref_box(left), vader_ref_box(l5));
+		vader_fn_t* _a1_fnobj = (vader_fn_t*) l7;
+		t3 = ((vader_fn_erased_sig_2_t) _a1_fnobj->code)(_a1_fnobj->env, vader_ref_box(left), vader_ref_box(l5));
 		l5 = t3.payload.obj;
 		std_task$give_fork__std_task_Keyed_string__i64___std_task_Keyed_string__i64____null(run);
 		VADER_GC_RETURN(void*, l5);
@@ -10770,22 +10401,21 @@ static void* std_task$spread__string__string__(void* run, int64_t lo, int64_t hi
 		t0 = vader_chk_sub(i64, hi, lo);
 		l4 = vader_div_i64(t0, 2);
 		l4 = vader_chk_add(i64, lo, l4);
-		VADER_NEW(__lambda_env_std_task_168, _a0_obj, 228u);
-		_a0_obj->f_cap_0 = run;
-		_a0_obj->f_cap_1 = l4;
-		_a0_obj->f_cap_2 = hi;
-		t2 = _a0_obj;
-		vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-		vader_obj_header_init(_a1_closure, 54u);
-		_a1_closure->code = (void*) &vader_fn_lift___lambda_std_task_167;
-		_a1_closure->env = t2;
-		t2 = _a1_closure;
+		VADER_NEW(t2, __lambda_env_std_task_168, 228u,
+			new->f_cap_0 = run,
+			new->f_cap_1 = l4,
+			new->f_cap_2 = hi);
+		vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+		vader_obj_header_init(_a0_closure, 54u);
+		_a0_closure->code = (void*) &vader_fn_lift___lambda_std_task_167;
+		_a0_closure->env = t2;
+		t2 = _a0_closure;
 		l5 = std_task$start_fork__string__(t2);
 		left = std_task$spread__string__string__(run, lo, l4);
 		l7 = VADER_FIELD(std_task$Fold__string__string__, VADER_FIELD(std_task$Run__string__string__, run, fold), combine);
 		l5 = std_task$finish_fork__string__(l5);
-		vader_fn_t* _a2_fnobj = (vader_fn_t*) l7;
-		t3 = ((vader_fn_erased_sig_2_t) _a2_fnobj->code)(_a2_fnobj->env, vader_ref_box(left), vader_ref_box(l5));
+		vader_fn_t* _a1_fnobj = (vader_fn_t*) l7;
+		t3 = ((vader_fn_erased_sig_2_t) _a1_fnobj->code)(_a1_fnobj->env, vader_ref_box(left), vader_ref_box(l5));
 		l5 = t3.payload.obj;
 		std_task$give_fork__string__string__(run);
 		VADER_GC_RETURN(void*, l5);

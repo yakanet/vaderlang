@@ -149,12 +149,8 @@ static int32_t snippet$main(void) {
 	int32_t t1;
 	void* gc_roots[6] = { &b, &l1, &q, &l7, &l3, &t0 };
 	VADER_GC_ENTER(.nraw = 4u, .natoms = 2u);
-	VADER_NEW(snippet$Box__i32, _a0_obj, 3u);
-	_a0_obj->f_v = 42;
-	b = _a0_obj;
-	VADER_NEW(snippet$Box__string, _a1_obj, 5u);
-	_a1_obj->f_v = 1u;
-	l1 = _a1_obj;
+	VADER_NEW(b, snippet$Box__i32, 3u, new->f_v = 42);
+	VADER_NEW(l1, snippet$Box__string, 5u, new->f_v = 1u);
 	l2 = snippet$Box$Getter$get__i32(b);
 	l3 = snippet$Box$Getter$get__string(l1);
 	l4 = (int64_t) vader_string_byte_len(l3);
@@ -166,10 +162,7 @@ static int32_t snippet$main(void) {
 	l4 = std_core$write_string_at(l1, l4, l3);
 	t0 = std_core$finish_buffer(l1, l4);
 	std_console$println__string(t0);
-	VADER_NEW(snippet$Pair__i32__string, _a2_obj, 6u);
-	_a2_obj->f_first = 1;
-	_a2_obj->f_second = 3u;
-	l1 = _a2_obj;
+	VADER_NEW(l1, snippet$Pair__i32__string, 6u, new->f_first = 1, new->f_second = 3u);
 	q = snippet$Pair$Swap$swapped__i32__string(l1);
 	l3 = VADER_FIELD(snippet$Pair__string__i32, q, first);
 	l4 = (int64_t) vader_string_byte_len(l3);
@@ -216,10 +209,7 @@ static void* snippet$Pair$Swap$swapped__i32__string(void* self) {
 	VADER_GC_ENTER(.nraw = 2u, .natoms = 1u);
 	l1 = VADER_FIELD(snippet$Pair__i32__string, self, second);
 	l2 = VADER_FIELD(snippet$Pair__i32__string, self, first);
-	VADER_NEW(snippet$Pair__string__i32, _a0_obj, 7u);
-	_a0_obj->f_first = l1;
-	_a0_obj->f_second = l2;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Pair__string__i32, 7u, new->f_first = l1, new->f_second = l2);
 	VADER_GC_RETURN(void*, t0);
 }
 

@@ -118,9 +118,7 @@ static vader_box_t snippet$store(bool fail) {
 	if (!fail) {
 		{ VADER_GC_LEAVE(); return vader_box_obj(1u, NULL); }
 	}
-	VADER_NEW(snippet$Refused, _a0_obj, 4u);
-	_a0_obj->f_reason = 1u;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Refused, 4u, new->f_reason = 1u);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 

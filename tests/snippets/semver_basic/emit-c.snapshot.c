@@ -467,13 +467,12 @@ static void* snippet$parse_one(vader_string_t s) {
 	if (!(l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 15u)) {
 		vader_unreachable("no arm matches");
 	}
-	VADER_NEW(semver$Version, _a0_obj, 4u);
-	_a0_obj->f_major = 0;
-	_a0_obj->f_minor = 0;
-	_a0_obj->f_patch = 0;
-	_a0_obj->f_prerelease = 0u;
-	_a0_obj->f_build = 0u;
-	t0 = _a0_obj;
+	VADER_NEW(t0, semver$Version, 4u,
+		new->f_major = 0,
+		new->f_minor = 0,
+		new->f_patch = 0,
+		new->f_prerelease = 0u,
+		new->f_build = 0u);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -852,9 +851,7 @@ static void* semver$parse(vader_string_t s) {
 	VADER_GC_ENTER(.nrefs = 2u, .nraw = 4u, .natoms = 4u);
 	t0 = std_core$is_empty_1(s);
 	if (t0) {
-		VADER_NEW(std_string$ParseError, _a0_obj, 15u);
-		_a0_obj->f_msg = 10u;
-		t1 = _a0_obj;
+		VADER_NEW(t1, std_string$ParseError, 15u, new->f_msg = 10u);
 		VADER_GC_RETURN(void*, t1);
 	}
 	sections = semver$sections_of(s);
@@ -882,23 +879,21 @@ static void* semver$parse(vader_string_t s) {
 	l4 = VADER_FIELD(semver$VersionSections, sections, build);
 	if (l4.tag == 0u) {
 		if_res$10 = 0u;
-		VADER_NEW(semver$Version, _a1_obj, 4u);
-		_a1_obj->f_major = l6;
-		_a1_obj->f_minor = l7;
-		_a1_obj->f_patch = l8;
-		_a1_obj->f_prerelease = if_res;
-		_a1_obj->f_build = if_res$10;
-		t1 = _a1_obj;
+		VADER_NEW(t1, semver$Version, 4u,
+			new->f_major = l6,
+			new->f_minor = l7,
+			new->f_patch = l8,
+			new->f_prerelease = if_res,
+			new->f_build = if_res$10);
 		VADER_GC_RETURN(void*, t1);
 	}
 	if_res$10 = l4.payload.s;
-	VADER_NEW(semver$Version, _a2_obj, 4u);
-	_a2_obj->f_major = l6;
-	_a2_obj->f_minor = l7;
-	_a2_obj->f_patch = l8;
-	_a2_obj->f_prerelease = if_res;
-	_a2_obj->f_build = if_res$10;
-	t1 = _a2_obj;
+	VADER_NEW(t1, semver$Version, 4u,
+		new->f_major = l6,
+		new->f_minor = l7,
+		new->f_patch = l8,
+		new->f_prerelease = if_res,
+		new->f_build = if_res$10);
 	VADER_GC_RETURN(void*, t1);
 }
 
@@ -949,9 +944,7 @@ static void* semver$parse_range(vader_string_t s) {
 		}
 		break;
 	}
-	VADER_NEW(semver$VersionRange, _a2_obj, 17u);
-	_a2_obj->f_clauses = out_clauses;
-	t1 = _a2_obj;
+	VADER_NEW(t1, semver$VersionRange, 17u, new->f_clauses = out_clauses);
 	VADER_GC_RETURN(void*, t1);
 }
 
@@ -979,11 +972,10 @@ static void* semver$sections_of(vader_string_t s) {
 	}
 	l5 = semver$prerelease_dash(l2);
 	if (l5.tag == 0u) {
-		VADER_NEW(semver$VersionSections, _a0_obj, 18u);
-		_a0_obj->f_core = l2;
-		_a0_obj->f_prerelease = vader_box_obj(0u, NULL);
-		_a0_obj->f_build = build;
-		t1 = _a0_obj;
+		VADER_NEW(t1, semver$VersionSections, 18u,
+			new->f_core = l2,
+			new->f_prerelease = vader_box_obj(0u, NULL),
+			new->f_build = build);
 		VADER_GC_RETURN(void*, t1);
 	}
 	l4 = (int64_t) l5.payload.i;
@@ -991,11 +983,10 @@ static void* semver$sections_of(vader_string_t s) {
 	l4 = vader_chk_add(i64, l4, 1);
 	l7 = (int64_t) vader_string_byte_len(l2);
 	l2 = vader_string_byte_slice(l2, l4, l7);
-	VADER_NEW(semver$VersionSections, _a1_obj, 18u);
-	_a1_obj->f_core = l6;
-	_a1_obj->f_prerelease = vader_box_string(3u, l2);
-	_a1_obj->f_build = build;
-	t1 = _a1_obj;
+	VADER_NEW(t1, semver$VersionSections, 18u,
+		new->f_core = l6,
+		new->f_prerelease = vader_box_string(3u, l2),
+		new->f_build = build);
 	VADER_GC_RETURN(void*, t1);
 }
 
@@ -1014,19 +1005,17 @@ static void* semver$parse_core(vader_string_t core) {
 	l1 = std_string$split(core, 13u);
 	t0 = vader_array_length(l1);
 	if (t0 != 3) {
-		VADER_NEW(std_string$ParseError, _a0_obj, 15u);
-		_a0_obj->f_msg = 14u;
-		t1 = _a0_obj;
+		VADER_NEW(t1, std_string$ParseError, 15u, new->f_msg = 14u);
 		VADER_GC_RETURN(void*, t1);
 	}
-	vader_array_t* _a1_arr = vader_array_new(41u, 0u, VADER_ARRAY_KIND_I64, 6u);
-	triple = _a1_arr;
+	vader_array_t* _a0_arr = vader_array_new(41u, 0u, VADER_ARRAY_KIND_I64, 6u);
+	triple = _a0_arr;
 	l3 = vader_array_length(l1);
 	l4 = 0;
 	while (l4 < l3) {
-		VADER_ARRAY_BIND(_a2_slotarr, l1)
-		VADER_ARRAY_CHECK_INDEX(_a2_slotarr, l4)
-		t2 = vader_array_box_slots(_a2_slotarr->buf)[VADER_ARRAY_AT(_a2_slotarr, l4)];
+		VADER_ARRAY_BIND(_a1_slotarr, l1)
+		VADER_ARRAY_CHECK_INDEX(_a1_slotarr, l4)
+		t2 = vader_array_box_slots(_a1_slotarr->buf)[VADER_ARRAY_AT(_a1_slotarr, l4)];
 		t3 = t2.payload.s;
 		l6 = semver$parse_numeric_id(t3);
 		value = l6;
@@ -1034,9 +1023,7 @@ static void* semver$parse_core(vader_string_t core) {
 			t1 = value.payload.obj;
 			l8 = std_string$ParseError$std_core$Error$message(t1);
 			t3 = concat_2(15u, l8);
-			VADER_NEW(std_string$ParseError, _a3_obj, 15u);
-			_a3_obj->f_msg = t3;
-			t1 = _a3_obj;
+			VADER_NEW(t1, std_string$ParseError, 15u, new->f_msg = t3);
 			VADER_GC_RETURN(void*, t1);
 		}
 		l5 = (int64_t) l6.payload.i;
@@ -1044,20 +1031,19 @@ static void* semver$parse_core(vader_string_t core) {
 		l4 = l4 + 1;
 		VADER_POLL()
 	}
-	VADER_ARRAY_BIND(_a4_slotarr, triple)
-	VADER_ARRAY_CHECK_INDEX(_a4_slotarr, 0)
-	l3 = VADER_ARRAY_SLOT(int64_t, _a4_slotarr, 0);
-	VADER_ARRAY_CHECK_INDEX(_a4_slotarr, 1)
-	l4 = VADER_ARRAY_SLOT(int64_t, _a4_slotarr, 1);
-	VADER_ARRAY_CHECK_INDEX(_a4_slotarr, 2)
-	l5 = VADER_ARRAY_SLOT(int64_t, _a4_slotarr, 2);
-	VADER_NEW(semver$Version, _a5_obj, 4u);
-	_a5_obj->f_major = l3;
-	_a5_obj->f_minor = l4;
-	_a5_obj->f_patch = l5;
-	_a5_obj->f_prerelease = 0u;
-	_a5_obj->f_build = 0u;
-	t1 = _a5_obj;
+	VADER_ARRAY_BIND(_a2_slotarr, triple)
+	VADER_ARRAY_CHECK_INDEX(_a2_slotarr, 0)
+	l3 = VADER_ARRAY_SLOT(int64_t, _a2_slotarr, 0);
+	VADER_ARRAY_CHECK_INDEX(_a2_slotarr, 1)
+	l4 = VADER_ARRAY_SLOT(int64_t, _a2_slotarr, 1);
+	VADER_ARRAY_CHECK_INDEX(_a2_slotarr, 2)
+	l5 = VADER_ARRAY_SLOT(int64_t, _a2_slotarr, 2);
+	VADER_NEW(t1, semver$Version, 4u,
+		new->f_major = l3,
+		new->f_minor = l4,
+		new->f_patch = l5,
+		new->f_prerelease = 0u,
+		new->f_build = 0u);
 	VADER_GC_RETURN(void*, t1);
 }
 
@@ -1095,29 +1081,21 @@ static void* semver$wildcard_range(void) {
 	void* t0 = NULL;
 	void* gc_roots[2] = { &l0, &t0 };
 	VADER_GC_ENTER(.nraw = 2u);
-	VADER_NEW(semver$Version, _a0_obj, 4u);
-	_a0_obj->f_major = 0;
-	_a0_obj->f_minor = 0;
-	_a0_obj->f_patch = 0;
-	_a0_obj->f_prerelease = 0u;
-	_a0_obj->f_build = 0u;
-	l0 = _a0_obj;
-	VADER_NEW(semver$RangeTerm, _a1_obj, 26u);
-	_a1_obj->f_op = (uint8_t) 4;
-	_a1_obj->f_version = l0;
-	t0 = _a1_obj;
-	vader_array_t* _a2_arr = vader_array_new(25u, 1u, VADER_ARRAY_KIND_REF, 26u);
-	VADER_ARRAY_SLOT(void*, _a2_arr, 0u) = t0;
-	t0 = _a2_arr;
-	VADER_NEW(semver$RangeClause, _a3_obj, 21u);
-	_a3_obj->f_terms = t0;
-	t0 = _a3_obj;
-	vader_array_t* _a4_arr = vader_array_new(32u, 1u, VADER_ARRAY_KIND_REF, 21u);
-	VADER_ARRAY_SLOT(void*, _a4_arr, 0u) = t0;
-	t0 = _a4_arr;
-	VADER_NEW(semver$VersionRange, _a5_obj, 17u);
-	_a5_obj->f_clauses = t0;
-	t0 = _a5_obj;
+	VADER_NEW(l0, semver$Version, 4u,
+		new->f_major = 0,
+		new->f_minor = 0,
+		new->f_patch = 0,
+		new->f_prerelease = 0u,
+		new->f_build = 0u);
+	VADER_NEW(t0, semver$RangeTerm, 26u, new->f_op = (uint8_t) 4, new->f_version = l0);
+	vader_array_t* _a0_arr = vader_array_new(25u, 1u, VADER_ARRAY_KIND_REF, 26u);
+	VADER_ARRAY_SLOT(void*, _a0_arr, 0u) = t0;
+	t0 = _a0_arr;
+	VADER_NEW(t0, semver$RangeClause, 21u, new->f_terms = t0);
+	vader_array_t* _a1_arr = vader_array_new(32u, 1u, VADER_ARRAY_KIND_REF, 21u);
+	VADER_ARRAY_SLOT(void*, _a1_arr, 0u) = t0;
+	t0 = _a1_arr;
+	VADER_NEW(t0, semver$VersionRange, 17u, new->f_clauses = t0);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -1156,37 +1134,35 @@ static void* semver$parse_clause(vader_string_t s) {
 	l1 = std_string$split_where(s, l1);
 	t0 = vader_array_length(l1);
 	if (t0 == 0) {
-		VADER_NEW(std_string$ParseError, _a0_obj, 15u);
-		_a0_obj->f_msg = 16u;
-		t1 = _a0_obj;
+		VADER_NEW(t1, std_string$ParseError, 15u, new->f_msg = 16u);
 		VADER_GC_RETURN(void*, t1);
 	}
-	vader_array_t* _a1_arr = vader_array_new(25u, 0u, VADER_ARRAY_KIND_REF, 26u);
-	terms = _a1_arr;
+	vader_array_t* _a0_arr = vader_array_new(25u, 0u, VADER_ARRAY_KIND_REF, 26u);
+	terms = _a0_arr;
 	n = vader_array_length(l1);
 	i = 0;
 	while (i < n) {
-		VADER_ARRAY_BIND(_a2_slotarr, l1)
-		VADER_ARRAY_CHECK_INDEX(_a2_slotarr, i)
-		t2 = vader_array_box_slots(_a2_slotarr->buf)[VADER_ARRAY_AT(_a2_slotarr, i)];
+		VADER_ARRAY_BIND(_a1_slotarr, l1)
+		VADER_ARRAY_CHECK_INDEX(_a1_slotarr, i)
+		t2 = vader_array_box_slots(_a1_slotarr->buf)[VADER_ARRAY_AT(_a1_slotarr, i)];
 		t3 = t2.payload.s;
 		t4 = semver$is_bare_operator(t3);
 		if (t4) {
 			t0 = vader_chk_add(i64, i, 1);
 			if (t0 < n) {
 				l5 = vader_chk_add(i64, i, 1);
-				VADER_ARRAY_BIND(_a3_slotarr, l1)
-				VADER_ARRAY_CHECK_INDEX(_a3_slotarr, l5)
-				t2 = vader_array_box_slots(_a3_slotarr->buf)[VADER_ARRAY_AT(_a3_slotarr, l5)];
+				VADER_ARRAY_BIND(_a2_slotarr, l1)
+				VADER_ARRAY_CHECK_INDEX(_a2_slotarr, l5)
+				t2 = vader_array_box_slots(_a2_slotarr->buf)[VADER_ARRAY_AT(_a2_slotarr, l5)];
 				t3 = t2.payload.s;
 				if (t3 != 17u) {
-					VADER_ARRAY_BIND(_a4_slotarr, l1)
-					VADER_ARRAY_CHECK_INDEX(_a4_slotarr, i)
-					t2 = vader_array_box_slots(_a4_slotarr->buf)[VADER_ARRAY_AT(_a4_slotarr, i)];
+					VADER_ARRAY_BIND(_a3_slotarr, l1)
+					VADER_ARRAY_CHECK_INDEX(_a3_slotarr, i)
+					t2 = vader_array_box_slots(_a3_slotarr->buf)[VADER_ARRAY_AT(_a3_slotarr, i)];
 					l7 = t2.payload.s;
 					l8 = vader_chk_add(i64, i, 1);
-					VADER_ARRAY_CHECK_INDEX(_a4_slotarr, l8)
-					t2 = vader_array_box_slots(_a4_slotarr->buf)[VADER_ARRAY_AT(_a4_slotarr, l8)];
+					VADER_ARRAY_CHECK_INDEX(_a3_slotarr, l8)
+					t2 = vader_array_box_slots(_a3_slotarr->buf)[VADER_ARRAY_AT(_a3_slotarr, l8)];
 					l9 = t2.payload.s;
 					t3 = concat_2(l7, l9);
 					l10 = semver$parse_token(t3);
@@ -1205,39 +1181,35 @@ static void* semver$parse_clause(vader_string_t s) {
 		t0 = vader_chk_add(i64, i, 2);
 		if (t0 < n) {
 			l12 = vader_chk_add(i64, i, 1);
-			VADER_ARRAY_BIND(_a5_slotarr, l1)
-			VADER_ARRAY_CHECK_INDEX(_a5_slotarr, l12)
-			t2 = vader_array_box_slots(_a5_slotarr->buf)[VADER_ARRAY_AT(_a5_slotarr, l12)];
+			VADER_ARRAY_BIND(_a4_slotarr, l1)
+			VADER_ARRAY_CHECK_INDEX(_a4_slotarr, l12)
+			t2 = vader_array_box_slots(_a4_slotarr->buf)[VADER_ARRAY_AT(_a4_slotarr, l12)];
 			t3 = t2.payload.s;
 			if (t3 == 17u) {
-				VADER_ARRAY_BIND(_a6_slotarr, l1)
-				VADER_ARRAY_CHECK_INDEX(_a6_slotarr, i)
-				t2 = vader_array_box_slots(_a6_slotarr->buf)[VADER_ARRAY_AT(_a6_slotarr, i)];
+				VADER_ARRAY_BIND(_a5_slotarr, l1)
+				VADER_ARRAY_CHECK_INDEX(_a5_slotarr, i)
+				t2 = vader_array_box_slots(_a5_slotarr->buf)[VADER_ARRAY_AT(_a5_slotarr, i)];
 				t3 = t2.payload.s;
 				l14 = semver$parse_partial(t3);
 				lo_part$15 = l14;
 				if (l14 != NULL && ((vader_obj_header_t*) l14)->type_index == 15u) {
 					l16 = std_string$ParseError$std_core$Error$message(lo_part$15);
 					t3 = concat_2(18u, l16);
-					VADER_NEW(std_string$ParseError, _a7_obj, 15u);
-					_a7_obj->f_msg = t3;
-					t1 = _a7_obj;
+					VADER_NEW(t1, std_string$ParseError, 15u, new->f_msg = t3);
 					VADER_GC_RETURN(void*, t1);
 				}
 				lo_part = l14;
 				l18 = vader_chk_add(i64, i, 2);
-				VADER_ARRAY_BIND(_a8_slotarr, l1)
-				VADER_ARRAY_CHECK_INDEX(_a8_slotarr, l18)
-				t2 = vader_array_box_slots(_a8_slotarr->buf)[VADER_ARRAY_AT(_a8_slotarr, l18)];
+				VADER_ARRAY_BIND(_a6_slotarr, l1)
+				VADER_ARRAY_CHECK_INDEX(_a6_slotarr, l18)
+				t2 = vader_array_box_slots(_a6_slotarr->buf)[VADER_ARRAY_AT(_a6_slotarr, l18)];
 				t3 = t2.payload.s;
 				l19 = semver$parse_partial(t3);
 				hi_part$20 = l19;
 				if (l19 != NULL && ((vader_obj_header_t*) l19)->type_index == 15u) {
 					l21 = std_string$ParseError$std_core$Error$message(hi_part$20);
 					t3 = concat_2(19u, l21);
-					VADER_NEW(std_string$ParseError, _a9_obj, 15u);
-					_a9_obj->f_msg = t3;
-					t1 = _a9_obj;
+					VADER_NEW(t1, std_string$ParseError, 15u, new->f_msg = t3);
 					VADER_GC_RETURN(void*, t1);
 				}
 				hi_part = l19;
@@ -1248,9 +1220,9 @@ static void* semver$parse_clause(vader_string_t s) {
 				continue;
 			}
 		}
-		VADER_ARRAY_BIND(_a10_slotarr, l1)
-		VADER_ARRAY_CHECK_INDEX(_a10_slotarr, i)
-		t2 = vader_array_box_slots(_a10_slotarr->buf)[VADER_ARRAY_AT(_a10_slotarr, i)];
+		VADER_ARRAY_BIND(_a7_slotarr, l1)
+		VADER_ARRAY_CHECK_INDEX(_a7_slotarr, i)
+		t2 = vader_array_box_slots(_a7_slotarr->buf)[VADER_ARRAY_AT(_a7_slotarr, i)];
 		t3 = t2.payload.s;
 		l24 = semver$parse_token(t3);
 		parsed$25 = l24;
@@ -1264,14 +1236,10 @@ static void* semver$parse_clause(vader_string_t s) {
 	}
 	t0 = vader_array_length(terms);
 	if (t0 != 0) {
-		VADER_NEW(semver$RangeClause, _a11_obj, 21u);
-		_a11_obj->f_terms = terms;
-		t1 = _a11_obj;
+		VADER_NEW(t1, semver$RangeClause, 21u, new->f_terms = terms);
 		VADER_GC_RETURN(void*, t1);
 	}
-	VADER_NEW(std_string$ParseError, _a12_obj, 15u);
-	_a12_obj->f_msg = 20u;
-	t1 = _a12_obj;
+	VADER_NEW(t1, std_string$ParseError, 15u, new->f_msg = 20u);
 	VADER_GC_RETURN(void*, t1);
 }
 
@@ -1305,31 +1273,23 @@ static vader_box_t semver$parse_numeric_id(vader_string_t s) {
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 1u, .natoms = 1u);
 	t0 = std_core$is_empty_1(s);
 	if (t0) {
-		VADER_NEW(std_string$ParseError, _a0_obj, 15u);
-		_a0_obj->f_msg = 21u;
-		t1 = _a0_obj;
+		VADER_NEW(t1, std_string$ParseError, 15u, new->f_msg = 21u);
 		VADER_GC_RETURN(vader_box_t, vader_ref_box(t1));
 	}
 	t0 = semver$is_all_digits(s);
 	if (!t0) {
-		VADER_NEW(std_string$ParseError, _a1_obj, 15u);
-		_a1_obj->f_msg = 22u;
-		t1 = _a1_obj;
+		VADER_NEW(t1, std_string$ParseError, 15u, new->f_msg = 22u);
 		VADER_GC_RETURN(vader_box_t, vader_ref_box(t1));
 	}
 	if ((int64_t) vader_string_byte_len(s) > 1) {
 		if (vader_string_byte_at(s, (size_t) 0) == 48) {
-			VADER_NEW(std_string$ParseError, _a2_obj, 15u);
-			_a2_obj->f_msg = 23u;
-			t1 = _a2_obj;
+			VADER_NEW(t1, std_string$ParseError, 15u, new->f_msg = 23u);
 			VADER_GC_RETURN(vader_box_t, vader_ref_box(t1));
 		}
 	}
 	l1 = std_string$parse_int(s);
 	if (l1.tag == 15u) {
-		VADER_NEW(std_string$ParseError, _a3_obj, 15u);
-		_a3_obj->f_msg = 24u;
-		t1 = _a3_obj;
+		VADER_NEW(t1, std_string$ParseError, 15u, new->f_msg = 24u);
 		VADER_GC_RETURN(vader_box_t, vader_ref_box(t1));
 	}
 	t2 = (int64_t) l1.payload.i;
@@ -1373,25 +1333,19 @@ static vader_box_t semver$validate_prerelease_id(vader_string_t id) {
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 1u);
 	t0 = std_core$is_empty_1(id);
 	if (t0) {
-		VADER_NEW(std_string$ParseError, _a0_obj, 15u);
-		_a0_obj->f_msg = 25u;
-		t1 = _a0_obj;
+		VADER_NEW(t1, std_string$ParseError, 15u, new->f_msg = 25u);
 		VADER_GC_RETURN(vader_box_t, vader_ref_box(t1));
 	}
 	t0 = semver$is_identifier_text(id);
 	if (!t0) {
-		VADER_NEW(std_string$ParseError, _a1_obj, 15u);
-		_a1_obj->f_msg = 26u;
-		t1 = _a1_obj;
+		VADER_NEW(t1, std_string$ParseError, 15u, new->f_msg = 26u);
 		VADER_GC_RETURN(vader_box_t, vader_ref_box(t1));
 	}
 	if ((int64_t) vader_string_byte_len(id) > 1) {
 		if (vader_string_byte_at(id, (size_t) 0) == 48) {
 			t0 = semver$is_all_digits(id);
 			if (t0) {
-				VADER_NEW(std_string$ParseError, _a2_obj, 15u);
-				_a2_obj->f_msg = 27u;
-				t1 = _a2_obj;
+				VADER_NEW(t1, std_string$ParseError, 15u, new->f_msg = 27u);
 				VADER_GC_RETURN(vader_box_t, vader_ref_box(t1));
 			}
 			{ VADER_GC_LEAVE(); return vader_box_obj(1u, NULL); }
@@ -1408,16 +1362,12 @@ static vader_box_t semver$validate_build_id(vader_string_t id) {
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 1u);
 	t0 = std_core$is_empty_1(id);
 	if (t0) {
-		VADER_NEW(std_string$ParseError, _a0_obj, 15u);
-		_a0_obj->f_msg = 28u;
-		t1 = _a0_obj;
+		VADER_NEW(t1, std_string$ParseError, 15u, new->f_msg = 28u);
 		VADER_GC_RETURN(vader_box_t, vader_ref_box(t1));
 	}
 	t0 = semver$is_identifier_text(id);
 	if (!t0) {
-		VADER_NEW(std_string$ParseError, _a1_obj, 15u);
-		_a1_obj->f_msg = 29u;
-		t1 = _a1_obj;
+		VADER_NEW(t1, std_string$ParseError, 15u, new->f_msg = 29u);
 		VADER_GC_RETURN(vader_box_t, vader_ref_box(t1));
 	}
 	{ VADER_GC_LEAVE(); return vader_box_obj(1u, NULL); }
@@ -1497,20 +1447,17 @@ static void* semver$parse_token(vader_string_t t) {
 	VADER_GC_ENTER(.nraw = 5u, .natoms = 4u);
 	t0 = std_core$is_empty_1(t);
 	if (t0) {
-		VADER_NEW(std_string$ParseError, _a0_obj, 15u);
-		_a0_obj->f_msg = 31u;
-		t1 = _a0_obj;
+		VADER_NEW(t1, std_string$ParseError, 15u, new->f_msg = 31u);
 		VADER_GC_RETURN(void*, t1);
 	}
 	t0 = semver$is_x_token(t);
 	if (t0) {
-		VADER_NEW(semver$PartialVersion, _a1_obj, 28u);
-		_a1_obj->f_major = -1;
-		_a1_obj->f_minor = -1;
-		_a1_obj->f_patch = -1;
-		_a1_obj->f_prerelease = 0u;
-		_a1_obj->f_build = 0u;
-		t1 = _a1_obj;
+		VADER_NEW(t1, semver$PartialVersion, 28u,
+			new->f_major = -1,
+			new->f_minor = -1,
+			new->f_patch = -1,
+			new->f_prerelease = 0u,
+			new->f_build = 0u);
 		t2 = semver$expand_xrange(t1);
 		VADER_GC_RETURN(void*, t2);
 	}
@@ -1547,9 +1494,7 @@ static void* semver$parse_token(vader_string_t t) {
 		if (l4 != NULL && ((vader_obj_header_t*) l4)->type_index == 15u) {
 			l6 = std_string$ParseError$std_core$Error$message(l5);
 			t3 = concat_2(34u, l6);
-			VADER_NEW(std_string$ParseError, _a2_obj, 15u);
-			_a2_obj->f_msg = t3;
-			t1 = _a2_obj;
+			VADER_NEW(t1, std_string$ParseError, 15u, new->f_msg = t3);
 			VADER_GC_RETURN(void*, t1);
 		}
 		t1 = semver$expand_caret(l4);
@@ -1561,9 +1506,7 @@ static void* semver$parse_token(vader_string_t t) {
 		if (l4 != NULL && ((vader_obj_header_t*) l4)->type_index == 15u) {
 			l1 = std_string$ParseError$std_core$Error$message(l5);
 			t3 = concat_2(35u, l1);
-			VADER_NEW(std_string$ParseError, _a3_obj, 15u);
-			_a3_obj->f_msg = t3;
-			t1 = _a3_obj;
+			VADER_NEW(t1, std_string$ParseError, 15u, new->f_msg = t3);
 			VADER_GC_RETURN(void*, t1);
 		}
 		t1 = semver$expand_tilde(l4);
@@ -1574,9 +1517,7 @@ static void* semver$parse_token(vader_string_t t) {
 	if (l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 15u) {
 		l1 = std_string$ParseError$std_core$Error$message(p);
 		t3 = concat_2(36u, l1);
-		VADER_NEW(std_string$ParseError, _a4_obj, 15u);
-		_a4_obj->f_msg = t3;
-		t1 = _a4_obj;
+		VADER_NEW(t1, std_string$ParseError, 15u, new->f_msg = t3);
 		VADER_GC_RETURN(void*, t1);
 	}
 	l4 = l5;
@@ -1591,20 +1532,16 @@ static void* semver$parse_token(vader_string_t t) {
 				l9 = VADER_FIELD(semver$PartialVersion, l4, patch);
 				l1 = VADER_FIELD(semver$PartialVersion, l4, prerelease);
 				l6 = VADER_FIELD(semver$PartialVersion, l4, build);
-				VADER_NEW(semver$Version, _a5_obj, 4u);
-				_a5_obj->f_major = l3;
-				_a5_obj->f_minor = l8;
-				_a5_obj->f_patch = l9;
-				_a5_obj->f_prerelease = l1;
-				_a5_obj->f_build = l6;
-				l5 = _a5_obj;
-				VADER_NEW(semver$RangeTerm, _a6_obj, 26u);
-				_a6_obj->f_op = (uint8_t) 0;
-				_a6_obj->f_version = l5;
-				t1 = _a6_obj;
-				vader_array_t* _a7_arr = vader_array_new(25u, 1u, VADER_ARRAY_KIND_REF, 26u);
-				VADER_ARRAY_SLOT(void*, _a7_arr, 0u) = t1;
-				t1 = _a7_arr;
+				VADER_NEW(l5, semver$Version, 4u,
+					new->f_major = l3,
+					new->f_minor = l8,
+					new->f_patch = l9,
+					new->f_prerelease = l1,
+					new->f_build = l6);
+				VADER_NEW(t1, semver$RangeTerm, 26u, new->f_op = (uint8_t) 0, new->f_version = l5);
+				vader_array_t* _a0_arr = vader_array_new(25u, 1u, VADER_ARRAY_KIND_REF, 26u);
+				VADER_ARRAY_SLOT(void*, _a0_arr, 0u) = t1;
+				t1 = _a0_arr;
 				VADER_GC_RETURN(void*, t1);
 			}
 			t1 = semver$expand_xrange(l4);
@@ -1633,20 +1570,17 @@ static void* semver$parse_partial(vader_string_t s) {
 	VADER_GC_ENTER(.nrefs = 3u, .nraw = 4u, .natoms = 3u);
 	t0 = std_core$is_empty_1(s);
 	if (t0) {
-		VADER_NEW(std_string$ParseError, _a0_obj, 15u);
-		_a0_obj->f_msg = 37u;
-		t1 = _a0_obj;
+		VADER_NEW(t1, std_string$ParseError, 15u, new->f_msg = 37u);
 		VADER_GC_RETURN(void*, t1);
 	}
 	t0 = semver$is_x_token(s);
 	if (t0) {
-		VADER_NEW(semver$PartialVersion, _a1_obj, 28u);
-		_a1_obj->f_major = -1;
-		_a1_obj->f_minor = -1;
-		_a1_obj->f_patch = -1;
-		_a1_obj->f_prerelease = 0u;
-		_a1_obj->f_build = 0u;
-		t1 = _a1_obj;
+		VADER_NEW(t1, semver$PartialVersion, 28u,
+			new->f_major = -1,
+			new->f_minor = -1,
+			new->f_patch = -1,
+			new->f_prerelease = 0u,
+			new->f_build = 0u);
 		VADER_GC_RETURN(void*, t1);
 	}
 	sections = semver$sections_of(s);
@@ -1654,27 +1588,24 @@ static void* semver$parse_partial(vader_string_t s) {
 	parts = std_string$split(t2, 13u);
 	t3 = vader_array_length(parts);
 	if (t3 > 3) {
-		VADER_NEW(std_string$ParseError, _a2_obj, 15u);
-		_a2_obj->f_msg = 38u;
-		t1 = _a2_obj;
+		VADER_NEW(t1, std_string$ParseError, 15u, new->f_msg = 38u);
 		VADER_GC_RETURN(void*, t1);
 	}
-	VADER_NEW(semver$PartialVersion, _a3_obj, 28u);
-	_a3_obj->f_major = -1;
-	_a3_obj->f_minor = -1;
-	_a3_obj->f_patch = -1;
-	_a3_obj->f_prerelease = 0u;
-	_a3_obj->f_build = 0u;
-	result = _a3_obj;
-	VADER_ARRAY_BIND(_a4_slotarr, parts)
-	VADER_ARRAY_CHECK_INDEX(_a4_slotarr, 0)
-	t4 = vader_array_box_slots(_a4_slotarr->buf)[VADER_ARRAY_AT(_a4_slotarr, 0)];
+	VADER_NEW(result, semver$PartialVersion, 28u,
+		new->f_major = -1,
+		new->f_minor = -1,
+		new->f_patch = -1,
+		new->f_prerelease = 0u,
+		new->f_build = 0u);
+	VADER_ARRAY_BIND(_a0_slotarr, parts)
+	VADER_ARRAY_CHECK_INDEX(_a0_slotarr, 0)
+	t4 = vader_array_box_slots(_a0_slotarr->buf)[VADER_ARRAY_AT(_a0_slotarr, 0)];
 	t2 = t4.payload.s;
 	t0 = semver$is_x_token(t2);
 	if (!t0) {
-		VADER_ARRAY_BIND(_a5_slotarr, parts)
-		VADER_ARRAY_CHECK_INDEX(_a5_slotarr, 0)
-		t4 = vader_array_box_slots(_a5_slotarr->buf)[VADER_ARRAY_AT(_a5_slotarr, 0)];
+		VADER_ARRAY_BIND(_a1_slotarr, parts)
+		VADER_ARRAY_CHECK_INDEX(_a1_slotarr, 0)
+		t4 = vader_array_box_slots(_a1_slotarr->buf)[VADER_ARRAY_AT(_a1_slotarr, 0)];
 		t2 = t4.payload.s;
 		l5 = semver$parse_numeric_id(t2);
 		l6 = l5;
@@ -1682,9 +1613,7 @@ static void* semver$parse_partial(vader_string_t s) {
 			t1 = l6.payload.obj;
 			l7 = std_string$ParseError$std_core$Error$message(t1);
 			t2 = concat_2(39u, l7);
-			VADER_NEW(std_string$ParseError, _a6_obj, 15u);
-			_a6_obj->f_msg = t2;
-			t1 = _a6_obj;
+			VADER_NEW(t1, std_string$ParseError, 15u, new->f_msg = t2);
 			VADER_GC_RETURN(void*, t1);
 		}
 		v = (int64_t) l5.payload.i;
@@ -1692,15 +1621,15 @@ static void* semver$parse_partial(vader_string_t s) {
 	}
 	t3 = vader_array_length(parts);
 	if (t3 >= 2) {
-		VADER_ARRAY_BIND(_a7_slotarr, parts)
-		VADER_ARRAY_CHECK_INDEX(_a7_slotarr, 1)
-		t4 = vader_array_box_slots(_a7_slotarr->buf)[VADER_ARRAY_AT(_a7_slotarr, 1)];
+		VADER_ARRAY_BIND(_a2_slotarr, parts)
+		VADER_ARRAY_CHECK_INDEX(_a2_slotarr, 1)
+		t4 = vader_array_box_slots(_a2_slotarr->buf)[VADER_ARRAY_AT(_a2_slotarr, 1)];
 		t2 = t4.payload.s;
 		t0 = semver$is_x_token(t2);
 		if (!t0) {
-			VADER_ARRAY_BIND(_a8_slotarr, parts)
-			VADER_ARRAY_CHECK_INDEX(_a8_slotarr, 1)
-			t4 = vader_array_box_slots(_a8_slotarr->buf)[VADER_ARRAY_AT(_a8_slotarr, 1)];
+			VADER_ARRAY_BIND(_a3_slotarr, parts)
+			VADER_ARRAY_CHECK_INDEX(_a3_slotarr, 1)
+			t4 = vader_array_box_slots(_a3_slotarr->buf)[VADER_ARRAY_AT(_a3_slotarr, 1)];
 			t2 = t4.payload.s;
 			l5 = semver$parse_numeric_id(t2);
 			l6 = l5;
@@ -1708,9 +1637,7 @@ static void* semver$parse_partial(vader_string_t s) {
 				t1 = l6.payload.obj;
 				l7 = std_string$ParseError$std_core$Error$message(t1);
 				t2 = concat_2(40u, l7);
-				VADER_NEW(std_string$ParseError, _a9_obj, 15u);
-				_a9_obj->f_msg = t2;
-				t1 = _a9_obj;
+				VADER_NEW(t1, std_string$ParseError, 15u, new->f_msg = t2);
 				VADER_GC_RETURN(void*, t1);
 			}
 			v = (int64_t) l5.payload.i;
@@ -1719,15 +1646,15 @@ static void* semver$parse_partial(vader_string_t s) {
 	}
 	t3 = vader_array_length(parts);
 	if (t3 >= 3) {
-		VADER_ARRAY_BIND(_a10_slotarr, parts)
-		VADER_ARRAY_CHECK_INDEX(_a10_slotarr, 2)
-		t4 = vader_array_box_slots(_a10_slotarr->buf)[VADER_ARRAY_AT(_a10_slotarr, 2)];
+		VADER_ARRAY_BIND(_a4_slotarr, parts)
+		VADER_ARRAY_CHECK_INDEX(_a4_slotarr, 2)
+		t4 = vader_array_box_slots(_a4_slotarr->buf)[VADER_ARRAY_AT(_a4_slotarr, 2)];
 		t2 = t4.payload.s;
 		t0 = semver$is_x_token(t2);
 		if (!t0) {
-			VADER_ARRAY_BIND(_a11_slotarr, parts)
-			VADER_ARRAY_CHECK_INDEX(_a11_slotarr, 2)
-			t4 = vader_array_box_slots(_a11_slotarr->buf)[VADER_ARRAY_AT(_a11_slotarr, 2)];
+			VADER_ARRAY_BIND(_a5_slotarr, parts)
+			VADER_ARRAY_CHECK_INDEX(_a5_slotarr, 2)
+			t4 = vader_array_box_slots(_a5_slotarr->buf)[VADER_ARRAY_AT(_a5_slotarr, 2)];
 			t2 = t4.payload.s;
 			l5 = semver$parse_numeric_id(t2);
 			l6 = l5;
@@ -1735,9 +1662,7 @@ static void* semver$parse_partial(vader_string_t s) {
 				t1 = l6.payload.obj;
 				l7 = std_string$ParseError$std_core$Error$message(t1);
 				t2 = concat_2(41u, l7);
-				VADER_NEW(std_string$ParseError, _a12_obj, 15u);
-				_a12_obj->f_msg = t2;
-				t1 = _a12_obj;
+				VADER_NEW(t1, std_string$ParseError, 15u, new->f_msg = t2);
 				VADER_GC_RETURN(void*, t1);
 			}
 			v = (int64_t) l5.payload.i;
@@ -1786,13 +1711,10 @@ static void* semver$expand_hyphen(void* lo, void* hi) {
 	lo_v = semver$partial_to_lower(lo);
 	t0 = VADER_FIELD(semver$PartialVersion, hi, major);
 	if (t0 < 0) {
-		VADER_NEW(semver$RangeTerm, _a0_obj, 26u);
-		_a0_obj->f_op = (uint8_t) 4;
-		_a0_obj->f_version = lo_v;
-		t1 = _a0_obj;
-		vader_array_t* _a1_arr = vader_array_new(25u, 1u, VADER_ARRAY_KIND_REF, 26u);
-		VADER_ARRAY_SLOT(void*, _a1_arr, 0u) = t1;
-		t1 = _a1_arr;
+		VADER_NEW(t1, semver$RangeTerm, 26u, new->f_op = (uint8_t) 4, new->f_version = lo_v);
+		vader_array_t* _a0_arr = vader_array_new(25u, 1u, VADER_ARRAY_KIND_REF, 26u);
+		VADER_ARRAY_SLOT(void*, _a0_arr, 0u) = t1;
+		t1 = _a0_arr;
 		VADER_GC_RETURN(void*, t1);
 	}
 	t0 = VADER_FIELD(semver$PartialVersion, hi, minor);
@@ -1804,30 +1726,23 @@ static void* semver$expand_hyphen(void* lo, void* hi) {
 	}
 	t0 = VADER_FIELD(semver$PartialVersion, hi, patch);
 	if (!(t0 < 0)) {
-		VADER_NEW(semver$RangeTerm, _a2_obj, 26u);
-		_a2_obj->f_op = (uint8_t) 4;
-		_a2_obj->f_version = lo_v;
-		l6 = _a2_obj;
+		VADER_NEW(l6, semver$RangeTerm, 26u, new->f_op = (uint8_t) 4, new->f_version = lo_v);
 		l4 = VADER_FIELD(semver$PartialVersion, hi, major);
 		l5 = VADER_FIELD(semver$PartialVersion, hi, minor);
 		l7 = VADER_FIELD(semver$PartialVersion, hi, patch);
 		l8 = VADER_FIELD(semver$PartialVersion, hi, prerelease);
 		l9 = VADER_FIELD(semver$PartialVersion, hi, build);
-		VADER_NEW(semver$Version, _a3_obj, 4u);
-		_a3_obj->f_major = l4;
-		_a3_obj->f_minor = l5;
-		_a3_obj->f_patch = l7;
-		_a3_obj->f_prerelease = l8;
-		_a3_obj->f_build = l9;
-		l10 = _a3_obj;
-		VADER_NEW(semver$RangeTerm, _a4_obj, 26u);
-		_a4_obj->f_op = (uint8_t) 2;
-		_a4_obj->f_version = l10;
-		l10 = _a4_obj;
-		vader_array_t* _a5_arr = vader_array_new(25u, 2u, VADER_ARRAY_KIND_REF, 26u);
-		VADER_ARRAY_SLOT(void*, _a5_arr, 1u) = l10;
-		VADER_ARRAY_SLOT(void*, _a5_arr, 0u) = l6;
-		t1 = _a5_arr;
+		VADER_NEW(l10, semver$Version, 4u,
+			new->f_major = l4,
+			new->f_minor = l5,
+			new->f_patch = l7,
+			new->f_prerelease = l8,
+			new->f_build = l9);
+		VADER_NEW(l10, semver$RangeTerm, 26u, new->f_op = (uint8_t) 2, new->f_version = l10);
+		vader_array_t* _a1_arr = vader_array_new(25u, 2u, VADER_ARRAY_KIND_REF, 26u);
+		VADER_ARRAY_SLOT(void*, _a1_arr, 1u) = l10;
+		VADER_ARRAY_SLOT(void*, _a1_arr, 0u) = l6;
+		t1 = _a1_arr;
 		VADER_GC_RETURN(void*, t1);
 	}
 	l4 = VADER_FIELD(semver$PartialVersion, hi, major);
@@ -1972,13 +1887,10 @@ static void* semver$expand_xrange(void* p) {
 	lo = semver$partial_to_lower(p);
 	t0 = VADER_FIELD(semver$PartialVersion, p, major);
 	if (t0 < 0) {
-		VADER_NEW(semver$RangeTerm, _a0_obj, 26u);
-		_a0_obj->f_op = (uint8_t) 4;
-		_a0_obj->f_version = lo;
-		t1 = _a0_obj;
-		vader_array_t* _a1_arr = vader_array_new(25u, 1u, VADER_ARRAY_KIND_REF, 26u);
-		VADER_ARRAY_SLOT(void*, _a1_arr, 0u) = t1;
-		t1 = _a1_arr;
+		VADER_NEW(t1, semver$RangeTerm, 26u, new->f_op = (uint8_t) 4, new->f_version = lo);
+		vader_array_t* _a0_arr = vader_array_new(25u, 1u, VADER_ARRAY_KIND_REF, 26u);
+		VADER_ARRAY_SLOT(void*, _a0_arr, 0u) = t1;
+		t1 = _a0_arr;
 		VADER_GC_RETURN(void*, t1);
 	}
 	t0 = VADER_FIELD(semver$PartialVersion, p, minor);
@@ -2006,9 +1918,7 @@ static void* semver$parse_comparator_token(uint8_t op, vader_string_t rest) {
 	VADER_GC_ENTER(.nraw = 3u, .natoms = 3u);
 	t0 = std_core$is_empty_1(rest);
 	if (t0) {
-		VADER_NEW(std_string$ParseError, _a0_obj, 15u);
-		_a0_obj->f_msg = 45u;
-		t1 = _a0_obj;
+		VADER_NEW(t1, std_string$ParseError, 15u, new->f_msg = 45u);
 		VADER_GC_RETURN(void*, t1);
 	}
 	l2 = semver$parse(rest);
@@ -2016,18 +1926,13 @@ static void* semver$parse_comparator_token(uint8_t op, vader_string_t rest) {
 	if (l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 15u) {
 		l4 = std_string$ParseError$std_core$Error$message(v);
 		t2 = concat_2(46u, l4);
-		VADER_NEW(std_string$ParseError, _a1_obj, 15u);
-		_a1_obj->f_msg = t2;
-		t1 = _a1_obj;
+		VADER_NEW(t1, std_string$ParseError, 15u, new->f_msg = t2);
 		VADER_GC_RETURN(void*, t1);
 	}
-	VADER_NEW(semver$RangeTerm, _a2_obj, 26u);
-	_a2_obj->f_op = op;
-	_a2_obj->f_version = l2;
-	t1 = _a2_obj;
-	vader_array_t* _a3_arr = vader_array_new(25u, 1u, VADER_ARRAY_KIND_REF, 26u);
-	VADER_ARRAY_SLOT(void*, _a3_arr, 0u) = t1;
-	t1 = _a3_arr;
+	VADER_NEW(t1, semver$RangeTerm, 26u, new->f_op = op, new->f_version = l2);
+	vader_array_t* _a0_arr = vader_array_new(25u, 1u, VADER_ARRAY_KIND_REF, 26u);
+	VADER_ARRAY_SLOT(void*, _a0_arr, 0u) = t1;
+	t1 = _a0_arr;
 	VADER_GC_RETURN(void*, t1);
 }
 
@@ -2099,13 +2004,12 @@ static void* semver$partial_to_lower(void* p) {
 	}
 	l4 = VADER_FIELD(semver$PartialVersion, p, prerelease);
 	l5 = VADER_FIELD(semver$PartialVersion, p, build);
-	VADER_NEW(semver$Version, _a0_obj, 4u);
-	_a0_obj->f_major = if_res;
-	_a0_obj->f_minor = if_res$2;
-	_a0_obj->f_patch = if_res$3;
-	_a0_obj->f_prerelease = l4;
-	_a0_obj->f_build = l5;
-	t1 = _a0_obj;
+	VADER_NEW(t1, semver$Version, 4u,
+		new->f_major = if_res,
+		new->f_minor = if_res$2,
+		new->f_patch = if_res$3,
+		new->f_prerelease = l4,
+		new->f_build = l5);
 	VADER_GC_RETURN(void*, t1);
 }
 
@@ -2116,28 +2020,19 @@ static void* semver$bounded(void* lo, void* upper) {
 	void* gc_roots[5] = { &lo, &upper, &l2, &l3, &t0 };
 	VADER_GC_ENTER(.nraw = 5u);
 	if (upper != NULL) {
-		VADER_NEW(semver$RangeTerm, _a0_obj, 26u);
-		_a0_obj->f_op = (uint8_t) 4;
-		_a0_obj->f_version = lo;
-		l2 = _a0_obj;
+		VADER_NEW(l2, semver$RangeTerm, 26u, new->f_op = (uint8_t) 4, new->f_version = lo);
 		l3 = upper;
-		VADER_NEW(semver$RangeTerm, _a1_obj, 26u);
-		_a1_obj->f_op = (uint8_t) 1;
-		_a1_obj->f_version = l3;
-		l3 = _a1_obj;
-		vader_array_t* _a2_arr = vader_array_new(25u, 2u, VADER_ARRAY_KIND_REF, 26u);
-		VADER_ARRAY_SLOT(void*, _a2_arr, 1u) = l3;
-		VADER_ARRAY_SLOT(void*, _a2_arr, 0u) = l2;
-		t0 = _a2_arr;
+		VADER_NEW(l3, semver$RangeTerm, 26u, new->f_op = (uint8_t) 1, new->f_version = l3);
+		vader_array_t* _a0_arr = vader_array_new(25u, 2u, VADER_ARRAY_KIND_REF, 26u);
+		VADER_ARRAY_SLOT(void*, _a0_arr, 1u) = l3;
+		VADER_ARRAY_SLOT(void*, _a0_arr, 0u) = l2;
+		t0 = _a0_arr;
 		VADER_GC_RETURN(void*, t0);
 	}
-	VADER_NEW(semver$RangeTerm, _a3_obj, 26u);
-	_a3_obj->f_op = (uint8_t) 4;
-	_a3_obj->f_version = lo;
-	t0 = _a3_obj;
-	vader_array_t* _a4_arr = vader_array_new(25u, 1u, VADER_ARRAY_KIND_REF, 26u);
-	VADER_ARRAY_SLOT(void*, _a4_arr, 0u) = t0;
-	t0 = _a4_arr;
+	VADER_NEW(t0, semver$RangeTerm, 26u, new->f_op = (uint8_t) 4, new->f_version = lo);
+	vader_array_t* _a1_arr = vader_array_new(25u, 1u, VADER_ARRAY_KIND_REF, 26u);
+	VADER_ARRAY_SLOT(void*, _a1_arr, 0u) = t0;
+	t0 = _a1_arr;
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -2207,13 +2102,12 @@ static void* semver$zero_pre(int64_t major, int64_t minor, int64_t patch) {
 	void* t0 = NULL;
 	void* gc_roots[1] = { &t0 };
 	VADER_GC_ENTER(.nraw = 1u);
-	VADER_NEW(semver$Version, _a0_obj, 4u);
-	_a0_obj->f_major = major;
-	_a0_obj->f_minor = minor;
-	_a0_obj->f_patch = patch;
-	_a0_obj->f_prerelease = 47u;
-	_a0_obj->f_build = 0u;
-	t0 = _a0_obj;
+	VADER_NEW(t0, semver$Version, 4u,
+		new->f_major = major,
+		new->f_minor = minor,
+		new->f_patch = patch,
+		new->f_prerelease = 47u,
+		new->f_build = 0u);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -2242,9 +2136,7 @@ static vader_string_t semver$Version$std_core$Display$to_string(void* self) {
 	VADER_GC_ENTER(.nraw = 4u, .natoms = 2u);
 	vader_array_t* _a0_arr = vader_array_new(35u, 0u, VADER_ARRAY_KIND_BOXED, 3u);
 	t0 = _a0_arr;
-	VADER_NEW(std_string__builder$StringBuilder, _a1_obj, 39u);
-	_a1_obj->f_parts = t0;
-	sb = _a1_obj;
+	VADER_NEW(sb, std_string__builder$StringBuilder, 39u, new->f_parts = t0);
 	l2 = vader_buffer_new((size_t) 62);
 	l3 = 0;
 	l4 = VADER_FIELD(semver$Version, self, major);
@@ -2676,9 +2568,7 @@ static void* std_string$split_where(vader_string_t s, void* pred) {
 	out = _a0_arr;
 	vader_array_t* _a1_arr = vader_array_new(35u, 0u, VADER_ARRAY_KIND_BOXED, 3u);
 	t0 = _a1_arr;
-	VADER_NEW(std_string__builder$StringBuilder, _a2_obj, 39u);
-	_a2_obj->f_parts = t0;
-	sb = _a2_obj;
+	VADER_NEW(sb, std_string__builder$StringBuilder, 39u, new->f_parts = t0);
 	has_pending = false;
 	l5 = s;
 	i = 0;
@@ -2689,18 +2579,16 @@ static void* std_string$split_where(vader_string_t s, void* pred) {
 			if (b < 128) {
 				i = vader_chk_add(i64, i, 1);
 				c = (uint32_t) (uint8_t) b;
-				vader_fn_t* _a3_fnobj = (vader_fn_t*) pred;
-				t1 = ((vader_fn_erased_sig_1_t) _a3_fnobj->code)(_a3_fnobj->env, vader_box_i32(7u, (int32_t) c));
+				vader_fn_t* _a2_fnobj = (vader_fn_t*) pred;
+				t1 = ((vader_fn_erased_sig_1_t) _a2_fnobj->code)(_a2_fnobj->env, vader_box_i32(7u, (int32_t) c));
 				t2 = t1.payload.b;
 				if (t2) {
 					if (has_pending) {
 						l10 = std_string__builder$StringBuilder$std_core$Display$to_string(sb);
 						vader_array_push_scalar(out, vader_box_string(3u, l10));
-						vader_array_t* _a4_arr = vader_array_new(35u, 0u, VADER_ARRAY_KIND_BOXED, 3u);
-						t0 = _a4_arr;
-						VADER_NEW(std_string__builder$StringBuilder, _a5_obj, 39u);
-						_a5_obj->f_parts = t0;
-						sb = _a5_obj;
+						vader_array_t* _a3_arr = vader_array_new(35u, 0u, VADER_ARRAY_KIND_BOXED, 3u);
+						t0 = _a3_arr;
+						VADER_NEW(sb, std_string__builder$StringBuilder, 39u, new->f_parts = t0);
 						has_pending = false;
 					}
 				} else {
@@ -2727,18 +2615,16 @@ static void* std_string$split_where(vader_string_t s, void* pred) {
 				}
 			}
 			c$13 = (uint32_t) (uint32_t) code;
-			vader_fn_t* _a6_fnobj = (vader_fn_t*) pred;
-			t1 = ((vader_fn_erased_sig_1_t) _a6_fnobj->code)(_a6_fnobj->env, vader_box_i32(7u, (int32_t) c$13));
+			vader_fn_t* _a4_fnobj = (vader_fn_t*) pred;
+			t1 = ((vader_fn_erased_sig_1_t) _a4_fnobj->code)(_a4_fnobj->env, vader_box_i32(7u, (int32_t) c$13));
 			t2 = t1.payload.b;
 			if (t2) {
 				if (has_pending) {
 					l15 = std_string__builder$StringBuilder$std_core$Display$to_string(sb);
 					vader_array_push_scalar(out, vader_box_string(3u, l15));
-					vader_array_t* _a7_arr = vader_array_new(35u, 0u, VADER_ARRAY_KIND_BOXED, 3u);
-					t0 = _a7_arr;
-					VADER_NEW(std_string__builder$StringBuilder, _a8_obj, 39u);
-					_a8_obj->f_parts = t0;
-					sb = _a8_obj;
+					vader_array_t* _a5_arr = vader_array_new(35u, 0u, VADER_ARRAY_KIND_BOXED, 3u);
+					t0 = _a5_arr;
+					VADER_NEW(sb, std_string__builder$StringBuilder, 39u, new->f_parts = t0);
 					has_pending = false;
 				}
 			} else {
@@ -2773,10 +2659,7 @@ static void* std_string$cut_at(vader_string_t s, vader_box_t at, vader_string_t 
 		l3 = vader_chk_add(i64, l3, l5);
 		l5 = (int64_t) vader_string_byte_len(s);
 		l6 = vader_string_byte_slice(s, l3, l5);
-		VADER_NEW(__Tuple_string_string_66940ed4, _a0_obj, 37u);
-		_a0_obj->f__0 = l4;
-		_a0_obj->f__1 = l6;
-		t0 = _a0_obj;
+		VADER_NEW(t0, __Tuple_string_string_66940ed4, 37u, new->f__0 = l4, new->f__1 = l6);
 		VADER_GC_RETURN(void*, t0);
 	}
 	{ VADER_GC_LEAVE(); return vader_box_obj(0u, NULL).payload.obj; }
@@ -2813,9 +2696,7 @@ static vader_box_t std_string$parse_int(vader_string_t s) {
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 1u);
 	n = (int64_t) vader_string_byte_len(s);
 	if (n == 0) {
-		VADER_NEW(std_string$ParseError, _a0_obj, 15u);
-		_a0_obj->f_msg = 48u;
-		t0 = _a0_obj;
+		VADER_NEW(t0, std_string$ParseError, 15u, new->f_msg = 48u);
 		VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 	}
 	negative = vader_string_byte_at(s, (size_t) 0) == 45;
@@ -2824,9 +2705,7 @@ static vader_box_t std_string$parse_int(vader_string_t s) {
 		i = 1;
 	}
 	if (i >= n) {
-		VADER_NEW(std_string$ParseError, _a1_obj, 15u);
-		_a1_obj->f_msg = 49u;
-		t0 = _a1_obj;
+		VADER_NEW(t0, std_string$ParseError, 15u, new->f_msg = 49u);
 		VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 	}
 	below = 0;
@@ -2838,9 +2717,7 @@ static vader_box_t std_string$parse_int(vader_string_t s) {
 			or_res = b > 57;
 		}
 		if (or_res) {
-			VADER_NEW(std_string$ParseError, _a2_obj, 15u);
-			_a2_obj->f_msg = 50u;
-			t0 = _a2_obj;
+			VADER_NEW(t0, std_string$ParseError, 15u, new->f_msg = 50u);
 			VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 		}
 		t1 = vader_chk_sub(u8, b, 48);
@@ -2848,9 +2725,7 @@ static vader_box_t std_string$parse_int(vader_string_t s) {
 		t2 = vader_chk_add(i64, INT64_MIN, digit);
 		l8 = vader_div_i64(t2, 10);
 		if (below < l8) {
-			VADER_NEW(std_string$ParseError, _a3_obj, 15u);
-			_a3_obj->f_msg = 51u;
-			t0 = _a3_obj;
+			VADER_NEW(t0, std_string$ParseError, 15u, new->f_msg = 51u);
 			VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 		}
 		t2 = vader_chk_mul(i64, below, 10);
@@ -2864,9 +2739,7 @@ static vader_box_t std_string$parse_int(vader_string_t s) {
 		t2 = vader_chk_neg(i64, below);
 		VADER_GC_RETURN(vader_box_t, vader_box_i64(6u, t2));
 	}
-	VADER_NEW(std_string$ParseError, _a4_obj, 15u);
-	_a4_obj->f_msg = 51u;
-	t0 = _a4_obj;
+	VADER_NEW(t0, std_string$ParseError, 15u, new->f_msg = 51u);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 

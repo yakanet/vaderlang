@@ -149,11 +149,10 @@ static void* snippet$allocate(uint64_t size) {
 	if (handed.tag == 0u) {
 		{ VADER_GC_LEAVE(); return vader_box_obj(0u, NULL).payload.obj; }
 	}
-	VADER_NEW(std_core$CResource, _a0_obj, 4u);
-	_a0_obj->f_address = handed;
-	_a0_obj->f_freed = false;
-	_a0_obj->f_lent = false;
-	t0 = _a0_obj;
+	VADER_NEW(t0, std_core$CResource, 4u,
+		new->f_address = handed,
+		new->f_freed = false,
+		new->f_lent = false);
 	VADER_GC_RETURN(void*, t0);
 }
 

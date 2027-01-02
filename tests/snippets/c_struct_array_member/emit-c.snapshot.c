@@ -956,12 +956,11 @@ static int32_t snippet$main(void) {
 	VADER_ARRAY_SLOT(uint16_t, _a1_arr, 1u) = (uint16_t) 20;
 	VADER_ARRAY_SLOT(uint16_t, _a1_arr, 0u) = (uint16_t) 10;
 	l1 = _a1_arr;
-	VADER_NEW(snippet$Label, _a2_obj, 4u);
-	_a2_obj->f_id = 1;
-	_a2_obj->f_tag = l0;
-	_a2_obj->f_codes = l1;
-	_a2_obj->f_weight = 4.0;
-	l0 = _a2_obj;
+	VADER_NEW(l0, snippet$Label, 4u,
+		new->f_id = 1,
+		new->f_tag = l0,
+		new->f_codes = l1,
+		new->f_weight = 4.0);
 	l1 = vader_buffer_new((size_t) 25);
 	l2 = 0;
 	l2 = std_core$write_string_at(l1, l2, 1u);

@@ -232,12 +232,8 @@ static int32_t snippet$main(void) {
 	l7 = snippet$half_of_day((uint8_t) 21);
 	t2 = concat_3(l6, 3u, l7);
 	std_console$println__string(t2);
-	VADER_NEW(snippet$Reading, _a0_obj, 6u);
-	_a0_obj->f_offset = (int8_t) 9;
-	l0 = _a0_obj;
-	VADER_NEW(snippet$Reading, _a1_obj, 6u);
-	_a1_obj->f_offset = (int8_t) -5;
-	west = _a1_obj;
+	VADER_NEW(l0, snippet$Reading, 6u, new->f_offset = (int8_t) 9);
+	VADER_NEW(west, snippet$Reading, 6u, new->f_offset = (int8_t) -5);
 	l9 = vader_buffer_new((size_t) 41);
 	l1 = 0;
 	t3 = snippet$east_of_greenwich(l0);

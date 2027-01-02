@@ -357,24 +357,19 @@ static int32_t snippet$main(void) {
 	vader_string_t t2 = 0;
 	void* gc_roots[10] = { &line, &l7, &t1, &l0, &l1, &l3, &t0, &t3, &l2, &t2 };
 	VADER_GC_ENTER(.nrefs = 3u, .nraw = 5u, .natoms = 2u);
-	VADER_NEW(std_io$BytesReader, _a0_obj, 20u);
-	_a0_obj->f_content = vader_box_string(5u, 1u);
-	_a0_obj->f_position = 0;
-	t0 = _a0_obj;
-	VADER_NEW(std_io$FragmentedReader, _a1_obj, 23u);
-	_a1_obj->f_source = vader_ref_box(t0);
-	_a1_obj->f_size = 3;
-	l0 = _a1_obj;
-	vader_array_t* _a2_arr = vader_array_new(7u, 0u, VADER_ARRAY_KIND_U8, 8u);
-	l1 = _a2_arr;
-	VADER_NEW(std_io$BufferedReader, _a3_obj, 15u);
-	_a3_obj->f_source = vader_ref_box(l0);
-	_a3_obj->f_capacity = 16;
-	_a3_obj->f_error = vader_box_obj(0u, NULL).payload.obj;
-	_a3_obj->f_buffer = l1;
-	_a3_obj->f_next = 0;
-	_a3_obj->f_filled = 0;
-	l0 = _a3_obj;
+	VADER_NEW(t0, std_io$BytesReader, 20u,
+		new->f_content = vader_box_string(5u, 1u),
+		new->f_position = 0);
+	VADER_NEW(l0, std_io$FragmentedReader, 23u, new->f_source = vader_ref_box(t0), new->f_size = 3);
+	vader_array_t* _a0_arr = vader_array_new(7u, 0u, VADER_ARRAY_KIND_U8, 8u);
+	l1 = _a0_arr;
+	VADER_NEW(l0, std_io$BufferedReader, 15u,
+		new->f_source = vader_ref_box(l0),
+		new->f_capacity = 16,
+		new->f_error = vader_box_obj(0u, NULL).payload.obj,
+		new->f_buffer = l1,
+		new->f_next = 0,
+		new->f_filled = 0);
 	t1 = std_io$read_line(l0, 1048576);
 	l2 = snippet$line_text(t1);
 	t2 = concat_2(2u, l2);
@@ -411,36 +406,31 @@ static int32_t snippet$main(void) {
 	l2 = snippet$bytes_text(t0);
 	t2 = concat_2(11u, l2);
 	std_console$println__string(t2);
-	VADER_NEW(std_io$BytesReader, _a4_obj, 20u);
-	_a4_obj->f_content = vader_box_string(5u, 12u);
-	_a4_obj->f_position = 0;
-	l0 = _a4_obj;
-	vader_array_t* _a5_arr = vader_array_new(7u, 0u, VADER_ARRAY_KIND_U8, 8u);
-	l1 = _a5_arr;
-	VADER_NEW(std_io$BufferedReader, _a6_obj, 15u);
-	_a6_obj->f_source = vader_ref_box(l0);
-	_a6_obj->f_capacity = 8192;
-	_a6_obj->f_error = vader_box_obj(0u, NULL).payload.obj;
-	_a6_obj->f_buffer = l1;
-	_a6_obj->f_next = 0;
-	_a6_obj->f_filled = 0;
-	t0 = _a6_obj;
+	VADER_NEW(l0, std_io$BytesReader, 20u,
+		new->f_content = vader_box_string(5u, 12u),
+		new->f_position = 0);
+	vader_array_t* _a1_arr = vader_array_new(7u, 0u, VADER_ARRAY_KIND_U8, 8u);
+	l1 = _a1_arr;
+	VADER_NEW(t0, std_io$BufferedReader, 15u,
+		new->f_source = vader_ref_box(l0),
+		new->f_capacity = 8192,
+		new->f_error = vader_box_obj(0u, NULL).payload.obj,
+		new->f_buffer = l1,
+		new->f_next = 0,
+		new->f_filled = 0);
 	t3 = std_io$read_to_end(t0, 4);
 	l2 = snippet$bytes_text(t3);
 	t2 = concat_2(13u, l2);
 	std_console$println__string(t2);
-	vader_array_t* _a7_arr = vader_array_new(7u, 0u, VADER_ARRAY_KIND_U8, 8u);
-	t0 = _a7_arr;
-	VADER_NEW(std_io$BytesWriter, _a8_obj, 21u);
-	_a8_obj->f_written = t0;
-	l0 = _a8_obj;
-	vader_array_t* _a9_arr = vader_array_new(7u, 0u, VADER_ARRAY_KIND_U8, 8u);
-	l1 = _a9_arr;
-	VADER_NEW(std_io$BufferedWriter, _a10_obj, 17u);
-	_a10_obj->f_sink = vader_ref_box(l0);
-	_a10_obj->f_capacity = 16;
-	_a10_obj->f_buffer = l1;
-	l1 = _a10_obj;
+	vader_array_t* _a2_arr = vader_array_new(7u, 0u, VADER_ARRAY_KIND_U8, 8u);
+	t0 = _a2_arr;
+	VADER_NEW(l0, std_io$BytesWriter, 21u, new->f_written = t0);
+	vader_array_t* _a3_arr = vader_array_new(7u, 0u, VADER_ARRAY_KIND_U8, 8u);
+	l1 = _a3_arr;
+	VADER_NEW(l1, std_io$BufferedWriter, 17u,
+		new->f_sink = vader_ref_box(l0),
+		new->f_capacity = 16,
+		new->f_buffer = l1);
 	t1 = std_io$BufferedWriter$Writer$write(l1, vader_box_string(5u, 14u));
 	std_testing$assert_succeeds(t1);
 	l3 = vader_buffer_new((size_t) 43);
@@ -459,10 +449,10 @@ static int32_t snippet$main(void) {
 	l4 = std_core$write_int(l3, l4, l5);
 	t2 = std_core$finish_buffer(l3, l4);
 	std_console$println__string(t2);
-	vader_array_t* _a11_arr = vader_array_new(7u, 2u, VADER_ARRAY_KIND_U8, 8u);
-	VADER_ARRAY_SLOT(uint8_t, _a11_arr, 1u) = (uint8_t) 10;
-	VADER_ARRAY_SLOT(uint8_t, _a11_arr, 0u) = (uint8_t) 13;
-	l3 = _a11_arr;
+	vader_array_t* _a4_arr = vader_array_new(7u, 2u, VADER_ARRAY_KIND_U8, 8u);
+	VADER_ARRAY_SLOT(uint8_t, _a4_arr, 1u) = (uint8_t) 10;
+	VADER_ARRAY_SLOT(uint8_t, _a4_arr, 0u) = (uint8_t) 13;
+	l3 = _a4_arr;
 	t1 = std_io$BufferedWriter$Writer$write(l1, vader_ref_box(l3));
 	std_testing$assert_succeeds(t1);
 	l3 = vader_buffer_new((size_t) 38);
@@ -481,20 +471,18 @@ static int32_t snippet$main(void) {
 	l4 = std_core$write_int(l1, l4, l5);
 	t2 = std_core$finish_buffer(l1, l4);
 	std_console$println__string(t2);
-	VADER_NEW(std_io$BytesReader, _a12_obj, 20u);
-	_a12_obj->f_content = vader_ref_box(VADER_FIELD(std_io$BytesWriter, l0, written));
-	_a12_obj->f_position = 0;
-	l0 = _a12_obj;
-	vader_array_t* _a13_arr = vader_array_new(7u, 0u, VADER_ARRAY_KIND_U8, 8u);
-	l1 = _a13_arr;
-	VADER_NEW(std_io$BufferedReader, _a14_obj, 15u);
-	_a14_obj->f_source = vader_ref_box(l0);
-	_a14_obj->f_capacity = 8192;
-	_a14_obj->f_error = vader_box_obj(0u, NULL).payload.obj;
-	_a14_obj->f_buffer = l1;
-	_a14_obj->f_next = 0;
-	_a14_obj->f_filled = 0;
-	l0 = _a14_obj;
+	VADER_NEW(l0, std_io$BytesReader, 20u,
+		new->f_content = vader_ref_box(VADER_FIELD(std_io$BytesWriter, l0, written)),
+		new->f_position = 0);
+	vader_array_t* _a5_arr = vader_array_new(7u, 0u, VADER_ARRAY_KIND_U8, 8u);
+	l1 = _a5_arr;
+	VADER_NEW(l0, std_io$BufferedReader, 15u,
+		new->f_source = vader_ref_box(l0),
+		new->f_capacity = 8192,
+		new->f_error = vader_box_obj(0u, NULL).payload.obj,
+		new->f_buffer = l1,
+		new->f_next = 0,
+		new->f_filled = 0);
 	for (;;) {
 		l7 = std_io$read_line(l0, 1048576);
 		if (l7.tag != 0u) {
@@ -514,33 +502,27 @@ static int32_t snippet$main(void) {
 		}
 		break;
 	}
-	VADER_NEW(std_io$BytesReader, _a15_obj, 20u);
-	_a15_obj->f_content = vader_box_string(5u, 21u);
-	_a15_obj->f_position = 0;
-	t0 = _a15_obj;
-	VADER_NEW(std_io$FragmentedReader, _a16_obj, 23u);
-	_a16_obj->f_source = vader_ref_box(t0);
-	_a16_obj->f_size = 4;
-	l0 = _a16_obj;
+	VADER_NEW(t0, std_io$BytesReader, 20u,
+		new->f_content = vader_box_string(5u, 21u),
+		new->f_position = 0);
+	VADER_NEW(l0, std_io$FragmentedReader, 23u, new->f_source = vader_ref_box(t0), new->f_size = 4);
 	t0 = (void*) &vader_data_0;
-	VADER_ARRAY_BIND(_a17_slotarr, t0)
-	l1 = vader_array_ref_load_obj(_a17_slotarr->buf, VADER_ARRAY_AT(_a17_slotarr, 0));
-	VADER_NEW(std_io$FailingReader, _a18_obj, 24u);
-	_a18_obj->f_source = vader_ref_box(l0);
-	_a18_obj->f_calls = 1;
-	_a18_obj->f_failure = l1;
-	_a18_obj->f_seen = 0;
-	l0 = _a18_obj;
-	vader_array_t* _a19_arr = vader_array_new(7u, 0u, VADER_ARRAY_KIND_U8, 8u);
-	l1 = _a19_arr;
-	VADER_NEW(std_io$BufferedReader, _a20_obj, 15u);
-	_a20_obj->f_source = vader_ref_box(l0);
-	_a20_obj->f_capacity = 8192;
-	_a20_obj->f_error = vader_box_obj(0u, NULL).payload.obj;
-	_a20_obj->f_buffer = l1;
-	_a20_obj->f_next = 0;
-	_a20_obj->f_filled = 0;
-	l0 = _a20_obj;
+	VADER_ARRAY_BIND(_a6_slotarr, t0)
+	l1 = vader_array_ref_load_obj(_a6_slotarr->buf, VADER_ARRAY_AT(_a6_slotarr, 0));
+	VADER_NEW(l0, std_io$FailingReader, 24u,
+		new->f_source = vader_ref_box(l0),
+		new->f_calls = 1,
+		new->f_failure = l1,
+		new->f_seen = 0);
+	vader_array_t* _a7_arr = vader_array_new(7u, 0u, VADER_ARRAY_KIND_U8, 8u);
+	l1 = _a7_arr;
+	VADER_NEW(l0, std_io$BufferedReader, 15u,
+		new->f_source = vader_ref_box(l0),
+		new->f_capacity = 8192,
+		new->f_error = vader_box_obj(0u, NULL).payload.obj,
+		new->f_buffer = l1,
+		new->f_next = 0,
+		new->f_filled = 0);
 	t1 = std_io$read_line(l0, 1048576);
 	l2 = snippet$line_text(t1);
 	t2 = concat_2(22u, l2);
@@ -549,29 +531,21 @@ static int32_t snippet$main(void) {
 	l2 = snippet$line_text(t1);
 	t2 = concat_2(23u, l2);
 	std_console$println__string(t2);
-	vader_array_t* _a21_arr = vader_array_new(7u, 0u, VADER_ARRAY_KIND_U8, 8u);
-	t0 = _a21_arr;
-	VADER_NEW(std_io$BytesWriter, _a22_obj, 21u);
-	_a22_obj->f_written = t0;
-	l0 = _a22_obj;
-	VADER_NEW(std_io$IOError, _a23_obj, 4u);
-	_a23_obj->f_msg = 24u;
-	_a23_obj->f_kind = (uint8_t) 8;
-	_a23_obj->f_code = 0;
-	l1 = _a23_obj;
-	VADER_NEW(std_io$FailingWriter, _a24_obj, 25u);
-	_a24_obj->f_sink = vader_ref_box(l0);
-	_a24_obj->f_calls = 0;
-	_a24_obj->f_failure = l1;
-	_a24_obj->f_seen = 0;
-	l0 = _a24_obj;
-	vader_array_t* _a25_arr = vader_array_new(7u, 0u, VADER_ARRAY_KIND_U8, 8u);
-	l1 = _a25_arr;
-	VADER_NEW(std_io$BufferedWriter, _a26_obj, 17u);
-	_a26_obj->f_sink = vader_ref_box(l0);
-	_a26_obj->f_capacity = 8192;
-	_a26_obj->f_buffer = l1;
-	l0 = _a26_obj;
+	vader_array_t* _a8_arr = vader_array_new(7u, 0u, VADER_ARRAY_KIND_U8, 8u);
+	t0 = _a8_arr;
+	VADER_NEW(l0, std_io$BytesWriter, 21u, new->f_written = t0);
+	VADER_NEW(l1, std_io$IOError, 4u, new->f_msg = 24u, new->f_kind = (uint8_t) 8, new->f_code = 0);
+	VADER_NEW(l0, std_io$FailingWriter, 25u,
+		new->f_sink = vader_ref_box(l0),
+		new->f_calls = 0,
+		new->f_failure = l1,
+		new->f_seen = 0);
+	vader_array_t* _a9_arr = vader_array_new(7u, 0u, VADER_ARRAY_KIND_U8, 8u);
+	l1 = _a9_arr;
+	VADER_NEW(l0, std_io$BufferedWriter, 17u,
+		new->f_sink = vader_ref_box(l0),
+		new->f_capacity = 8192,
+		new->f_buffer = l1);
 	t1 = std_io$BufferedWriter$Writer$write(l0, vader_box_string(5u, 26u));
 	l2 = snippet$outcome(t1);
 	t2 = concat_2(25u, l2);
@@ -913,11 +887,10 @@ static void* std_io$peek(void* r, int64_t count) {
 		l5 = VADER_FIELD(std_io$BufferedReader, r, capacity);
 		l3 = std_core$write_int(l4, l3, l5);
 		t0 = std_core$finish_buffer(l4, l3);
-		VADER_NEW(std_io$IOError, _a0_obj, 4u);
-		_a0_obj->f_msg = t0;
-		_a0_obj->f_kind = (uint8_t) 10;
-		_a0_obj->f_code = 0;
-		t1 = _a0_obj;
+		VADER_NEW(t1, std_io$IOError, 4u,
+			new->f_msg = t0,
+			new->f_kind = (uint8_t) 10,
+			new->f_code = 0);
 		VADER_GC_RETURN(void*, t1);
 	}
 	l3 = VADER_FIELD(std_io$BufferedReader, r, filled);
@@ -935,8 +908,8 @@ static void* std_io$peek(void* r, int64_t count) {
 			l4 = VADER_FIELD(std_io$BufferedReader, r, buffer);
 			l8 = VADER_FIELD(std_io$BufferedReader, r, filled);
 			l9 = VADER_FIELD(std_io$BufferedReader, r, capacity);
-			vader_array_t* _a1_arr = vader_array_slice(l4, (int64_t) l8, (int64_t) l9);
-			t1 = _a1_arr;
+			vader_array_t* _a0_arr = vader_array_slice(l4, (int64_t) l8, (int64_t) l9);
+			t1 = _a0_arr;
 			l10 = std_io$Reader$read$$dispatch(l7, vader_ref_box(t1));
 			if (l10.tag == 0u) break;
 			got = l10;
@@ -966,8 +939,8 @@ static void* std_io$peek(void* r, int64_t count) {
 	l8 = VADER_FIELD(std_io$BufferedReader, r, next);
 	l3 = std_math$min__i64(l3, count);
 	l3 = vader_chk_add(i64, l8, l3);
-	vader_array_t* _a2_arr = vader_array_slice(l4, (int64_t) l5, (int64_t) l3);
-	t1 = _a2_arr;
+	vader_array_t* _a1_arr = vader_array_slice(l4, (int64_t) l5, (int64_t) l3);
+	t1 = _a1_arr;
 	t3 = std_core$clone__u8(t1);
 	VADER_GC_RETURN(void*, t3);
 }
@@ -983,19 +956,18 @@ static void* std_io$read_exact(void* r, int64_t count) {
 	void* gc_roots[9] = { &got, &l6, &got$7, &r, &out, &l5, &l8, &t0, &t1 };
 	VADER_GC_ENTER(.nrefs = 3u, .nraw = 5u, .natoms = 1u);
 	if (count < 0) {
-		VADER_NEW(std_io$IOError, _a0_obj, 4u);
-		_a0_obj->f_msg = 33u;
-		_a0_obj->f_kind = (uint8_t) 10;
-		_a0_obj->f_code = 0;
-		t0 = _a0_obj;
+		VADER_NEW(t0, std_io$IOError, 4u,
+			new->f_msg = 33u,
+			new->f_kind = (uint8_t) 10,
+			new->f_code = 0);
 		VADER_GC_RETURN(void*, t0);
 	}
-	vader_array_t* _a1_arr = vader_array_fill(7u, (int64_t) count, VADER_ARRAY_KIND_U8, 8u, vader_box_i32(2u, 0));
-	out = _a1_arr;
+	vader_array_t* _a0_arr = vader_array_fill(7u, (int64_t) count, VADER_ARRAY_KIND_U8, 8u, vader_box_i32(2u, 0));
+	out = _a0_arr;
 	done = 0;
 	while (done < count) {
-		vader_array_t* _a2_arr = vader_array_slice(out, (int64_t) done, (int64_t) count);
-		l5 = _a2_arr;
+		vader_array_t* _a1_arr = vader_array_slice(out, (int64_t) done, (int64_t) count);
+		l5 = _a1_arr;
 		l6 = std_io$BufferedReader$Reader$read(r, l5);
 		got$7 = l6;
 		if (l6.tag == 4u) {
@@ -1012,11 +984,10 @@ static void* std_io$read_exact(void* r, int64_t count) {
 			l9 = std_core$write_int(l8, l9, count);
 			l9 = std_core$write_string_at(l8, l9, 36u);
 			t1 = std_core$finish_buffer(l8, l9);
-			VADER_NEW(std_io$IOError, _a3_obj, 4u);
-			_a3_obj->f_msg = t1;
-			_a3_obj->f_kind = (uint8_t) 13;
-			_a3_obj->f_code = 0;
-			t0 = _a3_obj;
+			VADER_NEW(t0, std_io$IOError, 4u,
+				new->f_msg = t1,
+				new->f_kind = (uint8_t) 13,
+				new->f_code = 0);
 			VADER_GC_RETURN(void*, t0);
 		}
 		l10 = (int64_t) got.payload.i;
@@ -1069,11 +1040,10 @@ static void* std_io$read_to_end(void* r, int64_t max) {
 			l14 = std_core$write_int(l13, l14, max);
 			l14 = std_core$write_string_at(l13, l14, 38u);
 			t2 = std_core$finish_buffer(l13, l14);
-			VADER_NEW(std_io$IOError, _a2_obj, 4u);
-			_a2_obj->f_msg = t2;
-			_a2_obj->f_kind = (uint8_t) 10;
-			_a2_obj->f_code = 0;
-			t0 = _a2_obj;
+			VADER_NEW(t0, std_io$IOError, 4u,
+				new->f_msg = t2,
+				new->f_kind = (uint8_t) 10,
+				new->f_code = 0);
 			VADER_GC_RETURN(void*, t0);
 		}
 		vader_array_push_all(out, unread);
@@ -1154,11 +1124,10 @@ static void* std_io$take_through(void* r, uint8_t delimiter, int64_t max) {
 			l16 = std_core$write_int(l15, l16, max);
 			l16 = std_core$write_string_at(l15, l16, 39u);
 			t3 = std_core$finish_buffer(l15, l16);
-			VADER_NEW(std_io$IOError, _a2_obj, 4u);
-			_a2_obj->f_msg = t3;
-			_a2_obj->f_kind = (uint8_t) 10;
-			_a2_obj->f_code = 0;
-			t0 = _a2_obj;
+			VADER_NEW(t0, std_io$IOError, 4u,
+				new->f_msg = t3,
+				new->f_kind = (uint8_t) 10,
+				new->f_code = 0);
 			VADER_GC_RETURN(void*, t0);
 		}
 		if (at.tag == 0u) {
@@ -1175,14 +1144,14 @@ static void* std_io$take_through(void* r, uint8_t delimiter, int64_t max) {
 		t1 = vader_array_length(run);
 		if (t1 != 0) {
 			l21 = vader_chk_add(i64, taken, 1);
-			vader_array_t* _a3_arr = vader_array_slice(unread, (int64_t) 0, (int64_t) l21);
-			l22 = _a3_arr;
+			vader_array_t* _a2_arr = vader_array_slice(unread, (int64_t) 0, (int64_t) l21);
+			l22 = _a2_arr;
 			vader_array_push_all(run, l22);
 			VADER_GC_RETURN(void*, run);
 		}
 		l20 = vader_chk_add(i64, taken, 1);
-		vader_array_t* _a4_arr = vader_array_slice(unread, (int64_t) 0, (int64_t) l20);
-		t0 = _a4_arr;
+		vader_array_t* _a3_arr = vader_array_slice(unread, (int64_t) 0, (int64_t) l20);
+		t0 = _a3_arr;
 		VADER_GC_RETURN(void*, t0);
 	}
 	VADER_GC_LEAVE();
@@ -1368,11 +1337,7 @@ static vader_box_t std_io$FailingReader$Reader$read(void* self, void* into) {
 	l5 = VADER_FIELD(std_io$IOError, l4, msg);
 	l6 = VADER_FIELD(std_io$IOError, l4, kind);
 	l7 = VADER_FIELD(std_io$IOError, l4, code);
-	VADER_NEW(std_io$IOError, _a0_obj, 4u);
-	_a0_obj->f_msg = l5;
-	_a0_obj->f_kind = l6;
-	_a0_obj->f_code = l7;
-	t2 = _a0_obj;
+	VADER_NEW(t2, std_io$IOError, 4u, new->f_msg = l5, new->f_kind = l6, new->f_code = l7);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t2));
 }
 
@@ -1402,11 +1367,7 @@ static vader_box_t std_io$FailingWriter$Writer$write(void* self, vader_box_t con
 	l5 = VADER_FIELD(std_io$IOError, l4, msg);
 	l6 = VADER_FIELD(std_io$IOError, l4, kind);
 	l7 = VADER_FIELD(std_io$IOError, l4, code);
-	VADER_NEW(std_io$IOError, _a0_obj, 4u);
-	_a0_obj->f_msg = l5;
-	_a0_obj->f_kind = l6;
-	_a0_obj->f_code = l7;
-	t2 = _a0_obj;
+	VADER_NEW(t2, std_io$IOError, 4u, new->f_msg = l5, new->f_kind = l6, new->f_code = l7);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t2));
 }
 

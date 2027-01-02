@@ -295,9 +295,7 @@ static int32_t snippet$main(void) {
 	l4 = (uint64_t) (int64_t) t2;
 	l3 = std_core$write_unsigned(l2, l3, l4);
 	l3 = std_core$write_string_at(l2, l3, 3u);
-	VADER_NEW(snippet$Clock, _a0_obj, 4u);
-	_a0_obj->f_hour = (uint8_t) 20;
-	t3 = _a0_obj;
+	VADER_NEW(t3, snippet$Clock, 4u, new->f_hour = (uint8_t) 20);
 	t1 = snippet$dial(t3);
 	t2 = (int64_t) (uint8_t) t1;
 	l4 = (uint64_t) (int64_t) t2;

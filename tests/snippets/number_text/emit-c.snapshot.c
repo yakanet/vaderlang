@@ -1216,108 +1216,97 @@ static void snippet$number_formatting(void) {
 	vader_struct_std_numbers$NumberFormat_t _a0_storage = {0};
 	void* gc_roots[5] = { &l0, &l1, &_a0_storage, &l3, &t0 };
 	VADER_GC_ENTER(.nraw = 2u, .nstack = 1u, .natoms = 2u);
-	vader_struct_std_numbers$NumberFormat_t* _a1_obj = &_a0_storage;
-	vader_obj_header_init(_a1_obj, 33u);
-	_a1_obj->f_sign = (uint8_t) 1;
-	_a1_obj->f_separator = 1u;
-	_a1_obj->f_group = 3;
-	l0 = _a1_obj;
+	VADER_NEW_AT(l0, std_numbers$NumberFormat, &_a0_storage, 33u,
+		new->f_sign = (uint8_t) 1,
+		new->f_separator = 1u,
+		new->f_group = 3);
 	l1 = l0;
 	l2 = VADER_FIELD(std_numbers$NumberFormat, l1, sign);
 	l3 = VADER_FIELD(std_numbers$NumberFormat, l1, separator);
 	l4 = VADER_FIELD(std_numbers$NumberFormat, l1, group);
-	VADER_NEW(std_numbers$IntFormat, _a2_obj, 30u);
-	_a2_obj->f_sign = l2;
-	_a2_obj->f_separator = l3;
-	_a2_obj->f_group = l4;
-	_a2_obj->f_base = 10;
-	_a2_obj->f_prefix = false;
-	_a2_obj->f_uppercase = false;
-	_a2_obj->f_digits = 1;
-	l1 = _a2_obj;
+	VADER_NEW(l1, std_numbers$IntFormat, 30u,
+		new->f_sign = l2,
+		new->f_separator = l3,
+		new->f_group = l4,
+		new->f_base = 10,
+		new->f_prefix = false,
+		new->f_uppercase = false,
+		new->f_digits = 1);
 	t0 = std_numbers$format(1234567, l1);
 	std_console$println__string(t0);
-	VADER_NEW(std_numbers$IntFormat, _a3_obj, 30u);
-	_a3_obj->f_sign = (uint8_t) 0;
-	_a3_obj->f_separator = 0u;
-	_a3_obj->f_group = 3;
-	_a3_obj->f_base = 10;
-	_a3_obj->f_prefix = false;
-	_a3_obj->f_uppercase = false;
-	_a3_obj->f_digits = 4;
-	l1 = _a3_obj;
+	VADER_NEW(l1, std_numbers$IntFormat, 30u,
+		new->f_sign = (uint8_t) 0,
+		new->f_separator = 0u,
+		new->f_group = 3,
+		new->f_base = 10,
+		new->f_prefix = false,
+		new->f_uppercase = false,
+		new->f_digits = 4);
 	t0 = std_numbers$format(-42, l1);
 	std_console$println__string(t0);
-	VADER_NEW(std_numbers$IntFormat, _a4_obj, 30u);
-	_a4_obj->f_sign = (uint8_t) 0;
-	_a4_obj->f_separator = 0u;
-	_a4_obj->f_group = 3;
-	_a4_obj->f_base = 16;
-	_a4_obj->f_prefix = true;
-	_a4_obj->f_uppercase = true;
-	_a4_obj->f_digits = 1;
-	l1 = _a4_obj;
+	VADER_NEW(l1, std_numbers$IntFormat, 30u,
+		new->f_sign = (uint8_t) 0,
+		new->f_separator = 0u,
+		new->f_group = 3,
+		new->f_base = 16,
+		new->f_prefix = true,
+		new->f_uppercase = true,
+		new->f_digits = 1);
 	t0 = std_numbers$format(INT64_C(3735928559), l1);
 	std_console$println__string(t0);
-	VADER_NEW(std_numbers$IntFormat, _a5_obj, 30u);
-	_a5_obj->f_sign = (uint8_t) 0;
-	_a5_obj->f_separator = 2u;
-	_a5_obj->f_group = 3;
-	_a5_obj->f_base = 10;
-	_a5_obj->f_prefix = false;
-	_a5_obj->f_uppercase = false;
-	_a5_obj->f_digits = 1;
-	l1 = _a5_obj;
+	VADER_NEW(l1, std_numbers$IntFormat, 30u,
+		new->f_sign = (uint8_t) 0,
+		new->f_separator = 2u,
+		new->f_group = 3,
+		new->f_base = 10,
+		new->f_prefix = false,
+		new->f_uppercase = false,
+		new->f_digits = 1);
 	t0 = std_numbers$format(INT64_MIN, l1);
 	std_console$println__string(t0);
-	VADER_NEW(std_numbers$IntFormat, _a6_obj, 30u);
-	_a6_obj->f_sign = (uint8_t) 0;
-	_a6_obj->f_separator = 3u;
-	_a6_obj->f_group = 8;
-	_a6_obj->f_base = 2;
-	_a6_obj->f_prefix = false;
-	_a6_obj->f_uppercase = false;
-	_a6_obj->f_digits = 1;
-	l1 = _a6_obj;
+	VADER_NEW(l1, std_numbers$IntFormat, 30u,
+		new->f_sign = (uint8_t) 0,
+		new->f_separator = 3u,
+		new->f_group = 8,
+		new->f_base = 2,
+		new->f_prefix = false,
+		new->f_uppercase = false,
+		new->f_digits = 1);
 	t0 = std_numbers$format_unsigned((uint64_t) -1, l1);
 	std_console$println__string(t0);
 	l2 = VADER_FIELD(std_numbers$NumberFormat, l0, sign);
 	l3 = VADER_FIELD(std_numbers$NumberFormat, l0, separator);
 	l4 = VADER_FIELD(std_numbers$NumberFormat, l0, group);
-	VADER_NEW(std_numbers$DecimalFormat, _a7_obj, 31u);
-	_a7_obj->f_sign = l2;
-	_a7_obj->f_separator = l3;
-	_a7_obj->f_group = l4;
-	_a7_obj->f_notation = (uint8_t) 0;
-	_a7_obj->f_decimals = vader_box_i64(6u, 2);
-	l0 = _a7_obj;
+	VADER_NEW(l0, std_numbers$DecimalFormat, 31u,
+		new->f_sign = l2,
+		new->f_separator = l3,
+		new->f_group = l4,
+		new->f_notation = (uint8_t) 0,
+		new->f_decimals = vader_box_i64(6u, 2));
 	t0 = std_numbers$format_1(1234.5, l0);
 	std_console$println__string(t0);
-	VADER_NEW(std_numbers$DecimalFormat, _a8_obj, 31u);
-	_a8_obj->f_sign = (uint8_t) 0;
-	_a8_obj->f_separator = 0u;
-	_a8_obj->f_group = 3;
-	_a8_obj->f_notation = (uint8_t) 0;
-	_a8_obj->f_decimals = vader_box_i64(6u, 2);
-	l0 = _a8_obj;
+	VADER_NEW(l0, std_numbers$DecimalFormat, 31u,
+		new->f_sign = (uint8_t) 0,
+		new->f_separator = 0u,
+		new->f_group = 3,
+		new->f_notation = (uint8_t) 0,
+		new->f_decimals = vader_box_i64(6u, 2));
 	t0 = std_numbers$format_1(2.675, l0);
 	std_console$println__string(t0);
-	VADER_NEW(std_numbers$DecimalFormat, _a9_obj, 31u);
-	_a9_obj->f_sign = (uint8_t) 0;
-	_a9_obj->f_separator = 0u;
-	_a9_obj->f_group = 3;
-	_a9_obj->f_notation = (uint8_t) 1;
-	_a9_obj->f_decimals = vader_box_obj(0u, NULL);
-	l0 = _a9_obj;
+	VADER_NEW(l0, std_numbers$DecimalFormat, 31u,
+		new->f_sign = (uint8_t) 0,
+		new->f_separator = 0u,
+		new->f_group = 3,
+		new->f_notation = (uint8_t) 1,
+		new->f_decimals = vader_box_obj(0u, NULL));
 	t0 = std_numbers$format_1(123456.0, l0);
 	std_console$println__string(t0);
-	VADER_NEW(std_numbers$DecimalFormat, _a10_obj, 31u);
-	_a10_obj->f_sign = (uint8_t) 0;
-	_a10_obj->f_separator = 0u;
-	_a10_obj->f_group = 3;
-	_a10_obj->f_notation = (uint8_t) 0;
-	_a10_obj->f_decimals = vader_box_i64(6u, 1);
-	l0 = _a10_obj;
+	VADER_NEW(l0, std_numbers$DecimalFormat, 31u,
+		new->f_sign = (uint8_t) 0,
+		new->f_separator = 0u,
+		new->f_group = 3,
+		new->f_notation = (uint8_t) 0,
+		new->f_decimals = vader_box_i64(6u, 1));
 	t0 = std_numbers$format_1(-0.04, l0);
 	std_console$println__string(t0);
 	t0 = std_numbers$to_fixed(10000000000000000.0, 2);
@@ -1904,15 +1893,14 @@ static void* std_collections$Map__i64__i32$$empty(void) {
 	l1 = _a1_arr;
 	vader_array_t* _a2_arr = vader_array_new(29u, 0u, VADER_ARRAY_KIND_I32, 2u);
 	l2 = _a2_arr;
-	VADER_NEW(std_collections$Map__i64__i32, _a3_obj, 7u);
-	_a3_obj->f_ekeys = l0;
-	_a3_obj->f_evals = l1;
-	_a3_obj->f_index = l2;
-	_a3_obj->f_mask = 0;
-	_a3_obj->f_grow_at = 0;
-	_a3_obj->f_size = 0;
-	_a3_obj->f_tombs = 0;
-	t0 = _a3_obj;
+	VADER_NEW(t0, std_collections$Map__i64__i32, 7u,
+		new->f_ekeys = l0,
+		new->f_evals = l1,
+		new->f_index = l2,
+		new->f_mask = 0,
+		new->f_grow_at = 0,
+		new->f_size = 0,
+		new->f_tombs = 0);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -1929,15 +1917,14 @@ static void* std_collections$Map__i32__i64$$empty(void) {
 	l1 = _a1_arr;
 	vader_array_t* _a2_arr = vader_array_new(29u, 0u, VADER_ARRAY_KIND_I32, 2u);
 	l2 = _a2_arr;
-	VADER_NEW(std_collections$Map__i32__i64, _a3_obj, 8u);
-	_a3_obj->f_ekeys = l0;
-	_a3_obj->f_evals = l1;
-	_a3_obj->f_index = l2;
-	_a3_obj->f_mask = 0;
-	_a3_obj->f_grow_at = 0;
-	_a3_obj->f_size = 0;
-	_a3_obj->f_tombs = 0;
-	t0 = _a3_obj;
+	VADER_NEW(t0, std_collections$Map__i32__i64, 8u,
+		new->f_ekeys = l0,
+		new->f_evals = l1,
+		new->f_index = l2,
+		new->f_mask = 0,
+		new->f_grow_at = 0,
+		new->f_size = 0,
+		new->f_tombs = 0);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -2482,12 +2469,11 @@ static void* std_core$scan_decimal(vader_string_t s) {
 		}
 	}
 	if (i == n) {
-		VADER_NEW(std_core$DecimalParts, _a0_obj, 20u);
-		_a0_obj->f_w = w;
-		_a0_obj->f_q = q;
-		_a0_obj->f_negative = negative;
-		_a0_obj->f_too_many_digits = too_many;
-		t4 = _a0_obj;
+		VADER_NEW(t4, std_core$DecimalParts, 20u,
+			new->f_w = w,
+			new->f_q = q,
+			new->f_negative = negative,
+			new->f_too_many_digits = too_many);
 		VADER_GC_RETURN(void*, t4);
 	}
 	{ VADER_GC_LEAVE(); return vader_box_obj(0u, NULL).payload.obj; }
@@ -2937,16 +2923,10 @@ static void* std_core$sd_scan(vader_string_t s) {
 		} else {
 			e = vader_chk_add(i32, e, ev);
 		}
-		VADER_NEW(std_core$SlowParts, _a1_obj, 21u);
-		_a1_obj->f_d = d;
-		_a1_obj->f_e = e;
-		t2 = _a1_obj;
+		VADER_NEW(t2, std_core$SlowParts, 21u, new->f_d = d, new->f_e = e);
 		VADER_GC_RETURN(void*, t2);
 	}
-	VADER_NEW(std_core$SlowParts, _a2_obj, 21u);
-	_a2_obj->f_d = d;
-	_a2_obj->f_e = e;
-	t2 = _a2_obj;
+	VADER_NEW(t2, std_core$SlowParts, 21u, new->f_d = d, new->f_e = e);
 	VADER_GC_RETURN(void*, t2);
 }
 
@@ -3511,10 +3491,7 @@ static void* std_core$BigInt$Div$div(void* self, uint32_t d) {
 	l2 = l4;
 	t1 = (int32_t) (uint64_t) rem;
 	l10 = (uint32_t) (int32_t) t1;
-	VADER_NEW(__Tuple_Array_u32_u32_c13d5104, _a4_obj, 24u);
-	_a4_obj->f__0 = l2;
-	_a4_obj->f__1 = l10;
-	t3 = _a4_obj;
+	VADER_NEW(t3, __Tuple_Array_u32_u32_c13d5104, 24u, new->f__0 = l2, new->f__1 = l10);
 	VADER_GC_RETURN(void*, t3);
 }
 
@@ -4934,13 +4911,12 @@ static vader_string_t std_numbers$to_fixed(double self, int64_t decimals) {
 	vader_string_t t0 = 0;
 	void* gc_roots[2] = { &l2, &t0 };
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 1u);
-	VADER_NEW(std_numbers$DecimalFormat, _a0_obj, 31u);
-	_a0_obj->f_sign = (uint8_t) 0;
-	_a0_obj->f_separator = 0u;
-	_a0_obj->f_group = 3;
-	_a0_obj->f_notation = (uint8_t) 0;
-	_a0_obj->f_decimals = vader_box_i64(6u, decimals);
-	l2 = _a0_obj;
+	VADER_NEW(l2, std_numbers$DecimalFormat, 31u,
+		new->f_sign = (uint8_t) 0,
+		new->f_separator = 0u,
+		new->f_group = 3,
+		new->f_notation = (uint8_t) 0,
+		new->f_decimals = vader_box_i64(6u, decimals));
 	t0 = std_numbers$format_1(self, l2);
 	VADER_GC_RETURN(vader_string_t, t0);
 }
@@ -5110,17 +5086,15 @@ static vader_string_t std_numbers$digits_in_base(uint64_t n, uint64_t base, bool
 	}
 	vader_array_t* _a1_arr = vader_array_new(41u, 0u, VADER_ARRAY_KIND_BOXED, 3u);
 	t1 = _a1_arr;
-	VADER_NEW(std_string__builder$StringBuilder, _a2_obj, 39u);
-	_a2_obj->f_parts = t1;
-	sb = _a2_obj;
+	VADER_NEW(sb, std_string__builder$StringBuilder, 39u, new->f_parts = t1);
 	count = vader_array_length(reversed);
 	k = 0;
 	while (k < count) {
 		t2 = vader_chk_sub(i64, count, 1);
 		l9 = vader_chk_sub(i64, t2, k);
-		VADER_ARRAY_BIND(_a3_slotarr, reversed)
-		VADER_ARRAY_CHECK_INDEX(_a3_slotarr, l9)
-		t3 = VADER_ARRAY_SLOT(int32_t, _a3_slotarr, l9);
+		VADER_ARRAY_BIND(_a2_slotarr, reversed)
+		VADER_ARRAY_CHECK_INDEX(_a2_slotarr, l9)
+		t3 = VADER_ARRAY_SLOT(int32_t, _a2_slotarr, l9);
 		l5 = (uint32_t) (int32_t) t3;
 		std_string__builder$append_char(sb, l5);
 		k = k + 1;
@@ -5185,9 +5159,7 @@ static vader_string_t std_numbers$grouped(vader_string_t digits, vader_string_t 
 	}
 	vader_array_t* _a0_arr = vader_array_new(41u, 0u, VADER_ARRAY_KIND_BOXED, 3u);
 	t0 = _a0_arr;
-	VADER_NEW(std_string__builder$StringBuilder, _a1_obj, 39u);
-	_a1_obj->f_parts = t0;
-	sb = _a1_obj;
+	VADER_NEW(sb, std_string__builder$StringBuilder, 39u, new->f_parts = t0);
 	l6 = vader_string_byte_slice(digits, 0, at);
 	std_string__builder$append(sb, l6);
 	while (at < count) {
@@ -5256,39 +5228,33 @@ static void* std_numbers$round_at(void* d, int64_t keep) {
 			if (!(l3 < 0)) {
 				vader_array_t* _a3_arr = vader_array_new(41u, 0u, VADER_ARRAY_KIND_BOXED, 3u);
 				t3 = _a3_arr;
-				VADER_NEW(std_string__builder$StringBuilder, _a4_obj, 39u);
-				_a4_obj->f_parts = t3;
-				sb = _a4_obj;
+				VADER_NEW(sb, std_string__builder$StringBuilder, 39u, new->f_parts = t3);
 				t0 = VADER_FIELD(std_numbers$DecimalDigits, d, digits);
 				l4 = vader_string_byte_slice(t0, 0, l3);
 				std_string__builder$append(sb, l4);
-				VADER_ARRAY_BIND(_a5_slotarr, b)
-				VADER_ARRAY_CHECK_INDEX(_a5_slotarr, l3)
-				t1 = vader_array_read_u8(_a5_slotarr, VADER_ARRAY_AT(_a5_slotarr, l3), 14u);
+				VADER_ARRAY_BIND(_a4_slotarr, b)
+				VADER_ARRAY_CHECK_INDEX(_a4_slotarr, l3)
+				t1 = vader_array_read_u8(_a4_slotarr, VADER_ARRAY_AT(_a4_slotarr, l3), 14u);
 				t2 = (uint8_t) t1.payload.i;
 				t4 = vader_chk_add(u8, t2, 1);
 				l6 = (uint32_t) (int32_t) t4;
 				std_string__builder$append_char(sb, l6);
 				l4 = std_string__builder$StringBuilder$std_core$Display$to_string(sb);
 				l7 = VADER_FIELD(std_numbers$DecimalDigits, d, point);
-				VADER_NEW(std_numbers$DecimalDigits, _a6_obj, 32u);
-				_a6_obj->f_digits = l4;
-				_a6_obj->f_point = l7;
-				t3 = _a6_obj;
+				VADER_NEW(t3, std_numbers$DecimalDigits, 32u,
+					new->f_digits = l4,
+					new->f_point = l7);
 				VADER_GC_RETURN(void*, t3);
 			}
 			t5 = VADER_FIELD(std_numbers$DecimalDigits, d, point);
 			l3 = vader_chk_add(i64, t5, 1);
-			VADER_NEW(std_numbers$DecimalDigits, _a7_obj, 32u);
-			_a7_obj->f_digits = 52u;
-			_a7_obj->f_point = l3;
-			t3 = _a7_obj;
+			VADER_NEW(t3, std_numbers$DecimalDigits, 32u, new->f_digits = 52u, new->f_point = l3);
 			VADER_GC_RETURN(void*, t3);
 		}
 	} end_14: ;
 	t3 = (void*) &vader_data_1;
-	VADER_ARRAY_BIND(_a8_slotarr, t3)
-	t3 = vader_array_ref_load_obj(_a8_slotarr->buf, VADER_ARRAY_AT(_a8_slotarr, 0));
+	VADER_ARRAY_BIND(_a5_slotarr, t3)
+	t3 = vader_array_ref_load_obj(_a5_slotarr->buf, VADER_ARRAY_AT(_a5_slotarr, 0));
 	VADER_GC_RETURN(void*, t3);
 }
 
@@ -5305,11 +5271,9 @@ static void* std_numbers$digits_of(vader_string_t mantissa, int64_t exponent) {
 	VADER_GC_ENTER(.nraw = 3u, .nstack = 1u, .natoms = 4u);
 	l3 = std_string$split_first(mantissa, 53u);
 	if (l3 == NULL) {
-		vader_struct___Tuple_string_string_66940ed4_t* _a1_obj = &_a0_storage;
-		vader_obj_header_init(_a1_obj, 38u);
-		_a1_obj->f__0 = mantissa;
-		_a1_obj->f__1 = 0u;
-		sides = _a1_obj;
+		VADER_NEW_AT(sides, __Tuple_string_string_66940ed4, &_a0_storage, 38u,
+			new->f__0 = mantissa,
+			new->f__1 = 0u);
 	} else {
 		sides = l3;
 	}
@@ -5532,15 +5496,12 @@ static void* std_numbers$trimmed(vader_string_t digits, int64_t point) {
 	if (l3 != l4) {
 		l6 = vader_string_byte_slice(digits, l3, l4);
 		l3 = vader_chk_sub(i64, point, l3);
-		VADER_NEW(std_numbers$DecimalDigits, _a2_obj, 32u);
-		_a2_obj->f_digits = l6;
-		_a2_obj->f_point = l3;
-		t2 = _a2_obj;
+		VADER_NEW(t2, std_numbers$DecimalDigits, 32u, new->f_digits = l6, new->f_point = l3);
 		VADER_GC_RETURN(void*, t2);
 	}
 	t2 = (void*) &vader_data_1;
-	VADER_ARRAY_BIND(_a3_slotarr, t2)
-	t2 = vader_array_ref_load_obj(_a3_slotarr->buf, VADER_ARRAY_AT(_a3_slotarr, 0));
+	VADER_ARRAY_BIND(_a2_slotarr, t2)
+	t2 = vader_array_ref_load_obj(_a2_slotarr->buf, VADER_ARRAY_AT(_a2_slotarr, 0));
 	VADER_GC_RETURN(void*, t2);
 }
 
@@ -5605,9 +5566,7 @@ static vader_string_t std_string$pad_start(vader_string_t s, int64_t width, uint
 	}
 	vader_array_t* _a0_arr = vader_array_new(41u, 0u, VADER_ARRAY_KIND_BOXED, 3u);
 	t0 = _a0_arr;
-	VADER_NEW(std_string__builder$StringBuilder, _a1_obj, 39u);
-	_a1_obj->f_parts = t0;
-	sb = _a1_obj;
+	VADER_NEW(sb, std_string__builder$StringBuilder, 39u, new->f_parts = t0);
 	while (l3 < width) {
 		std_string__builder$append_char(sb, fill);
 		l3 = l3 + 1;
@@ -5631,9 +5590,7 @@ static vader_string_t std_string$pad_end(vader_string_t s, int64_t width, uint32
 	}
 	vader_array_t* _a0_arr = vader_array_new(41u, 0u, VADER_ARRAY_KIND_BOXED, 3u);
 	t0 = _a0_arr;
-	VADER_NEW(std_string__builder$StringBuilder, _a1_obj, 39u);
-	_a1_obj->f_parts = t0;
-	sb = _a1_obj;
+	VADER_NEW(sb, std_string__builder$StringBuilder, 39u, new->f_parts = t0);
 	std_string__builder$append(sb, s);
 	while (l3 < width) {
 		std_string__builder$append_char(sb, fill);
@@ -5655,9 +5612,7 @@ static vader_box_t std_string$parse_int(vader_string_t s) {
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 1u);
 	n = (int64_t) vader_string_byte_len(s);
 	if (n == 0) {
-		VADER_NEW(std_string$ParseError, _a0_obj, 35u);
-		_a0_obj->f_msg = 55u;
-		t0 = _a0_obj;
+		VADER_NEW(t0, std_string$ParseError, 35u, new->f_msg = 55u);
 		VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 	}
 	negative = vader_string_byte_at(s, (size_t) 0) == 45;
@@ -5666,9 +5621,7 @@ static vader_box_t std_string$parse_int(vader_string_t s) {
 		i = 1;
 	}
 	if (i >= n) {
-		VADER_NEW(std_string$ParseError, _a1_obj, 35u);
-		_a1_obj->f_msg = 56u;
-		t0 = _a1_obj;
+		VADER_NEW(t0, std_string$ParseError, 35u, new->f_msg = 56u);
 		VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 	}
 	below = 0;
@@ -5680,9 +5633,7 @@ static vader_box_t std_string$parse_int(vader_string_t s) {
 			or_res = b > 57;
 		}
 		if (or_res) {
-			VADER_NEW(std_string$ParseError, _a2_obj, 35u);
-			_a2_obj->f_msg = 57u;
-			t0 = _a2_obj;
+			VADER_NEW(t0, std_string$ParseError, 35u, new->f_msg = 57u);
 			VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 		}
 		t1 = vader_chk_sub(u8, b, 48);
@@ -5690,9 +5641,7 @@ static vader_box_t std_string$parse_int(vader_string_t s) {
 		t2 = vader_chk_add(i64, INT64_MIN, digit);
 		l8 = vader_div_i64(t2, 10);
 		if (below < l8) {
-			VADER_NEW(std_string$ParseError, _a3_obj, 35u);
-			_a3_obj->f_msg = 58u;
-			t0 = _a3_obj;
+			VADER_NEW(t0, std_string$ParseError, 35u, new->f_msg = 58u);
 			VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 		}
 		t2 = vader_chk_mul(i64, below, 10);
@@ -5706,9 +5655,7 @@ static vader_box_t std_string$parse_int(vader_string_t s) {
 		t2 = vader_chk_neg(i64, below);
 		VADER_GC_RETURN(vader_box_t, vader_box_i64(6u, t2));
 	}
-	VADER_NEW(std_string$ParseError, _a4_obj, 35u);
-	_a4_obj->f_msg = 58u;
-	t0 = _a4_obj;
+	VADER_NEW(t0, std_string$ParseError, 35u, new->f_msg = 58u);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 
@@ -5722,9 +5669,7 @@ static vader_box_t std_string$parse_float(vader_string_t s) {
 	l1 = std_core$parse_f64(s);
 	if (l1.tag == 0u) {
 		t0 = concat_3(59u, s, 60u);
-		VADER_NEW(std_string$ParseError, _a0_obj, 35u);
-		_a0_obj->f_msg = t0;
-		t1 = _a0_obj;
+		VADER_NEW(t1, std_string$ParseError, 35u, new->f_msg = t0);
 		VADER_GC_RETURN(vader_box_t, vader_ref_box(t1));
 	}
 	t2 = (double) l1.payload.f;
@@ -5774,10 +5719,7 @@ static void* std_string$cut_at(vader_string_t s, vader_box_t at, vader_string_t 
 		l3 = vader_chk_add(i64, l3, l5);
 		l5 = (int64_t) vader_string_byte_len(s);
 		l6 = vader_string_byte_slice(s, l3, l5);
-		VADER_NEW(__Tuple_string_string_66940ed4, _a0_obj, 38u);
-		_a0_obj->f__0 = l4;
-		_a0_obj->f__1 = l6;
-		t0 = _a0_obj;
+		VADER_NEW(t0, __Tuple_string_string_66940ed4, 38u, new->f__0 = l4, new->f__1 = l6);
 		VADER_GC_RETURN(void*, t0);
 	}
 	{ VADER_GC_LEAVE(); return vader_box_obj(0u, NULL).payload.obj; }

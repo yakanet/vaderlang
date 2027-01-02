@@ -1037,9 +1037,7 @@ static void snippet$impl_method_forward_use(void) {
 	l0 = vader_buffer_new((size_t) 27);
 	l1 = 0;
 	l1 = std_core$write_string_at(l0, l1, 8u);
-	VADER_NEW(snippet$Counter, _a0_obj, 5u);
-	_a0_obj->f_n = 41;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Counter, 5u, new->f_n = 41);
 	t1 = snippet$run(t0);
 	l2 = (int64_t) (int32_t) t1;
 	l1 = std_core$write_int(l0, l1, l2);

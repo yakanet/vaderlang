@@ -212,7 +212,11 @@ write_statements :: fn(
             is CDirective           -> write_directive(out, statement.text)
             is CAssign              -> {
                 indent(out, depth)
-                write_assign(out, statement)
+                if statement.by_macro {
+                    write_macro_assign(out, statement, depth)
+                } else {
+                    write_assign(out, statement)
+                }
                 out.end_line()
             }
             is CExpressionStatement -> {
@@ -696,6 +700,38 @@ write_assign :: fn(out: CPrinter, node: CAssign) -> void {
     out.append(";")
 }
 
+// `MACRO(target, arguments);`, without indentation or newline ; past the line width, each
+// field the macro writes takes a line of its own.
+write_macro_assign :: fn(out: CPrinter, node: CAssign, depth: i32) -> void {
+    written :: node.value
+    if written !is CCall {
+        panic("c_ast: an assignment by macro holds no call")
+    }
+    call :: CCall { ...written, .arguments = [node.target, ...written.arguments] }
+    text :: text_of(call)
+    if fits(out, text, i64(depth) * out.layout.indent_columns) {
+        out.append(text)
+        out.append(";")
+        return
+    }
+    out.append(call.callee)
+    out.append("(")
+    for k in 0..<call.arguments.len() {
+        argument :: call.arguments[k]
+        if k > 0 {
+            out.append(",")
+            if argument is CDesignated {
+                out.end_line()
+                indent(out, depth + 1)
+            } else {
+                out.append(" ")
+            }
+        }
+        write_value(out, argument)
+    }
+    out.append(");")
+}
+
 // `type d1, d2 = v, d3[n] = { ... };`, without indentation or newline.
 write_declaration :: fn(out: CPrinter, node: CDeclaration, depth: i32) -> void {
     out.append(node.type)
@@ -1075,6 +1111,20 @@ assigned :: fn(name: string, value: string) -> CStatement = CAssign {
 // The slot `slot`, which the source does not name.
 slot_local :: fn(slot: i32) = CLocal { .slot, .name = "l${slot}" }
 
+// `VADER_NEW(l0, 2u, new->f_<field> = 1, new->f_b = 2);`.
+made_by_macro :: fn(field: string) -> CStatement = CAssign {
+    .target = slot_local(0),
+    .value = CCall {
+        .callee = "VADER_NEW",
+        .arguments = [
+            verbatim("2u"),
+            designated("new->f_${field}", number(1)),
+            designated("new->f_b", number(2)),
+        ],
+    },
+    .by_macro = true,
+}
+
 // `*out<index> = l<slot>`.
 store :: fn(index: i32, slot: i32) = CAssign {
     .target = verbatim("*out${index}"),
@@ -1258,6 +1308,23 @@ test_print_block_spells_a_compound_assignment :: fn() -> void {
     printer :: CPrinter { .layout = SPACED }
     printer.write_block(root, 0)
     assert_eq(printer.printed_text(), "n += 1;\n")
+}
+
+@test
+test_print_block_spells_an_assignment_by_macro :: fn() -> void {
+    long :: "a" * 90
+    root :: CBlock { .body = [made_by_macro("a"), made_by_macro(long)] }
+    printer :: CPrinter { .layout = SPACED }
+    printer.write_block(root, 0)
+    assert_eq(
+        printer.printed_text(),
+        """
+            VADER_NEW(l0, 2u, new->f_a = 1, new->f_b = 2);
+            VADER_NEW(l0, 2u,
+                new->f_${long} = 1,
+                new->f_b = 2);
+            """,
+    )
 }
 
 @test

@@ -118,10 +118,7 @@ static void* snippet$mk(void) {
 	void* t0 = NULL;
 	void* gc_roots[1] = { &t0 };
 	VADER_GC_ENTER(.nraw = 1u);
-	VADER_NEW(snippet$Budget, _a0_obj, 2u);
-	_a0_obj->f_retries = 3;
-	_a0_obj->f_label = 1u;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Budget, 2u, new->f_retries = 3, new->f_label = 1u);
 	VADER_GC_RETURN(void*, t0);
 }
 

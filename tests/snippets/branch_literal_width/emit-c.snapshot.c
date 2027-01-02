@@ -399,15 +399,11 @@ static int32_t snippet$main(void) {
 	std_console$println__string(t2);
 	l0 = vader_buffer_new((size_t) 41);
 	l2 = 0;
-	VADER_NEW(snippet$Probe, _a5_obj, 9u);
-	_a5_obj->f_flag = true;
-	t4 = _a5_obj;
+	VADER_NEW(t4, snippet$Probe, 9u, new->f_flag = true);
 	l6 = snippet$arithmetic(t4);
 	l2 = std_core$write_unsigned(l0, l2, l6);
 	l2 = std_core$write_string_at(l0, l2, 12u);
-	VADER_NEW(snippet$Probe, _a6_obj, 9u);
-	_a6_obj->f_flag = false;
-	t4 = _a6_obj;
+	VADER_NEW(t4, snippet$Probe, 9u, new->f_flag = false);
 	l6 = snippet$arithmetic(t4);
 	l2 = std_core$write_unsigned(l0, l2, l6);
 	l3 = std_core$finish_buffer(l0, l2);
@@ -417,9 +413,7 @@ static int32_t snippet$main(void) {
 	l2 = std_core$write_string_at(l0, l2, 15u);
 	l2 = std_core$write_string_at(l0, l2, l3);
 	l2 = std_core$write_string_at(l0, l2, 12u);
-	VADER_NEW(snippet$Wide, _a7_obj, 10u);
-	_a7_obj->f_n = (uint64_t) 3;
-	t4 = _a7_obj;
+	VADER_NEW(t4, snippet$Wide, 10u, new->f_n = (uint64_t) 3);
 	l6 = snippet$arithmetic(t4);
 	l2 = std_core$write_unsigned(l0, l2, l6);
 	t2 = std_core$finish_buffer(l0, l2);

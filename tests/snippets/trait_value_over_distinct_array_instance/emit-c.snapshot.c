@@ -899,46 +899,38 @@ static int32_t snippet$main(void) {
 	vader_array_t* _a0_arr = vader_array_new(9u, 1u, VADER_ARRAY_KIND_F64, 2u);
 	VADER_ARRAY_SLOT(double, _a0_arr, 0u) = (double) 2.5;
 	t0 = _a0_arr;
-	VADER_NEW(snippet$Box__snippet_Meters__, _a1_obj, 5u);
-	_a1_obj->f_value = t0;
-	l0 = _a1_obj;
-	vader_array_t* _a2_arr = vader_array_new(9u, 1u, VADER_ARRAY_KIND_F64, 2u);
-	VADER_ARRAY_SLOT(double, _a2_arr, 0u) = (double) 2.5;
+	VADER_NEW(l0, snippet$Box__snippet_Meters__, 5u, new->f_value = t0);
+	vader_array_t* _a1_arr = vader_array_new(9u, 1u, VADER_ARRAY_KIND_F64, 2u);
+	VADER_ARRAY_SLOT(double, _a1_arr, 0u) = (double) 2.5;
+	t0 = _a1_arr;
+	VADER_NEW(plain, snippet$Box__f64__, 6u, new->f_value = t0);
+	vader_array_t* _a2_arr = vader_array_new(10u, 2u, VADER_ARRAY_KIND_U8, 11u);
+	VADER_ARRAY_SLOT(uint8_t, _a2_arr, 1u) = (uint8_t) 1;
+	VADER_ARRAY_SLOT(uint8_t, _a2_arr, 0u) = (uint8_t) 0;
 	t0 = _a2_arr;
-	VADER_NEW(snippet$Box__f64__, _a3_obj, 6u);
-	_a3_obj->f_value = t0;
-	plain = _a3_obj;
-	vader_array_t* _a4_arr = vader_array_new(10u, 2u, VADER_ARRAY_KIND_U8, 11u);
-	VADER_ARRAY_SLOT(uint8_t, _a4_arr, 1u) = (uint8_t) 1;
-	VADER_ARRAY_SLOT(uint8_t, _a4_arr, 0u) = (uint8_t) 0;
-	t0 = _a4_arr;
-	VADER_NEW(snippet$Box__snippet_Color__, _a5_obj, 7u);
-	_a5_obj->f_value = t0;
-	colors = _a5_obj;
-	vader_array_t* _a6_arr = vader_array_new(10u, 1u, VADER_ARRAY_KIND_U8, 11u);
-	VADER_ARRAY_SLOT(uint8_t, _a6_arr, 0u) = (uint8_t) 7;
-	t0 = _a6_arr;
-	VADER_NEW(snippet$Box__u8__, _a7_obj, 8u);
-	_a7_obj->f_value = t0;
-	bytes = _a7_obj;
+	VADER_NEW(colors, snippet$Box__snippet_Color__, 7u, new->f_value = t0);
+	vader_array_t* _a3_arr = vader_array_new(10u, 1u, VADER_ARRAY_KIND_U8, 11u);
+	VADER_ARRAY_SLOT(uint8_t, _a3_arr, 0u) = (uint8_t) 7;
+	t0 = _a3_arr;
+	VADER_NEW(bytes, snippet$Box__u8__, 8u, new->f_value = t0);
 	l4 = snippet$Box$Shown$show__snippet_Meters__(l0);
 	l5 = snippet$Box$Shown$show__f64__(plain);
 	l6 = snippet$Box$Shown$show__snippet_Color__(colors);
 	l7 = snippet$Box$Shown$show__u8__(bytes);
 	t1 = concat_7(l4, 2u, l5, 2u, l6, 2u, l7);
 	std_console$println__string(t1);
-	vader_array_t* _a8_arr = vader_array_new(16u, 4u, VADER_ARRAY_KIND_BOXED, 17u);
-	vader_array_box_slots(_a8_arr->buf)[VADER_ARRAY_AT(_a8_arr, 3u)] = vader_ref_box(bytes);
-	vader_array_box_slots(_a8_arr->buf)[VADER_ARRAY_AT(_a8_arr, 2u)] = vader_ref_box(colors);
-	vader_array_box_slots(_a8_arr->buf)[VADER_ARRAY_AT(_a8_arr, 1u)] = vader_ref_box(plain);
-	vader_array_box_slots(_a8_arr->buf)[VADER_ARRAY_AT(_a8_arr, 0u)] = vader_ref_box(l0);
-	l0 = _a8_arr;
+	vader_array_t* _a4_arr = vader_array_new(16u, 4u, VADER_ARRAY_KIND_BOXED, 17u);
+	vader_array_box_slots(_a4_arr->buf)[VADER_ARRAY_AT(_a4_arr, 3u)] = vader_ref_box(bytes);
+	vader_array_box_slots(_a4_arr->buf)[VADER_ARRAY_AT(_a4_arr, 2u)] = vader_ref_box(colors);
+	vader_array_box_slots(_a4_arr->buf)[VADER_ARRAY_AT(_a4_arr, 1u)] = vader_ref_box(plain);
+	vader_array_box_slots(_a4_arr->buf)[VADER_ARRAY_AT(_a4_arr, 0u)] = vader_ref_box(l0);
+	l0 = _a4_arr;
 	l8 = vader_array_length(l0);
 	l9 = 0;
 	while (l9 < l8) {
-		VADER_ARRAY_BIND(_a9_slotarr, l0)
-		VADER_ARRAY_CHECK_INDEX(_a9_slotarr, l9)
-		t2 = vader_array_ref_load_box(_a9_slotarr->buf, VADER_ARRAY_AT(_a9_slotarr, l9));
+		VADER_ARRAY_BIND(_a5_slotarr, l0)
+		VADER_ARRAY_CHECK_INDEX(_a5_slotarr, l9)
+		t2 = vader_array_ref_load_box(_a5_slotarr->buf, VADER_ARRAY_AT(_a5_slotarr, l9));
 		t1 = snippet$Shown$show$$dispatch(t2);
 		std_console$println__string(t1);
 		l9 = l9 + 1;

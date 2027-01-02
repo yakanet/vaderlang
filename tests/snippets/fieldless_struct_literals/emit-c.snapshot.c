@@ -240,15 +240,12 @@ static int32_t snippet$main(void) {
 	l5 = std_core$write_int(l4, l5, l6);
 	t0 = std_core$finish_buffer(l4, l5);
 	std_console$println__string(t0);
-	VADER_NEW(snippet$Marker, _a0_obj, 12u);
-	l4 = _a0_obj;
+	VADER_NEW(l4, snippet$Marker, 12u);
 	l7 = vader_buffer_new((size_t) 19);
 	l5 = 0;
 	l5 = std_core$write_string_at(l7, l5, 4u);
-	VADER_NEW(snippet$Marker, _a1_obj, 12u);
-	l8 = _a1_obj;
-	VADER_NEW(snippet$Marker, _a2_obj, 12u);
-	l9 = _a2_obj;
+	VADER_NEW(l8, snippet$Marker, 12u);
+	VADER_NEW(l9, snippet$Marker, 12u);
 	l10 = snippet$same(l8, l9);
 	l5 = std_core$write_bool(l7, l5, l10);
 	t0 = std_core$finish_buffer(l7, l5);
@@ -263,31 +260,27 @@ static int32_t snippet$main(void) {
 	l4 = vader_buffer_new((size_t) 22);
 	l5 = 0;
 	l5 = std_core$write_string_at(l4, l5, 6u);
-	VADER_NEW(snippet$Marker, _a3_obj, 12u);
-	l7 = _a3_obj;
-	VADER_NEW(snippet$Other, _a4_obj, 13u);
-	l8 = _a4_obj;
+	VADER_NEW(l7, snippet$Marker, 12u);
+	VADER_NEW(l8, snippet$Other, 13u);
 	l10 = snippet$same(l7, l8);
 	l5 = std_core$write_bool(l4, l5, l10);
 	t0 = std_core$finish_buffer(l4, l5);
 	std_console$println__string(t0);
 	t1 = (void*) &vader_data_1;
-	VADER_ARRAY_BIND(_a5_slotarr, t1)
-	t1 = vader_array_ref_load_obj(_a5_slotarr->buf, VADER_ARRAY_AT(_a5_slotarr, 0));
+	VADER_ARRAY_BIND(_a0_slotarr, t1)
+	t1 = vader_array_ref_load_obj(_a0_slotarr->buf, VADER_ARRAY_AT(_a0_slotarr, 0));
 	l11 = snippet$tag_name(t1);
 	t1 = (void*) &vader_data_2;
-	VADER_ARRAY_BIND(_a6_slotarr, t1)
-	t1 = vader_array_ref_load_obj(_a6_slotarr->buf, VADER_ARRAY_AT(_a6_slotarr, 0));
+	VADER_ARRAY_BIND(_a1_slotarr, t1)
+	t1 = vader_array_ref_load_obj(_a1_slotarr->buf, VADER_ARRAY_AT(_a1_slotarr, 0));
 	l12 = snippet$tag_name(t1);
 	t0 = concat_4(7u, l11, 8u, l12);
 	std_console$println__string(t0);
 	l4 = vader_buffer_new((size_t) 27);
 	l5 = 0;
 	l5 = std_core$write_string_at(l4, l5, 9u);
-	VADER_NEW(snippet$Pin__i32, _a7_obj, 6u);
-	l7 = _a7_obj;
-	VADER_NEW(snippet$Pin__i32, _a8_obj, 6u);
-	l8 = _a8_obj;
+	VADER_NEW(l7, snippet$Pin__i32, 6u);
+	VADER_NEW(l8, snippet$Pin__i32, 6u);
 	l10 = snippet$same_pin(l7, l8);
 	l5 = std_core$write_bool(l4, l5, l10);
 	t0 = std_core$finish_buffer(l4, l5);

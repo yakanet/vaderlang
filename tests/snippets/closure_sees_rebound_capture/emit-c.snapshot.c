@@ -206,13 +206,9 @@ static int32_t snippet$reads_later(int32_t n) {
 	int32_t t1;
 	void* gc_roots[3] = { &n$1, &read, &t0 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 2u);
-	VADER_NEW($Cell_i32_2af2b319, _a0_obj, 20u);
-	_a0_obj->f_value = n;
-	t0 = _a0_obj;
+	VADER_NEW(t0, $Cell_i32_2af2b319, 20u, new->f_value = n);
 	n$1 = vader_ref_box(t0);
-	VADER_NEW(__lambda_env_snippet_1, _a1_obj, 4u);
-	_a1_obj->f_cap_0 = n$1;
-	read = _a1_obj;
+	VADER_NEW(read, __lambda_env_snippet_1, 4u, new->f_cap_0 = n$1);
 	l3 = vader_chk_add(i32, VADER_FIELD($Cell_i32_2af2b319, n$1.payload.obj, value), 10);
 	VADER_FIELD($Cell_i32_2af2b319, n$1.payload.obj, value) = l3;
 	t1 = __lambda_snippet_0(read);
@@ -225,17 +221,14 @@ static vader_box_t snippet$stepped(int32_t seed) {
 	void* t0 = NULL;
 	void* gc_roots[3] = { &l1, &l2, &t0 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 2u);
-	VADER_NEW($Cell_i32_2af2b319, _a0_obj, 20u);
-	_a0_obj->f_value = seed;
-	t0 = _a0_obj;
+	VADER_NEW(t0, $Cell_i32_2af2b319, 20u, new->f_value = seed);
 	l1 = vader_ref_box(t0);
 	l2 = vader_box_obj(0u, NULL).payload.obj;
-	VADER_NEW(snippet$$genstate_stepped, _a1_obj, 6u);
-	_a1_obj->f_s0 = l1;
-	_a1_obj->f_s1 = l2;
-	_a1_obj->f_s2 = 0;
-	_a1_obj->f_state = 6;
-	t0 = _a1_obj;
+	VADER_NEW(t0, snippet$$genstate_stepped, 6u,
+		new->f_s0 = l1,
+		new->f_s1 = l2,
+		new->f_s2 = 0,
+		new->f_state = 6);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 
@@ -257,13 +250,9 @@ static int32_t snippet$main(void) {
 	l1 = std_core$write_int(l0, l1, l2);
 	t1 = std_core$finish_buffer(l0, l1);
 	std_console$println__string(t1);
-	VADER_NEW($Cell_i32_2af2b319, _a0_obj, 20u);
-	_a0_obj->f_value = 0;
-	t2 = _a0_obj;
+	VADER_NEW(t2, $Cell_i32_2af2b319, 20u, new->f_value = 0);
 	l3 = vader_ref_box(t2);
-	VADER_NEW(__lambda_env_snippet_5, _a1_obj, 9u);
-	_a1_obj->f_cap_0 = l3;
-	l0 = _a1_obj;
+	VADER_NEW(l0, __lambda_env_snippet_5, 9u, new->f_cap_0 = l3);
 	__lambda_snippet_4(l0);
 	__lambda_snippet_4(l0);
 	l0 = vader_buffer_new((size_t) 26);
@@ -373,14 +362,13 @@ static vader_box_t snippet$$genstate_stepped$Iterator$next(void* self) {
 						t2 = vader_array_ref_load_obj(_a1_slotarr->buf, VADER_ARRAY_AT(_a1_slotarr, 0));
 						VADER_GC_RETURN(vader_box_t, vader_ref_box(t2));
 					}
-					VADER_NEW(__lambda_env_snippet_3, _a2_obj, 5u);
-					_a2_obj->f_cap_0 = VADER_FIELD(snippet$$genstate_stepped, self, s0);
-					t2 = _a2_obj;
-					vader_fn_t* _a3_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-					vader_obj_header_init(_a3_closure, 13u);
-					_a3_closure->code = (void*) &vader_fn_lift___lambda_snippet_2;
-					_a3_closure->env = t2;
-					l7 = _a3_closure;
+					VADER_NEW(t2, __lambda_env_snippet_3, 5u,
+						new->f_cap_0 = VADER_FIELD(snippet$$genstate_stepped, self, s0));
+					vader_fn_t* _a2_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+					vader_obj_header_init(_a2_closure, 13u);
+					_a2_closure->code = (void*) &vader_fn_lift___lambda_snippet_2;
+					_a2_closure->env = t2;
+					l7 = _a2_closure;
 					VADER_SATB_REF((vader_struct_snippet$$genstate_stepped_t*) self, VADER_FIELD(snippet$$genstate_stepped, self, s1));
 					VADER_FIELD(snippet$$genstate_stepped, self, s1) = l7;
 					VADER_WRITE_BARRIER((vader_struct_snippet$$genstate_stepped_t*) self);
@@ -415,13 +403,9 @@ static int32_t __lambda_snippet_6(int32_t n) {
 	int32_t t1;
 	void* gc_roots[3] = { &n$1, &read, &t0 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 2u);
-	VADER_NEW($Cell_i32_2af2b319, _a0_obj, 20u);
-	_a0_obj->f_value = n;
-	t0 = _a0_obj;
+	VADER_NEW(t0, $Cell_i32_2af2b319, 20u, new->f_value = n);
 	n$1 = vader_ref_box(t0);
-	VADER_NEW(__lambda_env_snippet_8, _a1_obj, 10u);
-	_a1_obj->f_cap_0 = n$1;
-	read = _a1_obj;
+	VADER_NEW(read, __lambda_env_snippet_8, 10u, new->f_cap_0 = n$1);
 	l3 = vader_chk_mul(i32, VADER_FIELD($Cell_i32_2af2b319, n$1.payload.obj, value), 2);
 	VADER_FIELD($Cell_i32_2af2b319, n$1.payload.obj, value) = l3;
 	t1 = __lambda_snippet_7(read);

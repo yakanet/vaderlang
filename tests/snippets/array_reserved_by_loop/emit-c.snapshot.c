@@ -641,9 +641,7 @@ static int32_t snippet$main(void) {
 	VADER_ARRAY_SLOT(int32_t, _a5_arr, 1u) = (int32_t) 4;
 	VADER_ARRAY_SLOT(int32_t, _a5_arr, 0u) = (int32_t) 3;
 	t2 = _a5_arr;
-	VADER_NEW(snippet$Bag, _a6_obj, 10u);
-	_a6_obj->f_items = t2;
-	t2 = _a6_obj;
+	VADER_NEW(t2, snippet$Bag, 10u, new->f_items = t2);
 	l1 = snippet$over_field(t2);
 	snippet$show(14u, l1);
 	l1 = vader_buffer_new((size_t) 27);

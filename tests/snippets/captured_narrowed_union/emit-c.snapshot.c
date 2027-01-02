@@ -176,14 +176,12 @@ static void* snippet$scale(vader_box_t p) {
 		t0 = (void*) &vader_fn_static___lambda_snippet_2;
 		VADER_GC_RETURN(void*, t0);
 	}
-	VADER_NEW(__lambda_env_snippet_1, _a0_obj, 6u);
-	_a0_obj->f_cap_0 = v;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 5u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_snippet_0;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __lambda_env_snippet_1, 6u, new->f_cap_0 = v);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 5u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_snippet_0;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -197,14 +195,12 @@ static void* snippet$corner(vader_box_t p) {
 		t0 = (void*) &vader_fn_static___lambda_snippet_5;
 		VADER_GC_RETURN(void*, t0);
 	}
-	VADER_NEW(__lambda_env_snippet_4, _a0_obj, 7u);
-	_a0_obj->f_cap_0 = v;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 5u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_snippet_3;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __lambda_env_snippet_4, 7u, new->f_cap_0 = v);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 5u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_snippet_3;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -214,18 +210,14 @@ static int32_t snippet$in_arm(vader_box_t p) {
 	void* gc_roots[2] = { &p, &t0 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 1u);
 	if (p.tag == 4u) {
-		VADER_NEW(__lambda_env_snippet_9, _a0_obj, 9u);
-		_a0_obj->f_cap_0 = p;
-		t0 = _a0_obj;
+		VADER_NEW(t0, __lambda_env_snippet_9, 9u, new->f_cap_0 = p);
 		t1 = __lambda_snippet_8(t0);
 		VADER_GC_RETURN(int32_t, t1);
 	}
 	if (p.tag != 3u) {
 		vader_unreachable("no arm matches");
 	}
-	VADER_NEW(__lambda_env_snippet_7, _a1_obj, 8u);
-	_a1_obj->f_cap_0 = p;
-	t0 = _a1_obj;
+	VADER_NEW(t0, __lambda_env_snippet_7, 8u, new->f_cap_0 = p);
 	t1 = __lambda_snippet_6(t0);
 	VADER_GC_RETURN(int32_t, t1);
 }
@@ -252,11 +244,19 @@ static int32_t snippet$main(void) {
 	std_console$println__string(t3);
 	l0 = vader_buffer_new((size_t) 20);
 	l1 = 0;
-	VADER_NEW(snippet$Point, _a1_obj, 4u);
-	_a1_obj->f_x = 1;
-	_a1_obj->f_y = 2;
-	t0 = _a1_obj;
+	VADER_NEW(t0, snippet$Point, 4u, new->f_x = 1, new->f_y = 2);
 	t4 = snippet$scale(vader_ref_box(t0));
+	vader_fn_t* _a1_fnobj = (vader_fn_t*) t4;
+	t1 = ((vader_fn_erased_sig_0_t) _a1_fnobj->code)(_a1_fnobj->env);
+	t2 = (int32_t) t1.payload.i;
+	l2 = (int64_t) (int32_t) t2;
+	l1 = std_core$write_int(l0, l1, l2);
+	t3 = std_core$finish_buffer(l0, l1);
+	std_console$println__string(t3);
+	l0 = vader_buffer_new((size_t) 20);
+	l1 = 0;
+	VADER_NEW(t0, snippet$Point, 4u, new->f_x = 3, new->f_y = 4);
+	t4 = snippet$corner(vader_ref_box(t0));
 	vader_fn_t* _a2_fnobj = (vader_fn_t*) t4;
 	t1 = ((vader_fn_erased_sig_0_t) _a2_fnobj->code)(_a2_fnobj->env);
 	t2 = (int32_t) t1.payload.i;
@@ -266,23 +266,9 @@ static int32_t snippet$main(void) {
 	std_console$println__string(t3);
 	l0 = vader_buffer_new((size_t) 20);
 	l1 = 0;
-	VADER_NEW(snippet$Point, _a3_obj, 4u);
-	_a3_obj->f_x = 3;
-	_a3_obj->f_y = 4;
-	t0 = _a3_obj;
-	t4 = snippet$corner(vader_ref_box(t0));
-	vader_fn_t* _a4_fnobj = (vader_fn_t*) t4;
-	t1 = ((vader_fn_erased_sig_0_t) _a4_fnobj->code)(_a4_fnobj->env);
-	t2 = (int32_t) t1.payload.i;
-	l2 = (int64_t) (int32_t) t2;
-	l1 = std_core$write_int(l0, l1, l2);
-	t3 = std_core$finish_buffer(l0, l1);
-	std_console$println__string(t3);
-	l0 = vader_buffer_new((size_t) 20);
-	l1 = 0;
 	t0 = snippet$corner(vader_box_i32(3u, 9));
-	vader_fn_t* _a5_fnobj = (vader_fn_t*) t0;
-	t1 = ((vader_fn_erased_sig_0_t) _a5_fnobj->code)(_a5_fnobj->env);
+	vader_fn_t* _a3_fnobj = (vader_fn_t*) t0;
+	t1 = ((vader_fn_erased_sig_0_t) _a3_fnobj->code)(_a3_fnobj->env);
 	t2 = (int32_t) t1.payload.i;
 	l2 = (int64_t) (int32_t) t2;
 	l1 = std_core$write_int(l0, l1, l2);
@@ -290,10 +276,7 @@ static int32_t snippet$main(void) {
 	std_console$println__string(t3);
 	l0 = vader_buffer_new((size_t) 41);
 	l1 = 0;
-	VADER_NEW(snippet$Point, _a6_obj, 4u);
-	_a6_obj->f_x = 5;
-	_a6_obj->f_y = 6;
-	t0 = _a6_obj;
+	VADER_NEW(t0, snippet$Point, 4u, new->f_x = 5, new->f_y = 6);
 	t2 = snippet$in_arm(vader_ref_box(t0));
 	l2 = (int64_t) (int32_t) t2;
 	l1 = std_core$write_int(l0, l1, l2);

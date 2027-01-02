@@ -157,11 +157,10 @@ static void* snippet$counter_new(int32_t start) {
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 1u);
 	handed = vader_host_snippet$counter_new$extern_import(start);
 	if (handed.tag != 0u) {
-		VADER_NEW(std_core$CResource, _a0_obj, 3u);
-		_a0_obj->f_address = handed;
-		_a0_obj->f_freed = false;
-		_a0_obj->f_lent = false;
-		t0 = _a0_obj;
+		VADER_NEW(t0, std_core$CResource, 3u,
+			new->f_address = handed,
+			new->f_freed = false,
+			new->f_lent = false);
 		VADER_GC_RETURN(void*, t0);
 	}
 	vader_host_std_core$Runtime$panic(1u);
@@ -176,11 +175,10 @@ static void* snippet$counter_shared(void) {
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 1u);
 	handed = vader_host_snippet$counter_shared$extern_import();
 	if (handed.tag != 0u) {
-		VADER_NEW(std_core$CResource, _a0_obj, 3u);
-		_a0_obj->f_address = handed;
-		_a0_obj->f_freed = false;
-		_a0_obj->f_lent = true;
-		t0 = _a0_obj;
+		VADER_NEW(t0, std_core$CResource, 3u,
+			new->f_address = handed,
+			new->f_freed = false,
+			new->f_lent = true);
 		VADER_GC_RETURN(void*, t0);
 	}
 	vader_host_std_core$Runtime$panic(2u);

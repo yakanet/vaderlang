@@ -38,9 +38,10 @@ emit_struct_new :: fn(s: FnState, op: Bc.StructNew) -> void {
         // Storage : a C local for the escape-proven stack variant, a GC heap
         // block otherwise. The popped field values live in ref temps that
         // the frame roots, so a GC during `vader_gc_alloc` can't strand them.
-        obj :: if op.stack {
+        name :: verbatim(struct_short_name(cname))
+        tag :: verbatim("${op.type_id}u")
+        made :: if op.stack {
             storage :: aux(s, "storage")
-            o :: aux(s, "obj")
             // A stack-allocated GC struct is off-arena, so the collector's
             // raw-root scan skips the object and never traces its pointer FIELDS,
             // leaving captured heap refs stale across a safepoint (the
@@ -53,25 +54,20 @@ emit_struct_new :: fn(s: FnState, op: Bc.StructNew) -> void {
             // (ADR 0003) : the frame decision raises a frame for any fn that has
             // stack storage, so this list is never orphaned.
             s.stack_storages.push(StackStorage { .cname, .storage })
-            declare(s, "${cname}*", o, address_of(verbatim(storage)))
-            init_object_header(s, o, op.type_id)
-            o
+            CCall {
+                .callee = "VADER_NEW_AT",
+                .arguments = [name, address_of(verbatim(storage)), tag],
+            }
         } else {
-            o :: aux(s, "obj")
-            evaluate(s, call("VADER_NEW", [
-                verbatim(struct_short_name(cname)),
-                verbatim(o),
-                verbatim("${op.type_id}u"),
-            ]))
-            o
+            CCall { .callee = "VADER_NEW", .arguments = [name, tag] }
         }
         for i in 0..<n {
             f :: t.fields[i]
             if val_type_of_field(s.ctx.module.types, f.type_index) != .Void {
-                assign(s, verbatim("${obj}->${field_c_name(f.name)}"), field_vals[i])
+                made.arguments.push(designated("new->${field_c_name(f.name)}", field_vals[i]))
             }
         }
-        push_object(s, verbatim(obj))
+        push_made(s, made)
     } else {
         // Say what the slot ACTUALLY holds, not just that it is wrong. A
         // `struct.new` whose type index is not a struct means the module's type

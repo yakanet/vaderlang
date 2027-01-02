@@ -329,10 +329,7 @@ static void snippet$intrinsic_field_access(void) {
 	vader_string_t t1 = 0;
 	void* gc_roots[4] = { &u, &l3, &l1, &t1 };
 	VADER_GC_ENTER(.nraw = 2u, .natoms = 2u);
-	VADER_NEW(snippet$User, _a0_obj, 2u);
-	_a0_obj->f_name = 14u;
-	_a0_obj->f_age = 30;
-	u = _a0_obj;
+	VADER_NEW(u, snippet$User, 2u, new->f_name = 14u, new->f_age = 30);
 	l1 = VADER_FIELD(snippet$User, u, name);
 	l2 = (int64_t) vader_string_byte_len(l1);
 	l3 = vader_buffer_new((size_t) (31 + l2));

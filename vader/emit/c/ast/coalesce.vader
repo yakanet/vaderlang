@@ -112,7 +112,8 @@ TemporaryUsage :: struct {
     uses: i32[*]
     first: i32[*]
     last: i32[*]
-    /// The position of the statement being scanned.
+    /// The position of the statement being scanned ; an assignment by macro takes two, its
+    /// reads then its write.
     position: i32 = -1
 }
 
@@ -124,8 +125,13 @@ scan_statements :: fn(statements: CStatement[], usage: TemporaryUsage) -> void {
         match statement {
             is CDirective           -> {}
             is CAssign              -> {
-                scan_expression(statement.target, usage)
                 scan_expression(statement.value, usage)
+                // The macro reads all its arguments before it writes the target, which may
+                // then take the slot of one of them.
+                if statement.by_macro {
+                    usage.position += 1
+                }
+                scan_expression(statement.target, usage)
             }
             is CExpressionStatement -> scan_expression(statement.expression, usage)
             is CMacroStatement      -> scan_expression(statement.call, usage)
@@ -317,7 +323,7 @@ fused_copy :: fn(definition: CStatement, copy: CStatement, usage: TemporaryUsage
         return null
     }
     usage.first[temporary.id] = -1
-    return CAssign { .target = copy.target, .value = definition.value }
+    return CAssign { ...definition, .target = copy.target }
 }
 
 // ---- tests ----------------------------------------------------------------
@@ -357,6 +363,27 @@ printed :: fn(block: CBlock) -> string {
     printer :: CPrinter { .layout = SPACED }
     printer.write_block(block, 0)
     return printer.printed_text()
+}
+
+@test
+test_coalesce_writes_by_macro_over_an_argument :: fn() -> void {
+    b :: test_body(2, .Ref)
+    t0 :: b.temporaries[0]
+    t1 :: b.temporaries[1]
+    made :: CCall { .callee = "VADER_NEW", .arguments = [designated("new->f_x", t0)] }
+    b.root.body.push_all(
+        [
+            set(t0, verbatim("x")),
+            CAssign {
+                .target = t1,
+                .value = made,
+                .by_macro = true,
+            },
+            use(t1),
+        ],
+    )
+    coalesce_temporaries(b.root, b.temporaries)
+    assert_eq(printed(b.root), "t0 = x;\nVADER_NEW(t0, new->f_x = t0);\nuse(t0);\n")
 }
 
 @test

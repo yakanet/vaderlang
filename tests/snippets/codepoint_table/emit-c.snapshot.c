@@ -352,9 +352,7 @@ static int32_t snippet$main(void) {
 		}
 	}
 	l10 = (uint32_t) (uint32_t) l8;
-	VADER_NEW(snippet$Boxed, _a2_obj, 7u);
-	_a2_obj->f_code = (uint8_t) 33;
-	l0 = _a2_obj;
+	VADER_NEW(l0, snippet$Boxed, 7u, new->f_code = (uint8_t) 33);
 	if (l7 > 55295) {
 		if (l7 < 57344) {
 			or_res = true;
@@ -387,8 +385,8 @@ static int32_t snippet$main(void) {
 	l1 = std_core$write_int(l0, l1, l3);
 	t1 = std_core$finish_buffer(l0, l1);
 	std_console$println__string(t1);
-	vader_array_t* _a3_arr = vader_array_new(17u, 0u, VADER_ARRAY_KIND_BOXED, 3u);
-	l0 = _a3_arr;
+	vader_array_t* _a2_arr = vader_array_new(17u, 0u, VADER_ARRAY_KIND_BOXED, 3u);
+	l0 = _a2_arr;
 	l10 = 55294u;
 	while (l10 <= 57345u) {
 		if ((int32_t) (uint32_t) l10 == 55296) {
@@ -404,15 +402,14 @@ static int32_t snippet$main(void) {
 	l4 = std_string$join(l0, 6u);
 	t1 = concat_2(8u, l4);
 	std_console$println__string(t1);
-	vader_array_t* _a4_arr = vader_array_new(17u, 0u, VADER_ARRAY_KIND_BOXED, 3u);
-	l0 = _a4_arr;
-	VADER_NEW(std_core$Range__char, _a5_obj, 9u);
-	_a5_obj->f_start = 55294u;
-	_a5_obj->f_end = 57345u;
-	_a5_obj->f_inclusive = false;
-	_a5_obj->f_done = false;
-	_a5_obj->f_cursor = 55294u;
-	l12 = _a5_obj;
+	vader_array_t* _a3_arr = vader_array_new(17u, 0u, VADER_ARRAY_KIND_BOXED, 3u);
+	l0 = _a3_arr;
+	VADER_NEW(l12, std_core$Range__char, 9u,
+		new->f_start = 55294u,
+		new->f_end = 57345u,
+		new->f_inclusive = false,
+		new->f_done = false,
+		new->f_cursor = 55294u);
 	for (;;) {
 		l13 = std_core$Range$Iterator$next__char(l12);
 		if (l13.tag != 11u) {
@@ -450,8 +447,8 @@ static int32_t snippet$main(void) {
 	t1 = std_core$finish_buffer(l0, l1);
 	std_console$println__string(t1);
 	l10 = 57344u;
-	vader_array_t* _a6_arr = vader_array_new(17u, 0u, VADER_ARRAY_KIND_BOXED, 3u);
-	l0 = _a6_arr;
+	vader_array_t* _a4_arr = vader_array_new(17u, 0u, VADER_ARRAY_KIND_BOXED, 3u);
+	l0 = _a4_arr;
 	l11 = 55294u;
 	while (l11 <= 57345u) {
 		if ((int32_t) (uint32_t) l11 == 55296) {
@@ -480,8 +477,8 @@ static int32_t snippet$main(void) {
 	l4 = std_string$join(l0, 6u);
 	t1 = concat_2(11u, l4);
 	std_console$println__string(t1);
-	vader_array_t* _a7_arr = vader_array_new(17u, 0u, VADER_ARRAY_KIND_BOXED, 3u);
-	l0 = _a7_arr;
+	vader_array_t* _a5_arr = vader_array_new(17u, 0u, VADER_ARRAY_KIND_BOXED, 3u);
+	l0 = _a5_arr;
 	l10 = 97u;
 	while (l10 <= 101u) {
 		l4 = std_core$char$Display$to_string(l10);
@@ -869,18 +866,16 @@ static vader_string_t std_string$join(void* parts, vader_string_t sep) {
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 3u, .natoms = 3u);
 	vader_array_t* _a0_arr = vader_array_new(17u, 0u, VADER_ARRAY_KIND_BOXED, 3u);
 	t0 = _a0_arr;
-	VADER_NEW(std_string__builder$StringBuilder, _a1_obj, 18u);
-	_a1_obj->f_parts = t0;
-	sb = _a1_obj;
+	VADER_NEW(sb, std_string__builder$StringBuilder, 18u, new->f_parts = t0);
 	i = 0;
 	l4 = vader_array_length(parts);
 	while (i < l4) {
 		if (i > 0) {
 			std_string__builder$append(sb, sep);
 		}
-		VADER_ARRAY_BIND(_a2_slotarr, parts)
-		VADER_ARRAY_CHECK_INDEX(_a2_slotarr, i)
-		t1 = vader_array_box_slots(_a2_slotarr->buf)[VADER_ARRAY_AT(_a2_slotarr, i)];
+		VADER_ARRAY_BIND(_a1_slotarr, parts)
+		VADER_ARRAY_CHECK_INDEX(_a1_slotarr, i)
+		t1 = vader_array_box_slots(_a1_slotarr->buf)[VADER_ARRAY_AT(_a1_slotarr, i)];
 		l5 = t1.payload.s;
 		std_string__builder$append(sb, l5);
 		i = i + 1;

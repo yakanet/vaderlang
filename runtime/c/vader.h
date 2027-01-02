@@ -1885,12 +1885,19 @@ vader_box_t vader_deep_copy_box(vader_box_t value);
 /* The field `name` of `object`, a struct `S` under its Vader name, as an lvalue. */
 #define VADER_FIELD(S, object, name) (((vader_struct_##S##_t*) (object))->f_##name)
 
-/* Declare `object`, a new heap struct `S` whose type index is `tag`. Its fields are
- * not written yet: nothing may collect before they are. */
-#define VADER_NEW(S, object, tag)                                                \
-    vader_struct_##S##_t* object =                                               \
-        (vader_struct_##S##_t*) vader_gc_alloc(sizeof(vader_struct_##S##_t));    \
-    vader_obj_header_init(object, tag)
+/* Put in `slot` the struct `S` made at `place`, whose type index is `tag`. What follows
+ * writes its fields, `new->f_x = 1`, and may not collect: the object holds no value yet. */
+#define VADER_NEW_AT(slot, S, place, tag, ...)                                   \
+    {                                                                            \
+        vader_struct_##S##_t* new = (vader_struct_##S##_t*) (place);             \
+        vader_obj_header_init(new, tag);                                         \
+        __VA_ARGS__;                                                             \
+        slot = new;                                                              \
+    }
+
+/* `VADER_NEW_AT` on the heap. */
+#define VADER_NEW(slot, S, tag, ...)                                             \
+    VADER_NEW_AT(slot, S, vader_gc_alloc(sizeof(vader_struct_##S##_t)), tag, __VA_ARGS__)
 
 /* Declare `header`, the array header behind the reference `array`, its buffer
  * checked in a debug build. */

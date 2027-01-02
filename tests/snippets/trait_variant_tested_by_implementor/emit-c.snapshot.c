@@ -191,17 +191,13 @@ static vader_box_t snippet$found(int32_t n) {
 	void* gc_roots[1] = { &t0 };
 	VADER_GC_ENTER(.nraw = 1u);
 	if (n == 0) {
-		VADER_NEW(snippet$MyErr, _a0_obj, 2u);
-		_a0_obj->f_m = 6u;
-		t0 = _a0_obj;
+		VADER_NEW(t0, snippet$MyErr, 2u, new->f_m = 6u);
 		VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 	}
 	if (n != 1) {
 		{ VADER_GC_LEAVE(); return vader_box_obj(0u, NULL); }
 	}
-	VADER_NEW(snippet$Other, _a1_obj, 4u);
-	_a1_obj->f_n = 1;
-	t0 = _a1_obj;
+	VADER_NEW(t0, snippet$Other, 4u, new->f_n = 1);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 
@@ -236,13 +232,9 @@ static int32_t snippet$main(void) {
 	vader_string_t t1 = 0;
 	void* gc_roots[6] = { &t0, &l0, &l1, &l2, &l3, &t1 };
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 5u);
-	VADER_NEW(snippet$MyErr, _a0_obj, 2u);
-	_a0_obj->f_m = 6u;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$MyErr, 2u, new->f_m = 6u);
 	l0 = snippet$describe(vader_ref_box(t0));
-	VADER_NEW(snippet$Other, _a1_obj, 4u);
-	_a1_obj->f_n = 1;
-	t0 = _a1_obj;
+	VADER_NEW(t0, snippet$Other, 4u, new->f_n = 1);
 	l1 = snippet$describe(vader_ref_box(t0));
 	t1 = concat_3(l0, 8u, l1);
 	std_console$println__string(t1);
@@ -250,13 +242,9 @@ static int32_t snippet$main(void) {
 	l1 = snippet$describe(vader_box_i32(7u, 3));
 	t1 = concat_3(l0, 8u, l1);
 	std_console$println__string(t1);
-	VADER_NEW(snippet$MyErr, _a2_obj, 2u);
-	_a2_obj->f_m = 6u;
-	t0 = _a2_obj;
+	VADER_NEW(t0, snippet$MyErr, 2u, new->f_m = 6u);
 	l0 = snippet$arm(vader_ref_box(t0));
-	VADER_NEW(snippet$Other, _a3_obj, 4u);
-	_a3_obj->f_n = 1;
-	t0 = _a3_obj;
+	VADER_NEW(t0, snippet$Other, 4u, new->f_n = 1);
 	l1 = snippet$arm(vader_ref_box(t0));
 	l2 = snippet$arm(vader_box_string(3u, 9u));
 	l3 = snippet$arm(vader_box_obj(0u, NULL));

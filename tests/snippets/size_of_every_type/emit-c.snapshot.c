@@ -711,44 +711,38 @@ static int32_t snippet$main(void) {
 	t0 = std_core$finish_buffer(l0, l1);
 	std_console$println__string(t0);
 	l3 = (float) (double) 1.5;
-	VADER_NEW(snippet$Point, _a0_obj, 4u);
-	_a0_obj->f_x = 11;
-	l0 = _a0_obj;
-	vader_array_t* _a1_arr = vader_array_new(20u, 1u, VADER_ARRAY_KIND_I32, 2u);
-	VADER_ARRAY_SLOT(int32_t, _a1_arr, 0u) = (int32_t) 12;
-	l4 = _a1_arr;
-	VADER_NEW(__Tuple_i32_string_d0b3dcb6, _a2_obj, 21u);
-	_a2_obj->f__0 = 13;
-	_a2_obj->f__1 = 58u;
-	l5 = _a2_obj;
+	VADER_NEW(l0, snippet$Point, 4u, new->f_x = 11);
+	vader_array_t* _a0_arr = vader_array_new(20u, 1u, VADER_ARRAY_KIND_I32, 2u);
+	VADER_ARRAY_SLOT(int32_t, _a0_arr, 0u) = (int32_t) 12;
+	l4 = _a0_arr;
+	VADER_NEW(l5, __Tuple_i32_string_d0b3dcb6, 21u, new->f__0 = 13, new->f__1 = 58u);
 	l6 = (void*) &vader_fn_static___lambda_snippet_0;
-	VADER_NEW(snippet$Every, _a3_obj, 5u);
-	_a3_obj->f_f_i8 = (int8_t) 1;
-	_a3_obj->f_f_i16 = (int16_t) 2;
-	_a3_obj->f_f_i32 = 3;
-	_a3_obj->f_f_i64 = 4;
-	_a3_obj->f_f_u8 = (uint8_t) 5;
-	_a3_obj->f_f_u16 = (uint16_t) 6;
-	_a3_obj->f_f_u32 = (uint32_t) 7;
-	_a3_obj->f_f_u64 = (uint64_t) 8;
-	_a3_obj->f_f_f32 = l3;
-	_a3_obj->f_f_f64 = 2.5;
-	_a3_obj->f_f_bool = true;
-	_a3_obj->f_f_char = 99u;
-	_a3_obj->f_f_string = 57u;
-	_a3_obj->f_f_pointer = vader_box_obj(0u, NULL);
-	_a3_obj->f_f_hour = (uint8_t) 9;
-	_a3_obj->f_f_color = (uint8_t) 1;
-	_a3_obj->f_f_wide = (uint16_t) 1;
-	_a3_obj->f_f_meters = 10;
-	_a3_obj->f_f_point = l0;
-	_a3_obj->f_f_array = l4;
-	_a3_obj->f_f_pair = l5;
-	_a3_obj->f_f_fn = l6;
-	_a3_obj->f_f_either = vader_box_i32(2u, 14);
-	_a3_obj->f_f_maybe = vader_box_obj(0u, NULL).payload.obj;
-	_a3_obj->f_f_display = vader_box_i32(2u, 15);
-	l0 = _a3_obj;
+	VADER_NEW(l0, snippet$Every, 5u,
+		new->f_f_i8 = (int8_t) 1,
+		new->f_f_i16 = (int16_t) 2,
+		new->f_f_i32 = 3,
+		new->f_f_i64 = 4,
+		new->f_f_u8 = (uint8_t) 5,
+		new->f_f_u16 = (uint16_t) 6,
+		new->f_f_u32 = (uint32_t) 7,
+		new->f_f_u64 = (uint64_t) 8,
+		new->f_f_f32 = l3,
+		new->f_f_f64 = 2.5,
+		new->f_f_bool = true,
+		new->f_f_char = 99u,
+		new->f_f_string = 57u,
+		new->f_f_pointer = vader_box_obj(0u, NULL),
+		new->f_f_hour = (uint8_t) 9,
+		new->f_f_color = (uint8_t) 1,
+		new->f_f_wide = (uint16_t) 1,
+		new->f_f_meters = 10,
+		new->f_f_point = l0,
+		new->f_f_array = l4,
+		new->f_f_pair = l5,
+		new->f_f_fn = l6,
+		new->f_f_either = vader_box_i32(2u, 14),
+		new->f_f_maybe = vader_box_obj(0u, NULL).payload.obj,
+		new->f_f_display = vader_box_i32(2u, 15));
 	l4 = vader_buffer_new((size_t) 47);
 	l1 = 0;
 	l1 = std_core$write_string_at(l4, l1, 59u);
@@ -758,8 +752,8 @@ static int32_t snippet$main(void) {
 	l1 = std_core$write_string_at(l4, l1, 32u);
 	l5 = VADER_FIELD(snippet$Every, l0, f_fn);
 	t2 = VADER_FIELD(snippet$Point, VADER_FIELD(snippet$Every, l0, f_point), x);
-	vader_fn_t* _a4_fnobj = (vader_fn_t*) l5;
-	t3 = ((vader_fn_erased_sig_1_t) _a4_fnobj->code)(_a4_fnobj->env, vader_box_i32(2u, t2));
+	vader_fn_t* _a1_fnobj = (vader_fn_t*) l5;
+	t3 = ((vader_fn_erased_sig_1_t) _a1_fnobj->code)(_a1_fnobj->env, vader_box_i32(2u, t2));
 	t2 = (int32_t) t3.payload.i;
 	l7 = (int64_t) (int32_t) t2;
 	l1 = std_core$write_int(l4, l1, l7);

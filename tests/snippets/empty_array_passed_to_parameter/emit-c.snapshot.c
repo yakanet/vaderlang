@@ -218,18 +218,16 @@ static int32_t snippet$main(void) {
 	snippet$append_word(l0, 9);
 	vader_array_t* _a7_arr = vader_array_new(3u, 0u, VADER_ARRAY_KIND_U8, 4u);
 	l2 = _a7_arr;
-	VADER_NEW(snippet$Holder, _a8_obj, 10u);
-	_a8_obj->f_bytes = l2;
-	t0 = _a8_obj;
+	VADER_NEW(t0, snippet$Holder, 10u, new->f_bytes = l2);
 	snippet$append_word(VADER_FIELD(snippet$Holder, t0, bytes), 10);
-	vader_array_t* _a9_arr = vader_array_new(3u, 0u, VADER_ARRAY_KIND_U8, 4u);
-	element = _a9_arr;
-	vader_array_t* _a10_arr = vader_array_new(15u, 1u, VADER_ARRAY_KIND_REF, 3u);
-	VADER_ARRAY_SLOT(void*, _a10_arr, 0u) = element;
-	t0 = _a10_arr;
-	VADER_ARRAY_BIND(_a11_slotarr, t0)
-	VADER_ARRAY_CHECK_INDEX(_a11_slotarr, 0)
-	t0 = vader_array_ref_load_obj(_a11_slotarr->buf, VADER_ARRAY_AT(_a11_slotarr, 0));
+	vader_array_t* _a8_arr = vader_array_new(3u, 0u, VADER_ARRAY_KIND_U8, 4u);
+	element = _a8_arr;
+	vader_array_t* _a9_arr = vader_array_new(15u, 1u, VADER_ARRAY_KIND_REF, 3u);
+	VADER_ARRAY_SLOT(void*, _a9_arr, 0u) = element;
+	t0 = _a9_arr;
+	VADER_ARRAY_BIND(_a10_slotarr, t0)
+	VADER_ARRAY_CHECK_INDEX(_a10_slotarr, 0)
+	t0 = vader_array_ref_load_obj(_a10_slotarr->buf, VADER_ARRAY_AT(_a10_slotarr, 0));
 	snippet$append_word(t0, 11);
 	returned = snippet$made();
 	snippet$append_word(returned, 13);

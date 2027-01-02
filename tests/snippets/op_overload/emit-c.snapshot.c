@@ -146,10 +146,7 @@ static void* snippet$Vec$std_core$Add$add(void* self, void* other) {
 	l3 = VADER_FIELD(snippet$Vec, self, y);
 	l4 = VADER_FIELD(snippet$Vec, other, y);
 	l3 = vader_chk_add(i32, l3, l4);
-	VADER_NEW(snippet$Vec, _a0_obj, 2u);
-	_a0_obj->f_x = l2;
-	_a0_obj->f_y = l3;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Vec, 2u, new->f_x = l2, new->f_y = l3);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -164,10 +161,7 @@ static void* snippet$Vec$std_core$Sub$sub(void* self, void* other) {
 	l3 = VADER_FIELD(snippet$Vec, self, y);
 	l4 = VADER_FIELD(snippet$Vec, other, y);
 	l3 = vader_chk_sub(i32, l3, l4);
-	VADER_NEW(snippet$Vec, _a0_obj, 2u);
-	_a0_obj->f_x = l2;
-	_a0_obj->f_y = l3;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Vec, 2u, new->f_x = l2, new->f_y = l3);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -182,10 +176,7 @@ static void* snippet$Vec$std_core$Mul$mul(void* self, void* other) {
 	l3 = VADER_FIELD(snippet$Vec, self, y);
 	l4 = VADER_FIELD(snippet$Vec, other, y);
 	l3 = vader_chk_mul(i32, l3, l4);
-	VADER_NEW(snippet$Vec, _a0_obj, 2u);
-	_a0_obj->f_x = l2;
-	_a0_obj->f_y = l3;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Vec, 2u, new->f_x = l2, new->f_y = l3);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -200,10 +191,7 @@ static void* snippet$Vec$std_core$Div$div(void* self, void* other) {
 	l3 = VADER_FIELD(snippet$Vec, self, y);
 	l4 = VADER_FIELD(snippet$Vec, other, y);
 	l3 = vader_div_i32(l3, l4);
-	VADER_NEW(snippet$Vec, _a0_obj, 2u);
-	_a0_obj->f_x = l2;
-	_a0_obj->f_y = l3;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Vec, 2u, new->f_x = l2, new->f_y = l3);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -218,10 +206,7 @@ static void* snippet$Vec$std_core$Rem$rem(void* self, void* other) {
 	l3 = VADER_FIELD(snippet$Vec, self, y);
 	l4 = VADER_FIELD(snippet$Vec, other, y);
 	l3 = vader_mod_i32(l3, l4);
-	VADER_NEW(snippet$Vec, _a0_obj, 2u);
-	_a0_obj->f_x = l2;
-	_a0_obj->f_y = l3;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Vec, 2u, new->f_x = l2, new->f_y = l3);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -256,14 +241,8 @@ static int32_t snippet$main(void) {
 	bool t2;
 	void* gc_roots[7] = { &l0, &l1, &l2, &l3, &m, &q, &t1 };
 	VADER_GC_ENTER(.nraw = 6u, .natoms = 1u);
-	VADER_NEW(snippet$Vec, _a0_obj, 2u);
-	_a0_obj->f_x = 10;
-	_a0_obj->f_y = 20;
-	l0 = _a0_obj;
-	VADER_NEW(snippet$Vec, _a1_obj, 2u);
-	_a1_obj->f_x = 3;
-	_a1_obj->f_y = 4;
-	l1 = _a1_obj;
+	VADER_NEW(l0, snippet$Vec, 2u, new->f_x = 10, new->f_y = 20);
+	VADER_NEW(l1, snippet$Vec, 2u, new->f_x = 3, new->f_y = 4);
 	l2 = snippet$Vec$std_core$Add$add(l0, l1);
 	l3 = snippet$Vec$std_core$Sub$sub(l0, l1);
 	m = snippet$Vec$std_core$Mul$mul(l0, l1);
@@ -327,34 +306,16 @@ static int32_t snippet$main(void) {
 	l6 = std_core$write_int(l0, l6, l7);
 	t1 = std_core$finish_buffer(l0, l6);
 	std_console$println__string(t1);
-	VADER_NEW(snippet$Vec, _a2_obj, 2u);
-	_a2_obj->f_x = 1;
-	_a2_obj->f_y = 2;
-	l0 = _a2_obj;
-	VADER_NEW(snippet$Vec, _a3_obj, 2u);
-	_a3_obj->f_x = 10;
-	_a3_obj->f_y = 20;
-	l1 = _a3_obj;
+	VADER_NEW(l0, snippet$Vec, 2u, new->f_x = 1, new->f_y = 2);
+	VADER_NEW(l1, snippet$Vec, 2u, new->f_x = 10, new->f_y = 20);
 	l0 = snippet$Vec$std_core$Add$add(l0, l1);
-	VADER_NEW(snippet$Vec, _a4_obj, 2u);
-	_a4_obj->f_x = 1;
-	_a4_obj->f_y = 1;
-	l1 = _a4_obj;
+	VADER_NEW(l1, snippet$Vec, 2u, new->f_x = 1, new->f_y = 1);
 	l0 = snippet$Vec$std_core$Sub$sub(l0, l1);
-	VADER_NEW(snippet$Vec, _a5_obj, 2u);
-	_a5_obj->f_x = 3;
-	_a5_obj->f_y = 2;
-	l1 = _a5_obj;
+	VADER_NEW(l1, snippet$Vec, 2u, new->f_x = 3, new->f_y = 2);
 	l0 = snippet$Vec$std_core$Mul$mul(l0, l1);
-	VADER_NEW(snippet$Vec, _a6_obj, 2u);
-	_a6_obj->f_x = 2;
-	_a6_obj->f_y = 3;
-	l1 = _a6_obj;
+	VADER_NEW(l1, snippet$Vec, 2u, new->f_x = 2, new->f_y = 3);
 	l0 = snippet$Vec$std_core$Div$div(l0, l1);
-	VADER_NEW(snippet$Vec, _a7_obj, 2u);
-	_a7_obj->f_x = 4;
-	_a7_obj->f_y = 5;
-	l1 = _a7_obj;
+	VADER_NEW(l1, snippet$Vec, 2u, new->f_x = 4, new->f_y = 5);
 	l0 = snippet$Vec$std_core$Rem$rem(l0, l1);
 	l1 = vader_buffer_new((size_t) 62);
 	l6 = 0;
@@ -369,15 +330,9 @@ static int32_t snippet$main(void) {
 	l6 = std_core$write_string_at(l1, l6, 7u);
 	t1 = std_core$finish_buffer(l1, l6);
 	std_console$println__string(t1);
-	VADER_NEW(snippet$Money, _a8_obj, 3u);
-	_a8_obj->f_amount = 100;
-	l0 = _a8_obj;
-	VADER_NEW(snippet$Money, _a9_obj, 3u);
-	_a9_obj->f_amount = 100;
-	l1 = _a9_obj;
-	VADER_NEW(snippet$Money, _a10_obj, 3u);
-	_a10_obj->f_amount = 200;
-	l2 = _a10_obj;
+	VADER_NEW(l0, snippet$Money, 3u, new->f_amount = 100);
+	VADER_NEW(l1, snippet$Money, 3u, new->f_amount = 100);
+	VADER_NEW(l2, snippet$Money, 3u, new->f_amount = 200);
 	l3 = vader_buffer_new((size_t) 42);
 	l6 = 0;
 	l6 = std_core$write_string_at(l3, l6, 10u);

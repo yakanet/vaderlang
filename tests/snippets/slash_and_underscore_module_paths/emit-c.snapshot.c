@@ -167,9 +167,7 @@ static int32_t snippet$main(void) {
 	vader_string_t t0 = 0;
 	void* gc_roots[2] = { &badge, &t0 };
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 1u);
-	VADER_NEW(snippet$Badge, _a0_obj, 2u);
-	_a0_obj->f_name = 4u;
-	badge = _a0_obj;
+	VADER_NEW(badge, snippet$Badge, 2u, new->f_name = 4u);
 	t0 = snippet$via_slash(vader_ref_box(badge));
 	std_console$println__string(t0);
 	t0 = snippet$via_underscore(vader_ref_box(badge));

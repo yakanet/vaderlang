@@ -697,13 +697,12 @@ static void snippet$string_hash_is_the_same_on_every_target(void) {
 		l5 = 0;
 		l5 = std_core$write_int(l4, l5, n);
 		l5 = std_core$write_string_at(l4, l5, 50u);
-		VADER_NEW(std_core$Range__i64, _a1_obj, 6u);
-		_a1_obj->f_start = 0;
-		_a1_obj->f_end = n;
-		_a1_obj->f_inclusive = false;
-		_a1_obj->f_done = false;
-		_a1_obj->f_cursor = 0;
-		l6 = _a1_obj;
+		VADER_NEW(l6, std_core$Range__i64, 6u,
+			new->f_start = 0,
+			new->f_end = n,
+			new->f_inclusive = false,
+			new->f_done = false,
+			new->f_cursor = 0);
 		t0 = std_core$string$Index$at$1(51u, l6);
 		l7 = (uint64_t) vader_string_hash(t0);
 		l5 = std_core$write_unsigned(l4, l5, l7);
@@ -813,31 +812,28 @@ static void snippet$string_index_invalid_utf8(void) {
 		break;
 	}
 	std_console$println__i64(l1);
-	VADER_NEW(std_core$Range__i64, _a1_obj, 6u);
-	_a1_obj->f_start = 1;
-	_a1_obj->f_end = 3;
-	_a1_obj->f_inclusive = false;
-	_a1_obj->f_done = false;
-	_a1_obj->f_cursor = 1;
-	l9 = _a1_obj;
+	VADER_NEW(l9, std_core$Range__i64, 6u,
+		new->f_start = 1,
+		new->f_end = 3,
+		new->f_inclusive = false,
+		new->f_done = false,
+		new->f_cursor = 1);
 	t4 = std_core$string$Index$at$1(s, l9);
 	std_console$println__i64((int64_t) vader_string_byte_len(t4));
-	VADER_NEW(std_core$Range__i64, _a2_obj, 6u);
-	_a2_obj->f_start = 2;
-	_a2_obj->f_end = 10;
-	_a2_obj->f_inclusive = false;
-	_a2_obj->f_done = false;
-	_a2_obj->f_cursor = 2;
-	l9 = _a2_obj;
+	VADER_NEW(l9, std_core$Range__i64, 6u,
+		new->f_start = 2,
+		new->f_end = 10,
+		new->f_inclusive = false,
+		new->f_done = false,
+		new->f_cursor = 2);
 	t4 = std_core$string$Index$at$1(s, l9);
 	std_console$println__i64((int64_t) vader_string_byte_len(t4));
-	VADER_NEW(std_core$Range__i64, _a3_obj, 6u);
-	_a3_obj->f_start = 4;
-	_a3_obj->f_end = 2;
-	_a3_obj->f_inclusive = false;
-	_a3_obj->f_done = false;
-	_a3_obj->f_cursor = 4;
-	l9 = _a3_obj;
+	VADER_NEW(l9, std_core$Range__i64, 6u,
+		new->f_start = 4,
+		new->f_end = 2,
+		new->f_inclusive = false,
+		new->f_done = false,
+		new->f_cursor = 4);
 	t4 = std_core$string$Index$at$1(s, l9);
 	std_console$println__i64((int64_t) vader_string_byte_len(t4));
 	{ VADER_GC_LEAVE(); return; }
@@ -1583,10 +1579,7 @@ static void* std_string$chars(vader_string_t s) {
 	void* t0 = NULL;
 	void* gc_roots[2] = { &t0, &s };
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 1u);
-	VADER_NEW(std_string$StringChars, _a0_obj, 15u);
-	_a0_obj->f_s = s;
-	_a0_obj->f_cursor = 0;
-	t0 = _a0_obj;
+	VADER_NEW(t0, std_string$StringChars, 15u, new->f_s = s, new->f_cursor = 0);
 	VADER_GC_RETURN(void*, t0);
 }
 

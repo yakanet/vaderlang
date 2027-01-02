@@ -210,10 +210,7 @@ static void* snippet$Histogram$std_core$Div$div(void* self, uint32_t k) {
 	t0 = vader_box_i32(4u, VADER_ARRAY_SLOT(int32_t, _a2_slotarr, 0));
 	t1 = (uint32_t) t0.payload.i;
 	l5 = vader_mod_u32(t1, k);
-	VADER_NEW(__Tuple_Array_u32_u32_c13d5104, _a3_obj, 5u);
-	_a3_obj->f__0 = l2;
-	_a3_obj->f__1 = l5;
-	t2 = _a3_obj;
+	VADER_NEW(t2, __Tuple_Array_u32_u32_c13d5104, 5u, new->f__0 = l2, new->f__1 = l5);
 	VADER_GC_RETURN(void*, t2);
 }
 

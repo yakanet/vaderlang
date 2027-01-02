@@ -25,9 +25,13 @@ Reading better must cost nothing: neither in speed, nor in the size of the binar
   elsewhere, and in a call to a foreign function, which may be variadic.
 - **The gate is the object file.** A change that only makes the C read better gives the same
   object, byte for byte, with `-O3` and with `-O0`.
-- **One exception: `a != b` for `!(a == b)`.** The C compiler swaps the two branches of the
-  `if`, so the code of a few functions moves. The benchmarks compile to the same code, and the
-  compiler runs as fast. `!(a < b)` stays: `a >= b` is not its opposite on a NaN.
+- **Two exceptions.** The benchmarks compile to the same code under both, and the compiler
+  runs as fast.
+  - **`a != b` for `!(a == b)`.** The C compiler swaps the two branches of the
+    `if`, so the code of a few functions moves. `!(a < b)` stays: `a >= b` is not its opposite
+    on a NaN.
+  - **`VADER_NEW` makes an object in one statement.** Its braces end the life of the pointer
+    it writes the fields through, which the C compiler takes into account at `-O3`.
 
 ## Consequences
 

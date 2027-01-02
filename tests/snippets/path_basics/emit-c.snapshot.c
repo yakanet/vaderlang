@@ -957,9 +957,7 @@ static vader_string_t std_path$normalize_on(vader_string_t s, uint8_t os) {
 	}
 	vader_array_t* _a2_arr = vader_array_new(10u, 0u, VADER_ARRAY_KIND_BOXED, 2u);
 	t4 = _a2_arr;
-	VADER_NEW(std_string__builder$StringBuilder, _a3_obj, 14u);
-	_a3_obj->f_parts = t4;
-	out = _a3_obj;
+	VADER_NEW(out, std_string__builder$StringBuilder, 14u, new->f_parts = t4);
 	l9 = vader_string_byte_slice(s, 0, l3);
 	std_string__builder$append(out, l9);
 	l2 = 0;
@@ -968,9 +966,9 @@ static vader_string_t std_path$normalize_on(vader_string_t s, uint8_t os) {
 		if (l2 > 0) {
 			std_string__builder$append(out, 48u);
 		}
-		VADER_ARRAY_BIND(_a4_slotarr, kept)
-		VADER_ARRAY_CHECK_INDEX(_a4_slotarr, l2)
-		t2 = vader_array_box_slots(_a4_slotarr->buf)[VADER_ARRAY_AT(_a4_slotarr, l2)];
+		VADER_ARRAY_BIND(_a3_slotarr, kept)
+		VADER_ARRAY_CHECK_INDEX(_a3_slotarr, l2)
+		t2 = vader_array_box_slots(_a3_slotarr->buf)[VADER_ARRAY_AT(_a3_slotarr, l2)];
 		l9 = t2.payload.s;
 		std_string__builder$append(out, l9);
 		l2 = l2 + 1;

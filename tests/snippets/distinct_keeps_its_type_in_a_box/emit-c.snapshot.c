@@ -1259,9 +1259,7 @@ static int32_t snippet$main(void) {
 	std_console$println__string(t0);
 	t1 = snippet$area_of(vader_box_f64(19u, 3.0));
 	l0 = std_core$f64$Display$to_string(t1);
-	VADER_NEW(snippet$Sq, _a0_obj, 8u);
-	_a0_obj->f_s = 2.0;
-	t2 = _a0_obj;
+	VADER_NEW(t2, snippet$Sq, 8u, new->f_s = 2.0);
 	t1 = snippet$area_of(vader_ref_box(t2));
 	l1 = std_core$f64$Display$to_string(t1);
 	t0 = concat_3(l0, 10u, l1);
@@ -1324,18 +1322,16 @@ static int32_t snippet$main(void) {
 	l8 = std_time$monotonic();
 	l7 = vader_buffer_new((size_t) 11);
 	l11 = 0;
-	VADER_NEW(snippet$Pace, _a1_obj, 4u);
-	_a1_obj->f_requests = vader_box_obj(0u, NULL);
-	_a1_obj->f_lifetime = vader_box_obj(0u, NULL);
-	t2 = _a1_obj;
+	VADER_NEW(t2, snippet$Pace, 4u,
+		new->f_requests = vader_box_obj(0u, NULL),
+		new->f_lifetime = vader_box_obj(0u, NULL));
 	l9 = snippet$is_last(t2, 1, l8);
 	l11 = std_core$write_bool(l7, l11, l9);
 	l11 = std_core$write_string_at(l7, l11, 10u);
 	l12 = std_time$seconds(10);
-	VADER_NEW(snippet$Pace, _a2_obj, 4u);
-	_a2_obj->f_requests = vader_box_obj(0u, NULL);
-	_a2_obj->f_lifetime = vader_box_i64(30u, l12);
-	t2 = _a2_obj;
+	VADER_NEW(t2, snippet$Pace, 4u,
+		new->f_requests = vader_box_obj(0u, NULL),
+		new->f_lifetime = vader_box_i64(30u, l12));
 	l9 = snippet$is_last(t2, 1, l8);
 	l11 = std_core$write_bool(l7, l11, l9);
 	t0 = std_core$finish_buffer(l7, l11);
@@ -1428,15 +1424,14 @@ static void* std_collections$Map__Any__bool$$empty(void) {
 	l1 = _a1_arr;
 	vader_array_t* _a2_arr = vader_array_new(50u, 0u, VADER_ARRAY_KIND_I32, 7u);
 	l2 = _a2_arr;
-	VADER_NEW(std_collections$Map__Any__bool, _a3_obj, 26u);
-	_a3_obj->f_ekeys = l0;
-	_a3_obj->f_evals = l1;
-	_a3_obj->f_index = l2;
-	_a3_obj->f_mask = 0;
-	_a3_obj->f_grow_at = 0;
-	_a3_obj->f_size = 0;
-	_a3_obj->f_tombs = 0;
-	t0 = _a3_obj;
+	VADER_NEW(t0, std_collections$Map__Any__bool, 26u,
+		new->f_ekeys = l0,
+		new->f_evals = l1,
+		new->f_index = l2,
+		new->f_mask = 0,
+		new->f_grow_at = 0,
+		new->f_size = 0,
+		new->f_tombs = 0);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -1445,9 +1440,7 @@ static void* std_collections$Set__Any$$empty(void) {
 	void* gc_roots[1] = { &t0 };
 	VADER_GC_ENTER(.nraw = 1u);
 	t0 = std_collections$Map__Any__bool$$empty();
-	VADER_NEW(std_collections$Set__Any, _a0_obj, 27u);
-	_a0_obj->f_inner = t0;
-	t0 = _a0_obj;
+	VADER_NEW(t0, std_collections$Set__Any, 27u, new->f_inner = t0);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -3142,10 +3135,7 @@ static int64_t std_time$monotonic_ns(void) {
 	int64_t t1;
 	void* gc_roots[1] = { &ts };
 	VADER_GC_ENTER(.nraw = 1u);
-	VADER_NEW(system_posix$Timespec, _a0_obj, 51u);
-	_a0_obj->f_tv_sec = 0;
-	_a0_obj->f_tv_nsec = 0;
-	ts = _a0_obj;
+	VADER_NEW(ts, system_posix$Timespec, 51u, new->f_tv_sec = 0, new->f_tv_nsec = 0);
 	t0 = vader_host_system_posix$clock_gettime(1, ts);
 	if (t0 == 0) {
 		t1 = system_posix$nanoseconds_of_timespec(ts);

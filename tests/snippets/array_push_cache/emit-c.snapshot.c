@@ -752,9 +752,7 @@ static int32_t snippet$aliased(int32_t n) {
 	VADER_GC_ENTER(.nraw = 3u);
 	vader_array_t* _a0_arr = vader_array_new(4u, 0u, VADER_ARRAY_KIND_I32, 2u);
 	t0 = _a0_arr;
-	VADER_NEW(snippet$Holder, _a1_obj, 8u);
-	_a1_obj->f_items = t0;
-	holder = _a1_obj;
+	VADER_NEW(holder, snippet$Holder, 8u, new->f_items = t0);
 	out = VADER_FIELD(snippet$Holder, holder, items);
 	witness = 0;
 	index = 0;
@@ -781,9 +779,7 @@ static int32_t snippet$captured(int32_t n) {
 	}
 	vader_array_t* _a0_arr = vader_array_reserve(4u, (int64_t) if_res, VADER_ARRAY_KIND_I32, 2u);
 	out = _a0_arr;
-	VADER_NEW(__lambda_env_snippet_1, _a1_obj, 10u);
-	_a1_obj->f_cap_0 = out;
-	observe = _a1_obj;
+	VADER_NEW(observe, __lambda_env_snippet_1, 10u, new->f_cap_0 = out);
 	witness = 0;
 	i = 0;
 	while (i < n) {

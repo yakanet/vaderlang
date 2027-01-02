@@ -141,9 +141,7 @@ static int32_t snippet$main(void) {
 	VADER_GC_ENTER(.nraw = 2u, .natoms = 1u);
 	l0 = vader_buffer_new((size_t) 20);
 	l1 = 0;
-	VADER_NEW(snippet$Timeout, _a0_obj, 5u);
-	_a0_obj->f_seconds = 30;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Timeout, 5u, new->f_seconds = 30);
 	t1 = snippet$classify(vader_ref_box(t0));
 	l2 = (int64_t) (int32_t) t1;
 	l1 = std_core$write_int(l0, l1, l2);
@@ -151,9 +149,7 @@ static int32_t snippet$main(void) {
 	std_console$println__string(t2);
 	l0 = vader_buffer_new((size_t) 20);
 	l1 = 0;
-	VADER_NEW(snippet$Refused, _a1_obj, 3u);
-	_a1_obj->f_port = 8080;
-	t0 = _a1_obj;
+	VADER_NEW(t0, snippet$Refused, 3u, new->f_port = 8080);
 	t1 = snippet$classify(vader_ref_box(t0));
 	l2 = (int64_t) (int32_t) t1;
 	l1 = std_core$write_int(l0, l1, l2);

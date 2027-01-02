@@ -176,11 +176,10 @@ static vader_box_t snippet$countdown(int32_t from) {
 	void* t0 = NULL;
 	void* gc_roots[1] = { &t0 };
 	VADER_GC_ENTER(.nraw = 1u);
-	VADER_NEW(snippet$$genstate_countdown, _a0_obj, 8u);
-	_a0_obj->f_s0 = from;
-	_a0_obj->f_s1 = 0;
-	_a0_obj->f_state = 4;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$$genstate_countdown, 8u,
+		new->f_s0 = from,
+		new->f_s1 = 0,
+		new->f_state = 4);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 
@@ -203,10 +202,7 @@ static vader_box_t snippet$relayed(void* relay) {
 	void* t0 = NULL;
 	void* gc_roots[2] = { &relay, &t0 };
 	VADER_GC_ENTER(.nraw = 2u);
-	VADER_NEW(snippet$$genstate_relayed, _a0_obj, 9u);
-	_a0_obj->f_s0 = relay;
-	_a0_obj->f_state = 2;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$$genstate_relayed, 9u, new->f_s0 = relay, new->f_state = 2);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 
@@ -232,9 +228,7 @@ static int32_t snippet$main(void) {
 	l2 = snippet$shown(t0);
 	t1 = concat_3(l1, 2u, l2);
 	std_console$println__string(t1);
-	VADER_NEW(snippet$Relay, _a0_obj, 7u);
-	_a0_obj->f_source = vader_box_obj(0u, NULL);
-	relay = _a0_obj;
+	VADER_NEW(relay, snippet$Relay, 7u, new->f_source = vader_box_obj(0u, NULL));
 	l0 = snippet$relayed(relay);
 	t0 = std_core$Iterator$next$$dispatch(l0);
 	t1 = snippet$shown(t0);

@@ -1099,14 +1099,10 @@ static int32_t snippet$main(void) {
 	}
 	t0 = snippet$cell_of(if_res);
 	std_console$println__string(t0);
-	VADER_NEW(snippet$Holder, _a2_obj, 16u);
-	_a2_obj->f_cell = vader_box_i32(3u, 0);
-	t1 = _a2_obj;
+	VADER_NEW(t1, snippet$Holder, 16u, new->f_cell = vader_box_i32(3u, 0));
 	t0 = snippet$cell_of(VADER_FIELD(snippet$Holder, t1, cell));
 	std_console$println__string(t0);
-	VADER_NEW(__lambda_env_snippet_1, _a3_obj, 13u);
-	_a3_obj->f_cap_0 = (uint8_t) 1;
-	t1 = _a3_obj;
+	VADER_NEW(t1, __lambda_env_snippet_1, 13u, new->f_cap_0 = (uint8_t) 1);
 	t0 = __lambda_snippet_0(t1);
 	std_console$println__string(t0);
 	t2 = snippet$pick(0);
@@ -1117,9 +1113,9 @@ static int32_t snippet$main(void) {
 	t0 = snippet$cell_of(vader_box_string(5u, 10u));
 	std_console$println__string(t0);
 	t1 = (void*) &vader_data_0;
-	VADER_ARRAY_BIND(_a4_slotarr, t1)
-	VADER_ARRAY_CHECK_INDEX(_a4_slotarr, 0)
-	t2 = vader_array_box_slots(_a4_slotarr->buf)[VADER_ARRAY_AT(_a4_slotarr, 0)];
+	VADER_ARRAY_BIND(_a2_slotarr, t1)
+	VADER_ARRAY_CHECK_INDEX(_a2_slotarr, 0)
+	t2 = vader_array_box_slots(_a2_slotarr->buf)[VADER_ARRAY_AT(_a2_slotarr, 0)];
 	t0 = snippet$cell_of(t2);
 	std_console$println__string(t0);
 	{ VADER_GC_LEAVE(); return 0; }
@@ -1208,15 +1204,14 @@ static void* std_collections$Map__string__snippet_Color___string$$empty(void) {
 	l1 = _a1_arr;
 	vader_array_t* _a2_arr = vader_array_new(35u, 0u, VADER_ARRAY_KIND_I32, 12u);
 	l2 = _a2_arr;
-	VADER_NEW(std_collections$Map__string__snippet_Color___string, _a3_obj, 14u);
-	_a3_obj->f_ekeys = l0;
-	_a3_obj->f_evals = l1;
-	_a3_obj->f_index = l2;
-	_a3_obj->f_mask = 0;
-	_a3_obj->f_grow_at = 0;
-	_a3_obj->f_size = 0;
-	_a3_obj->f_tombs = 0;
-	t0 = _a3_obj;
+	VADER_NEW(t0, std_collections$Map__string__snippet_Color___string, 14u,
+		new->f_ekeys = l0,
+		new->f_evals = l1,
+		new->f_index = l2,
+		new->f_mask = 0,
+		new->f_grow_at = 0,
+		new->f_size = 0,
+		new->f_tombs = 0);
 	VADER_GC_RETURN(void*, t0);
 }
 

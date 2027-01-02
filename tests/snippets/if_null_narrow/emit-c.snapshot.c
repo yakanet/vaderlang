@@ -204,14 +204,8 @@ static int32_t snippet$main(void) {
 	vader_string_t t0 = 0;
 	void* gc_roots[4] = { &cat, &dog, &nothing, &t0 };
 	VADER_GC_ENTER(.nraw = 3u, .natoms = 1u);
-	VADER_NEW(snippet$Cat, _a0_obj, 3u);
-	_a0_obj->f_name = 11u;
-	_a0_obj->f_age = 3;
-	cat = _a0_obj;
-	VADER_NEW(snippet$Dog, _a1_obj, 4u);
-	_a1_obj->f_name = 12u;
-	_a1_obj->f_age = 7;
-	dog = _a1_obj;
+	VADER_NEW(cat, snippet$Cat, 3u, new->f_name = 11u, new->f_age = 3);
+	VADER_NEW(dog, snippet$Dog, 4u, new->f_name = 12u, new->f_age = 7);
 	nothing = vader_box_obj(0u, NULL).payload.obj;
 	t0 = snippet$greet(cat);
 	std_console$println__string(t0);

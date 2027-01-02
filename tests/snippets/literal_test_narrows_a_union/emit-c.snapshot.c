@@ -1142,15 +1142,11 @@ static int32_t snippet$main(void) {
 	std_console$println__string(t0);
 	l0 = vader_buffer_new((size_t) 41);
 	l1 = 0;
-	VADER_NEW(snippet$Task, _a0_obj, 5u);
-	_a0_obj->f_label = vader_box_string(3u, 1u);
-	t1 = _a0_obj;
+	VADER_NEW(t1, snippet$Task, 5u, new->f_label = vader_box_string(3u, 1u));
 	l2 = snippet$field(t1);
 	l1 = std_core$write_int(l0, l1, l2);
 	l1 = std_core$write_string_at(l0, l1, 18u);
-	VADER_NEW(snippet$Task, _a1_obj, 5u);
-	_a1_obj->f_label = vader_box_obj(0u, NULL);
-	t1 = _a1_obj;
+	VADER_NEW(t1, snippet$Task, 5u, new->f_label = vader_box_obj(0u, NULL));
 	l2 = snippet$field(t1);
 	l1 = std_core$write_int(l0, l1, l2);
 	t0 = std_core$finish_buffer(l0, l1);
@@ -2240,9 +2236,7 @@ static vader_string_t std_string$to_upper(vader_string_t s) {
 	VADER_GC_ENTER(.nraw = 2u, .natoms = 3u);
 	vader_array_t* _a0_arr = vader_array_new(21u, 0u, VADER_ARRAY_KIND_BOXED, 3u);
 	t0 = _a0_arr;
-	VADER_NEW(std_string__builder$StringBuilder, _a1_obj, 19u);
-	_a1_obj->f_parts = t0;
-	sb = _a1_obj;
+	VADER_NEW(sb, std_string__builder$StringBuilder, 19u, new->f_parts = t0);
 	self = s;
 	i = 0;
 	for (;;) {

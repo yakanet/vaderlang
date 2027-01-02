@@ -122,9 +122,7 @@ static void* snippet$Pt$Probe$make(void) {
 	void* t0 = NULL;
 	void* gc_roots[1] = { &t0 };
 	VADER_GC_ENTER(.nraw = 1u);
-	VADER_NEW(snippet$Pt, _a0_obj, 2u);
-	_a0_obj->f_x = 40;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Pt, 2u, new->f_x = 40);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -232,9 +230,7 @@ static int32_t snippet$main(void) {
 	vader_string_t t1 = 0;
 	void* gc_roots[4] = { &l0, &l3, &l1, &t1 };
 	VADER_GC_ENTER(.nraw = 2u, .natoms = 2u);
-	VADER_NEW(snippet$Pt, _a0_obj, 2u);
-	_a0_obj->f_x = 2;
-	l0 = _a0_obj;
+	VADER_NEW(l0, snippet$Pt, 2u, new->f_x = 2);
 	l1 = snippet$Pt$Probe$label(l0);
 	l2 = (int64_t) vader_string_byte_len(l1);
 	l3 = vader_buffer_new((size_t) (63 + l2));

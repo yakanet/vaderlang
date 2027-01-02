@@ -117,10 +117,7 @@ static int32_t snippet$main(void) {
 	VADER_GC_ENTER(.nraw = 3u, .natoms = 1u);
 	vader_array_t* _a0_arr = vader_array_new(6u, 0u, VADER_ARRAY_KIND_I32, 2u);
 	t0 = _a0_arr;
-	VADER_NEW(snippet$Stack__i32, _a1_obj, 3u);
-	_a1_obj->f_data = t0;
-	_a1_obj->f_size = 0;
-	s = _a1_obj;
+	VADER_NEW(s, snippet$Stack__i32, 3u, new->f_data = t0, new->f_size = 0);
 	snippet$Stack$Stackable$push__i32(s, 10);
 	snippet$Stack$Stackable$push__i32(s, 20);
 	snippet$Stack$Stackable$push__i32(s, 30);

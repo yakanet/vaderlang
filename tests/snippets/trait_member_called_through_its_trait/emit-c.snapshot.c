@@ -832,9 +832,7 @@ static void* snippet$Vec$std_core$Add$add(void* self, double other) {
 	void* gc_roots[2] = { &self, &t1 };
 	VADER_GC_ENTER(.nraw = 2u);
 	t0 = VADER_FIELD(snippet$Vec, self, x);
-	VADER_NEW(snippet$Vec, _a0_obj, 2u);
-	_a0_obj->f_x = t0 + other;
-	t1 = _a0_obj;
+	VADER_NEW(t1, snippet$Vec, 2u, new->f_x = t0 + other);
 	VADER_GC_RETURN(void*, t1);
 }
 
@@ -845,9 +843,7 @@ static void* snippet$Vec$std_core$Add$add$1(void* self, void* other) {
 	VADER_GC_ENTER(.nraw = 3u);
 	l2 = VADER_FIELD(snippet$Vec, self, x);
 	l3 = VADER_FIELD(snippet$Vec, other, x);
-	VADER_NEW(snippet$Vec, _a0_obj, 2u);
-	_a0_obj->f_x = l2 + l3;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Vec, 2u, new->f_x = l2 + l3);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -883,9 +879,7 @@ static int32_t snippet$main(void) {
 	VADER_ARRAY_SLOT(int32_t, _a0_arr, 1u) = (int32_t) 2;
 	VADER_ARRAY_SLOT(int32_t, _a0_arr, 0u) = (int32_t) 1;
 	l0 = _a0_arr;
-	VADER_NEW(snippet$Vec, _a1_obj, 2u);
-	_a1_obj->f_x = 1.0;
-	v = _a1_obj;
+	VADER_NEW(v, snippet$Vec, 2u, new->f_x = 1.0);
 	l2 = snippet$$array$Counted$len__i32(l0);
 	l3 = snippet$$array$Sized$len__i32(l0);
 	l4 = std_core$i32$Display$to_string(5);

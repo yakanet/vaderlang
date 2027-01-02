@@ -1221,12 +1221,8 @@ static void snippet$overload_first_param(void) {
 	double t2;
 	void* gc_roots[4] = { &l0, &b, &l4, &t0 };
 	VADER_GC_ENTER(.nraw = 2u, .natoms = 2u);
-	VADER_NEW(snippet$Box, _a0_obj, 5u);
-	_a0_obj->f_v = 42;
-	l0 = _a0_obj;
-	VADER_NEW(snippet$Bag, _a1_obj, 6u);
-	_a1_obj->f_v = 9u;
-	b = _a1_obj;
+	VADER_NEW(l0, snippet$Box, 5u, new->f_v = 42);
+	VADER_NEW(b, snippet$Bag, 6u, new->f_v = 9u);
 	t0 = snippet$describe(l0);
 	std_console$println__string(t0);
 	t0 = snippet$describe_1(b);
@@ -1406,12 +1402,8 @@ static void snippet$overloads_of_different_arity(void) {
 	t0 = snippet$pad(6u, 2);
 	t1 = snippet$pad(t0, 1);
 	std_console$println__string(t1);
-	VADER_NEW(__method_env_snippet_1, _a0_obj, 14u);
-	_a0_obj->f_receiver = 6u;
-	of_times = _a0_obj;
-	VADER_NEW(__method_env_snippet_3, _a1_obj, 15u);
-	_a1_obj->f_receiver = 6u;
-	of_none = _a1_obj;
+	VADER_NEW(of_times, __method_env_snippet_1, 14u, new->f_receiver = 6u);
+	VADER_NEW(of_none, __method_env_snippet_3, 15u, new->f_receiver = 6u);
 	l0 = __method_snippet_0(of_times, 4);
 	l1 = __method_snippet_2(of_none);
 	t0 = concat_3(l0, 3u, l1);
@@ -1489,12 +1481,8 @@ static void snippet$ufcs_union_receiver(void) {
 	int32_t t1;
 	void* gc_roots[4] = { &l0, &b, &l2, &t0 };
 	VADER_GC_ENTER(.nraw = 3u, .natoms = 1u);
-	VADER_NEW(snippet$Circle, _a0_obj, 8u);
-	_a0_obj->f_radius = 5;
-	l0 = _a0_obj;
-	VADER_NEW(snippet$Square, _a1_obj, 9u);
-	_a1_obj->f_side = 4;
-	b = _a1_obj;
+	VADER_NEW(l0, snippet$Circle, 8u, new->f_radius = 5);
+	VADER_NEW(b, snippet$Square, 9u, new->f_side = 4);
 	t0 = snippet$describe_shape(l0);
 	std_console$println__string(t0);
 	t0 = snippet$describe_shape(b);
@@ -1594,13 +1582,9 @@ static int32_t snippet$interpolation_parts_run_in_order(void) {
 	l4 = std_core$write_int(l6, l4, l5);
 	t1 = std_core$finish_buffer(l6, l4);
 	std_console$println__string(t1);
-	VADER_NEW($Cell_i32_2af2b319, _a0_obj, 29u);
-	_a0_obj->f_value = 1;
-	t2 = _a0_obj;
+	VADER_NEW(t2, $Cell_i32_2af2b319, 29u, new->f_value = 1);
 	n = vader_ref_box(t2);
-	VADER_NEW(__lambda_env_snippet_5, _a1_obj, 16u);
-	_a1_obj->f_cap_0 = n;
-	l6 = _a1_obj;
+	VADER_NEW(l6, __lambda_env_snippet_5, 16u, new->f_cap_0 = n);
 	l0 = VADER_FIELD($Cell_i32_2af2b319, n.payload.obj, value);
 	l1 = __lambda_snippet_4(l6);
 	l4 = (int64_t) vader_string_byte_len(l1);
@@ -1645,13 +1629,12 @@ static void* snippet$window(vader_string_t label) {
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 1u);
 	std_console$println__string(label);
 	lo = 1;
-	VADER_NEW(std_core$Range__i64, _a0_obj, 13u);
-	_a0_obj->f_start = lo;
-	_a0_obj->f_end = 3;
-	_a0_obj->f_inclusive = false;
-	_a0_obj->f_done = false;
-	_a0_obj->f_cursor = lo;
-	t0 = _a0_obj;
+	VADER_NEW(t0, std_core$Range__i64, 13u,
+		new->f_start = lo,
+		new->f_end = 3,
+		new->f_inclusive = false,
+		new->f_done = false,
+		new->f_cursor = lo);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -1849,15 +1832,14 @@ static void* std_collections$Map__i32__bool$$empty(void) {
 	l1 = _a1_arr;
 	vader_array_t* _a2_arr = vader_array_new(12u, 0u, VADER_ARRAY_KIND_I32, 3u);
 	l2 = _a2_arr;
-	VADER_NEW(std_collections$Map__i32__bool, _a3_obj, 17u);
-	_a3_obj->f_ekeys = l0;
-	_a3_obj->f_evals = l1;
-	_a3_obj->f_index = l2;
-	_a3_obj->f_mask = 0;
-	_a3_obj->f_grow_at = 0;
-	_a3_obj->f_size = 0;
-	_a3_obj->f_tombs = 0;
-	t0 = _a3_obj;
+	VADER_NEW(t0, std_collections$Map__i32__bool, 17u,
+		new->f_ekeys = l0,
+		new->f_evals = l1,
+		new->f_index = l2,
+		new->f_mask = 0,
+		new->f_grow_at = 0,
+		new->f_size = 0,
+		new->f_tombs = 0);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -1866,9 +1848,7 @@ static void* std_collections$Set__i32$$empty(void) {
 	void* gc_roots[1] = { &t0 };
 	VADER_GC_ENTER(.nraw = 1u);
 	t0 = std_collections$Map__i32__bool$$empty();
-	VADER_NEW(std_collections$Set__i32, _a0_obj, 18u);
-	_a0_obj->f_inner = t0;
-	t0 = _a0_obj;
+	VADER_NEW(t0, std_collections$Set__i32, 18u, new->f_inner = t0);
 	VADER_GC_RETURN(void*, t0);
 }
 

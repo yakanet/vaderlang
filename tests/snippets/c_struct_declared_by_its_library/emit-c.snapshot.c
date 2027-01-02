@@ -132,10 +132,7 @@ static int32_t snippet$main(void) {
 	vader_string_t t1 = 0;
 	void* gc_roots[3] = { &tally, &l1, &t1 };
 	VADER_GC_ENTER(.nraw = 2u, .natoms = 1u);
-	VADER_NEW(snippet$Tally, _a0_obj, 4u);
-	_a0_obj->f_hits = 3;
-	_a0_obj->f_misses = 4;
-	tally = _a0_obj;
+	VADER_NEW(tally, snippet$Tally, 4u, new->f_hits = 3, new->f_misses = 4);
 	vader_host_snippet$clear(tally, 0, (uint64_t) 8);
 	l1 = vader_buffer_new((size_t) 54);
 	l2 = 0;

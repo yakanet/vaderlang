@@ -330,10 +330,7 @@ static int32_t snippet$main(void) {
 	l9 = snippet$describe_handle(t3, a);
 	t2 = concat_4(9u, l8, 7u, l9);
 	std_console$println__string(t2);
-	VADER_NEW(snippet$Slot, _a8_obj, 13u);
-	_a8_obj->f_handle = vader_box_obj(0u, NULL);
-	_a8_obj->f_tag = 0;
-	l1 = _a8_obj;
+	VADER_NEW(l1, snippet$Slot, 13u, new->f_handle = vader_box_obj(0u, NULL), new->f_tag = 0);
 	vader_host_snippet$flip_slot(l1);
 	l8 = snippet$describe_handle(VADER_FIELD(snippet$Slot, l1, handle), a);
 	l2 = (int64_t) vader_string_byte_len(l8);
@@ -360,10 +357,9 @@ static int32_t snippet$main(void) {
 	l2 = std_core$write_int(l10, l2, l3);
 	t2 = std_core$finish_buffer(l10, l2);
 	std_console$println__string(t2);
-	VADER_NEW(snippet$Slot, _a9_obj, 13u);
-	_a9_obj->f_handle = vader_box_i64(6u, (int64_t) (intptr_t) a);
-	_a9_obj->f_tag = 0;
-	l1 = _a9_obj;
+	VADER_NEW(l1, snippet$Slot, 13u,
+		new->f_handle = vader_box_i64(6u, (int64_t) (intptr_t) a),
+		new->f_tag = 0);
 	vader_host_snippet$flip_slot(l1);
 	l8 = snippet$describe_handle(VADER_FIELD(snippet$Slot, l1, handle), a);
 	l2 = (int64_t) vader_string_byte_len(l8);

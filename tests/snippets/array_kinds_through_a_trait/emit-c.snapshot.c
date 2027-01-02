@@ -247,9 +247,7 @@ static vader_box_t snippet$Grid$Table$rows(void* self) {
 	void* gc_roots[2] = { &self, &t1 };
 	VADER_GC_ENTER(.nraw = 2u);
 	t0 = VADER_FIELD(snippet$Grid, self, height);
-	VADER_NEW(snippet$Rows, _a0_obj, 7u);
-	_a0_obj->f_left = t0;
-	t1 = _a0_obj;
+	VADER_NEW(t1, snippet$Rows, 7u, new->f_left = t0);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t1));
 }
 
@@ -262,9 +260,7 @@ static vader_box_t snippet$Grid$Table$rest(void* self) {
 	if (t0 != 0) {
 		t0 = VADER_FIELD(snippet$Grid, self, height);
 		t1 = vader_chk_sub(i32, t0, 1);
-		VADER_NEW(snippet$Grid, _a0_obj, 12u);
-		_a0_obj->f_height = t1;
-		t2 = _a0_obj;
+		VADER_NEW(t2, snippet$Grid, 12u, new->f_height = t1);
 		VADER_GC_RETURN(vader_box_t, vader_ref_box(t2));
 	}
 	{ VADER_GC_LEAVE(); return vader_box_obj(0u, NULL); }
@@ -326,9 +322,7 @@ static int32_t snippet$main(void) {
 	l0 = vader_buffer_new((size_t) 27);
 	l1 = 0;
 	l1 = std_core$write_string_at(l0, l1, 2u);
-	VADER_NEW(snippet$Rows, _a2_obj, 7u);
-	_a2_obj->f_left = 3;
-	l2 = _a2_obj;
+	VADER_NEW(l2, snippet$Rows, 7u, new->f_left = 3);
 	l3 = 0;
 	for (;;) {
 		l7 = snippet$Rows$std_core$Iterator$next(l2);
@@ -346,17 +340,15 @@ static int32_t snippet$main(void) {
 	l0 = vader_buffer_new((size_t) 26);
 	l1 = 0;
 	l1 = std_core$write_string_at(l0, l1, 3u);
-	VADER_NEW(snippet$Rows, _a3_obj, 7u);
-	_a3_obj->f_left = 4;
-	t1 = _a3_obj;
+	VADER_NEW(t1, snippet$Rows, 7u, new->f_left = 4);
 	l3 = snippet$bounded_total__AnyObject(t1);
 	l1 = std_core$write_int(l0, l1, l3);
 	t2 = std_core$finish_buffer(l0, l1);
 	std_console$println__string(t2);
 	t1 = snippet$grown_of(1);
-	vader_array_t* _a4_arr = vader_array_new(23u, 1u, VADER_ARRAY_KIND_REF, 4u);
-	VADER_ARRAY_SLOT(void*, _a4_arr, 0u) = t1;
-	l2 = _a4_arr;
+	vader_array_t* _a2_arr = vader_array_new(23u, 1u, VADER_ARRAY_KIND_REF, 4u);
+	VADER_ARRAY_SLOT(void*, _a2_arr, 0u) = t1;
+	l2 = _a2_arr;
 	l0 = vader_buffer_new((size_t) 26);
 	l1 = 0;
 	l1 = std_core$write_string_at(l0, l1, 4u);
@@ -364,9 +356,9 @@ static int32_t snippet$main(void) {
 	l4 = vader_array_length(l2);
 	l5 = 0;
 	while (l5 < l4) {
-		VADER_ARRAY_BIND(_a5_slotarr, l2)
-		VADER_ARRAY_CHECK_INDEX(_a5_slotarr, l5)
-		t1 = vader_array_ref_load_obj(_a5_slotarr->buf, VADER_ARRAY_AT(_a5_slotarr, l5));
+		VADER_ARRAY_BIND(_a3_slotarr, l2)
+		VADER_ARRAY_CHECK_INDEX(_a3_slotarr, l5)
+		t1 = vader_array_ref_load_obj(_a3_slotarr->buf, VADER_ARRAY_AT(_a3_slotarr, l5));
 		l6 = vader_array_length(t1);
 		l3 = vader_chk_add(i64, l3, l6);
 		l5 = l5 + 1;
@@ -374,19 +366,19 @@ static int32_t snippet$main(void) {
 	l1 = std_core$write_int(l0, l1, l3);
 	t2 = std_core$finish_buffer(l0, l1);
 	std_console$println__string(t2);
-	vader_array_t* _a6_arr = vader_array_new(4u, 2u, VADER_ARRAY_KIND_I32, 2u);
-	VADER_ARRAY_SLOT(int32_t, _a6_arr, 1u) = (int32_t) 2;
-	VADER_ARRAY_SLOT(int32_t, _a6_arr, 0u) = (int32_t) 1;
-	l2 = _a6_arr;
+	vader_array_t* _a4_arr = vader_array_new(4u, 2u, VADER_ARRAY_KIND_I32, 2u);
+	VADER_ARRAY_SLOT(int32_t, _a4_arr, 1u) = (int32_t) 2;
+	VADER_ARRAY_SLOT(int32_t, _a4_arr, 0u) = (int32_t) 1;
+	l2 = _a4_arr;
 	t3 = vader_array_length(l2);
-	vader_array_t* _a7_arr = vader_array_reserve(23u, (int64_t) t3, VADER_ARRAY_KIND_REF, 4u);
-	l7 = _a7_arr;
+	vader_array_t* _a5_arr = vader_array_reserve(23u, (int64_t) t3, VADER_ARRAY_KIND_REF, 4u);
+	l7 = _a5_arr;
 	l1 = vader_array_length(l2);
 	l3 = 0;
 	while (l3 < l1) {
-		VADER_ARRAY_BIND(_a8_slotarr, l2)
-		VADER_ARRAY_CHECK_INDEX(_a8_slotarr, l3)
-		t0 = VADER_ARRAY_SLOT(int32_t, _a8_slotarr, l3);
+		VADER_ARRAY_BIND(_a6_slotarr, l2)
+		VADER_ARRAY_CHECK_INDEX(_a6_slotarr, l3)
+		t0 = VADER_ARRAY_SLOT(int32_t, _a6_slotarr, l3);
 		x = snippet$grown_of(t0);
 		vader_array_push_ref(l7, x);
 		l3 = l3 + 1;
@@ -400,9 +392,7 @@ static int32_t snippet$main(void) {
 	l1 = std_core$write_int(l2, l1, l3);
 	t2 = std_core$finish_buffer(l2, l1);
 	std_console$println__string(t2);
-	VADER_NEW(snippet$Counter, _a9_obj, 10u);
-	_a9_obj->f_count = 0;
-	l0 = _a9_obj;
+	VADER_NEW(l0, snippet$Counter, 10u, new->f_count = 0);
 	snippet$feed(vader_ref_box(l0));
 	snippet$feed_slices(vader_ref_box(l0));
 	l2 = vader_buffer_new((size_t) 25);
@@ -415,9 +405,7 @@ static int32_t snippet$main(void) {
 	l0 = vader_buffer_new((size_t) 26);
 	l1 = 0;
 	l1 = std_core$write_string_at(l0, l1, 7u);
-	VADER_NEW(snippet$Grid, _a10_obj, 12u);
-	_a10_obj->f_height = 3;
-	t1 = _a10_obj;
+	VADER_NEW(t1, snippet$Grid, 12u, new->f_height = 3);
 	l3 = snippet$table_total(vader_ref_box(t1));
 	l1 = std_core$write_int(l0, l1, l3);
 	t2 = std_core$finish_buffer(l0, l1);

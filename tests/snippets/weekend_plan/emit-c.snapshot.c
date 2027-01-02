@@ -328,16 +328,12 @@ static int32_t snippet$main(void) {
 	std_console$println__string(t0);
 	l9 = vader_buffer_new((size_t) 41);
 	l7 = 0;
-	VADER_NEW(snippet$Walk, _a0_obj, 8u);
-	_a0_obj->f_km = 4;
-	t3 = _a0_obj;
+	VADER_NEW(t3, snippet$Walk, 8u, new->f_km = 4);
 	t4 = snippet$effort(t3);
 	l8 = (int64_t) (int32_t) t4;
 	l7 = std_core$write_int(l9, l7, l8);
 	l7 = std_core$write_string_at(l9, l7, 4u);
-	VADER_NEW(snippet$Swim, _a1_obj, 7u);
-	_a1_obj->f_laps = 12;
-	t3 = _a1_obj;
+	VADER_NEW(t3, snippet$Swim, 7u, new->f_laps = 12);
 	t4 = snippet$effort(t3);
 	l8 = (int64_t) (int32_t) t4;
 	l7 = std_core$write_int(l9, l7, l8);

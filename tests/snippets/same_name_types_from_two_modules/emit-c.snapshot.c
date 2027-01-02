@@ -201,19 +201,13 @@ static int32_t snippet$main(void) {
 	void* t0 = NULL;
 	vader_string_t t1 = 0;
 	vader_struct_snippet$Box__AnyObject_t _a0_storage = {0};
-	vader_struct_snippet$Box__AnyObject_t _a2_storage = {0};
-	void* gc_roots[8] = { &l0, &l1, &l6, &t0, &_a0_storage, &_a2_storage, &l3, &t1 };
+	vader_struct_snippet$Box__AnyObject_t _a1_storage = {0};
+	void* gc_roots[8] = { &l0, &l1, &l6, &t0, &_a0_storage, &_a1_storage, &l3, &t1 };
 	VADER_GC_ENTER(.nraw = 4u, .nstack = 2u, .natoms = 2u);
 	t0 = snippet_shapes__a$make();
-	vader_struct_snippet$Box__AnyObject_t* _a1_obj = &_a0_storage;
-	vader_obj_header_init(_a1_obj, 8u);
-	_a1_obj->f_v = t0;
-	l0 = _a1_obj;
+	VADER_NEW_AT(l0, snippet$Box__AnyObject, &_a0_storage, 8u, new->f_v = t0);
 	t0 = snippet_shapes__b$make();
-	vader_struct_snippet$Box__AnyObject_t* _a3_obj = &_a2_storage;
-	vader_obj_header_init(_a3_obj, 8u);
-	_a3_obj->f_v = t0;
-	l1 = _a3_obj;
+	VADER_NEW_AT(l1, snippet$Box__AnyObject, &_a1_storage, 8u, new->f_v = t0);
 	l2 = VADER_FIELD(snippet_shapes__a$Point, VADER_FIELD(snippet$Box__snippet_shapes__a_Point, l0, v), x);
 	l3 = VADER_FIELD(snippet_shapes__b$Point, VADER_FIELD(snippet$Box__snippet_shapes__b_Point, l1, v), name);
 	l4 = (int64_t) vader_string_byte_len(l3);
@@ -266,9 +260,7 @@ static void* snippet$wrap__AnyObject(void* v) {
 	void* t0 = NULL;
 	void* gc_roots[2] = { &v, &t0 };
 	VADER_GC_ENTER(.nraw = 2u);
-	VADER_NEW(snippet$Box__AnyObject, _a0_obj, 8u);
-	_a0_obj->f_v = v;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Box__AnyObject, 8u, new->f_v = v);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -444,9 +436,7 @@ static void* snippet_shapes__a$make(void) {
 	void* t0 = NULL;
 	void* gc_roots[1] = { &t0 };
 	VADER_GC_ENTER(.nraw = 1u);
-	VADER_NEW(snippet_shapes__a$Point, _a0_obj, 2u);
-	_a0_obj->f_x = 1;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet_shapes__a$Point, 2u, new->f_x = 1);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -454,9 +444,7 @@ static void* snippet_shapes__b$make(void) {
 	void* t0 = NULL;
 	void* gc_roots[1] = { &t0 };
 	VADER_GC_ENTER(.nraw = 1u);
-	VADER_NEW(snippet_shapes__b$Point, _a0_obj, 4u);
-	_a0_obj->f_name = 7u;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet_shapes__b$Point, 4u, new->f_name = 7u);
 	VADER_GC_RETURN(void*, t0);
 }
 

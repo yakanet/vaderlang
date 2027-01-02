@@ -130,9 +130,7 @@ static int32_t snippet$main(void) {
 	int64_t t1;
 	void* gc_roots[3] = { &tv, &l2, &t0 };
 	VADER_GC_ENTER(.nraw = 2u, .natoms = 1u);
-	VADER_NEW(snippet$TimeVal, _a0_obj, 4u);
-	_a0_obj->f_tv_sec = 0;
-	tv = _a0_obj;
+	VADER_NEW(tv, snippet$TimeVal, 4u, new->f_tv_sec = 0);
 	rc = vader_host_snippet$sys_gettimeofday(tv, vader_box_obj(0u, NULL));
 	l2 = vader_buffer_new((size_t) 23);
 	l3 = 0;

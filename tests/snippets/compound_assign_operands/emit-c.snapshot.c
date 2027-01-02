@@ -360,91 +360,79 @@ static int32_t snippet$main(void) {
 	VADER_ARRAY_SLOT(int32_t, _a5_arr, 1u) = (int32_t) 2;
 	VADER_ARRAY_SLOT(int32_t, _a5_arr, 0u) = (int32_t) 1;
 	t2 = _a5_arr;
-	VADER_NEW(snippet$Holder, _a6_obj, 12u);
-	_a6_obj->f_items = t2;
-	l3 = _a6_obj;
+	VADER_NEW(l3, snippet$Holder, 12u, new->f_items = t2);
 	l1 = snippet$slot(0);
 	l5 = VADER_FIELD(snippet$Holder, l3, items);
-	VADER_ARRAY_BIND(_a7_slotarr, VADER_FIELD(snippet$Holder, l3, items))
-	VADER_ARRAY_CHECK_INDEX(_a7_slotarr, l1)
-	t0 = VADER_ARRAY_SLOT(int32_t, _a7_slotarr, l1);
+	VADER_ARRAY_BIND(_a6_slotarr, VADER_FIELD(snippet$Holder, l3, items))
+	VADER_ARRAY_CHECK_INDEX(_a6_slotarr, l1)
+	t0 = VADER_ARRAY_SLOT(int32_t, _a6_slotarr, l1);
 	l2 = vader_chk_mul(i32, t0, 7);
-	VADER_ARRAY_BIND(_a8_slotarr, l5)
-	VADER_ARRAY_CHECK_INDEX(_a8_slotarr, l1)
-	VADER_ARRAY_SLOT(int32_t, _a8_slotarr, l1) = (int32_t) l2;
+	VADER_ARRAY_BIND(_a7_slotarr, l5)
+	VADER_ARRAY_CHECK_INDEX(_a7_slotarr, l1)
+	VADER_ARRAY_SLOT(int32_t, _a7_slotarr, l1) = (int32_t) l2;
 	l5 = vader_buffer_new((size_t) 50);
 	l1 = 0;
 	l1 = std_core$write_string_at(l5, l1, 6u);
-	VADER_ARRAY_BIND(_a9_slotarr, VADER_FIELD(snippet$Holder, l3, items))
-	VADER_ARRAY_CHECK_INDEX(_a9_slotarr, 0)
-	t0 = VADER_ARRAY_SLOT(int32_t, _a9_slotarr, 0);
+	VADER_ARRAY_BIND(_a8_slotarr, VADER_FIELD(snippet$Holder, l3, items))
+	VADER_ARRAY_CHECK_INDEX(_a8_slotarr, 0)
+	t0 = VADER_ARRAY_SLOT(int32_t, _a8_slotarr, 0);
 	l4 = (int64_t) (int32_t) t0;
 	l1 = std_core$write_int(l5, l1, l4);
 	l1 = std_core$write_string_at(l5, l1, 5u);
-	VADER_ARRAY_BIND(_a10_slotarr, VADER_FIELD(snippet$Holder, l3, items))
-	VADER_ARRAY_CHECK_INDEX(_a10_slotarr, 1)
-	t0 = VADER_ARRAY_SLOT(int32_t, _a10_slotarr, 1);
+	VADER_ARRAY_BIND(_a9_slotarr, VADER_FIELD(snippet$Holder, l3, items))
+	VADER_ARRAY_CHECK_INDEX(_a9_slotarr, 1)
+	t0 = VADER_ARRAY_SLOT(int32_t, _a9_slotarr, 1);
 	l4 = (int64_t) (int32_t) t0;
 	l1 = std_core$write_int(l5, l1, l4);
 	t1 = std_core$finish_buffer(l5, l1);
 	std_console$println__string(t1);
+	vader_array_t* _a10_arr = vader_array_new(9u, 2u, VADER_ARRAY_KIND_I32, 5u);
+	VADER_ARRAY_SLOT(int32_t, _a10_arr, 1u) = (int32_t) 0;
+	VADER_ARRAY_SLOT(int32_t, _a10_arr, 0u) = (int32_t) 0;
+	t2 = _a10_arr;
+	VADER_NEW(l3, snippet$Row, 13u, new->f_cells = t2);
 	vader_array_t* _a11_arr = vader_array_new(9u, 2u, VADER_ARRAY_KIND_I32, 5u);
 	VADER_ARRAY_SLOT(int32_t, _a11_arr, 1u) = (int32_t) 0;
 	VADER_ARRAY_SLOT(int32_t, _a11_arr, 0u) = (int32_t) 0;
 	t2 = _a11_arr;
-	VADER_NEW(snippet$Row, _a12_obj, 13u);
-	_a12_obj->f_cells = t2;
-	l3 = _a12_obj;
-	vader_array_t* _a13_arr = vader_array_new(9u, 2u, VADER_ARRAY_KIND_I32, 5u);
-	VADER_ARRAY_SLOT(int32_t, _a13_arr, 1u) = (int32_t) 0;
-	VADER_ARRAY_SLOT(int32_t, _a13_arr, 0u) = (int32_t) 0;
-	t2 = _a13_arr;
-	VADER_NEW(snippet$Row, _a14_obj, 13u);
-	_a14_obj->f_cells = t2;
-	l5 = _a14_obj;
-	vader_array_t* _a15_arr = vader_array_new(22u, 2u, VADER_ARRAY_KIND_REF, 13u);
-	VADER_ARRAY_SLOT(void*, _a15_arr, 1u) = l5;
-	VADER_ARRAY_SLOT(void*, _a15_arr, 0u) = l3;
-	l3 = _a15_arr;
+	VADER_NEW(l5, snippet$Row, 13u, new->f_cells = t2);
+	vader_array_t* _a12_arr = vader_array_new(22u, 2u, VADER_ARRAY_KIND_REF, 13u);
+	VADER_ARRAY_SLOT(void*, _a12_arr, 1u) = l5;
+	VADER_ARRAY_SLOT(void*, _a12_arr, 0u) = l3;
+	l3 = _a12_arr;
 	l1 = snippet$slot(1);
 	l4 = snippet$slot(0);
-	VADER_ARRAY_BIND(_a16_slotarr, l3)
-	VADER_ARRAY_CHECK_INDEX(_a16_slotarr, l1)
-	l5 = vader_array_ref_load_obj(_a16_slotarr->buf, VADER_ARRAY_AT(_a16_slotarr, l1));
+	VADER_ARRAY_BIND(_a13_slotarr, l3)
+	VADER_ARRAY_CHECK_INDEX(_a13_slotarr, l1)
+	l5 = vader_array_ref_load_obj(_a13_slotarr->buf, VADER_ARRAY_AT(_a13_slotarr, l1));
 	l6 = VADER_FIELD(snippet$Row, l5, cells);
-	VADER_ARRAY_BIND(_a17_slotarr, VADER_FIELD(snippet$Row, l5, cells))
-	VADER_ARRAY_CHECK_INDEX(_a17_slotarr, l4)
-	t0 = VADER_ARRAY_SLOT(int32_t, _a17_slotarr, l4);
+	VADER_ARRAY_BIND(_a14_slotarr, VADER_FIELD(snippet$Row, l5, cells))
+	VADER_ARRAY_CHECK_INDEX(_a14_slotarr, l4)
+	t0 = VADER_ARRAY_SLOT(int32_t, _a14_slotarr, l4);
 	l2 = vader_chk_add(i32, t0, 5);
-	VADER_ARRAY_BIND(_a18_slotarr, l6)
-	VADER_ARRAY_CHECK_INDEX(_a18_slotarr, l4)
-	VADER_ARRAY_SLOT(int32_t, _a18_slotarr, l4) = (int32_t) l2;
+	VADER_ARRAY_BIND(_a15_slotarr, l6)
+	VADER_ARRAY_CHECK_INDEX(_a15_slotarr, l4)
+	VADER_ARRAY_SLOT(int32_t, _a15_slotarr, l4) = (int32_t) l2;
 	l5 = vader_buffer_new((size_t) 27);
 	l1 = 0;
 	l1 = std_core$write_string_at(l5, l1, 7u);
-	VADER_ARRAY_BIND(_a19_slotarr, l3)
-	VADER_ARRAY_CHECK_INDEX(_a19_slotarr, 1)
-	t2 = vader_array_ref_load_obj(_a19_slotarr->buf, VADER_ARRAY_AT(_a19_slotarr, 1));
-	VADER_ARRAY_BIND(_a20_slotarr, VADER_FIELD(snippet$Row, t2, cells))
-	VADER_ARRAY_CHECK_INDEX(_a20_slotarr, 0)
-	t0 = VADER_ARRAY_SLOT(int32_t, _a20_slotarr, 0);
+	VADER_ARRAY_BIND(_a16_slotarr, l3)
+	VADER_ARRAY_CHECK_INDEX(_a16_slotarr, 1)
+	t2 = vader_array_ref_load_obj(_a16_slotarr->buf, VADER_ARRAY_AT(_a16_slotarr, 1));
+	VADER_ARRAY_BIND(_a17_slotarr, VADER_FIELD(snippet$Row, t2, cells))
+	VADER_ARRAY_CHECK_INDEX(_a17_slotarr, 0)
+	t0 = VADER_ARRAY_SLOT(int32_t, _a17_slotarr, 0);
 	l4 = (int64_t) (int32_t) t0;
 	l1 = std_core$write_int(l5, l1, l4);
 	t1 = std_core$finish_buffer(l5, l1);
 	std_console$println__string(t1);
-	VADER_NEW(snippet$Counter, _a21_obj, 3u);
-	_a21_obj->f_count = 1;
-	l3 = _a21_obj;
-	VADER_NEW(snippet$Counter, _a22_obj, 3u);
-	_a22_obj->f_count = 2;
-	l5 = _a22_obj;
-	vader_array_t* _a23_arr = vader_array_new(15u, 2u, VADER_ARRAY_KIND_REF, 3u);
-	VADER_ARRAY_SLOT(void*, _a23_arr, 1u) = l5;
-	VADER_ARRAY_SLOT(void*, _a23_arr, 0u) = l3;
-	t2 = _a23_arr;
-	VADER_NEW(snippet$Shelf, _a24_obj, 6u);
-	_a24_obj->f_items = t2;
-	l3 = _a24_obj;
+	VADER_NEW(l3, snippet$Counter, 3u, new->f_count = 1);
+	VADER_NEW(l5, snippet$Counter, 3u, new->f_count = 2);
+	vader_array_t* _a18_arr = vader_array_new(15u, 2u, VADER_ARRAY_KIND_REF, 3u);
+	VADER_ARRAY_SLOT(void*, _a18_arr, 1u) = l5;
+	VADER_ARRAY_SLOT(void*, _a18_arr, 0u) = l3;
+	t2 = _a18_arr;
+	VADER_NEW(l3, snippet$Shelf, 6u, new->f_items = t2);
 	l1 = snippet$slot(1);
 	l5 = snippet$Shelf$std_core$Index$at(l3, l1);
 	t0 = VADER_FIELD(snippet$Counter, l5, count);
@@ -453,17 +441,15 @@ static int32_t snippet$main(void) {
 	l5 = vader_buffer_new((size_t) 28);
 	l1 = 0;
 	l1 = std_core$write_string_at(l5, l1, 8u);
-	VADER_ARRAY_BIND(_a25_slotarr, VADER_FIELD(snippet$Shelf, l3, items))
-	VADER_ARRAY_CHECK_INDEX(_a25_slotarr, 1)
-	t2 = vader_array_ref_load_obj(_a25_slotarr->buf, VADER_ARRAY_AT(_a25_slotarr, 1));
+	VADER_ARRAY_BIND(_a19_slotarr, VADER_FIELD(snippet$Shelf, l3, items))
+	VADER_ARRAY_CHECK_INDEX(_a19_slotarr, 1)
+	t2 = vader_array_ref_load_obj(_a19_slotarr->buf, VADER_ARRAY_AT(_a19_slotarr, 1));
 	t0 = VADER_FIELD(snippet$Counter, t2, count);
 	l4 = (int64_t) (int32_t) t0;
 	l1 = std_core$write_int(l5, l1, l4);
 	t1 = std_core$finish_buffer(l5, l1);
 	std_console$println__string(t1);
-	VADER_NEW(snippet$Counter, _a26_obj, 3u);
-	_a26_obj->f_count = 0;
-	l3 = _a26_obj;
+	VADER_NEW(l3, snippet$Counter, 3u, new->f_count = 0);
 	l5 = snippet$pick(l3);
 	t0 = VADER_FIELD(snippet$Counter, l5, count);
 	l2 = vader_chk_add(i32, t0, 3);
@@ -476,36 +462,34 @@ static int32_t snippet$main(void) {
 	l1 = std_core$write_int(l5, l1, l4);
 	t1 = std_core$finish_buffer(l5, l1);
 	std_console$println__string(t1);
-	vader_array_t* _a27_arr = vader_array_new(23u, 2u, VADER_ARRAY_KIND_BOXED, 11u);
-	vader_array_box_slots(_a27_arr->buf)[VADER_ARRAY_AT(_a27_arr, 1u)] = vader_box_string(11u, 11u);
-	vader_array_box_slots(_a27_arr->buf)[VADER_ARRAY_AT(_a27_arr, 0u)] = vader_box_string(11u, 10u);
-	l3 = _a27_arr;
+	vader_array_t* _a20_arr = vader_array_new(23u, 2u, VADER_ARRAY_KIND_BOXED, 11u);
+	vader_array_box_slots(_a20_arr->buf)[VADER_ARRAY_AT(_a20_arr, 1u)] = vader_box_string(11u, 11u);
+	vader_array_box_slots(_a20_arr->buf)[VADER_ARRAY_AT(_a20_arr, 0u)] = vader_box_string(11u, 10u);
+	l3 = _a20_arr;
 	l1 = snippet$slot(1);
-	VADER_ARRAY_BIND(_a28_slotarr, l3)
-	VADER_ARRAY_CHECK_INDEX(_a28_slotarr, l1)
-	t3 = vader_array_box_slots(_a28_slotarr->buf)[VADER_ARRAY_AT(_a28_slotarr, l1)];
+	VADER_ARRAY_BIND(_a21_slotarr, l3)
+	VADER_ARRAY_CHECK_INDEX(_a21_slotarr, l1)
+	t3 = vader_array_box_slots(_a21_slotarr->buf)[VADER_ARRAY_AT(_a21_slotarr, l1)];
 	t1 = t3.payload.s;
 	l7 = concat_2(t1, 12u);
-	VADER_ARRAY_BIND(_a29_slotarr, l3)
-	VADER_ARRAY_CHECK_INDEX(_a29_slotarr, l1)
-	VADER_SATB_BOX(_a29_slotarr->buf, vader_array_box_slots(_a29_slotarr->buf)[VADER_ARRAY_AT(_a29_slotarr, l1)]);
-	vader_array_box_slots(_a29_slotarr->buf)[VADER_ARRAY_AT(_a29_slotarr, l1)] = vader_box_string(11u, l7);
-	VADER_ARRAY_CHECK_INDEX(_a29_slotarr, 0)
-	t3 = vader_array_box_slots(_a29_slotarr->buf)[VADER_ARRAY_AT(_a29_slotarr, 0)];
+	VADER_ARRAY_BIND(_a22_slotarr, l3)
+	VADER_ARRAY_CHECK_INDEX(_a22_slotarr, l1)
+	VADER_SATB_BOX(_a22_slotarr->buf, vader_array_box_slots(_a22_slotarr->buf)[VADER_ARRAY_AT(_a22_slotarr, l1)]);
+	vader_array_box_slots(_a22_slotarr->buf)[VADER_ARRAY_AT(_a22_slotarr, l1)] = vader_box_string(11u, l7);
+	VADER_ARRAY_CHECK_INDEX(_a22_slotarr, 0)
+	t3 = vader_array_box_slots(_a22_slotarr->buf)[VADER_ARRAY_AT(_a22_slotarr, 0)];
 	l7 = t3.payload.s;
-	VADER_ARRAY_CHECK_INDEX(_a29_slotarr, 1)
-	t3 = vader_array_box_slots(_a29_slotarr->buf)[VADER_ARRAY_AT(_a29_slotarr, 1)];
+	VADER_ARRAY_CHECK_INDEX(_a22_slotarr, 1)
+	t3 = vader_array_box_slots(_a22_slotarr->buf)[VADER_ARRAY_AT(_a22_slotarr, 1)];
 	l8 = t3.payload.s;
 	t1 = concat_4(13u, l7, 5u, l8);
 	std_console$println__string(t1);
-	vader_array_t* _a30_arr = vader_array_new(9u, 3u, VADER_ARRAY_KIND_I32, 5u);
-	VADER_ARRAY_SLOT(int32_t, _a30_arr, 2u) = (int32_t) 3;
-	VADER_ARRAY_SLOT(int32_t, _a30_arr, 1u) = (int32_t) 2;
-	VADER_ARRAY_SLOT(int32_t, _a30_arr, 0u) = (int32_t) 1;
-	t2 = _a30_arr;
-	VADER_NEW(snippet$Cell, _a31_obj, 4u);
-	_a31_obj->f_slots = t2;
-	l3 = _a31_obj;
+	vader_array_t* _a23_arr = vader_array_new(9u, 3u, VADER_ARRAY_KIND_I32, 5u);
+	VADER_ARRAY_SLOT(int32_t, _a23_arr, 2u) = (int32_t) 3;
+	VADER_ARRAY_SLOT(int32_t, _a23_arr, 1u) = (int32_t) 2;
+	VADER_ARRAY_SLOT(int32_t, _a23_arr, 0u) = (int32_t) 1;
+	t2 = _a23_arr;
+	VADER_NEW(l3, snippet$Cell, 4u, new->f_slots = t2);
 	l1 = snippet$slot(2);
 	t0 = snippet$Cell$std_core$Index$at(l3, l1);
 	l2 = vader_chk_sub(i32, t0, 1);
@@ -527,34 +511,30 @@ static int32_t snippet$main(void) {
 	l1 = std_core$write_int(l5, l1, l4);
 	t1 = std_core$finish_buffer(l5, l1);
 	std_console$println__string(t1);
-	VADER_NEW($Cell_i64_2ae1af19, _a32_obj, 24u);
-	_a32_obj->f_value = 0;
-	t2 = _a32_obj;
+	VADER_NEW(t2, $Cell_i64_2ae1af19, 24u, new->f_value = 0);
 	k = vader_ref_box(t2);
-	VADER_NEW(__lambda_env_snippet_1, _a33_obj, 10u);
-	_a33_obj->f_cap_0 = k;
-	l3 = _a33_obj;
+	VADER_NEW(l3, __lambda_env_snippet_1, 10u, new->f_cap_0 = k);
 	l1 = VADER_FIELD($Cell_i64_2ae1af19, k.payload.obj, value);
-	VADER_ARRAY_BIND(_a34_slotarr, a)
-	VADER_ARRAY_CHECK_INDEX(_a34_slotarr, l1)
-	l2 = VADER_ARRAY_SLOT(int32_t, _a34_slotarr, l1);
+	VADER_ARRAY_BIND(_a24_slotarr, a)
+	VADER_ARRAY_CHECK_INDEX(_a24_slotarr, l1)
+	l2 = VADER_ARRAY_SLOT(int32_t, _a24_slotarr, l1);
 	l10 = __lambda_snippet_0(l3);
 	l2 = vader_chk_add(i32, l2, l10);
-	VADER_ARRAY_BIND(_a35_slotarr, a)
-	VADER_ARRAY_CHECK_INDEX(_a35_slotarr, l1)
-	VADER_ARRAY_SLOT(int32_t, _a35_slotarr, l1) = (int32_t) l2;
+	VADER_ARRAY_BIND(_a25_slotarr, a)
+	VADER_ARRAY_CHECK_INDEX(_a25_slotarr, l1)
+	VADER_ARRAY_SLOT(int32_t, _a25_slotarr, l1) = (int32_t) l2;
 	l3 = vader_buffer_new((size_t) 74);
 	l1 = 0;
 	l1 = std_core$write_string_at(l3, l1, 16u);
-	VADER_ARRAY_BIND(_a36_slotarr, a)
-	VADER_ARRAY_CHECK_INDEX(_a36_slotarr, 0)
-	t0 = VADER_ARRAY_SLOT(int32_t, _a36_slotarr, 0);
+	VADER_ARRAY_BIND(_a26_slotarr, a)
+	VADER_ARRAY_CHECK_INDEX(_a26_slotarr, 0)
+	t0 = VADER_ARRAY_SLOT(int32_t, _a26_slotarr, 0);
 	l4 = (int64_t) (int32_t) t0;
 	l1 = std_core$write_int(l3, l1, l4);
 	l1 = std_core$write_string_at(l3, l1, 5u);
-	VADER_ARRAY_BIND(_a37_slotarr, a)
-	VADER_ARRAY_CHECK_INDEX(_a37_slotarr, 2)
-	t0 = VADER_ARRAY_SLOT(int32_t, _a37_slotarr, 2);
+	VADER_ARRAY_BIND(_a27_slotarr, a)
+	VADER_ARRAY_CHECK_INDEX(_a27_slotarr, 2)
+	t0 = VADER_ARRAY_SLOT(int32_t, _a27_slotarr, 2);
 	l4 = (int64_t) (int32_t) t0;
 	l1 = std_core$write_int(l3, l1, l4);
 	l1 = std_core$write_string_at(l3, l1, 17u);
@@ -563,33 +543,33 @@ static int32_t snippet$main(void) {
 	t1 = std_core$finish_buffer(l3, l1);
 	std_console$println__string(t1);
 	t2 = (void*) &vader_data_0;
-	VADER_ARRAY_BIND(_a38_slotarr, t2)
-	t2 = vader_array_ref_load_obj(_a38_slotarr->buf, VADER_ARRAY_AT(_a38_slotarr, 0));
+	VADER_ARRAY_BIND(_a28_slotarr, t2)
+	t2 = vader_array_ref_load_obj(_a28_slotarr->buf, VADER_ARRAY_AT(_a28_slotarr, 0));
 	snippet$Two$Stepper$advance(t2, a);
 	l3 = vader_buffer_new((size_t) 37);
 	l1 = 0;
 	l1 = std_core$write_string_at(l3, l1, 18u);
-	VADER_ARRAY_BIND(_a39_slotarr, a)
-	VADER_ARRAY_CHECK_INDEX(_a39_slotarr, 0)
-	t0 = VADER_ARRAY_SLOT(int32_t, _a39_slotarr, 0);
+	VADER_ARRAY_BIND(_a29_slotarr, a)
+	VADER_ARRAY_CHECK_INDEX(_a29_slotarr, 0)
+	t0 = VADER_ARRAY_SLOT(int32_t, _a29_slotarr, 0);
 	l4 = (int64_t) (int32_t) t0;
 	l1 = std_core$write_int(l3, l1, l4);
 	t1 = std_core$finish_buffer(l3, l1);
 	std_console$println__string(t1);
 	l1 = snippet$slot(2);
 	l4 = snippet$slot(2);
-	VADER_ARRAY_BIND(_a40_slotarr, a)
-	VADER_ARRAY_CHECK_INDEX(_a40_slotarr, l4)
-	t0 = VADER_ARRAY_SLOT(int32_t, _a40_slotarr, l4);
+	VADER_ARRAY_BIND(_a30_slotarr, a)
+	VADER_ARRAY_CHECK_INDEX(_a30_slotarr, l4)
+	t0 = VADER_ARRAY_SLOT(int32_t, _a30_slotarr, l4);
 	l2 = vader_chk_add(i32, t0, 1);
-	VADER_ARRAY_CHECK_INDEX(_a40_slotarr, l1)
-	VADER_ARRAY_SLOT(int32_t, _a40_slotarr, l1) = (int32_t) l2;
+	VADER_ARRAY_CHECK_INDEX(_a30_slotarr, l1)
+	VADER_ARRAY_SLOT(int32_t, _a30_slotarr, l1) = (int32_t) l2;
 	l3 = vader_buffer_new((size_t) 34);
 	l1 = 0;
 	l1 = std_core$write_string_at(l3, l1, 19u);
-	VADER_ARRAY_BIND(_a41_slotarr, a)
-	VADER_ARRAY_CHECK_INDEX(_a41_slotarr, 2)
-	t0 = VADER_ARRAY_SLOT(int32_t, _a41_slotarr, 2);
+	VADER_ARRAY_BIND(_a31_slotarr, a)
+	VADER_ARRAY_CHECK_INDEX(_a31_slotarr, 2)
+	t0 = VADER_ARRAY_SLOT(int32_t, _a31_slotarr, 2);
 	l4 = (int64_t) (int32_t) t0;
 	l1 = std_core$write_int(l3, l1, l4);
 	t1 = std_core$finish_buffer(l3, l1);

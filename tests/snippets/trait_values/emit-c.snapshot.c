@@ -502,9 +502,7 @@ static void snippet$trait_composition(void) {
 	l0 = vader_buffer_new((size_t) 32);
 	l1 = 0;
 	l1 = std_core$write_string_at(l0, l1, 1u);
-	VADER_NEW(snippet$Tag, _a0_obj, 2u);
-	_a0_obj->f_id = 2;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Tag, 2u, new->f_id = 2);
 	l2 = snippet$fingerprint_of__snippet_Tag(t0);
 	l1 = std_core$write_unsigned(l0, l1, l2);
 	t1 = std_core$finish_buffer(l0, l1);
@@ -546,19 +544,13 @@ static void snippet$trait_default_argument_picks_its_impl(void) {
 	vader_string_t t0 = 0;
 	void* gc_roots[3] = { &l0, &l1, &t0 };
 	VADER_GC_ENTER(.nraw = 2u, .natoms = 1u);
-	VADER_NEW(snippet$Box__i32, _a0_obj, 35u);
-	_a0_obj->f_v = 1;
-	l0 = _a0_obj;
-	VADER_NEW(snippet$Box__i32, _a1_obj, 35u);
-	_a1_obj->f_v = 2;
-	l1 = _a1_obj;
+	VADER_NEW(l0, snippet$Box__i32, 35u, new->f_v = 1);
+	VADER_NEW(l1, snippet$Box__i32, 35u, new->f_v = 2);
 	t0 = snippet$Box$Mix$twice__i32$1(l0, l1);
 	std_console$println__string(t0);
 	t0 = snippet$Box$Mix$twice__i32(l0, 3);
 	std_console$println__string(t0);
-	VADER_NEW(snippet$Pair, _a2_obj, 4u);
-	_a2_obj->f_p = 1;
-	l0 = _a2_obj;
+	VADER_NEW(l0, snippet$Pair, 4u, new->f_p = 1);
 	t0 = snippet$Pair$Mix$twice$1(l0, l0);
 	std_console$println__string(t0);
 	t0 = snippet$Pair$Mix$twice(l0, 3);
@@ -586,9 +578,7 @@ static void* snippet$Point$Floor$lowest(void) {
 	void* t0 = NULL;
 	void* gc_roots[1] = { &t0 };
 	VADER_GC_ENTER(.nraw = 1u);
-	VADER_NEW(snippet$Point, _a0_obj, 7u);
-	_a0_obj->f_x = 1;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Point, 7u, new->f_x = 1);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -631,9 +621,7 @@ static void snippet$trait_default_returns_self(void) {
 	uint8_t t3;
 	void* gc_roots[4] = { &l0, &l1, &t2, &t1 };
 	VADER_GC_ENTER(.nraw = 3u, .natoms = 1u);
-	VADER_NEW(snippet$Point, _a0_obj, 7u);
-	_a0_obj->f_x = 4;
-	l0 = _a0_obj;
+	VADER_NEW(l0, snippet$Point, 7u, new->f_x = 4);
 	l1 = vader_buffer_new((size_t) 41);
 	l2 = 0;
 	t0 = snippet$i32$Floor$floor();
@@ -747,9 +735,7 @@ static void* snippet$Both$Source$get(void* self) {
 	void* t0 = NULL;
 	void* gc_roots[2] = { &self, &t0 };
 	VADER_GC_ENTER(.nraw = 2u);
-	VADER_NEW(snippet$Place, _a0_obj, 10u);
-	_a0_obj->f_x = 1;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Place, 10u, new->f_x = 1);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -757,9 +743,7 @@ static void* snippet$Both$Source$get$1(void* self) {
 	void* t0 = NULL;
 	void* gc_roots[2] = { &self, &t0 };
 	VADER_GC_ENTER(.nraw = 2u);
-	VADER_NEW(snippet$Line, _a0_obj, 11u);
-	_a0_obj->f_y = 2;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Line, 11u, new->f_y = 2);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -874,18 +858,10 @@ static void snippet$trait_value_of_a_generic_receiver(void) {
 	l2 = std_core$write_int(l1, l2, l3);
 	t2 = std_core$finish_buffer(l1, l2);
 	std_console$println__string(t2);
-	VADER_NEW(snippet$Place, _a1_obj, 10u);
-	_a1_obj->f_x = 4;
-	t0 = _a1_obj;
-	VADER_NEW(snippet$Held__AnyObject, _a2_obj, 36u);
-	_a2_obj->f_value = t0;
-	l1 = _a2_obj;
-	VADER_NEW(snippet$Line, _a3_obj, 11u);
-	_a3_obj->f_y = 5;
-	t0 = _a3_obj;
-	VADER_NEW(snippet$Held__AnyObject, _a4_obj, 36u);
-	_a4_obj->f_value = t0;
-	line = _a4_obj;
+	VADER_NEW(t0, snippet$Place, 10u, new->f_x = 4);
+	VADER_NEW(l1, snippet$Held__AnyObject, 36u, new->f_value = t0);
+	VADER_NEW(t0, snippet$Line, 11u, new->f_y = 5);
+	VADER_NEW(line, snippet$Held__AnyObject, 36u, new->f_value = t0);
 	l5 = vader_buffer_new((size_t) 62);
 	l2 = 0;
 	t1 = snippet$point_of(vader_ref_box(l1));
@@ -896,9 +872,7 @@ static void snippet$trait_value_of_a_generic_receiver(void) {
 	l3 = (int64_t) (int32_t) t1;
 	l2 = std_core$write_int(l5, l2, l3);
 	l2 = std_core$write_string_at(l5, l2, 6u);
-	VADER_NEW(snippet$Held__i32, _a5_obj, 38u);
-	_a5_obj->f_value = 6;
-	t0 = _a5_obj;
+	VADER_NEW(t0, snippet$Held__i32, 38u, new->f_value = 6);
 	t1 = snippet$i32_of(vader_ref_box(t0));
 	l3 = (int64_t) (int32_t) t1;
 	l2 = std_core$write_int(l5, l2, l3);
@@ -972,18 +946,10 @@ static void snippet$default_method_matches_its_type_argument(void) {
 	vader_string_t t0 = 0;
 	void* gc_roots[5] = { &ints, &strings, &number, &text, &t0 };
 	VADER_GC_ENTER(.nraw = 4u, .natoms = 1u);
-	VADER_NEW(snippet$Ints, _a0_obj, 20u);
-	_a0_obj->f_n = 1;
-	ints = _a0_obj;
-	VADER_NEW(snippet$Strings, _a1_obj, 24u);
-	_a1_obj->f_n = 2;
-	strings = _a1_obj;
-	VADER_NEW(snippet$Crate__i32, _a2_obj, 22u);
-	_a2_obj->f_v = 3;
-	number = _a2_obj;
-	VADER_NEW(snippet$Crate__string, _a3_obj, 23u);
-	_a3_obj->f_v = 20u;
-	text = _a3_obj;
+	VADER_NEW(ints, snippet$Ints, 20u, new->f_n = 1);
+	VADER_NEW(strings, snippet$Strings, 24u, new->f_n = 2);
+	VADER_NEW(number, snippet$Crate__i32, 22u, new->f_v = 3);
+	VADER_NEW(text, snippet$Crate__string, 23u, new->f_v = 20u);
 	t0 = snippet$Ints$Probe$holds(ints, number);
 	std_console$println__string(t0);
 	t0 = snippet$Strings$Probe$holds(strings, number);
@@ -1016,14 +982,9 @@ static void snippet$member_spelled_like_a_dispatcher(void) {
 	int32_t t1;
 	void* gc_roots[3] = { &marker, &word, &t0 };
 	VADER_GC_ENTER(.nrefs = 2u, .nraw = 1u);
-	VADER_NEW(__Tuple_i32_i32_3103e027, _a0_obj, 25u);
-	_a0_obj->f__0 = 1;
-	_a0_obj->f__1 = 2;
-	t0 = _a0_obj;
+	VADER_NEW(t0, __Tuple_i32_i32_3103e027, 25u, new->f__0 = 1, new->f__1 = 2);
 	marker = vader_ref_box(t0);
-	VADER_NEW(snippet$Word, _a1_obj, 26u);
-	_a1_obj->f_n = 4;
-	t0 = _a1_obj;
+	VADER_NEW(t0, snippet$Word, 26u, new->f_n = 4);
 	word = vader_ref_box(t0);
 	t1 = snippet$Marker$dispatch$$dispatch(marker);
 	std_console$println__i32(t1);
@@ -1072,9 +1033,7 @@ static void snippet$into_trait_already_implemented(void) {
 	vader_box_t t1 = vader_box_null();
 	void* gc_roots[3] = { &t1, &tom, &t0 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 1u, .natoms = 1u);
-	VADER_NEW(snippet$Cat, _a0_obj, 27u);
-	_a0_obj->f_name = 23u;
-	tom = _a0_obj;
+	VADER_NEW(tom, snippet$Cat, 27u, new->f_name = 23u);
 	t0 = snippet$Named$label$$dispatch(vader_ref_box(tom));
 	std_console$println__string(t0);
 	t0 = snippet$show(vader_ref_box(tom));
@@ -1766,10 +1725,7 @@ static void* std_string$chars(vader_string_t s) {
 	void* t0 = NULL;
 	void* gc_roots[2] = { &t0, &s };
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 1u);
-	VADER_NEW(std_string$StringChars, _a0_obj, 46u);
-	_a0_obj->f_s = s;
-	_a0_obj->f_cursor = 0;
-	t0 = _a0_obj;
+	VADER_NEW(t0, std_string$StringChars, 46u, new->f_s = s, new->f_cursor = 0);
 	VADER_GC_RETURN(void*, t0);
 }
 

@@ -565,10 +565,7 @@ static int32_t snippet$add(int32_t a, int32_t b) {
 	}
 	l3 = VADER_FIELD(snippet$add$$Layer, l2, state);
 	l2 = VADER_FIELD(snippet$add$$Layer, l2, site);
-	VADER_NEW(__Tuple_i32_i32_3103e027, _a0_obj, 8u);
-	_a0_obj->f__0 = a;
-	_a0_obj->f__1 = b;
-	l4 = _a0_obj;
+	VADER_NEW(l4, __Tuple_i32_i32_3103e027, 8u, new->f__0 = a, new->f__1 = b);
 	l5 = (void*) &vader_fn_static___lambda_snippet_2;
 	t0 = snippet$counted__AnyObject__i32(l3, l2, l4, l5);
 	VADER_GC_RETURN(int32_t, t0);
@@ -614,10 +611,7 @@ static int32_t snippet$add$$proceed2(int32_t a, int32_t b) {
 	}
 	l3 = VADER_FIELD(snippet$add$$Layer2, l2, state);
 	l2 = VADER_FIELD(snippet$add$$Layer2, l2, site);
-	VADER_NEW(__Tuple_i32_i32_3103e027, _a0_obj, 8u);
-	_a0_obj->f__0 = a;
-	_a0_obj->f__1 = b;
-	l4 = _a0_obj;
+	VADER_NEW(l4, __Tuple_i32_i32_3103e027, 8u, new->f__0 = a, new->f__1 = b);
 	l5 = (void*) &vader_fn_static___lambda_snippet_3;
 	t0 = snippet$traced__AnyObject__i32(l3, l2, l4, l5);
 	VADER_GC_RETURN(int32_t, t0);
@@ -635,18 +629,14 @@ static void* snippet$fib$$layer$singleton(void) {
 	t0 = (void*) &vader_data_1;
 	VADER_ARRAY_BIND(_a1_slotarr, t0)
 	l1 = vader_array_ref_load_obj(_a1_slotarr->buf, VADER_ARRAY_AT(_a1_slotarr, 0));
-	VADER_NEW(std_core$Site__AnyObject, _a2_obj, 26u);
-	_a2_obj->f_function = 5u;
-	_a2_obj->f_module = 6u;
-	_a2_obj->f_file = 7u;
-	_a2_obj->f_line = 45;
-	_a2_obj->f_column = 1;
-	_a2_obj->f_marker = l1;
-	l1 = _a2_obj;
-	VADER_NEW(snippet$fib$$Layer, _a3_obj, 4u);
-	_a3_obj->f_state = l0;
-	_a3_obj->f_site = l1;
-	t0 = _a3_obj;
+	VADER_NEW(l1, std_core$Site__AnyObject, 26u,
+		new->f_function = 5u,
+		new->f_module = 6u,
+		new->f_file = 7u,
+		new->f_line = 45,
+		new->f_column = 1,
+		new->f_marker = l1);
+	VADER_NEW(t0, snippet$fib$$Layer, 4u, new->f_state = l0, new->f_site = l1);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -662,24 +652,18 @@ static void* snippet$fib$$layer2$singleton(void) {
 	void* t0 = NULL;
 	void* gc_roots[3] = { &l0, &l1, &t0 };
 	VADER_GC_ENTER(.nraw = 3u);
-	VADER_NEW(snippet$Count__i64__i64, _a0_obj, 17u);
-	_a0_obj->f_calls = 0;
-	l0 = _a0_obj;
+	VADER_NEW(l0, snippet$Count__i64__i64, 17u, new->f_calls = 0);
 	t0 = (void*) &vader_data_2;
-	VADER_ARRAY_BIND(_a1_slotarr, t0)
-	l1 = vader_array_ref_load_obj(_a1_slotarr->buf, VADER_ARRAY_AT(_a1_slotarr, 0));
-	VADER_NEW(std_core$Site__AnyObject, _a2_obj, 26u);
-	_a2_obj->f_function = 5u;
-	_a2_obj->f_module = 6u;
-	_a2_obj->f_file = 7u;
-	_a2_obj->f_line = 45;
-	_a2_obj->f_column = 1;
-	_a2_obj->f_marker = l1;
-	l1 = _a2_obj;
-	VADER_NEW(snippet$fib$$Layer2, _a3_obj, 5u);
-	_a3_obj->f_state = l0;
-	_a3_obj->f_site = l1;
-	t0 = _a3_obj;
+	VADER_ARRAY_BIND(_a0_slotarr, t0)
+	l1 = vader_array_ref_load_obj(_a0_slotarr->buf, VADER_ARRAY_AT(_a0_slotarr, 0));
+	VADER_NEW(l1, std_core$Site__AnyObject, 26u,
+		new->f_function = 5u,
+		new->f_module = 6u,
+		new->f_file = 7u,
+		new->f_line = 45,
+		new->f_column = 1,
+		new->f_marker = l1);
+	VADER_NEW(t0, snippet$fib$$Layer2, 5u, new->f_state = l0, new->f_site = l1);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -695,24 +679,18 @@ static void* snippet$add$$layer$singleton(void) {
 	void* t0 = NULL;
 	void* gc_roots[3] = { &l0, &l1, &t0 };
 	VADER_GC_ENTER(.nraw = 3u);
-	VADER_NEW(snippet$Count__AnyObject__i32, _a0_obj, 15u);
-	_a0_obj->f_calls = 0;
-	l0 = _a0_obj;
+	VADER_NEW(l0, snippet$Count__AnyObject__i32, 15u, new->f_calls = 0);
 	t0 = (void*) &vader_data_2;
-	VADER_ARRAY_BIND(_a1_slotarr, t0)
-	l1 = vader_array_ref_load_obj(_a1_slotarr->buf, VADER_ARRAY_AT(_a1_slotarr, 0));
-	VADER_NEW(std_core$Site__AnyObject, _a2_obj, 26u);
-	_a2_obj->f_function = 8u;
-	_a2_obj->f_module = 6u;
-	_a2_obj->f_file = 7u;
-	_a2_obj->f_line = 54;
-	_a2_obj->f_column = 1;
-	_a2_obj->f_marker = l1;
-	l1 = _a2_obj;
-	VADER_NEW(snippet$add$$Layer, _a3_obj, 6u);
-	_a3_obj->f_state = l0;
-	_a3_obj->f_site = l1;
-	t0 = _a3_obj;
+	VADER_ARRAY_BIND(_a0_slotarr, t0)
+	l1 = vader_array_ref_load_obj(_a0_slotarr->buf, VADER_ARRAY_AT(_a0_slotarr, 0));
+	VADER_NEW(l1, std_core$Site__AnyObject, 26u,
+		new->f_function = 8u,
+		new->f_module = 6u,
+		new->f_file = 7u,
+		new->f_line = 54,
+		new->f_column = 1,
+		new->f_marker = l1);
+	VADER_NEW(t0, snippet$add$$Layer, 6u, new->f_state = l0, new->f_site = l1);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -739,18 +717,14 @@ static void* snippet$add$$layer2$singleton(void) {
 	t0 = (void*) &vader_data_1;
 	VADER_ARRAY_BIND(_a1_slotarr, t0)
 	l1 = vader_array_ref_load_obj(_a1_slotarr->buf, VADER_ARRAY_AT(_a1_slotarr, 0));
-	VADER_NEW(std_core$Site__AnyObject, _a2_obj, 26u);
-	_a2_obj->f_function = 8u;
-	_a2_obj->f_module = 6u;
-	_a2_obj->f_file = 7u;
-	_a2_obj->f_line = 54;
-	_a2_obj->f_column = 1;
-	_a2_obj->f_marker = l1;
-	l1 = _a2_obj;
-	VADER_NEW(snippet$add$$Layer2, _a3_obj, 7u);
-	_a3_obj->f_state = l0;
-	_a3_obj->f_site = l1;
-	t0 = _a3_obj;
+	VADER_NEW(l1, std_core$Site__AnyObject, 26u,
+		new->f_function = 8u,
+		new->f_module = 6u,
+		new->f_file = 7u,
+		new->f_line = 54,
+		new->f_column = 1,
+		new->f_marker = l1);
+	VADER_NEW(t0, snippet$add$$Layer2, 7u, new->f_state = l0, new->f_site = l1);
 	VADER_GC_RETURN(void*, t0);
 }
 

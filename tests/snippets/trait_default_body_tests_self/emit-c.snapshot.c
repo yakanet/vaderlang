@@ -225,20 +225,18 @@ static int32_t snippet$main(void) {
 	bool t3;
 	void* gc_roots[6] = { &p, &l0, &l7, &t0, &l5, &t2 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 3u, .natoms = 2u);
-	VADER_NEW(snippet$Square, _a0_obj, 2u);
-	_a0_obj->f_side = 3;
-	t0 = _a0_obj;
-	vader_array_t* _a1_arr = vader_array_new(12u, 3u, VADER_ARRAY_KIND_BOXED, 13u);
-	vader_array_box_slots(_a1_arr->buf)[VADER_ARRAY_AT(_a1_arr, 2u)] = vader_box_f64(6u, 1.5);
-	vader_array_box_slots(_a1_arr->buf)[VADER_ARRAY_AT(_a1_arr, 1u)] = vader_box_i32(3u, 41);
-	vader_array_box_slots(_a1_arr->buf)[VADER_ARRAY_AT(_a1_arr, 0u)] = vader_ref_box(t0);
-	l0 = _a1_arr;
+	VADER_NEW(t0, snippet$Square, 2u, new->f_side = 3);
+	vader_array_t* _a0_arr = vader_array_new(12u, 3u, VADER_ARRAY_KIND_BOXED, 13u);
+	vader_array_box_slots(_a0_arr->buf)[VADER_ARRAY_AT(_a0_arr, 2u)] = vader_box_f64(6u, 1.5);
+	vader_array_box_slots(_a0_arr->buf)[VADER_ARRAY_AT(_a0_arr, 1u)] = vader_box_i32(3u, 41);
+	vader_array_box_slots(_a0_arr->buf)[VADER_ARRAY_AT(_a0_arr, 0u)] = vader_ref_box(t0);
+	l0 = _a0_arr;
 	l1 = vader_array_length(l0);
 	l2 = 0;
 	while (l2 < l1) {
-		VADER_ARRAY_BIND(_a2_slotarr, l0)
-		VADER_ARRAY_CHECK_INDEX(_a2_slotarr, l2)
-		p = vader_array_ref_load_box(_a2_slotarr->buf, VADER_ARRAY_AT(_a2_slotarr, l2));
+		VADER_ARRAY_BIND(_a1_slotarr, l0)
+		VADER_ARRAY_CHECK_INDEX(_a1_slotarr, l2)
+		p = vader_array_ref_load_box(_a1_slotarr->buf, VADER_ARRAY_AT(_a1_slotarr, l2));
 		l4 = snippet$Probe$describe$$dispatch(p);
 		l5 = snippet$Probe$kind$$dispatch(p);
 		l6 = (int64_t) vader_string_byte_len(l5);
@@ -263,12 +261,8 @@ static int32_t snippet$main(void) {
 		l2 = l2 + 1;
 		VADER_POLL()
 	}
-	VADER_NEW(snippet$Square, _a3_obj, 2u);
-	_a3_obj->f_side = 1;
-	l0 = _a3_obj;
-	VADER_NEW(snippet$Square, _a4_obj, 2u);
-	_a4_obj->f_side = 2;
-	l7 = _a4_obj;
+	VADER_NEW(l0, snippet$Square, 2u, new->f_side = 1);
+	VADER_NEW(l7, snippet$Square, 2u, new->f_side = 2);
 	t3 = snippet$Square$Probe$same_kind(l0, l7);
 	std_console$println__bool(t3);
 	t3 = snippet$i32$Probe$same_kind(4, 5);

@@ -225,21 +225,13 @@ static int32_t snippet$main(void) {
 		&l13, &l14, &l15, &l0, &l1, &l2, &l3, &l4, &l5, &l6, &l7, &l10, &l11, &t0,
 	};
 	VADER_GC_ENTER(.nrefs = 3u, .nraw = 10u, .natoms = 1u);
-	VADER_NEW(snippet$Point, _a0_obj, 2u);
-	_a0_obj->f_x = 1;
-	l0 = _a0_obj;
-	VADER_NEW(snippet$Point, _a1_obj, 2u);
-	_a1_obj->f_x = 1;
-	l1 = _a1_obj;
-	VADER_NEW(snippet$Point, _a2_obj, 2u);
-	_a2_obj->f_x = 2;
-	l2 = _a2_obj;
+	VADER_NEW(l0, snippet$Point, 2u, new->f_x = 1);
+	VADER_NEW(l1, snippet$Point, 2u, new->f_x = 1);
+	VADER_NEW(l2, snippet$Point, 2u, new->f_x = 2);
 	l3 = l0;
 	l4 = l1;
 	l5 = l2;
-	VADER_NEW(snippet$Label, _a3_obj, 4u);
-	_a3_obj->f_text = 1u;
-	l6 = _a3_obj;
+	VADER_NEW(l6, snippet$Label, 4u, new->f_text = 1u);
 	l7 = vader_buffer_new((size_t) 23);
 	l8 = 0;
 	if (l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 4u) {
@@ -476,25 +468,13 @@ static int32_t snippet$main(void) {
 	std_console$println__string(t0);
 	l5 = vader_buffer_new((size_t) 11);
 	l8 = 0;
-	VADER_NEW(__Tuple_Struct_snippet_Point_i32_43df0650, _a4_obj, 26u);
-	_a4_obj->f__0 = l0;
-	_a4_obj->f__1 = 1;
-	l6 = _a4_obj;
-	VADER_NEW(__Tuple_Struct_snippet_Point_i32_43df0650, _a5_obj, 26u);
-	_a5_obj->f__0 = l1;
-	_a5_obj->f__1 = 1;
-	l7 = _a5_obj;
+	VADER_NEW(l6, __Tuple_Struct_snippet_Point_i32_43df0650, 26u, new->f__0 = l0, new->f__1 = 1);
+	VADER_NEW(l7, __Tuple_Struct_snippet_Point_i32_43df0650, 26u, new->f__0 = l1, new->f__1 = 1);
 	l9 = snippet$same_pair__AnyObject(l6, l7);
 	l8 = std_core$write_bool(l5, l8, l9);
 	l8 = std_core$write_string_at(l5, l8, 2u);
-	VADER_NEW(__Tuple_Struct_snippet_Point_i32_43df0650, _a6_obj, 26u);
-	_a6_obj->f__0 = l0;
-	_a6_obj->f__1 = 1;
-	l6 = _a6_obj;
-	VADER_NEW(__Tuple_Struct_snippet_Point_i32_43df0650, _a7_obj, 26u);
-	_a7_obj->f__0 = l2;
-	_a7_obj->f__1 = 1;
-	l7 = _a7_obj;
+	VADER_NEW(l6, __Tuple_Struct_snippet_Point_i32_43df0650, 26u, new->f__0 = l0, new->f__1 = 1);
+	VADER_NEW(l7, __Tuple_Struct_snippet_Point_i32_43df0650, 26u, new->f__0 = l2, new->f__1 = 1);
 	l9 = snippet$same_pair__AnyObject(l6, l7);
 	l8 = std_core$write_bool(l5, l8, l9);
 	t0 = std_core$finish_buffer(l5, l8);
@@ -601,14 +581,10 @@ static int32_t snippet$main(void) {
 	l8 = std_core$write_bool(l3, l8, l9);
 	t0 = std_core$finish_buffer(l3, l8);
 	std_console$println__string(t0);
-	VADER_NEW(snippet$Box__AnyObject, _a8_obj, 7u);
-	_a8_obj->f_value = l0;
-	l0 = _a8_obj;
+	VADER_NEW(l0, snippet$Box__AnyObject, 7u, new->f_value = l0);
 	l3 = vader_buffer_new((size_t) 11);
 	l8 = 0;
-	VADER_NEW(snippet$Box__AnyObject, _a9_obj, 7u);
-	_a9_obj->f_value = l1;
-	l1 = _a9_obj;
+	VADER_NEW(l1, snippet$Box__AnyObject, 7u, new->f_value = l1);
 	if (l0 != NULL) {
 		l9 = snippet$Box$std_core$Equals$equals__AnyObject(l0, l1);
 	} else {
@@ -616,9 +592,7 @@ static int32_t snippet$main(void) {
 	}
 	l8 = std_core$write_bool(l3, l8, l9);
 	l8 = std_core$write_string_at(l3, l8, 2u);
-	VADER_NEW(snippet$Box__AnyObject, _a10_obj, 7u);
-	_a10_obj->f_value = l2;
-	l1 = _a10_obj;
+	VADER_NEW(l1, snippet$Box__AnyObject, 7u, new->f_value = l2);
 	if (l0 != NULL) {
 		l9 = snippet$Box$std_core$Equals$equals__AnyObject(l0, l1);
 	} else {
@@ -627,14 +601,8 @@ static int32_t snippet$main(void) {
 	l8 = std_core$write_bool(l3, l8, l9);
 	t0 = std_core$finish_buffer(l3, l8);
 	std_console$println__string(t0);
-	VADER_NEW(__Tuple_i32_i32_3103e027, _a11_obj, 5u);
-	_a11_obj->f__0 = 1;
-	_a11_obj->f__1 = 2;
-	l0 = _a11_obj;
-	VADER_NEW(__Tuple_i32_i32_3103e027, _a12_obj, 5u);
-	_a12_obj->f__0 = 1;
-	_a12_obj->f__1 = 3;
-	l1 = _a12_obj;
+	VADER_NEW(l0, __Tuple_i32_i32_3103e027, 5u, new->f__0 = 1, new->f__1 = 2);
+	VADER_NEW(l1, __Tuple_i32_i32_3103e027, 5u, new->f__0 = 1, new->f__1 = 3);
 	l2 = vader_buffer_new((size_t) 5);
 	l8 = 0;
 	l9 = snippet$Pair$std_core$Equals$equals(l0, l1);

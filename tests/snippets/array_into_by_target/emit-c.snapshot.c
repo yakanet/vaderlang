@@ -282,9 +282,7 @@ static void* snippet$$array$std_core$Into$into__snippet_Mon(void* self) {
 	l3 = vader_array_length(self);
 	l2 = std_core$write_int(l1, l2, l3);
 	t0 = std_core$finish_buffer(l1, l2);
-	VADER_NEW(snippet$Label, _a0_obj, 4u);
-	_a0_obj->f_s = t0;
-	t1 = _a0_obj;
+	VADER_NEW(t1, snippet$Label, 4u, new->f_s = t0);
 	VADER_GC_RETURN(void*, t1);
 }
 
@@ -372,12 +370,11 @@ static vader_box_t std_core$$array$Into$into__snippet_Mon(void* self) {
 	void* t0 = NULL;
 	void* gc_roots[2] = { &self, &t0 };
 	VADER_GC_ENTER(.nraw = 2u);
-	VADER_NEW(std_core$__gen_state_std_core_0, _a0_obj, 10u);
-	_a0_obj->f_s0 = self;
-	_a0_obj->f_s1 = 0;
-	_a0_obj->f_s2 = 0;
-	_a0_obj->f_state = 5;
-	t0 = _a0_obj;
+	VADER_NEW(t0, std_core$__gen_state_std_core_0, 10u,
+		new->f_s0 = self,
+		new->f_s1 = 0,
+		new->f_s2 = 0,
+		new->f_state = 5);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 

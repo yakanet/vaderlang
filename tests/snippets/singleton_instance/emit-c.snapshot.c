@@ -465,9 +465,7 @@ static void* snippet$counter$singleton(void) {
 	void* gc_roots[1] = { &t0 };
 	VADER_GC_ENTER(.nraw = 1u);
 	std_console$println__string(9u);
-	VADER_NEW(snippet$Counter, _a0_obj, 2u);
-	_a0_obj->f_n = 0;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Counter, 2u, new->f_n = 0);
 	VADER_GC_RETURN(void*, t0);
 }
 

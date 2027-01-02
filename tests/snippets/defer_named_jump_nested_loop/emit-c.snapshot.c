@@ -163,26 +163,21 @@ static void snippet$continue_outer(void) {
 	VADER_GC_ENTER(.nraw = 2u, .natoms = 1u);
 	v = 0;
 	loop_2: while (v < 2) {
-		VADER_NEW(__defer_env_snippet_1, _a0_obj, 3u);
-		_a0_obj->f_cap_0 = v;
-		t0 = _a0_obj;
-		vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-		vader_obj_header_init(_a1_closure, 14u);
-		_a1_closure->code = (void*) &vader_fn_lift___defer_snippet_0;
-		_a1_closure->env = t0;
-		t0 = _a1_closure;
+		VADER_NEW(t0, __defer_env_snippet_1, 3u, new->f_cap_0 = v);
+		vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+		vader_obj_header_init(_a0_closure, 14u);
+		_a0_closure->code = (void*) &vader_fn_lift___defer_snippet_0;
+		_a0_closure->env = t0;
+		t0 = _a0_closure;
 		vader_defer_push(vader_ref_box(t0));
 		w = 0;
 		while (w < 2) {
-			VADER_NEW(__defer_env_snippet_3, _a2_obj, 4u);
-			_a2_obj->f_cap_0 = v;
-			_a2_obj->f_cap_1 = w;
-			t0 = _a2_obj;
-			vader_fn_t* _a3_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-			vader_obj_header_init(_a3_closure, 14u);
-			_a3_closure->code = (void*) &vader_fn_lift___defer_snippet_2;
-			_a3_closure->env = t0;
-			t0 = _a3_closure;
+			VADER_NEW(t0, __defer_env_snippet_3, 4u, new->f_cap_0 = v, new->f_cap_1 = w);
+			vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+			vader_obj_header_init(_a1_closure, 14u);
+			_a1_closure->code = (void*) &vader_fn_lift___defer_snippet_2;
+			_a1_closure->env = t0;
+			t0 = _a1_closure;
 			vader_defer_push(vader_ref_box(t0));
 			if (w == 1) {
 				vader_defer_pop_exec(2u);
@@ -223,26 +218,21 @@ static void snippet$break_outer(void) {
 	v = 0;
 	{
 		while (v < 2) {
-			VADER_NEW(__defer_env_snippet_5, _a0_obj, 5u);
-			_a0_obj->f_cap_0 = v;
-			t0 = _a0_obj;
-			vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-			vader_obj_header_init(_a1_closure, 14u);
-			_a1_closure->code = (void*) &vader_fn_lift___defer_snippet_4;
-			_a1_closure->env = t0;
-			t0 = _a1_closure;
+			VADER_NEW(t0, __defer_env_snippet_5, 5u, new->f_cap_0 = v);
+			vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+			vader_obj_header_init(_a0_closure, 14u);
+			_a0_closure->code = (void*) &vader_fn_lift___defer_snippet_4;
+			_a0_closure->env = t0;
+			t0 = _a0_closure;
 			vader_defer_push(vader_ref_box(t0));
 			w = 0;
 			while (w < 2) {
-				VADER_NEW(__defer_env_snippet_7, _a2_obj, 6u);
-				_a2_obj->f_cap_0 = v;
-				_a2_obj->f_cap_1 = w;
-				t0 = _a2_obj;
-				vader_fn_t* _a3_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-				vader_obj_header_init(_a3_closure, 14u);
-				_a3_closure->code = (void*) &vader_fn_lift___defer_snippet_6;
-				_a3_closure->env = t0;
-				t0 = _a3_closure;
+				VADER_NEW(t0, __defer_env_snippet_7, 6u, new->f_cap_0 = v, new->f_cap_1 = w);
+				vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+				vader_obj_header_init(_a1_closure, 14u);
+				_a1_closure->code = (void*) &vader_fn_lift___defer_snippet_6;
+				_a1_closure->env = t0;
+				t0 = _a1_closure;
 				vader_defer_push(vader_ref_box(t0));
 				if (v == 1) {
 					vader_defer_pop_exec(2u);

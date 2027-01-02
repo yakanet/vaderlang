@@ -305,19 +305,17 @@ static int32_t snippet$main(void) {
 	std_console$println__string(t1);
 	vader_array_t* _a0_arr = vader_array_new(11u, 0u, VADER_ARRAY_KIND_BOXED, 3u);
 	t2 = _a0_arr;
-	VADER_NEW(snippet$Log, _a1_obj, 2u);
-	_a1_obj->f_lines = t2;
-	l0 = _a1_obj;
+	VADER_NEW(l0, snippet$Log, 2u, new->f_lines = t2);
 	snippet$fill(vader_ref_box(l0));
 	snippet$Log$std_core$IndexSet$set_at(l0, 8u, 5);
 	snippet$Log$std_core$IndexSet$set_at(l0, 9u, 6);
 	l2 = vader_array_length(VADER_FIELD(snippet$Log, l0, lines));
-	VADER_ARRAY_BIND(_a2_slotarr, VADER_FIELD(snippet$Log, l0, lines))
-	VADER_ARRAY_CHECK_INDEX(_a2_slotarr, 0)
-	t3 = vader_array_box_slots(_a2_slotarr->buf)[VADER_ARRAY_AT(_a2_slotarr, 0)];
+	VADER_ARRAY_BIND(_a1_slotarr, VADER_FIELD(snippet$Log, l0, lines))
+	VADER_ARRAY_CHECK_INDEX(_a1_slotarr, 0)
+	t3 = vader_array_box_slots(_a1_slotarr->buf)[VADER_ARRAY_AT(_a1_slotarr, 0)];
 	l4 = t3.payload.s;
-	VADER_ARRAY_CHECK_INDEX(_a2_slotarr, 3)
-	t3 = vader_array_box_slots(_a2_slotarr->buf)[VADER_ARRAY_AT(_a2_slotarr, 3)];
+	VADER_ARRAY_CHECK_INDEX(_a1_slotarr, 3)
+	t3 = vader_array_box_slots(_a1_slotarr->buf)[VADER_ARRAY_AT(_a1_slotarr, 3)];
 	l5 = t3.payload.s;
 	l3 = (int64_t) vader_string_byte_len(l4);
 	l6 = (int64_t) vader_string_byte_len(l5);
@@ -389,15 +387,14 @@ static void* std_collections$Map__string__i32$$empty(void) {
 	l1 = _a1_arr;
 	vader_array_t* _a2_arr = vader_array_new(23u, 0u, VADER_ARRAY_KIND_I32, 4u);
 	l2 = _a2_arr;
-	VADER_NEW(std_collections$Map__string__i32, _a3_obj, 8u);
-	_a3_obj->f_ekeys = l0;
-	_a3_obj->f_evals = l1;
-	_a3_obj->f_index = l2;
-	_a3_obj->f_mask = 0;
-	_a3_obj->f_grow_at = 0;
-	_a3_obj->f_size = 0;
-	_a3_obj->f_tombs = 0;
-	t0 = _a3_obj;
+	VADER_NEW(t0, std_collections$Map__string__i32, 8u,
+		new->f_ekeys = l0,
+		new->f_evals = l1,
+		new->f_index = l2,
+		new->f_mask = 0,
+		new->f_grow_at = 0,
+		new->f_size = 0,
+		new->f_tombs = 0);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -414,15 +411,14 @@ static void* std_collections$Map__i64__i32$$empty(void) {
 	l1 = _a1_arr;
 	vader_array_t* _a2_arr = vader_array_new(23u, 0u, VADER_ARRAY_KIND_I32, 4u);
 	l2 = _a2_arr;
-	VADER_NEW(std_collections$Map__i64__i32, _a3_obj, 9u);
-	_a3_obj->f_ekeys = l0;
-	_a3_obj->f_evals = l1;
-	_a3_obj->f_index = l2;
-	_a3_obj->f_mask = 0;
-	_a3_obj->f_grow_at = 0;
-	_a3_obj->f_size = 0;
-	_a3_obj->f_tombs = 0;
-	t0 = _a3_obj;
+	VADER_NEW(t0, std_collections$Map__i64__i32, 9u,
+		new->f_ekeys = l0,
+		new->f_evals = l1,
+		new->f_index = l2,
+		new->f_mask = 0,
+		new->f_grow_at = 0,
+		new->f_size = 0,
+		new->f_tombs = 0);
 	VADER_GC_RETURN(void*, t0);
 }
 

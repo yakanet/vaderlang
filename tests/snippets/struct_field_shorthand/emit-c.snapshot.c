@@ -119,11 +119,7 @@ static void* snippet$shift(void* p, int32_t x) {
 	l2 = p;
 	l3 = VADER_FIELD(snippet$Point, l2, y);
 	l4 = VADER_FIELD(snippet$Point, l2, label);
-	VADER_NEW(snippet$Point, _a0_obj, 2u);
-	_a0_obj->f_x = x;
-	_a0_obj->f_y = l3;
-	_a0_obj->f_label = l4;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Point, 2u, new->f_x = x, new->f_y = l3, new->f_label = l4);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -131,10 +127,7 @@ static void* snippet$segment(void* from, void* to) {
 	void* t0 = NULL;
 	void* gc_roots[3] = { &from, &to, &t0 };
 	VADER_GC_ENTER(.nraw = 3u);
-	VADER_NEW(snippet$Segment, _a0_obj, 4u);
-	_a0_obj->f_from = from;
-	_a0_obj->f_to = to;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Segment, 4u, new->f_from = from, new->f_to = to);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -151,16 +144,8 @@ static int32_t snippet$main(void) {
 	void* gc_roots[6] = { &l1, &q, &r, &s, &l6, &t0 };
 	VADER_GC_ENTER(.nraw = 4u, .natoms = 2u);
 	l0 = 4;
-	VADER_NEW(snippet$Point, _a0_obj, 2u);
-	_a0_obj->f_x = 3;
-	_a0_obj->f_y = l0;
-	_a0_obj->f_label = 1u;
-	l1 = _a0_obj;
-	VADER_NEW(snippet$Point, _a1_obj, 2u);
-	_a1_obj->f_x = 10;
-	_a1_obj->f_y = l0;
-	_a1_obj->f_label = 2u;
-	q = _a1_obj;
+	VADER_NEW(l1, snippet$Point, 2u, new->f_x = 3, new->f_y = l0, new->f_label = 1u);
+	VADER_NEW(q, snippet$Point, 2u, new->f_x = 10, new->f_y = l0, new->f_label = 2u);
 	r = snippet$shift(q, 7);
 	s = snippet$segment(l1, r);
 	l0 = VADER_FIELD(snippet$Point, l1, x);

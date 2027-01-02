@@ -746,13 +746,9 @@ static void snippet$inlined_generator_captured_counter(void) {
 	vader_string_t t1 = 0;
 	void* gc_roots[5] = { &count, &bump, &l4, &t0, &t1 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 3u, .natoms = 1u);
-	VADER_NEW($Cell_i32_2af2b319, _a0_obj, 16u);
-	_a0_obj->f_value = 0;
-	t0 = _a0_obj;
+	VADER_NEW(t0, $Cell_i32_2af2b319, 16u, new->f_value = 0);
 	count = vader_ref_box(t0);
-	VADER_NEW(__lambda_env_snippet_gens_1, _a1_obj, 5u);
-	_a1_obj->f_cap_0 = count;
-	bump = _a1_obj;
+	VADER_NEW(bump, __lambda_env_snippet_gens_1, 5u, new->f_cap_0 = count);
 	l2 = 0;
 	while (l2 < 3) {
 		__lambda_snippet_gens_0(bump);

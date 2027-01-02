@@ -132,11 +132,10 @@ static int32_t snippet$main(void) {
 	vader_string_t t2 = 0;
 	void* gc_roots[3] = { &fds, &l1, &t2 };
 	VADER_GC_ENTER(.nraw = 2u, .natoms = 1u);
-	VADER_NEW(system_posix$Pollfd, _a0_obj, 4u);
-	_a0_obj->f_fd = -1;
-	_a0_obj->f_events = (int16_t) 1;
-	_a0_obj->f_revents = (int16_t) 7;
-	fds = _a0_obj;
+	VADER_NEW(fds, system_posix$Pollfd, 4u,
+		new->f_fd = -1,
+		new->f_events = (int16_t) 1,
+		new->f_revents = (int16_t) 7);
 	l1 = vader_buffer_new((size_t) 55);
 	l2 = 0;
 	l2 = std_core$write_string_at(l1, l2, 1u);

@@ -173,9 +173,7 @@ static vader_string_t snippet$shapes(bool a, bool b, bool c) {
 	VADER_GC_ENTER(.nraw = 3u, .natoms = 2u);
 	vader_array_t* _a0_arr = vader_array_new(13u, 0u, VADER_ARRAY_KIND_BOXED, 3u);
 	t0 = _a0_arr;
-	VADER_NEW(std_string__builder$StringBuilder, _a1_obj, 2u);
-	_a1_obj->f_parts = t0;
-	sb = _a1_obj;
+	VADER_NEW(sb, std_string__builder$StringBuilder, 2u, new->f_parts = t0);
 	t1 = snippet$trace(sb, 1u, a);
 	if (t1) {
 		l4 = true;

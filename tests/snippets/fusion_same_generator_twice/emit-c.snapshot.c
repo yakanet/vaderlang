@@ -456,14 +456,13 @@ static vader_box_t snippet$scale(vader_box_t self, int32_t k) {
 	VADER_GC_ENTER(.nrefs = 3u, .nraw = 1u);
 	l2 = vader_box_obj(0u, NULL);
 	l3 = vader_box_obj(0u, NULL);
-	VADER_NEW(snippet$$genstate_scale, _a0_obj, 5u);
-	_a0_obj->f_s0 = self;
-	_a0_obj->f_s1 = k;
-	_a0_obj->f_s2 = l2;
-	_a0_obj->f_s3 = l3;
-	_a0_obj->f_s4 = 0;
-	_a0_obj->f_state = 11;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$$genstate_scale, 5u,
+		new->f_s0 = self,
+		new->f_s1 = k,
+		new->f_s2 = l2,
+		new->f_s3 = l3,
+		new->f_s4 = 0,
+		new->f_state = 11);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 
@@ -471,11 +470,7 @@ static vader_box_t snippet$upto(int32_t n) {
 	void* t0 = NULL;
 	void* gc_roots[1] = { &t0 };
 	VADER_GC_ENTER(.nraw = 1u);
-	VADER_NEW(snippet$$genstate_upto, _a0_obj, 8u);
-	_a0_obj->f_s0 = n;
-	_a0_obj->f_s1 = 0;
-	_a0_obj->f_state = 5;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$$genstate_upto, 8u, new->f_s0 = n, new->f_s1 = 0, new->f_state = 5);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 
@@ -1209,11 +1204,7 @@ static vader_box_t snippet$grid(void) {
 	void* t0 = NULL;
 	void* gc_roots[1] = { &t0 };
 	VADER_GC_ENTER(.nraw = 1u);
-	VADER_NEW(snippet$$genstate_grid, _a0_obj, 10u);
-	_a0_obj->f_s0 = 0;
-	_a0_obj->f_s1 = 0;
-	_a0_obj->f_state = 12;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$$genstate_grid, 10u, new->f_s0 = 0, new->f_s1 = 0, new->f_state = 12);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 
@@ -1658,12 +1649,11 @@ static vader_box_t std_core$$array$Into$into__i32(void* self) {
 	void* t0 = NULL;
 	void* gc_roots[2] = { &self, &t0 };
 	VADER_GC_ENTER(.nraw = 2u);
-	VADER_NEW(std_core$__gen_state_std_core_0, _a0_obj, 15u);
-	_a0_obj->f_s0 = self;
-	_a0_obj->f_s1 = 0;
-	_a0_obj->f_s2 = 0;
-	_a0_obj->f_state = 5;
-	t0 = _a0_obj;
+	VADER_NEW(t0, std_core$__gen_state_std_core_0, 15u,
+		new->f_s0 = self,
+		new->f_s1 = 0,
+		new->f_s2 = 0,
+		new->f_state = 5);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 
@@ -1928,17 +1918,16 @@ static vader_box_t std_iter$chain__i32(vader_box_t self, vader_box_t other) {
 	l3 = vader_box_obj(0u, NULL);
 	l4 = vader_box_obj(0u, NULL);
 	l5 = vader_box_obj(0u, NULL);
-	VADER_NEW(std_iter$__gen_state_std_iter_4, _a0_obj, 19u);
-	_a0_obj->f_s0 = self;
-	_a0_obj->f_s1 = other;
-	_a0_obj->f_s2 = l2;
-	_a0_obj->f_s3 = l3;
-	_a0_obj->f_s4 = 0;
-	_a0_obj->f_s5 = l4;
-	_a0_obj->f_s6 = l5;
-	_a0_obj->f_s7 = 0;
-	_a0_obj->f_state = 22;
-	t0 = _a0_obj;
+	VADER_NEW(t0, std_iter$__gen_state_std_iter_4, 19u,
+		new->f_s0 = self,
+		new->f_s1 = other,
+		new->f_s2 = l2,
+		new->f_s3 = l3,
+		new->f_s4 = 0,
+		new->f_s5 = l4,
+		new->f_s6 = l5,
+		new->f_s7 = 0,
+		new->f_state = 22);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 
@@ -2066,14 +2055,13 @@ static vader_box_t std_iter$filter__char(vader_box_t self, void* pred) {
 	l2 = vader_box_obj(0u, NULL);
 	l3 = vader_box_obj(0u, NULL);
 	l4 = (uint32_t) 0;
-	VADER_NEW(std_iter$__gen_state_std_iter_5, _a0_obj, 22u);
-	_a0_obj->f_s0 = self;
-	_a0_obj->f_s1 = pred;
-	_a0_obj->f_s2 = l2;
-	_a0_obj->f_s3 = l3;
-	_a0_obj->f_s4 = l4;
-	_a0_obj->f_state = 13;
-	t0 = _a0_obj;
+	VADER_NEW(t0, std_iter$__gen_state_std_iter_5, 22u,
+		new->f_s0 = self,
+		new->f_s1 = pred,
+		new->f_s2 = l2,
+		new->f_s3 = l3,
+		new->f_s4 = l4,
+		new->f_state = 13);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 
@@ -2176,14 +2164,13 @@ static vader_box_t std_iter$filter__i32(vader_box_t self, void* pred) {
 	VADER_GC_ENTER(.nrefs = 3u, .nraw = 2u);
 	l2 = vader_box_obj(0u, NULL);
 	l3 = vader_box_obj(0u, NULL);
-	VADER_NEW(std_iter$__gen_state_std_iter_1, _a0_obj, 25u);
-	_a0_obj->f_s0 = self;
-	_a0_obj->f_s1 = pred;
-	_a0_obj->f_s2 = l2;
-	_a0_obj->f_s3 = l3;
-	_a0_obj->f_s4 = 0;
-	_a0_obj->f_state = 13;
-	t0 = _a0_obj;
+	VADER_NEW(t0, std_iter$__gen_state_std_iter_1, 25u,
+		new->f_s0 = self,
+		new->f_s1 = pred,
+		new->f_s2 = l2,
+		new->f_s3 = l3,
+		new->f_s4 = 0,
+		new->f_state = 13);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 
@@ -2285,14 +2272,13 @@ static vader_box_t std_iter$map__i32__i32(vader_box_t self, void* f) {
 	VADER_GC_ENTER(.nrefs = 3u, .nraw = 2u);
 	l2 = vader_box_obj(0u, NULL);
 	l3 = vader_box_obj(0u, NULL);
-	VADER_NEW(std_iter$__gen_state_std_iter_0, _a0_obj, 27u);
-	_a0_obj->f_s0 = self;
-	_a0_obj->f_s1 = f;
-	_a0_obj->f_s2 = l2;
-	_a0_obj->f_s3 = l3;
-	_a0_obj->f_s4 = 0;
-	_a0_obj->f_state = 11;
-	t0 = _a0_obj;
+	VADER_NEW(t0, std_iter$__gen_state_std_iter_0, 27u,
+		new->f_s0 = self,
+		new->f_s1 = f,
+		new->f_s2 = l2,
+		new->f_s3 = l3,
+		new->f_s4 = 0,
+		new->f_state = 11);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 
@@ -2384,15 +2370,14 @@ static vader_box_t std_iter$take__i32(vader_box_t self, int64_t n) {
 	VADER_GC_ENTER(.nrefs = 3u, .nraw = 1u);
 	l2 = vader_box_obj(0u, NULL);
 	l3 = vader_box_obj(0u, NULL);
-	VADER_NEW(std_iter$__gen_state_std_iter_2, _a0_obj, 28u);
-	_a0_obj->f_s0 = self;
-	_a0_obj->f_s1 = n;
-	_a0_obj->f_s2 = 0;
-	_a0_obj->f_s3 = l2;
-	_a0_obj->f_s4 = l3;
-	_a0_obj->f_s5 = 0;
-	_a0_obj->f_state = 19;
-	t0 = _a0_obj;
+	VADER_NEW(t0, std_iter$__gen_state_std_iter_2, 28u,
+		new->f_s0 = self,
+		new->f_s1 = n,
+		new->f_s2 = 0,
+		new->f_s3 = l2,
+		new->f_s4 = l3,
+		new->f_s5 = 0,
+		new->f_state = 19);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 
@@ -2515,15 +2500,14 @@ static vader_box_t std_iter$skip__i32(vader_box_t self, int64_t n) {
 	VADER_GC_ENTER(.nrefs = 3u, .nraw = 1u);
 	l2 = vader_box_obj(0u, NULL);
 	l3 = vader_box_obj(0u, NULL);
-	VADER_NEW(std_iter$__gen_state_std_iter_3, _a0_obj, 29u);
-	_a0_obj->f_s0 = self;
-	_a0_obj->f_s1 = n;
-	_a0_obj->f_s2 = 0;
-	_a0_obj->f_s3 = l2;
-	_a0_obj->f_s4 = l3;
-	_a0_obj->f_s5 = 0;
-	_a0_obj->f_state = 14;
-	t0 = _a0_obj;
+	VADER_NEW(t0, std_iter$__gen_state_std_iter_3, 29u,
+		new->f_s0 = self,
+		new->f_s1 = n,
+		new->f_s2 = 0,
+		new->f_s3 = l2,
+		new->f_s4 = l3,
+		new->f_s5 = 0,
+		new->f_state = 14);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 
@@ -2623,10 +2607,7 @@ static void* std_string$chars(vader_string_t s) {
 	void* t0 = NULL;
 	void* gc_roots[2] = { &t0, &s };
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 1u);
-	VADER_NEW(std_string$StringChars, _a0_obj, 30u);
-	_a0_obj->f_s = s;
-	_a0_obj->f_cursor = 0;
-	t0 = _a0_obj;
+	VADER_NEW(t0, std_string$StringChars, 30u, new->f_s = s, new->f_cursor = 0);
 	VADER_GC_RETURN(void*, t0);
 }
 

@@ -98,11 +98,11 @@ is_numbered :: fn(name: string) -> bool {
     return name.byte_len() > 1
 }
 
-// Words of C past C11 or of its GNU dialect, macros of the system headers, and the function
-// of C a callback calls on its string parameters.
+// Words of C past C11 or of its GNU dialect, macros of the system headers, the function of C
+// a callback calls on its string parameters, and the object `VADER_NEW` is making.
 SYSTEM_NAMES: string[]: [
     "asm", "bool", "cdecl", "code_emask", "environ", "errno", "false", "far", "linux",
-    "math_errhandling", "near", "nullptr", "pascal", "stderr", "stdin", "stdout", "strlen",
+    "math_errhandling", "near", "new", "nullptr", "pascal", "stderr", "stdin", "stdout", "strlen",
     "sub_emask", "system_emask", "true", "typeof", "unix",
 ]
 
@@ -160,7 +160,7 @@ test_slot_locals_mark_a_name_c_has_taken :: fn() -> void {
 
 @test
 test_slot_locals_mark_a_name_of_the_emitted_c :: fn() -> void {
-    for name in ["gc_roots", "concat_2", "l7", "t0", "_x", "NULL"] {
+    for name in ["new", "gc_roots", "concat_2", "l7", "t0", "_x", "NULL"] {
         assert_eq(names_in_c([local_of(name)]), "self ${name}\$1")
     }
 }

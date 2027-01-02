@@ -260,10 +260,17 @@ write_barrier_for :: fn(s: FnState, object: CExpression, value: StackVal) -> voi
     }
 }
 
-/// Materialise a raw object pointer (`_a0_obj`) into a fresh `.Ref` temp :
+/// Materialise a raw object pointer (`_a0_arr`) into a fresh `.Ref` temp :
 /// `tN = pointer;`.
 push_object :: fn(s: FnState, pointer: CExpression) -> void =
     push_into_temporary(s, pointer, .Ref)
+
+/// Push the object the macro call `made` puts in the slot it takes first.
+push_made :: fn(s: FnState, made: CCall) -> void {
+    temporary :: new_temporary(s, .Ref)
+    append_statement(s, CAssign { .target = temporary, .value = made, .by_macro = true })
+    push_temporary(s, temporary, .Ref)
+}
 
 /// `push_object` of a static object (`&vader_data_3`), which C declares `const` where a
 /// temp is a plain `void*`.
@@ -419,7 +426,7 @@ evaluated_void :: fn(s: FnState, value: CExpression) -> StackVal {
 
 /// Allocate a fresh monotone scratch C identifier `_aN_<suffix>`: block-
 /// local storage that isn't an operand-stack temp (struct stack storage,
-/// the obj pointer, call-arg buffers). Never recycled, so names never
+/// closures and arrays, call-arg buffers). Never recycled, so names never
 /// collide with a reused `tN`.
 aux :: fn(s: FnState, suffix: string) -> string {
     name :: "_a${s.aux_counter}_${suffix}"

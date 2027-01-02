@@ -228,13 +228,12 @@ static int64_t snippet$stored__i64(int64_t lo, int64_t hi) {
 	vader_box_t l4 = vader_box_null();
 	void* gc_roots[2] = { &l4, &l3 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 1u);
-	VADER_NEW(std_core$Range__i64, _a0_obj, 8u);
-	_a0_obj->f_start = lo;
-	_a0_obj->f_end = hi;
-	_a0_obj->f_inclusive = true;
-	_a0_obj->f_done = false;
-	_a0_obj->f_cursor = lo;
-	l3 = _a0_obj;
+	VADER_NEW(l3, std_core$Range__i64, 8u,
+		new->f_start = lo,
+		new->f_end = hi,
+		new->f_inclusive = true,
+		new->f_done = false,
+		new->f_cursor = lo);
 	total = 0;
 	for (;;) {
 		l4 = std_core$Range$Iterator$next__i64(l3);
@@ -257,13 +256,12 @@ static int64_t snippet$stored__u8(uint8_t lo, uint8_t hi) {
 	l2 = (int64_t) (uint8_t) lo;
 	l3 = (int64_t) (uint8_t) hi;
 	l4 = (int64_t) (uint8_t) lo;
-	VADER_NEW(std_core$Range__i64, _a0_obj, 8u);
-	_a0_obj->f_start = l2;
-	_a0_obj->f_end = l3;
-	_a0_obj->f_inclusive = true;
-	_a0_obj->f_done = false;
-	_a0_obj->f_cursor = l4;
-	l5 = _a0_obj;
+	VADER_NEW(l5, std_core$Range__i64, 8u,
+		new->f_start = l2,
+		new->f_end = l3,
+		new->f_inclusive = true,
+		new->f_done = false,
+		new->f_cursor = l4);
 	l2 = 0;
 	for (;;) {
 		l6 = std_core$Range$Iterator$next__i64(l5);

@@ -134,16 +134,12 @@ static void* snippet$build_chain(int32_t n) {
 	int32_t i;
 	void* gc_roots[1] = { &head };
 	VADER_GC_ENTER(.nraw = 1u);
-	VADER_NEW(snippet$Node, _a0_obj, 3u);
-	_a0_obj->f_value = 0;
-	_a0_obj->f_next = vader_box_obj(0u, NULL).payload.obj;
-	head = _a0_obj;
+	VADER_NEW(head, snippet$Node, 3u,
+		new->f_value = 0,
+		new->f_next = vader_box_obj(0u, NULL).payload.obj);
 	i = 1;
 	while (i < n) {
-		VADER_NEW(snippet$Node, _a1_obj, 3u);
-		_a1_obj->f_value = i;
-		_a1_obj->f_next = head;
-		head = _a1_obj;
+		VADER_NEW(head, snippet$Node, 3u, new->f_value = i, new->f_next = head);
 		i = i + 1;
 	}
 	VADER_GC_RETURN(void*, head);

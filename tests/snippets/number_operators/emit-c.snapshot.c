@@ -1191,20 +1191,17 @@ static void snippet$f32_arithmetic_rounds_to_f32(void) {
 	t0 = std_core$f64$Display$to_string(0.10000000149011612);
 	std_console$println__string(t0);
 	t1 = snippet$third((float) (double) 1.0);
-	vader_struct_snippet$Holder_t* _a1_obj = &_a0_storage;
-	vader_obj_header_init(_a1_obj, 10u);
-	_a1_obj->f_v = t1;
-	t2 = _a1_obj;
+	VADER_NEW_AT(t2, snippet$Holder, &_a0_storage, 10u, new->f_v = t1);
 	t1 = VADER_FIELD(snippet$Holder, t2, v);
 	t0 = std_core$f64$Display$to_string((double) (float) t1);
 	std_console$println__string(t0);
 	t1 = snippet$third((float) (double) 2.0);
-	vader_array_t* _a2_arr = vader_array_new(25u, 1u, VADER_ARRAY_KIND_F32, 5u);
-	VADER_ARRAY_SLOT(float, _a2_arr, 0u) = (float) t1;
-	t2 = _a2_arr;
-	VADER_ARRAY_BIND(_a3_slotarr, t2)
-	VADER_ARRAY_CHECK_INDEX(_a3_slotarr, 0)
-	t1 = VADER_ARRAY_SLOT(float, _a3_slotarr, 0);
+	vader_array_t* _a1_arr = vader_array_new(25u, 1u, VADER_ARRAY_KIND_F32, 5u);
+	VADER_ARRAY_SLOT(float, _a1_arr, 0u) = (float) t1;
+	t2 = _a1_arr;
+	VADER_ARRAY_BIND(_a2_slotarr, t2)
+	VADER_ARRAY_CHECK_INDEX(_a2_slotarr, 0)
+	t1 = VADER_ARRAY_SLOT(float, _a2_slotarr, 0);
 	t3 = t1;
 	t0 = std_core$f64$Display$to_string((double) (float) t3);
 	std_console$println__string(t0);
@@ -1437,10 +1434,7 @@ static void snippet$float_ieee_equality(void) {
 	l6 = std_core$write_bool(l5, l6, l7);
 	t0 = std_core$finish_buffer(l5, l6);
 	std_console$println__string(t0);
-	vader_struct_snippet$Nullable_t* _a3_obj = &_a2_storage;
-	vader_obj_header_init(_a3_obj, 11u);
-	_a3_obj->f_v = vader_box_f64(7u, nz);
-	l5 = _a3_obj;
+	VADER_NEW_AT(l5, snippet$Nullable, &_a2_storage, 11u, new->f_v = vader_box_f64(7u, nz));
 	l13 = vader_buffer_new((size_t) 22);
 	l6 = 0;
 	l6 = std_core$write_string_at(l13, l6, 17u);
@@ -1514,10 +1508,7 @@ static void snippet$float_remainder(void) {
 	l3 = std_core$f64$Display$to_string(t0);
 	t1 = concat_4(22u, l2, 1u, l3);
 	std_console$println__string(t1);
-	vader_struct_snippet$Angle_t* _a1_obj = &_a0_storage;
-	vader_obj_header_init(_a1_obj, 13u);
-	_a1_obj->f_degrees = (float) (double) 725.5;
-	turn = _a1_obj;
+	VADER_NEW_AT(turn, snippet$Angle, &_a0_storage, 13u, new->f_degrees = (float) (double) 725.5);
 	t2 = VADER_FIELD(snippet$Angle, turn, degrees);
 	l0 = (double) (float) t2;
 	l1 = 360.0;

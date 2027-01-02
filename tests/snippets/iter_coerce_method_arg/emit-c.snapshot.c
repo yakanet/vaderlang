@@ -325,9 +325,7 @@ static int32_t snippet$main(void) {
 	l6 = std_core$write_int(l9, l6, l7);
 	t2 = std_core$finish_buffer(l9, l6);
 	std_console$println__string(t2);
-	VADER_NEW(snippet$Tally, _a7_obj, 4u);
-	_a7_obj->f_base = 100;
-	l8 = _a7_obj;
+	VADER_NEW(l8, snippet$Tally, 4u, new->f_base = 100);
 	l9 = vader_buffer_new((size_t) 61);
 	l6 = 0;
 	l6 = std_core$write_string_at(l9, l6, 6u);
@@ -425,12 +423,11 @@ static vader_box_t std_core$$array$Into$into__i32(void* self) {
 	void* t0 = NULL;
 	void* gc_roots[2] = { &self, &t0 };
 	VADER_GC_ENTER(.nraw = 2u);
-	VADER_NEW(std_core$__gen_state_std_core_0, _a0_obj, 9u);
-	_a0_obj->f_s0 = self;
-	_a0_obj->f_s1 = 0;
-	_a0_obj->f_s2 = 0;
-	_a0_obj->f_state = 5;
-	t0 = _a0_obj;
+	VADER_NEW(t0, std_core$__gen_state_std_core_0, 9u,
+		new->f_s0 = self,
+		new->f_s1 = 0,
+		new->f_s2 = 0,
+		new->f_state = 5);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 

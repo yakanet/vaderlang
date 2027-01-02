@@ -601,15 +601,14 @@ static void* std_collections$Map__i32__bool$$empty(void) {
 	l1 = _a1_arr;
 	vader_array_t* _a2_arr = vader_array_new(10u, 0u, VADER_ARRAY_KIND_I32, 2u);
 	l2 = _a2_arr;
-	VADER_NEW(std_collections$Map__i32__bool, _a3_obj, 4u);
-	_a3_obj->f_ekeys = l0;
-	_a3_obj->f_evals = l1;
-	_a3_obj->f_index = l2;
-	_a3_obj->f_mask = 0;
-	_a3_obj->f_grow_at = 0;
-	_a3_obj->f_size = 0;
-	_a3_obj->f_tombs = 0;
-	t0 = _a3_obj;
+	VADER_NEW(t0, std_collections$Map__i32__bool, 4u,
+		new->f_ekeys = l0,
+		new->f_evals = l1,
+		new->f_index = l2,
+		new->f_mask = 0,
+		new->f_grow_at = 0,
+		new->f_size = 0,
+		new->f_tombs = 0);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -618,9 +617,7 @@ static void* std_collections$Set__i32$$empty(void) {
 	void* gc_roots[1] = { &t0 };
 	VADER_GC_ENTER(.nraw = 1u);
 	t0 = std_collections$Map__i32__bool$$empty();
-	VADER_NEW(std_collections$Set__i32, _a0_obj, 5u);
-	_a0_obj->f_inner = t0;
-	t0 = _a0_obj;
+	VADER_NEW(t0, std_collections$Set__i32, 5u, new->f_inner = t0);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -637,15 +634,14 @@ static void* std_collections$Map__string__bool$$empty(void) {
 	l1 = _a1_arr;
 	vader_array_t* _a2_arr = vader_array_new(10u, 0u, VADER_ARRAY_KIND_I32, 2u);
 	l2 = _a2_arr;
-	VADER_NEW(std_collections$Map__string__bool, _a3_obj, 6u);
-	_a3_obj->f_ekeys = l0;
-	_a3_obj->f_evals = l1;
-	_a3_obj->f_index = l2;
-	_a3_obj->f_mask = 0;
-	_a3_obj->f_grow_at = 0;
-	_a3_obj->f_size = 0;
-	_a3_obj->f_tombs = 0;
-	t0 = _a3_obj;
+	VADER_NEW(t0, std_collections$Map__string__bool, 6u,
+		new->f_ekeys = l0,
+		new->f_evals = l1,
+		new->f_index = l2,
+		new->f_mask = 0,
+		new->f_grow_at = 0,
+		new->f_size = 0,
+		new->f_tombs = 0);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -654,9 +650,7 @@ static void* std_collections$Set__string$$empty(void) {
 	void* gc_roots[1] = { &t0 };
 	VADER_GC_ENTER(.nraw = 1u);
 	t0 = std_collections$Map__string__bool$$empty();
-	VADER_NEW(std_collections$Set__string, _a0_obj, 7u);
-	_a0_obj->f_inner = t0;
-	t0 = _a0_obj;
+	VADER_NEW(t0, std_collections$Set__string, 7u, new->f_inner = t0);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -728,12 +722,11 @@ static vader_box_t std_core$$array$Into$into__i32(void* self) {
 	void* t0 = NULL;
 	void* gc_roots[2] = { &self, &t0 };
 	VADER_GC_ENTER(.nraw = 2u);
-	VADER_NEW(std_core$__gen_state_std_core_0, _a0_obj, 18u);
-	_a0_obj->f_s0 = self;
-	_a0_obj->f_s1 = 0;
-	_a0_obj->f_s2 = 0;
-	_a0_obj->f_state = 5;
-	t0 = _a0_obj;
+	VADER_NEW(t0, std_core$__gen_state_std_core_0, 18u,
+		new->f_s0 = self,
+		new->f_s1 = 0,
+		new->f_s2 = 0,
+		new->f_state = 5);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 
@@ -741,12 +734,11 @@ static vader_box_t std_core$$array$Into$into__string(void* self) {
 	void* t0 = NULL;
 	void* gc_roots[2] = { &self, &t0 };
 	VADER_GC_ENTER(.nraw = 2u);
-	VADER_NEW(std_core$__gen_state_std_core_1, _a0_obj, 21u);
-	_a0_obj->f_s0 = self;
-	_a0_obj->f_s1 = 0;
-	_a0_obj->f_s2 = 0;
-	_a0_obj->f_state = 5;
-	t0 = _a0_obj;
+	VADER_NEW(t0, std_core$__gen_state_std_core_1, 21u,
+		new->f_s0 = self,
+		new->f_s1 = 0,
+		new->f_s2 = 0,
+		new->f_state = 5);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 
@@ -754,12 +746,11 @@ static vader_box_t std_core$$array$Into$into__i32___null(void* self) {
 	void* t0 = NULL;
 	void* gc_roots[2] = { &self, &t0 };
 	VADER_GC_ENTER(.nraw = 2u);
-	VADER_NEW(std_core$__gen_state_std_core_2, _a0_obj, 23u);
-	_a0_obj->f_s0 = self;
-	_a0_obj->f_s1 = 0;
-	_a0_obj->f_s2 = 0;
-	_a0_obj->f_state = 5;
-	t0 = _a0_obj;
+	VADER_NEW(t0, std_core$__gen_state_std_core_2, 23u,
+		new->f_s0 = self,
+		new->f_s1 = 0,
+		new->f_s2 = 0,
+		new->f_state = 5);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 
@@ -1141,16 +1132,15 @@ static vader_box_t std_iter$chunked__i32(vader_box_t self, int64_t size) {
 	l2 = vader_box_obj(0u, NULL).payload.obj;
 	l3 = vader_box_obj(0u, NULL);
 	l4 = vader_box_obj(0u, NULL);
-	VADER_NEW(std_iter$__gen_state_std_iter_0, _a0_obj, 29u);
-	_a0_obj->f_s0 = self;
-	_a0_obj->f_s1 = size;
-	_a0_obj->f_s2 = 0;
-	_a0_obj->f_s3 = l2;
-	_a0_obj->f_s4 = l3;
-	_a0_obj->f_s5 = l4;
-	_a0_obj->f_s6 = 0;
-	_a0_obj->f_state = 20;
-	t0 = _a0_obj;
+	VADER_NEW(t0, std_iter$__gen_state_std_iter_0, 29u,
+		new->f_s0 = self,
+		new->f_s1 = size,
+		new->f_s2 = 0,
+		new->f_s3 = l2,
+		new->f_s4 = l3,
+		new->f_s5 = l4,
+		new->f_s6 = 0,
+		new->f_state = 20);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 
@@ -1310,14 +1300,13 @@ static vader_box_t std_iter$distinct__string(vader_box_t self) {
 	l1 = vader_box_obj(0u, NULL).payload.obj;
 	l2 = vader_box_obj(0u, NULL);
 	l3 = vader_box_obj(0u, NULL);
-	VADER_NEW(std_iter$__gen_state_std_iter_1, _a0_obj, 31u);
-	_a0_obj->f_s0 = self;
-	_a0_obj->f_s1 = l1;
-	_a0_obj->f_s2 = l2;
-	_a0_obj->f_s3 = l3;
-	_a0_obj->f_s4 = 0u;
-	_a0_obj->f_state = 14;
-	t0 = _a0_obj;
+	VADER_NEW(t0, std_iter$__gen_state_std_iter_1, 31u,
+		new->f_s0 = self,
+		new->f_s1 = l1,
+		new->f_s2 = l2,
+		new->f_s3 = l3,
+		new->f_s4 = 0u,
+		new->f_state = 14);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 
@@ -1427,13 +1416,12 @@ static vader_box_t std_iter$filter_not_null__i32(vader_box_t self) {
 	l1 = vader_box_obj(0u, NULL);
 	l2 = vader_box_obj(0u, NULL);
 	l3 = vader_box_obj(0u, NULL);
-	VADER_NEW(std_iter$__gen_state_std_iter_2, _a0_obj, 32u);
-	_a0_obj->f_s0 = self;
-	_a0_obj->f_s1 = l1;
-	_a0_obj->f_s2 = l2;
-	_a0_obj->f_s3 = l3;
-	_a0_obj->f_state = 13;
-	t0 = _a0_obj;
+	VADER_NEW(t0, std_iter$__gen_state_std_iter_2, 32u,
+		new->f_s0 = self,
+		new->f_s1 = l1,
+		new->f_s2 = l2,
+		new->f_s3 = l3,
+		new->f_state = 13);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 

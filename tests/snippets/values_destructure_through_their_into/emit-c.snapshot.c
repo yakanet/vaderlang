@@ -1020,10 +1020,7 @@ static void* snippet$Reading$std_core$Into$into(void* self) {
 	t0 = VADER_FIELD(snippet$Reading, self, station);
 	l1 = (int64_t) (int32_t) t0;
 	l2 = VADER_FIELD(snippet$Reading, self, value);
-	VADER_NEW(__Tuple_i64_Union_i32_null__83781423, _a0_obj, 7u);
-	_a0_obj->f__0 = l1;
-	_a0_obj->f__1 = l2;
-	t1 = _a0_obj;
+	VADER_NEW(t1, __Tuple_i64_Union_i32_null__83781423, 7u, new->f__0 = l1, new->f__1 = l2);
 	VADER_GC_RETURN(void*, t1);
 }
 
@@ -1032,16 +1029,10 @@ static void* snippet$Side$std_core$Into$into(uint8_t self) {
 	void* gc_roots[1] = { &t0 };
 	VADER_GC_ENTER(.nraw = 1u);
 	if (self == 0) {
-		VADER_NEW(__Tuple_i32_string_d0b3dcb6, _a0_obj, 10u);
-		_a0_obj->f__0 = -1;
-		_a0_obj->f__1 = 2u;
-		t0 = _a0_obj;
+		VADER_NEW(t0, __Tuple_i32_string_d0b3dcb6, 10u, new->f__0 = -1, new->f__1 = 2u);
 		VADER_GC_RETURN(void*, t0);
 	}
-	VADER_NEW(__Tuple_i32_string_d0b3dcb6, _a1_obj, 10u);
-	_a1_obj->f__0 = 1;
-	_a1_obj->f__1 = 3u;
-	t0 = _a1_obj;
+	VADER_NEW(t0, __Tuple_i32_string_d0b3dcb6, 10u, new->f__0 = 1, new->f__1 = 3u);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -1049,10 +1040,7 @@ static void* snippet$Distance$std_core$Into$into(int32_t self) {
 	void* t0 = NULL;
 	void* gc_roots[1] = { &t0 };
 	VADER_GC_ENTER(.nraw = 1u);
-	VADER_NEW(__Tuple_i32_string_d0b3dcb6, _a0_obj, 10u);
-	_a0_obj->f__0 = self;
-	_a0_obj->f__1 = 4u;
-	t0 = _a0_obj;
+	VADER_NEW(t0, __Tuple_i32_string_d0b3dcb6, 10u, new->f__0 = self, new->f__1 = 4u);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -1073,25 +1061,19 @@ static int32_t snippet$main(void) {
 	bool t6;
 	void* gc_roots[8] = { &value, &l0, &l1, &l6, &t0, &l10, &l12, &t3 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 4u, .natoms = 3u);
-	VADER_NEW(snippet$Span, _a0_obj, 2u);
-	_a0_obj->f_start = 1;
-	_a0_obj->f_len = 2;
-	l0 = _a0_obj;
-	VADER_NEW(snippet$Span, _a1_obj, 2u);
-	_a1_obj->f_start = 5;
-	_a1_obj->f_len = 1;
-	l1 = _a1_obj;
-	vader_array_t* _a2_arr = vader_array_new(25u, 2u, VADER_ARRAY_KIND_REF, 2u);
-	VADER_ARRAY_SLOT(void*, _a2_arr, 1u) = l1;
-	VADER_ARRAY_SLOT(void*, _a2_arr, 0u) = l0;
-	l0 = _a2_arr;
+	VADER_NEW(l0, snippet$Span, 2u, new->f_start = 1, new->f_len = 2);
+	VADER_NEW(l1, snippet$Span, 2u, new->f_start = 5, new->f_len = 1);
+	vader_array_t* _a0_arr = vader_array_new(25u, 2u, VADER_ARRAY_KIND_REF, 2u);
+	VADER_ARRAY_SLOT(void*, _a0_arr, 1u) = l1;
+	VADER_ARRAY_SLOT(void*, _a0_arr, 0u) = l0;
+	l0 = _a0_arr;
 	l1 = l0;
 	l2 = vader_array_length(l1);
 	l3 = 0;
 	while (l3 < l2) {
-		VADER_ARRAY_BIND(_a3_slotarr, l1)
-		VADER_ARRAY_CHECK_INDEX(_a3_slotarr, l3)
-		t0 = vader_array_ref_load_obj(_a3_slotarr->buf, VADER_ARRAY_AT(_a3_slotarr, l3));
+		VADER_ARRAY_BIND(_a1_slotarr, l1)
+		VADER_ARRAY_CHECK_INDEX(_a1_slotarr, l3)
+		t0 = vader_array_ref_load_obj(_a1_slotarr->buf, VADER_ARRAY_AT(_a1_slotarr, l3));
 		snippet$Span$std_core$Into$into$v(t0, &t1, &t2);
 		l14 = t2;
 		l4 = t1;
@@ -1114,9 +1096,9 @@ static int32_t snippet$main(void) {
 	l3 = vader_array_length(l0);
 	l7 = 0;
 	while (l7 < l3) {
-		VADER_ARRAY_BIND(_a4_slotarr, l0)
-		VADER_ARRAY_CHECK_INDEX(_a4_slotarr, l7)
-		t0 = vader_array_ref_load_obj(_a4_slotarr->buf, VADER_ARRAY_AT(_a4_slotarr, l7));
+		VADER_ARRAY_BIND(_a2_slotarr, l0)
+		VADER_ARRAY_CHECK_INDEX(_a2_slotarr, l7)
+		t0 = vader_array_ref_load_obj(_a2_slotarr->buf, VADER_ARRAY_AT(_a2_slotarr, l7));
 		l5 = __lambda_snippet_0(t0);
 		l4 = vader_chk_add(i32, l4, l5);
 		l7 = l7 + 1;
@@ -1126,10 +1108,7 @@ static int32_t snippet$main(void) {
 	l2 = std_core$write_int(l1, l2, l3);
 	t3 = std_core$finish_buffer(l1, l2);
 	std_console$println__string(t3);
-	VADER_NEW(snippet$Price, _a5_obj, 4u);
-	_a5_obj->f_cents = 1250;
-	_a5_obj->f_currency = 6u;
-	t0 = _a5_obj;
+	VADER_NEW(t0, snippet$Price, 4u, new->f_cents = 1250, new->f_currency = 6u);
 	snippet$Price$std_core$Into$into$v(t0, &t4, &t5);
 	l8 = t5;
 	l2 = t4;
@@ -1141,20 +1120,11 @@ static int32_t snippet$main(void) {
 	l7 = std_core$write_int(l0, l7, l3);
 	t3 = std_core$finish_buffer(l0, l7);
 	std_console$println__string(t3);
-	VADER_NEW(snippet$Pair__i32__string, _a6_obj, 12u);
-	_a6_obj->f_a = 1;
-	_a6_obj->f_b = 8u;
-	t0 = _a6_obj;
+	VADER_NEW(t0, snippet$Pair__i32__string, 12u, new->f_a = 1, new->f_b = 8u);
 	snippet$show__i32__string(t0);
-	VADER_NEW(snippet$Pair__f64__bool, _a7_obj, 14u);
-	_a7_obj->f_a = 1.5;
-	_a7_obj->f_b = true;
-	t0 = _a7_obj;
+	VADER_NEW(t0, snippet$Pair__f64__bool, 14u, new->f_a = 1.5, new->f_b = true);
 	snippet$show__f64__bool(t0);
-	VADER_NEW(snippet$Pair__i32__bool, _a8_obj, 17u);
-	_a8_obj->f_a = 3;
-	_a8_obj->f_b = false;
-	t0 = _a8_obj;
+	VADER_NEW(t0, snippet$Pair__i32__bool, 17u, new->f_a = 3, new->f_b = false);
 	l0 = snippet$Pair$std_core$Into$into__i32__bool(t0);
 	l10 = VADER_FIELD(__Tuple_string_i32_4ccf6d4f, l0, _0);
 	l2 = (int64_t) vader_string_byte_len(l10);
@@ -1167,10 +1137,7 @@ static int32_t snippet$main(void) {
 	l2 = std_core$write_int(l1, l2, l3);
 	t3 = std_core$finish_buffer(l1, l2);
 	std_console$println__string(t3);
-	VADER_NEW(snippet$Pair__string__bool, _a9_obj, 18u);
-	_a9_obj->f_a = 8u;
-	_a9_obj->f_b = true;
-	t0 = _a9_obj;
+	VADER_NEW(t0, snippet$Pair__string__bool, 18u, new->f_a = 8u, new->f_b = true);
 	snippet$Pair$std_core$Into$into__string__bool$1$v(t0, &t1, &t6);
 	l11 = t6;
 	l14 = t1;
@@ -1182,14 +1149,8 @@ static int32_t snippet$main(void) {
 	l2 = std_core$write_bool(l0, l2, l11);
 	t3 = std_core$finish_buffer(l0, l2);
 	std_console$println__string(t3);
-	VADER_NEW(snippet$Pair__i32__i32, _a10_obj, 20u);
-	_a10_obj->f_a = 8;
-	_a10_obj->f_b = 9;
-	t0 = _a10_obj;
-	VADER_NEW(snippet$Labelled, _a11_obj, 21u);
-	_a11_obj->f_pair = t0;
-	_a11_obj->f_label = 10u;
-	l0 = _a11_obj;
+	VADER_NEW(t0, snippet$Pair__i32__i32, 20u, new->f_a = 8, new->f_b = 9);
+	VADER_NEW(l0, snippet$Labelled, 21u, new->f_pair = t0, new->f_label = 10u);
 	l1 = snippet$Pair$std_core$Into$into__i32__i32(VADER_FIELD(snippet$Labelled, l0, pair));
 	l10 = VADER_FIELD(__Tuple_string_i32_4ccf6d4f, l1, _0);
 	l4 = VADER_FIELD(__Tuple_string_i32_4ccf6d4f, l1, _1);
@@ -1207,10 +1168,7 @@ static int32_t snippet$main(void) {
 	l2 = std_core$write_string_at(l0, l2, l12);
 	t3 = std_core$finish_buffer(l0, l2);
 	std_console$println__string(t3);
-	VADER_NEW(snippet$Reading, _a12_obj, 6u);
-	_a12_obj->f_value = vader_box_obj(0u, NULL);
-	_a12_obj->f_station = -3;
-	t0 = _a12_obj;
+	VADER_NEW(t0, snippet$Reading, 6u, new->f_value = vader_box_obj(0u, NULL), new->f_station = -3);
 	l0 = snippet$Reading$std_core$Into$into(t0);
 	l2 = VADER_FIELD(__Tuple_i64_Union_i32_null__83781423, l0, _0);
 	value = VADER_FIELD(__Tuple_i64_Union_i32_null__83781423, l0, _1);
@@ -1268,10 +1226,7 @@ static void* snippet$Pair$std_core$Into$into__i32__string(void* self) {
 	l1 = VADER_FIELD(snippet$Pair__i32__string, self, b);
 	l1 = concat_3(11u, l1, 12u);
 	l2 = VADER_FIELD(snippet$Pair__i32__string, self, a);
-	VADER_NEW(__Tuple_string_i32_4ccf6d4f, _a0_obj, 13u);
-	_a0_obj->f__0 = l1;
-	_a0_obj->f__1 = l2;
-	t0 = _a0_obj;
+	VADER_NEW(t0, __Tuple_string_i32_4ccf6d4f, 13u, new->f__0 = l1, new->f__1 = l2);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -1292,10 +1247,7 @@ static void* snippet$Pair$std_core$Into$into__f64__bool(void* self) {
 	l2 = std_core$write_string_at(l1, l2, 12u);
 	l4 = std_core$finish_buffer(l1, l2);
 	l5 = VADER_FIELD(snippet$Pair__f64__bool, self, a);
-	VADER_NEW(__Tuple_string_f64_ff51064e, _a0_obj, 15u);
-	_a0_obj->f__0 = l4;
-	_a0_obj->f__1 = l5;
-	t0 = _a0_obj;
+	VADER_NEW(t0, __Tuple_string_f64_ff51064e, 15u, new->f__0 = l4, new->f__1 = l5);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -1316,10 +1268,7 @@ static void* snippet$Pair$std_core$Into$into__i32__bool(void* self) {
 	l2 = std_core$write_string_at(l1, l2, 12u);
 	l4 = std_core$finish_buffer(l1, l2);
 	l5 = VADER_FIELD(snippet$Pair__i32__bool, self, a);
-	VADER_NEW(__Tuple_string_i32_4ccf6d4f, _a0_obj, 13u);
-	_a0_obj->f__0 = l4;
-	_a0_obj->f__1 = l5;
-	t0 = _a0_obj;
+	VADER_NEW(t0, __Tuple_string_i32_4ccf6d4f, 13u, new->f__0 = l4, new->f__1 = l5);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -1347,10 +1296,7 @@ static void* snippet$Pair$std_core$Into$into__i32__i32(void* self) {
 	l2 = std_core$write_string_at(l1, l2, 12u);
 	l4 = std_core$finish_buffer(l1, l2);
 	l5 = VADER_FIELD(snippet$Pair__i32__i32, self, a);
-	VADER_NEW(__Tuple_string_i32_4ccf6d4f, _a0_obj, 13u);
-	_a0_obj->f__0 = l4;
-	_a0_obj->f__1 = l5;
-	t1 = _a0_obj;
+	VADER_NEW(t1, __Tuple_string_i32_4ccf6d4f, 13u, new->f__0 = l4, new->f__1 = l5);
 	VADER_GC_RETURN(void*, t1);
 }
 

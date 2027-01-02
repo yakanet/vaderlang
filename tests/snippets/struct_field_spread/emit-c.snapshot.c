@@ -233,34 +233,28 @@ static int32_t snippet$main(void) {
 	int32_t t3;
 	void* gc_roots[7] = { &t2, &l0, &l1, &l7, &t0, &l3, &t1 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 4u, .natoms = 2u);
-	VADER_NEW(snippet$IntFormat, _a0_obj, 2u);
-	_a0_obj->f_sign = (uint8_t) 0;
-	_a0_obj->f_separator = 6u;
-	_a0_obj->f_width = 8;
-	_a0_obj->f_base = 10;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$IntFormat, 2u,
+		new->f_sign = (uint8_t) 0,
+		new->f_separator = 6u,
+		new->f_width = 8,
+		new->f_base = 10);
 	t1 = snippet$describe(t0);
 	std_console$println__string(t1);
-	VADER_NEW(snippet$IntFormat, _a1_obj, 2u);
-	_a1_obj->f_sign = (uint8_t) 1;
-	_a1_obj->f_separator = 6u;
-	_a1_obj->f_width = 4;
-	_a1_obj->f_base = 16;
-	t0 = _a1_obj;
+	VADER_NEW(t0, snippet$IntFormat, 2u,
+		new->f_sign = (uint8_t) 1,
+		new->f_separator = 6u,
+		new->f_width = 4,
+		new->f_base = 16);
 	t1 = snippet$describe(t0);
 	std_console$println__string(t1);
-	vader_array_t* _a2_arr = vader_array_new(8u, 0u, VADER_ARRAY_KIND_I32, 5u);
-	l0 = _a2_arr;
+	vader_array_t* _a0_arr = vader_array_new(8u, 0u, VADER_ARRAY_KIND_I32, 5u);
+	l0 = _a0_arr;
 	l1 = vader_buffer_new((size_t) 30);
 	l2 = 0;
 	l2 = std_core$write_string_at(l1, l2, 7u);
 	l2 = std_core$write_int(l1, l2, 8);
 	l3 = std_core$finish_buffer(l1, l2);
-	VADER_NEW(snippet$Pair__i32, _a3_obj, 6u);
-	_a3_obj->f_first = 7;
-	_a3_obj->f_items = l0;
-	_a3_obj->f_label = l3;
-	l0 = _a3_obj;
+	VADER_NEW(l0, snippet$Pair__i32, 6u, new->f_first = 7, new->f_items = l0, new->f_label = l3);
 	vader_array_push_i32(VADER_FIELD(snippet$Pair__i32, l0, items), 3);
 	l4 = VADER_FIELD(snippet$Pair__i32, l0, first);
 	l2 = vader_array_length(VADER_FIELD(snippet$Pair__i32, l0, items));
@@ -276,36 +270,35 @@ static int32_t snippet$main(void) {
 	l5 = std_core$write_string_at(l0, l5, l3);
 	t1 = std_core$finish_buffer(l0, l5);
 	std_console$println__string(t1);
-	vader_array_t* _a4_arr = vader_array_new(11u, 2u, VADER_ARRAY_KIND_BOXED, 3u);
-	vader_array_box_slots(_a4_arr->buf)[VADER_ARRAY_AT(_a4_arr, 1u)] = vader_box_string(3u, 9u);
-	vader_array_box_slots(_a4_arr->buf)[VADER_ARRAY_AT(_a4_arr, 0u)] = vader_box_string(3u, 8u);
-	l0 = _a4_arr;
-	vader_array_t* _a5_arr = vader_array_new(13u, 0u, VADER_ARRAY_KIND_REF, 11u);
-	l1 = _a5_arr;
+	vader_array_t* _a1_arr = vader_array_new(11u, 2u, VADER_ARRAY_KIND_BOXED, 3u);
+	vader_array_box_slots(_a1_arr->buf)[VADER_ARRAY_AT(_a1_arr, 1u)] = vader_box_string(3u, 9u);
+	vader_array_box_slots(_a1_arr->buf)[VADER_ARRAY_AT(_a1_arr, 0u)] = vader_box_string(3u, 8u);
+	l0 = _a1_arr;
+	vader_array_t* _a2_arr = vader_array_new(13u, 0u, VADER_ARRAY_KIND_REF, 11u);
+	l1 = _a2_arr;
 	l7 = vader_buffer_new((size_t) 30);
 	l2 = 0;
 	l2 = std_core$write_string_at(l7, l2, 7u);
 	l2 = std_core$write_int(l7, l2, 8);
 	l3 = std_core$finish_buffer(l7, l2);
-	VADER_NEW(snippet$Chain__string, _a6_obj, 9u);
-	_a6_obj->f_first = l0;
-	_a6_obj->f_items = l1;
-	_a6_obj->f_label = l3;
-	_a6_obj->f_depth = 0;
-	l0 = _a6_obj;
+	VADER_NEW(l0, snippet$Chain__string, 9u,
+		new->f_first = l0,
+		new->f_items = l1,
+		new->f_label = l3,
+		new->f_depth = 0);
 	l1 = VADER_FIELD(snippet$Chain__string, l0, items);
-	vader_array_t* _a7_arr = vader_array_new(11u, 1u, VADER_ARRAY_KIND_BOXED, 3u);
-	vader_array_box_slots(_a7_arr->buf)[VADER_ARRAY_AT(_a7_arr, 0u)] = vader_box_string(3u, 10u);
-	l7 = _a7_arr;
+	vader_array_t* _a3_arr = vader_array_new(11u, 1u, VADER_ARRAY_KIND_BOXED, 3u);
+	vader_array_box_slots(_a3_arr->buf)[VADER_ARRAY_AT(_a3_arr, 0u)] = vader_box_string(3u, 10u);
+	l7 = _a3_arr;
 	vader_array_push_ref(l1, l7);
 	l2 = vader_array_length(VADER_FIELD(snippet$Chain__string, l0, first));
 	l5 = vader_array_length(VADER_FIELD(snippet$Chain__string, l0, items));
-	VADER_ARRAY_BIND(_a8_slotarr, VADER_FIELD(snippet$Chain__string, l0, items))
-	VADER_ARRAY_CHECK_INDEX(_a8_slotarr, 0)
-	t0 = vader_array_ref_load_obj(_a8_slotarr->buf, VADER_ARRAY_AT(_a8_slotarr, 0));
-	VADER_ARRAY_BIND(_a9_slotarr, t0)
-	VADER_ARRAY_CHECK_INDEX(_a9_slotarr, 0)
-	t2 = vader_array_box_slots(_a9_slotarr->buf)[VADER_ARRAY_AT(_a9_slotarr, 0)];
+	VADER_ARRAY_BIND(_a4_slotarr, VADER_FIELD(snippet$Chain__string, l0, items))
+	VADER_ARRAY_CHECK_INDEX(_a4_slotarr, 0)
+	t0 = vader_array_ref_load_obj(_a4_slotarr->buf, VADER_ARRAY_AT(_a4_slotarr, 0));
+	VADER_ARRAY_BIND(_a5_slotarr, t0)
+	VADER_ARRAY_CHECK_INDEX(_a5_slotarr, 0)
+	t2 = vader_array_box_slots(_a5_slotarr->buf)[VADER_ARRAY_AT(_a5_slotarr, 0)];
 	l3 = t2.payload.s;
 	l6 = (int64_t) vader_string_byte_len(l3);
 	l1 = vader_buffer_new((size_t) (63 + l6));
@@ -424,11 +417,10 @@ static void* snippet_formats$make_revealed(void) {
 	void* t0 = NULL;
 	void* gc_roots[1] = { &t0 };
 	VADER_GC_ENTER(.nraw = 1u);
-	VADER_NEW(snippet_formats$Revealed, _a0_obj, 17u);
-	_a0_obj->f_shown = 1;
-	_a0_obj->f_hidden = 2;
-	_a0_obj->f_extra = 3;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet_formats$Revealed, 17u,
+		new->f_shown = 1,
+		new->f_hidden = 2,
+		new->f_extra = 3);
 	VADER_GC_RETURN(void*, t0);
 }
 

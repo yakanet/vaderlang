@@ -1028,10 +1028,7 @@ static void* snippet$make_name(int32_t key) {
 		copied = vader_host___c_string_at(t1);
 		t0 = (void*) (intptr_t) written.payload.i;
 		vader_host_snippet$release(t0);
-		VADER_NEW(__Tuple_i32_string_d0b3dcb6, _a2_obj, 3u);
-		_a2_obj->f__0 = returned;
-		_a2_obj->f__1 = copied;
-		t2 = _a2_obj;
+		VADER_NEW(t2, __Tuple_i32_string_d0b3dcb6, 3u, new->f__0 = returned, new->f__1 = copied);
 		VADER_GC_RETURN(void*, t2);
 	}
 	vader_host_std_core$Runtime$panic(1u);
@@ -1121,10 +1118,9 @@ static void* snippet$list_values(int32_t want) {
 		} else {
 			vader_array_t* _a4_arr = vader_array_new(7u, 0u, VADER_ARRAY_KIND_F64, 8u);
 			l1 = _a4_arr;
-			VADER_NEW(__Tuple_i32_Array_f64__be924d6b, _a5_obj, 6u);
-			_a5_obj->f__0 = returned;
-			_a5_obj->f__1 = l1;
-			t1 = _a5_obj;
+			VADER_NEW(t1, __Tuple_i32_Array_f64__be924d6b, 6u,
+				new->f__0 = returned,
+				new->f__1 = l1);
 			VADER_GC_RETURN(void*, t1);
 		}
 	} else if (count < 0) {
@@ -1136,10 +1132,7 @@ static void* snippet$list_values(int32_t want) {
 		l1 = vader_host___c_elements_at_f64__(t0, count);
 		t2 = (void*) (intptr_t) written.payload.i;
 		vader_host_snippet$release(t2);
-		VADER_NEW(__Tuple_i32_Array_f64__be924d6b, _a6_obj, 6u);
-		_a6_obj->f__0 = returned;
-		_a6_obj->f__1 = l1;
-		t1 = _a6_obj;
+		VADER_NEW(t1, __Tuple_i32_Array_f64__be924d6b, 6u, new->f__0 = returned, new->f__1 = l1);
 		VADER_GC_RETURN(void*, t1);
 	}
 	VADER_GC_LEAVE();
@@ -1172,10 +1165,9 @@ static void* snippet$maybe_values(int32_t want) {
 	count = (int64_t) t0;
 	if (written.tag == 0u) {
 		l1 = vader_box_obj(0u, NULL).payload.obj;
-		VADER_NEW(__Tuple_i32_Union_Array_f64_null__951ff191, _a4_obj, 9u);
-		_a4_obj->f__0 = returned;
-		_a4_obj->f__1 = l1;
-		t1 = _a4_obj;
+		VADER_NEW(t1, __Tuple_i32_Union_Array_f64_null__951ff191, 9u,
+			new->f__0 = returned,
+			new->f__1 = l1);
 		VADER_GC_RETURN(void*, t1);
 	}
 	if (count < 0) {
@@ -1187,10 +1179,9 @@ static void* snippet$maybe_values(int32_t want) {
 		l1 = vader_host___c_elements_at_f64__(t0, count);
 		t2 = (void*) (intptr_t) written.payload.i;
 		vader_host_snippet$release(t2);
-		VADER_NEW(__Tuple_i32_Union_Array_f64_null__951ff191, _a5_obj, 9u);
-		_a5_obj->f__0 = returned;
-		_a5_obj->f__1 = l1;
-		t1 = _a5_obj;
+		VADER_NEW(t1, __Tuple_i32_Union_Array_f64_null__951ff191, 9u,
+			new->f__0 = returned,
+			new->f__1 = l1);
 		VADER_GC_RETURN(void*, t1);
 	}
 	VADER_GC_LEAVE();

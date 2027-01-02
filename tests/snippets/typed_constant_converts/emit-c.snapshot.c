@@ -142,9 +142,7 @@ static void* snippet$Celsius$std_core$Into$into(void* self) {
 	l2 = std_core$write_int(l1, l2, l3);
 	l2 = std_core$write_string_at(l1, l2, 1u);
 	t1 = std_core$finish_buffer(l1, l2);
-	VADER_NEW(snippet$Label, _a0_obj, 3u);
-	_a0_obj->f_text = t1;
-	t2 = _a0_obj;
+	VADER_NEW(t2, snippet$Label, 3u, new->f_text = t1);
 	VADER_GC_RETURN(void*, t2);
 }
 
@@ -154,9 +152,7 @@ static void* snippet$string$std_core$Into$into(vader_string_t self) {
 	void* gc_roots[3] = { &t1, &self, &t0 };
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 2u);
 	t0 = concat_3(2u, self, 3u);
-	VADER_NEW(snippet$Label, _a0_obj, 3u);
-	_a0_obj->f_text = t0;
-	t1 = _a0_obj;
+	VADER_NEW(t1, snippet$Label, 3u, new->f_text = t0);
 	VADER_GC_RETURN(void*, t1);
 }
 
@@ -169,9 +165,7 @@ static void* __const_snippet$ROOM(void) {
 	t0 = vader_global$snippet$ROOM$state;
 	if (t0 != 1) {
 		vader_global$snippet$ROOM$state = 1;
-		VADER_NEW(snippet$Celsius, _a0_obj, 2u);
-		_a0_obj->f_degrees = 21;
-		t1 = _a0_obj;
+		VADER_NEW(t1, snippet$Celsius, 2u, new->f_degrees = 21);
 		value = snippet$Celsius$std_core$Into$into(t1);
 		vader_global$snippet$ROOM$state = 0;
 		VADER_GC_RETURN(void*, value);

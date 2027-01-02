@@ -243,12 +243,10 @@ static void snippet$json_name_field_decorator(void) {
 	vader_struct_snippet$User_t _a0_storage = {0};
 	void* gc_roots[5] = { &u, &l4, &_a0_storage, &l2, &t0 };
 	VADER_GC_ENTER(.nraw = 2u, .nstack = 1u, .natoms = 2u);
-	vader_struct_snippet$User_t* _a1_obj = &_a0_storage;
-	vader_obj_header_init(_a1_obj, 6u);
-	_a1_obj->f_id = 7;
-	_a1_obj->f_name = 6u;
-	_a1_obj->f_password = 0u;
-	u = _a1_obj;
+	VADER_NEW_AT(u, snippet$User, &_a0_storage, 6u,
+		new->f_id = 7,
+		new->f_name = 6u,
+		new->f_password = 0u);
 	l1 = VADER_FIELD(snippet$User, u, id);
 	l2 = VADER_FIELD(snippet$User, u, name);
 	l3 = (int64_t) vader_string_byte_len(l2);
@@ -328,21 +326,19 @@ static void snippet$route_decorator_declared(void) {
 	VADER_GC_ENTER(.nraw = 2u, .natoms = 1u);
 	vader_array_t* _a0_arr = vader_array_new(8u, 0u, VADER_ARRAY_KIND_BOXED, 2u);
 	l0 = _a0_arr;
-	VADER_NEW(snippet$Route, _a1_obj, 4u);
-	_a1_obj->f_method = (uint8_t) 0;
-	_a1_obj->f_path = 10u;
-	_a1_obj->f_tags = l0;
-	t0 = _a1_obj;
+	VADER_NEW(t0, snippet$Route, 4u,
+		new->f_method = (uint8_t) 0,
+		new->f_path = 10u,
+		new->f_tags = l0);
 	t1 = snippet$describe(t0);
 	std_console$println__string(t1);
-	vader_array_t* _a2_arr = vader_array_new(8u, 1u, VADER_ARRAY_KIND_BOXED, 2u);
-	vader_array_box_slots(_a2_arr->buf)[VADER_ARRAY_AT(_a2_arr, 0u)] = vader_box_string(2u, 12u);
-	l0 = _a2_arr;
-	VADER_NEW(snippet$Route, _a3_obj, 4u);
-	_a3_obj->f_method = (uint8_t) 1;
-	_a3_obj->f_path = 11u;
-	_a3_obj->f_tags = l0;
-	t0 = _a3_obj;
+	vader_array_t* _a1_arr = vader_array_new(8u, 1u, VADER_ARRAY_KIND_BOXED, 2u);
+	vader_array_box_slots(_a1_arr->buf)[VADER_ARRAY_AT(_a1_arr, 0u)] = vader_box_string(2u, 12u);
+	l0 = _a1_arr;
+	VADER_NEW(t0, snippet$Route, 4u,
+		new->f_method = (uint8_t) 1,
+		new->f_path = 11u,
+		new->f_tags = l0);
 	t1 = snippet$describe(t0);
 	std_console$println__string(t1);
 	t0 = (void*) &vader_data_0;
@@ -386,20 +382,17 @@ static void snippet$auto_beside_a_type_named_display(void) {
 	vader_struct_snippet$Display_t _a0_storage = {0};
 	void* gc_roots[7] = { &t0, &screen, &l1, &l6, &_a0_storage, &l4, &t2 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 3u, .nstack = 1u, .natoms = 2u);
-	vader_struct_snippet$Display_t* _a1_obj = &_a0_storage;
-	vader_obj_header_init(_a1_obj, 11u);
-	_a1_obj->f_width = 80;
-	screen = _a1_obj;
-	vader_array_t* _a2_arr = vader_array_new(10u, 2u, VADER_ARRAY_KIND_U8, 5u);
-	VADER_ARRAY_SLOT(uint8_t, _a2_arr, 1u) = (uint8_t) 1;
-	VADER_ARRAY_SLOT(uint8_t, _a2_arr, 0u) = (uint8_t) 0;
-	l1 = _a2_arr;
+	VADER_NEW_AT(screen, snippet$Display, &_a0_storage, 11u, new->f_width = 80);
+	vader_array_t* _a1_arr = vader_array_new(10u, 2u, VADER_ARRAY_KIND_U8, 5u);
+	VADER_ARRAY_SLOT(uint8_t, _a1_arr, 1u) = (uint8_t) 1;
+	VADER_ARRAY_SLOT(uint8_t, _a1_arr, 0u) = (uint8_t) 0;
+	l1 = _a1_arr;
 	l2 = vader_array_length(l1);
 	l3 = 0;
 	while (l3 < l2) {
-		VADER_ARRAY_BIND(_a3_slotarr, l1)
-		VADER_ARRAY_CHECK_INDEX(_a3_slotarr, l3)
-		t0 = vader_array_read_u8(_a3_slotarr, VADER_ARRAY_AT(_a3_slotarr, l3), 5u);
+		VADER_ARRAY_BIND(_a2_slotarr, l1)
+		VADER_ARRAY_CHECK_INDEX(_a2_slotarr, l3)
+		t0 = vader_array_read_u8(_a2_slotarr, VADER_ARRAY_AT(_a2_slotarr, l3), 5u);
 		l4 = snippet$Side$std_core$Display$to_string((uint8_t) t0.payload.i);
 		l5 = (int64_t) vader_string_byte_len(l4);
 		l6 = vader_buffer_new((size_t) (24 + l5));

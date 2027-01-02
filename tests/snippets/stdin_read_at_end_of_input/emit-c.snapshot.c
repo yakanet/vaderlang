@@ -382,11 +382,7 @@ static vader_box_t std_console$read_line(void) {
 		l1 = l1 + 1;
 		VADER_POLL()
 	}
-	VADER_NEW(std_io$IOError, _a4_obj, 13u);
-	_a4_obj->f_msg = 5u;
-	_a4_obj->f_kind = (uint8_t) 0;
-	_a4_obj->f_code = 0;
-	t4 = _a4_obj;
+	VADER_NEW(t4, std_io$IOError, 13u, new->f_msg = 5u, new->f_kind = (uint8_t) 0, new->f_code = 0);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t4));
 }
 
@@ -615,11 +611,7 @@ static void* std_io$classified_error(vader_string_t msg, uint8_t kind, int32_t c
 	void* gc_roots[3] = { &t1, &msg, &t0 };
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 2u);
 	t0 = std_io$describe_io_error_kind(kind, msg);
-	VADER_NEW(std_io$IOError, _a0_obj, 13u);
-	_a0_obj->f_msg = t0;
-	_a0_obj->f_kind = kind;
-	_a0_obj->f_code = code;
-	t1 = _a0_obj;
+	VADER_NEW(t1, std_io$IOError, 13u, new->f_msg = t0, new->f_kind = kind, new->f_code = code);
 	VADER_GC_RETURN(void*, t1);
 }
 

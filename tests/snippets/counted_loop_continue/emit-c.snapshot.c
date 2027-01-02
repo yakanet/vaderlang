@@ -522,14 +522,12 @@ static void snippet$continue_with_defer(void) {
 	VADER_GC_ENTER(.nraw = 2u, .natoms = 1u);
 	i = 0;
 	while (i < 3) {
-		VADER_NEW(__defer_env_snippet_1, _a0_obj, 5u);
-		_a0_obj->f_cap_0 = i;
-		t0 = _a0_obj;
-		vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-		vader_obj_header_init(_a1_closure, 17u);
-		_a1_closure->code = (void*) &vader_fn_lift___defer_snippet_0;
-		_a1_closure->env = t0;
-		t0 = _a1_closure;
+		VADER_NEW(t0, __defer_env_snippet_1, 5u, new->f_cap_0 = i);
+		vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+		vader_obj_header_init(_a0_closure, 17u);
+		_a0_closure->code = (void*) &vader_fn_lift___defer_snippet_0;
+		_a0_closure->env = t0;
+		t0 = _a0_closure;
 		vader_defer_push(vader_ref_box(t0));
 		if (i == 1) {
 			vader_defer_pop_exec(1u);
@@ -555,11 +553,7 @@ static vader_box_t snippet$evens(int32_t n) {
 	void* t0 = NULL;
 	void* gc_roots[1] = { &t0 };
 	VADER_GC_ENTER(.nraw = 1u);
-	VADER_NEW(snippet$$genstate_evens, _a0_obj, 6u);
-	_a0_obj->f_s0 = n;
-	_a0_obj->f_s1 = 0;
-	_a0_obj->f_state = 8;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$$genstate_evens, 6u, new->f_s0 = n, new->f_s1 = 0, new->f_state = 8);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 

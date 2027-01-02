@@ -135,24 +135,23 @@ static int32_t snippet$main(void) {
 	int32_t t2, t3;
 	void* gc_roots[2] = { &t1, &t0 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 1u);
-	VADER_NEW(std_core$Range__i32, _a0_obj, 8u);
-	_a0_obj->f_start = 0;
-	_a0_obj->f_end = 5;
-	_a0_obj->f_inclusive = false;
-	_a0_obj->f_done = false;
-	_a0_obj->f_cursor = 0;
-	t0 = _a0_obj;
+	VADER_NEW(t0, std_core$Range__i32, 8u,
+		new->f_start = 0,
+		new->f_end = 5,
+		new->f_inclusive = false,
+		new->f_done = false,
+		new->f_cursor = 0);
 	a = snippet$count__i32(vader_ref_box(t0));
-	vader_array_t* _a1_arr = vader_array_new(11u, 3u, VADER_ARRAY_KIND_I32, 3u);
-	VADER_ARRAY_SLOT(int32_t, _a1_arr, 2u) = (int32_t) 30;
-	VADER_ARRAY_SLOT(int32_t, _a1_arr, 1u) = (int32_t) 20;
-	VADER_ARRAY_SLOT(int32_t, _a1_arr, 0u) = (int32_t) 10;
-	t0 = _a1_arr;
+	vader_array_t* _a0_arr = vader_array_new(11u, 3u, VADER_ARRAY_KIND_I32, 3u);
+	VADER_ARRAY_SLOT(int32_t, _a0_arr, 2u) = (int32_t) 30;
+	VADER_ARRAY_SLOT(int32_t, _a0_arr, 1u) = (int32_t) 20;
+	VADER_ARRAY_SLOT(int32_t, _a0_arr, 0u) = (int32_t) 10;
+	t0 = _a0_arr;
 	t1 = std_core$$array$Into$into__i32(t0);
 	b = snippet$count__i32(t1);
 	t0 = (void*) &vader_data_0;
-	VADER_ARRAY_BIND(_a2_slotarr, t0)
-	t0 = vader_array_ref_load_obj(_a2_slotarr->buf, VADER_ARRAY_AT(_a2_slotarr, 0));
+	VADER_ARRAY_BIND(_a1_slotarr, t0)
+	t0 = vader_array_ref_load_obj(_a1_slotarr->buf, VADER_ARRAY_AT(_a1_slotarr, 0));
 	c = snippet$invoke__i32(vader_ref_box(t0));
 	d = snippet$twice__i32(vader_box_i32(3u, 7));
 	t2 = vader_chk_add(i32, a, b);
@@ -230,12 +229,11 @@ static vader_box_t std_core$$array$Into$into__i32(void* self) {
 	void* t0 = NULL;
 	void* gc_roots[2] = { &self, &t0 };
 	VADER_GC_ENTER(.nraw = 2u);
-	VADER_NEW(std_core$__gen_state_std_core_0, _a0_obj, 12u);
-	_a0_obj->f_s0 = self;
-	_a0_obj->f_s1 = 0;
-	_a0_obj->f_s2 = 0;
-	_a0_obj->f_state = 5;
-	t0 = _a0_obj;
+	VADER_NEW(t0, std_core$__gen_state_std_core_0, 12u,
+		new->f_s0 = self,
+		new->f_s1 = 0,
+		new->f_s2 = 0,
+		new->f_state = 5);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 

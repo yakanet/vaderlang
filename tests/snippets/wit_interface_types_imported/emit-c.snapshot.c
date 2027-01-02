@@ -268,30 +268,26 @@ static int32_t snippet$main(void) {
 	int64_t t1;
 	vader_string_t t2 = 0;
 	void* t3 = NULL;
-	vader_struct_wasi_0filesystem_types_10_23_20$DescriptorFlags_t _a1_storage = {0};
-	void* gc_roots[9] = { &l0, &flags, &stat, &l3, &t3, &_a1_storage, &l8, &l9, &t2 };
+	vader_struct_wasi_0filesystem_types_10_23_20$DescriptorFlags_t _a0_storage = {0};
+	void* gc_roots[9] = { &l0, &flags, &stat, &l3, &t3, &_a0_storage, &l8, &l9, &t2 };
 	VADER_GC_ENTER(.nraw = 5u, .nstack = 1u, .natoms = 3u);
-	VADER_NEW(wasi_0clocks_system_3clock_10_23_20$Instant, _a0_obj, 18u);
-	_a0_obj->f_seconds = 3;
-	_a0_obj->f_nanoseconds = (uint32_t) 250;
-	l0 = _a0_obj;
-	vader_struct_wasi_0filesystem_types_10_23_20$DescriptorFlags_t* _a2_obj = &_a1_storage;
-	vader_obj_header_init(_a2_obj, 15u);
-	_a2_obj->f_read = true;
-	_a2_obj->f_write = false;
-	_a2_obj->f_file_integrity_sync = false;
-	_a2_obj->f_data_integrity_sync = false;
-	_a2_obj->f_requested_write_sync = false;
-	_a2_obj->f_mutate_directory = false;
-	flags = _a2_obj;
-	VADER_NEW(wasi_0filesystem_types_10_23_20$DescriptorStat, _a3_obj, 16u);
-	_a3_obj->f_type = vader_box_i32(3u, 2);
-	_a3_obj->f_link_count = (uint64_t) 1;
-	_a3_obj->f_size = (uint64_t) 4096;
-	_a3_obj->f_data_access_timestamp = l0;
-	_a3_obj->f_data_modification_timestamp = vader_box_obj(0u, NULL).payload.obj;
-	_a3_obj->f_status_change_timestamp = vader_box_obj(0u, NULL).payload.obj;
-	stat = _a3_obj;
+	VADER_NEW(l0, wasi_0clocks_system_3clock_10_23_20$Instant, 18u,
+		new->f_seconds = 3,
+		new->f_nanoseconds = (uint32_t) 250);
+	VADER_NEW_AT(flags, wasi_0filesystem_types_10_23_20$DescriptorFlags, &_a0_storage, 15u,
+		new->f_read = true,
+		new->f_write = false,
+		new->f_file_integrity_sync = false,
+		new->f_data_integrity_sync = false,
+		new->f_requested_write_sync = false,
+		new->f_mutate_directory = false);
+	VADER_NEW(stat, wasi_0filesystem_types_10_23_20$DescriptorStat, 16u,
+		new->f_type = vader_box_i32(3u, 2),
+		new->f_link_count = (uint64_t) 1,
+		new->f_size = (uint64_t) 4096,
+		new->f_data_access_timestamp = l0,
+		new->f_data_modification_timestamp = vader_box_obj(0u, NULL).payload.obj,
+		new->f_status_change_timestamp = vader_box_obj(0u, NULL).payload.obj);
 	l3 = vader_buffer_new((size_t) 74);
 	l4 = 0;
 	l5 = VADER_FIELD(wasi_0clocks_system_3clock_10_23_20$Instant, l0, seconds);
@@ -321,15 +317,13 @@ static int32_t snippet$main(void) {
 	l4 = std_core$write_unsigned(l0, l4, l6);
 	t2 = std_core$finish_buffer(l0, l4);
 	std_console$println__string(t2);
-	VADER_NEW(wasi_0filesystem_types_10_23_20$DescriptorTypeOther, _a4_obj, 4u);
-	_a4_obj->f_value = vader_box_string(5u, 7u);
-	t3 = _a4_obj;
+	VADER_NEW(t3, wasi_0filesystem_types_10_23_20$DescriptorTypeOther, 4u,
+		new->f_value = vader_box_string(5u, 7u));
 	t2 = snippet$describe(vader_ref_box(t3));
 	std_console$println__string(t2);
 	l8 = wasi_0filesystem_types_10_23_20$ErrorCodeCase$std_core$Error$message((uint8_t) 19);
-	VADER_NEW(wasi_0filesystem_types_10_23_20$ErrorCodeOther, _a5_obj, 13u);
-	_a5_obj->f_value = vader_box_obj(0u, NULL);
-	t3 = _a5_obj;
+	VADER_NEW(t3, wasi_0filesystem_types_10_23_20$ErrorCodeOther, 13u,
+		new->f_value = vader_box_obj(0u, NULL));
 	l9 = wasi_0filesystem_types_10_23_20$ErrorCodeOther$std_core$Error$message(t3);
 	t2 = concat_3(l8, 6u, l9);
 	std_console$println__string(t2);

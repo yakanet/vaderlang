@@ -138,9 +138,7 @@ static int32_t snippet$main(void) {
 	vader_string_t t0 = 0;
 	void* gc_roots[5] = { &d, &s, &l3, &l1, &t0 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 2u, .natoms = 2u);
-	VADER_NEW(snippet_shapes$Square, _a0_obj, 9u);
-	_a0_obj->f_side = 2;
-	s = _a0_obj;
+	VADER_NEW(s, snippet_shapes$Square, 9u, new->f_side = 2);
 	l1 = snippet_shapes$ending_mark();
 	t0 = snippet_shapes$Square$Drawable$draw(s, 2, l1);
 	std_console$println__string(t0);
@@ -159,13 +157,12 @@ static int32_t snippet$main(void) {
 	l4 = std_core$write_int(l3, l4, l2);
 	t0 = std_core$finish_buffer(l3, l4);
 	std_console$println__string(t0);
-	VADER_NEW(std_core$SourceLocation, _a1_obj, 8u);
-	_a1_obj->f_function = 3u;
-	_a1_obj->f_module = 4u;
-	_a1_obj->f_file = 5u;
-	_a1_obj->f_line = 19;
-	_a1_obj->f_column = 13;
-	l3 = _a1_obj;
+	VADER_NEW(l3, std_core$SourceLocation, 8u,
+		new->f_function = 3u,
+		new->f_module = 4u,
+		new->f_file = 5u,
+		new->f_line = 19,
+		new->f_column = 13);
 	t0 = snippet_shapes$Square$Drawable$locate(s, l3);
 	std_console$println__string(t0);
 	l3 = snippet_shapes$Square$Drawable$make(3);
@@ -335,9 +332,7 @@ static void* snippet_shapes$Square$Drawable$make(int32_t size) {
 	void* t0 = NULL;
 	void* gc_roots[1] = { &t0 };
 	VADER_GC_ENTER(.nraw = 1u);
-	VADER_NEW(snippet_shapes$Square, _a0_obj, 9u);
-	_a0_obj->f_side = size;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet_shapes$Square, 9u, new->f_side = size);
 	VADER_GC_RETURN(void*, t0);
 }
 

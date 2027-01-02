@@ -154,37 +154,33 @@ static int32_t snippet$main(void) {
 	void* l0 = NULL;
 	void* gc_roots[1] = { &l0 };
 	VADER_GC_ENTER(.nraw = 1u);
-	VADER_NEW(std_core$SourceLocation, _a0_obj, 4u);
-	_a0_obj->f_function = 4u;
-	_a0_obj->f_module = 5u;
-	_a0_obj->f_file = 6u;
-	_a0_obj->f_line = 29;
-	_a0_obj->f_column = 5;
-	l0 = _a0_obj;
+	VADER_NEW(l0, std_core$SourceLocation, 4u,
+		new->f_function = 4u,
+		new->f_module = 5u,
+		new->f_file = 6u,
+		new->f_line = 29,
+		new->f_column = 5);
 	snippet$log(3u, l0);
-	VADER_NEW(std_core$SourceLocation, _a1_obj, 4u);
-	_a1_obj->f_function = 4u;
-	_a1_obj->f_module = 5u;
-	_a1_obj->f_file = 6u;
-	_a1_obj->f_line = 30;
-	_a1_obj->f_column = 5;
-	l0 = _a1_obj;
+	VADER_NEW(l0, std_core$SourceLocation, 4u,
+		new->f_function = 4u,
+		new->f_module = 5u,
+		new->f_file = 6u,
+		new->f_line = 30,
+		new->f_column = 5);
 	snippet$log(7u, l0);
-	VADER_NEW(std_core$SourceLocation, _a2_obj, 4u);
-	_a2_obj->f_function = 4u;
-	_a2_obj->f_module = 5u;
-	_a2_obj->f_file = 6u;
-	_a2_obj->f_line = 31;
-	_a2_obj->f_column = 5;
-	l0 = _a2_obj;
+	VADER_NEW(l0, std_core$SourceLocation, 4u,
+		new->f_function = 4u,
+		new->f_module = 5u,
+		new->f_file = 6u,
+		new->f_line = 31,
+		new->f_column = 5);
 	snippet$warn(8u, l0);
-	VADER_NEW(std_core$SourceLocation, _a3_obj, 4u);
-	_a3_obj->f_function = 4u;
-	_a3_obj->f_module = 5u;
-	_a3_obj->f_file = 6u;
-	_a3_obj->f_line = 32;
-	_a3_obj->f_column = 5;
-	l0 = _a3_obj;
+	VADER_NEW(l0, std_core$SourceLocation, 4u,
+		new->f_function = 4u,
+		new->f_module = 5u,
+		new->f_file = 6u,
+		new->f_line = 32,
+		new->f_column = 5);
 	snippet$shout__i32(42, l0);
 	__lambda_snippet_0();
 	snippet$log(9u, vader_box_obj(0u, NULL).payload.obj);
@@ -195,13 +191,12 @@ static void __lambda_snippet_0(void) {
 	void* l0 = NULL;
 	void* gc_roots[1] = { &l0 };
 	VADER_GC_ENTER(.nraw = 1u);
-	VADER_NEW(std_core$SourceLocation, _a0_obj, 4u);
-	_a0_obj->f_function = 4u;
-	_a0_obj->f_module = 5u;
-	_a0_obj->f_file = 6u;
-	_a0_obj->f_line = 33;
-	_a0_obj->f_column = 18;
-	l0 = _a0_obj;
+	VADER_NEW(l0, std_core$SourceLocation, 4u,
+		new->f_function = 4u,
+		new->f_module = 5u,
+		new->f_file = 6u,
+		new->f_line = 33,
+		new->f_column = 18);
 	snippet$log(10u, l0);
 	{ VADER_GC_LEAVE(); return; }
 }

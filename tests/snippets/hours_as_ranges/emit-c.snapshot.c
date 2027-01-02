@@ -254,17 +254,15 @@ static vader_box_t snippet$first_free(void* taken) {
 	for (;;) {
 		if (h < 24) {
 			l2 = taken;
-			VADER_NEW(__lambda_env_snippet_1, _a0_obj, 10u);
-			_a0_obj->f_cap_0 = h;
-			pred = _a0_obj;
+			VADER_NEW(pred, __lambda_env_snippet_1, 10u, new->f_cap_0 = h);
 			l4 = false;
 			l5 = vader_array_length(l2);
 			l6 = 0;
 			{
 				while (l6 < l5) {
-					VADER_ARRAY_BIND(_a1_slotarr, l2)
-					VADER_ARRAY_CHECK_INDEX(_a1_slotarr, l6)
-					t0 = vader_array_read_u8(_a1_slotarr, VADER_ARRAY_AT(_a1_slotarr, l6), 2u);
+					VADER_ARRAY_BIND(_a0_slotarr, l2)
+					VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l6)
+					t0 = vader_array_read_u8(_a0_slotarr, VADER_ARRAY_AT(_a0_slotarr, l6), 2u);
 					x = (uint8_t) t0.payload.i;
 					t1 = __lambda_snippet_0(pred, x);
 					if (t1) {
@@ -316,16 +314,10 @@ static int32_t snippet$main(void) {
 	int8_t t5;
 	void* gc_roots[8] = { &l10, &l0, &l1, &l2, &l7, &l8, &l9, &t3 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 3u, .natoms = 4u);
-	VADER_NEW(snippet$Clock, _a0_obj, 5u);
-	_a0_obj->f_hour = (uint8_t) 23;
-	_a0_obj->f_minute = (uint8_t) 45;
-	l0 = _a0_obj;
+	VADER_NEW(l0, snippet$Clock, 5u, new->f_hour = (uint8_t) 23, new->f_minute = (uint8_t) 45);
 	t0 = VADER_FIELD(snippet$Clock, l0, hour);
 	t1 = snippet$next_hour(t0);
-	VADER_NEW(snippet$Clock, _a1_obj, 5u);
-	_a1_obj->f_hour = t1;
-	_a1_obj->f_minute = (uint8_t) 5;
-	l1 = _a1_obj;
+	VADER_NEW(l1, snippet$Clock, 5u, new->f_hour = t1, new->f_minute = (uint8_t) 5);
 	l2 = vader_buffer_new((size_t) 101);
 	l3 = 0;
 	t0 = VADER_FIELD(snippet$Clock, l0, hour);
@@ -416,11 +408,11 @@ static int32_t snippet$main(void) {
 	l3 = std_core$write_unsigned(l1, l3, l4);
 	t3 = std_core$finish_buffer(l1, l3);
 	std_console$println__string(t3);
-	vader_array_t* _a2_arr = vader_array_new(8u, 3u, VADER_ARRAY_KIND_U8, 2u);
-	VADER_ARRAY_SLOT(uint8_t, _a2_arr, 2u) = (uint8_t) 2;
-	VADER_ARRAY_SLOT(uint8_t, _a2_arr, 1u) = (uint8_t) 1;
-	VADER_ARRAY_SLOT(uint8_t, _a2_arr, 0u) = (uint8_t) 0;
-	l1 = _a2_arr;
+	vader_array_t* _a0_arr = vader_array_new(8u, 3u, VADER_ARRAY_KIND_U8, 2u);
+	VADER_ARRAY_SLOT(uint8_t, _a0_arr, 2u) = (uint8_t) 2;
+	VADER_ARRAY_SLOT(uint8_t, _a0_arr, 1u) = (uint8_t) 1;
+	VADER_ARRAY_SLOT(uint8_t, _a0_arr, 0u) = (uint8_t) 0;
+	l1 = _a0_arr;
 	l2 = vader_buffer_new((size_t) 31);
 	l3 = 0;
 	l3 = std_core$write_string_at(l2, l3, 13u);

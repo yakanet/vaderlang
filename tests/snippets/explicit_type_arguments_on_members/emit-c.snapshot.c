@@ -118,9 +118,7 @@ static void* snippet$i64$std_core$Into$into(int64_t self) {
 	void* t0 = NULL;
 	void* gc_roots[1] = { &t0 };
 	VADER_GC_ENTER(.nraw = 1u);
-	VADER_NEW(snippet$Box__i64, _a0_obj, 3u);
-	_a0_obj->f_v = self;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Box__i64, 3u, new->f_v = self);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -166,9 +164,7 @@ static void* snippet$Bag$Make$make__f64__i64(int64_t v) {
 	VADER_GC_ENTER(.nraw = 1u);
 	vader_array_t* _a0_arr = vader_array_new(10u, 0u, VADER_ARRAY_KIND_F64, 11u);
 	t0 = _a0_arr;
-	VADER_NEW(snippet$Bag__f64, _a1_obj, 5u);
-	_a1_obj->f_items = t0;
-	t0 = _a1_obj;
+	VADER_NEW(t0, snippet$Bag__f64, 5u, new->f_items = t0);
 	VADER_GC_RETURN(void*, t0);
 }
 

@@ -245,11 +245,7 @@ static int32_t snippet$main(void) {
 		VADER_ARRAY_BIND(_a1_slotarr, l0)
 		VADER_ARRAY_CHECK_INDEX(_a1_slotarr, l2)
 		v = VADER_ARRAY_SLOT(int32_t, _a1_slotarr, l2);
-		vader_struct_snippet$P_t* _a3_obj = &_a2_storage;
-		vader_obj_header_init(_a3_obj, 7u);
-		_a3_obj->f_x = v;
-		_a3_obj->f_name = 8u;
-		p = _a3_obj;
+		VADER_NEW_AT(p, snippet$P, &_a2_storage, 7u, new->f_x = v, new->f_name = 8u);
 		t0 = VADER_FIELD(snippet$P, p, x);
 		if (t0 == 10) {
 			l5 = VADER_FIELD(snippet$P, p, name);
@@ -276,46 +272,25 @@ static int32_t snippet$main(void) {
 		l2 = l2 + 1;
 		VADER_POLL()
 	}
-	VADER_NEW(snippet$Circle, _a4_obj, 3u);
-	_a4_obj->f_r = (uint8_t) 0;
-	_a4_obj->f_tag = 0u;
-	t2 = _a4_obj;
+	VADER_NEW(t2, snippet$Circle, 3u, new->f_r = (uint8_t) 0, new->f_tag = 0u);
 	t1 = snippet$describe(t2);
 	std_console$println__string(t1);
-	VADER_NEW(snippet$Circle, _a5_obj, 3u);
-	_a5_obj->f_r = (uint8_t) 5;
-	_a5_obj->f_tag = 2u;
-	t2 = _a5_obj;
+	VADER_NEW(t2, snippet$Circle, 3u, new->f_r = (uint8_t) 5, new->f_tag = 2u);
 	t1 = snippet$describe(t2);
 	std_console$println__string(t1);
-	VADER_NEW(snippet$Circle, _a6_obj, 3u);
-	_a6_obj->f_r = (uint8_t) 5;
-	_a6_obj->f_tag = 12u;
-	t2 = _a6_obj;
+	VADER_NEW(t2, snippet$Circle, 3u, new->f_r = (uint8_t) 5, new->f_tag = 12u);
 	t1 = snippet$describe(t2);
 	std_console$println__string(t1);
-	VADER_NEW(snippet$Square, _a7_obj, 4u);
-	_a7_obj->f_side = 20;
-	_a7_obj->f_mark = 120u;
-	t2 = _a7_obj;
+	VADER_NEW(t2, snippet$Square, 4u, new->f_side = 20, new->f_mark = 120u);
 	t1 = snippet$describe(t2);
 	std_console$println__string(t1);
-	VADER_NEW(snippet$Square, _a8_obj, 4u);
-	_a8_obj->f_side = 5;
-	_a8_obj->f_mark = 120u;
-	t2 = _a8_obj;
+	VADER_NEW(t2, snippet$Square, 4u, new->f_side = 5, new->f_mark = 120u);
 	t1 = snippet$describe(t2);
 	std_console$println__string(t1);
-	VADER_NEW(snippet$Square, _a9_obj, 4u);
-	_a9_obj->f_side = 1;
-	_a9_obj->f_mark = 111u;
-	t2 = _a9_obj;
+	VADER_NEW(t2, snippet$Square, 4u, new->f_side = 1, new->f_mark = 111u);
 	t1 = snippet$describe(t2);
 	std_console$println__string(t1);
-	VADER_NEW(snippet$Square, _a10_obj, 4u);
-	_a10_obj->f_side = 3;
-	_a10_obj->f_mark = 111u;
-	t2 = _a10_obj;
+	VADER_NEW(t2, snippet$Square, 4u, new->f_side = 3, new->f_mark = 111u);
 	t1 = snippet$describe(t2);
 	std_console$println__string(t1);
 	{ VADER_GC_LEAVE(); return 0; }

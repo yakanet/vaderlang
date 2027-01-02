@@ -220,11 +220,9 @@ static int32_t snippet$main(void) {
 	l2 = std_core$write_int(l1, l2, l3);
 	t0 = std_core$finish_buffer(l1, l2);
 	std_console$println__string(t0);
-	vader_struct_snippet$Pair__i32__i32_t* _a2_obj = &_a1_storage;
-	vader_obj_header_init(_a2_obj, 8u);
-	_a2_obj->f_first = 30;
-	_a2_obj->f_second = 0;
-	l1 = _a2_obj;
+	VADER_NEW_AT(l1, snippet$Pair__i32__i32, &_a1_storage, 8u,
+		new->f_first = 30,
+		new->f_second = 0);
 	l4 = vader_buffer_new((size_t) 48);
 	l2 = 0;
 	l2 = std_core$write_string_at(l4, l2, 7u);
@@ -290,12 +288,8 @@ static void* snippet$make_nested__i32(int32_t v) {
 	void* t0 = NULL;
 	void* gc_roots[1] = { &t0 };
 	VADER_GC_ENTER(.nraw = 1u);
-	VADER_NEW(snippet$Box__i32, _a0_obj, 7u);
-	_a0_obj->f_value = v;
-	t0 = _a0_obj;
-	VADER_NEW(snippet$Box__AnyObject, _a1_obj, 10u);
-	_a1_obj->f_value = t0;
-	t0 = _a1_obj;
+	VADER_NEW(t0, snippet$Box__i32, 7u, new->f_value = v);
+	VADER_NEW(t0, snippet$Box__AnyObject, 10u, new->f_value = t0);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -303,9 +297,7 @@ static void* snippet$make_box__i32(int32_t v) {
 	void* t0 = NULL;
 	void* gc_roots[1] = { &t0 };
 	VADER_GC_ENTER(.nraw = 1u);
-	VADER_NEW(snippet$Box__i32, _a0_obj, 7u);
-	_a0_obj->f_value = v;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Box__i32, 7u, new->f_value = v);
 	VADER_GC_RETURN(void*, t0);
 }
 

@@ -191,10 +191,7 @@ static void* snippet$into(void* xs) {
 	void* t0 = NULL;
 	void* gc_roots[2] = { &xs, &t0 };
 	VADER_GC_ENTER(.nraw = 2u);
-	VADER_NEW(snippet$Reversed, _a0_obj, 2u);
-	_a0_obj->f_items = xs;
-	_a0_obj->f_pos = 0;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Reversed, 2u, new->f_items = xs, new->f_pos = 0);
 	VADER_GC_RETURN(void*, t0);
 }
 

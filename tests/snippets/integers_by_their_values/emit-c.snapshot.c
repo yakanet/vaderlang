@@ -216,13 +216,9 @@ static int64_t snippet$rebound(int64_t start) {
 	int64_t t1;
 	void* gc_roots[3] = { &x, &read, &t0 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 2u);
-	VADER_NEW($Cell_i64_2ae1af19, _a0_obj, 12u);
-	_a0_obj->f_value = start;
-	t0 = _a0_obj;
+	VADER_NEW(t0, $Cell_i64_2ae1af19, 12u, new->f_value = start);
 	x = vader_ref_box(t0);
-	VADER_NEW(__lambda_env_snippet_1, _a1_obj, 7u);
-	_a1_obj->f_cap_0 = x;
-	read = _a1_obj;
+	VADER_NEW(read, __lambda_env_snippet_1, 7u, new->f_cap_0 = x);
 	l3 = VADER_FIELD($Cell_i64_2ae1af19, x.payload.obj, value);
 	if (l3 >= 0) {
 		and_res = l3 <= 23;

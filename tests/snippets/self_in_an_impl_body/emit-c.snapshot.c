@@ -148,10 +148,7 @@ static void* snippet$Point$Report$origin(void) {
 	void* t0 = NULL;
 	void* gc_roots[1] = { &t0 };
 	VADER_GC_ENTER(.nraw = 1u);
-	VADER_NEW(snippet$Point, _a0_obj, 2u);
-	_a0_obj->f_x = 0;
-	_a0_obj->f_y = 0;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Point, 2u, new->f_x = 0, new->f_y = 0);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -171,16 +168,13 @@ static vader_string_t snippet$Point$Report$report(void* self) {
 	t0 = VADER_FIELD(snippet$Point, self, x);
 	l2 = vader_chk_add(i64, t0, 1);
 	l3 = VADER_FIELD(snippet$Point, l1, y);
-	VADER_NEW(snippet$Point, _a0_obj, 2u);
-	_a0_obj->f_x = l2;
-	_a0_obj->f_y = l3;
-	l1 = _a0_obj;
+	VADER_NEW(l1, snippet$Point, 2u, new->f_x = l2, new->f_y = l3);
 	t1 = snippet$Point$Report$origin();
-	vader_array_t* _a1_arr = vader_array_new(14u, 3u, VADER_ARRAY_KIND_REF, 2u);
-	VADER_ARRAY_SLOT(void*, _a1_arr, 2u) = l1;
-	VADER_ARRAY_SLOT(void*, _a1_arr, 1u) = self;
-	VADER_ARRAY_SLOT(void*, _a1_arr, 0u) = t1;
-	path = _a1_arr;
+	vader_array_t* _a0_arr = vader_array_new(14u, 3u, VADER_ARRAY_KIND_REF, 2u);
+	VADER_ARRAY_SLOT(void*, _a0_arr, 2u) = l1;
+	VADER_ARRAY_SLOT(void*, _a0_arr, 1u) = self;
+	VADER_ARRAY_SLOT(void*, _a0_arr, 0u) = t1;
+	path = _a0_arr;
 	l2 = vader_array_length(path);
 	l3 = __lambda_snippet_0(l1);
 	l5 = 1u;
@@ -215,9 +209,9 @@ static vader_string_t snippet$Point$Report$report(void* self) {
 	l2 = std_core$write_int(l7, l2, l3);
 	l8 = std_core$finish_buffer(l7, l2);
 	l5 = concat_2(l5, l8);
-	VADER_ARRAY_BIND(_a2_slotarr, path)
-	VADER_ARRAY_CHECK_INDEX(_a2_slotarr, 2)
-	t1 = vader_array_ref_load_obj(_a2_slotarr->buf, VADER_ARRAY_AT(_a2_slotarr, 2));
+	VADER_ARRAY_BIND(_a1_slotarr, path)
+	VADER_ARRAY_CHECK_INDEX(_a1_slotarr, 2)
+	t1 = vader_array_ref_load_obj(_a1_slotarr->buf, VADER_ARRAY_AT(_a1_slotarr, 2));
 	last = vader_ref_box(t1);
 	if (last.tag == 2u) {
 		l1 = vader_buffer_new((size_t) 26);
@@ -295,16 +289,10 @@ static int32_t snippet$main(void) {
 	void* t1 = NULL;
 	void* gc_roots[3] = { &point, &t1, &t0 };
 	VADER_GC_ENTER(.nraw = 2u, .natoms = 1u);
-	VADER_NEW(snippet$Point, _a0_obj, 2u);
-	_a0_obj->f_x = 1;
-	_a0_obj->f_y = 2;
-	point = _a0_obj;
+	VADER_NEW(point, snippet$Point, 2u, new->f_x = 1, new->f_y = 2);
 	t0 = snippet$Point$Report$report(point);
 	std_console$println__string(t0);
-	VADER_NEW(snippet$Box__AnyObject, _a1_obj, 6u);
-	_a1_obj->f_value = point;
-	_a1_obj->f_count = 3;
-	t1 = _a1_obj;
+	VADER_NEW(t1, snippet$Box__AnyObject, 6u, new->f_value = point, new->f_count = 3);
 	t0 = snippet$Box$Report$report__AnyObject(t1);
 	std_console$println__string(t0);
 	t1 = snippet$Box$Report$origin__snippet_Meters();
@@ -336,10 +324,7 @@ static vader_string_t snippet$Box$Report$report__AnyObject(void* self) {
 	l1 = VADER_FIELD(snippet$Box__AnyObject, self, value);
 	t0 = VADER_FIELD(snippet$Box__AnyObject, self, count);
 	l2 = vader_chk_mul(i64, t0, 2);
-	VADER_NEW(snippet$Box__AnyObject, _a0_obj, 6u);
-	_a0_obj->f_value = l1;
-	_a0_obj->f_count = l2;
-	l1 = _a0_obj;
+	VADER_NEW(l1, snippet$Box__AnyObject, 6u, new->f_value = l1, new->f_count = l2);
 	l2 = VADER_FIELD(snippet$Box__AnyObject, l1, count);
 	l3 = snippet$Report$report$$dispatch(vader_ref_box(VADER_FIELD(snippet$Box__AnyObject, l1, value)));
 	l4 = (int64_t) vader_string_byte_len(l3);
@@ -358,10 +343,7 @@ static void* snippet$Box$Report$origin__snippet_Meters(void) {
 	void* gc_roots[1] = { &t1 };
 	VADER_GC_ENTER(.nraw = 1u);
 	t0 = snippet$Meters$Report$origin();
-	VADER_NEW(snippet$Box__snippet_Meters, _a0_obj, 7u);
-	_a0_obj->f_value = t0;
-	_a0_obj->f_count = 0;
-	t1 = _a0_obj;
+	VADER_NEW(t1, snippet$Box__snippet_Meters, 7u, new->f_value = t0, new->f_count = 0);
 	VADER_GC_RETURN(void*, t1);
 }
 
@@ -377,11 +359,9 @@ static vader_string_t snippet$Box$Report$report__snippet_Meters(void* self) {
 	l1 = VADER_FIELD(snippet$Box__snippet_Meters, self, value);
 	t0 = VADER_FIELD(snippet$Box__snippet_Meters, self, count);
 	l2 = vader_chk_mul(i64, t0, 2);
-	vader_struct_snippet$Box__snippet_Meters_t* _a1_obj = &_a0_storage;
-	vader_obj_header_init(_a1_obj, 7u);
-	_a1_obj->f_value = l1;
-	_a1_obj->f_count = l2;
-	l3 = _a1_obj;
+	VADER_NEW_AT(l3, snippet$Box__snippet_Meters, &_a0_storage, 7u,
+		new->f_value = l1,
+		new->f_count = l2);
 	l1 = VADER_FIELD(snippet$Box__snippet_Meters, l3, count);
 	l4 = snippet$Meters$Report$report(VADER_FIELD(snippet$Box__snippet_Meters, l3, value));
 	l2 = (int64_t) vader_string_byte_len(l4);

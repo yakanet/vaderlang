@@ -307,21 +307,20 @@ static vader_string_t snippet$demo(void) {
 	b = vader_chk_mul(i32, 3, 3);
 	t0 = vader_chk_neg(i32, l0);
 	c = vader_chk_add(i32, t0, b);
-	VADER_NEW(std_core$Range__i32, _a0_obj, 8u);
-	_a0_obj->f_start = 0;
-	_a0_obj->f_end = 10;
-	_a0_obj->f_inclusive = false;
-	_a0_obj->f_done = false;
-	_a0_obj->f_cursor = 0;
-	e = _a0_obj;
-	vader_array_t* _a1_arr = vader_array_new(11u, 3u, VADER_ARRAY_KIND_I32, 2u);
-	VADER_ARRAY_SLOT(int32_t, _a1_arr, 2u) = (int32_t) 3;
-	VADER_ARRAY_SLOT(int32_t, _a1_arr, 1u) = (int32_t) 2;
-	VADER_ARRAY_SLOT(int32_t, _a1_arr, 0u) = (int32_t) 1;
-	t1 = _a1_arr;
-	VADER_ARRAY_BIND(_a2_slotarr, t1)
-	VADER_ARRAY_CHECK_INDEX(_a2_slotarr, 0)
-	f = VADER_ARRAY_SLOT(int32_t, _a2_slotarr, 0);
+	VADER_NEW(e, std_core$Range__i32, 8u,
+		new->f_start = 0,
+		new->f_end = 10,
+		new->f_inclusive = false,
+		new->f_done = false,
+		new->f_cursor = 0);
+	vader_array_t* _a0_arr = vader_array_new(11u, 3u, VADER_ARRAY_KIND_I32, 2u);
+	VADER_ARRAY_SLOT(int32_t, _a0_arr, 2u) = (int32_t) 3;
+	VADER_ARRAY_SLOT(int32_t, _a0_arr, 1u) = (int32_t) 2;
+	VADER_ARRAY_SLOT(int32_t, _a0_arr, 0u) = (int32_t) 1;
+	t1 = _a0_arr;
+	VADER_ARRAY_BIND(_a1_slotarr, t1)
+	VADER_ARRAY_CHECK_INDEX(_a1_slotarr, 0)
+	f = VADER_ARRAY_SLOT(int32_t, _a1_slotarr, 0);
 	h = snippet$add_named(1, 2);
 	i = snippet$add_named(10, 20);
 	if (true) {
@@ -652,11 +651,7 @@ static int32_t snippet$struct_point(void) {
 	vader_struct_snippet$Point_t _a0_storage = {0};
 	void* gc_roots[2] = { &p, &_a0_storage };
 	VADER_GC_ENTER(.nraw = 1u, .nstack = 1u);
-	vader_struct_snippet$Point_t* _a1_obj = &_a0_storage;
-	vader_obj_header_init(_a1_obj, 7u);
-	_a1_obj->f_x = 3;
-	_a1_obj->f_y = 4;
-	p = _a1_obj;
+	VADER_NEW_AT(p, snippet$Point, &_a0_storage, 7u, new->f_x = 3, new->f_y = 4);
 	t0 = VADER_FIELD(snippet$Point, p, x);
 	l1 = vader_chk_add(i32, t0, 10);
 	VADER_FIELD(snippet$Point, p, x) = l1;
@@ -670,10 +665,7 @@ static void* snippet$make_pair(int32_t a, int32_t b) {
 	void* t0 = NULL;
 	void* gc_roots[1] = { &t0 };
 	VADER_GC_ENTER(.nraw = 1u);
-	VADER_NEW(snippet$Pair, _a0_obj, 6u);
-	_a0_obj->f_x = a;
-	_a0_obj->f_y = b;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Pair, 6u, new->f_x = a, new->f_y = b);
 	VADER_GC_RETURN(void*, t0);
 }
 

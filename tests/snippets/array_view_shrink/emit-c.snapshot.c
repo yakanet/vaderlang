@@ -132,9 +132,7 @@ static void* snippet$make_nodes(int32_t n) {
 	i = 0;
 	while (i < n) {
 		t0 = vader_chk_mul(i32, i, 7);
-		VADER_NEW(snippet$Node, _a1_obj, 5u);
-		_a1_obj->f_v = t0;
-		l4 = _a1_obj;
+		VADER_NEW(l4, snippet$Node, 5u, new->f_v = t0);
 		vader_array_push_ref(nodes, l4);
 		i = i + 1;
 	}
@@ -152,9 +150,7 @@ static void snippet$collect_and_churn(void) {
 	junk = _a0_arr;
 	l1 = 0;
 	while (l1 < 100000) {
-		VADER_NEW(snippet$Node, _a1_obj, 5u);
-		_a1_obj->f_v = -1;
-		l2 = _a1_obj;
+		VADER_NEW(l2, snippet$Node, 5u, new->f_v = -1);
 		vader_array_push_ref(junk, l2);
 		l1 = l1 + 1;
 	}
@@ -214,9 +210,7 @@ static int32_t snippet$main(void) {
 	t0 = vader_array_remove_last(l0);
 	snippet$collect_and_churn();
 	snippet$print_nodes(3u, l1);
-	VADER_NEW(snippet$Node, _a2_obj, 5u);
-	_a2_obj->f_v = 99;
-	l2 = _a2_obj;
+	VADER_NEW(l2, snippet$Node, 5u, new->f_v = 99);
 	vader_array_push_ref(l0, l2);
 	snippet$print_nodes(4u, l0);
 	snippet$print_nodes(5u, l1);

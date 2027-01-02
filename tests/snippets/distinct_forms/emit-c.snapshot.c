@@ -414,28 +414,22 @@ static void snippet$distinct_reference_equality(void) {
 	l1 = std_core$write_bool(l0, l1, l4);
 	t1 = std_core$finish_buffer(l0, l1);
 	std_console$println__string(t1);
-	VADER_NEW(snippet$Rgb, _a6_obj, 4u);
-	_a6_obj->f_r = 1;
-	l0 = _a6_obj;
+	VADER_NEW(l0, snippet$Rgb, 4u, new->f_r = 1);
 	l2 = vader_buffer_new((size_t) 11);
 	l1 = 0;
-	VADER_NEW(snippet$Rgb, _a7_obj, 4u);
-	_a7_obj->f_r = 1;
-	l3 = _a7_obj;
+	VADER_NEW(l3, snippet$Rgb, 4u, new->f_r = 1);
 	l4 = snippet$Rgb$std_core$Equals$equals(l0, l3);
 	l1 = std_core$write_bool(l2, l1, l4);
 	l1 = std_core$write_string_at(l2, l1, 6u);
-	VADER_NEW(snippet$Rgb, _a8_obj, 4u);
-	_a8_obj->f_r = 2;
-	l3 = _a8_obj;
+	VADER_NEW(l3, snippet$Rgb, 4u, new->f_r = 2);
 	l4 = snippet$Rgb$std_core$Equals$equals(l0, l3);
 	l1 = std_core$write_bool(l2, l1, l4);
 	t1 = std_core$finish_buffer(l2, l1);
 	std_console$println__string(t1);
-	vader_array_t* _a9_arr = vader_array_new(5u, 2u, VADER_ARRAY_KIND_I32, 7u);
-	VADER_ARRAY_SLOT(int32_t, _a9_arr, 1u) = (int32_t) 2;
-	VADER_ARRAY_SLOT(int32_t, _a9_arr, 0u) = (int32_t) 1;
-	t2 = _a9_arr;
+	vader_array_t* _a6_arr = vader_array_new(5u, 2u, VADER_ARRAY_KIND_I32, 7u);
+	VADER_ARRAY_SLOT(int32_t, _a6_arr, 1u) = (int32_t) 2;
+	VADER_ARRAY_SLOT(int32_t, _a6_arr, 0u) = (int32_t) 1;
+	t2 = _a6_arr;
 	t1 = std_core$$array$Display$to_string__i32(t2);
 	std_console$println__string(t1);
 	{ VADER_GC_LEAVE(); return; }
@@ -477,12 +471,8 @@ static void snippet$distinct_orders_as_backing(void) {
 	l3 = std_core$write_bool(l2, l3, l4);
 	t0 = std_core$finish_buffer(l2, l3);
 	std_console$println__string(t0);
-	VADER_NEW(snippet$Grey, _a0_obj, 8u);
-	_a0_obj->f_r = 1;
-	l2 = _a0_obj;
-	VADER_NEW(snippet$Grey, _a1_obj, 8u);
-	_a1_obj->f_r = 2;
-	bright = _a1_obj;
+	VADER_NEW(l2, snippet$Grey, 8u, new->f_r = 1);
+	VADER_NEW(bright, snippet$Grey, 8u, new->f_r = 2);
 	l6 = vader_buffer_new((size_t) 26);
 	l3 = 0;
 	l3 = std_core$write_string_at(l6, l3, 14u);
@@ -659,11 +649,7 @@ static void* snippet$Paint$std_core$Add$add(void* self, void* other) {
 	l5 = VADER_FIELD(snippet$Channels, other, b);
 	t0 = vader_chk_add(i32, l4, l5);
 	l4 = vader_div_i32(t0, 2);
-	VADER_NEW(snippet$Channels, _a0_obj, 13u);
-	_a0_obj->f_r = l2;
-	_a0_obj->f_g = l3;
-	_a0_obj->f_b = l4;
-	t1 = _a0_obj;
+	VADER_NEW(t1, snippet$Channels, 13u, new->f_r = l2, new->f_g = l3, new->f_b = l4);
 	VADER_GC_RETURN(void*, t1);
 }
 
@@ -677,16 +663,8 @@ static void snippet$color_mixing(void) {
 	vader_string_t t1 = 0;
 	void* gc_roots[4] = { &red, &l1, &l2, &t1 };
 	VADER_GC_ENTER(.nraw = 3u, .natoms = 1u);
-	VADER_NEW(snippet$Channels, _a0_obj, 13u);
-	_a0_obj->f_r = 200;
-	_a0_obj->f_g = 0;
-	_a0_obj->f_b = 0;
-	red = _a0_obj;
-	VADER_NEW(snippet$Channels, _a1_obj, 13u);
-	_a1_obj->f_r = 0;
-	_a1_obj->f_g = 0;
-	_a1_obj->f_b = 200;
-	l1 = _a1_obj;
+	VADER_NEW(red, snippet$Channels, 13u, new->f_r = 200, new->f_g = 0, new->f_b = 0);
+	VADER_NEW(l1, snippet$Channels, 13u, new->f_r = 0, new->f_g = 0, new->f_b = 200);
 	l1 = snippet$Paint$std_core$Add$add(red, l1);
 	l2 = vader_buffer_new((size_t) 62);
 	l3 = 0;
@@ -1489,9 +1467,7 @@ static vader_string_t std_string$replace_chars_where(vader_string_t s, void* pre
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 3u, .natoms = 4u);
 	vader_array_t* _a0_arr = vader_array_new(24u, 0u, VADER_ARRAY_KIND_BOXED, 2u);
 	t0 = _a0_arr;
-	VADER_NEW(std_string__builder$StringBuilder, _a1_obj, 22u);
-	_a1_obj->f_parts = t0;
-	sb = _a1_obj;
+	VADER_NEW(sb, std_string__builder$StringBuilder, 22u, new->f_parts = t0);
 	self = s;
 	i = 0;
 	for (;;) {
@@ -1501,8 +1477,8 @@ static vader_string_t std_string$replace_chars_where(vader_string_t s, void* pre
 			if (b < 128) {
 				i = vader_chk_add(i64, i, 1);
 				c = (uint32_t) (uint8_t) b;
-				vader_fn_t* _a2_fnobj = (vader_fn_t*) pred;
-				t1 = ((vader_fn_erased_sig_1_t) _a2_fnobj->code)(_a2_fnobj->env, vader_box_i32(15u, (int32_t) c));
+				vader_fn_t* _a1_fnobj = (vader_fn_t*) pred;
+				t1 = ((vader_fn_erased_sig_1_t) _a1_fnobj->code)(_a1_fnobj->env, vader_box_i32(15u, (int32_t) c));
 				t2 = t1.payload.b;
 				if (t2) {
 					std_string__builder$append(sb, replacement);
@@ -1529,8 +1505,8 @@ static vader_string_t std_string$replace_chars_where(vader_string_t s, void* pre
 				}
 			}
 			c$11 = (uint32_t) (uint32_t) code;
-			vader_fn_t* _a3_fnobj = (vader_fn_t*) pred;
-			t1 = ((vader_fn_erased_sig_1_t) _a3_fnobj->code)(_a3_fnobj->env, vader_box_i32(15u, (int32_t) c$11));
+			vader_fn_t* _a2_fnobj = (vader_fn_t*) pred;
+			t1 = ((vader_fn_erased_sig_1_t) _a2_fnobj->code)(_a2_fnobj->env, vader_box_i32(15u, (int32_t) c$11));
 			t2 = t1.payload.b;
 			if (t2) {
 				std_string__builder$append(sb, replacement);

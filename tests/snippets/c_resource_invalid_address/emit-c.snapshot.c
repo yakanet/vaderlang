@@ -202,11 +202,10 @@ static void* snippet$slot_take(int32_t number) {
 	if (or_res) {
 		{ VADER_GC_LEAVE(); return vader_box_obj(0u, NULL).payload.obj; }
 	}
-	VADER_NEW(std_core$CResource, _a0_obj, 4u);
-	_a0_obj->f_address = handed;
-	_a0_obj->f_freed = false;
-	_a0_obj->f_lent = false;
-	t2 = _a0_obj;
+	VADER_NEW(t2, std_core$CResource, 4u,
+		new->f_address = handed,
+		new->f_freed = false,
+		new->f_lent = false);
 	VADER_GC_RETURN(void*, t2);
 }
 
@@ -236,21 +235,14 @@ static void* snippet$slot_take_into(int32_t number) {
 	}
 	if (or_res) {
 		l1 = vader_box_obj(0u, NULL).payload.obj;
-		VADER_NEW(__Tuple_2_7e830bb4b8075dbf, _a2_obj, 5u);
-		_a2_obj->f__0 = returned;
-		_a2_obj->f__1 = l1;
-		t2 = _a2_obj;
+		VADER_NEW(t2, __Tuple_2_7e830bb4b8075dbf, 5u, new->f__0 = returned, new->f__1 = l1);
 		VADER_GC_RETURN(void*, t2);
 	}
-	VADER_NEW(std_core$CResource, _a3_obj, 4u);
-	_a3_obj->f_address = handed;
-	_a3_obj->f_freed = false;
-	_a3_obj->f_lent = false;
-	l1 = _a3_obj;
-	VADER_NEW(__Tuple_2_7e830bb4b8075dbf, _a4_obj, 5u);
-	_a4_obj->f__0 = returned;
-	_a4_obj->f__1 = l1;
-	t2 = _a4_obj;
+	VADER_NEW(l1, std_core$CResource, 4u,
+		new->f_address = handed,
+		new->f_freed = false,
+		new->f_lent = false);
+	VADER_NEW(t2, __Tuple_2_7e830bb4b8075dbf, 5u, new->f__0 = returned, new->f__1 = l1);
 	VADER_GC_RETURN(void*, t2);
 }
 

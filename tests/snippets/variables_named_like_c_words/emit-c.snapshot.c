@@ -174,17 +174,14 @@ static void* snippet$collected(void* gc_roots$0, vader_string_t l0$1) {
 	l2 = concat_2(t0, l0$1);
 	vader_array_t* _a0_arr = vader_array_new(7u, 0u, VADER_ARRAY_KIND_I32, 2u);
 	l3 = _a0_arr;
-	VADER_NEW(snippet$Reading, _a1_obj, 4u);
-	_a1_obj->f_typeof = l2;
-	_a1_obj->f_values = l3;
-	l3 = _a1_obj;
+	VADER_NEW(l3, snippet$Reading, 4u, new->f_typeof = l2, new->f_values = l3);
 	l4 = VADER_FIELD(snippet$Reading, gc_roots$0, values);
 	l5 = vader_array_length(l4);
 	l6 = 0;
 	while (l6 < l5) {
-		VADER_ARRAY_BIND(_a2_slotarr, l4)
-		VADER_ARRAY_CHECK_INDEX(_a2_slotarr, l6)
-		l7 = VADER_ARRAY_SLOT(int32_t, _a2_slotarr, l6);
+		VADER_ARRAY_BIND(_a1_slotarr, l4)
+		VADER_ARRAY_CHECK_INDEX(_a1_slotarr, l6)
+		l7 = VADER_ARRAY_SLOT(int32_t, _a1_slotarr, l6);
 		l8 = VADER_FIELD(snippet$Reading, l3, values);
 		l9 = vader_chk_add(i32, l7, 1);
 		vader_array_push_i32(l8, l9);
@@ -229,10 +226,7 @@ static int32_t snippet$main(void) {
 	VADER_ARRAY_SLOT(int32_t, _a0_arr, 1u) = (int32_t) 2;
 	VADER_ARRAY_SLOT(int32_t, _a0_arr, 0u) = (int32_t) 1;
 	l0 = _a0_arr;
-	VADER_NEW(snippet$Reading, _a1_obj, 4u);
-	_a1_obj->f_typeof = 3u;
-	_a1_obj->f_values = l0;
-	t1 = _a1_obj;
+	VADER_NEW(t1, snippet$Reading, 4u, new->f_typeof = 3u, new->f_values = l0);
 	l0 = snippet$collected(t1, 4u);
 	l1 = VADER_FIELD(snippet$Reading, l0, typeof);
 	l2 = std_core$$array$Display$to_string__i32(VADER_FIELD(snippet$Reading, l0, values));

@@ -1117,22 +1117,14 @@ static int32_t snippet$main(void) {
 	l4 = std_core$write_bool(l0, l4, l5);
 	t0 = std_core$finish_buffer(l0, l4);
 	std_console$println__string(t0);
-	VADER_NEW(snippet$Box__snippet_Meters, _a0_obj, 8u);
-	_a0_obj->f_value = 2.5;
-	l0 = _a0_obj;
-	VADER_NEW(snippet$Box__f64, _a1_obj, 9u);
-	_a1_obj->f_value = 2.5;
-	l7 = _a1_obj;
+	VADER_NEW(l0, snippet$Box__snippet_Meters, 8u, new->f_value = 2.5);
+	VADER_NEW(l7, snippet$Box__f64, 9u, new->f_value = 2.5);
 	l2 = snippet$Box$std_core$Display$to_string__snippet_Meters(l0);
 	l3 = snippet$Box$std_core$Display$to_string__f64(l7);
 	t0 = concat_3(l2, 4u, l3);
 	std_console$println__string(t0);
-	VADER_NEW(snippet$Box__AnyObject, _a2_obj, 10u);
-	_a2_obj->f_value = l0;
-	l0 = _a2_obj;
-	VADER_NEW(snippet$Box__AnyObject, _a3_obj, 10u);
-	_a3_obj->f_value = l7;
-	l7 = _a3_obj;
+	VADER_NEW(l0, snippet$Box__AnyObject, 10u, new->f_value = l0);
+	VADER_NEW(l7, snippet$Box__AnyObject, 10u, new->f_value = l7);
 	l2 = snippet$Box$std_core$Display$to_string__AnyObject(l0);
 	l3 = snippet$Box$std_core$Display$to_string__AnyObject(l7);
 	t0 = concat_3(l2, 4u, l3);
@@ -1276,15 +1268,14 @@ static void* std_collections$Map__snippet_UserId__string$$empty(void) {
 	l1 = _a1_arr;
 	vader_array_t* _a2_arr = vader_array_new(34u, 0u, VADER_ARRAY_KIND_I32, 7u);
 	l2 = _a2_arr;
-	VADER_NEW(std_collections$Map__snippet_UserId__string, _a3_obj, 11u);
-	_a3_obj->f_ekeys = l0;
-	_a3_obj->f_evals = l1;
-	_a3_obj->f_index = l2;
-	_a3_obj->f_mask = 0;
-	_a3_obj->f_grow_at = 0;
-	_a3_obj->f_size = 0;
-	_a3_obj->f_tombs = 0;
-	t0 = _a3_obj;
+	VADER_NEW(t0, std_collections$Map__snippet_UserId__string, 11u,
+		new->f_ekeys = l0,
+		new->f_evals = l1,
+		new->f_index = l2,
+		new->f_mask = 0,
+		new->f_grow_at = 0,
+		new->f_size = 0,
+		new->f_tombs = 0);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -1320,15 +1311,14 @@ static void* std_collections$Map__snippet_Seat__string$$empty(void) {
 	l1 = _a1_arr;
 	vader_array_t* _a2_arr = vader_array_new(34u, 0u, VADER_ARRAY_KIND_I32, 7u);
 	l2 = _a2_arr;
-	VADER_NEW(std_collections$Map__snippet_Seat__string, _a3_obj, 12u);
-	_a3_obj->f_ekeys = l0;
-	_a3_obj->f_evals = l1;
-	_a3_obj->f_index = l2;
-	_a3_obj->f_mask = 0;
-	_a3_obj->f_grow_at = 0;
-	_a3_obj->f_size = 0;
-	_a3_obj->f_tombs = 0;
-	t0 = _a3_obj;
+	VADER_NEW(t0, std_collections$Map__snippet_Seat__string, 12u,
+		new->f_ekeys = l0,
+		new->f_evals = l1,
+		new->f_index = l2,
+		new->f_mask = 0,
+		new->f_grow_at = 0,
+		new->f_size = 0,
+		new->f_tombs = 0);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -1345,15 +1335,14 @@ static void* std_collections$Map__snippet_Seat__bool$$empty(void) {
 	l1 = _a1_arr;
 	vader_array_t* _a2_arr = vader_array_new(34u, 0u, VADER_ARRAY_KIND_I32, 7u);
 	l2 = _a2_arr;
-	VADER_NEW(std_collections$Map__snippet_Seat__bool, _a3_obj, 13u);
-	_a3_obj->f_ekeys = l0;
-	_a3_obj->f_evals = l1;
-	_a3_obj->f_index = l2;
-	_a3_obj->f_mask = 0;
-	_a3_obj->f_grow_at = 0;
-	_a3_obj->f_size = 0;
-	_a3_obj->f_tombs = 0;
-	t0 = _a3_obj;
+	VADER_NEW(t0, std_collections$Map__snippet_Seat__bool, 13u,
+		new->f_ekeys = l0,
+		new->f_evals = l1,
+		new->f_index = l2,
+		new->f_mask = 0,
+		new->f_grow_at = 0,
+		new->f_size = 0,
+		new->f_tombs = 0);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -1362,9 +1351,7 @@ static void* std_collections$Set__snippet_Seat$$empty(void) {
 	void* gc_roots[1] = { &t0 };
 	VADER_GC_ENTER(.nraw = 1u);
 	t0 = std_collections$Map__snippet_Seat__bool$$empty();
-	VADER_NEW(std_collections$Set__snippet_Seat, _a0_obj, 14u);
-	_a0_obj->f_inner = t0;
-	t0 = _a0_obj;
+	VADER_NEW(t0, std_collections$Set__snippet_Seat, 14u, new->f_inner = t0);
 	VADER_GC_RETURN(void*, t0);
 }
 

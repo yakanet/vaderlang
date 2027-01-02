@@ -149,11 +149,7 @@ static vader_box_t snippet$open_thing(int32_t n) {
 	l3 = (int64_t) (int32_t) n;
 	l2 = std_core$write_int(l1, l2, l3);
 	t0 = std_core$finish_buffer(l1, l2);
-	VADER_NEW(std_io$IOError, _a0_obj, 4u);
-	_a0_obj->f_msg = t0;
-	_a0_obj->f_kind = (uint8_t) 0;
-	_a0_obj->f_code = 1;
-	t1 = _a0_obj;
+	VADER_NEW(t1, std_io$IOError, 4u, new->f_msg = t0, new->f_kind = (uint8_t) 0, new->f_code = 1);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t1));
 }
 
@@ -188,9 +184,7 @@ static vader_string_t snippet$with_closure(int32_t n) {
 	l2 = snippet$open_thing(n);
 	s$3 = l2;
 	if (l2.tag == 4u || l2.tag == 0u) {
-		VADER_NEW(__lambda_env_snippet_1, _a0_obj, 6u);
-		_a0_obj->f_cap_0 = s$3;
-		t0 = _a0_obj;
+		VADER_NEW(t0, __lambda_env_snippet_1, 6u, new->f_cap_0 = s$3);
 		s = __lambda_snippet_0(t0);
 	} else {
 		s = l2.payload.s;

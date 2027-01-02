@@ -176,9 +176,7 @@ static int32_t snippet$main(void) {
 	t1 = std_core$finish_buffer(l1, l2);
 	std_console$println__string(t1);
 	snippet$Offset$std_core$IndexSet$set_at(l0, 0, 9);
-	VADER_NEW(snippet$Grid, _a1_obj, 6u);
-	_a1_obj->f_w = 1;
-	l0 = _a1_obj;
+	VADER_NEW(l0, snippet$Grid, 6u, new->f_w = 1);
 	l1 = vader_buffer_new((size_t) 31);
 	l2 = 0;
 	l2 = std_core$write_string_at(l1, l2, 4u);
@@ -187,21 +185,21 @@ static int32_t snippet$main(void) {
 	l2 = std_core$write_int(l1, l2, l3);
 	t1 = std_core$finish_buffer(l1, l2);
 	std_console$println__string(t1);
-	vader_array_t* _a2_arr = vader_array_new(2u, 3u, VADER_ARRAY_KIND_I32, 4u);
-	VADER_ARRAY_SLOT(int32_t, _a2_arr, 2u) = (int32_t) 6;
-	VADER_ARRAY_SLOT(int32_t, _a2_arr, 1u) = (int32_t) 5;
-	VADER_ARRAY_SLOT(int32_t, _a2_arr, 0u) = (int32_t) 4;
-	l0 = _a2_arr;
-	VADER_ARRAY_BIND(_a3_slotarr, l0)
-	VADER_ARRAY_CHECK_INDEX(_a3_slotarr, 0)
-	VADER_ARRAY_SLOT(int32_t, _a3_slotarr, 0) = (int32_t) 7;
+	vader_array_t* _a1_arr = vader_array_new(2u, 3u, VADER_ARRAY_KIND_I32, 4u);
+	VADER_ARRAY_SLOT(int32_t, _a1_arr, 2u) = (int32_t) 6;
+	VADER_ARRAY_SLOT(int32_t, _a1_arr, 1u) = (int32_t) 5;
+	VADER_ARRAY_SLOT(int32_t, _a1_arr, 0u) = (int32_t) 4;
+	l0 = _a1_arr;
+	VADER_ARRAY_BIND(_a2_slotarr, l0)
+	VADER_ARRAY_CHECK_INDEX(_a2_slotarr, 0)
+	VADER_ARRAY_SLOT(int32_t, _a2_slotarr, 0) = (int32_t) 7;
 	t0 = snippet$Log$std_core$Index$at(l0, 1);
 	l4 = vader_chk_add(i32, t0, 100);
-	VADER_ARRAY_BIND(_a4_slotarr, l0)
-	VADER_ARRAY_CHECK_INDEX(_a4_slotarr, 1)
-	VADER_ARRAY_SLOT(int32_t, _a4_slotarr, 1) = (int32_t) l4;
-	VADER_ARRAY_CHECK_INDEX(_a4_slotarr, 2)
-	VADER_ARRAY_SLOT(int32_t, _a4_slotarr, 2) = (int32_t) 42;
+	VADER_ARRAY_BIND(_a3_slotarr, l0)
+	VADER_ARRAY_CHECK_INDEX(_a3_slotarr, 1)
+	VADER_ARRAY_SLOT(int32_t, _a3_slotarr, 1) = (int32_t) l4;
+	VADER_ARRAY_CHECK_INDEX(_a3_slotarr, 2)
+	VADER_ARRAY_SLOT(int32_t, _a3_slotarr, 2) = (int32_t) 42;
 	l1 = vader_buffer_new((size_t) 29);
 	l2 = 0;
 	l2 = std_core$write_string_at(l1, l2, 5u);
@@ -214,9 +212,9 @@ static int32_t snippet$main(void) {
 	l2 = vader_array_length(l1);
 	l3 = 0;
 	while (l3 < l2) {
-		VADER_ARRAY_BIND(_a5_slotarr, l1)
-		VADER_ARRAY_CHECK_INDEX(_a5_slotarr, l3)
-		t0 = VADER_ARRAY_SLOT(int32_t, _a5_slotarr, l3);
+		VADER_ARRAY_BIND(_a4_slotarr, l1)
+		VADER_ARRAY_CHECK_INDEX(_a4_slotarr, l3)
+		t0 = VADER_ARRAY_SLOT(int32_t, _a4_slotarr, l3);
 		l4 = t0;
 		l5 = vader_buffer_new((size_t) 32);
 		l6 = 0;
@@ -231,8 +229,8 @@ static int32_t snippet$main(void) {
 	l1 = vader_buffer_new((size_t) 30);
 	l2 = 0;
 	l2 = std_core$write_string_at(l1, l2, 7u);
-	vader_array_t* _a6_arr = vader_array_slice(l0, (int64_t) 1, (int64_t) 3);
-	t2 = _a6_arr;
+	vader_array_t* _a5_arr = vader_array_slice(l0, (int64_t) 1, (int64_t) 3);
+	t2 = _a5_arr;
 	l3 = vader_array_length(t2);
 	l2 = std_core$write_int(l1, l2, l3);
 	t1 = std_core$finish_buffer(l1, l2);

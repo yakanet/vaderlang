@@ -266,48 +266,44 @@ static int32_t snippet$main(void) {
 	vader_string_t t2 = 0;
 	void* gc_roots[5] = { &to_max, &l1, &t1, &l4, &t2 };
 	VADER_GC_ENTER(.nraw = 3u, .natoms = 2u);
-	VADER_NEW(std_core$Range__u8, _a0_obj, 2u);
-	_a0_obj->f_start = (uint8_t) 250;
-	_a0_obj->f_end = (uint8_t) 255;
-	_a0_obj->f_inclusive = true;
-	_a0_obj->f_done = false;
-	_a0_obj->f_cursor = (uint8_t) 250;
-	to_max = _a0_obj;
+	VADER_NEW(to_max, std_core$Range__u8, 2u,
+		new->f_start = (uint8_t) 250,
+		new->f_end = (uint8_t) 255,
+		new->f_inclusive = true,
+		new->f_done = false,
+		new->f_cursor = (uint8_t) 250);
 	l1 = vader_buffer_new((size_t) 83);
 	l2 = 0;
 	t0 = snippet$turns(to_max);
 	l3 = (int64_t) (int32_t) t0;
 	l2 = std_core$write_int(l1, l2, l3);
 	l2 = std_core$write_string_at(l1, l2, 1u);
-	VADER_NEW(std_core$Range__u8, _a1_obj, 2u);
-	_a1_obj->f_start = (uint8_t) 0;
-	_a1_obj->f_end = (uint8_t) 255;
-	_a1_obj->f_inclusive = true;
-	_a1_obj->f_done = false;
-	_a1_obj->f_cursor = (uint8_t) 0;
-	t1 = _a1_obj;
+	VADER_NEW(t1, std_core$Range__u8, 2u,
+		new->f_start = (uint8_t) 0,
+		new->f_end = (uint8_t) 255,
+		new->f_inclusive = true,
+		new->f_done = false,
+		new->f_cursor = (uint8_t) 0);
 	t0 = snippet$turns(t1);
 	l3 = (int64_t) (int32_t) t0;
 	l2 = std_core$write_int(l1, l2, l3);
 	l2 = std_core$write_string_at(l1, l2, 1u);
-	VADER_NEW(std_core$Range__u8, _a2_obj, 2u);
-	_a2_obj->f_start = (uint8_t) 5;
-	_a2_obj->f_end = (uint8_t) 4;
-	_a2_obj->f_inclusive = true;
-	_a2_obj->f_done = false;
-	_a2_obj->f_cursor = (uint8_t) 5;
-	t1 = _a2_obj;
+	VADER_NEW(t1, std_core$Range__u8, 2u,
+		new->f_start = (uint8_t) 5,
+		new->f_end = (uint8_t) 4,
+		new->f_inclusive = true,
+		new->f_done = false,
+		new->f_cursor = (uint8_t) 5);
 	t0 = snippet$turns(t1);
 	l3 = (int64_t) (int32_t) t0;
 	l2 = std_core$write_int(l1, l2, l3);
 	l2 = std_core$write_string_at(l1, l2, 1u);
-	VADER_NEW(std_core$Range__u8, _a3_obj, 2u);
-	_a3_obj->f_start = (uint8_t) 250;
-	_a3_obj->f_end = (uint8_t) 255;
-	_a3_obj->f_inclusive = false;
-	_a3_obj->f_done = false;
-	_a3_obj->f_cursor = (uint8_t) 250;
-	t1 = _a3_obj;
+	VADER_NEW(t1, std_core$Range__u8, 2u,
+		new->f_start = (uint8_t) 250,
+		new->f_end = (uint8_t) 255,
+		new->f_inclusive = false,
+		new->f_done = false,
+		new->f_cursor = (uint8_t) 250);
 	t0 = snippet$turns(t1);
 	l3 = (int64_t) (int32_t) t0;
 	l2 = std_core$write_int(l1, l2, l3);
@@ -315,13 +311,12 @@ static int32_t snippet$main(void) {
 	std_console$println__string(t2);
 	l1 = vader_buffer_new((size_t) 20);
 	l2 = 0;
-	VADER_NEW(std_core$Range__i8, _a4_obj, 4u);
-	_a4_obj->f_start = (int8_t) -128;
-	_a4_obj->f_end = (int8_t) 127;
-	_a4_obj->f_inclusive = true;
-	_a4_obj->f_done = false;
-	_a4_obj->f_cursor = (int8_t) -128;
-	t1 = _a4_obj;
+	VADER_NEW(t1, std_core$Range__i8, 4u,
+		new->f_start = (int8_t) -128,
+		new->f_end = (int8_t) 127,
+		new->f_inclusive = true,
+		new->f_done = false,
+		new->f_cursor = (int8_t) -128);
 	t0 = snippet$signed_turns(t1);
 	l3 = (int64_t) (int32_t) t0;
 	l2 = std_core$write_int(l1, l2, l3);
@@ -329,25 +324,23 @@ static int32_t snippet$main(void) {
 	std_console$println__string(t2);
 	l1 = vader_buffer_new((size_t) 20);
 	l2 = 0;
-	VADER_NEW(std_core$Range__u64, _a5_obj, 5u);
-	_a5_obj->f_start = (uint64_t) -3;
-	_a5_obj->f_end = (uint64_t) -1;
-	_a5_obj->f_inclusive = true;
-	_a5_obj->f_done = false;
-	_a5_obj->f_cursor = (uint64_t) -3;
-	t1 = _a5_obj;
+	VADER_NEW(t1, std_core$Range__u64, 5u,
+		new->f_start = (uint64_t) -3,
+		new->f_end = (uint64_t) -1,
+		new->f_inclusive = true,
+		new->f_done = false,
+		new->f_cursor = (uint64_t) -3);
 	t0 = snippet$wide_turns(t1);
 	l3 = (int64_t) (int32_t) t0;
 	l2 = std_core$write_int(l1, l2, l3);
 	t2 = std_core$finish_buffer(l1, l2);
 	std_console$println__string(t2);
-	VADER_NEW(std_core$Range__char, _a6_obj, 6u);
-	_a6_obj->f_start = 120u;
-	_a6_obj->f_end = 122u;
-	_a6_obj->f_inclusive = true;
-	_a6_obj->f_done = false;
-	_a6_obj->f_cursor = 120u;
-	t1 = _a6_obj;
+	VADER_NEW(t1, std_core$Range__char, 6u,
+		new->f_start = 120u,
+		new->f_end = 122u,
+		new->f_inclusive = true,
+		new->f_done = false,
+		new->f_cursor = 120u);
 	l4 = snippet$letters(t1);
 	l2 = (int64_t) vader_string_byte_len(l4);
 	l1 = vader_buffer_new((size_t) (12 + l2));

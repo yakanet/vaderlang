@@ -303,23 +303,19 @@ static int32_t snippet$main(void) {
 	vader_array_t* _a2_arr = vader_array_new(16u, 0u, VADER_ARRAY_KIND_I64, 3u);
 	t0 = _a2_arr;
 	t1 = snippet$same__AnyObject(t0);
-	VADER_NEW(snippet$Box, _a3_obj, 14u);
-	_a3_obj->f_v = t1;
-	l3 = _a3_obj;
+	VADER_NEW(l3, snippet$Box, 14u, new->f_v = t1);
 	vader_array_push_i64(VADER_FIELD(snippet$Box, l3, v), 8);
 	t2 = std_core$$array$Display$to_string__i64(VADER_FIELD(snippet$Box, l3, v));
 	std_console$println__string(t2);
-	vader_array_t* _a4_arr = vader_array_new(16u, 0u, VADER_ARRAY_KIND_I64, 3u);
-	t0 = _a4_arr;
+	vader_array_t* _a3_arr = vader_array_new(16u, 0u, VADER_ARRAY_KIND_I64, 3u);
+	t0 = _a3_arr;
 	t1 = snippet$cell__AnyObject(t0);
-	VADER_NEW(snippet$Holder, _a5_obj, 17u);
-	_a5_obj->f_xs = t1;
-	l3 = _a5_obj;
+	VADER_NEW(l3, snippet$Holder, 17u, new->f_xs = t1);
 	vader_array_push_i64(((vader_obj_header_t*) VADER_FIELD(snippet$Holder, l3, xs))->type_index == 10u ? VADER_FIELD(snippet$Cell__string__, VADER_FIELD(snippet$Holder, l3, xs), value) : VADER_FIELD(snippet$Cell__i64__, VADER_FIELD(snippet$Holder, l3, xs), value), 3);
 	t2 = std_core$$array$Display$to_string__i64(((vader_obj_header_t*) VADER_FIELD(snippet$Holder, l3, xs))->type_index == 10u ? VADER_FIELD(snippet$Cell__string__, VADER_FIELD(snippet$Holder, l3, xs), value) : VADER_FIELD(snippet$Cell__i64__, VADER_FIELD(snippet$Holder, l3, xs), value));
 	std_console$println__string(t2);
-	vader_array_t* _a6_arr = vader_array_new(16u, 0u, VADER_ARRAY_KIND_I64, 3u);
-	t0 = _a6_arr;
+	vader_array_t* _a4_arr = vader_array_new(16u, 0u, VADER_ARRAY_KIND_I64, 3u);
+	t0 = _a4_arr;
 	t1 = snippet$cell__AnyObject(t0);
 	l3 = ((vader_obj_header_t*) t1)->type_index == 10u ? VADER_FIELD(snippet$Cell__string__, t1, value) : VADER_FIELD(snippet$Cell__i64_____null, t1, value);
 	if (l3 != NULL) {
@@ -327,40 +323,37 @@ static int32_t snippet$main(void) {
 		t2 = std_core$$array$Display$to_string__i64(l3);
 		std_console$println__string(t2);
 	}
-	vader_array_t* _a7_arr = vader_array_new(16u, 0u, VADER_ARRAY_KIND_I64, 3u);
-	l3 = _a7_arr;
-	vader_array_t* _a8_arr = vader_array_new(16u, 0u, VADER_ARRAY_KIND_I64, 3u);
-	l5 = _a8_arr;
-	vader_array_t* _a9_arr = vader_array_new(24u, 2u, VADER_ARRAY_KIND_REF, 16u);
-	VADER_ARRAY_SLOT(void*, _a9_arr, 1u) = l5;
-	VADER_ARRAY_SLOT(void*, _a9_arr, 0u) = l3;
-	t0 = _a9_arr;
+	vader_array_t* _a5_arr = vader_array_new(16u, 0u, VADER_ARRAY_KIND_I64, 3u);
+	l3 = _a5_arr;
+	vader_array_t* _a6_arr = vader_array_new(16u, 0u, VADER_ARRAY_KIND_I64, 3u);
+	l5 = _a6_arr;
+	vader_array_t* _a7_arr = vader_array_new(24u, 2u, VADER_ARRAY_KIND_REF, 16u);
+	VADER_ARRAY_SLOT(void*, _a7_arr, 1u) = l5;
+	VADER_ARRAY_SLOT(void*, _a7_arr, 0u) = l3;
+	t0 = _a7_arr;
 	l3 = snippet$cell__AnyObject(t0);
-	VADER_ARRAY_BIND(_a10_slotarr, ((vader_obj_header_t*) l3)->type_index == 10u ? VADER_FIELD(snippet$Cell__string__, l3, value) : VADER_FIELD(snippet$Cell__i64____, l3, value))
-	VADER_ARRAY_CHECK_INDEX(_a10_slotarr, 1)
-	t0 = vader_array_ref_load_obj(_a10_slotarr->buf, VADER_ARRAY_AT(_a10_slotarr, 1));
+	VADER_ARRAY_BIND(_a8_slotarr, ((vader_obj_header_t*) l3)->type_index == 10u ? VADER_FIELD(snippet$Cell__string__, l3, value) : VADER_FIELD(snippet$Cell__i64____, l3, value))
+	VADER_ARRAY_CHECK_INDEX(_a8_slotarr, 1)
+	t0 = vader_array_ref_load_obj(_a8_slotarr->buf, VADER_ARRAY_AT(_a8_slotarr, 1));
 	vader_array_push_i64(t0, 6);
 	t2 = std_core$$array$Display$to_string__i64__(((vader_obj_header_t*) l3)->type_index == 10u ? VADER_FIELD(snippet$Cell__string__, l3, value) : VADER_FIELD(snippet$Cell__i64____, l3, value));
 	std_console$println__string(t2);
 	t3 = vader_array_length(l0);
 	if (t3 == 1) {
-		vader_array_t* _a11_arr = vader_array_new(16u, 0u, VADER_ARRAY_KIND_I64, 3u);
-		l0 = _a11_arr;
+		vader_array_t* _a9_arr = vader_array_new(16u, 0u, VADER_ARRAY_KIND_I64, 3u);
+		l0 = _a9_arr;
 	} else {
-		vader_array_t* _a12_arr = vader_array_new(16u, 1u, VADER_ARRAY_KIND_I64, 3u);
-		VADER_ARRAY_SLOT(int64_t, _a12_arr, 0u) = (int64_t) 1;
-		l0 = _a12_arr;
+		vader_array_t* _a10_arr = vader_array_new(16u, 1u, VADER_ARRAY_KIND_I64, 3u);
+		VADER_ARRAY_SLOT(int64_t, _a10_arr, 0u) = (int64_t) 1;
+		l0 = _a10_arr;
 	}
 	l0 = snippet$cell__AnyObject(l0);
 	vader_array_push_i64(((vader_obj_header_t*) l0)->type_index == 10u ? VADER_FIELD(snippet$Cell__string__, l0, value) : VADER_FIELD(snippet$Cell__i64__, l0, value), 9);
 	t2 = std_core$$array$Display$to_string__i64(((vader_obj_header_t*) l0)->type_index == 10u ? VADER_FIELD(snippet$Cell__string__, l0, value) : VADER_FIELD(snippet$Cell__i64__, l0, value));
 	std_console$println__string(t2);
-	vader_array_t* _a13_arr = vader_array_new(16u, 0u, VADER_ARRAY_KIND_I64, 3u);
-	t0 = _a13_arr;
-	VADER_NEW(__Tuple_Array_i64_i64_123bc690, _a14_obj, 28u);
-	_a14_obj->f__0 = t0;
-	_a14_obj->f__1 = 1;
-	t0 = _a14_obj;
+	vader_array_t* _a11_arr = vader_array_new(16u, 0u, VADER_ARRAY_KIND_I64, 3u);
+	t0 = _a11_arr;
+	VADER_NEW(t0, __Tuple_Array_i64_i64_123bc690, 28u, new->f__0 = t0, new->f__1 = 1);
 	l0 = snippet$cell__AnyObject(t0);
 	vader_array_push_i64(VADER_FIELD(__Tuple_Array_i64_i64_123bc690, ((vader_obj_header_t*) l0)->type_index == 10u ? VADER_FIELD(snippet$Cell__string__, l0, value) : VADER_FIELD(snippet$Cell___i64____i64_, l0, value), _0), 6);
 	t2 = std_core$$array$Display$to_string__i64(VADER_FIELD(__Tuple_Array_i64_i64_123bc690, ((vader_obj_header_t*) l0)->type_index == 10u ? VADER_FIELD(snippet$Cell__string__, l0, value) : VADER_FIELD(snippet$Cell___i64____i64_, l0, value), _0));
@@ -378,9 +371,7 @@ static void* snippet$cell__AnyObject(void* value) {
 	void* t0 = NULL;
 	void* gc_roots[2] = { &value, &t0 };
 	VADER_GC_ENTER(.nraw = 2u);
-	VADER_NEW(snippet$Cell__AnyObject, _a0_obj, 6u);
-	_a0_obj->f_value = value;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Cell__AnyObject, 6u, new->f_value = value);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -388,9 +379,7 @@ static void* snippet$cell__string__(void* value) {
 	void* t0 = NULL;
 	void* gc_roots[2] = { &value, &t0 };
 	VADER_GC_ENTER(.nraw = 2u);
-	VADER_NEW(snippet$Cell__string__, _a0_obj, 10u);
-	_a0_obj->f_value = value;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Cell__string__, 10u, new->f_value = value);
 	VADER_GC_RETURN(void*, t0);
 }
 

@@ -150,9 +150,7 @@ static int32_t snippet$main(void) {
 	int32_t t2;
 	void* gc_roots[3] = { &b, &t1, &t0 };
 	VADER_GC_ENTER(.nraw = 2u, .natoms = 1u);
-	VADER_NEW(snippet$Box, _a0_obj, 3u);
-	_a0_obj->f_v = 1;
-	b = _a0_obj;
+	VADER_NEW(b, snippet$Box, 3u, new->f_v = 1);
 	t0 = snippet$Box$Conv$conv__i32(b, 5);
 	std_console$println__string(t0);
 	t0 = snippet$Box$Conv$conv__string(b, 1u);
@@ -164,22 +162,20 @@ static int32_t snippet$main(void) {
 	std_console$println__i32(t2);
 	t0 = snippet$through_bound__snippet_Box(b);
 	std_console$println__string(t0);
-	vader_array_t* _a1_arr = vader_array_new(11u, 0u, VADER_ARRAY_KIND_BOXED, 4u);
-	t1 = _a1_arr;
-	VADER_NEW(snippet$Bag__string, _a2_obj, 7u);
-	_a2_obj->f_items = t1;
-	t1 = _a2_obj;
+	vader_array_t* _a0_arr = vader_array_new(11u, 0u, VADER_ARRAY_KIND_BOXED, 4u);
+	t1 = _a0_arr;
+	VADER_NEW(t1, snippet$Bag__string, 7u, new->f_items = t1);
 	t0 = snippet$Bag$Conv$conv__string__i32(t1, 5);
 	std_console$println__string(t0);
-	vader_array_t* _a3_arr = vader_array_new(9u, 2u, VADER_ARRAY_KIND_I32, 2u);
-	VADER_ARRAY_SLOT(int32_t, _a3_arr, 1u) = (int32_t) 2;
-	VADER_ARRAY_SLOT(int32_t, _a3_arr, 0u) = (int32_t) 1;
-	t1 = _a3_arr;
+	vader_array_t* _a1_arr = vader_array_new(9u, 2u, VADER_ARRAY_KIND_I32, 2u);
+	VADER_ARRAY_SLOT(int32_t, _a1_arr, 1u) = (int32_t) 2;
+	VADER_ARRAY_SLOT(int32_t, _a1_arr, 0u) = (int32_t) 1;
+	t1 = _a1_arr;
 	t0 = snippet$$array$Conv$conv__i32__bool(t1, true);
 	std_console$println__string(t0);
-	vader_array_t* _a4_arr = vader_array_new(11u, 1u, VADER_ARRAY_KIND_BOXED, 4u);
-	vader_array_box_slots(_a4_arr->buf)[VADER_ARRAY_AT(_a4_arr, 0u)] = vader_box_string(4u, 2u);
-	t1 = _a4_arr;
+	vader_array_t* _a2_arr = vader_array_new(11u, 1u, VADER_ARRAY_KIND_BOXED, 4u);
+	vader_array_box_slots(_a2_arr->buf)[VADER_ARRAY_AT(_a2_arr, 0u)] = vader_box_string(4u, 2u);
+	t1 = _a2_arr;
 	t0 = snippet$$array$Conv$conv__string__f64(t1, 1.5);
 	std_console$println__string(t0);
 	{ VADER_GC_LEAVE(); return 0; }
@@ -258,9 +254,7 @@ static void* snippet$Box$Conv$make__bool(bool v) {
 	void* t0 = NULL;
 	void* gc_roots[1] = { &t0 };
 	VADER_GC_ENTER(.nraw = 1u);
-	VADER_NEW(snippet$Box, _a0_obj, 3u);
-	_a0_obj->f_v = (int32_t) 1;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Box, 3u, new->f_v = (int32_t) 1);
 	VADER_GC_RETURN(void*, t0);
 }
 

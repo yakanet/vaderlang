@@ -550,13 +550,12 @@ static void snippet$c_struct_padding(void) {
 	void* t4 = NULL;
 	void* gc_roots[4] = { &l0, &l1, &t4, &t3 };
 	VADER_GC_ENTER(.nraw = 3u, .natoms = 1u);
-	VADER_NEW(snippet$Gap, _a0_obj, 15u);
-	_a0_obj->f_a = 0;
-	_a0_obj->f_hole = 0;
-	_a0_obj->f_b = 0;
-	_a0_obj->f_c = (uint32_t) 0;
-	_a0_obj->f_tail = (uint32_t) 0;
-	l0 = _a0_obj;
+	VADER_NEW(l0, snippet$Gap, 15u,
+		new->f_a = 0,
+		new->f_hole = 0,
+		new->f_b = 0,
+		new->f_c = (uint32_t) 0,
+		new->f_tail = (uint32_t) 0);
 	vader_host_snippet$fill_gap(l0);
 	l1 = vader_buffer_new((size_t) 68);
 	l2 = 0;
@@ -577,13 +576,12 @@ static void snippet$c_struct_padding(void) {
 	l0 = vader_buffer_new((size_t) 24);
 	l2 = 0;
 	l2 = std_core$write_string_at(l0, l2, 8u);
-	VADER_NEW(snippet$Gap, _a1_obj, 15u);
-	_a1_obj->f_a = 4;
-	_a1_obj->f_hole = 0;
-	_a1_obj->f_b = 50;
-	_a1_obj->f_c = (uint32_t) 600;
-	_a1_obj->f_tail = (uint32_t) 0;
-	t4 = _a1_obj;
+	VADER_NEW(t4, snippet$Gap, 15u,
+		new->f_a = 4,
+		new->f_hole = 0,
+		new->f_b = 50,
+		new->f_c = (uint32_t) 600,
+		new->f_tail = (uint32_t) 0);
 	l3 = vader_host_snippet$sum_gap(t4);
 	l2 = std_core$write_int(l0, l2, l3);
 	t3 = std_core$finish_buffer(l0, l2);
@@ -600,11 +598,10 @@ static void* snippet$counter_new(int32_t start) {
 	if (handed.tag == 0u) {
 		{ VADER_GC_LEAVE(); return vader_box_obj(0u, NULL).payload.obj; }
 	}
-	VADER_NEW(std_core$CResource, _a0_obj, 7u);
-	_a0_obj->f_address = handed;
-	_a0_obj->f_freed = false;
-	_a0_obj->f_lent = false;
-	t0 = _a0_obj;
+	VADER_NEW(t0, std_core$CResource, 7u,
+		new->f_address = handed,
+		new->f_freed = false,
+		new->f_lent = false);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -624,21 +621,14 @@ static void* snippet$counter_open(int32_t start) {
 	handed = vader_array_box_slots(_a1_slotarr->buf)[VADER_ARRAY_AT(_a1_slotarr, 0)];
 	if (handed.tag == 0u) {
 		l1 = vader_box_obj(0u, NULL).payload.obj;
-		VADER_NEW(__Tuple_2_fabc84b830a60796, _a2_obj, 8u);
-		_a2_obj->f__0 = returned;
-		_a2_obj->f__1 = l1;
-		t0 = _a2_obj;
+		VADER_NEW(t0, __Tuple_2_fabc84b830a60796, 8u, new->f__0 = returned, new->f__1 = l1);
 		VADER_GC_RETURN(void*, t0);
 	}
-	VADER_NEW(std_core$CResource, _a3_obj, 7u);
-	_a3_obj->f_address = handed;
-	_a3_obj->f_freed = false;
-	_a3_obj->f_lent = false;
-	l1 = _a3_obj;
-	VADER_NEW(__Tuple_2_fabc84b830a60796, _a4_obj, 8u);
-	_a4_obj->f__0 = returned;
-	_a4_obj->f__1 = l1;
-	t0 = _a4_obj;
+	VADER_NEW(l1, std_core$CResource, 7u,
+		new->f_address = handed,
+		new->f_freed = false,
+		new->f_lent = false);
+	VADER_NEW(t0, __Tuple_2_fabc84b830a60796, 8u, new->f__0 = returned, new->f__1 = l1);
 	VADER_GC_RETURN(void*, t0);
 }
 

@@ -924,26 +924,19 @@ static int32_t snippet$main(void) {
 	void* t1 = NULL;
 	void* gc_roots[3] = { &l0, &t1, &t0 };
 	VADER_GC_ENTER(.nraw = 2u, .natoms = 1u);
-	VADER_NEW(snippet$Point, _a0_obj, 7u);
-	_a0_obj->f_x = 1;
-	_a0_obj->f_y = 2;
-	l0 = _a0_obj;
+	VADER_NEW(l0, snippet$Point, 7u, new->f_x = 1, new->f_y = 2);
 	t0 = snippet$describe(0, 1.5, -3, 4u, true, 99u, l0, 7, (uint8_t) 1);
 	std_console$println__string(t0);
 	big = INT64_C(1) << 40;
-	VADER_NEW(snippet$Point, _a1_obj, 7u);
-	_a1_obj->f_x = 1;
-	_a1_obj->f_y = 2;
-	l0 = _a1_obj;
+	VADER_NEW(l0, snippet$Point, 7u, new->f_x = 1, new->f_y = 2);
 	t0 = snippet$describe(5, 2.5, -3, 4u, true, 99u, l0, big, (uint8_t) 0);
 	std_console$println__string(t0);
-	VADER_NEW(std_core$SourceLocation, _a2_obj, 11u);
-	_a2_obj->f_function = 5u;
-	_a2_obj->f_module = 6u;
-	_a2_obj->f_file = 7u;
-	_a2_obj->f_line = 38;
-	_a2_obj->f_column = 13;
-	t1 = _a2_obj;
+	VADER_NEW(t1, std_core$SourceLocation, 11u,
+		new->f_function = 5u,
+		new->f_module = 6u,
+		new->f_file = 7u,
+		new->f_line = 38,
+		new->f_column = 13);
 	t0 = snippet$located(t1);
 	std_console$println__string(t0);
 	{ VADER_GC_LEAVE(); return 0; }

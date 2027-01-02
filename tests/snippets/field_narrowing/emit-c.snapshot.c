@@ -266,12 +266,8 @@ static int32_t snippet$main(void) {
 	VADER_ARRAY_SLOT(int32_t, _a0_arr, 1u) = (int32_t) 2;
 	VADER_ARRAY_SLOT(int32_t, _a0_arr, 0u) = (int32_t) 1;
 	t0 = _a0_arr;
-	VADER_NEW(snippet$Bag, _a1_obj, 4u);
-	_a1_obj->f_items = t0;
-	l0 = _a1_obj;
-	VADER_NEW(snippet$Bag, _a2_obj, 4u);
-	_a2_obj->f_items = vader_box_obj(0u, NULL).payload.obj;
-	l1 = _a2_obj;
+	VADER_NEW(l0, snippet$Bag, 4u, new->f_items = t0);
+	VADER_NEW(l1, snippet$Bag, 4u, new->f_items = vader_box_obj(0u, NULL).payload.obj);
 	snippet$report(l0);
 	snippet$report(l1);
 	l2 = vader_buffer_new((size_t) 56);
@@ -310,17 +306,11 @@ static int32_t snippet$main(void) {
 		t2 = std_core$finish_buffer(l0, l3);
 		std_console$println__string(t2);
 	}
-	VADER_NEW(snippet$Block, _a3_obj, 9u);
-	_a3_obj->f_span = 42;
-	t0 = _a3_obj;
-	VADER_NEW(snippet$Decl, _a4_obj, 5u);
-	_a4_obj->f_body = t0;
-	_a4_obj->f_name = 7u;
-	l0 = _a4_obj;
-	VADER_NEW(snippet$Decl, _a5_obj, 5u);
-	_a5_obj->f_body = vader_box_obj(0u, NULL).payload.obj;
-	_a5_obj->f_name = 8u;
-	l1 = _a5_obj;
+	VADER_NEW(t0, snippet$Block, 9u, new->f_span = 42);
+	VADER_NEW(l0, snippet$Decl, 5u, new->f_body = t0, new->f_name = 7u);
+	VADER_NEW(l1, snippet$Decl, 5u,
+		new->f_body = vader_box_obj(0u, NULL).payload.obj,
+		new->f_name = 8u);
 	l2 = vader_buffer_new((size_t) 56);
 	l3 = 0;
 	l3 = std_core$write_string_at(l2, l3, 9u);
@@ -357,18 +347,10 @@ static int32_t snippet$main(void) {
 	l3 = std_core$write_int(l2, l3, l4);
 	t2 = std_core$finish_buffer(l2, l3);
 	std_console$println__string(t2);
-	VADER_NEW(snippet$Inner, _a6_obj, 11u);
-	_a6_obj->f_flag = vader_box_i32(3u, 42);
-	t0 = _a6_obj;
-	VADER_NEW(snippet$Outer, _a7_obj, 6u);
-	_a7_obj->f_inner = t0;
-	l0 = _a7_obj;
-	VADER_NEW(snippet$Inner, _a8_obj, 11u);
-	_a8_obj->f_flag = vader_box_obj(0u, NULL);
-	t0 = _a8_obj;
-	VADER_NEW(snippet$Outer, _a9_obj, 6u);
-	_a9_obj->f_inner = t0;
-	l1 = _a9_obj;
+	VADER_NEW(t0, snippet$Inner, 11u, new->f_flag = vader_box_i32(3u, 42));
+	VADER_NEW(l0, snippet$Outer, 6u, new->f_inner = t0);
+	VADER_NEW(t0, snippet$Inner, 11u, new->f_flag = vader_box_obj(0u, NULL));
+	VADER_NEW(l1, snippet$Outer, 6u, new->f_inner = t0);
 	l2 = vader_buffer_new((size_t) 55);
 	l3 = 0;
 	l3 = std_core$write_string_at(l2, l3, 12u);

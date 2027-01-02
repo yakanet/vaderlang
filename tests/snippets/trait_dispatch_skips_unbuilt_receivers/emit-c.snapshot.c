@@ -823,9 +823,7 @@ static int32_t snippet$main(void) {
 	vader_string_t t2 = 0;
 	void* gc_roots[2] = { &t0, &t2 };
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 1u);
-	VADER_NEW(snippet$Square, _a0_obj, 2u);
-	_a0_obj->f_side = 3.0;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Square, 2u, new->f_side = 3.0);
 	t1 = snippet$describe(vader_ref_box(t0));
 	t2 = std_core$f64$Display$to_string(t1);
 	std_console$println__string(t2);

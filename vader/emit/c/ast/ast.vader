@@ -36,6 +36,9 @@ export CAssign :: struct {
     value: CExpression
     /// `target operator= value`: a compound assignment ; null for plain `=`.
     operator: CBinaryOperator | null = null
+    /// Whether `value` is a call to a macro that writes the target itself, its first
+    /// argument, once it has read the others: `VADER_NEW(target, ...);`.
+    by_macro: bool = false
 }
 
 /// `expression;`.

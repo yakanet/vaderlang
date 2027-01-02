@@ -216,9 +216,7 @@ static void snippet$nested_lambda(vader_string_t p) {
 	void* t0 = NULL;
 	void* gc_roots[2] = { &t0, &p };
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 1u);
-	VADER_NEW(__lambda_env_snippet_1, _a0_obj, 5u);
-	_a0_obj->f_cap_0 = p;
-	t0 = _a0_obj;
+	VADER_NEW(t0, __lambda_env_snippet_1, 5u, new->f_cap_0 = p);
 	__lambda_snippet_0(t0);
 	{ VADER_GC_LEAVE(); return; }
 }
@@ -227,9 +225,7 @@ static void snippet$defer_in_lambda(vader_string_t p) {
 	void* t0 = NULL;
 	void* gc_roots[2] = { &t0, &p };
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 1u);
-	VADER_NEW(__lambda_env_snippet_5, _a0_obj, 7u);
-	_a0_obj->f_cap_0 = p;
-	t0 = _a0_obj;
+	VADER_NEW(t0, __lambda_env_snippet_5, 7u, new->f_cap_0 = p);
 	__lambda_snippet_4(t0);
 	{ VADER_GC_LEAVE(); return; }
 }
@@ -242,14 +238,9 @@ static void snippet$shared_cell(int32_t step) {
 	vader_string_t t1 = 0;
 	void* gc_roots[4] = { &n, &l2, &t0, &t1 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 2u, .natoms = 1u);
-	VADER_NEW($Cell_i32_2af2b319, _a0_obj, 19u);
-	_a0_obj->f_value = 0;
-	t0 = _a0_obj;
+	VADER_NEW(t0, $Cell_i32_2af2b319, 19u, new->f_value = 0);
 	n = vader_ref_box(t0);
-	VADER_NEW(__lambda_env_snippet_9, _a1_obj, 9u);
-	_a1_obj->f_cap_0 = n;
-	_a1_obj->f_cap_1 = step;
-	l2 = _a1_obj;
+	VADER_NEW(l2, __lambda_env_snippet_9, 9u, new->f_cap_0 = n, new->f_cap_1 = step);
 	__lambda_snippet_8(l2);
 	__lambda_snippet_8(l2);
 	l2 = vader_buffer_new((size_t) 22);
@@ -266,13 +257,10 @@ static void snippet$writes_are_visible_to_the_defer(int32_t final) {
 	void* t0 = NULL;
 	void* gc_roots[1] = { &t0 };
 	VADER_GC_ENTER(.nraw = 1u);
-	VADER_NEW($Cell_i32_2af2b319, _a0_obj, 19u);
-	_a0_obj->f_value = 0;
-	t0 = _a0_obj;
-	VADER_NEW(__lambda_env_snippet_13, _a1_obj, 11u);
-	_a1_obj->f_cap_0 = vader_ref_box(t0);
-	_a1_obj->f_cap_1 = final;
-	t0 = _a1_obj;
+	VADER_NEW(t0, $Cell_i32_2af2b319, 19u, new->f_value = 0);
+	VADER_NEW(t0, __lambda_env_snippet_13, 11u,
+		new->f_cap_0 = vader_ref_box(t0),
+		new->f_cap_1 = final);
 	__lambda_snippet_12(t0);
 	{ VADER_GC_LEAVE(); return; }
 }
@@ -303,9 +291,7 @@ static void __lambda_snippet_0(void* l0) {
 	void* gc_roots[3] = { &l0, &t1, &t0 };
 	VADER_GC_ENTER(.nraw = 2u, .natoms = 1u);
 	t0 = VADER_FIELD(__lambda_env_snippet_1, l0, cap_0);
-	VADER_NEW(__lambda_env_snippet_3, _a0_obj, 4u);
-	_a0_obj->f_cap_0 = t0;
-	t1 = _a0_obj;
+	VADER_NEW(t1, __lambda_env_snippet_3, 4u, new->f_cap_0 = t0);
 	__lambda_snippet_2(t1);
 	std_console$println__string(5u);
 	{ VADER_GC_LEAVE(); return; }
@@ -328,14 +314,12 @@ static void __lambda_snippet_4(void* l0) {
 	void* gc_roots[3] = { &l0, &t1, &t0 };
 	VADER_GC_ENTER(.nraw = 2u, .natoms = 1u);
 	t0 = VADER_FIELD(__lambda_env_snippet_5, l0, cap_0);
-	VADER_NEW(__defer_env_snippet_7, _a0_obj, 6u);
-	_a0_obj->f_cap_0 = t0;
-	t1 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 20u);
-	_a1_closure->code = (void*) &vader_fn_lift___defer_snippet_6;
-	_a1_closure->env = t1;
-	t1 = _a1_closure;
+	VADER_NEW(t1, __defer_env_snippet_7, 6u, new->f_cap_0 = t0);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 20u);
+	_a0_closure->code = (void*) &vader_fn_lift___defer_snippet_6;
+	_a0_closure->env = t1;
+	t1 = _a0_closure;
 	vader_defer_push(vader_ref_box(t1));
 	std_console$println__string(7u);
 	vader_defer_pop_exec(1u);
@@ -361,10 +345,7 @@ static void __lambda_snippet_8(void* l0) {
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 2u);
 	l1 = VADER_FIELD(__lambda_env_snippet_9, l0, cap_0);
 	l2 = VADER_FIELD(__lambda_env_snippet_9, l0, cap_1);
-	VADER_NEW(__lambda_env_snippet_11, _a0_obj, 8u);
-	_a0_obj->f_cap_0 = l1;
-	_a0_obj->f_cap_1 = l2;
-	t0 = _a0_obj;
+	VADER_NEW(t0, __lambda_env_snippet_11, 8u, new->f_cap_0 = l1, new->f_cap_1 = l2);
 	__lambda_snippet_10(t0);
 	l1 = VADER_FIELD(__lambda_env_snippet_9, l0, cap_0);
 	l2 = vader_chk_add(i32, VADER_FIELD($Cell_i32_2af2b319, VADER_FIELD(__lambda_env_snippet_9, l0, cap_0).payload.obj, value), 1);
@@ -394,14 +375,13 @@ static void __lambda_snippet_12(void* l0) {
 	void* t0 = NULL;
 	void* gc_roots[3] = { &l1, &l0, &t0 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 2u);
-	VADER_NEW(__defer_env_snippet_15, _a0_obj, 10u);
-	_a0_obj->f_cap_0 = VADER_FIELD(__lambda_env_snippet_13, l0, cap_0);
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 20u);
-	_a1_closure->code = (void*) &vader_fn_lift___defer_snippet_14;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __defer_env_snippet_15, 10u,
+		new->f_cap_0 = VADER_FIELD(__lambda_env_snippet_13, l0, cap_0));
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 20u);
+	_a0_closure->code = (void*) &vader_fn_lift___defer_snippet_14;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	vader_defer_push(vader_ref_box(t0));
 	l1 = VADER_FIELD(__lambda_env_snippet_13, l0, cap_0);
 	l2 = VADER_FIELD(__lambda_env_snippet_13, l0, cap_1);

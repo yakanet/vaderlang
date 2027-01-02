@@ -196,13 +196,9 @@ static vader_string_t snippet$captured_local(vader_string_t seed) {
 	vader_string_t t1 = 0;
 	void* gc_roots[7] = { &s, &peek, &t0, &seed, &l3, &l4, &t1 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 2u, .natoms = 4u);
-	VADER_NEW($Cell_string_704be0d8, _a0_obj, 12u);
-	_a0_obj->f_value = seed;
-	t0 = _a0_obj;
+	VADER_NEW(t0, $Cell_string_704be0d8, 12u, new->f_value = seed);
 	s = vader_ref_box(t0);
-	VADER_NEW(__lambda_env_snippet_1, _a1_obj, 4u);
-	_a1_obj->f_cap_0 = s;
-	peek = _a1_obj;
+	VADER_NEW(peek, __lambda_env_snippet_1, 4u, new->f_cap_0 = s);
 	l3 = concat_2(VADER_FIELD($Cell_string_704be0d8, s.payload.obj, value), 9u);
 	VADER_SATB_ATOM((vader_struct_$Cell_string_704be0d8_t*) s.payload.obj, VADER_FIELD($Cell_string_704be0d8, s.payload.obj, value));
 	VADER_FIELD($Cell_string_704be0d8, s.payload.obj, value) = l3;

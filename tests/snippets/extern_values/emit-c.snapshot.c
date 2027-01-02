@@ -956,10 +956,7 @@ static void snippet$c_struct_layout(void) {
 	vader_string_t t2 = 0;
 	void* gc_roots[3] = { &d, &l1, &t2 };
 	VADER_GC_ENTER(.nraw = 2u, .natoms = 1u);
-	VADER_NEW(snippet$Div, _a0_obj, 17u);
-	_a0_obj->f_quot = 0;
-	_a0_obj->f_rem = 0;
-	d = _a0_obj;
+	VADER_NEW(d, snippet$Div, 17u, new->f_quot = 0, new->f_rem = 0);
 	vader_host_snippet$fill_div(d, -7, 3);
 	l1 = vader_buffer_new((size_t) 75);
 	l2 = 0;
@@ -992,10 +989,7 @@ static void snippet$c_struct_char_field(void) {
 	vader_string_t t2 = 0;
 	void* gc_roots[4] = { &p, &l3, &l1, &t2 };
 	VADER_GC_ENTER(.nraw = 2u, .natoms = 2u);
-	VADER_NEW(snippet$Pair, _a0_obj, 18u);
-	_a0_obj->f_quot = 65u;
-	_a0_obj->f_rem = 7;
-	p = _a0_obj;
+	VADER_NEW(p, snippet$Pair, 18u, new->f_quot = 65u, new->f_rem = 7);
 	t0 = VADER_FIELD(snippet$Pair, p, quot);
 	l1 = std_core$char$Display$to_string(t0);
 	l2 = (int64_t) vader_string_byte_len(l1);

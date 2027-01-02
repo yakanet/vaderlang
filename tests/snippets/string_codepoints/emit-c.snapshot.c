@@ -382,73 +382,66 @@ static int32_t snippet$main(void) {
 	t1 = std_core$finish_buffer(l0, l4);
 	std_console$println__string(t1);
 	l2 = 5u;
-	VADER_NEW(std_core$Range__i64, _a0_obj, 10u);
-	_a0_obj->f_start = 0;
-	_a0_obj->f_end = 2;
-	_a0_obj->f_inclusive = false;
-	_a0_obj->f_done = false;
-	_a0_obj->f_cursor = 0;
-	l0 = _a0_obj;
+	VADER_NEW(l0, std_core$Range__i64, 10u,
+		new->f_start = 0,
+		new->f_end = 2,
+		new->f_inclusive = false,
+		new->f_done = false,
+		new->f_cursor = 0);
 	l8 = std_core$string$Index$at$1(l2, l0);
 	t1 = concat_3(24u, l8, 25u);
 	std_console$println__string(t1);
-	VADER_NEW(std_core$Range__i64, _a1_obj, 10u);
-	_a1_obj->f_start = 1;
-	_a1_obj->f_end = 3;
-	_a1_obj->f_inclusive = false;
-	_a1_obj->f_done = false;
-	_a1_obj->f_cursor = 1;
-	l0 = _a1_obj;
+	VADER_NEW(l0, std_core$Range__i64, 10u,
+		new->f_start = 1,
+		new->f_end = 3,
+		new->f_inclusive = false,
+		new->f_done = false,
+		new->f_cursor = 1);
 	l8 = std_core$string$Index$at$1(l2, l0);
 	t1 = concat_3(26u, l8, 25u);
 	std_console$println__string(t1);
-	VADER_NEW(std_core$Range__i64, _a2_obj, 10u);
-	_a2_obj->f_start = 0;
-	_a2_obj->f_end = 5;
-	_a2_obj->f_inclusive = false;
-	_a2_obj->f_done = false;
-	_a2_obj->f_cursor = 0;
-	l0 = _a2_obj;
+	VADER_NEW(l0, std_core$Range__i64, 10u,
+		new->f_start = 0,
+		new->f_end = 5,
+		new->f_inclusive = false,
+		new->f_done = false,
+		new->f_cursor = 0);
 	l8 = std_core$string$Index$at$1(l2, l0);
 	t1 = concat_3(27u, l8, 25u);
 	std_console$println__string(t1);
-	VADER_NEW(std_core$Range__i64, _a3_obj, 10u);
-	_a3_obj->f_start = 2;
-	_a3_obj->f_end = 4;
-	_a3_obj->f_inclusive = true;
-	_a3_obj->f_done = false;
-	_a3_obj->f_cursor = 2;
-	l0 = _a3_obj;
+	VADER_NEW(l0, std_core$Range__i64, 10u,
+		new->f_start = 2,
+		new->f_end = 4,
+		new->f_inclusive = true,
+		new->f_done = false,
+		new->f_cursor = 2);
 	l8 = std_core$string$Index$at$1(l2, l0);
 	t1 = concat_3(28u, l8, 25u);
 	std_console$println__string(t1);
-	VADER_NEW(std_core$Range__i64, _a4_obj, 10u);
-	_a4_obj->f_start = 0;
-	_a4_obj->f_end = 99;
-	_a4_obj->f_inclusive = false;
-	_a4_obj->f_done = false;
-	_a4_obj->f_cursor = 0;
-	l0 = _a4_obj;
+	VADER_NEW(l0, std_core$Range__i64, 10u,
+		new->f_start = 0,
+		new->f_end = 99,
+		new->f_inclusive = false,
+		new->f_done = false,
+		new->f_cursor = 0);
 	l8 = std_core$string$Index$at$1(l2, l0);
 	t1 = concat_3(29u, l8, 25u);
 	std_console$println__string(t1);
-	VADER_NEW(std_core$Range__i64, _a5_obj, 10u);
-	_a5_obj->f_start = 99;
-	_a5_obj->f_end = 99;
-	_a5_obj->f_inclusive = false;
-	_a5_obj->f_done = false;
-	_a5_obj->f_cursor = 99;
-	l0 = _a5_obj;
+	VADER_NEW(l0, std_core$Range__i64, 10u,
+		new->f_start = 99,
+		new->f_end = 99,
+		new->f_inclusive = false,
+		new->f_done = false,
+		new->f_cursor = 99);
 	l2 = std_core$string$Index$at$1(l2, l0);
 	t1 = concat_3(30u, l2, 25u);
 	std_console$println__string(t1);
-	VADER_NEW(std_core$Range__i64, _a6_obj, 10u);
-	_a6_obj->f_start = 1;
-	_a6_obj->f_end = 4;
-	_a6_obj->f_inclusive = false;
-	_a6_obj->f_done = false;
-	_a6_obj->f_cursor = 1;
-	l0 = _a6_obj;
+	VADER_NEW(l0, std_core$Range__i64, 10u,
+		new->f_start = 1,
+		new->f_end = 4,
+		new->f_inclusive = false,
+		new->f_done = false,
+		new->f_cursor = 1);
 	l2 = std_core$string$Index$at$1(31u, l0);
 	t1 = concat_3(32u, l2, 25u);
 	std_console$println__string(t1);
@@ -977,10 +970,7 @@ static void* std_string$chars(vader_string_t s) {
 	void* t0 = NULL;
 	void* gc_roots[2] = { &t0, &s };
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 1u);
-	VADER_NEW(std_string$StringChars, _a0_obj, 14u);
-	_a0_obj->f_s = s;
-	_a0_obj->f_cursor = 0;
-	t0 = _a0_obj;
+	VADER_NEW(t0, std_string$StringChars, 14u, new->f_s = s, new->f_cursor = 0);
 	VADER_GC_RETURN(void*, t0);
 }
 

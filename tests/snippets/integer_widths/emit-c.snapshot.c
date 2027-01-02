@@ -1252,30 +1252,28 @@ static void snippet$literal_argument_takes_its_binding(void) {
 	l2 = std_core$write_int(l1, l2, l0);
 	t0 = std_core$finish_buffer(l1, l2);
 	std_console$println__string(t0);
-	VADER_NEW(snippet$Cfg, _a0_obj, 9u);
-	_a0_obj->f_n = 2;
-	l1 = _a0_obj;
+	VADER_NEW(l1, snippet$Cfg, 9u, new->f_n = 2);
 	l4 = vader_buffer_new((size_t) 62);
 	l0 = 0;
 	t1 = (void*) &vader_data_0;
-	VADER_ARRAY_BIND(_a1_slotarr, t1)
-	l5 = vader_array_ref_load_obj(_a1_slotarr->buf, VADER_ARRAY_AT(_a1_slotarr, 0));
+	VADER_ARRAY_BIND(_a0_slotarr, t1)
+	l5 = vader_array_ref_load_obj(_a0_slotarr->buf, VADER_ARRAY_AT(_a0_slotarr, 0));
 	t1 = snippet$pick__AnyObject(l1, l5);
 	t2 = VADER_FIELD(snippet$Cfg, t1, n);
 	l2 = (int64_t) (int32_t) t2;
 	l0 = std_core$write_int(l4, l0, l2);
 	l0 = std_core$write_string_at(l4, l0, 20u);
 	t1 = (void*) &vader_data_0;
-	VADER_ARRAY_BIND(_a2_slotarr, t1)
-	t1 = vader_array_ref_load_obj(_a2_slotarr->buf, VADER_ARRAY_AT(_a2_slotarr, 0));
+	VADER_ARRAY_BIND(_a1_slotarr, t1)
+	t1 = vader_array_ref_load_obj(_a1_slotarr->buf, VADER_ARRAY_AT(_a1_slotarr, 0));
 	t3 = snippet$pick__AnyObject(t1, l1);
 	t2 = VADER_FIELD(snippet$Cfg, t3, n);
 	l2 = (int64_t) (int32_t) t2;
 	l0 = std_core$write_int(l4, l0, l2);
 	l0 = std_core$write_string_at(l4, l0, 20u);
 	t1 = (void*) &vader_data_0;
-	VADER_ARRAY_BIND(_a3_slotarr, t1)
-	l5 = vader_array_ref_load_obj(_a3_slotarr->buf, VADER_ARRAY_AT(_a3_slotarr, 0));
+	VADER_ARRAY_BIND(_a2_slotarr, t1)
+	l5 = vader_array_ref_load_obj(_a2_slotarr->buf, VADER_ARRAY_AT(_a2_slotarr, 0));
 	t1 = snippet$pick__AnyObject(l1, l5);
 	t2 = VADER_FIELD(snippet$Cfg, t1, n);
 	l2 = (int64_t) (int32_t) t2;

@@ -236,11 +236,10 @@ static void* snippet$slot_take(int32_t number) {
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 1u);
 	handed = vader_host_snippet$slot_take$extern_import(number);
 	if (handed.tag != 0u) {
-		VADER_NEW(std_core$CResource, _a0_obj, 3u);
-		_a0_obj->f_address = handed;
-		_a0_obj->f_freed = false;
-		_a0_obj->f_lent = false;
-		t0 = _a0_obj;
+		VADER_NEW(t0, std_core$CResource, 3u,
+			new->f_address = handed,
+			new->f_freed = false,
+			new->f_lent = false);
 		VADER_GC_RETURN(void*, t0);
 	}
 	vader_host_std_core$Runtime$panic(1u);
@@ -276,11 +275,10 @@ static void* snippet$slot_same(void* slot) {
 	} else {
 		handed = vader_host_snippet$slot_same$extern_import(VADER_FIELD(std_core$CResource, slot, address));
 		if (handed.tag != 0u) {
-			VADER_NEW(std_core$CResource, _a0_obj, 3u);
-			_a0_obj->f_address = handed;
-			_a0_obj->f_freed = false;
-			_a0_obj->f_lent = true;
-			t1 = _a0_obj;
+			VADER_NEW(t1, std_core$CResource, 3u,
+				new->f_address = handed,
+				new->f_freed = false,
+				new->f_lent = true);
 			VADER_GC_RETURN(void*, t1);
 		}
 		vader_host_std_core$Runtime$panic(4u);
@@ -333,11 +331,10 @@ static int32_t snippet$order_fill(void* order) {
 			l2 = VADER_FIELD(std_core$CResource, l1, address);
 		}
 	}
-	VADER_NEW(std_core$CResource, _a0_obj, 3u);
-	_a0_obj->f_address = l2;
-	_a0_obj->f_freed = false;
-	_a0_obj->f_lent = false;
-	l3 = _a0_obj;
+	VADER_NEW(l3, std_core$CResource, 3u,
+		new->f_address = l2,
+		new->f_freed = false,
+		new->f_lent = false);
 	VADER_SATB_REF((vader_struct_snippet$Order_t*) order, VADER_FIELD(snippet$Order, order, given));
 	VADER_FIELD(snippet$Order, order, given) = l3;
 	VADER_WRITE_BARRIER((vader_struct_snippet$Order_t*) order);
@@ -353,11 +350,10 @@ static int32_t snippet$order_fill(void* order) {
 			l4 = VADER_FIELD(std_core$CResource, l3, address);
 		}
 	}
-	VADER_NEW(std_core$CResource, _a1_obj, 3u);
-	_a1_obj->f_address = l4;
-	_a1_obj->f_freed = false;
-	_a1_obj->f_lent = false;
-	l5 = _a1_obj;
+	VADER_NEW(l5, std_core$CResource, 3u,
+		new->f_address = l4,
+		new->f_freed = false,
+		new->f_lent = false);
 	VADER_SATB_REF((vader_struct_snippet$Order_t*) order, VADER_FIELD(snippet$Order, order, made));
 	VADER_FIELD(snippet$Order, order, made) = l5;
 	VADER_WRITE_BARRIER((vader_struct_snippet$Order_t*) order);
@@ -380,11 +376,10 @@ static int32_t snippet$order_fill(void* order) {
 		if (l2.tag == 0u) {
 			l1 = vader_box_obj(0u, NULL).payload.obj;
 		} else {
-			VADER_NEW(std_core$CResource, _a2_obj, 3u);
-			_a2_obj->f_address = l2;
-			_a2_obj->f_freed = false;
-			_a2_obj->f_lent = false;
-			l1 = _a2_obj;
+			VADER_NEW(l1, std_core$CResource, 3u,
+				new->f_address = l2,
+				new->f_freed = false,
+				new->f_lent = false);
 		}
 	}
 	VADER_SATB_REF((vader_struct_snippet$Order_t*) order, VADER_FIELD(snippet$Order, order, given));
@@ -413,11 +408,10 @@ static int32_t snippet$order_fill(void* order) {
 	if (l2.tag == 0u) {
 		l1 = vader_box_obj(0u, NULL).payload.obj;
 	} else {
-		VADER_NEW(std_core$CResource, _a3_obj, 3u);
-		_a3_obj->f_address = l2;
-		_a3_obj->f_freed = false;
-		_a3_obj->f_lent = false;
-		l1 = _a3_obj;
+		VADER_NEW(l1, std_core$CResource, 3u,
+			new->f_address = l2,
+			new->f_freed = false,
+			new->f_lent = false);
 	}
 	VADER_SATB_REF((vader_struct_snippet$Order_t*) order, VADER_FIELD(snippet$Order, order, made));
 	VADER_FIELD(snippet$Order, order, made) = l1;
@@ -492,11 +486,10 @@ static int32_t snippet$main(void) {
 	void* gc_roots[10] = { &l10, &first, &l1, &l2, &l8, &if_res, &t3, &l6, &l7, &t1 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 6u, .natoms = 3u);
 	first = snippet$slot_take(1);
-	VADER_NEW(snippet$Order, _a0_obj, 4u);
-	_a0_obj->f_number = 2;
-	_a0_obj->f_given = first;
-	_a0_obj->f_made = vader_box_obj(0u, NULL).payload.obj;
-	l1 = _a0_obj;
+	VADER_NEW(l1, snippet$Order, 4u,
+		new->f_number = 2,
+		new->f_given = first,
+		new->f_made = vader_box_obj(0u, NULL).payload.obj);
 	l2 = vader_buffer_new((size_t) 30);
 	l3 = 0;
 	l3 = std_core$write_string_at(l2, l3, 13u);
@@ -565,11 +558,10 @@ static int32_t snippet$main(void) {
 	l3 = std_core$write_bool(l2, l3, l12);
 	t1 = std_core$finish_buffer(l2, l3);
 	std_console$println__string(t1);
-	VADER_NEW(snippet$Order, _a1_obj, 4u);
-	_a1_obj->f_number = -1;
-	_a1_obj->f_given = vader_box_obj(0u, NULL).payload.obj;
-	_a1_obj->f_made = vader_box_obj(0u, NULL).payload.obj;
-	l2 = _a1_obj;
+	VADER_NEW(l2, snippet$Order, 4u,
+		new->f_number = -1,
+		new->f_given = vader_box_obj(0u, NULL).payload.obj,
+		new->f_made = vader_box_obj(0u, NULL).payload.obj);
 	l5 = snippet$order_fill(l2);
 	l6 = snippet$shown(VADER_FIELD(snippet$Order, l2, made));
 	l3 = (int64_t) vader_string_byte_len(l6);

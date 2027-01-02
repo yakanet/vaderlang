@@ -181,9 +181,7 @@ static void* snippet$Tally$std_core$Add$add(void* self, int64_t more) {
 	VADER_GC_ENTER(.nraw = 2u);
 	t0 = VADER_FIELD(snippet$Tally, self, sum);
 	t1 = vader_chk_add(i64, t0, more);
-	VADER_NEW(snippet$Tally, _a0_obj, 8u);
-	_a0_obj->f_sum = t1;
-	t2 = _a0_obj;
+	VADER_NEW(t2, snippet$Tally, 8u, new->f_sum = t1);
 	VADER_GC_RETURN(void*, t2);
 }
 
@@ -265,11 +263,7 @@ static int32_t snippet$main(void* argv) {
 	t2 = (uint8_t) t1.payload.i;
 	l4 = (int64_t) (uint8_t) t2;
 	l5 = (int64_t) (uint32_t) stamp;
-	vader_struct_snippet$Reading_t* _a6_obj = &_a5_storage;
-	vader_obj_header_init(_a6_obj, 12u);
-	_a6_obj->f_level = l4;
-	_a6_obj->f_at = l5;
-	l3 = _a6_obj;
+	VADER_NEW_AT(l3, snippet$Reading, &_a5_storage, 12u, new->f_level = l4, new->f_at = l5);
 	l6 = vader_buffer_new((size_t) 52);
 	l4 = 0;
 	l4 = std_core$write_string_at(l6, l4, 5u);
@@ -292,12 +286,12 @@ static int32_t snippet$main(void* argv) {
 	l6 = vader_buffer_new((size_t) 29);
 	l4 = 0;
 	l4 = std_core$write_string_at(l6, l4, 8u);
-	VADER_ARRAY_BIND(_a7_slotarr, l1)
-	VADER_ARRAY_CHECK_INDEX(_a7_slotarr, 0)
-	t1 = vader_array_read_u8(_a7_slotarr, VADER_ARRAY_AT(_a7_slotarr, 0), 3u);
+	VADER_ARRAY_BIND(_a6_slotarr, l1)
+	VADER_ARRAY_CHECK_INDEX(_a6_slotarr, 0)
+	t1 = vader_array_read_u8(_a6_slotarr, VADER_ARRAY_AT(_a6_slotarr, 0), 3u);
 	l8 = (uint8_t) t1.payload.i;
-	VADER_ARRAY_CHECK_INDEX(_a7_slotarr, 2)
-	t1 = vader_array_read_u8(_a7_slotarr, VADER_ARRAY_AT(_a7_slotarr, 2), 3u);
+	VADER_ARRAY_CHECK_INDEX(_a6_slotarr, 2)
+	t1 = vader_array_read_u8(_a6_slotarr, VADER_ARRAY_AT(_a6_slotarr, 2), 3u);
 	l9 = (uint8_t) t1.payload.i;
 	t2 = std_math$min__u8(l8, l9);
 	t4 = (int64_t) (uint8_t) t2;
@@ -313,9 +307,7 @@ static int32_t snippet$main(void* argv) {
 	l5 = snippet$later__i64(l5, l7);
 	l4 = std_core$write_int(l6, l4, l5);
 	l4 = std_core$write_string_at(l6, l4, 10u);
-	VADER_NEW(snippet$Tally, _a8_obj, 8u);
-	_a8_obj->f_sum = 1;
-	l3 = _a8_obj;
+	VADER_NEW(l3, snippet$Tally, 8u, new->f_sum = 1);
 	l5 = (int64_t) (uint32_t) stamp;
 	t5 = snippet$Tally$std_core$Add$add(l3, l5);
 	l5 = VADER_FIELD(snippet$Tally, t5, sum);

@@ -142,9 +142,7 @@ static void* snippet$A$Widget$boxed(void* self) {
 	VADER_GC_ENTER(.nraw = 2u);
 	t0 = snippet$A$Widget$base(self);
 	t1 = vader_chk_add(i32, t0, 100);
-	VADER_NEW(snippet$Box, _a0_obj, 4u);
-	_a0_obj->f_v = t1;
-	t2 = _a0_obj;
+	VADER_NEW(t2, snippet$Box, 4u, new->f_v = t1);
 	VADER_GC_RETURN(void*, t2);
 }
 
@@ -209,9 +207,7 @@ static void* snippet$B$Widget$boxed(void* self) {
 	VADER_GC_ENTER(.nraw = 2u);
 	t0 = snippet$B$Widget$base(self);
 	t1 = vader_chk_add(i32, t0, 100);
-	VADER_NEW(snippet$Box, _a0_obj, 4u);
-	_a0_obj->f_v = t1;
-	t2 = _a0_obj;
+	VADER_NEW(t2, snippet$Box, 4u, new->f_v = t1);
 	VADER_GC_RETURN(void*, t2);
 }
 
@@ -276,12 +272,8 @@ static int32_t snippet$main(void) {
 	bool t4;
 	void* gc_roots[6] = { &a, &b, &l3, &high, &t0, &t3 };
 	VADER_GC_ENTER(.nraw = 5u, .natoms = 1u);
-	VADER_NEW(snippet$A, _a0_obj, 2u);
-	_a0_obj->f_a = 1;
-	a = _a0_obj;
-	VADER_NEW(snippet$B, _a1_obj, 10u);
-	_a1_obj->f_b = 2;
-	b = _a1_obj;
+	VADER_NEW(a, snippet$A, 2u, new->f_a = 1);
+	VADER_NEW(b, snippet$B, 10u, new->f_b = 2);
 	ok = true;
 	t0 = snippet$A$Widget$boxed(a);
 	t1 = VADER_FIELD(snippet$Box, t0, v);
@@ -310,37 +302,33 @@ static int32_t snippet$main(void) {
 		ok = false;
 	}
 	l3 = snippet$A$Widget$pair(a);
+	VADER_ARRAY_BIND(_a0_slotarr, l3)
+	VADER_ARRAY_CHECK_INDEX(_a0_slotarr, 0)
+	t1 = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, 0);
+	if (t1 != 1) {
+		ok = false;
+	}
+	VADER_ARRAY_BIND(_a1_slotarr, l3)
+	VADER_ARRAY_CHECK_INDEX(_a1_slotarr, 1)
+	t1 = VADER_ARRAY_SLOT(int32_t, _a1_slotarr, 1);
+	if (t1 != 2) {
+		ok = false;
+	}
+	l3 = snippet$B$Widget$pair(b);
 	VADER_ARRAY_BIND(_a2_slotarr, l3)
 	VADER_ARRAY_CHECK_INDEX(_a2_slotarr, 0)
 	t1 = VADER_ARRAY_SLOT(int32_t, _a2_slotarr, 0);
-	if (t1 != 1) {
+	if (t1 != 2) {
 		ok = false;
 	}
 	VADER_ARRAY_BIND(_a3_slotarr, l3)
 	VADER_ARRAY_CHECK_INDEX(_a3_slotarr, 1)
 	t1 = VADER_ARRAY_SLOT(int32_t, _a3_slotarr, 1);
-	if (t1 != 2) {
-		ok = false;
-	}
-	l3 = snippet$B$Widget$pair(b);
-	VADER_ARRAY_BIND(_a4_slotarr, l3)
-	VADER_ARRAY_CHECK_INDEX(_a4_slotarr, 0)
-	t1 = VADER_ARRAY_SLOT(int32_t, _a4_slotarr, 0);
-	if (t1 != 2) {
-		ok = false;
-	}
-	VADER_ARRAY_BIND(_a5_slotarr, l3)
-	VADER_ARRAY_CHECK_INDEX(_a5_slotarr, 1)
-	t1 = VADER_ARRAY_SLOT(int32_t, _a5_slotarr, 1);
 	if (t1 != 3) {
 		ok = false;
 	}
-	VADER_NEW(snippet$A, _a6_obj, 2u);
-	_a6_obj->f_a = 0;
-	l3 = _a6_obj;
-	VADER_NEW(snippet$B, _a7_obj, 10u);
-	_a7_obj->f_b = 5;
-	high = _a7_obj;
+	VADER_NEW(l3, snippet$A, 2u, new->f_a = 0);
+	VADER_NEW(high, snippet$B, 10u, new->f_b = 5);
 	t4 = snippet$A$Widget$above(a, l3);
 	if (!t4) {
 		ok = false;

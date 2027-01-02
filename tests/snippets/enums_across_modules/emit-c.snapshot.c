@@ -332,11 +332,7 @@ static void snippet$enum_variant_data_cross_module(void) {
 	t0 = vader_array_ref_load_obj(_a2_slotarr->buf, VADER_ARRAY_AT(_a2_slotarr, l2));
 	t1 = VADER_FIELD(snippet_codes$Info, t0, id);
 	std_console$println__string(t1);
-	vader_struct_snippet_codes$Info_t* _a4_obj = &_a3_storage;
-	vader_obj_header_init(_a4_obj, 11u);
-	_a4_obj->f_id = 3u;
-	_a4_obj->f_message = 4u;
-	t0 = _a4_obj;
+	VADER_NEW_AT(t0, snippet_codes$Info, &_a3_storage, 11u, new->f_id = 3u, new->f_message = 4u);
 	t1 = VADER_FIELD(snippet_codes$Info, t0, message);
 	std_console$println__string(t1);
 	{ VADER_GC_LEAVE(); return; }
@@ -518,15 +514,14 @@ static void* std_collections$Map__snippet_alpha_Status__i64$$empty(void) {
 	l1 = _a1_arr;
 	vader_array_t* _a2_arr = vader_array_new(23u, 0u, VADER_ARRAY_KIND_I32, 2u);
 	l2 = _a2_arr;
-	VADER_NEW(std_collections$Map__snippet_alpha_Status__i64, _a3_obj, 6u);
-	_a3_obj->f_ekeys = l0;
-	_a3_obj->f_evals = l1;
-	_a3_obj->f_index = l2;
-	_a3_obj->f_mask = 0;
-	_a3_obj->f_grow_at = 0;
-	_a3_obj->f_size = 0;
-	_a3_obj->f_tombs = 0;
-	t0 = _a3_obj;
+	VADER_NEW(t0, std_collections$Map__snippet_alpha_Status__i64, 6u,
+		new->f_ekeys = l0,
+		new->f_evals = l1,
+		new->f_index = l2,
+		new->f_mask = 0,
+		new->f_grow_at = 0,
+		new->f_size = 0,
+		new->f_tombs = 0);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -543,15 +538,14 @@ static void* std_collections$Map__snippet_beta_Status__i64$$empty(void) {
 	l1 = _a1_arr;
 	vader_array_t* _a2_arr = vader_array_new(23u, 0u, VADER_ARRAY_KIND_I32, 2u);
 	l2 = _a2_arr;
-	VADER_NEW(std_collections$Map__snippet_beta_Status__i64, _a3_obj, 7u);
-	_a3_obj->f_ekeys = l0;
-	_a3_obj->f_evals = l1;
-	_a3_obj->f_index = l2;
-	_a3_obj->f_mask = 0;
-	_a3_obj->f_grow_at = 0;
-	_a3_obj->f_size = 0;
-	_a3_obj->f_tombs = 0;
-	t0 = _a3_obj;
+	VADER_NEW(t0, std_collections$Map__snippet_beta_Status__i64, 7u,
+		new->f_ekeys = l0,
+		new->f_evals = l1,
+		new->f_index = l2,
+		new->f_mask = 0,
+		new->f_grow_at = 0,
+		new->f_size = 0,
+		new->f_tombs = 0);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -628,15 +622,11 @@ static vader_box_t snippet_failures$look_up(int32_t k) {
 	void* gc_roots[1] = { &t0 };
 	VADER_GC_ENTER(.nraw = 1u);
 	if (k == 0) {
-		VADER_NEW(snippet_failures$Found, _a0_obj, 15u);
-		_a0_obj->f_id = 1;
-		t0 = _a0_obj;
+		VADER_NEW(t0, snippet_failures$Found, 15u, new->f_id = 1);
 		VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 	}
 	if (k != 1) {
-		VADER_NEW(snippet_failures$FailureMessage, _a1_obj, 14u);
-		_a1_obj->f_text = 12u;
-		t0 = _a1_obj;
+		VADER_NEW(t0, snippet_failures$FailureMessage, 14u, new->f_text = 12u);
 		VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 	}
 	{ VADER_GC_LEAVE(); return vader_box_i32(13u, 1); }

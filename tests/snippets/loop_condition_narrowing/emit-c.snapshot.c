@@ -160,18 +160,11 @@ static int32_t snippet$main(void) {
 	vader_string_t t1 = 0;
 	void* gc_roots[3] = { &l0, &l1, &t1 };
 	VADER_GC_ENTER(.nraw = 2u, .natoms = 1u);
-	VADER_NEW(snippet$Node, _a0_obj, 4u);
-	_a0_obj->f_value = 3;
-	_a0_obj->f_next = vader_box_obj(0u, NULL).payload.obj;
-	l0 = _a0_obj;
-	VADER_NEW(snippet$Node, _a1_obj, 4u);
-	_a1_obj->f_value = 2;
-	_a1_obj->f_next = l0;
-	l0 = _a1_obj;
-	VADER_NEW(snippet$Node, _a2_obj, 4u);
-	_a2_obj->f_value = 1;
-	_a2_obj->f_next = l0;
-	l0 = _a2_obj;
+	VADER_NEW(l0, snippet$Node, 4u,
+		new->f_value = 3,
+		new->f_next = vader_box_obj(0u, NULL).payload.obj);
+	VADER_NEW(l0, snippet$Node, 4u, new->f_value = 2, new->f_next = l0);
+	VADER_NEW(l0, snippet$Node, 4u, new->f_value = 1, new->f_next = l0);
 	l1 = vader_buffer_new((size_t) 20);
 	l2 = 0;
 	t0 = snippet$count_up();

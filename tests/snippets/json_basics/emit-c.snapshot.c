@@ -1249,15 +1249,14 @@ static void* std_collections$Map__string__json_JsonArray___json_JsonBool___json_
 	l1 = _a1_arr;
 	vader_array_t* _a2_arr = vader_array_new(47u, 0u, VADER_ARRAY_KIND_I32, 3u);
 	l2 = _a2_arr;
-	VADER_NEW(std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString, _a3_obj, 4u);
-	_a3_obj->f_ekeys = l0;
-	_a3_obj->f_evals = l1;
-	_a3_obj->f_index = l2;
-	_a3_obj->f_mask = 0;
-	_a3_obj->f_grow_at = 0;
-	_a3_obj->f_size = 0;
-	_a3_obj->f_tombs = 0;
-	t0 = _a3_obj;
+	VADER_NEW(t0, std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString, 4u,
+		new->f_ekeys = l0,
+		new->f_evals = l1,
+		new->f_index = l2,
+		new->f_mask = 0,
+		new->f_grow_at = 0,
+		new->f_size = 0,
+		new->f_tombs = 0);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -1633,12 +1632,11 @@ static void* std_core$scan_decimal(vader_string_t s) {
 		}
 	}
 	if (i == n) {
-		VADER_NEW(std_core$DecimalParts, _a0_obj, 16u);
-		_a0_obj->f_w = w;
-		_a0_obj->f_q = q;
-		_a0_obj->f_negative = negative;
-		_a0_obj->f_too_many_digits = too_many;
-		t4 = _a0_obj;
+		VADER_NEW(t4, std_core$DecimalParts, 16u,
+			new->f_w = w,
+			new->f_q = q,
+			new->f_negative = negative,
+			new->f_too_many_digits = too_many);
 		VADER_GC_RETURN(void*, t4);
 	}
 	{ VADER_GC_LEAVE(); return vader_box_obj(0u, NULL).payload.obj; }
@@ -2081,16 +2079,10 @@ static void* std_core$sd_scan(vader_string_t s) {
 		} else {
 			e = vader_chk_add(i32, e, ev);
 		}
-		VADER_NEW(std_core$SlowParts, _a1_obj, 17u);
-		_a1_obj->f_d = d;
-		_a1_obj->f_e = e;
-		t2 = _a1_obj;
+		VADER_NEW(t2, std_core$SlowParts, 17u, new->f_d = d, new->f_e = e);
 		VADER_GC_RETURN(void*, t2);
 	}
-	VADER_NEW(std_core$SlowParts, _a2_obj, 17u);
-	_a2_obj->f_d = d;
-	_a2_obj->f_e = e;
-	t2 = _a2_obj;
+	VADER_NEW(t2, std_core$SlowParts, 17u, new->f_d = d, new->f_e = e);
 	VADER_GC_RETURN(void*, t2);
 }
 
@@ -2783,10 +2775,7 @@ static void* std_core$BigInt$Div$div(void* self, uint32_t d) {
 	l2 = l4;
 	t1 = (int32_t) (uint64_t) rem;
 	l10 = (uint32_t) (int32_t) t1;
-	VADER_NEW(__Tuple_Array_u32_u32_c13d5104, _a4_obj, 21u);
-	_a4_obj->f__0 = l2;
-	_a4_obj->f__1 = l10;
-	t3 = _a4_obj;
+	VADER_NEW(t3, __Tuple_Array_u32_u32_c13d5104, 21u, new->f__0 = l2, new->f__1 = l10);
 	VADER_GC_RETURN(void*, t3);
 }
 
@@ -3419,10 +3408,7 @@ static vader_box_t json$parse(vader_string_t input) {
 	bool t1;
 	void* gc_roots[5] = { &l2, &v, &p, &t0, &input };
 	VADER_GC_ENTER(.nrefs = 2u, .nraw = 2u, .natoms = 1u);
-	VADER_NEW(json$Parser, _a0_obj, 31u);
-	_a0_obj->f_src = input;
-	_a0_obj->f_pos = 0;
-	p = _a0_obj;
+	VADER_NEW(p, json$Parser, 31u, new->f_src = input, new->f_pos = 0);
 	l2 = json$parse_value(p, 0);
 	v = l2;
 	if (l2.tag == 25u) {
@@ -3446,9 +3432,7 @@ static vader_string_t json$stringify(vader_box_t v, int32_t indent) {
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 2u, .natoms = 1u);
 	vader_array_t* _a0_arr = vader_array_new(45u, 0u, VADER_ARRAY_KIND_BOXED, 2u);
 	t0 = _a0_arr;
-	VADER_NEW(std_string__builder$StringBuilder, _a1_obj, 32u);
-	_a1_obj->f_parts = t0;
-	sb = _a1_obj;
+	VADER_NEW(sb, std_string__builder$StringBuilder, 32u, new->f_parts = t0);
 	json$write_value(sb, v, indent, 0);
 	t1 = std_string__builder$StringBuilder$std_core$Display$to_string(sb);
 	VADER_GC_RETURN(vader_string_t, t1);
@@ -3579,10 +3563,7 @@ static void* json$fail(void* p, vader_string_t msg) {
 	void* gc_roots[3] = { &p, &t0, &msg };
 	VADER_GC_ENTER(.nraw = 2u, .natoms = 1u);
 	l2 = VADER_FIELD(json$Parser, p, pos);
-	VADER_NEW(json$JsonError, _a0_obj, 25u);
-	_a0_obj->f_msg = msg;
-	_a0_obj->f_pos = l2;
-	t0 = _a0_obj;
+	VADER_NEW(t0, json$JsonError, 25u, new->f_msg = msg, new->f_pos = l2);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -3669,9 +3650,7 @@ static vader_box_t json$parse_string(void* p) {
 		if (b == 92) {
 			vader_array_t* _a0_arr = vader_array_new(45u, 0u, VADER_ARRAY_KIND_BOXED, 2u);
 			t0 = _a0_arr;
-			VADER_NEW(std_string__builder$StringBuilder, _a1_obj, 32u);
-			_a1_obj->f_parts = t0;
-			sb = _a1_obj;
+			VADER_NEW(sb, std_string__builder$StringBuilder, 32u, new->f_parts = t0);
 			t1 = VADER_FIELD(json$Parser, p, src);
 			l9 = vader_string_byte_slice(t1, start, scan);
 			std_string__builder$append(sb, l9);
@@ -3712,9 +3691,7 @@ static void* json$parse_object(void* p, int32_t depth) {
 		t2 = json$peek_byte(p);
 		if (t2 == 125u) {
 			json$advance(p);
-			VADER_NEW(json$JsonObject, _a0_obj, 28u);
-			_a0_obj->f_entries = entries;
-			t0 = _a0_obj;
+			VADER_NEW(t0, json$JsonObject, 28u, new->f_entries = entries);
 			VADER_GC_RETURN(void*, t0);
 		}
 	}
@@ -3762,9 +3739,7 @@ static void* json$parse_object(void* p, int32_t depth) {
 				VADER_GC_RETURN(void*, t0);
 			}
 			json$advance(p);
-			VADER_NEW(json$JsonObject, _a1_obj, 28u);
-			_a1_obj->f_entries = entries;
-			t0 = _a1_obj;
+			VADER_NEW(t0, json$JsonObject, 28u, new->f_entries = entries);
 			VADER_GC_RETURN(void*, t0);
 		}
 		break;
@@ -3797,9 +3772,7 @@ static void* json$parse_array(void* p, int32_t depth) {
 		t2 = json$peek_byte(p);
 		if (t2 == 93u) {
 			json$advance(p);
-			VADER_NEW(json$JsonArray, _a1_obj, 23u);
-			_a1_obj->f_items = items;
-			t0 = _a1_obj;
+			VADER_NEW(t0, json$JsonArray, 23u, new->f_items = items);
 			VADER_GC_RETURN(void*, t0);
 		}
 	}
@@ -3833,9 +3806,7 @@ static void* json$parse_array(void* p, int32_t depth) {
 				VADER_GC_RETURN(void*, t0);
 			}
 			json$advance(p);
-			VADER_NEW(json$JsonArray, _a2_obj, 23u);
-			_a2_obj->f_items = items;
-			t0 = _a2_obj;
+			VADER_NEW(t0, json$JsonArray, 23u, new->f_items = items);
 			VADER_GC_RETURN(void*, t0);
 		}
 		break;
@@ -4780,9 +4751,7 @@ static vader_box_t std_string$parse_float(vader_string_t s) {
 	l1 = std_core$parse_f64(s);
 	if (l1.tag == 0u) {
 		t0 = concat_3(72u, s, 73u);
-		VADER_NEW(std_string$ParseError, _a0_obj, 50u);
-		_a0_obj->f_msg = t0;
-		t1 = _a0_obj;
+		VADER_NEW(t1, std_string$ParseError, 50u, new->f_msg = t0);
 		VADER_GC_RETURN(vader_box_t, vader_ref_box(t1));
 	}
 	t2 = (double) l1.payload.f;
@@ -4802,9 +4771,7 @@ static vader_string_t std_string$pad_start(vader_string_t s, int64_t width, uint
 	}
 	vader_array_t* _a0_arr = vader_array_new(45u, 0u, VADER_ARRAY_KIND_BOXED, 2u);
 	t0 = _a0_arr;
-	VADER_NEW(std_string__builder$StringBuilder, _a1_obj, 32u);
-	_a1_obj->f_parts = t0;
-	sb = _a1_obj;
+	VADER_NEW(sb, std_string__builder$StringBuilder, 32u, new->f_parts = t0);
 	while (l3 < width) {
 		std_string__builder$append_char(sb, fill);
 		l3 = l3 + 1;
@@ -5106,17 +5073,15 @@ static vader_string_t std_numbers$digits_in_base(uint64_t n, uint64_t base, bool
 	}
 	vader_array_t* _a1_arr = vader_array_new(45u, 0u, VADER_ARRAY_KIND_BOXED, 2u);
 	t1 = _a1_arr;
-	VADER_NEW(std_string__builder$StringBuilder, _a2_obj, 32u);
-	_a2_obj->f_parts = t1;
-	sb = _a2_obj;
+	VADER_NEW(sb, std_string__builder$StringBuilder, 32u, new->f_parts = t1);
 	count = vader_array_length(reversed);
 	k = 0;
 	while (k < count) {
 		t2 = vader_chk_sub(i64, count, 1);
 		l9 = vader_chk_sub(i64, t2, k);
-		VADER_ARRAY_BIND(_a3_slotarr, reversed)
-		VADER_ARRAY_CHECK_INDEX(_a3_slotarr, l9)
-		t3 = VADER_ARRAY_SLOT(int32_t, _a3_slotarr, l9);
+		VADER_ARRAY_BIND(_a2_slotarr, reversed)
+		VADER_ARRAY_CHECK_INDEX(_a2_slotarr, l9)
+		t3 = VADER_ARRAY_SLOT(int32_t, _a2_slotarr, l9);
 		l5 = (uint32_t) (int32_t) t3;
 		std_string__builder$append_char(sb, l5);
 		k = k + 1;

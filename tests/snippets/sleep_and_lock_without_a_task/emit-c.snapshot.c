@@ -223,9 +223,7 @@ static int32_t snippet$main(void) {
 	vader_string_t t2 = 0;
 	void* gc_roots[5] = { &tally, &l1, &l3, &t0, &t2 };
 	VADER_GC_ENTER(.nraw = 4u, .natoms = 1u);
-	VADER_NEW(snippet$Tally, _a0_obj, 3u);
-	_a0_obj->f_count = 1;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Tally, 3u, new->f_count = 1);
 	tally = std_task$shared__AnyObject(t0);
 	std_console$println__string(1u);
 	t1 = std_time$millis(1);
@@ -418,14 +416,10 @@ static void* std_task$shared__AnyObject(void* value) {
 	void* t0 = NULL;
 	void* gc_roots[2] = { &value, &t0 };
 	VADER_GC_ENTER(.nraw = 2u);
-	VADER_NEW(std_runtime_scheduler$ParkingLock, _a0_obj, 8u);
-	_a0_obj->f_word = (uint32_t) 0;
-	_a0_obj->f_holder = -1;
-	t0 = _a0_obj;
-	VADER_NEW(std_task$Shared__AnyObject, _a1_obj, 12u);
-	_a1_obj->f_guard = t0;
-	_a1_obj->f_value = value;
-	t0 = _a1_obj;
+	VADER_NEW(t0, std_runtime_scheduler$ParkingLock, 8u,
+		new->f_word = (uint32_t) 0,
+		new->f_holder = -1);
+	VADER_NEW(t0, std_task$Shared__AnyObject, 12u, new->f_guard = t0, new->f_value = value);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -436,17 +430,15 @@ static int64_t std_task$locked__AnyObject__i64(void* cell, void* body) {
 	void* gc_roots[4] = { &t1, &cell, &body, &t0 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 3u);
 	vader_host_std_core$Scheduler$parking_lock__std_runtime_scheduler_ParkingLock(VADER_FIELD(std_task$Shared__AnyObject, cell, guard));
-	VADER_NEW(__defer_env_std_task_3, _a0_obj, 14u);
-	_a0_obj->f_cap_0 = cell;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 22u);
-	_a1_closure->code = (void*) &vader_fn_lift___defer_std_task_2;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __defer_env_std_task_3, 14u, new->f_cap_0 = cell);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 22u);
+	_a0_closure->code = (void*) &vader_fn_lift___defer_std_task_2;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	vader_defer_push(vader_ref_box(t0));
-	vader_fn_t* _a2_fnobj = (vader_fn_t*) body;
-	t1 = ((vader_fn_erased_sig_1_t) _a2_fnobj->code)(_a2_fnobj->env, vader_ref_box(VADER_FIELD(std_task$Shared__AnyObject, cell, value)));
+	vader_fn_t* _a1_fnobj = (vader_fn_t*) body;
+	t1 = ((vader_fn_erased_sig_1_t) _a1_fnobj->code)(_a1_fnobj->env, vader_ref_box(VADER_FIELD(std_task$Shared__AnyObject, cell, value)));
 	l2 = (int64_t) t1.payload.i;
 	vader_defer_pop_exec(1u);
 	VADER_GC_RETURN(int64_t, l2);
@@ -462,17 +454,15 @@ static void std_task$locked__AnyObject__void(void* cell, void* body) {
 	void* gc_roots[3] = { &cell, &body, &t0 };
 	VADER_GC_ENTER(.nraw = 3u);
 	vader_host_std_core$Scheduler$parking_lock__std_runtime_scheduler_ParkingLock(VADER_FIELD(std_task$Shared__AnyObject, cell, guard));
-	VADER_NEW(__defer_env_std_task_1, _a0_obj, 16u);
-	_a0_obj->f_cap_0 = cell;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 22u);
-	_a1_closure->code = (void*) &vader_fn_lift___defer_std_task_0;
-	_a1_closure->env = t0;
-	t0 = _a1_closure;
+	VADER_NEW(t0, __defer_env_std_task_1, 16u, new->f_cap_0 = cell);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 22u);
+	_a0_closure->code = (void*) &vader_fn_lift___defer_std_task_0;
+	_a0_closure->env = t0;
+	t0 = _a0_closure;
 	vader_defer_push(vader_ref_box(t0));
-	vader_fn_t* _a2_fnobj = (vader_fn_t*) body;
-	((vader_fn_erased_sig_1_t) _a2_fnobj->code)(_a2_fnobj->env, vader_ref_box(VADER_FIELD(std_task$Shared__AnyObject, cell, value)));
+	vader_fn_t* _a1_fnobj = (vader_fn_t*) body;
+	((vader_fn_erased_sig_1_t) _a1_fnobj->code)(_a1_fnobj->env, vader_ref_box(VADER_FIELD(std_task$Shared__AnyObject, cell, value)));
 	vader_defer_pop_exec(1u);
 	{ VADER_GC_LEAVE(); return; }
 }

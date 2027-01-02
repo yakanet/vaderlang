@@ -300,10 +300,7 @@ static void* snippet$point(int32_t n) {
 		l1 = __lambda_snippet_3(l1, x);
 		l4 = l4 + 1;
 	}
-	VADER_NEW(snippet$Point, _a2_obj, 6u);
-	_a2_obj->f_x = n;
-	_a2_obj->f_y = l1;
-	t1 = _a2_obj;
+	VADER_NEW(t1, snippet$Point, 6u, new->f_x = n, new->f_y = l1);
 	VADER_GC_RETURN(void*, t1);
 }
 
@@ -554,12 +551,11 @@ static vader_box_t std_core$$array$Into$into__i32(void* self) {
 	void* t0 = NULL;
 	void* gc_roots[2] = { &self, &t0 };
 	VADER_GC_ENTER(.nraw = 2u);
-	VADER_NEW(std_core$__gen_state_std_core_0, _a0_obj, 10u);
-	_a0_obj->f_s0 = self;
-	_a0_obj->f_s1 = 0;
-	_a0_obj->f_s2 = 0;
-	_a0_obj->f_state = 5;
-	t0 = _a0_obj;
+	VADER_NEW(t0, std_core$__gen_state_std_core_0, 10u,
+		new->f_s0 = self,
+		new->f_s1 = 0,
+		new->f_s2 = 0,
+		new->f_state = 5);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 
@@ -876,14 +872,12 @@ static void* std_sort$sort_by__i32__i32(vader_box_t items, void* key) {
 	void* t0 = NULL;
 	void* gc_roots[4] = { &items, &key, &l2, &t0 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 3u);
-	VADER_NEW(__lambda_env_std_sort_1, _a0_obj, 18u);
-	_a0_obj->f_cap_0 = key;
-	t0 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 16u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_std_sort_0;
-	_a1_closure->env = t0;
-	l2 = _a1_closure;
+	VADER_NEW(t0, __lambda_env_std_sort_1, 18u, new->f_cap_0 = key);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 16u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_std_sort_0;
+	_a0_closure->env = t0;
+	l2 = _a0_closure;
 	t0 = std_sort$sort__i32(items, l2);
 	VADER_GC_RETURN(void*, t0);
 }

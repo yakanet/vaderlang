@@ -1098,12 +1098,11 @@ static int32_t snippet$main(void) {
 	l2 = std_core$write_int(l1, l2, l3);
 	t1 = std_core$finish_buffer(l1, l2);
 	std_console$println__string(t1);
-	VADER_NEW(snippet$Rgba, _a0_obj, 5u);
-	_a0_obj->f_r = (uint8_t) 10;
-	_a0_obj->f_g = (uint8_t) 20;
-	_a0_obj->f_b = (uint8_t) 30;
-	_a0_obj->f_a = (uint8_t) 255;
-	t2 = _a0_obj;
+	VADER_NEW(t2, snippet$Rgba, 5u,
+		new->f_r = (uint8_t) 10,
+		new->f_g = (uint8_t) 20,
+		new->f_b = (uint8_t) 30,
+		new->f_a = (uint8_t) 255);
 	l0 = vader_host_snippet$rgba_invert(t2);
 	l1 = vader_buffer_new((size_t) 115);
 	l2 = 0;
@@ -1135,10 +1134,7 @@ static int32_t snippet$main(void) {
 	std_console$println__string(t1);
 	l5 = (float) (double) 1.5;
 	l6 = (float) (double) -2.0;
-	VADER_NEW(snippet$Vec2, _a1_obj, 6u);
-	_a1_obj->f_x = l5;
-	_a1_obj->f_y = l6;
-	l0 = _a1_obj;
+	VADER_NEW(l0, snippet$Vec2, 6u, new->f_x = l5, new->f_y = l6);
 	l5 = (float) (double) 2.0;
 	l0 = vader_host_snippet$vec2_scale(l0, l5);
 	t5 = VADER_FIELD(snippet$Vec2, l0, x);
@@ -1183,20 +1179,11 @@ static int32_t snippet$main(void) {
 	std_console$println__string(t1);
 	l5 = (float) (double) 0.0;
 	l6 = (float) (double) 0.0;
-	VADER_NEW(snippet$Vec2, _a2_obj, 6u);
-	_a2_obj->f_x = l5;
-	_a2_obj->f_y = l6;
-	l0 = _a2_obj;
+	VADER_NEW(l0, snippet$Vec2, 6u, new->f_x = l5, new->f_y = l6);
 	l5 = (float) (double) 2.0;
 	l6 = (float) (double) 3.0;
-	VADER_NEW(snippet$Vec2, _a3_obj, 6u);
-	_a3_obj->f_x = l5;
-	_a3_obj->f_y = l6;
-	l1 = _a3_obj;
-	VADER_NEW(snippet$Box2, _a4_obj, 8u);
-	_a4_obj->f_origin = l0;
-	_a4_obj->f_extent = l1;
-	l0 = _a4_obj;
+	VADER_NEW(l1, snippet$Vec2, 6u, new->f_x = l5, new->f_y = l6);
+	VADER_NEW(l0, snippet$Box2, 8u, new->f_origin = l0, new->f_extent = l1);
 	l5 = (float) (double) 1.0;
 	l1 = vader_host_snippet$box2_grow(l0, l5);
 	t5 = VADER_FIELD(snippet$Vec2, VADER_FIELD(snippet$Box2, l1, origin), x);
@@ -1209,8 +1196,8 @@ static int32_t snippet$main(void) {
 	l10 = std_core$f32$Display$to_string(t5);
 	t1 = concat_8(12u, l7, 4u, l8, 13u, l9, 4u, l10);
 	std_console$println__string(t1);
-	vader_array_t* _a5_arr = vader_array_new(18u, 0u, VADER_ARRAY_KIND_REF, 8u);
-	l1 = _a5_arr;
+	vader_array_t* _a0_arr = vader_array_new(18u, 0u, VADER_ARRAY_KIND_REF, 8u);
+	l1 = _a0_arr;
 	i = 0;
 	while (i < 200000) {
 		t0 = vader_div_i32(i, 1000);
@@ -1229,9 +1216,9 @@ static int32_t snippet$main(void) {
 	l2 = vader_array_length(l0);
 	l3 = 0;
 	while (l3 < l2) {
-		VADER_ARRAY_BIND(_a6_slotarr, l0)
-		VADER_ARRAY_CHECK_INDEX(_a6_slotarr, l3)
-		t2 = vader_array_ref_load_obj(_a6_slotarr->buf, VADER_ARRAY_AT(_a6_slotarr, l3));
+		VADER_ARRAY_BIND(_a1_slotarr, l0)
+		VADER_ARRAY_CHECK_INDEX(_a1_slotarr, l3)
+		t2 = vader_array_ref_load_obj(_a1_slotarr->buf, VADER_ARRAY_AT(_a1_slotarr, l3));
 		t5 = vader_host_snippet$box2_area(t2);
 		l14 = (double) (float) t5;
 		total = total + l14;

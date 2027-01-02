@@ -252,14 +252,12 @@ static void* snippet$adder(int32_t k) {
 	l2 = std_core$write_int(l1, l2, l3);
 	t0 = std_core$finish_buffer(l1, l2);
 	std_console$println__string(t0);
-	VADER_NEW(__lambda_env_snippet_1, _a0_obj, 9u);
-	_a0_obj->f_cap_0 = k;
-	t1 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 6u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_snippet_0;
-	_a1_closure->env = t1;
-	t1 = _a1_closure;
+	VADER_NEW(t1, __lambda_env_snippet_1, 9u, new->f_cap_0 = k);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 6u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_snippet_0;
+	_a0_closure->env = t1;
+	t1 = _a0_closure;
 	VADER_GC_RETURN(void*, t1);
 }
 
@@ -277,14 +275,12 @@ static void* snippet$above(int32_t k) {
 	l2 = std_core$write_int(l1, l2, l3);
 	t0 = std_core$finish_buffer(l1, l2);
 	std_console$println__string(t0);
-	VADER_NEW(__lambda_env_snippet_3, _a0_obj, 10u);
-	_a0_obj->f_cap_0 = k;
-	t1 = _a0_obj;
-	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 7u);
-	_a1_closure->code = (void*) &vader_fn_lift___lambda_snippet_2;
-	_a1_closure->env = t1;
-	t1 = _a1_closure;
+	VADER_NEW(t1, __lambda_env_snippet_3, 10u, new->f_cap_0 = k);
+	vader_fn_t* _a0_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
+	vader_obj_header_init(_a0_closure, 7u);
+	_a0_closure->code = (void*) &vader_fn_lift___lambda_snippet_2;
+	_a0_closure->env = t1;
+	t1 = _a0_closure;
 	VADER_GC_RETURN(void*, t1);
 }
 
@@ -619,13 +615,12 @@ static int32_t snippet$main(void) {
 	}
 	l11 = snippet$bound(17u, 0);
 	l15 = snippet$bound(18u, 2);
-	VADER_NEW(std_core$Range__i32, _a29_obj, 11u);
-	_a29_obj->f_start = l11;
-	_a29_obj->f_end = l15;
-	_a29_obj->f_inclusive = false;
-	_a29_obj->f_done = false;
-	_a29_obj->f_cursor = l11;
-	l0 = _a29_obj;
+	VADER_NEW(l0, std_core$Range__i32, 11u,
+		new->f_start = l11,
+		new->f_end = l15,
+		new->f_inclusive = false,
+		new->f_done = false,
+		new->f_cursor = l11);
 	for (;;) {
 		l10 = std_core$Range$Iterator$next__i32(l0);
 		if (l10.tag != 13u) {

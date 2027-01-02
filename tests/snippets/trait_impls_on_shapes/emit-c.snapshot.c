@@ -344,32 +344,17 @@ static int32_t snippet$main(void) {
 	vader_string_t t1 = 0;
 	void* gc_roots[9] = { &int_or_bool, &string_or_bool, &l0, &l1, &blocks, &a, &b, &t0, &t1 };
 	VADER_GC_ENTER(.nrefs = 2u, .nraw = 6u, .natoms = 1u);
-	VADER_NEW(__Tuple_i32_i32_3103e027, _a0_obj, 2u);
-	_a0_obj->f__0 = 4;
-	_a0_obj->f__1 = 1;
-	l0 = _a0_obj;
-	VADER_NEW(__Tuple_string_i32_4ccf6d4f, _a1_obj, 5u);
-	_a1_obj->f__0 = 12u;
-	_a1_obj->f__1 = 2;
-	l1 = _a1_obj;
-	VADER_NEW(__Tuple_i32_i32_3103e027, _a2_obj, 2u);
-	_a2_obj->f__0 = 7;
-	_a2_obj->f__1 = 3;
-	blocks = _a2_obj;
-	VADER_NEW(snippet_mod__a$Point, _a3_obj, 12u);
-	_a3_obj->f_x = 4;
-	t0 = _a3_obj;
-	VADER_NEW(__Tuple_Struct_snippet_mod_a_Point_i32_cd8ba072, _a4_obj, 11u);
-	_a4_obj->f__0 = t0;
-	_a4_obj->f__1 = 1;
-	a = _a4_obj;
-	VADER_NEW(snippet_mod__b$Point, _a5_obj, 14u);
-	_a5_obj->f_label = 13u;
-	t0 = _a5_obj;
-	VADER_NEW(__Tuple_Struct_snippet_mod_b_Point_i32_c9416dd8, _a6_obj, 13u);
-	_a6_obj->f__0 = t0;
-	_a6_obj->f__1 = 2;
-	b = _a6_obj;
+	VADER_NEW(l0, __Tuple_i32_i32_3103e027, 2u, new->f__0 = 4, new->f__1 = 1);
+	VADER_NEW(l1, __Tuple_string_i32_4ccf6d4f, 5u, new->f__0 = 12u, new->f__1 = 2);
+	VADER_NEW(blocks, __Tuple_i32_i32_3103e027, 2u, new->f__0 = 7, new->f__1 = 3);
+	VADER_NEW(t0, snippet_mod__a$Point, 12u, new->f_x = 4);
+	VADER_NEW(a, __Tuple_Struct_snippet_mod_a_Point_i32_cd8ba072, 11u,
+		new->f__0 = t0,
+		new->f__1 = 1);
+	VADER_NEW(t0, snippet_mod__b$Point, 14u, new->f_label = 13u);
+	VADER_NEW(b, __Tuple_Struct_snippet_mod_b_Point_i32_c9416dd8, 13u,
+		new->f__0 = t0,
+		new->f__1 = 2);
 	t1 = snippet$_i32__i32_$Shout$shout(l0);
 	std_console$println__string(t1);
 	t1 = snippet$_string__i32_$Shout$shout(l1);

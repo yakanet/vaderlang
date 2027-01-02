@@ -982,9 +982,7 @@ static void snippet$impl_of_imported_trait(void) {
 	vader_string_t t1 = 0;
 	void* gc_roots[3] = { &fa, &l1, &t1 };
 	VADER_GC_ENTER(.nraw = 2u, .natoms = 1u);
-	VADER_NEW(snippet$Foo, _a0_obj, 2u);
-	_a0_obj->f_x = 7;
-	fa = _a0_obj;
+	VADER_NEW(fa, snippet$Foo, 2u, new->f_x = 7);
 	l1 = vader_buffer_new((size_t) 20);
 	l2 = 0;
 	t0 = snippet$Foo$snippet_score$Scored$score(fa);
@@ -1010,9 +1008,7 @@ static void snippet$into_across_modules(void) {
 	double t3, t4;
 	void* gc_roots[3] = { &m, &l1, &t2 };
 	VADER_GC_ENTER(.nraw = 2u, .natoms = 1u);
-	VADER_NEW(snippet_measures$Meters, _a0_obj, 24u);
-	_a0_obj->f_v = 41;
-	m = _a0_obj;
+	VADER_NEW(m, snippet_measures$Meters, 24u, new->f_v = 41);
 	l1 = vader_buffer_new((size_t) 20);
 	l2 = 0;
 	t0 = snippet_measures$Meters$std_core$Into$into(m);
@@ -1043,9 +1039,7 @@ static void snippet$into_between_same_named_types(void) {
 	vader_string_t t2 = 0;
 	void* gc_roots[4] = { &f, &l1, &t0, &t2 };
 	VADER_GC_ENTER(.nraw = 3u, .natoms = 1u);
-	VADER_NEW(snippet_feet$Length, _a0_obj, 23u);
-	_a0_obj->f_feet = 2;
-	f = _a0_obj;
+	VADER_NEW(f, snippet_feet$Length, 23u, new->f_feet = 2);
 	l1 = vader_buffer_new((size_t) 20);
 	l2 = 0;
 	t0 = snippet_feet$Length$std_core$Into$into(f);
@@ -1065,9 +1059,7 @@ static void* snippet$Tile$snippet_makers$Maker$info(void* self) {
 	void* t0 = NULL;
 	void* gc_roots[2] = { &self, &t0 };
 	VADER_GC_ENTER(.nraw = 2u);
-	VADER_NEW(snippet_makers$Info, _a0_obj, 6u);
-	_a0_obj->f_label = 1u;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet_makers$Info, 6u, new->f_label = 1u);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -1079,9 +1071,7 @@ static void* snippet$Circle$snippet_makers$Maker$info(void* self) {
 	void* t0 = NULL;
 	void* gc_roots[2] = { &self, &t0 };
 	VADER_GC_ENTER(.nraw = 2u);
-	VADER_NEW(snippet_makers$Info, _a0_obj, 6u);
-	_a0_obj->f_label = 3u;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet_makers$Info, 6u, new->f_label = 3u);
 	VADER_GC_RETURN(void*, t0);
 }
 
@@ -1180,9 +1170,7 @@ static void snippet$impl_of_a_namespaced_trait(void) {
 	vader_string_t t2 = 0;
 	void* gc_roots[6] = { &l0, &l1, &t1, &l4, &l7, &t2 };
 	VADER_GC_ENTER(.nraw = 3u, .natoms = 3u);
-	VADER_NEW(snippet$Crate, _a0_obj, 9u);
-	_a0_obj->f_n = 7;
-	l0 = _a0_obj;
+	VADER_NEW(l0, snippet$Crate, 9u, new->f_n = 7);
 	l1 = vader_buffer_new((size_t) 41);
 	l2 = 0;
 	t0 = snippet$Crate$snippet_sizes$Sized$size(l0);
@@ -1193,18 +1181,14 @@ static void snippet$impl_of_a_namespaced_trait(void) {
 	l3 = (int64_t) (int32_t) t0;
 	l2 = std_core$write_int(l1, l2, l3);
 	l4 = std_core$finish_buffer(l1, l2);
-	VADER_NEW(snippet_sizes$Unit, _a1_obj, 10u);
-	_a1_obj->f_symbol = 5u;
-	l1 = _a1_obj;
+	VADER_NEW(l1, snippet_sizes$Unit, 10u, new->f_symbol = 5u);
 	l7 = snippet$Crate$snippet_sizes$Labelled$label(l0, l1);
 	l5 = snippet$Crate$snippet_sizes$Scaled$scale(l0, 3);
-	VADER_NEW(snippet$Crate, _a2_obj, 9u);
-	_a2_obj->f_n = 1;
-	l1 = _a2_obj;
-	vader_array_t* _a3_arr = vader_array_new(25u, 2u, VADER_ARRAY_KIND_REF, 9u);
-	VADER_ARRAY_SLOT(void*, _a3_arr, 1u) = l1;
-	VADER_ARRAY_SLOT(void*, _a3_arr, 0u) = l0;
-	t1 = _a3_arr;
+	VADER_NEW(l1, snippet$Crate, 9u, new->f_n = 1);
+	vader_array_t* _a0_arr = vader_array_new(25u, 2u, VADER_ARRAY_KIND_REF, 9u);
+	VADER_ARRAY_SLOT(void*, _a0_arr, 1u) = l1;
+	VADER_ARRAY_SLOT(void*, _a0_arr, 0u) = l0;
+	t1 = _a0_arr;
 	l6 = snippet_sizes$total__snippet_Crate(t1);
 	l2 = (int64_t) vader_string_byte_len(l4);
 	l3 = (int64_t) vader_string_byte_len(l7);
@@ -1249,9 +1233,7 @@ static void* snippet$Square$snippet_shapes$Shape$unit(void* self) {
 	void* gc_roots[2] = { &self, &t1 };
 	VADER_GC_ENTER(.nraw = 2u);
 	t0 = snippet$Square$snippet_shapes$Shape$area(self);
-	VADER_NEW(snippet_units$Factor, _a0_obj, 12u);
-	_a0_obj->f_n = t0;
-	t1 = _a0_obj;
+	VADER_NEW(t1, snippet_units$Factor, 12u, new->f_n = t0);
 	VADER_GC_RETURN(void*, t1);
 }
 
@@ -1272,9 +1254,7 @@ static void snippet$trait_default_signature_in_its_module(void) {
 	vader_string_t t1 = 0;
 	void* gc_roots[4] = { &l0, &u, &l2, &t1 };
 	VADER_GC_ENTER(.nraw = 3u, .natoms = 1u);
-	VADER_NEW(snippet$Square, _a0_obj, 11u);
-	_a0_obj->f_side = 3;
-	l0 = _a0_obj;
+	VADER_NEW(l0, snippet$Square, 11u, new->f_side = 3);
 	u = snippet$Square$snippet_shapes$Shape$unit(l0);
 	l2 = vader_buffer_new((size_t) 25);
 	l3 = 0;
@@ -1333,9 +1313,7 @@ static void snippet$two_traits_of_one_name(void) {
 	vader_string_t t0 = 0;
 	void* gc_roots[2] = { &p, &t0 };
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 1u);
-	VADER_NEW(snippet$Point, _a0_obj, 13u);
-	_a0_obj->f_x = 1;
-	p = _a0_obj;
+	VADER_NEW(p, snippet$Point, 13u, new->f_x = 1);
 	t0 = snippet$show_a(vader_ref_box(p));
 	std_console$println__string(t0);
 	t0 = snippet$show_b(vader_ref_box(p));
@@ -2089,9 +2067,7 @@ static void* snippet_feet$Length$std_core$Into$into(void* self) {
 	VADER_GC_ENTER(.nraw = 2u);
 	t0 = VADER_FIELD(snippet_feet$Length, self, feet);
 	t1 = vader_chk_add(i32, t0, 40);
-	VADER_NEW(snippet_metres$Length, _a0_obj, 4u);
-	_a0_obj->f_metres = t1;
-	t2 = _a0_obj;
+	VADER_NEW(t2, snippet_metres$Length, 4u, new->f_metres = t1);
 	VADER_GC_RETURN(void*, t2);
 }
 

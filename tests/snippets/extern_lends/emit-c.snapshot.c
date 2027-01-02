@@ -1388,10 +1388,7 @@ static void snippet$extern_lend_across_callback(void) {
 	l5 = std_core$write_bool(l0, l5, ok);
 	t1 = std_core$finish_buffer(l0, l5);
 	std_console$println__string(t1);
-	VADER_NEW(snippet$Div, _a2_obj, 18u);
-	_a2_obj->f_quot = 1;
-	_a2_obj->f_rem = 2;
-	l0 = _a2_obj;
+	VADER_NEW(l0, snippet$Div, 18u, new->f_quot = 1, new->f_rem = 2);
 	vader_host_snippet$lend_fill_div(l0);
 	l6 = vader_buffer_new((size_t) 73);
 	l5 = 0;

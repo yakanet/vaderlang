@@ -177,12 +177,11 @@ static vader_box_t snippet$Deck$std_core$Into$into(void* self) {
 	void* t0 = NULL;
 	void* gc_roots[2] = { &self, &t0 };
 	VADER_GC_ENTER(.nraw = 2u);
-	VADER_NEW(snippet$__gen_state_snippet_0, _a0_obj, 7u);
-	_a0_obj->f_s0 = self;
-	_a0_obj->f_s1 = 0;
-	_a0_obj->f_s2 = 0;
-	_a0_obj->f_state = 5;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$__gen_state_snippet_0, 7u,
+		new->f_s0 = self,
+		new->f_s1 = 0,
+		new->f_s2 = 0,
+		new->f_state = 5);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 
@@ -238,9 +237,7 @@ static int32_t snippet$main(void) {
 	uint32_t t3;
 	void* gc_roots[2] = { &t1, &t0 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 1u);
-	VADER_NEW(snippet$Deck, _a0_obj, 2u);
-	_a0_obj->f_n = 4;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$Deck, 2u, new->f_n = 4);
 	t1 = snippet$Deck$std_core$Into$into(t0);
 	t2 = snippet$total(t1);
 	std_console$println__i32(t2);
@@ -407,15 +404,14 @@ static vader_box_t std_core$string$Into$into(vader_string_t self) {
 	void* gc_roots[3] = { &l1, &t0, &self };
 	VADER_GC_ENTER(.nraw = 2u, .natoms = 1u);
 	l1 = vader_box_obj(0u, NULL).payload.obj;
-	VADER_NEW(std_core$__gen_state_std_core_0, _a0_obj, 14u);
-	_a0_obj->f_s0 = self;
-	_a0_obj->f_s1 = 0;
-	_a0_obj->f_s2 = (uint8_t) 0;
-	_a0_obj->f_s3 = l1;
-	_a0_obj->f_s4 = (uint32_t) 0;
-	_a0_obj->f_s5 = 0;
-	_a0_obj->f_state = 11;
-	t0 = _a0_obj;
+	VADER_NEW(t0, std_core$__gen_state_std_core_0, 14u,
+		new->f_s0 = self,
+		new->f_s1 = 0,
+		new->f_s2 = (uint8_t) 0,
+		new->f_s3 = l1,
+		new->f_s4 = (uint32_t) 0,
+		new->f_s5 = 0,
+		new->f_state = 11);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 
@@ -501,10 +497,9 @@ static vader_box_t std_core$__gen_state_std_core_0$Iterator$next(void* self) {
 						l10 = VADER_FIELD(std_core$__gen_state_std_core_0, self, s1);
 						std_core$decode_tail(l8, l9, l10, &t3, &t2);
 						l20 = t2;
-						VADER_NEW(__Tuple_u32_i64_8946832a, _a0_obj, 20u);
-						_a0_obj->f__0 = t3;
-						_a0_obj->f__1 = l20;
-						l11 = _a0_obj;
+						VADER_NEW(l11, __Tuple_u32_i64_8946832a, 20u,
+							new->f__0 = t3,
+							new->f__1 = l20);
 						VADER_SATB_REF((vader_struct_std_core$__gen_state_std_core_0_t*) self, VADER_FIELD(std_core$__gen_state_std_core_0, self, s3));
 						VADER_FIELD(std_core$__gen_state_std_core_0, self, s3) = l11;
 						VADER_WRITE_BARRIER((vader_struct_std_core$__gen_state_std_core_0_t*) self);
@@ -534,8 +529,8 @@ static vader_box_t std_core$__gen_state_std_core_0$Iterator$next(void* self) {
 						if (l1 != 11) {
 							VADER_FIELD(std_core$__gen_state_std_core_0, self, state) = -1;
 							t4 = (void*) &vader_data_0;
-							VADER_ARRAY_BIND(_a1_slotarr, t4)
-							t4 = vader_array_ref_load_obj(_a1_slotarr->buf, VADER_ARRAY_AT(_a1_slotarr, 0));
+							VADER_ARRAY_BIND(_a0_slotarr, t4)
+							t4 = vader_array_ref_load_obj(_a0_slotarr->buf, VADER_ARRAY_AT(_a0_slotarr, 0));
 							VADER_GC_RETURN(vader_box_t, vader_ref_box(t4));
 						}
 						VADER_FIELD(std_core$__gen_state_std_core_0, self, s1) = 0;

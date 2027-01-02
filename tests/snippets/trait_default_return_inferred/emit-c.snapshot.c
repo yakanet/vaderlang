@@ -185,9 +185,7 @@ static int32_t snippet$main(void) {
 	vader_box_t t3 = vader_box_null();
 	void* gc_roots[6] = { &t3, &l0, &l2, &t2, &l5, &t0 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 3u, .natoms = 2u);
-	VADER_NEW(snippet$Square, _a0_obj, 2u);
-	_a0_obj->f_side = 3;
-	l0 = _a0_obj;
+	VADER_NEW(l0, snippet$Square, 2u, new->f_side = 3);
 	l1 = snippet$Square$Shape$twice(l0);
 	l2 = vader_buffer_new((size_t) 27);
 	l3 = 0;
@@ -250,9 +248,7 @@ static int32_t snippet$main(void) {
 	l3 = std_core$write_int(l2, l3, l4);
 	t0 = std_core$finish_buffer(l2, l3);
 	std_console$println__string(t0);
-	VADER_NEW(snippet$Strip, _a1_obj, 5u);
-	_a1_obj->f_length = 4;
-	t2 = _a1_obj;
+	VADER_NEW(t2, snippet$Strip, 5u, new->f_length = 4);
 	l1 = snippet$Strip$Shape$twice(t2);
 	l0 = vader_buffer_new((size_t) 29);
 	l3 = 0;

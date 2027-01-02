@@ -184,9 +184,7 @@ static vader_box_t snippet$count(void) {
 	void* t0 = NULL;
 	void* gc_roots[1] = { &t0 };
 	VADER_GC_ENTER(.nraw = 1u);
-	VADER_NEW(snippet$$genstate_count, _a0_obj, 7u);
-	_a0_obj->f_state = 2;
-	t0 = _a0_obj;
+	VADER_NEW(t0, snippet$$genstate_count, 7u, new->f_state = 2);
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 
@@ -200,9 +198,7 @@ static int32_t snippet$main(void) {
 	int32_t t1;
 	void* gc_roots[5] = { &l1, &l6, &l0, &l3, &t0 };
 	VADER_GC_ENTER(.nrefs = 2u, .nraw = 2u, .natoms = 1u);
-	VADER_NEW(snippet$__genstate_count, _a0_obj, 2u);
-	_a0_obj->f_i = 0;
-	l0 = _a0_obj;
+	VADER_NEW(l0, snippet$__genstate_count, 2u, new->f_i = 0);
 	for (;;) {
 		l1 = snippet$__genstate_count$std_core$Iterator$next(l0);
 		if (l1.tag != 5u) {
@@ -220,11 +216,9 @@ static int32_t snippet$main(void) {
 		break;
 	}
 	std_console$println__string(0u);
-	VADER_NEW(snippet$__genstate_count, _a1_obj, 2u);
-	_a1_obj->f_i = 0;
-	l0 = _a1_obj;
-	vader_array_t* _a2_arr = vader_array_new(11u, 0u, VADER_ARRAY_KIND_I32, 4u);
-	l3 = _a2_arr;
+	VADER_NEW(l0, snippet$__genstate_count, 2u, new->f_i = 0);
+	vader_array_t* _a0_arr = vader_array_new(11u, 0u, VADER_ARRAY_KIND_I32, 4u);
+	l3 = _a0_arr;
 	for (;;) {
 		l1 = snippet$__genstate_count$std_core$Iterator$next(l0);
 		if (l1.tag != 5u) {

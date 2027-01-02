@@ -878,9 +878,7 @@ static void* snippet$Money$std_core$Add$add(void* self, void* other) {
 	l2 = VADER_FIELD(snippet$Money, self, cents);
 	l3 = VADER_FIELD(snippet$Money, other, cents);
 	t0 = vader_chk_add(i64, l2, l3);
-	VADER_NEW(snippet$Money, _a0_obj, 2u);
-	_a0_obj->f_cents = t0;
-	t1 = _a0_obj;
+	VADER_NEW(t1, snippet$Money, 2u, new->f_cents = t0);
 	VADER_GC_RETURN(void*, t1);
 }
 
@@ -893,9 +891,7 @@ static void* snippet$Points$std_core$Add$add(void* self, void* other) {
 	l2 = VADER_FIELD(snippet$Points, self, n);
 	l3 = VADER_FIELD(snippet$Points, other, n);
 	t0 = vader_chk_add(i32, l2, l3);
-	VADER_NEW(snippet$Points, _a0_obj, 3u);
-	_a0_obj->f_n = t0;
-	t1 = _a0_obj;
+	VADER_NEW(t1, snippet$Points, 3u, new->f_n = t0);
 	VADER_GC_RETURN(void*, t1);
 }
 
@@ -908,9 +904,7 @@ static void* snippet$Grams$std_core$Add$add(void* self, void* other) {
 	l2 = VADER_FIELD(snippet$Grams, self, g);
 	l3 = VADER_FIELD(snippet$Grams, other, g);
 	t0 = vader_chk_add(i32, l2, l3);
-	VADER_NEW(snippet$Grams, _a0_obj, 4u);
-	_a0_obj->f_g = t0;
-	t1 = _a0_obj;
+	VADER_NEW(t1, snippet$Grams, 4u, new->f_g = t0);
 	VADER_GC_RETURN(void*, t1);
 }
 
@@ -952,15 +946,11 @@ static int32_t snippet$main(void) {
 	l3 = std_core$write_string_at(l4, l3, l2);
 	t1 = std_core$finish_buffer(l4, l3);
 	std_console$println__string(t1);
-	VADER_NEW(snippet$Money, _a0_obj, 2u);
-	_a0_obj->f_cents = 7;
-	l4 = _a0_obj;
+	VADER_NEW(l4, snippet$Money, 2u, new->f_cents = 7);
 	l6 = vader_buffer_new((size_t) 55);
 	l3 = 0;
 	l3 = std_core$write_string_at(l6, l3, 3u);
-	VADER_NEW(snippet$Money, _a1_obj, 2u);
-	_a1_obj->f_cents = 3;
-	t2 = _a1_obj;
+	VADER_NEW(t2, snippet$Money, 2u, new->f_cents = 3);
 	t3 = snippet$twice__snippet_Money(t2);
 	l5 = VADER_FIELD(snippet$Money, t3, cents);
 	l3 = std_core$write_int(l6, l3, l5);
@@ -973,9 +963,7 @@ static int32_t snippet$main(void) {
 	l4 = vader_buffer_new((size_t) 34);
 	l3 = 0;
 	l3 = std_core$write_string_at(l4, l3, 4u);
-	VADER_NEW(snippet$Points, _a2_obj, 3u);
-	_a2_obj->f_n = 4;
-	t2 = _a2_obj;
+	VADER_NEW(t2, snippet$Points, 3u, new->f_n = 4);
 	t3 = snippet$twice__snippet_Points(t2);
 	t4 = VADER_FIELD(snippet$Points, t3, n);
 	l5 = (int64_t) (int32_t) t4;
@@ -985,9 +973,7 @@ static int32_t snippet$main(void) {
 	l4 = vader_buffer_new((size_t) 31);
 	l3 = 0;
 	l3 = std_core$write_string_at(l4, l3, 5u);
-	VADER_NEW(snippet$Grams, _a3_obj, 4u);
-	_a3_obj->f_g = 6;
-	t2 = _a3_obj;
+	VADER_NEW(t2, snippet$Grams, 4u, new->f_g = 6);
 	t3 = snippet$twice__snippet_Grams(t2);
 	t4 = VADER_FIELD(snippet$Grams, t3, g);
 	l5 = (int64_t) (int32_t) t4;
@@ -997,9 +983,7 @@ static int32_t snippet$main(void) {
 	l4 = vader_buffer_new((size_t) 35);
 	l3 = 0;
 	l3 = std_core$write_string_at(l4, l3, 6u);
-	VADER_NEW(snippet$Points, _a4_obj, 3u);
-	_a4_obj->f_n = 5;
-	t2 = _a4_obj;
+	VADER_NEW(t2, snippet$Points, 3u, new->f_n = 5);
 	t3 = snippet$relay__AnyObject(t2);
 	t4 = VADER_FIELD(snippet$Points, t3, n);
 	l5 = (int64_t) (int32_t) t4;
@@ -1009,16 +993,12 @@ static int32_t snippet$main(void) {
 	l4 = vader_buffer_new((size_t) 27);
 	l3 = 0;
 	l3 = std_core$write_string_at(l4, l3, 7u);
-	VADER_NEW(snippet$Money, _a5_obj, 2u);
-	_a5_obj->f_cents = 1;
-	l6 = _a5_obj;
-	VADER_NEW(snippet$Money, _a6_obj, 2u);
-	_a6_obj->f_cents = 2;
-	l7 = _a6_obj;
-	vader_array_t* _a7_arr = vader_array_new(7u, 2u, VADER_ARRAY_KIND_REF, 2u);
-	VADER_ARRAY_SLOT(void*, _a7_arr, 1u) = l7;
-	VADER_ARRAY_SLOT(void*, _a7_arr, 0u) = l6;
-	t2 = _a7_arr;
+	VADER_NEW(l6, snippet$Money, 2u, new->f_cents = 1);
+	VADER_NEW(l7, snippet$Money, 2u, new->f_cents = 2);
+	vader_array_t* _a0_arr = vader_array_new(7u, 2u, VADER_ARRAY_KIND_REF, 2u);
+	VADER_ARRAY_SLOT(void*, _a0_arr, 1u) = l7;
+	VADER_ARRAY_SLOT(void*, _a0_arr, 0u) = l6;
+	t2 = _a0_arr;
 	l5 = snippet$both__snippet_Money__(t2);
 	l3 = std_core$write_int(l4, l3, l5);
 	t1 = std_core$finish_buffer(l4, l3);
@@ -1026,9 +1006,7 @@ static int32_t snippet$main(void) {
 	l4 = vader_buffer_new((size_t) 34);
 	l3 = 0;
 	l3 = std_core$write_string_at(l4, l3, 8u);
-	VADER_NEW(snippet$Cfg, _a8_obj, 5u);
-	_a8_obj->f_n = 1;
-	t2 = _a8_obj;
+	VADER_NEW(t2, snippet$Cfg, 5u, new->f_n = 1);
 	t4 = snippet$feed__snippet_Cfg(t2);
 	l5 = (int64_t) (int32_t) t4;
 	l3 = std_core$write_int(l4, l3, l5);

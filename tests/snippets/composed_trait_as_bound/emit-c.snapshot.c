@@ -204,23 +204,17 @@ static int32_t snippet$main(void) {
 	int32_t t2;
 	void* gc_roots[5] = { &b, &l0, &l1, &t1, &t0 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 3u, .natoms = 1u);
-	VADER_NEW(snippet$Pen, _a0_obj, 2u);
-	_a0_obj->f_cost = 3;
-	l0 = _a0_obj;
+	VADER_NEW(l0, snippet$Pen, 2u, new->f_cost = 3);
 	t0 = snippet_shop$tag_of__snippet_Pen(l0);
 	std_console$println__string(t0);
-	VADER_NEW(snippet$Pen, _a1_obj, 2u);
-	_a1_obj->f_cost = 4;
-	l1 = _a1_obj;
+	VADER_NEW(l1, snippet$Pen, 2u, new->f_cost = 4);
 	t0 = snippet$compare__snippet_Pen(l0, l1);
 	std_console$println__string(t0);
 	t0 = snippet$measure__snippet_Pen(l0);
 	std_console$println__string(t0);
 	l1 = vader_buffer_new((size_t) 20);
 	l2 = 0;
-	VADER_NEW(snippet$Crate__AnyObject, _a2_obj, 7u);
-	_a2_obj->f_held = l0;
-	t1 = _a2_obj;
+	VADER_NEW(t1, snippet$Crate__AnyObject, 7u, new->f_held = l0);
 	t2 = snippet$Crate$snippet_shop$Priced$price__AnyObject(t1);
 	l3 = (int64_t) (int32_t) t2;
 	l2 = std_core$write_int(l1, l2, l3);
@@ -228,20 +222,20 @@ static int32_t snippet$main(void) {
 	std_console$println__string(t0);
 	t0 = snippet$Pen$Stocked$label(l0);
 	std_console$println__string(t0);
-	vader_array_t* _a3_arr = vader_array_new(8u, 2u, VADER_ARRAY_KIND_I32, 3u);
-	VADER_ARRAY_SLOT(int32_t, _a3_arr, 1u) = (int32_t) 20;
-	VADER_ARRAY_SLOT(int32_t, _a3_arr, 0u) = (int32_t) 10;
-	l1 = _a3_arr;
-	vader_array_t* _a4_arr = vader_array_new(15u, 2u, VADER_ARRAY_KIND_BOXED, 9u);
-	vader_array_box_slots(_a4_arr->buf)[VADER_ARRAY_AT(_a4_arr, 1u)] = vader_ref_box(l1);
-	vader_array_box_slots(_a4_arr->buf)[VADER_ARRAY_AT(_a4_arr, 0u)] = vader_ref_box(l0);
-	l0 = _a4_arr;
+	vader_array_t* _a0_arr = vader_array_new(8u, 2u, VADER_ARRAY_KIND_I32, 3u);
+	VADER_ARRAY_SLOT(int32_t, _a0_arr, 1u) = (int32_t) 20;
+	VADER_ARRAY_SLOT(int32_t, _a0_arr, 0u) = (int32_t) 10;
+	l1 = _a0_arr;
+	vader_array_t* _a1_arr = vader_array_new(15u, 2u, VADER_ARRAY_KIND_BOXED, 9u);
+	vader_array_box_slots(_a1_arr->buf)[VADER_ARRAY_AT(_a1_arr, 1u)] = vader_ref_box(l1);
+	vader_array_box_slots(_a1_arr->buf)[VADER_ARRAY_AT(_a1_arr, 0u)] = vader_ref_box(l0);
+	l0 = _a1_arr;
 	l2 = vader_array_length(l0);
 	l3 = 0;
 	while (l3 < l2) {
-		VADER_ARRAY_BIND(_a5_slotarr, l0)
-		VADER_ARRAY_CHECK_INDEX(_a5_slotarr, l3)
-		b = vader_array_ref_load_box(_a5_slotarr->buf, VADER_ARRAY_AT(_a5_slotarr, l3));
+		VADER_ARRAY_BIND(_a2_slotarr, l0)
+		VADER_ARRAY_CHECK_INDEX(_a2_slotarr, l3)
+		b = vader_array_ref_load_box(_a2_slotarr->buf, VADER_ARRAY_AT(_a2_slotarr, l3));
 		l1 = vader_buffer_new((size_t) 20);
 		l5 = 0;
 		t2 = snippet$unit_price__snippet_Boxed(b);

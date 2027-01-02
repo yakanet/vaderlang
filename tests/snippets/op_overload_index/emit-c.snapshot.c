@@ -193,10 +193,7 @@ static int32_t snippet$main(void) {
 	l0 = _a0_arr;
 	vader_array_t* _a1_arr = vader_array_new(8u, 0u, VADER_ARRAY_KIND_I32, 4u);
 	l1 = _a1_arr;
-	VADER_NEW(snippet$Cell, _a2_obj, 2u);
-	_a2_obj->f_keys = l0;
-	_a2_obj->f_vals = l1;
-	l0 = _a2_obj;
+	VADER_NEW(l0, snippet$Cell, 2u, new->f_keys = l0, new->f_vals = l1);
 	snippet$Cell$std_core$IndexSet$set_at(l0, 1u, 10);
 	snippet$Cell$std_core$IndexSet$set_at(l0, 2u, 20);
 	snippet$Cell$std_core$IndexSet$set_at(l0, 1u, 100);

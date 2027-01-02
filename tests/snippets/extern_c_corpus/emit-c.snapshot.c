@@ -368,10 +368,7 @@ static void* snippet$make_name(int32_t key) {
 		copied = vader_host___c_string_at(t1);
 		t0 = (void*) (intptr_t) written.payload.i;
 		vader_host_snippet$release(t0);
-		VADER_NEW(__Tuple_i32_string_d0b3dcb6, _a2_obj, 9u);
-		_a2_obj->f__0 = returned;
-		_a2_obj->f__1 = copied;
-		t2 = _a2_obj;
+		VADER_NEW(t2, __Tuple_i32_string_d0b3dcb6, 9u, new->f__0 = returned, new->f__1 = copied);
 		VADER_GC_RETURN(void*, t2);
 	}
 	vader_host_std_core$Runtime$panic(5u);
