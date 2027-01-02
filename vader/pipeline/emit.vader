@@ -80,7 +80,7 @@ REFUSE_DISCARDED_QUALIFIERS :: "-Werror=discarded-qualifiers"
 /// argument its prototype does not take. An unrecognised compiler gets the
 /// spellings clang and GCC both know.
 ///
-/// @param flavour  the toolchain (`cc_flavour`).
+/// @param flavour  the toolchain (`probe_cc`).
 header_check_flags :: fn(flavour: CcFlavour) -> string[] = match flavour {
     .Gcc              -> [
         REFUSE_IMPLICIT_DECLARATIONS,
@@ -102,20 +102,40 @@ export CcFlavour :: enum(u8) {
     Unknown
 }
 
-/// Probe `cc --version`, once per build.
-///
-/// Order matters: a clang banner does not say "gcc", but a GCC one may be
-/// spelled `cc (GCC) 14.2.0`, so clang is tested first and the GCC test is
-/// case-insensitive.
-///
-/// @param cc  the C compiler this build invokes.
-/// @return    the toolchain family, `Unknown` when the probe fails.
-cc_flavour :: fn(cc: string) -> CcFlavour {
-    r :: spawn([cc, "--version"]) else return .Unknown
-    if r.exit != 0 {
-        return .Unknown
+// The C compiler a build invokes, as `probe_cc` found it.
+CCompiler :: struct {
+    // What is spawned.
+    program: string
+    flavour: CcFlavour
+    // What it prints for `--version`, empty when the probe failed.
+    version: string
+}
+
+// Probe `cc --version`, once per build: an `Unknown` toolchain when that fails.
+probe_cc :: fn(cc: string) -> CCompiler {
+    version :: version_of(cc)
+    return CCompiler {
+        .program = cc,
+        .flavour = flavour_of(version),
+        .version,
     }
-    banner :: r.stdout.to_lower()
+}
+
+version_of :: fn(cc: string) -> string {
+    printed :: spawn([cc, "--version"]) else return ""
+    if printed.exit != 0 {
+        return ""
+    }
+    return printed.stdout
+}
+
+// The toolchain that prints `version`.
+//
+// Order matters: a clang banner does not say "gcc", but a GCC one may be
+// spelled `cc (GCC) 14.2.0`, so clang is tested first and the GCC test is
+// case-insensitive.
+flavour_of :: fn(version: string) -> CcFlavour {
+    banner :: version.to_lower()
     if "clang" in banner {
         return .Clang
     }
@@ -407,35 +427,32 @@ export push_include_flags :: fn(argv: string[*], rt: string, quote_dir: string) 
 
 /// Assemble the `cc` command line for a native link.
 ///
-/// Opt flags, includes (`push_include_flags`), the emitted unit, the runtime
-/// unit, user `ldflags`, then `-o <out>` and the flags of `os`
+/// Opt flags, includes (`push_include_flags`), the emitted unit, the object of
+/// the runtime, user `ldflags`, then `-o <out>` and the flags of `os`
 /// (`push_os_link_flags`).
-/// @param runtime_root  directory holding `vader_runtime.c` + `vader.h`, or ""
-///                      to probe beside the running executable. A build DRIVER
-///                      must pass it: the driver binary lives under the
-///                      project's `build/`, so the probe would look there.
-/// @param flavour       the toolchain `cc` is (`cc_flavour`).
-/// @param quote_dir     where a quoted header resolves (`quote_include_dir`).
-/// @param os            the OS the binary is built for (`push_os_link_flags`).
-export cc_argv :: fn(
-    cc: string,
+/// @param cc         the C compiler (`probe_cc`).
+/// @param rt         directory holding `vader.h`.
+/// @param runtime    the object of the runtime (`runtime_object`).
+/// @param quote_dir  where a quoted header resolves (`quote_include_dir`).
+/// @param os         the OS the binary is built for (`push_os_link_flags`).
+cc_argv :: fn(
+    cc: CCompiler,
     c_files: string[],
     out: Path,
     release: bool,
-    flavour: CcFlavour,
     ldflags: string,
-    runtime_root: string,
+    rt: string,
+    runtime: string,
     quote_dir: string,
     native: NativeFlags,
     os: Os,
 ) -> string[] {
-    argv: string[*]: [cc]
-    argv.push_all(cc_opt_flags(release, flavour))
-    rt :: runtime_or_probe(runtime_root)
+    argv: string[*]: [cc.program]
+    argv.push_all(cc_opt_flags(release, cc.flavour))
     push_include_flags(argv, rt, quote_dir)
     argv.push_all(native.includes)
     argv.push_all(c_files)
-    argv.push("${rt}/vader_runtime.c")
+    argv.push(runtime)
     argv.push_all(native.links)
     push_ldflags(argv, ldflags)
     argv.push("-o")
@@ -514,7 +531,13 @@ export cc_or_default :: fn(cc: string) -> string {
 /// @param cc            C compiler to invoke.
 /// @param release       passed to the opt flags.
 /// @param ldflags       raw linker flags, appended verbatim.
-/// @param runtime_root  see `cc_argv`.
+/// @param runtime_root  directory holding `vader_runtime.c` + `vader.h`, or ""
+///                      to probe beside the running executable. A build DRIVER
+///                      must pass it: the driver binary lives under the
+///                      project's `build/`, so the probe would look there.
+/// @param objects       the folder the object of the runtime is kept in, made
+///                      when missing: one given for several programs compiles the
+///                      runtime once for all of them.
 /// @param quote_dir     where a quoted header resolves (`quote_include_dir`).
 /// @param native        what the C libraries of the program add.
 /// @param os            the OS the binary is built for (`push_os_link_flags`).
@@ -529,6 +552,7 @@ export link_native :: fn(
     release: bool,
     ldflags: string,
     runtime_root: string,
+    objects: string,
     quote_dir: string,
     native: NativeFlags,
     os: Os,
@@ -541,14 +565,20 @@ export link_native :: fn(
     stem :: intermediate_stem(out) else return LinkFailure {}
     c_file :: "${stem}.c".to_path()
     c_files :: write_c_units(c_file, c) else return LinkFailure {}
+    compiler :: probe_cc(cc)
+    rt :: runtime_or_probe(runtime_root)
+    runtime :: compiled_runtime(compiler, rt, objects, release)
+    if runtime is LinkFailure {
+        return runtime
+    }
     argv :: cc_argv(
-        cc,
+        compiler,
         c_files,
         out,
         release,
-        cc_flavour(cc),
         ldflags,
-        runtime_root,
+        rt,
+        runtime,
         quote_dir,
         native,
         os,
@@ -565,6 +595,26 @@ export link_native :: fn(
     // platform's own convention.
     binary :: linked_binary(out) else string(out)
     return NativeLink { .binary, .c_file }
+}
+
+// The object of the runtime at `rt` for a build that compiles nothing beside it,
+// kept in `objects`; or why there is none.
+compiled_runtime :: fn(
+    cc: CCompiler, rt: string, objects: string, release: bool,
+) -> string | LinkFailure {
+    if !ensure_dir(objects) {
+        return LinkFailure {}
+    }
+    object :: runtime_object(objects, rt, cc, cc_opt_flags(release, cc.flavour))
+        else return LinkFailure { .reasons = [unread_runtime(object)] }
+    compile :: object.compile else return object.path
+    problem :: run_tool(compile.argv)
+    if problem != null {
+        object.discard()
+        return LinkFailure { .reasons = ["cannot compile the C runtime: ${problem}"] }
+    }
+    kept :: object.keep() else return LinkFailure { .reasons = [unkept_runtime(object, kept)] }
+    return object.path
 }
 
 /// A binary `link_native` linked, and the C it was linked from.

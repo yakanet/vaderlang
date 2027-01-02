@@ -78,8 +78,9 @@ build_library :: fn(b: CfgBytecode, file: Path, stem: Path, request: BuildReques
     if c_files == null || write_out(paths.header, library.header) != 0 {
         return 1
     }
-    flavour :: cc_flavour(request.cc)
-    object_files :: compile_library(c_files, work, objects, file, native, request, flavour)
+    compiler :: probe_cc(request.cc)
+    flavour :: compiler.flavour
+    object_files :: compile_library(c_files, work, objects, file, native, request, compiler)
         else return 1
     hides :: hides_names(target_os(request), flavour)
     if hides {
@@ -122,26 +123,34 @@ hides_names :: fn(os: Os, flavour: CcFlavour) -> bool = !(os == .Windows && flav
 // what failed.
 compile_library :: fn(
     c_files: string[], work: Path, objects: Path, file: Path, native: NativeFlags,
-    request: BuildRequest, flavour: CcFlavour,
+    request: BuildRequest, cc: CCompiler,
 ) -> string[*] | null {
-    runtime :: runtime_or_probe(request.runtime_root)
-    sources :: [...c_files, "${runtime}/vader_runtime.c"]
+    rt :: runtime_or_probe(request.runtime_root)
+    extra :: library_flags(target_os(request))
+    rt_flags :: [...cc_opt_flags(request.release, cc.flavour), ...extra]
+    runtime :: runtime_object(folder_of(objects), rt, cc, rt_flags) else {
+        eprintln("vader build: ${unread_runtime(runtime)}")
+        return null
+    }
     object_files :: [
         ...c_files.map((c) -> object_of(objects, work, c.to_path())),
-        "${objects}.runtime.o",
+        runtime.path,
     ]
     jobs: CompileJob[*]: []
-    for [source, k] in sources.indexed() {
+    for [source, k] in c_files.indexed() {
         jobs.push(CompileJob {
             .index = k,
             .argv = cc_compile_argv(
-                request.cc, source, object_files[k], runtime, request.release, flavour,
-                quote_include_dir(file), native.includes, library_flags(target_os(request)),
+                cc.program, source, object_files[k], rt, request.release, cc.flavour,
+                quote_include_dir(file), native.includes, extra,
             ),
             .bytes = 0,
         })
     }
-    return if compile_all(jobs, request.cc, request.cc_jobs, work) { object_files } else { null }
+    if !compile_with_runtime(jobs, runtime, cc.program, request.cc_jobs, work) {
+        return null
+    }
+    return object_files
 }
 
 // What the objects of a library take beside the flags of an executable's. A variable left

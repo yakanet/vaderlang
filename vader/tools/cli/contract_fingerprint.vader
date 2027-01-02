@@ -10,12 +10,11 @@
 
 module "vader/tools/cli"
 
-import "crypto"
 import "std/fs"
 import "std/io"
 import "std/string"
-import "std/string_builder"
 import "vader/front/resolver"
+import "vader/pipeline"
 
 /// The fingerprint of the build contract under `library`: a SHA-256 over every
 /// `.vader` file of its `toolchain/`, the file's path under that folder and its
@@ -25,24 +24,8 @@ import "vader/front/resolver"
 /// @return         64 hex digits, the same for the same files.
 /// @error          `IOError` when a file or a folder of `toolchain/` cannot be
 ///                 read.
-export contract_fingerprint :: fn(library: string) -> string | IOError {
-    tree :: walk(join_path(library, "toolchain")) else return tree
-    // Each part after its length, so no two trees hash the same bytes.
-    hashed :: StringBuilder {}
-    for entry in tree {
-        if entry.kind == .File && entry.name.ends_with(".vader") {
-            text :: read_file_string(entry.path) else return text
-            hashed.append("${entry.relative.byte_len()}:")
-            hashed.append(entry.relative)
-            hashed.append("${text.byte_len()}:")
-            hashed.append(text)
-        }
-    }
-    if tree.errors.len() > 0 {
-        return tree.errors[0]
-    }
-    return sha256(hashed.to_string())
-}
+export contract_fingerprint :: fn(library: string) -> string | IOError =
+    tree_fingerprint(join_path(library, "toolchain"), (name) -> name.ends_with(".vader"))
 
 // ---- tests ----------------------------------------------------------------
 

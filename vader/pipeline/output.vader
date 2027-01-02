@@ -14,6 +14,7 @@ import "std/env"
 import "std/path"
 import "vader/emit/c"
 import "vader/emit/virt"
+import "vader/front/resolver"
 Wasm :: import "vader/emit/wasm"
 Prof :: import "vader/support/profile"
 import "vader/support/target"
@@ -195,6 +196,7 @@ write_program :: fn(b: CfgBytecode, file: Path, stem: Path, request: BuildReques
             resolved.release,
             resolved.ldflags,
             resolved.runtime_root,
+            join_path(folder_of(out), OBJECT_DIR),
             quote_include_dir(file),
             native_flags(b.module),
             target_os(resolved),

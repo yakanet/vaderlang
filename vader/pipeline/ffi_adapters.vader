@@ -85,7 +85,7 @@ export build_ffi_adapters :: fn(
     built :: string(dir / BUILT_MARK)
     // Kept out of the fingerprint: these flags refuse a library but never change
     // one, so the toolchain probe their spelling needs runs only when one compiles.
-    argv :: [...flags, ...header_check_flags(cc_flavour(cc))]
+    argv :: [...flags, ...header_check_flags(probe_cc(cc).flavour)]
     for source in sources {
         argv.push(source)
     }
@@ -211,7 +211,7 @@ fingerprint :: fn(
             parts.push("${file}@${changed}")
         }
     }
-    return sha256(parts.join("\n"))[0..<16]
+    return sha256(parts.join("\n"))[0..<FINGERPRINT_DIGITS]
 }
 
 /// The files the adapter library of `module` is made from, beside the toolchain's:

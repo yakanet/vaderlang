@@ -21,6 +21,10 @@ import "vader/support/target"
 // The longest a program built natively may run before it is killed.
 PROGRAM_TIMEOUT_SECONDS: i64: 60
 
+// Where the object of the C runtime is kept for every case and the next runs, from
+// the root of the checkout.
+RUNTIME_OBJECTS :: "build/testrunner-obj"
+
 // Build the program of `case` in its folder `dir` and compare the text of its run
 // with its `vm.snapshot`; or say why it does not build or run.
 check_native :: fn(ctx: WorkerContext, case: Case, dir: string) -> StageReport | CaseFailure {
@@ -53,6 +57,7 @@ build_binary :: fn(
         false,
         helpers,
         "",
+        RUNTIME_OBJECTS,
         quote_include_dir(file),
         native_flags(prepared.module),
         host_target().os,

@@ -1,0 +1,43 @@
+// vader/pipeline/tree_fingerprint: what a folder of sources holds, hashed.
+//
+// What is built from a folder and kept (the object of the C runtime, a build
+// driver) records this fingerprint, and is built again once the folder gives
+// another. It reads the text of the files: their dates move without it, and it
+// without them.
+
+module "vader/pipeline"
+
+import "crypto"
+import "std/fs"
+import "std/io"
+import "std/string"
+import "std/string_builder"
+
+/// The fingerprint of the files under `root` whose name `counts` accepts: a SHA-256
+/// over the path of each under `root` and its text.
+///
+/// @param root    the folder to walk.
+/// @param counts  whether a file counts, by its name.
+/// @return        64 hex digits, the same for the same files.
+/// @error         `IOError` when a file or a folder cannot be read.
+export tree_fingerprint :: fn(root: string, counts: fn(string) -> bool) -> string | IOError {
+    tree :: walk(root) else return tree
+    hashed :: StringBuilder {}
+    for entry in tree {
+        if entry.kind == .File && counts(entry.name) {
+            text :: read_file_string(entry.path) else return text
+            hashed.append_part(entry.relative)
+            hashed.append_part(text)
+        }
+    }
+    if tree.errors.len() > 0 {
+        return tree.errors[0]
+    }
+    return sha256(hashed.to_string())
+}
+
+// Append `part` after its length, so that no two lists of parts make one text.
+append_part :: fn(hashed: StringBuilder, part: string) -> void {
+    hashed.append("${part.byte_len()}:")
+    hashed.append(part)
+}

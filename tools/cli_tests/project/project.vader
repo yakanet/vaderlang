@@ -12,6 +12,7 @@ module "tools/cli_tests/project"
 import "json"
 import "std/abort"
 import "std/fs"
+import "std/iter"
 import "std/path"
 import "std/process"
 import "std/string"
@@ -59,6 +60,12 @@ vader :: fn(args: string[], cwd: string | null = null) -> ProcessResult {
 // The folder a build of this host's `profile` writes the binaries of `dir` to.
 output_of :: fn(dir: string, profile: string) -> string = "${dir}/build/${profile}-${host_folder()}"
 
+// The objects of the C runtime kept in the folder `dir`.
+runtime_objects :: fn(dir: string) -> string[] {
+    names :: read_dir(dir) else panic(names.message())
+    return names.filter((name) -> name.starts_with("vader_runtime-")).collect()
+}
+
 // The entry named `name` among those `vader info --json` resolved; null JSON
 // when there is none.
 resolved_entry :: fn(described: JsonValue, name: string) -> JsonValue {
@@ -90,10 +97,29 @@ test_a_project_folder_builds_every_entry_into_its_build_folder :: fn() -> void {
     assert(exists(executable_path("${out}/tool")), "the binary of `tool`")
     // The C units sit in `c/` beside the binaries, their objects in `obj/`.
     assert(exists("${out}/c/app.split.h"), "a C unit in `c/`")
-    assert(exists("${out}/obj/app.split.runtime.o"), "an object in `obj/`")
-    assert(!exists("${out}/c/app.split.runtime.o"), "no object in `c/`")
+    assert(exists("${out}/obj/app.split.g.o"), "an object in `obj/`")
+    assert(!exists("${out}/c/app.split.g.o"), "no object in `c/`")
     // An asset folder is copied with what it holds.
     assert(exists("${out}/data/greeting.txt"), "the asset")
+}
+
+@test
+test_the_entries_of_a_project_and_its_next_build_share_one_runtime_object :: fn() -> void {
+    if !has_cc() {
+        return
+    }
+    dir :: stage("one_runtime", TWO_ENTRIES)
+    objects :: "${output_of(dir, "debug")}/obj"
+    first :: vader(["build", dir])
+    assert(first.exit == 0, first.stderr)
+    kept :: runtime_objects(objects)
+    assert_eq(kept.len(), 1)
+    compiled :: modification_time("${objects}/${kept[0]}") else panic(compiled.message())
+    second :: vader(["build", dir])
+    assert(second.exit == 0, second.stderr)
+    assert_eq(runtime_objects(objects).len(), 1)
+    again :: modification_time("${objects}/${kept[0]}") else panic(again.message())
+    assert_eq(again, compiled)
 }
 
 @test

@@ -1,0 +1,222 @@
+// vader/pipeline/runtime_object: the object file of the C runtime, compiled once
+// and kept for the next builds.
+//
+// The runtime is the same C whatever the program: an object of it serves every
+// program built with the same flags by the same C compiler. It sits in the `obj/`
+// a build writes its other objects to, under a name that says what it was made
+// from: the text of the runtime, the command line, the compiler. What changes one
+// of them asks for another name, so nothing is ever invalidated, and an object in
+// use is never written again. The headers of the system are not read: after a
+// change of theirs under the same compiler, `build/` is to be removed.
+//
+// Two processes may compile the same object at once: each writes a file of its
+// own and renames it once whole.
+
+module "vader/pipeline"
+
+import "crypto"
+import "std/collections"
+import "std/env"
+import "std/fs"
+import "std/io"
+import "std/path"
+import "std/process"
+import "std/string"
+import "std/string_builder"
+import "std/time"
+import "vader/front/resolver"
+
+// The variables that change what a C compiler makes of one command line: where it
+// looks for headers and for its own programs, the system it builds for, the flags
+// clang edits.
+CC_VARIABLES: string[]: [
+    "CPATH",
+    "C_INCLUDE_PATH",
+    "SDKROOT",
+    "MACOSX_DEPLOYMENT_TARGET",
+    "GCC_EXEC_PREFIX",
+    "COMPILER_PATH",
+    "CCC_OVERRIDE_OPTIONS",
+]
+
+// How many hex digits of its fingerprint the name of a kept file carries.
+FINGERPRINT_DIGITS: i64: 16
+
+// The object of the C runtime a build links.
+RuntimeObject :: struct {
+    // Where the object is, once `keep` ran.
+    path: string
+    // What is left to run first, null for an object already there.
+    compile: RuntimeCompile | null
+}
+
+// The compile of an object of the runtime.
+RuntimeCompile :: struct {
+    argv: string[*]
+    // The file of its own `argv` writes, before the object takes its name.
+    made: string
+}
+
+// Find the object of the runtime at `rt` among those of `folder`, which exists, or
+// say how to compile it. The caller runs the compile, beside its others when it has
+// some, then calls `keep` if it succeeded and `discard` if not.
+//
+// The runtime is compiled with `flags` and its own includes, never those of the
+// program. An `IOError` says a source of the runtime cannot be read.
+runtime_object :: fn(
+    folder: string,
+    rt: string,
+    cc: CCompiler,
+    flags: string[],
+) -> RuntimeObject | IOError {
+    print :: runtime_fingerprint(rt, cc, flags) else return print
+    path :: join_path(folder, "vader_runtime-${print}.o")
+    if exists(path) {
+        return RuntimeObject { .path, .compile = null }
+    }
+    made :: "${path}.${process_id()}-${i64(monotonic())}"
+    source :: join_path(rt, "vader_runtime.c")
+    argv: string[*]: [cc.program, ...flags, "-I", rt, "-c", source, "-o", made]
+    return RuntimeObject { .path, .compile = RuntimeCompile { .argv, .made } }
+}
+
+// Give the object its name, its compile having succeeded: a file `cc` left without
+// succeeding may be cut short. One another process put there meanwhile is taken
+// instead, and Windows refuses to replace it while a linker reads it.
+keep :: fn(object: RuntimeObject) -> void | IOError {
+    compile :: object.compile else return
+    if !exists(object.path) {
+        moved :: rename(compile.made, object.path)
+        if moved is void {
+            return
+        }
+        if !exists(object.path) {
+            return moved
+        }
+    }
+    object.discard()
+}
+
+// Drop what a compile that did not succeed left.
+discard :: fn(object: RuntimeObject) -> void {
+    compile :: object.compile
+    if compile != null {
+        _ :: remove(compile.made)
+    }
+}
+
+// What a build says of a runtime it cannot read.
+unread_runtime :: fn(why: IOError) -> string = "cannot read the C runtime: ${why.message()}"
+
+// What a build says of the object of the runtime it compiled and cannot keep.
+unkept_runtime :: fn(object: RuntimeObject, why: IOError) -> string =
+    "cannot write `${object.path.to_native()}`: ${why.message()}"
+
+// What an object of the runtime is made from, hashed: the text of its sources,
+// where they are (the debug information names them), the flags, and the compiler.
+runtime_fingerprint :: fn(rt: string, cc: CCompiler, flags: string[]) -> string | IOError {
+    sources :: tree_fingerprint(rt, (name) -> name.ends_with(".c") || name.ends_with(".h"))
+        else return sources
+    hashed :: StringBuilder {}
+    hashed.append_part(sources)
+    hashed.append_part(normalized_path(rt))
+    hashed.append_part(cc.program)
+    hashed.append_part(cc.version)
+    // A compiler named by its path may be a script, whose version says nothing of
+    // the flags it adds.
+    hashed.append_part("${modification_time(cc.program) else 0}")
+    for name in CC_VARIABLES {
+        hashed.append_part(get_env(name) else "")
+    }
+    for flag in flags {
+        hashed.append_part(flag)
+    }
+    return sha256(hashed.to_string())[0..<FINGERPRINT_DIGITS]
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/abort"
+import "std/testing"
+
+TEST_CC: CCompiler: CCompiler {
+    .program = "no-such-cc",
+    .flavour = .Unknown,
+    .version = "1.0",
+}
+
+// A folder holding a runtime of two files.
+fixture_runtime :: fn() -> string {
+    root :: create_unique_dir(temp_dir(), "runtime.") else panic(root.msg)
+    assert_succeeds(create_dir(join_path(root, "rt")))
+    assert_succeeds(write_file(join_path(root, "vader_runtime.c"), "#include \"rt/gc.c\"\n"))
+    assert_succeeds(write_file(join_path(root, "rt/gc.c"), "int one;\n"))
+    return root
+}
+
+object_in :: fn(rt: string, cc: CCompiler = TEST_CC, flags: string[] = ["-O0"]) -> RuntimeObject =
+    runtime_object(rt, rt, cc, flags) else panic(rt)
+
+// The file the compile of `object` writes.
+made_by :: fn(object: RuntimeObject) -> string {
+    compile :: object.compile else panic("`${object.path}` is kept already")
+    return compile.made
+}
+
+@test
+test_runtime_object_is_compiled_once :: fn() -> void {
+    rt :: fixture_runtime()
+    defer remove(rt, RemoveOptions { .recursive = true })
+    first :: object_in(rt)
+    made :: made_by(first)
+    assert_succeeds(write_file(made, "object"))
+    assert_succeeds(first.keep())
+    assert(!exists(made), "the object took its name")
+    second :: object_in(rt)
+    assert(second.compile == null, "the object kept is taken")
+    assert_eq(second.path, first.path)
+}
+
+@test
+test_runtime_object_of_another_process_is_taken :: fn() -> void {
+    rt :: fixture_runtime()
+    defer remove(rt, RemoveOptions { .recursive = true })
+    object :: object_in(rt)
+    assert_succeeds(write_file(made_by(object), "mine"))
+    assert_succeeds(write_file(object.path, "theirs"))
+    assert_succeeds(object.keep())
+    assert_eq(read_file_string(object.path) else "", "theirs")
+    assert(!exists(made_by(object)), "its own is dropped")
+}
+
+@test
+test_runtime_object_of_a_failed_compile_is_not_kept :: fn() -> void {
+    rt :: fixture_runtime()
+    defer remove(rt, RemoveOptions { .recursive = true })
+    object :: object_in(rt)
+    assert_succeeds(write_file(made_by(object), "cut sh"))
+    object.discard()
+    assert(!exists(made_by(object)), "what was left is removed")
+    assert(object_in(rt).compile != null, "the next build compiles it")
+}
+
+@test
+test_runtime_object_changes_with_a_source_of_the_runtime :: fn() -> void {
+    rt :: fixture_runtime()
+    defer remove(rt, RemoveOptions { .recursive = true })
+    before :: object_in(rt)
+    assert_succeeds(write_file(join_path(rt, "rt/gc.c"), "int two;\n"))
+    assert(object_in(rt).path != before.path, "an included file counts")
+}
+
+@test
+test_runtime_object_changes_with_the_flags_and_the_compiler :: fn() -> void {
+    rt :: fixture_runtime()
+    defer remove(rt, RemoveOptions { .recursive = true })
+    path :: object_in(rt).path
+    assert(object_in(rt, flags = ["-O3"]).path != path, "the flags count")
+    newer :: CCompiler { ...TEST_CC, .version = "2.0" }
+    assert(object_in(rt, cc = newer).path != path, "the version counts")
+    other :: CCompiler { ...TEST_CC, .program = "no-such-gcc" }
+    assert(object_in(rt, cc = other).path != path, "the program counts")
+}
