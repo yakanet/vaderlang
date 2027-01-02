@@ -8,137 +8,137 @@
 static const vader_atom_entry_t vader_atom_comptime_table[1] = { VADER_STATIC_ATOM("", 0u) };
 #define VADER_COMPTIME_ATOM_COUNT 0u
 
-static int32_t snippet$classify(int32_t l0);
+static int32_t snippet$classify(int32_t n);
 static int32_t snippet$main(void);
-static int32_t snippet$sign(int32_t l0);
+static int32_t snippet$sign(int32_t n);
 
 typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 
 const vader_type_info_t vader_type_info_table[3] = { 0 };
 const size_t vader_type_info_count = 3;
 
-static int32_t snippet$classify(int32_t l0) {
-	int32_t l1;
-	bool l2;
+static int32_t snippet$classify(int32_t n) {
+	int32_t if_res;
+	bool l2 /* and_res, or_res */;
 	int32_t t0;
-	if (l0 >= 0) {
-		l2 = l0 < 10;
+	if (n >= 0) {
+		l2 = n < 10;
 	} else {
 		l2 = false;
 	}
 	if (l2) {
-		if (l0 == 0) {
+		if (n == 0) {
 			l2 = true;
 		} else {
-			l2 = l0 == 2;
+			l2 = n == 2;
 		}
 		if (l2) {
 			l2 = true;
 		} else {
-			l2 = l0 == 4;
+			l2 = n == 4;
 		}
 		if (l2) {
 			l2 = true;
 		} else {
-			l2 = l0 == 6;
+			l2 = n == 6;
 		}
 		if (l2) {
 			l2 = true;
 		} else {
-			l2 = l0 == 8;
+			l2 = n == 8;
 		}
 		if (l2) {
-			l1 = 1;
+			if_res = 1;
 		} else {
-			l1 = 2;
+			if_res = 2;
 		}
-		return l1;
+		return if_res;
 	}
-	if (l0 >= 10) {
-		l2 = l0 <= 19;
+	if (n >= 10) {
+		l2 = n <= 19;
 	} else {
 		l2 = false;
 	}
 	if (l2) {
-		if (l0 < 15) {
-			if (l0 == 10) {
+		if (n < 15) {
+			if (n == 10) {
 				l2 = true;
 			} else {
-				l2 = l0 == 11;
+				l2 = n == 11;
 			}
 			if (l2) {
-				l1 = 3;
+				if_res = 3;
 			} else {
-				l1 = 4;
+				if_res = 4;
 			}
-		} else if (l0 == 19) {
-			l1 = 6;
+		} else if (n == 19) {
+			if_res = 6;
 		} else {
-			l1 = 5;
+			if_res = 5;
 		}
 	} else {
-		if (l0 >= 20) {
-			l2 = l0 <= 29;
+		if (n >= 20) {
+			l2 = n <= 29;
 		} else {
 			l2 = false;
 		}
 		if (l2) {
-			t0 = vader_chk_sub(u8, l0 & 255, 20);
-			l1 = t0;
+			t0 = vader_chk_sub(u8, n & 255, 20);
+			if_res = t0;
 		} else {
-			l1 = -1;
+			if_res = -1;
 		}
 	}
-	return l1;
+	return if_res;
 }
 
-static int32_t snippet$sign(int32_t l0) {
-	int32_t l1;
-	if (l0 > 0) {
-		l1 = 1;
-		return l1;
+static int32_t snippet$sign(int32_t n) {
+	int32_t if_res;
+	if (n > 0) {
+		if_res = 1;
+		return if_res;
 	}
-	if (l0 < 0) {
-		l1 = -1;
+	if (n < 0) {
+		if_res = -1;
 	} else {
-		l1 = 0;
+		if_res = 0;
 	}
-	return l1;
+	return if_res;
 }
 
 static int32_t snippet$main(void) {
-	int32_t l0, l1, l2;
+	int32_t total, l1, l2;
 	int32_t t0;
 	t0 = snippet$classify(4);
-	l0 = vader_chk_mul(i32, t0, 2);
+	total = vader_chk_mul(i32, t0, 2);
 	t0 = snippet$classify(7);
 	l1 = vader_chk_mul(i32, t0, 3);
-	l0 = vader_chk_add(i32, l0, l1);
+	total = vader_chk_add(i32, total, l1);
 	t0 = snippet$classify(11);
 	l1 = vader_chk_mul(i32, t0, 5);
-	l0 = vader_chk_add(i32, l0, l1);
+	total = vader_chk_add(i32, total, l1);
 	t0 = snippet$classify(12);
 	l1 = vader_chk_mul(i32, t0, 7);
-	l0 = vader_chk_add(i32, l0, l1);
+	total = vader_chk_add(i32, total, l1);
 	t0 = snippet$classify(17);
 	l1 = vader_chk_mul(i32, t0, 11);
-	l0 = vader_chk_add(i32, l0, l1);
+	total = vader_chk_add(i32, total, l1);
 	t0 = snippet$classify(19);
 	l1 = vader_chk_mul(i32, t0, 13);
-	l0 = vader_chk_add(i32, l0, l1);
+	total = vader_chk_add(i32, total, l1);
 	t0 = snippet$classify(25);
 	l1 = vader_chk_mul(i32, t0, 17);
-	l0 = vader_chk_add(i32, l0, l1);
+	total = vader_chk_add(i32, total, l1);
 	t0 = snippet$classify(99);
 	l1 = vader_chk_mul(i32, t0, 19);
-	l0 = vader_chk_add(i32, l0, l1);
+	total = vader_chk_add(i32, total, l1);
 	l1 = snippet$sign(8);
 	l2 = snippet$sign(-8);
 	l1 = vader_chk_add(i32, l1, l2);
 	l2 = snippet$sign(0);
 	l1 = vader_chk_add(i32, l1, l2);
-	l0 = vader_chk_add(i32, l0, l1);
-	return l0;
+	total = vader_chk_add(i32, total, l1);
+	return total;
 }
 
 int main(int argc, char** argv) {

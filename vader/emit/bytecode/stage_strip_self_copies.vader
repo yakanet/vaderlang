@@ -13,7 +13,7 @@ import "vader/core/bytecode"
 // local.get N ; local.set N  ->  (nothing)     (get pushes, set pops self)
 // ```
 //
-// Without this the C backend emits `lN = lN;` (a `-Wself-assign`) and the VM
+// Without this the C backend emits `sum = sum;` (a `-Wself-assign`) and the VM
 // runs a pointless get + self-store. A pair is folded only when the SECOND op is
 // not a branch target : a jump landing on a `tee` / `set` reaches it with a
 // foreign stack top where the store is real, not a self-copy (same guard as

@@ -121,13 +121,13 @@ function_definition :: fn(ctx: EmitCtx, fn_index: i32, function: Bc.BcFunction) 
         params :: function.signature.params
         for i in 0..<params.len() {
             if params[i] == .Ref {
-                raw_root_addrs.push(address_of(CLocal { .slot = i32(i) }))
+                raw_root_addrs.push(address_of(s.locals[i]))
             }
             else if params[i] == .String {
-                atom_root_addrs.push(address_of(CLocal { .slot = i32(i) }))
+                atom_root_addrs.push(address_of(s.locals[i]))
             }
             else if is_ref_val(params[i]) {
-                root_addrs.push(address_of(CLocal { .slot = i32(i) }))
+                root_addrs.push(address_of(s.locals[i]))
             }
         }
     }
@@ -137,7 +137,7 @@ function_definition :: fn(ctx: EmitCtx, fn_index: i32, function: Bc.BcFunction) 
         arguments :: names.map((name) -> verbatim(c_string_lit(name))).collect()
         prologue.push(CMacroStatement { .call = CCall { .callee = "VADER_TRACE", .arguments } })
     }
-    emit_local_decls(function, prologue, root_addrs, raw_root_addrs, atom_root_addrs, s.needs_frame)
+    emit_local_decls(s, prologue, root_addrs, raw_root_addrs, atom_root_addrs)
     emit_temporary_declarations(
         slot_types,
         prologue,
@@ -197,32 +197,42 @@ rank_in :: fn(files: string[*], file: string) -> i64 {
 }
 
 /// Declare every non-param local slot, bucketed by ValType in
-/// first-appearance order (`<ctype> lA, lB;` per type). In a framed fn a
+/// first-appearance order (`<ctype> a, b;` per type). In a framed fn a
 /// `ref` local gains the `= NULL` GC-init and an `any` local the
 /// `= vader_box_null()` one (so the scan reads a valid root before the first
 /// write), a `string` local `= 0` ; primitives get a bare decl. A `void*`
 /// slot takes its own line ; the names of any other type share a single line,
 /// with no PER_LINE chunking (it would only matter past 10 locals of one type).
 emit_local_decls :: fn(
-    function: Bc.BcFunction,
+    s: FnState,
     prologue: CStatement[*],
     root_addrs: CExpression[*],
     raw_root_addrs: CExpression[*],
     atom_root_addrs: CExpression[*],
-    framed: bool,
 ) -> void {
-    locals :: function.locals
-    param_count :: function.signature.params.len()
+    locals :: s.function.locals
+    param_count :: s.function.signature.params.len()
     vals: Bc.ValType[*]: []
-    names: string[*]: []
+    slots: CDeclarator[*]: []
     for i in 0..<locals.len() {
         if locals[i].val == .Void {
             continue
         }
         vals.push(locals[i].val)
-        names.push("l${param_count + i}")
+        slots.push(CDeclarator {
+            .name = s.locals[param_count + i].name,
+            .comment = variables_of_shared(locals[i]),
+        })
     }
-    emit_slot_decls(prologue, vals, names, root_addrs, raw_root_addrs, atom_root_addrs, framed)
+    emit_slot_decls(
+        prologue,
+        vals,
+        slots,
+        root_addrs,
+        raw_root_addrs,
+        atom_root_addrs,
+        s.needs_frame,
+    )
 }
 
 /// Declare the temp slots `tN`, bucketed like the locals ; `slot_types[N]` is
@@ -235,14 +245,14 @@ emit_temporary_declarations :: fn(
     atom_root_addrs: CExpression[*],
     framed: bool,
 ) -> void {
-    names: string[*]: []
+    slots: CDeclarator[*]: []
     for i in 0..<slot_types.len() {
-        names.push("t${i}")
+        slots.push(CDeclarator { .name = "t${i}" })
     }
     emit_slot_decls(
         prologue,
         slot_types,
-        names,
+        slots,
         root_addrs,
         raw_root_addrs,
         atom_root_addrs,
@@ -251,14 +261,14 @@ emit_temporary_declarations :: fn(
 }
 
 /// Declare a group of same-kind C slots (`vals[i]` is the ValType of
-/// `names[i]`), bucketed by ValType in first-appearance order :
+/// `slots[i]`, which carries no value), bucketed by ValType in first-appearance order :
 /// `<ctype> nameA, nameB;` per type. Shared by the local + temp decls.
 /// PER_LINE chunking (10 names / line) is deferred: it only
 /// diverges past 10 slots of one type.
 emit_slot_decls :: fn(
     prologue: CStatement[*],
     vals: Bc.ValType[],
-    names: string[],
+    slots: CDeclarator[],
     root_addrs: CExpression[*],
     raw_root_addrs: CExpression[*],
     atom_root_addrs: CExpression[*],
@@ -286,8 +296,8 @@ emit_slot_decls :: fn(
         if val == .String && framed {
             for j in 0..<vals.len() {
                 if vals[j] == val {
-                    prologue.push(declaration("vader_string_t", names[j], verbatim("0")))
-                    atom_root_addrs.push(address_of(verbatim(names[j])))
+                    prologue.push(declared_slot("vader_string_t", slots[j], verbatim("0")))
+                    atom_root_addrs.push(address_of(verbatim(slots[j].name)))
                 }
             }
             continue
@@ -298,10 +308,10 @@ emit_slot_decls :: fn(
             for j in 0..<vals.len() {
                 if vals[j] == val {
                     if rooted {
-                        prologue.push(declaration("void*", names[j], verbatim("NULL")))
-                        raw_root_addrs.push(address_of(verbatim(names[j])))
+                        prologue.push(declared_slot("void*", slots[j], verbatim("NULL")))
+                        raw_root_addrs.push(address_of(verbatim(slots[j].name)))
                     } else {
-                        prologue.push(declaration("void*", names[j]))
+                        prologue.push(declared_slot("void*", slots[j]))
                     }
                 }
             }
@@ -310,18 +320,26 @@ emit_slot_decls :: fn(
             for j in 0..<vals.len() {
                 if vals[j] == val {
                     if rooted {
-                        group.push(
-                            CDeclarator { .name = names[j], .value = call("vader_box_null", []) },
-                        )
-                        root_addrs.push(address_of(verbatim(names[j])))
+                        group.push(CDeclarator { ...slots[j], .value = call("vader_box_null", []) })
+                        root_addrs.push(address_of(verbatim(slots[j].name)))
                     } else {
-                        group.push(CDeclarator { .name = names[j] })
+                        group.push(slots[j])
                     }
                 }
             }
             prologue.push(CDeclaration { .type = c_type_for_val_bare(val), .declarators = group })
         }
     }
+}
+
+// `type slot = value;`, or `type slot;` when `value` is null.
+declared_slot :: fn(
+    type: string,
+    slot: CDeclarator,
+    value: CExpression | null = null,
+) -> CStatement = CDeclaration {
+    .type,
+    .declarators = [CDeclarator { ...slot, .value }],
 }
 
 /// Per-op C emit: the function-body walker's dispatch. Exhaustive over

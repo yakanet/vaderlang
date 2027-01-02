@@ -1,0 +1,54 @@
+// Variables and parameters whose names C, its headers or the emitted code already use:
+// each keeps its own value in the native program.
+
+module "snippet"
+
+import "std/collections"
+import "std/console"
+
+Reading :: struct {
+    typeof: string
+    values: i32[*] = []
+}
+
+// Words of C and macros of its headers, as parameters.
+opened :: fn(stdin: i32, errno: i32, linux: string, near: i32) -> string {
+    register := stdin
+    for int in 0..<near {
+        register += int * errno
+    }
+    return "${linux} ${register}"
+}
+
+// Names of the emitted C, over values the collector follows.
+collected :: fn(gc_roots: Reading, l0: string) -> Reading {
+    t0 :: Reading { .typeof = "${gc_roots.typeof}${l0}" }
+    for gc_frame in gc_roots.values {
+        t0.values.push(gc_frame + 1)
+    }
+    memcpy :: t0.values.len()
+    st_mtime :: memcpy * 2
+    t0.values.push(i32(st_mtime))
+    return t0
+}
+
+// One name for three variables, each in its own block.
+sized :: fn(size_t: i64) -> i64 {
+    total := size_t
+    if size_t > 1 {
+        NULL :: size_t * 10
+        total += NULL
+    }
+    for NULL in 0..<size_t {
+        total += NULL
+    }
+    return total
+}
+
+main :: fn() -> i32 {
+    println(opened(3, 5, "tux", 4))
+    asm :: collected(Reading { .typeof = "a", .values = [1, 2, 3] }, "b")
+    println("${asm.typeof} ${asm.values}")
+    println("${sized(4)}")
+    return 0
+}

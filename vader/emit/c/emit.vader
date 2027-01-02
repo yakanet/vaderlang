@@ -1206,17 +1206,18 @@ emit_forward_decls :: fn(ctx: EmitCtx, printer: CPrinter, fns: i32[]) -> void {
 }
 
 /// C signature of `module.functions[index]` : its storage, return type,
-/// sanitised name and parameters `l<i>`.
+/// sanitised name and parameters.
 ///
-/// Every slot uses its plain `c_type_for_val_bare` spelling and the `lN`
-/// name ; a `T | null` slot is a `void*` when `T` is an object, a `vader_box_t`
-/// otherwise.
+/// Every slot uses its plain `c_type_for_val_bare` spelling and the name of its
+/// local (`parameter_locals`) ; a `T | null` slot is a `void*` when `T` is an
+/// object, a `vader_box_t` otherwise.
 ///
 /// @param ctx    the emit context, for the storage.
 /// @param index  index into `module.functions`.
 signature_for :: fn(ctx: EmitCtx, index: i32) -> CSignature {
     function :: ctx.module.functions[index]
-    parameters :: value_parameters(function.signature.params, "l")
+    locals :: parameter_locals(function.signature)
+    parameters :: value_parameters(function.signature.params, (i) -> locals[i].name)
     // A multi-value return has no C spelling, so it becomes out-params appended
     // after the declared ones and the function itself returns void.
     multiple :: bc_result_arity(function.signature) > 1
@@ -1300,11 +1301,11 @@ boxed_parameters :: fn(first: CParameter, count: i64) -> CParameter[*] {
     return parameters
 }
 
-/// One parameter per value slot, `<type> <prefix><i>`.
+/// One parameter per value slot.
 ///
-/// @param slots   the parameters' stack classes.
-/// @param prefix  the name every parameter shares, before its index.
-value_parameters :: fn(slots: ValType[], prefix: string) -> CParameter[*] {
+/// @param slots    the parameters' stack classes.
+/// @param name_of  the name of the slot at an index.
+value_parameters :: fn(slots: ValType[], name_of: fn(i64) -> string) -> CParameter[*] {
     parameters: CParameter[*]: []
     for i in 0..<slots.len() {
         // A `void` parameter (a type parameter bound to `void`) holds nothing.
@@ -1312,7 +1313,7 @@ value_parameters :: fn(slots: ValType[], prefix: string) -> CParameter[*] {
             continue
         }
         type :: c_type_for_val_bare(slots[i])
-        parameters.push(CParameter { .type, .name = "${prefix}${i}" })
+        parameters.push(CParameter { .type, .name = name_of(i) })
     }
     return parameters
 }

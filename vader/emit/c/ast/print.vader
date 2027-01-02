@@ -318,8 +318,7 @@ write_expression :: fn(out: CPrinter, expression: CExpression) -> void {
             out.append("${expression.slot}")
         }
         is CLocal           -> {
-            out.append("l")
-            out.append("${expression.slot}")
+            out.append(expression.name)
         }
         is CVerbatim        -> out.append(expression.text)
         is CIntegerLiteral  -> write_integer_literal(out, expression)
@@ -720,7 +719,9 @@ write_declarator :: fn(
 ) -> void {
     length :: declarator.length
     suffix :: if length is i32 { "[${length}]" } else if length is CUnsized { "[]" } else { "" }
-    write_declared(out, "${declarator.name}${suffix}", declarator.value, column, depth)
+    comment :: declarator.comment
+    note :: if comment == null { "" } else { " /* ${comment} */" }
+    write_declared(out, "${declarator.name}${suffix}${note}", declarator.value, column, depth)
 }
 
 // `head = value`, `value` laid out by `write_initializer` ; `head` alone when
@@ -1071,10 +1072,13 @@ assigned :: fn(name: string, value: string) -> CStatement = CAssign {
     .value = verbatim(value),
 }
 
+// The slot `slot`, which the source does not name.
+slot_local :: fn(slot: i32) = CLocal { .slot, .name = "l${slot}" }
+
 // `*out<index> = l<slot>`.
 store :: fn(index: i32, slot: i32) = CAssign {
     .target = verbatim("*out${index}"),
-    .value = CLocal { .slot },
+    .value = slot_local(slot),
 }
 
 @test
@@ -1082,11 +1086,11 @@ test_print_block_spells_every_return :: fn() -> void {
     root :: CBlock {
         .body = [
             CReturn {},
-            CReturn { .value = CLocal { .slot = 0 } },
+            CReturn { .value = slot_local(0) },
             CReturn { .stores = [store(0, 1)] },
             CReturn { .pops_frame = true },
             CReturn {
-                .value = CLocal { .slot = 0 },
+                .value = slot_local(0),
                 .snapshot_type = "int32_t",
                 .pops_frame = true,
             },
@@ -1121,7 +1125,7 @@ test_text_of_spells_every_expression :: fn() -> void {
         .callee = "vader_box_i32",
         .arguments = [
             verbatim("7u"),
-            CCast { .types = ["int32_t", "uint32_t"], .value = CLocal { .slot = 2 } },
+            CCast { .types = ["int32_t", "uint32_t"], .value = slot_local(2) },
         ],
     }
     sum :: CBinary { .operator = .Add, .left = value, .right = call }
@@ -1146,7 +1150,7 @@ test_text_of_spells_integer_extremes_as_macros :: fn() -> void {
 
 @test
 test_text_of_parenthesises_a_looser_operand :: fn() -> void {
-    equality :: CBinary { .operator = .Equal, .left = CLocal { .slot = 0 }, .right = verbatim("1") }
+    equality :: CBinary { .operator = .Equal, .left = slot_local(0), .right = verbatim("1") }
     assert_eq(text_of(CCast { .types = ["uint8_t"], .value = equality }), "(uint8_t) (l0 == 1)")
     assert_eq(
         text_of(CBinary { .operator = .Equal, .left = verbatim("a"), .right = equality }),
@@ -1160,7 +1164,7 @@ test_text_of_parenthesises_a_looser_operand :: fn() -> void {
 
 @test
 test_text_of_groups_the_operators_a_reader_has_to_rank :: fn() -> void {
-    local :: CLocal { .slot = 0 }
+    local :: slot_local(0)
     conjunction :: binary(.LogicalAnd, local, local)
     mask :: binary(.BitAnd, local, verbatim("m"))
     assert_eq(text_of(binary(.LogicalOr, conjunction, local)), "(l0 && l0) || l0")
@@ -1173,7 +1177,7 @@ test_text_of_groups_the_operators_a_reader_has_to_rank :: fn() -> void {
 
 @test
 test_text_of_parenthesises_a_conditional_operand :: fn() -> void {
-    local :: CLocal { .slot = 0 }
+    local :: slot_local(0)
     choice :: CConditional { .condition = local, .then_value = number(1), .else_value = number(2) }
     nested :: CConditional { .condition = local, .then_value = number(3), .else_value = choice }
     assert_eq(text_of(cast("void*", choice)), "(void*) (l0 ? 1 : 2)")
@@ -1182,7 +1186,7 @@ test_text_of_parenthesises_a_conditional_operand :: fn() -> void {
 
 @test
 test_text_of_parenthesises_a_member_base :: fn() -> void {
-    pointer :: cast("box_t*", CLocal { .slot = 0 })
+    pointer :: cast("box_t*", slot_local(0))
     assert_eq(
         text_of(CMember { .base = pointer, .member = "tag", .arrow = true }),
         "((box_t*) l0)->tag",
@@ -1194,7 +1198,7 @@ test_text_of_parenthesises_a_member_base :: fn() -> void {
 test_a_converted_constant_takes_no_suffix :: fn() -> void {
     one :: CIntegerLiteral { .class = .I64, .value = 1 }
     wide :: CIntegerLiteral { .class = .I64, .value = 0x8000_0000 }
-    local :: CLocal { .slot = 0 }
+    local :: slot_local(0)
     assert_eq(text_of(binary(.Add, local, one)), "l0 + 1")
     assert_eq(text_of(binary(.Add, local, wide)), "l0 + INT64_C(2147483648)")
     assert_eq(text_of(binary(.ShiftLeft, local, one)), "l0 << 1")
@@ -1207,7 +1211,7 @@ test_a_converted_constant_takes_no_suffix :: fn() -> void {
 @test
 test_a_constant_c_would_type_int_keeps_its_suffix :: fn() -> void {
     one :: CIntegerLiteral { .class = .I64, .value = 1 }
-    assert_eq(text_of(binary(.ShiftLeft, one, CLocal { .slot = 0 })), "INT64_C(1) << l0")
+    assert_eq(text_of(binary(.ShiftLeft, one, slot_local(0))), "INT64_C(1) << l0")
     assert_eq(text_of(binary(.Add, one, one)), "INT64_C(1) + INT64_C(1)")
     assert_eq(text_of(binary(.Add, one, number(1))), "INT64_C(1) + 1")
     assert_eq(text_of(call("printf", [one])), "printf(INT64_C(1))")
@@ -1227,7 +1231,7 @@ test_print_block_spells_declarations :: fn() -> void {
             array_declaration(
                 "void*",
                 "roots",
-                [address_of(CLocal { .slot = 1 }), verbatim("NULL")],
+                [address_of(slot_local(1)), verbatim("NULL")],
             ),
         ],
     }

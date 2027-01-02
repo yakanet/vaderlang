@@ -37,35 +37,35 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 
 #define VADER_COMPTIME_ATOM_COUNT 6u
 
-static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
-static vader_string_t concat_3(vader_string_t l0, vader_string_t l1, vader_string_t l2);
-static bool snippet$holds_kind__snippet_Circle(void* l0, void* l1);
-static bool snippet$holds_kind__snippet_Square(void* l0, void* l1);
-static bool snippet$is_a__snippet_Circle__snippet_Circle___snippet_Square(void* l0);
-static bool snippet$is_a__snippet_Square__snippet_Circle___snippet_Square(void* l0);
-static vader_string_t snippet$kind__snippet_Circle__snippet_Circle___snippet_Square(void* l0);
-static vader_string_t snippet$kind__snippet_Square__snippet_Circle___snippet_Square(void* l0);
+static vader_string_t concat_2(vader_string_t p0, vader_string_t p1);
+static vader_string_t concat_3(vader_string_t p0, vader_string_t p1, vader_string_t p2);
+static bool snippet$holds_kind__snippet_Circle(void* samples, void* x);
+static bool snippet$holds_kind__snippet_Square(void* samples, void* x);
+static bool snippet$is_a__snippet_Circle__snippet_Circle___snippet_Square(void* x);
+static bool snippet$is_a__snippet_Square__snippet_Circle___snippet_Square(void* x);
+static vader_string_t snippet$kind__snippet_Circle__snippet_Circle___snippet_Square(void* x);
+static vader_string_t snippet$kind__snippet_Square__snippet_Circle___snippet_Square(void* x);
 static int32_t snippet$main(void);
-static bool snippet$relay__snippet_Circle__snippet_Circle___snippet_Square(void* l0, void* l1);
-static bool snippet$relay__snippet_Square__snippet_Circle___snippet_Square(void* l0, void* l1);
-static bool snippet$relay_method__snippet_Circle(void* l0, void* l1);
-static bool snippet$relay_method__snippet_Square(void* l0, void* l1);
-static bool snippet$relay_method_twice__snippet_Circle(void* l0, void* l1);
-static bool snippet$relay_method_twice__snippet_Square(void* l0, void* l1);
-static bool snippet$relay_twice__snippet_Circle__snippet_Circle___snippet_Square(void* l0, void* l1);
-static bool snippet$relay_twice__snippet_Square__snippet_Circle___snippet_Square(void* l0, void* l1);
-static bool snippet$relay_written__snippet_Circle__snippet_Circle___snippet_Square(void* l0);
-static bool snippet$relay_written__snippet_Square__snippet_Circle___snippet_Square(void* l0);
-static bool snippet$same_kind__snippet_Circle__snippet_Circle___snippet_Square(void* l0, void* l1);
-static bool snippet$same_kind__snippet_Square__snippet_Circle___snippet_Square(void* l0, void* l1);
-static void std_console$println__string(vader_string_t l0);
-static void std_console$write(uint8_t l0, vader_string_t l1);
-static int32_t std_console$write_bytes(uint8_t l0, void* l1);
-static bool std_console$write_text(uint8_t l0, vader_string_t l1);
-static vader_string_t std_core$finish_buffer(void* l0, int64_t l1);
-static int64_t std_core$write_bool(void* l0, int64_t l1, bool l2);
-static int64_t std_core$write_string_at(void* l0, int64_t l1, vader_string_t l2);
-static int64_t system_posix$write(int32_t l0, void* l1);
+static bool snippet$relay__snippet_Circle__snippet_Circle___snippet_Square(void* x, void* sample);
+static bool snippet$relay__snippet_Square__snippet_Circle___snippet_Square(void* x, void* sample);
+static bool snippet$relay_method__snippet_Circle(void* samples, void* x);
+static bool snippet$relay_method__snippet_Square(void* samples, void* x);
+static bool snippet$relay_method_twice__snippet_Circle(void* samples, void* x);
+static bool snippet$relay_method_twice__snippet_Square(void* samples, void* x);
+static bool snippet$relay_twice__snippet_Circle__snippet_Circle___snippet_Square(void* x, void* sample);
+static bool snippet$relay_twice__snippet_Square__snippet_Circle___snippet_Square(void* x, void* sample);
+static bool snippet$relay_written__snippet_Circle__snippet_Circle___snippet_Square(void* x);
+static bool snippet$relay_written__snippet_Square__snippet_Circle___snippet_Square(void* x);
+static bool snippet$same_kind__snippet_Circle__snippet_Circle___snippet_Square(void* x, void* sample);
+static bool snippet$same_kind__snippet_Square__snippet_Circle___snippet_Square(void* x, void* sample);
+static void std_console$println__string(vader_string_t msg);
+static void std_console$write(uint8_t out, vader_string_t msg);
+static int32_t std_console$write_bytes(uint8_t out, void* buf);
+static bool std_console$write_text(uint8_t out, vader_string_t msg);
+static vader_string_t std_core$finish_buffer(void* self, int64_t len);
+static int64_t std_core$write_bool(void* self, int64_t off, bool b);
+static int64_t std_core$write_string_at(void* self, int64_t off, vader_string_t s);
+static int64_t system_posix$write(int32_t fd, void* buf);
 
 typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 
@@ -139,41 +139,41 @@ static void vader_host_system_runtime$vader_end_on_broken_pipe(void) {
 #pragma GCC diagnostic pop
 
 static int32_t snippet$main(void) {
-	void* l0 = NULL;
-	void* l1 = NULL;
-	void* l7 = NULL;
+	void* sq = NULL;
+	void* l1 /* circles */ = NULL;
+	void* l7 /* squares */ = NULL;
 	void* l8 = NULL;
 	int64_t l2;
-	bool l3, l4;
+	bool l3 /* written_circle */, written_square;
 	vader_string_t l5 = 0;
 	vader_string_t l6 = 0;
 	vader_string_t t0 = 0;
 	void* t1 = NULL;
-	void* gc_roots[8] = { &l0, &l1, &l7, &l8, &t1, &l5, &l6, &t0 };
+	void* gc_roots[8] = { &sq, &l1, &l7, &l8, &t1, &l5, &l6, &t0 };
 	VADER_GC_ENTER(.nraw = 5u, .natoms = 3u);
 	VADER_NEW(snippet$Square, _a0_obj, 6u);
 	_a0_obj->f_s = 2;
-	l0 = _a0_obj;
+	sq = _a0_obj;
 	l1 = vader_buffer_new((size_t) 11);
 	l2 = 0;
-	l3 = snippet$is_a__snippet_Circle__snippet_Circle___snippet_Square(l0);
+	l3 = snippet$is_a__snippet_Circle__snippet_Circle___snippet_Square(sq);
 	l2 = std_core$write_bool(l1, l2, l3);
 	l2 = std_core$write_string_at(l1, l2, 1u);
-	l3 = snippet$is_a__snippet_Square__snippet_Circle___snippet_Square(l0);
+	l3 = snippet$is_a__snippet_Square__snippet_Circle___snippet_Square(sq);
 	l2 = std_core$write_bool(l1, l2, l3);
 	t0 = std_core$finish_buffer(l1, l2);
 	std_console$println__string(t0);
-	l3 = snippet$relay_written__snippet_Circle__snippet_Circle___snippet_Square(l0);
-	l4 = snippet$relay_written__snippet_Square__snippet_Circle___snippet_Square(l0);
+	l3 = snippet$relay_written__snippet_Circle__snippet_Circle___snippet_Square(sq);
+	written_square = snippet$relay_written__snippet_Square__snippet_Circle___snippet_Square(sq);
 	l1 = vader_buffer_new((size_t) 11);
 	l2 = 0;
 	l2 = std_core$write_bool(l1, l2, l3);
 	l2 = std_core$write_string_at(l1, l2, 1u);
-	l2 = std_core$write_bool(l1, l2, l4);
+	l2 = std_core$write_bool(l1, l2, written_square);
 	t0 = std_core$finish_buffer(l1, l2);
 	std_console$println__string(t0);
-	l5 = snippet$kind__snippet_Circle__snippet_Circle___snippet_Square(l0);
-	l6 = snippet$kind__snippet_Square__snippet_Circle___snippet_Square(l0);
+	l5 = snippet$kind__snippet_Circle__snippet_Circle___snippet_Square(sq);
+	l6 = snippet$kind__snippet_Square__snippet_Circle___snippet_Square(sq);
 	t0 = concat_3(l5, 1u, l6);
 	std_console$println__string(t0);
 	l1 = vader_buffer_new((size_t) 11);
@@ -181,13 +181,13 @@ static int32_t snippet$main(void) {
 	VADER_NEW(snippet$Circle, _a1_obj, 4u);
 	_a1_obj->f_r = 0;
 	l7 = _a1_obj;
-	l3 = snippet$same_kind__snippet_Circle__snippet_Circle___snippet_Square(l0, l7);
+	l3 = snippet$same_kind__snippet_Circle__snippet_Circle___snippet_Square(sq, l7);
 	l2 = std_core$write_bool(l1, l2, l3);
 	l2 = std_core$write_string_at(l1, l2, 1u);
 	VADER_NEW(snippet$Square, _a2_obj, 6u);
 	_a2_obj->f_s = 0;
 	l7 = _a2_obj;
-	l3 = snippet$same_kind__snippet_Square__snippet_Circle___snippet_Square(l0, l7);
+	l3 = snippet$same_kind__snippet_Square__snippet_Circle___snippet_Square(sq, l7);
 	l2 = std_core$write_bool(l1, l2, l3);
 	t0 = std_core$finish_buffer(l1, l2);
 	std_console$println__string(t0);
@@ -196,13 +196,13 @@ static int32_t snippet$main(void) {
 	VADER_NEW(snippet$Circle, _a3_obj, 4u);
 	_a3_obj->f_r = 0;
 	l7 = _a3_obj;
-	l3 = snippet$relay__snippet_Circle__snippet_Circle___snippet_Square(l0, l7);
+	l3 = snippet$relay__snippet_Circle__snippet_Circle___snippet_Square(sq, l7);
 	l2 = std_core$write_bool(l1, l2, l3);
 	l2 = std_core$write_string_at(l1, l2, 1u);
 	VADER_NEW(snippet$Square, _a4_obj, 6u);
 	_a4_obj->f_s = 0;
 	l7 = _a4_obj;
-	l3 = snippet$relay__snippet_Square__snippet_Circle___snippet_Square(l0, l7);
+	l3 = snippet$relay__snippet_Square__snippet_Circle___snippet_Square(sq, l7);
 	l2 = std_core$write_bool(l1, l2, l3);
 	t0 = std_core$finish_buffer(l1, l2);
 	std_console$println__string(t0);
@@ -211,13 +211,13 @@ static int32_t snippet$main(void) {
 	VADER_NEW(snippet$Circle, _a5_obj, 4u);
 	_a5_obj->f_r = 0;
 	l7 = _a5_obj;
-	l3 = snippet$relay_twice__snippet_Circle__snippet_Circle___snippet_Square(l0, l7);
+	l3 = snippet$relay_twice__snippet_Circle__snippet_Circle___snippet_Square(sq, l7);
 	l2 = std_core$write_bool(l1, l2, l3);
 	l2 = std_core$write_string_at(l1, l2, 1u);
 	VADER_NEW(snippet$Square, _a6_obj, 6u);
 	_a6_obj->f_s = 0;
 	l7 = _a6_obj;
-	l3 = snippet$relay_twice__snippet_Square__snippet_Circle___snippet_Square(l0, l7);
+	l3 = snippet$relay_twice__snippet_Square__snippet_Circle___snippet_Square(sq, l7);
 	l2 = std_core$write_bool(l1, l2, l3);
 	t0 = std_core$finish_buffer(l1, l2);
 	std_console$println__string(t0);
@@ -235,202 +235,202 @@ static int32_t snippet$main(void) {
 	l7 = _a10_arr;
 	l8 = vader_buffer_new((size_t) 11);
 	l2 = 0;
-	l3 = snippet$relay_method_twice__snippet_Circle(l1, l0);
+	l3 = snippet$relay_method_twice__snippet_Circle(l1, sq);
 	l2 = std_core$write_bool(l8, l2, l3);
 	l2 = std_core$write_string_at(l8, l2, 1u);
-	l3 = snippet$relay_method_twice__snippet_Square(l7, l0);
+	l3 = snippet$relay_method_twice__snippet_Square(l7, sq);
 	l2 = std_core$write_bool(l8, l2, l3);
 	t0 = std_core$finish_buffer(l8, l2);
 	std_console$println__string(t0);
 	{ VADER_GC_LEAVE(); return 0; }
 }
 
-static bool snippet$relay_method__snippet_Circle(void* l0, void* l1) {
+static bool snippet$relay_method__snippet_Circle(void* samples, void* x) {
 	bool t0;
-	t0 = snippet$holds_kind__snippet_Circle(l0, l1);
+	t0 = snippet$holds_kind__snippet_Circle(samples, x);
 	return t0;
 }
 
-static bool snippet$relay_method__snippet_Square(void* l0, void* l1) {
+static bool snippet$relay_method__snippet_Square(void* samples, void* x) {
 	bool t0;
-	t0 = snippet$holds_kind__snippet_Square(l0, l1);
+	t0 = snippet$holds_kind__snippet_Square(samples, x);
 	return t0;
 }
 
-static bool snippet$relay_method_twice__snippet_Circle(void* l0, void* l1) {
+static bool snippet$relay_method_twice__snippet_Circle(void* samples, void* x) {
 	bool t0;
-	t0 = snippet$relay_method__snippet_Circle(l0, l1);
+	t0 = snippet$relay_method__snippet_Circle(samples, x);
 	return t0;
 }
 
-static bool snippet$relay_method_twice__snippet_Square(void* l0, void* l1) {
+static bool snippet$relay_method_twice__snippet_Square(void* samples, void* x) {
 	bool t0;
-	t0 = snippet$relay_method__snippet_Square(l0, l1);
+	t0 = snippet$relay_method__snippet_Square(samples, x);
 	return t0;
 }
 
-static bool snippet$is_a__snippet_Circle__snippet_Circle___snippet_Square(void* l0) {
-	return l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 4u;
+static bool snippet$is_a__snippet_Circle__snippet_Circle___snippet_Square(void* x) {
+	return x != NULL && ((vader_obj_header_t*) x)->type_index == 4u;
 }
 
-static bool snippet$is_a__snippet_Square__snippet_Circle___snippet_Square(void* l0) {
-	return l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 6u;
+static bool snippet$is_a__snippet_Square__snippet_Circle___snippet_Square(void* x) {
+	return x != NULL && ((vader_obj_header_t*) x)->type_index == 6u;
 }
 
-static bool snippet$relay_written__snippet_Circle__snippet_Circle___snippet_Square(void* l0) {
+static bool snippet$relay_written__snippet_Circle__snippet_Circle___snippet_Square(void* x) {
 	bool t0;
-	t0 = snippet$is_a__snippet_Circle__snippet_Circle___snippet_Square(l0);
+	t0 = snippet$is_a__snippet_Circle__snippet_Circle___snippet_Square(x);
 	return t0;
 }
 
-static bool snippet$relay_written__snippet_Square__snippet_Circle___snippet_Square(void* l0) {
+static bool snippet$relay_written__snippet_Square__snippet_Circle___snippet_Square(void* x) {
 	bool t0;
-	t0 = snippet$is_a__snippet_Square__snippet_Circle___snippet_Square(l0);
+	t0 = snippet$is_a__snippet_Square__snippet_Circle___snippet_Square(x);
 	return t0;
 }
 
-static vader_string_t snippet$kind__snippet_Circle__snippet_Circle___snippet_Square(void* l0) {
-	if (l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 4u) {
+static vader_string_t snippet$kind__snippet_Circle__snippet_Circle___snippet_Square(void* x) {
+	if (x != NULL && ((vader_obj_header_t*) x)->type_index == 4u) {
 		return 2u;
 	}
 	return 3u;
 }
 
-static vader_string_t snippet$kind__snippet_Square__snippet_Circle___snippet_Square(void* l0) {
-	if (l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 6u) {
+static vader_string_t snippet$kind__snippet_Square__snippet_Circle___snippet_Square(void* x) {
+	if (x != NULL && ((vader_obj_header_t*) x)->type_index == 6u) {
 		return 2u;
 	}
 	return 3u;
 }
 
-static bool snippet$same_kind__snippet_Circle__snippet_Circle___snippet_Square(void* l0, void* l1) {
-	return l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 4u;
+static bool snippet$same_kind__snippet_Circle__snippet_Circle___snippet_Square(void* x, void* sample) {
+	return x != NULL && ((vader_obj_header_t*) x)->type_index == 4u;
 }
 
-static bool snippet$same_kind__snippet_Square__snippet_Circle___snippet_Square(void* l0, void* l1) {
-	return l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 6u;
+static bool snippet$same_kind__snippet_Square__snippet_Circle___snippet_Square(void* x, void* sample) {
+	return x != NULL && ((vader_obj_header_t*) x)->type_index == 6u;
 }
 
-static bool snippet$relay__snippet_Circle__snippet_Circle___snippet_Square(void* l0, void* l1) {
+static bool snippet$relay__snippet_Circle__snippet_Circle___snippet_Square(void* x, void* sample) {
 	bool t0;
-	t0 = snippet$same_kind__snippet_Circle__snippet_Circle___snippet_Square(l0, l1);
+	t0 = snippet$same_kind__snippet_Circle__snippet_Circle___snippet_Square(x, sample);
 	return t0;
 }
 
-static bool snippet$relay__snippet_Square__snippet_Circle___snippet_Square(void* l0, void* l1) {
+static bool snippet$relay__snippet_Square__snippet_Circle___snippet_Square(void* x, void* sample) {
 	bool t0;
-	t0 = snippet$same_kind__snippet_Square__snippet_Circle___snippet_Square(l0, l1);
+	t0 = snippet$same_kind__snippet_Square__snippet_Circle___snippet_Square(x, sample);
 	return t0;
 }
 
-static bool snippet$relay_twice__snippet_Circle__snippet_Circle___snippet_Square(void* l0, void* l1) {
+static bool snippet$relay_twice__snippet_Circle__snippet_Circle___snippet_Square(void* x, void* sample) {
 	bool t0;
-	t0 = snippet$relay__snippet_Circle__snippet_Circle___snippet_Square(l0, l1);
+	t0 = snippet$relay__snippet_Circle__snippet_Circle___snippet_Square(x, sample);
 	return t0;
 }
 
-static bool snippet$relay_twice__snippet_Square__snippet_Circle___snippet_Square(void* l0, void* l1) {
+static bool snippet$relay_twice__snippet_Square__snippet_Circle___snippet_Square(void* x, void* sample) {
 	bool t0;
-	t0 = snippet$relay__snippet_Square__snippet_Circle___snippet_Square(l0, l1);
+	t0 = snippet$relay__snippet_Square__snippet_Circle___snippet_Square(x, sample);
 	return t0;
 }
 
-static bool snippet$holds_kind__snippet_Circle(void* l0, void* l1) {
-	return l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 4u;
+static bool snippet$holds_kind__snippet_Circle(void* samples, void* x) {
+	return x != NULL && ((vader_obj_header_t*) x)->type_index == 4u;
 }
 
-static bool snippet$holds_kind__snippet_Square(void* l0, void* l1) {
-	return l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 6u;
+static bool snippet$holds_kind__snippet_Square(void* samples, void* x) {
+	return x != NULL && ((vader_obj_header_t*) x)->type_index == 6u;
 }
 
-static vader_string_t concat_3(vader_string_t l0, vader_string_t l1, vader_string_t l2) {
-	int64_t l3, l4, l5;
-	void* l6 = NULL;
+static vader_string_t concat_3(vader_string_t p0, vader_string_t p1, vader_string_t p2) {
+	int64_t c0, l4 /* c1 */, l5 /* c2 */;
+	void* buf = NULL;
 	vader_string_t t0 = 0;
-	void* gc_roots[5] = { &l6, &l0, &l1, &l2, &t0 };
+	void* gc_roots[5] = { &buf, &p0, &p1, &p2, &t0 };
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 4u);
-	l3 = (int64_t) vader_string_byte_len(l0);
-	l4 = (int64_t) vader_string_byte_len(l1);
-	l4 = l3 + l4;
-	l5 = (int64_t) vader_string_byte_len(l2);
+	c0 = (int64_t) vader_string_byte_len(p0);
+	l4 = (int64_t) vader_string_byte_len(p1);
+	l4 = c0 + l4;
+	l5 = (int64_t) vader_string_byte_len(p2);
 	l5 = l4 + l5;
-	l6 = vader_buffer_new((size_t) l5);
-	vader_buffer_write_string(l6, (size_t) 0, l0);
-	vader_buffer_write_string(l6, (size_t) l3, l1);
-	vader_buffer_write_string(l6, (size_t) l4, l2);
-	t0 = vader_buffer_intern_string(l6, (size_t) l5);
+	buf = vader_buffer_new((size_t) l5);
+	vader_buffer_write_string(buf, (size_t) 0, p0);
+	vader_buffer_write_string(buf, (size_t) c0, p1);
+	vader_buffer_write_string(buf, (size_t) l4, p2);
+	t0 = vader_buffer_intern_string(buf, (size_t) l5);
 	VADER_GC_RETURN(vader_string_t, t0);
 }
 
-static vader_string_t concat_2(vader_string_t l0, vader_string_t l1) {
-	int64_t l2, l3;
-	void* l4 = NULL;
+static vader_string_t concat_2(vader_string_t p0, vader_string_t p1) {
+	int64_t c0, l3 /* c1 */;
+	void* buf = NULL;
 	vader_string_t t0 = 0;
-	void* gc_roots[4] = { &l4, &l0, &l1, &t0 };
+	void* gc_roots[4] = { &buf, &p0, &p1, &t0 };
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 3u);
-	l2 = (int64_t) vader_string_byte_len(l0);
-	l3 = (int64_t) vader_string_byte_len(l1);
-	l3 = l2 + l3;
-	l4 = vader_buffer_new((size_t) l3);
-	vader_buffer_write_string(l4, (size_t) 0, l0);
-	vader_buffer_write_string(l4, (size_t) l2, l1);
-	t0 = vader_buffer_intern_string(l4, (size_t) l3);
+	c0 = (int64_t) vader_string_byte_len(p0);
+	l3 = (int64_t) vader_string_byte_len(p1);
+	l3 = c0 + l3;
+	buf = vader_buffer_new((size_t) l3);
+	vader_buffer_write_string(buf, (size_t) 0, p0);
+	vader_buffer_write_string(buf, (size_t) c0, p1);
+	t0 = vader_buffer_intern_string(buf, (size_t) l3);
 	VADER_GC_RETURN(vader_string_t, t0);
 }
 
-static vader_string_t std_core$finish_buffer(void* l0, int64_t l1) {
+static vader_string_t std_core$finish_buffer(void* self, int64_t len) {
 	vader_string_t t0 = 0;
-	void* gc_roots[2] = { &l0, &t0 };
+	void* gc_roots[2] = { &self, &t0 };
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 1u);
-	t0 = vader_buffer_intern_string(l0, (size_t) l1);
+	t0 = vader_buffer_intern_string(self, (size_t) len);
 	VADER_GC_RETURN(vader_string_t, t0);
 }
 
-static int64_t std_core$write_string_at(void* l0, int64_t l1, vader_string_t l2) {
+static int64_t std_core$write_string_at(void* self, int64_t off, vader_string_t s) {
 	int64_t l3;
 	int64_t t0;
-	vader_buffer_write_string(l0, (size_t) l1, l2);
-	l3 = (int64_t) vader_string_byte_len(l2);
-	t0 = vader_chk_add(i64, l1, l3);
+	vader_buffer_write_string(self, (size_t) off, s);
+	l3 = (int64_t) vader_string_byte_len(s);
+	t0 = vader_chk_add(i64, off, l3);
 	return t0;
 }
 
-static int64_t std_core$write_bool(void* l0, int64_t l1, bool l2) {
+static int64_t std_core$write_bool(void* self, int64_t off, bool b) {
 	int64_t t0;
-	if (!l2) {
-		t0 = std_core$write_string_at(l0, l1, 5u);
+	if (!b) {
+		t0 = std_core$write_string_at(self, off, 5u);
 		return t0;
 	}
-	t0 = std_core$write_string_at(l0, l1, 4u);
+	t0 = std_core$write_string_at(self, off, 4u);
 	return t0;
 }
 
-static void std_console$write(uint8_t l0, vader_string_t l1) {
-	void* l2 = NULL;
-	void* l6 = NULL;
-	int64_t l3, l4, l5, l8;
-	int32_t l7;
+static void std_console$write(uint8_t out, vader_string_t msg) {
+	void* buf = NULL;
+	void* chunk = NULL;
+	int64_t sent, l4, l5, l8;
+	int32_t n;
 	bool t0;
-	void* gc_roots[3] = { &l2, &l6, &l1 };
+	void* gc_roots[3] = { &buf, &chunk, &msg };
 	VADER_GC_ENTER(.nraw = 2u, .natoms = 1u);
-	t0 = std_console$write_text(l0, l1);
+	t0 = std_console$write_text(out, msg);
 	if (t0) {
 		{ VADER_GC_LEAVE(); return; }
 	}
-	l2 = vader_host_std_core$Runtime$bytes(l1);
-	l3 = 0;
+	buf = vader_host_std_core$Runtime$bytes(msg);
+	sent = 0;
 	for (;;) {
-		l4 = vader_array_length(l2);
-		if (!(l3 >= l4)) {
-			l5 = vader_array_length(l2);
-			vader_array_t* _a0_arr = vader_array_slice(l2, (int64_t) l3, (int64_t) l5);
-			l6 = _a0_arr;
-			l7 = std_console$write_bytes(l0, l6);
-			if (l7 <= 0) {
+		l4 = vader_array_length(buf);
+		if (!(sent >= l4)) {
+			l5 = vader_array_length(buf);
+			vader_array_t* _a0_arr = vader_array_slice(buf, (int64_t) sent, (int64_t) l5);
+			chunk = _a0_arr;
+			n = std_console$write_bytes(out, chunk);
+			if (n <= 0) {
 				{ VADER_GC_LEAVE(); return; }
 			}
-			l8 = (int64_t) (int32_t) l7;
-			l3 = vader_chk_add(i64, l3, l8);
+			l8 = (int64_t) (int32_t) n;
+			sent = vader_chk_add(i64, sent, l8);
 			VADER_POLL()
 			continue;
 		}
@@ -439,51 +439,51 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 	{ VADER_GC_LEAVE(); return; }
 }
 
-static bool std_console$write_text(uint8_t l0, vader_string_t l1) {
+static bool std_console$write_text(uint8_t out, vader_string_t msg) {
 	return false;
 }
 
-static int32_t std_console$write_bytes(uint8_t l0, void* l1) {
-	int32_t l2;
-	int64_t l3;
+static int32_t std_console$write_bytes(uint8_t out, void* buf) {
+	int32_t fd;
+	int64_t written;
 	int32_t t0;
-	void* gc_roots[1] = { &l1 };
+	void* gc_roots[1] = { &buf };
 	VADER_GC_ENTER(.nraw = 1u);
-	if (l0 == 0) {
-		l2 = 1;
+	if (out == 0) {
+		fd = 1;
 	} else {
-		l2 = 2;
+		fd = 2;
 	}
-	l3 = system_posix$write(l2, l1);
-	if (l3 < 0) {
+	written = system_posix$write(fd, buf);
+	if (written < 0) {
 		t0 = vader_host_system_runtime$vader_last_errno();
 		if (t0 == 32) {
 			vader_host_system_runtime$vader_end_on_broken_pipe();
-			VADER_GC_RETURN(int32_t, (int32_t) (int64_t) l3);
+			VADER_GC_RETURN(int32_t, (int32_t) (int64_t) written);
 		}
-		VADER_GC_RETURN(int32_t, (int32_t) (int64_t) l3);
+		VADER_GC_RETURN(int32_t, (int32_t) (int64_t) written);
 	}
-	VADER_GC_RETURN(int32_t, (int32_t) (int64_t) l3);
+	VADER_GC_RETURN(int32_t, (int32_t) (int64_t) written);
 }
 
-static void std_console$println__string(vader_string_t l0) {
+static void std_console$println__string(vader_string_t msg) {
 	vader_string_t l1 = 0;
-	void* gc_roots[2] = { &l0, &l1 };
+	void* gc_roots[2] = { &msg, &l1 };
 	VADER_GC_ENTER(.natoms = 2u);
-	l1 = concat_2(l0, 6u);
+	l1 = concat_2(msg, 6u);
 	std_console$write((uint8_t) 0, l1);
 	{ VADER_GC_LEAVE(); return; }
 }
 
-static int64_t system_posix$write(int32_t l0, void* l1) {
+static int64_t system_posix$write(int32_t fd, void* buf) {
 	uint64_t l2;
 	int64_t t0, t1;
-	void* gc_roots[1] = { &l1 };
+	void* gc_roots[1] = { &buf };
 	VADER_GC_ENTER(.nraw = 1u);
-	t0 = vader_array_length(l1);
+	t0 = vader_array_length(buf);
 	t1 = t0;
 	l2 = (uint64_t) (int64_t) t1;
-	t0 = vader_host_system_posix$write$extern_import(l0, l1, l2);
+	t0 = vader_host_system_posix$write$extern_import(fd, buf, l2);
 	VADER_GC_RETURN(int64_t, t0);
 }
 

@@ -3,7 +3,7 @@
 // The bytecode is a stack machine ; the C body walker maps it to C
 // statements + expressions by maintaining a virtual operand stack of
 // `StackVal`. Each push records the value's expression (a literal, an
-// inlined side-effect-free expression, a local slot `lN`, or a materialised
+// inlined side-effect-free expression, a local slot, or a materialised
 // temp `tN`) and the consumer pops it and builds it into its own node.
 //
 // `StackTemporary` is the materialised case : `local.set`, call results, and
@@ -38,12 +38,12 @@ StackLit :: struct {
     val:        ValType
 }
 
-/// A snapshot of local slot `slot`, spelled `lN` at the consumer.
+/// A snapshot of the slot `local`, spelled by its name at the consumer.
 /// Inlined directly unless a `local.set` / `local.tee` on the same slot
 /// intervenes before the pop (then it is materialised first).
 StackLocalRef :: struct {
-    slot: i32
-    val:  ValType
+    local: CLocal
+    val:   ValType
 }
 
 /// A side-effect-free C expression (`l0 + l1`, `a == b`). Inlined
@@ -58,7 +58,7 @@ StackExpr :: struct {
 expression_of :: fn(sv: StackVal) -> CExpression = match sv {
     is StackTemporary      -> sv.temporary
     is StackLit      -> sv.expression
-    is StackLocalRef -> CLocal { .slot = sv.slot }
+    is StackLocalRef -> sv.local
     is StackExpr     -> sv.expression
 }
 
@@ -94,6 +94,8 @@ StackStorage :: struct {
 FnState :: struct {
     ctx:      EmitCtx
     function: BcFunction
+    /// The C local of each slot of `function` (`slot_locals`).
+    locals:   CLocal[]
     /// The function body, the `CFunction`'s once the walk is done.
     root:     CBlock
     /// Virtual operand stack: the top of stack is the last element.
@@ -182,6 +184,7 @@ new_fn_state :: fn(ctx: EmitCtx, fn_index: i32, function: BcFunction) -> FnState
     return FnState {
         .ctx,
         .function,
+        .locals = slot_locals(function),
         .root = CBlock { .body = [] },
         .stack = [],
         .temporaries = [],
@@ -352,9 +355,9 @@ push_expr :: fn(s: FnState, val: ValType, expression: CExpression) -> void {
     s.stack.push(StackExpr { .expression, .val })
 }
 
-/// Push a snapshot of local slot `slot`, spelled `lN` when popped.
-push_local_ref :: fn(s: FnState, slot: i32, val: ValType) -> void {
-    s.stack.push(StackLocalRef { .slot, .val })
+/// Push a snapshot of the slot `local`.
+push_local_ref :: fn(s: FnState, local: CLocal, val: ValType) -> void {
+    s.stack.push(StackLocalRef { .local, .val })
 }
 
 /// Pop the top of the operand stack. An empty stack means the op is in
@@ -442,7 +445,7 @@ materialise_entry :: fn(s: FnState, e: StackVal) -> StackVal {
 /// temps are stable.
 entry_needs_materialise :: fn(e: StackVal, slot: i32) -> bool = match e {
     is StackExpr     -> true
-    is StackLocalRef -> e.slot == slot
+    is StackLocalRef -> e.local.slot == slot
     is StackTemporary      -> false
     is StackLit      -> false
 }

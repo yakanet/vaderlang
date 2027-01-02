@@ -134,37 +134,37 @@ static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_0_buf = {
 };
 static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(36u, 1u, &vader_data_0_buf);
 
-static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
-static vader_string_t concat_3(vader_string_t l0, vader_string_t l1, vader_string_t l2);
-static vader_box_t snippet$$genstate_by_match$Iterator$next(void* l0);
-static vader_box_t snippet$$genstate_classified$Iterator$next(void* l0);
-static vader_box_t snippet$$genstate_counted_down$Iterator$next(void* l0);
-static vader_box_t snippet$$genstate_evens_filled$Iterator$next(void* l0);
-static vader_box_t snippet$$genstate_evens_marked$Iterator$next(void* l0);
-static vader_box_t snippet$$genstate_operand_order$Iterator$next(void* l0);
-static vader_box_t snippet$$genstate_short_circuit$Iterator$next(void* l0);
-static vader_box_t snippet$$genstate_written$Iterator$next(void* l0);
-static vader_box_t snippet$by_match(int32_t l0);
-static vader_box_t snippet$checked(int32_t l0);
-static vader_box_t snippet$classified(int32_t l0);
+static vader_string_t concat_2(vader_string_t p0, vader_string_t p1);
+static vader_string_t concat_3(vader_string_t p0, vader_string_t p1, vader_string_t p2);
+static vader_box_t snippet$$genstate_by_match$Iterator$next(void* self);
+static vader_box_t snippet$$genstate_classified$Iterator$next(void* self);
+static vader_box_t snippet$$genstate_counted_down$Iterator$next(void* self);
+static vader_box_t snippet$$genstate_evens_filled$Iterator$next(void* self);
+static vader_box_t snippet$$genstate_evens_marked$Iterator$next(void* self);
+static vader_box_t snippet$$genstate_operand_order$Iterator$next(void* self);
+static vader_box_t snippet$$genstate_short_circuit$Iterator$next(void* self);
+static vader_box_t snippet$$genstate_written$Iterator$next(void* self);
+static vader_box_t snippet$by_match(int32_t n);
+static vader_box_t snippet$checked(int32_t i);
+static vader_box_t snippet$classified(int32_t n);
 static vader_box_t snippet$counted_down(void);
-static void snippet$drain(vader_string_t l0, vader_box_t l1);
-static vader_box_t snippet$even(int32_t l0);
-static vader_box_t snippet$evens_filled(int32_t l0);
-static vader_box_t snippet$evens_marked(int32_t l0);
+static void snippet$drain(vader_string_t label, vader_box_t it);
+static vader_box_t snippet$even(int32_t i);
+static vader_box_t snippet$evens_filled(int32_t n);
+static vader_box_t snippet$evens_marked(int32_t n);
 static int32_t snippet$main(void);
 static vader_box_t snippet$operand_order(void);
-static int32_t snippet$pair(int32_t l0, int32_t l1);
-static vader_box_t snippet$short_circuit(int32_t l0);
+static int32_t snippet$pair(int32_t a, int32_t b);
+static vader_box_t snippet$short_circuit(int32_t n);
 static vader_box_t snippet$written(void);
-static void std_console$println__string(vader_string_t l0);
-static void std_console$write(uint8_t l0, vader_string_t l1);
-static int32_t std_console$write_bytes(uint8_t l0, void* l1);
-static bool std_console$write_text(uint8_t l0, vader_string_t l1);
-static vader_string_t std_core$finish_buffer(void* l0, int64_t l1);
-static int64_t std_core$write_int(void* l0, int64_t l1, int64_t l2);
-static int64_t std_core$write_string_at(void* l0, int64_t l1, vader_string_t l2);
-static int64_t system_posix$write(int32_t l0, void* l1);
+static void std_console$println__string(vader_string_t msg);
+static void std_console$write(uint8_t out, vader_string_t msg);
+static int32_t std_console$write_bytes(uint8_t out, void* buf);
+static bool std_console$write_text(uint8_t out, vader_string_t msg);
+static vader_string_t std_core$finish_buffer(void* self, int64_t len);
+static int64_t std_core$write_int(void* self, int64_t off, int64_t n);
+static int64_t std_core$write_string_at(void* self, int64_t off, vader_string_t s);
+static int64_t system_posix$write(int32_t fd, void* buf);
 
 typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 
@@ -285,48 +285,48 @@ static void vader_host_system_runtime$vader_end_on_broken_pipe(void) {
 /* vtable forwards */
 static vader_box_t std_core$Iterator$next$$dispatch(vader_box_t recv);
 
-static vader_box_t snippet$even(int32_t l0) {
+static vader_box_t snippet$even(int32_t i) {
 	int32_t t0;
-	t0 = vader_mod_i32(l0, 2);
+	t0 = vader_mod_i32(i, 2);
 	if (t0 == 0) {
-		return vader_box_i32(2u, l0);
+		return vader_box_i32(2u, i);
 	}
 	return vader_box_obj(0u, NULL);
 }
 
-static vader_box_t snippet$checked(int32_t l0) {
+static vader_box_t snippet$checked(int32_t i) {
 	int32_t t0;
 	void* t1 = NULL;
 	void* gc_roots[1] = { &t1 };
 	VADER_GC_ENTER(.nraw = 1u);
-	if (l0 == 3) {
+	if (i == 3) {
 		{ VADER_GC_LEAVE(); return vader_box_obj(0u, NULL); }
 	}
-	t0 = vader_mod_i32(l0, 2);
+	t0 = vader_mod_i32(i, 2);
 	if (t0 == 0) {
-		VADER_GC_RETURN(vader_box_t, vader_box_i32(2u, l0));
+		VADER_GC_RETURN(vader_box_t, vader_box_i32(2u, i));
 	}
 	VADER_NEW(snippet$Odd, _a0_obj, 5u);
-	_a0_obj->f_n = l0;
+	_a0_obj->f_n = i;
 	t1 = _a0_obj;
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t1));
 }
 
-static int32_t snippet$pair(int32_t l0, int32_t l1) {
+static int32_t snippet$pair(int32_t a, int32_t b) {
 	int32_t t0, t1;
-	t0 = vader_chk_mul(i32, l0, 10);
-	t1 = vader_chk_add(i32, t0, l1);
+	t0 = vader_chk_mul(i32, a, 10);
+	t1 = vader_chk_add(i32, t0, b);
 	return t1;
 }
 
-static vader_box_t snippet$evens_marked(int32_t l0) {
+static vader_box_t snippet$evens_marked(int32_t n) {
 	vader_box_t l1 = vader_box_null();
 	void* t0 = NULL;
 	void* gc_roots[2] = { &l1, &t0 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 1u);
 	l1 = vader_box_obj(0u, NULL);
 	VADER_NEW(snippet$$genstate_evens_marked, _a0_obj, 8u);
-	_a0_obj->f_s0 = l0;
+	_a0_obj->f_s0 = n;
 	_a0_obj->f_s1 = 0;
 	_a0_obj->f_s2 = l1;
 	_a0_obj->f_s3 = 0;
@@ -336,14 +336,14 @@ static vader_box_t snippet$evens_marked(int32_t l0) {
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 
-static vader_box_t snippet$evens_filled(int32_t l0) {
+static vader_box_t snippet$evens_filled(int32_t n) {
 	vader_box_t l1 = vader_box_null();
 	void* t0 = NULL;
 	void* gc_roots[2] = { &l1, &t0 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 1u);
 	l1 = vader_box_obj(0u, NULL);
 	VADER_NEW(snippet$$genstate_evens_filled, _a0_obj, 11u);
-	_a0_obj->f_s0 = l0;
+	_a0_obj->f_s0 = n;
 	_a0_obj->f_s1 = 0;
 	_a0_obj->f_s2 = l1;
 	_a0_obj->f_s3 = 0;
@@ -353,14 +353,14 @@ static vader_box_t snippet$evens_filled(int32_t l0) {
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 
-static vader_box_t snippet$classified(int32_t l0) {
+static vader_box_t snippet$classified(int32_t n) {
 	vader_box_t l1 = vader_box_null();
 	void* t0 = NULL;
 	void* gc_roots[2] = { &l1, &t0 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 1u);
 	l1 = vader_box_obj(0u, NULL);
 	VADER_NEW(snippet$$genstate_classified, _a0_obj, 12u);
-	_a0_obj->f_s0 = l0;
+	_a0_obj->f_s0 = n;
 	_a0_obj->f_s1 = 0;
 	_a0_obj->f_s2 = l1;
 	_a0_obj->f_s3 = 0;
@@ -371,12 +371,12 @@ static vader_box_t snippet$classified(int32_t l0) {
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 
-static vader_box_t snippet$by_match(int32_t l0) {
+static vader_box_t snippet$by_match(int32_t n) {
 	void* t0 = NULL;
 	void* gc_roots[1] = { &t0 };
 	VADER_GC_ENTER(.nraw = 1u);
 	VADER_NEW(snippet$$genstate_by_match, _a0_obj, 13u);
-	_a0_obj->f_s0 = l0;
+	_a0_obj->f_s0 = n;
 	_a0_obj->f_s1 = 0;
 	_a0_obj->f_s2 = 0;
 	_a0_obj->f_s3 = 0;
@@ -400,12 +400,12 @@ static vader_box_t snippet$operand_order(void) {
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 
-static vader_box_t snippet$short_circuit(int32_t l0) {
+static vader_box_t snippet$short_circuit(int32_t n) {
 	void* t0 = NULL;
 	void* gc_roots[1] = { &t0 };
 	VADER_GC_ENTER(.nraw = 1u);
 	VADER_NEW(snippet$$genstate_short_circuit, _a0_obj, 15u);
-	_a0_obj->f_s0 = l0;
+	_a0_obj->f_s0 = n;
 	_a0_obj->f_s1 = 0;
 	_a0_obj->f_s2 = false;
 	_a0_obj->f_s3 = false;
@@ -446,42 +446,42 @@ static vader_box_t snippet$written(void) {
 	VADER_GC_RETURN(vader_box_t, vader_ref_box(t0));
 }
 
-static void snippet$drain(vader_string_t l0, vader_box_t l1) {
-	vader_string_t l2 = 0;
+static void snippet$drain(vader_string_t label, vader_box_t it) {
+	vader_string_t out = 0;
 	vader_string_t l9 = 0;
 	vader_box_t l3 = vader_box_null(), l4 = vader_box_null();
-	int32_t l5;
+	int32_t v;
 	void* l6 = NULL;
 	int64_t l7, l8;
 	vader_string_t t0 = 0;
-	void* gc_roots[8] = { &l1, &l3, &l4, &l6, &l0, &l2, &l9, &t0 };
+	void* gc_roots[8] = { &it, &l3, &l4, &l6, &label, &out, &l9, &t0 };
 	VADER_GC_ENTER(.nrefs = 3u, .nraw = 1u, .natoms = 4u);
-	l2 = 0u;
-	l3 = l1;
+	out = 0u;
+	l3 = it;
 	for (;;) {
 		l4 = std_core$Iterator$next$$dispatch(l3);
 		if (!(l4.tag == 10u)) {
-			l5 = (int32_t) l4.payload.i;
+			v = (int32_t) l4.payload.i;
 			l6 = vader_buffer_new((size_t) 21);
 			l7 = 0;
 			l7 = std_core$write_string_at(l6, l7, 1u);
-			l8 = (int64_t) (int32_t) l5;
+			l8 = (int64_t) (int32_t) v;
 			l7 = std_core$write_int(l6, l7, l8);
 			l9 = std_core$finish_buffer(l6, l7);
-			l2 = concat_2(l2, l9);
+			out = concat_2(out, l9);
 			VADER_POLL()
 			continue;
 		}
 		break;
 	}
-	t0 = concat_3(l0, 2u, l2);
+	t0 = concat_3(label, 2u, out);
 	std_console$println__string(t0);
 	{ VADER_GC_LEAVE(); return; }
 }
 
 static int32_t snippet$main(void) {
-	void* l0 = NULL;
-	void* l1 = NULL;
+	void* labels = NULL;
+	void* l1 /* streams */ = NULL;
 	void* l2 = NULL;
 	void* l3 = NULL;
 	void* l4 = NULL;
@@ -489,11 +489,11 @@ static int32_t snippet$main(void) {
 	void* l6 = NULL;
 	void* l7 = NULL;
 	void* l8 = NULL;
-	int64_t l9, l10;
+	int64_t i, l10;
 	vader_string_t l11 = 0;
 	vader_box_t l12 = vader_box_null();
 	vader_box_t t0 = vader_box_null();
-	void* gc_roots[12] = { &l12, &t0, &l0, &l1, &l2, &l3, &l4, &l5, &l6, &l7, &l8, &l11 };
+	void* gc_roots[12] = { &l12, &t0, &labels, &l1, &l2, &l3, &l4, &l5, &l6, &l7, &l8, &l11 };
 	VADER_GC_ENTER(.nrefs = 2u, .nraw = 9u, .natoms = 1u);
 	vader_array_t* _a0_arr = vader_array_new(25u, 8u, VADER_ARRAY_KIND_BOXED, 7u);
 	vader_array_box_slots(_a0_arr->buf)[VADER_ARRAY_AT(_a0_arr, 7u)] = vader_box_string(7u, 10u);
@@ -504,7 +504,7 @@ static int32_t snippet$main(void) {
 	vader_array_box_slots(_a0_arr->buf)[VADER_ARRAY_AT(_a0_arr, 2u)] = vader_box_string(7u, 5u);
 	vader_array_box_slots(_a0_arr->buf)[VADER_ARRAY_AT(_a0_arr, 1u)] = vader_box_string(7u, 4u);
 	vader_array_box_slots(_a0_arr->buf)[VADER_ARRAY_AT(_a0_arr, 0u)] = vader_box_string(7u, 3u);
-	l0 = _a0_arr;
+	labels = _a0_arr;
 	t0 = snippet$evens_marked(5);
 	l1 = t0.payload.obj;
 	t0 = snippet$evens_filled(4);
@@ -531,34 +531,34 @@ static int32_t snippet$main(void) {
 	vader_array_box_slots(_a1_arr->buf)[VADER_ARRAY_AT(_a1_arr, 1u)] = vader_ref_box(l2);
 	vader_array_box_slots(_a1_arr->buf)[VADER_ARRAY_AT(_a1_arr, 0u)] = vader_ref_box(l1);
 	l1 = _a1_arr;
-	l9 = 0;
-	l10 = vader_array_length(l0);
-	while (l9 < l10) {
-		VADER_ARRAY_BIND(_a2_slotarr, l0)
-		VADER_ARRAY_CHECK_INDEX(_a2_slotarr, l9)
-		t0 = vader_array_box_slots(_a2_slotarr->buf)[VADER_ARRAY_AT(_a2_slotarr, l9)];
+	i = 0;
+	l10 = vader_array_length(labels);
+	while (i < l10) {
+		VADER_ARRAY_BIND(_a2_slotarr, labels)
+		VADER_ARRAY_CHECK_INDEX(_a2_slotarr, i)
+		t0 = vader_array_box_slots(_a2_slotarr->buf)[VADER_ARRAY_AT(_a2_slotarr, i)];
 		l11 = t0.payload.s;
 		VADER_ARRAY_BIND(_a3_slotarr, l1)
-		VADER_ARRAY_CHECK_INDEX(_a3_slotarr, l9)
-		l12 = vader_array_ref_load_box(_a3_slotarr->buf, VADER_ARRAY_AT(_a3_slotarr, l9));
+		VADER_ARRAY_CHECK_INDEX(_a3_slotarr, i)
+		l12 = vader_array_ref_load_box(_a3_slotarr->buf, VADER_ARRAY_AT(_a3_slotarr, i));
 		snippet$drain(l11, l12);
-		l9 = l9 + 1;
+		i = i + 1;
 		VADER_POLL()
 	}
 	{ VADER_GC_LEAVE(); return 0; }
 }
 
-static vader_box_t snippet$$genstate_evens_marked$Iterator$next(void* l0) {
+static vader_box_t snippet$$genstate_evens_marked$Iterator$next(void* self) {
 	int32_t l1, l2, l3, l4, l5, l6, l7, l8;
 	vader_box_t l9;
 	int32_t t0;
 	void* t1;
-	l1 = VADER_FIELD(snippet$$genstate_evens_marked, l0, state);
+	l1 = VADER_FIELD(snippet$$genstate_evens_marked, self, state);
 	if (l1 == -2) {
 		vader_host_std_core$Runtime$panic(11u);
 		vader_unreachable("a no-return call returned");
 	} else {
-		VADER_FIELD(snippet$$genstate_evens_marked, l0, state) = -2;
+		VADER_FIELD(snippet$$genstate_evens_marked, self, state) = -2;
 		for (;;) {
 			if (l1 == 0) {
 				l1 = -1;
@@ -567,66 +567,66 @@ static vader_box_t snippet$$genstate_evens_marked$Iterator$next(void* l0) {
 			if (l1 == 1) {
 				l1 = 0;
 			} else if (l1 == 2) {
-				l2 = VADER_FIELD(snippet$$genstate_evens_marked, l0, s1);
-				l3 = VADER_FIELD(snippet$$genstate_evens_marked, l0, s0);
+				l2 = VADER_FIELD(snippet$$genstate_evens_marked, self, s1);
+				l3 = VADER_FIELD(snippet$$genstate_evens_marked, self, s0);
 				if (l2 < l3) {
 					l1 = 11;
 				} else {
 					l1 = 1;
 				}
 			} else if (l1 == 3) {
-				t0 = VADER_FIELD(snippet$$genstate_evens_marked, l0, s1);
+				t0 = VADER_FIELD(snippet$$genstate_evens_marked, self, s1);
 				l4 = t0 + 1;
-				VADER_FIELD(snippet$$genstate_evens_marked, l0, s1) = l4;
+				VADER_FIELD(snippet$$genstate_evens_marked, self, s1) = l4;
 				l1 = 2;
 			} else {
 				if (l1 == 4) {
-					l5 = VADER_FIELD(snippet$$genstate_evens_marked, l0, s4);
-					VADER_FIELD(snippet$$genstate_evens_marked, l0, state) = 3;
+					l5 = VADER_FIELD(snippet$$genstate_evens_marked, self, s4);
+					VADER_FIELD(snippet$$genstate_evens_marked, self, state) = 3;
 					return vader_box_i32(2u, l5);
 				}
 				if (l1 == 5) {
-					l6 = VADER_FIELD(snippet$$genstate_evens_marked, l0, s3);
-					VADER_FIELD(snippet$$genstate_evens_marked, l0, s4) = l6;
+					l6 = VADER_FIELD(snippet$$genstate_evens_marked, self, s3);
+					VADER_FIELD(snippet$$genstate_evens_marked, self, s4) = l6;
 					l1 = 4;
 				} else if (l1 == 6) {
 					l1 = 5;
 				} else if (l1 == 7) {
-					t0 = VADER_FIELD(snippet$$genstate_evens_marked, l0, s1);
+					t0 = VADER_FIELD(snippet$$genstate_evens_marked, self, s1);
 					l7 = t0 + 1;
-					VADER_FIELD(snippet$$genstate_evens_marked, l0, s1) = l7;
+					VADER_FIELD(snippet$$genstate_evens_marked, self, s1) = l7;
 					l1 = 2;
 				} else {
 					if (l1 == 8) {
-						VADER_FIELD(snippet$$genstate_evens_marked, l0, state) = 7;
+						VADER_FIELD(snippet$$genstate_evens_marked, self, state) = 7;
 						return vader_box_i32(2u, -1);
 					}
 					if (l1 == 9) {
-						l8 = (int32_t) VADER_FIELD(snippet$$genstate_evens_marked, l0, s2).payload.i;
-						VADER_FIELD(snippet$$genstate_evens_marked, l0, s3) = l8;
+						l8 = (int32_t) VADER_FIELD(snippet$$genstate_evens_marked, self, s2).payload.i;
+						VADER_FIELD(snippet$$genstate_evens_marked, self, s3) = l8;
 						l1 = 5;
 					} else if (l1 == 10) {
-						if (VADER_FIELD(snippet$$genstate_evens_marked, l0, s2).tag == 0u) {
+						if (VADER_FIELD(snippet$$genstate_evens_marked, self, s2).tag == 0u) {
 							l1 = 8;
 						} else {
 							l1 = 9;
 						}
 					} else if (l1 == 11) {
-						t0 = VADER_FIELD(snippet$$genstate_evens_marked, l0, s1);
+						t0 = VADER_FIELD(snippet$$genstate_evens_marked, self, s1);
 						l9 = snippet$even(t0);
-						VADER_SATB_BOX((vader_struct_snippet$$genstate_evens_marked_t*) l0, VADER_FIELD(snippet$$genstate_evens_marked, l0, s2));
-						VADER_FIELD(snippet$$genstate_evens_marked, l0, s2) = l9;
-						VADER_WRITE_BARRIER((vader_struct_snippet$$genstate_evens_marked_t*) l0);
+						VADER_SATB_BOX((vader_struct_snippet$$genstate_evens_marked_t*) self, VADER_FIELD(snippet$$genstate_evens_marked, self, s2));
+						VADER_FIELD(snippet$$genstate_evens_marked, self, s2) = l9;
+						VADER_WRITE_BARRIER((vader_struct_snippet$$genstate_evens_marked_t*) self);
 						l1 = 10;
 					} else {
 						if (!(l1 == 12)) {
-							VADER_FIELD(snippet$$genstate_evens_marked, l0, state) = -1;
+							VADER_FIELD(snippet$$genstate_evens_marked, self, state) = -1;
 							t1 = (void*) &vader_data_0;
 							VADER_ARRAY_BIND(_a0_slotarr, t1)
 							t1 = vader_array_ref_load_obj(_a0_slotarr->buf, VADER_ARRAY_AT(_a0_slotarr, 0));
 							return vader_ref_box(t1);
 						}
-						VADER_FIELD(snippet$$genstate_evens_marked, l0, s1) = 0;
+						VADER_FIELD(snippet$$genstate_evens_marked, self, s1) = 0;
 						l1 = 2;
 					}
 				}
@@ -636,17 +636,17 @@ static vader_box_t snippet$$genstate_evens_marked$Iterator$next(void* l0) {
 	}
 }
 
-static vader_box_t snippet$$genstate_evens_filled$Iterator$next(void* l0) {
+static vader_box_t snippet$$genstate_evens_filled$Iterator$next(void* self) {
 	int32_t l1, l2, l3, l4, l5, l6, l7;
 	vader_box_t l8;
 	int32_t t0;
 	void* t1;
-	l1 = VADER_FIELD(snippet$$genstate_evens_filled, l0, state);
+	l1 = VADER_FIELD(snippet$$genstate_evens_filled, self, state);
 	if (l1 == -2) {
 		vader_host_std_core$Runtime$panic(11u);
 		vader_unreachable("a no-return call returned");
 	} else {
-		VADER_FIELD(snippet$$genstate_evens_filled, l0, state) = -2;
+		VADER_FIELD(snippet$$genstate_evens_filled, self, state) = -2;
 		for (;;) {
 			if (l1 == 0) {
 				l1 = -1;
@@ -655,63 +655,63 @@ static vader_box_t snippet$$genstate_evens_filled$Iterator$next(void* l0) {
 			if (l1 == 1) {
 				l1 = 0;
 			} else if (l1 == 2) {
-				l2 = VADER_FIELD(snippet$$genstate_evens_filled, l0, s1);
-				l3 = VADER_FIELD(snippet$$genstate_evens_filled, l0, s0);
+				l2 = VADER_FIELD(snippet$$genstate_evens_filled, self, s1);
+				l3 = VADER_FIELD(snippet$$genstate_evens_filled, self, s0);
 				if (l2 < l3) {
 					l1 = 10;
 				} else {
 					l1 = 1;
 				}
 			} else if (l1 == 3) {
-				t0 = VADER_FIELD(snippet$$genstate_evens_filled, l0, s1);
+				t0 = VADER_FIELD(snippet$$genstate_evens_filled, self, s1);
 				l4 = t0 + 1;
-				VADER_FIELD(snippet$$genstate_evens_filled, l0, s1) = l4;
+				VADER_FIELD(snippet$$genstate_evens_filled, self, s1) = l4;
 				l1 = 2;
 			} else {
 				if (l1 == 4) {
-					t0 = VADER_FIELD(snippet$$genstate_evens_filled, l0, s4);
+					t0 = VADER_FIELD(snippet$$genstate_evens_filled, self, s4);
 					l5 = vader_chk_add(i32, t0, 100);
-					VADER_FIELD(snippet$$genstate_evens_filled, l0, state) = 3;
+					VADER_FIELD(snippet$$genstate_evens_filled, self, state) = 3;
 					return vader_box_i32(2u, l5);
 				}
 				if (l1 == 5) {
-					l6 = VADER_FIELD(snippet$$genstate_evens_filled, l0, s3);
-					VADER_FIELD(snippet$$genstate_evens_filled, l0, s4) = l6;
+					l6 = VADER_FIELD(snippet$$genstate_evens_filled, self, s3);
+					VADER_FIELD(snippet$$genstate_evens_filled, self, s4) = l6;
 					l1 = 4;
 				} else if (l1 == 6) {
-					VADER_FIELD(snippet$$genstate_evens_filled, l0, s3) = 0;
+					VADER_FIELD(snippet$$genstate_evens_filled, self, s3) = 0;
 					l1 = 5;
 				} else {
 					if (l1 == 7) {
-						VADER_FIELD(snippet$$genstate_evens_filled, l0, state) = 6;
+						VADER_FIELD(snippet$$genstate_evens_filled, self, state) = 6;
 						return vader_box_i32(2u, -1);
 					}
 					if (l1 == 8) {
-						l7 = (int32_t) VADER_FIELD(snippet$$genstate_evens_filled, l0, s2).payload.i;
-						VADER_FIELD(snippet$$genstate_evens_filled, l0, s3) = l7;
+						l7 = (int32_t) VADER_FIELD(snippet$$genstate_evens_filled, self, s2).payload.i;
+						VADER_FIELD(snippet$$genstate_evens_filled, self, s3) = l7;
 						l1 = 5;
 					} else if (l1 == 9) {
-						if (VADER_FIELD(snippet$$genstate_evens_filled, l0, s2).tag == 0u) {
+						if (VADER_FIELD(snippet$$genstate_evens_filled, self, s2).tag == 0u) {
 							l1 = 7;
 						} else {
 							l1 = 8;
 						}
 					} else if (l1 == 10) {
-						t0 = VADER_FIELD(snippet$$genstate_evens_filled, l0, s1);
+						t0 = VADER_FIELD(snippet$$genstate_evens_filled, self, s1);
 						l8 = snippet$even(t0);
-						VADER_SATB_BOX((vader_struct_snippet$$genstate_evens_filled_t*) l0, VADER_FIELD(snippet$$genstate_evens_filled, l0, s2));
-						VADER_FIELD(snippet$$genstate_evens_filled, l0, s2) = l8;
-						VADER_WRITE_BARRIER((vader_struct_snippet$$genstate_evens_filled_t*) l0);
+						VADER_SATB_BOX((vader_struct_snippet$$genstate_evens_filled_t*) self, VADER_FIELD(snippet$$genstate_evens_filled, self, s2));
+						VADER_FIELD(snippet$$genstate_evens_filled, self, s2) = l8;
+						VADER_WRITE_BARRIER((vader_struct_snippet$$genstate_evens_filled_t*) self);
 						l1 = 9;
 					} else {
 						if (!(l1 == 11)) {
-							VADER_FIELD(snippet$$genstate_evens_filled, l0, state) = -1;
+							VADER_FIELD(snippet$$genstate_evens_filled, self, state) = -1;
 							t1 = (void*) &vader_data_0;
 							VADER_ARRAY_BIND(_a0_slotarr, t1)
 							t1 = vader_array_ref_load_obj(_a0_slotarr->buf, VADER_ARRAY_AT(_a0_slotarr, 0));
 							return vader_ref_box(t1);
 						}
-						VADER_FIELD(snippet$$genstate_evens_filled, l0, s1) = 0;
+						VADER_FIELD(snippet$$genstate_evens_filled, self, s1) = 0;
 						l1 = 2;
 					}
 				}
@@ -721,19 +721,19 @@ static vader_box_t snippet$$genstate_evens_filled$Iterator$next(void* l0) {
 	}
 }
 
-static vader_box_t snippet$$genstate_classified$Iterator$next(void* l0) {
+static vader_box_t snippet$$genstate_classified$Iterator$next(void* self) {
 	int32_t l1, l2, l3, l4, l5, l6, l7, l8, l9;
 	vader_box_t l10 = vader_box_null();
 	int32_t t0;
 	void* t1 = NULL;
-	void* gc_roots[3] = { &l10, &l0, &t1 };
+	void* gc_roots[3] = { &l10, &self, &t1 };
 	VADER_GC_ENTER(.nrefs = 1u, .nraw = 2u);
-	l1 = VADER_FIELD(snippet$$genstate_classified, l0, state);
+	l1 = VADER_FIELD(snippet$$genstate_classified, self, state);
 	if (l1 == -2) {
 		vader_host_std_core$Runtime$panic(11u);
 		vader_unreachable("a no-return call returned");
 	} else {
-		VADER_FIELD(snippet$$genstate_classified, l0, state) = -2;
+		VADER_FIELD(snippet$$genstate_classified, self, state) = -2;
 		for (;;) {
 			if (l1 == 0) {
 				l1 = -1;
@@ -743,82 +743,82 @@ static vader_box_t snippet$$genstate_classified$Iterator$next(void* l0) {
 			if (l1 == 1) {
 				l1 = 0;
 			} else if (l1 == 2) {
-				l2 = VADER_FIELD(snippet$$genstate_classified, l0, s1);
-				l3 = VADER_FIELD(snippet$$genstate_classified, l0, s0);
+				l2 = VADER_FIELD(snippet$$genstate_classified, self, s1);
+				l3 = VADER_FIELD(snippet$$genstate_classified, self, s0);
 				if (l2 < l3) {
 					l1 = 14;
 				} else {
 					l1 = 1;
 				}
 			} else if (l1 == 3) {
-				t0 = VADER_FIELD(snippet$$genstate_classified, l0, s1);
+				t0 = VADER_FIELD(snippet$$genstate_classified, self, s1);
 				l4 = t0 + 1;
-				VADER_FIELD(snippet$$genstate_classified, l0, s1) = l4;
+				VADER_FIELD(snippet$$genstate_classified, self, s1) = l4;
 				l1 = 2;
 			} else {
 				if (l1 == 4) {
-					l5 = VADER_FIELD(snippet$$genstate_classified, l0, s5);
-					VADER_FIELD(snippet$$genstate_classified, l0, state) = 3;
+					l5 = VADER_FIELD(snippet$$genstate_classified, self, s5);
+					VADER_FIELD(snippet$$genstate_classified, self, state) = 3;
 					VADER_GC_RETURN(vader_box_t, vader_box_i32(2u, l5));
 				}
 				if (l1 == 5) {
-					l6 = VADER_FIELD(snippet$$genstate_classified, l0, s3);
-					VADER_FIELD(snippet$$genstate_classified, l0, s5) = l6;
+					l6 = VADER_FIELD(snippet$$genstate_classified, self, s3);
+					VADER_FIELD(snippet$$genstate_classified, self, s5) = l6;
 					l1 = 4;
 				} else if (l1 == 6) {
-					VADER_FIELD(snippet$$genstate_classified, l0, s3) = 1000;
+					VADER_FIELD(snippet$$genstate_classified, self, s3) = 1000;
 					l1 = 5;
 				} else {
 					if (l1 == 7) {
-						t0 = VADER_FIELD(snippet$$genstate_classified, l0, s1);
+						t0 = VADER_FIELD(snippet$$genstate_classified, self, s1);
 						l7 = vader_chk_neg(i32, t0);
-						VADER_FIELD(snippet$$genstate_classified, l0, state) = 6;
+						VADER_FIELD(snippet$$genstate_classified, self, state) = 6;
 						VADER_GC_RETURN(vader_box_t, vader_box_i32(2u, l7));
 					}
 					if (l1 == 8) {
-						l8 = VADER_FIELD(snippet$$genstate_classified, l0, s4);
-						VADER_FIELD(snippet$$genstate_classified, l0, s3) = l8;
+						l8 = VADER_FIELD(snippet$$genstate_classified, self, s4);
+						VADER_FIELD(snippet$$genstate_classified, self, s3) = l8;
 						l1 = 5;
 					} else if (l1 == 9) {
-						VADER_FIELD(snippet$$genstate_classified, l0, s4) = 2000;
+						VADER_FIELD(snippet$$genstate_classified, self, s4) = 2000;
 						l1 = 8;
 					} else {
 						if (l1 == 10) {
-							VADER_FIELD(snippet$$genstate_classified, l0, state) = 9;
+							VADER_FIELD(snippet$$genstate_classified, self, state) = 9;
 							{ VADER_GC_LEAVE(); return vader_box_i32(2u, -100); }
 						}
 						if (l1 == 11) {
-							l9 = (int32_t) VADER_FIELD(snippet$$genstate_classified, l0, s2).payload.i;
-							VADER_FIELD(snippet$$genstate_classified, l0, s4) = l9;
+							l9 = (int32_t) VADER_FIELD(snippet$$genstate_classified, self, s2).payload.i;
+							VADER_FIELD(snippet$$genstate_classified, self, s4) = l9;
 							l1 = 8;
 						} else if (l1 == 12) {
-							if (VADER_FIELD(snippet$$genstate_classified, l0, s2).tag == 0u) {
+							if (VADER_FIELD(snippet$$genstate_classified, self, s2).tag == 0u) {
 								l1 = 10;
 							} else {
 								l1 = 11;
 							}
 						} else if (l1 == 13) {
-							if (VADER_FIELD(snippet$$genstate_classified, l0, s2).tag == 5u) {
+							if (VADER_FIELD(snippet$$genstate_classified, self, s2).tag == 5u) {
 								l1 = 7;
 							} else {
 								l1 = 12;
 							}
 						} else if (l1 == 14) {
-							t0 = VADER_FIELD(snippet$$genstate_classified, l0, s1);
+							t0 = VADER_FIELD(snippet$$genstate_classified, self, s1);
 							l10 = snippet$checked(t0);
-							VADER_SATB_BOX((vader_struct_snippet$$genstate_classified_t*) l0, VADER_FIELD(snippet$$genstate_classified, l0, s2));
-							VADER_FIELD(snippet$$genstate_classified, l0, s2) = l10;
-							VADER_WRITE_BARRIER((vader_struct_snippet$$genstate_classified_t*) l0);
+							VADER_SATB_BOX((vader_struct_snippet$$genstate_classified_t*) self, VADER_FIELD(snippet$$genstate_classified, self, s2));
+							VADER_FIELD(snippet$$genstate_classified, self, s2) = l10;
+							VADER_WRITE_BARRIER((vader_struct_snippet$$genstate_classified_t*) self);
 							l1 = 13;
 						} else {
 							if (!(l1 == 15)) {
-								VADER_FIELD(snippet$$genstate_classified, l0, state) = -1;
+								VADER_FIELD(snippet$$genstate_classified, self, state) = -1;
 								t1 = (void*) &vader_data_0;
 								VADER_ARRAY_BIND(_a0_slotarr, t1)
 								t1 = vader_array_ref_load_obj(_a0_slotarr->buf, VADER_ARRAY_AT(_a0_slotarr, 0));
 								VADER_GC_RETURN(vader_box_t, vader_ref_box(t1));
 							}
-							VADER_FIELD(snippet$$genstate_classified, l0, s1) = 0;
+							VADER_FIELD(snippet$$genstate_classified, self, s1) = 0;
 							l1 = 2;
 						}
 					}
@@ -831,16 +831,16 @@ static vader_box_t snippet$$genstate_classified$Iterator$next(void* l0) {
 	VADER_GC_LEAVE();
 }
 
-static vader_box_t snippet$$genstate_by_match$Iterator$next(void* l0) {
+static vader_box_t snippet$$genstate_by_match$Iterator$next(void* self) {
 	int32_t l1, l2, l3, l4, l5, l6, l7, l8;
 	int32_t t0;
 	void* t1;
-	l1 = VADER_FIELD(snippet$$genstate_by_match, l0, state);
+	l1 = VADER_FIELD(snippet$$genstate_by_match, self, state);
 	if (l1 == -2) {
 		vader_host_std_core$Runtime$panic(11u);
 		vader_unreachable("a no-return call returned");
 	} else {
-		VADER_FIELD(snippet$$genstate_by_match, l0, state) = -2;
+		VADER_FIELD(snippet$$genstate_by_match, self, state) = -2;
 		for (;;) {
 			if (l1 == 0) {
 				l1 = -1;
@@ -849,74 +849,74 @@ static vader_box_t snippet$$genstate_by_match$Iterator$next(void* l0) {
 			if (l1 == 1) {
 				l1 = 0;
 			} else if (l1 == 2) {
-				l2 = VADER_FIELD(snippet$$genstate_by_match, l0, s1);
-				l3 = VADER_FIELD(snippet$$genstate_by_match, l0, s0);
+				l2 = VADER_FIELD(snippet$$genstate_by_match, self, s1);
+				l3 = VADER_FIELD(snippet$$genstate_by_match, self, s0);
 				if (l2 < l3) {
 					l1 = 13;
 				} else {
 					l1 = 1;
 				}
 			} else if (l1 == 3) {
-				t0 = VADER_FIELD(snippet$$genstate_by_match, l0, s1);
+				t0 = VADER_FIELD(snippet$$genstate_by_match, self, s1);
 				l4 = t0 + 1;
-				VADER_FIELD(snippet$$genstate_by_match, l0, s1) = l4;
+				VADER_FIELD(snippet$$genstate_by_match, self, s1) = l4;
 				l1 = 2;
 			} else {
 				if (l1 == 4) {
-					l5 = VADER_FIELD(snippet$$genstate_by_match, l0, s5);
-					VADER_FIELD(snippet$$genstate_by_match, l0, state) = 3;
+					l5 = VADER_FIELD(snippet$$genstate_by_match, self, s5);
+					VADER_FIELD(snippet$$genstate_by_match, self, state) = 3;
 					return vader_box_i32(2u, l5);
 				}
 				if (l1 == 5) {
-					l6 = VADER_FIELD(snippet$$genstate_by_match, l0, s3);
-					VADER_FIELD(snippet$$genstate_by_match, l0, s5) = l6;
+					l6 = VADER_FIELD(snippet$$genstate_by_match, self, s3);
+					VADER_FIELD(snippet$$genstate_by_match, self, s5) = l6;
 					l1 = 4;
 				} else if (l1 == 6) {
-					VADER_FIELD(snippet$$genstate_by_match, l0, s3) = 0;
+					VADER_FIELD(snippet$$genstate_by_match, self, s3) = 0;
 					l1 = 5;
 				} else if (l1 == 7) {
-					l7 = VADER_FIELD(snippet$$genstate_by_match, l0, s4);
-					VADER_FIELD(snippet$$genstate_by_match, l0, s3) = l7;
+					l7 = VADER_FIELD(snippet$$genstate_by_match, self, s4);
+					VADER_FIELD(snippet$$genstate_by_match, self, s3) = l7;
 					l1 = 5;
 				} else if (l1 == 8) {
-					VADER_FIELD(snippet$$genstate_by_match, l0, s4) = 1;
+					VADER_FIELD(snippet$$genstate_by_match, self, s4) = 1;
 					l1 = 7;
 				} else {
 					if (l1 == 9) {
-						VADER_FIELD(snippet$$genstate_by_match, l0, state) = 8;
+						VADER_FIELD(snippet$$genstate_by_match, self, state) = 8;
 						return vader_box_i32(2u, 99);
 					}
 					if (l1 == 10) {
-						VADER_FIELD(snippet$$genstate_by_match, l0, s4) = 2;
+						VADER_FIELD(snippet$$genstate_by_match, self, s4) = 2;
 						l1 = 7;
 					} else if (l1 == 11) {
-						t0 = VADER_FIELD(snippet$$genstate_by_match, l0, s2);
+						t0 = VADER_FIELD(snippet$$genstate_by_match, self, s2);
 						if (t0 == 1) {
 							l1 = 9;
 						} else {
 							l1 = 10;
 						}
 					} else if (l1 == 12) {
-						t0 = VADER_FIELD(snippet$$genstate_by_match, l0, s2);
+						t0 = VADER_FIELD(snippet$$genstate_by_match, self, s2);
 						if (t0 == 0) {
 							l1 = 6;
 						} else {
 							l1 = 11;
 						}
 					} else if (l1 == 13) {
-						t0 = VADER_FIELD(snippet$$genstate_by_match, l0, s1);
+						t0 = VADER_FIELD(snippet$$genstate_by_match, self, s1);
 						l8 = vader_mod_i32(t0, 3);
-						VADER_FIELD(snippet$$genstate_by_match, l0, s2) = l8;
+						VADER_FIELD(snippet$$genstate_by_match, self, s2) = l8;
 						l1 = 12;
 					} else {
 						if (!(l1 == 14)) {
-							VADER_FIELD(snippet$$genstate_by_match, l0, state) = -1;
+							VADER_FIELD(snippet$$genstate_by_match, self, state) = -1;
 							t1 = (void*) &vader_data_0;
 							VADER_ARRAY_BIND(_a0_slotarr, t1)
 							t1 = vader_array_ref_load_obj(_a0_slotarr->buf, VADER_ARRAY_AT(_a0_slotarr, 0));
 							return vader_ref_box(t1);
 						}
-						VADER_FIELD(snippet$$genstate_by_match, l0, s1) = 0;
+						VADER_FIELD(snippet$$genstate_by_match, self, s1) = 0;
 						l1 = 2;
 					}
 				}
@@ -926,47 +926,47 @@ static vader_box_t snippet$$genstate_by_match$Iterator$next(void* l0) {
 	}
 }
 
-static vader_box_t snippet$$genstate_operand_order$Iterator$next(void* l0) {
+static vader_box_t snippet$$genstate_operand_order$Iterator$next(void* self) {
 	int32_t l1, l2, l3, l4, l5, l6;
 	void* t0;
-	l1 = VADER_FIELD(snippet$$genstate_operand_order, l0, state);
+	l1 = VADER_FIELD(snippet$$genstate_operand_order, self, state);
 	if (l1 == -2) {
 		vader_host_std_core$Runtime$panic(11u);
 		vader_unreachable("a no-return call returned");
 	} else {
-		VADER_FIELD(snippet$$genstate_operand_order, l0, state) = -2;
+		VADER_FIELD(snippet$$genstate_operand_order, self, state) = -2;
 		for (;;) {
 			if (l1 == 0) {
 				l1 = -1;
 				continue;
 			}
 			if (l1 == 1) {
-				l2 = VADER_FIELD(snippet$$genstate_operand_order, l0, s2);
-				VADER_FIELD(snippet$$genstate_operand_order, l0, state) = 0;
+				l2 = VADER_FIELD(snippet$$genstate_operand_order, self, s2);
+				VADER_FIELD(snippet$$genstate_operand_order, self, state) = 0;
 				return vader_box_i32(2u, l2);
 			}
 			if (l1 == 2) {
-				l3 = VADER_FIELD(snippet$$genstate_operand_order, l0, s1);
-				l4 = VADER_FIELD(snippet$$genstate_operand_order, l0, s0);
+				l3 = VADER_FIELD(snippet$$genstate_operand_order, self, s1);
+				l4 = VADER_FIELD(snippet$$genstate_operand_order, self, s0);
 				l5 = snippet$pair(l3, l4);
-				VADER_FIELD(snippet$$genstate_operand_order, l0, s2) = l5;
+				VADER_FIELD(snippet$$genstate_operand_order, self, s2) = l5;
 				l1 = 1;
 			} else {
 				if (l1 == 3) {
-					VADER_FIELD(snippet$$genstate_operand_order, l0, state) = 2;
+					VADER_FIELD(snippet$$genstate_operand_order, self, state) = 2;
 					return vader_box_i32(2u, 0);
 				}
 				if (!(l1 == 4)) {
-					VADER_FIELD(snippet$$genstate_operand_order, l0, state) = -1;
+					VADER_FIELD(snippet$$genstate_operand_order, self, state) = -1;
 					t0 = (void*) &vader_data_0;
 					VADER_ARRAY_BIND(_a0_slotarr, t0)
 					t0 = vader_array_ref_load_obj(_a0_slotarr->buf, VADER_ARRAY_AT(_a0_slotarr, 0));
 					return vader_ref_box(t0);
 				}
-				VADER_FIELD(snippet$$genstate_operand_order, l0, s0) = 1;
-				l6 = VADER_FIELD(snippet$$genstate_operand_order, l0, s0);
-				VADER_FIELD(snippet$$genstate_operand_order, l0, s1) = l6;
-				VADER_FIELD(snippet$$genstate_operand_order, l0, s0) = 5;
+				VADER_FIELD(snippet$$genstate_operand_order, self, s0) = 1;
+				l6 = VADER_FIELD(snippet$$genstate_operand_order, self, s0);
+				VADER_FIELD(snippet$$genstate_operand_order, self, s1) = l6;
+				VADER_FIELD(snippet$$genstate_operand_order, self, s0) = 5;
 				l1 = 3;
 			}
 			continue;
@@ -974,18 +974,18 @@ static vader_box_t snippet$$genstate_operand_order$Iterator$next(void* l0) {
 	}
 }
 
-static vader_box_t snippet$$genstate_short_circuit$Iterator$next(void* l0) {
-	int32_t l1, l2, l3, l4, l5, l6, l7, l9, l10, l12, l13;
+static vader_box_t snippet$$genstate_short_circuit$Iterator$next(void* self) {
+	int32_t l1, l2, l3, l4, if_res, if_res$6, l7, l9, l10, l12, l13;
 	bool l8, l11;
 	int32_t t0;
 	bool t1;
 	void* t2;
-	l1 = VADER_FIELD(snippet$$genstate_short_circuit, l0, state);
+	l1 = VADER_FIELD(snippet$$genstate_short_circuit, self, state);
 	if (l1 == -2) {
 		vader_host_std_core$Runtime$panic(11u);
 		vader_unreachable("a no-return call returned");
 	} else {
-		VADER_FIELD(snippet$$genstate_short_circuit, l0, state) = -2;
+		VADER_FIELD(snippet$$genstate_short_circuit, self, state) = -2;
 		for (;;) {
 			if (l1 == 0) {
 				l1 = -1;
@@ -994,79 +994,79 @@ static vader_box_t snippet$$genstate_short_circuit$Iterator$next(void* l0) {
 			if (l1 == 1) {
 				l1 = 0;
 			} else if (l1 == 2) {
-				l2 = VADER_FIELD(snippet$$genstate_short_circuit, l0, s1);
-				l3 = VADER_FIELD(snippet$$genstate_short_circuit, l0, s0);
+				l2 = VADER_FIELD(snippet$$genstate_short_circuit, self, s1);
+				l3 = VADER_FIELD(snippet$$genstate_short_circuit, self, s0);
 				if (l2 < l3) {
 					l1 = 14;
 				} else {
 					l1 = 1;
 				}
 			} else if (l1 == 3) {
-				t0 = VADER_FIELD(snippet$$genstate_short_circuit, l0, s1);
+				t0 = VADER_FIELD(snippet$$genstate_short_circuit, self, s1);
 				l4 = t0 + 1;
-				VADER_FIELD(snippet$$genstate_short_circuit, l0, s1) = l4;
+				VADER_FIELD(snippet$$genstate_short_circuit, self, s1) = l4;
 				l1 = 2;
 			} else {
 				if (l1 == 4) {
-					t1 = VADER_FIELD(snippet$$genstate_short_circuit, l0, s3);
+					t1 = VADER_FIELD(snippet$$genstate_short_circuit, self, s3);
 					if (t1) {
-						l5 = 1;
+						if_res = 1;
 					} else {
-						l5 = 0;
+						if_res = 0;
 					}
-					t1 = VADER_FIELD(snippet$$genstate_short_circuit, l0, s5);
+					t1 = VADER_FIELD(snippet$$genstate_short_circuit, self, s5);
 					if (t1) {
-						l6 = 10;
+						if_res$6 = 10;
 					} else {
-						l6 = 0;
+						if_res$6 = 0;
 					}
-					l7 = vader_chk_add(i32, l5, l6);
-					VADER_FIELD(snippet$$genstate_short_circuit, l0, state) = 3;
+					l7 = vader_chk_add(i32, if_res, if_res$6);
+					VADER_FIELD(snippet$$genstate_short_circuit, self, state) = 3;
 					return vader_box_i32(2u, l7);
 				}
 				if (l1 == 5) {
-					l8 = VADER_FIELD(snippet$$genstate_short_circuit, l0, s4);
-					VADER_FIELD(snippet$$genstate_short_circuit, l0, s5) = l8;
+					l8 = VADER_FIELD(snippet$$genstate_short_circuit, self, s4);
+					VADER_FIELD(snippet$$genstate_short_circuit, self, s5) = l8;
 					l1 = 4;
 				} else if (l1 == 6) {
-					VADER_FIELD(snippet$$genstate_short_circuit, l0, s4) = true;
+					VADER_FIELD(snippet$$genstate_short_circuit, self, s4) = true;
 					l1 = 5;
 				} else if (l1 == 7) {
-					VADER_FIELD(snippet$$genstate_short_circuit, l0, s4) = false;
+					VADER_FIELD(snippet$$genstate_short_circuit, self, s4) = false;
 					l1 = 5;
 				} else {
 					if (l1 == 8) {
-						l9 = VADER_FIELD(snippet$$genstate_short_circuit, l0, s1);
+						l9 = VADER_FIELD(snippet$$genstate_short_circuit, self, s1);
 						l10 = vader_chk_add(i32, 60, l9);
-						VADER_FIELD(snippet$$genstate_short_circuit, l0, state) = 7;
+						VADER_FIELD(snippet$$genstate_short_circuit, self, state) = 7;
 						return vader_box_i32(2u, l10);
 					}
 					if (l1 == 9) {
-						t0 = VADER_FIELD(snippet$$genstate_short_circuit, l0, s1);
+						t0 = VADER_FIELD(snippet$$genstate_short_circuit, self, s1);
 						if (t0 > 1) {
 							l1 = 6;
 						} else {
 							l1 = 8;
 						}
 					} else if (l1 == 10) {
-						l11 = VADER_FIELD(snippet$$genstate_short_circuit, l0, s2);
-						VADER_FIELD(snippet$$genstate_short_circuit, l0, s3) = l11;
+						l11 = VADER_FIELD(snippet$$genstate_short_circuit, self, s2);
+						VADER_FIELD(snippet$$genstate_short_circuit, self, s3) = l11;
 						l1 = 9;
 					} else if (l1 == 11) {
-						VADER_FIELD(snippet$$genstate_short_circuit, l0, s2) = true;
+						VADER_FIELD(snippet$$genstate_short_circuit, self, s2) = true;
 						l1 = 10;
 					} else {
 						if (l1 == 12) {
-							l12 = VADER_FIELD(snippet$$genstate_short_circuit, l0, s1);
+							l12 = VADER_FIELD(snippet$$genstate_short_circuit, self, s1);
 							l13 = vader_chk_add(i32, 50, l12);
-							VADER_FIELD(snippet$$genstate_short_circuit, l0, state) = 11;
+							VADER_FIELD(snippet$$genstate_short_circuit, self, state) = 11;
 							return vader_box_i32(2u, l13);
 						}
 						if (l1 == 13) {
-							VADER_FIELD(snippet$$genstate_short_circuit, l0, s2) = false;
+							VADER_FIELD(snippet$$genstate_short_circuit, self, s2) = false;
 							l1 = 10;
 						} else if (l1 == 14) {
-							t0 = VADER_FIELD(snippet$$genstate_short_circuit, l0, s1);
+							t0 = VADER_FIELD(snippet$$genstate_short_circuit, self, s1);
 							if (t0 > 1) {
 								l1 = 12;
 							} else {
@@ -1074,13 +1074,13 @@ static vader_box_t snippet$$genstate_short_circuit$Iterator$next(void* l0) {
 							}
 						} else {
 							if (!(l1 == 15)) {
-								VADER_FIELD(snippet$$genstate_short_circuit, l0, state) = -1;
+								VADER_FIELD(snippet$$genstate_short_circuit, self, state) = -1;
 								t2 = (void*) &vader_data_0;
 								VADER_ARRAY_BIND(_a0_slotarr, t2)
 								t2 = vader_array_ref_load_obj(_a0_slotarr->buf, VADER_ARRAY_AT(_a0_slotarr, 0));
 								return vader_ref_box(t2);
 							}
-							VADER_FIELD(snippet$$genstate_short_circuit, l0, s1) = 0;
+							VADER_FIELD(snippet$$genstate_short_circuit, self, s1) = 0;
 							l1 = 2;
 						}
 					}
@@ -1091,17 +1091,17 @@ static vader_box_t snippet$$genstate_short_circuit$Iterator$next(void* l0) {
 	}
 }
 
-static vader_box_t snippet$$genstate_counted_down$Iterator$next(void* l0) {
+static vader_box_t snippet$$genstate_counted_down$Iterator$next(void* self) {
 	int32_t l1, l2, l3, l4, l5;
 	int32_t t0;
 	bool t1;
 	void* t2;
-	l1 = VADER_FIELD(snippet$$genstate_counted_down, l0, state);
+	l1 = VADER_FIELD(snippet$$genstate_counted_down, self, state);
 	if (l1 == -2) {
 		vader_host_std_core$Runtime$panic(11u);
 		vader_unreachable("a no-return call returned");
 	} else {
-		VADER_FIELD(snippet$$genstate_counted_down, l0, state) = -2;
+		VADER_FIELD(snippet$$genstate_counted_down, self, state) = -2;
 		for (;;) {
 			if (l1 == 0) {
 				l1 = -1;
@@ -1110,14 +1110,14 @@ static vader_box_t snippet$$genstate_counted_down$Iterator$next(void* l0) {
 			if (l1 == 1) {
 				l1 = 11;
 			} else if (l1 == 2) {
-				t0 = VADER_FIELD(snippet$$genstate_counted_down, l0, s0);
+				t0 = VADER_FIELD(snippet$$genstate_counted_down, self, s0);
 				l2 = vader_chk_sub(i32, t0, 1);
-				VADER_FIELD(snippet$$genstate_counted_down, l0, s0) = l2;
+				VADER_FIELD(snippet$$genstate_counted_down, self, s0) = l2;
 				l1 = 1;
 			} else {
 				if (l1 == 3) {
-					l3 = VADER_FIELD(snippet$$genstate_counted_down, l0, s0);
-					VADER_FIELD(snippet$$genstate_counted_down, l0, state) = 2;
+					l3 = VADER_FIELD(snippet$$genstate_counted_down, self, s0);
+					VADER_FIELD(snippet$$genstate_counted_down, self, state) = 2;
 					return vader_box_i32(2u, l3);
 				}
 				if (l1 == 4) {
@@ -1127,27 +1127,27 @@ static vader_box_t snippet$$genstate_counted_down$Iterator$next(void* l0) {
 				} else if (l1 == 6) {
 					l1 = 0;
 				} else if (l1 == 7) {
-					t1 = VADER_FIELD(snippet$$genstate_counted_down, l0, s1);
+					t1 = VADER_FIELD(snippet$$genstate_counted_down, self, s1);
 					if (t1) {
 						l1 = 4;
 					} else {
 						l1 = 6;
 					}
 				} else if (l1 == 8) {
-					VADER_FIELD(snippet$$genstate_counted_down, l0, s1) = true;
+					VADER_FIELD(snippet$$genstate_counted_down, self, s1) = true;
 					l1 = 7;
 				} else {
 					if (l1 == 9) {
-						l4 = VADER_FIELD(snippet$$genstate_counted_down, l0, s0);
+						l4 = VADER_FIELD(snippet$$genstate_counted_down, self, s0);
 						l5 = vader_chk_add(i32, 70, l4);
-						VADER_FIELD(snippet$$genstate_counted_down, l0, state) = 8;
+						VADER_FIELD(snippet$$genstate_counted_down, self, state) = 8;
 						return vader_box_i32(2u, l5);
 					}
 					if (l1 == 10) {
-						VADER_FIELD(snippet$$genstate_counted_down, l0, s1) = false;
+						VADER_FIELD(snippet$$genstate_counted_down, self, s1) = false;
 						l1 = 7;
 					} else if (l1 == 11) {
-						t0 = VADER_FIELD(snippet$$genstate_counted_down, l0, s0);
+						t0 = VADER_FIELD(snippet$$genstate_counted_down, self, s0);
 						if (t0 >= 0) {
 							l1 = 9;
 						} else {
@@ -1155,13 +1155,13 @@ static vader_box_t snippet$$genstate_counted_down$Iterator$next(void* l0) {
 						}
 					} else {
 						if (!(l1 == 12)) {
-							VADER_FIELD(snippet$$genstate_counted_down, l0, state) = -1;
+							VADER_FIELD(snippet$$genstate_counted_down, self, state) = -1;
 							t2 = (void*) &vader_data_0;
 							VADER_ARRAY_BIND(_a0_slotarr, t2)
 							t2 = vader_array_ref_load_obj(_a0_slotarr->buf, VADER_ARRAY_AT(_a0_slotarr, 0));
 							return vader_ref_box(t2);
 						}
-						VADER_FIELD(snippet$$genstate_counted_down, l0, s0) = 3;
+						VADER_FIELD(snippet$$genstate_counted_down, self, s0) = 3;
 						l1 = 1;
 					}
 				}
@@ -1171,51 +1171,51 @@ static vader_box_t snippet$$genstate_counted_down$Iterator$next(void* l0) {
 	}
 }
 
-static vader_box_t snippet$$genstate_written$Iterator$next(void* l0) {
+static vader_box_t snippet$$genstate_written$Iterator$next(void* self) {
 	int32_t l1, l2, l3, l4, l6, l9;
 	void* l5 = NULL;
 	void* l7 = NULL;
 	void* l8 = NULL;
 	int32_t t0;
 	void* t1 = NULL;
-	void* gc_roots[5] = { &l0, &l5, &l7, &l8, &t1 };
+	void* gc_roots[5] = { &self, &l5, &l7, &l8, &t1 };
 	VADER_GC_ENTER(.nraw = 5u);
-	l1 = VADER_FIELD(snippet$$genstate_written, l0, state);
+	l1 = VADER_FIELD(snippet$$genstate_written, self, state);
 	if (l1 == -2) {
 		vader_host_std_core$Runtime$panic(11u);
 		vader_unreachable("a no-return call returned");
 	} else {
-		VADER_FIELD(snippet$$genstate_written, l0, state) = -2;
+		VADER_FIELD(snippet$$genstate_written, self, state) = -2;
 		for (;;) {
 			if (l1 == 0) {
 				l1 = -1;
 				continue;
 			}
 			if (l1 == 1) {
-				VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(snippet$$genstate_written, l0, s0))
+				VADER_ARRAY_BIND(_a0_slotarr, VADER_FIELD(snippet$$genstate_written, self, s0))
 				VADER_ARRAY_CHECK_INDEX(_a0_slotarr, 0)
 				t0 = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, 0);
 				l2 = vader_chk_mul(i32, t0, 10);
 				VADER_ARRAY_CHECK_INDEX(_a0_slotarr, 1)
 				l3 = VADER_ARRAY_SLOT(int32_t, _a0_slotarr, 1);
 				l4 = vader_chk_add(i32, l2, l3);
-				VADER_FIELD(snippet$$genstate_written, l0, state) = 0;
+				VADER_FIELD(snippet$$genstate_written, self, state) = 0;
 				VADER_GC_RETURN(vader_box_t, vader_box_i32(2u, l4));
 			}
 			if (l1 == 2) {
-				l5 = VADER_FIELD(snippet$$genstate_written, l0, s2);
-				l6 = VADER_FIELD(snippet$$genstate_written, l0, s3);
+				l5 = VADER_FIELD(snippet$$genstate_written, self, s2);
+				l6 = VADER_FIELD(snippet$$genstate_written, self, s3);
 				VADER_ARRAY_BIND(_a1_slotarr, l5)
 				VADER_ARRAY_CHECK_INDEX(_a1_slotarr, l6)
 				VADER_ARRAY_SLOT(int32_t, _a1_slotarr, l6) = (int32_t) 7;
 				l1 = 1;
 			} else {
 				if (l1 == 3) {
-					VADER_FIELD(snippet$$genstate_written, l0, state) = 2;
+					VADER_FIELD(snippet$$genstate_written, self, state) = 2;
 					{ VADER_GC_LEAVE(); return vader_box_i32(2u, 0); }
 				}
 				if (!(l1 == 4)) {
-					VADER_FIELD(snippet$$genstate_written, l0, state) = -1;
+					VADER_FIELD(snippet$$genstate_written, self, state) = -1;
 					t1 = (void*) &vader_data_0;
 					VADER_ARRAY_BIND(_a2_slotarr, t1)
 					t1 = vader_array_ref_load_obj(_a2_slotarr->buf, VADER_ARRAY_AT(_a2_slotarr, 0));
@@ -1225,17 +1225,17 @@ static vader_box_t snippet$$genstate_written$Iterator$next(void* l0) {
 				VADER_ARRAY_SLOT(int32_t, _a3_arr, 1u) = (int32_t) 0;
 				VADER_ARRAY_SLOT(int32_t, _a3_arr, 0u) = (int32_t) 0;
 				l7 = _a3_arr;
-				VADER_SATB_REF((vader_struct_snippet$$genstate_written_t*) l0, VADER_FIELD(snippet$$genstate_written, l0, s0));
-				VADER_FIELD(snippet$$genstate_written, l0, s0) = l7;
-				VADER_WRITE_BARRIER((vader_struct_snippet$$genstate_written_t*) l0);
-				VADER_FIELD(snippet$$genstate_written, l0, s1) = 0;
-				l8 = VADER_FIELD(snippet$$genstate_written, l0, s0);
-				VADER_SATB_REF((vader_struct_snippet$$genstate_written_t*) l0, VADER_FIELD(snippet$$genstate_written, l0, s2));
-				VADER_FIELD(snippet$$genstate_written, l0, s2) = l8;
-				VADER_WRITE_BARRIER((vader_struct_snippet$$genstate_written_t*) l0);
-				l9 = VADER_FIELD(snippet$$genstate_written, l0, s1);
-				VADER_FIELD(snippet$$genstate_written, l0, s3) = l9;
-				VADER_FIELD(snippet$$genstate_written, l0, s1) = 1;
+				VADER_SATB_REF((vader_struct_snippet$$genstate_written_t*) self, VADER_FIELD(snippet$$genstate_written, self, s0));
+				VADER_FIELD(snippet$$genstate_written, self, s0) = l7;
+				VADER_WRITE_BARRIER((vader_struct_snippet$$genstate_written_t*) self);
+				VADER_FIELD(snippet$$genstate_written, self, s1) = 0;
+				l8 = VADER_FIELD(snippet$$genstate_written, self, s0);
+				VADER_SATB_REF((vader_struct_snippet$$genstate_written_t*) self, VADER_FIELD(snippet$$genstate_written, self, s2));
+				VADER_FIELD(snippet$$genstate_written, self, s2) = l8;
+				VADER_WRITE_BARRIER((vader_struct_snippet$$genstate_written_t*) self);
+				l9 = VADER_FIELD(snippet$$genstate_written, self, s1);
+				VADER_FIELD(snippet$$genstate_written, self, s3) = l9;
+				VADER_FIELD(snippet$$genstate_written, self, s1) = 1;
 				l1 = 3;
 			}
 			continue;
@@ -1244,131 +1244,131 @@ static vader_box_t snippet$$genstate_written$Iterator$next(void* l0) {
 	VADER_GC_LEAVE();
 }
 
-static vader_string_t concat_2(vader_string_t l0, vader_string_t l1) {
-	int64_t l2, l3;
-	void* l4 = NULL;
+static vader_string_t concat_2(vader_string_t p0, vader_string_t p1) {
+	int64_t c0, l3 /* c1 */;
+	void* buf = NULL;
 	vader_string_t t0 = 0;
-	void* gc_roots[4] = { &l4, &l0, &l1, &t0 };
+	void* gc_roots[4] = { &buf, &p0, &p1, &t0 };
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 3u);
-	l2 = (int64_t) vader_string_byte_len(l0);
-	l3 = (int64_t) vader_string_byte_len(l1);
-	l3 = l2 + l3;
-	l4 = vader_buffer_new((size_t) l3);
-	vader_buffer_write_string(l4, (size_t) 0, l0);
-	vader_buffer_write_string(l4, (size_t) l2, l1);
-	t0 = vader_buffer_intern_string(l4, (size_t) l3);
+	c0 = (int64_t) vader_string_byte_len(p0);
+	l3 = (int64_t) vader_string_byte_len(p1);
+	l3 = c0 + l3;
+	buf = vader_buffer_new((size_t) l3);
+	vader_buffer_write_string(buf, (size_t) 0, p0);
+	vader_buffer_write_string(buf, (size_t) c0, p1);
+	t0 = vader_buffer_intern_string(buf, (size_t) l3);
 	VADER_GC_RETURN(vader_string_t, t0);
 }
 
-static vader_string_t concat_3(vader_string_t l0, vader_string_t l1, vader_string_t l2) {
-	int64_t l3, l4, l5;
-	void* l6 = NULL;
+static vader_string_t concat_3(vader_string_t p0, vader_string_t p1, vader_string_t p2) {
+	int64_t c0, l4 /* c1 */, l5 /* c2 */;
+	void* buf = NULL;
 	vader_string_t t0 = 0;
-	void* gc_roots[5] = { &l6, &l0, &l1, &l2, &t0 };
+	void* gc_roots[5] = { &buf, &p0, &p1, &p2, &t0 };
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 4u);
-	l3 = (int64_t) vader_string_byte_len(l0);
-	l4 = (int64_t) vader_string_byte_len(l1);
-	l4 = l3 + l4;
-	l5 = (int64_t) vader_string_byte_len(l2);
+	c0 = (int64_t) vader_string_byte_len(p0);
+	l4 = (int64_t) vader_string_byte_len(p1);
+	l4 = c0 + l4;
+	l5 = (int64_t) vader_string_byte_len(p2);
 	l5 = l4 + l5;
-	l6 = vader_buffer_new((size_t) l5);
-	vader_buffer_write_string(l6, (size_t) 0, l0);
-	vader_buffer_write_string(l6, (size_t) l3, l1);
-	vader_buffer_write_string(l6, (size_t) l4, l2);
-	t0 = vader_buffer_intern_string(l6, (size_t) l5);
+	buf = vader_buffer_new((size_t) l5);
+	vader_buffer_write_string(buf, (size_t) 0, p0);
+	vader_buffer_write_string(buf, (size_t) c0, p1);
+	vader_buffer_write_string(buf, (size_t) l4, p2);
+	t0 = vader_buffer_intern_string(buf, (size_t) l5);
 	VADER_GC_RETURN(vader_string_t, t0);
 }
 
-static vader_string_t std_core$finish_buffer(void* l0, int64_t l1) {
+static vader_string_t std_core$finish_buffer(void* self, int64_t len) {
 	vader_string_t t0 = 0;
-	void* gc_roots[2] = { &l0, &t0 };
+	void* gc_roots[2] = { &self, &t0 };
 	VADER_GC_ENTER(.nraw = 1u, .natoms = 1u);
-	t0 = vader_buffer_intern_string(l0, (size_t) l1);
+	t0 = vader_buffer_intern_string(self, (size_t) len);
 	VADER_GC_RETURN(vader_string_t, t0);
 }
 
-static int64_t std_core$write_string_at(void* l0, int64_t l1, vader_string_t l2) {
+static int64_t std_core$write_string_at(void* self, int64_t off, vader_string_t s) {
 	int64_t l3;
 	int64_t t0;
-	vader_buffer_write_string(l0, (size_t) l1, l2);
-	l3 = (int64_t) vader_string_byte_len(l2);
-	t0 = vader_chk_add(i64, l1, l3);
+	vader_buffer_write_string(self, (size_t) off, s);
+	l3 = (int64_t) vader_string_byte_len(s);
+	t0 = vader_chk_add(i64, off, l3);
 	return t0;
 }
 
-static int64_t std_core$write_int(void* l0, int64_t l1, int64_t l2) {
-	bool l3;
-	int64_t l4, l5;
+static int64_t std_core$write_int(void* self, int64_t off, int64_t n) {
+	bool neg;
+	int64_t l4 /* ndigits, i */, l5 /* m, total */;
 	uint8_t l6, l7;
 	int64_t t0, t1;
 	int32_t t2;
-	if (l2 == 0) {
-		vader_buffer_store_u8(l0, (size_t) l1, (uint8_t) 48);
-		t0 = vader_chk_add(i64, l1, 1);
+	if (n == 0) {
+		vader_buffer_store_u8(self, (size_t) off, (uint8_t) 48);
+		t0 = vader_chk_add(i64, off, 1);
 		return t0;
 	}
-	l3 = l2 < 0;
-	if (l2 > 0) {
-		l2 = vader_chk_neg(i64, l2);
+	neg = n < 0;
+	if (n > 0) {
+		n = vader_chk_neg(i64, n);
 	}
 	l4 = 0;
-	l5 = l2;
+	l5 = n;
 	while (l5 != 0) {
 		l4 = vader_chk_add(i64, l4, 1);
 		l5 = vader_div_i64(l5, 10);
 	}
-	if (l3) {
+	if (neg) {
 		l5 = vader_chk_add(i64, l4, 1);
 	} else {
 		l5 = l4;
 	}
-	l4 = vader_chk_add(i64, l1, l5);
-	while (l2 != 0) {
+	l4 = vader_chk_add(i64, off, l5);
+	while (n != 0) {
 		l4 = vader_chk_sub(i64, l4, 1);
-		t0 = vader_mod_i64(l2, 10);
+		t0 = vader_mod_i64(n, 10);
 		t1 = vader_chk_neg(i64, t0);
 		t2 = (int32_t) (int64_t) t1 & 255;
 		l6 = (uint8_t) (int32_t) t2;
 		t2 = vader_chk_add(u8, 48, l6);
 		l7 = (uint8_t) (int32_t) t2;
-		vader_buffer_store_u8(l0, (size_t) l4, (uint8_t) l7);
-		l2 = vader_div_i64(l2, 10);
+		vader_buffer_store_u8(self, (size_t) l4, (uint8_t) l7);
+		n = vader_div_i64(n, 10);
 	}
-	if (l3) {
-		vader_buffer_store_u8(l0, (size_t) l1, (uint8_t) 45);
-		t0 = vader_chk_add(i64, l1, l5);
+	if (neg) {
+		vader_buffer_store_u8(self, (size_t) off, (uint8_t) 45);
+		t0 = vader_chk_add(i64, off, l5);
 		return t0;
 	}
-	t0 = vader_chk_add(i64, l1, l5);
+	t0 = vader_chk_add(i64, off, l5);
 	return t0;
 }
 
-static void std_console$write(uint8_t l0, vader_string_t l1) {
-	void* l2 = NULL;
-	void* l6 = NULL;
-	int64_t l3, l4, l5, l8;
-	int32_t l7;
+static void std_console$write(uint8_t out, vader_string_t msg) {
+	void* buf = NULL;
+	void* chunk = NULL;
+	int64_t sent, l4, l5, l8;
+	int32_t n;
 	bool t0;
-	void* gc_roots[3] = { &l2, &l6, &l1 };
+	void* gc_roots[3] = { &buf, &chunk, &msg };
 	VADER_GC_ENTER(.nraw = 2u, .natoms = 1u);
-	t0 = std_console$write_text(l0, l1);
+	t0 = std_console$write_text(out, msg);
 	if (t0) {
 		{ VADER_GC_LEAVE(); return; }
 	}
-	l2 = vader_host_std_core$Runtime$bytes(l1);
-	l3 = 0;
+	buf = vader_host_std_core$Runtime$bytes(msg);
+	sent = 0;
 	for (;;) {
-		l4 = vader_array_length(l2);
-		if (!(l3 >= l4)) {
-			l5 = vader_array_length(l2);
-			vader_array_t* _a0_arr = vader_array_slice(l2, (int64_t) l3, (int64_t) l5);
-			l6 = _a0_arr;
-			l7 = std_console$write_bytes(l0, l6);
-			if (l7 <= 0) {
+		l4 = vader_array_length(buf);
+		if (!(sent >= l4)) {
+			l5 = vader_array_length(buf);
+			vader_array_t* _a0_arr = vader_array_slice(buf, (int64_t) sent, (int64_t) l5);
+			chunk = _a0_arr;
+			n = std_console$write_bytes(out, chunk);
+			if (n <= 0) {
 				{ VADER_GC_LEAVE(); return; }
 			}
-			l8 = (int64_t) (int32_t) l7;
-			l3 = vader_chk_add(i64, l3, l8);
+			l8 = (int64_t) (int32_t) n;
+			sent = vader_chk_add(i64, sent, l8);
 			VADER_POLL()
 			continue;
 		}
@@ -1377,51 +1377,51 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 	{ VADER_GC_LEAVE(); return; }
 }
 
-static bool std_console$write_text(uint8_t l0, vader_string_t l1) {
+static bool std_console$write_text(uint8_t out, vader_string_t msg) {
 	return false;
 }
 
-static int32_t std_console$write_bytes(uint8_t l0, void* l1) {
-	int32_t l2;
-	int64_t l3;
+static int32_t std_console$write_bytes(uint8_t out, void* buf) {
+	int32_t fd;
+	int64_t written;
 	int32_t t0;
-	void* gc_roots[1] = { &l1 };
+	void* gc_roots[1] = { &buf };
 	VADER_GC_ENTER(.nraw = 1u);
-	if (l0 == 0) {
-		l2 = 1;
+	if (out == 0) {
+		fd = 1;
 	} else {
-		l2 = 2;
+		fd = 2;
 	}
-	l3 = system_posix$write(l2, l1);
-	if (l3 < 0) {
+	written = system_posix$write(fd, buf);
+	if (written < 0) {
 		t0 = vader_host_system_runtime$vader_last_errno();
 		if (t0 == 32) {
 			vader_host_system_runtime$vader_end_on_broken_pipe();
-			VADER_GC_RETURN(int32_t, (int32_t) (int64_t) l3);
+			VADER_GC_RETURN(int32_t, (int32_t) (int64_t) written);
 		}
-		VADER_GC_RETURN(int32_t, (int32_t) (int64_t) l3);
+		VADER_GC_RETURN(int32_t, (int32_t) (int64_t) written);
 	}
-	VADER_GC_RETURN(int32_t, (int32_t) (int64_t) l3);
+	VADER_GC_RETURN(int32_t, (int32_t) (int64_t) written);
 }
 
-static void std_console$println__string(vader_string_t l0) {
+static void std_console$println__string(vader_string_t msg) {
 	vader_string_t l1 = 0;
-	void* gc_roots[2] = { &l0, &l1 };
+	void* gc_roots[2] = { &msg, &l1 };
 	VADER_GC_ENTER(.natoms = 2u);
-	l1 = concat_2(l0, 12u);
+	l1 = concat_2(msg, 12u);
 	std_console$write((uint8_t) 0, l1);
 	{ VADER_GC_LEAVE(); return; }
 }
 
-static int64_t system_posix$write(int32_t l0, void* l1) {
+static int64_t system_posix$write(int32_t fd, void* buf) {
 	uint64_t l2;
 	int64_t t0, t1;
-	void* gc_roots[1] = { &l1 };
+	void* gc_roots[1] = { &buf };
 	VADER_GC_ENTER(.nraw = 1u);
-	t0 = vader_array_length(l1);
+	t0 = vader_array_length(buf);
 	t1 = t0;
 	l2 = (uint64_t) (int64_t) t1;
-	t0 = vader_host_system_posix$write$extern_import(l0, l1, l2);
+	t0 = vader_host_system_posix$write$extern_import(fd, buf, l2);
 	VADER_GC_RETURN(int64_t, t0);
 }
 

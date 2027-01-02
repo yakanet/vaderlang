@@ -1104,7 +1104,7 @@ shim_signature :: fn(ctx: EmitCtx, imp: BcImport) -> CSignature {
         .inline = ctx.split,
         .result = c_type_for_val_bare(bc_single_result(imp.signature)),
         .name = host_shim_name(imp),
-        .parameters = value_parameters(imp.signature.params, "a"),
+        .parameters = value_parameters(imp.signature.params, (i) -> "a${i}"),
     }
     if ctx.library_units && foreign_unit_of(imp) != "" {
         return CSignature { ...signature, .storage = .External, .inline = false }

@@ -163,7 +163,7 @@ pc_liftable_kind :: fn(k: Bc.ArrayKind) -> bool {
 /// @param p   the plan from `pc_plan_for_loop`.
 pc_emit_preheader :: fn(s: FnState, p: PushCache) -> void {
     n :: p.opener_pc
-    declare(s, "vader_array_t*", "_pc${n}_hdr", CLocal { .slot = p.slot })
+    declare(s, "vader_array_t*", "_pc${n}_hdr", s.locals[p.slot])
     declare(s, "size_t", "_pc${n}_len", call("vader_array_length", [pc_local(n, "hdr")]))
     declare(s, "size_t", "_pc${n}_cap", pc_capacity(n))
     declare(s, "void*", "_pc${n}_slots", pc_header(n, "buf->slots"))
@@ -308,7 +308,7 @@ pc_active_for :: fn(s: FnState, slot: i32) -> PushCache | null {
 /// @param slot  the slot the active plan lifted.
 pc_operand_is_slot :: fn(arr: StackVal, slot: i32) -> bool {
     if arr is StackLocalRef {
-        return arr.slot == slot
+        return arr.local.slot == slot
     }
     return false
 }

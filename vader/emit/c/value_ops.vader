@@ -71,18 +71,18 @@ const_val :: fn(c: Bc.ConstOp) -> Bc.ValType = match c {
     is Bc.StringConst -> .String
 }
 
-/// `local.get`: push a snapshot of slot `l.slot` (spelled `lN`). A
+/// `local.get`: push a snapshot of slot `l.slot`. A
 /// `void` slot carries nothing on the stack, so it is a no-op.
 emit_local_get :: fn(s: FnState, l: Bc.LocalGet) -> void {
     val :: Bc.slot_val_type(s.function, l.slot)
     if val == .Void {
         return
     }
-    push_local_ref(s, l.slot, val)
+    push_local_ref(s, s.locals[l.slot], val)
 }
 
 /// `local.set` / `local.tee`: materialise any stack entry the write
-/// would invalidate, pop the value, emit `lN = <value>;`, and (for
+/// would invalidate, pop the value, emit `local = <value>;`, and (for
 /// `tee`) re-push the slot. A `void` slot is a no-op. A value whose
 /// ValType differs from the slot's is reconciled by `coerce_expr` (box /
 /// unbox / cast) before the store.
@@ -93,9 +93,10 @@ emit_local_set :: fn(s: FnState, slot: i32, tee: bool) -> void {
     }
     materialize_stack_for_slot(s, slot)
     v :: pop(s)
-    assign(s, CLocal { .slot }, coerced_as(s, v, slot_val))
+    local :: s.locals[slot]
+    assign(s, local, coerced_as(s, v, slot_val))
     if tee {
-        push_local_ref(s, slot, slot_val)
+        push_local_ref(s, local, slot_val)
     }
 }
 

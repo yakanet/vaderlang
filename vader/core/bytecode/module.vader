@@ -202,6 +202,9 @@ export slot_val_type :: fn(function: BcFunction, slot: i32) -> ValType {
 export BcLocal :: struct {
     name: string
     val: ValType
+    /// The names of the other locals the slot holds in turn, once several share it ; each
+    /// once, and none equal to `name`. The textual form leaves them out.
+    others: string[] = []
 }
 
 /// Per-op source mapping. `file` is the absolute path of the source

@@ -1,0 +1,175 @@
+// vader/emit/c/local_names: the C name of each slot of a function.
+//
+// A slot takes the name of the variable of the source it holds. One that holds several
+// values in turn keeps its number, `l3`, and its declaration lists the variables.
+
+module "vader/emit/c"
+
+import "std/iter"
+import "std/string"
+Bc :: import "vader/core/bytecode"
+import "vader/emit/c/ast"
+
+/// The C local of every slot of `function`, parameters first.
+///
+/// @param function  the function to name the slots of.
+/// @return          one local per slot, no two of one name.
+slot_locals :: fn(function: Bc.BcFunction) -> CLocal[] {
+    locals :: parameter_locals(function.signature)
+    for local in function.locals {
+        name :: if local.others.is_empty() { local.name } else { "" }
+        locals.push(named_local(name, locals))
+    }
+    return locals
+}
+
+/// The C local of every parameter of `signature`: the first ones of `slot_locals`.
+///
+/// @param signature  the signature, which names its parameters or none of them.
+parameter_locals :: fn(signature: Bc.BcSignature) -> CLocal[*] {
+    locals: CLocal[*]: []
+    for i in 0..<signature.params.len() {
+        name :: if i < signature.param_names.len() { signature.param_names[i] } else { "" }
+        locals.push(named_local(name, locals))
+    }
+    return locals
+}
+
+/// The variables of the source `local` holds in turn, as its declaration lists them ; null
+/// when it holds one, which names it, or none.
+///
+/// @param local  the slot, from the bytecode.
+variables_of_shared :: fn(local: Bc.BcLocal) -> string | null {
+    if local.others.is_empty() {
+        return null
+    }
+    variables :: [local.name, ...local.others].filter(is_source_name).collect()
+    if variables.is_empty() {
+        return null
+    }
+    return variables.join(", ")
+}
+
+// The local of the slot after those of `locals`, for the variable `name`: `name` itself, or
+// `name$3` where C or another slot already has it. No name of the source holds a `$`.
+named_local :: fn(name: string, locals: CLocal[]) -> CLocal {
+    slot :: i32(locals.len())
+    if !is_source_name(name) {
+        return CLocal { .slot, .name = "l${slot}" }
+    }
+    if !is_free_in_c(name) || locals.any_match((local) -> local.name == name) {
+        return CLocal { .slot, .name = "${name}\$${slot}" }
+    }
+    return CLocal { .slot, .name }
+}
+
+// Whether `name` is one the source wrote, and neither one the compiler made (`$call_3`,
+// `__p_0`) nor the `_` of a value left out.
+is_source_name :: fn(name: string) -> bool =
+    name != "" && name != "_" && !name.starts_with("__") && !("\$" in name)
+
+// Whether a local may be called `name` in any function: C gives it no meaning, no header of
+// the system defines it as a macro, and the C of a body never uses it for something else.
+is_free_in_c :: fn(name: string) -> bool {
+    for i in 0..<name.byte_len() {
+        b :: name.byte_at(i)
+        if !(b in 'a'..='z' || b in '0'..='9' || b == '_') {
+            return false
+        }
+    }
+    if name.starts_with("_") || name.ends_with("_t") || is_numbered(name) {
+        return false
+    }
+    return !is_c_reserved(name) && name !in SYSTEM_NAMES && !SYSTEM_PREFIXES.any_match(
+        (prefix) -> name.starts_with(prefix),
+    )
+}
+
+// Whether `name` reads as a slot or a temporary of the emitter: `l3`, `t0`.
+is_numbered :: fn(name: string) -> bool {
+    if !name.starts_with("l") && !name.starts_with("t") {
+        return false
+    }
+    for i in 1..<name.byte_len() {
+        if name.byte_at(i) !in '0'..='9' {
+            return false
+        }
+    }
+    return name.byte_len() > 1
+}
+
+// Words of C past C11 or of its GNU dialect, macros of the system headers, and the function
+// of C a callback calls on its string parameters.
+SYSTEM_NAMES: string[]: [
+    "asm", "bool", "cdecl", "code_emask", "environ", "errno", "false", "far", "linux",
+    "math_errhandling", "near", "nullptr", "pascal", "stderr", "stdin", "stdout", "strlen",
+    "sub_emask", "system_emask", "true", "typeof", "unix",
+]
+
+// What the other names taken start with: those of the emitted C, and the members of system
+// structs, which a header may define as macros (`st_mtime`, `s_addr`).
+SYSTEM_PREFIXES: string[]: [
+    "concat_", "gc_", "vader_", "d_", "err_", "h_", "ifc_", "ifr_", "ru_", "s6_", "s_", "sa_",
+    "si_", "sigev_", "st_", "sv_", "ts_", "w_",
+]
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+// A function of one parameter `self`, and the locals `locals`.
+function_of :: fn(locals: Bc.BcLocal[*]) -> Bc.BcFunction {
+    bare :: runs([])
+    signature :: Bc.BcSignature { ...bare.signature, .params = [.Ref], .param_names = ["self"] }
+    return Bc.BcFunction { ...bare, .signature, .locals }
+}
+
+names_in_c :: fn(locals: Bc.BcLocal[*]) -> string =
+    slot_locals(function_of(locals)).map((local) -> local.name).collect().join(" ")
+
+local_of :: fn(name: string, others: string[] = []) -> Bc.BcLocal = Bc.BcLocal {
+    .name,
+    .val = .I32,
+    .others,
+}
+
+@test
+test_slot_locals_take_the_names_of_the_source :: fn() -> void {
+    assert_eq(names_in_c([local_of("total"), local_of("index_2")]), "self total index_2")
+}
+
+@test
+test_slot_locals_number_what_the_source_does_not_name :: fn() -> void {
+    assert_eq(names_in_c([local_of("\$call_3"), local_of("__p_0"), local_of("_")]), "self l1 l2 l3")
+}
+
+@test
+test_slot_locals_tell_two_variables_of_one_name_apart :: fn() -> void {
+    assert_eq(
+        names_in_c([local_of("item"), local_of("item"), local_of("self")]),
+        "self item item\$2 self\$3",
+    )
+}
+
+@test
+test_slot_locals_mark_a_name_c_has_taken :: fn() -> void {
+    for name in ["int", "typeof", "stdin", "size_t", "st_mtime", "strlen"] {
+        assert_eq(names_in_c([local_of(name)]), "self ${name}\$1")
+    }
+}
+
+@test
+test_slot_locals_mark_a_name_of_the_emitted_c :: fn() -> void {
+    for name in ["gc_roots", "concat_2", "l7", "t0", "_x", "NULL"] {
+        assert_eq(names_in_c([local_of(name)]), "self ${name}\$1")
+    }
+}
+
+@test
+test_a_shared_slot_keeps_its_number_and_lists_its_variables :: fn() -> void {
+    shared :: local_of("found", ["\$cast_4", "item"])
+    assert_eq(names_in_c([shared]), "self l1")
+    assert_eq(variables_of_shared(shared), "found, item")
+    assert(variables_of_shared(local_of("\$a_1", ["\$b_2"])) == null, "no variable to list")
+    assert(variables_of_shared(local_of("found")) == null, "the name says it")
+}

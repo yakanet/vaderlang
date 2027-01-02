@@ -35,12 +35,12 @@
 // left an operand live across a scope, that invariant would break ; the
 // walker's scope handlers are the place to guard it.
 //
-// Locals (`lN`) are left untouched : they are named, potentially reassigned, and
+// Locals are left untouched : they are named, potentially reassigned, and
 // can stay live across arbitrary control flow: they are coalesced upstream,
 // loop-aware, by the bytecode pass instead.
 //
 // Sibling `vader/emit/bytecode/stage_coalesce.vader` runs the same greedy
-// interval-partition on the *other* IR: bytecode local slots (`lN`) over op
+// interval-partition on the *other* IR: bytecode local slots over op
 // PC-ranges, which this pass cannot reach : operand temps exist only in the
 // c_emit walk, not in the bytecode.
 
@@ -398,7 +398,7 @@ test_coalesce_fuses_a_temp_copied_to_a_local :: fn() -> void {
     b :: test_body(1, .Ref)
     t0 :: b.temporaries[0]
     b.root.body.push_all(
-        [set(t0, CCall { .callee = "f", .arguments = [] }), set(CLocal { .slot = 3 }, t0)],
+        [set(t0, CCall { .callee = "f", .arguments = [] }), set(slot_local(3), t0)],
     )
     assert_eq(coalesce_temporaries(b.root, b.temporaries).len(), 0)
     assert_eq(printed(b.root), "l3 = f();\n")
@@ -408,7 +408,7 @@ test_coalesce_fuses_a_temp_copied_to_a_local :: fn() -> void {
 test_coalesce_keeps_a_copy_whose_temp_is_reused :: fn() -> void {
     b :: test_body(1, .Ref)
     t0 :: b.temporaries[0]
-    b.root.body.push_all([set(t0, verbatim("x")), set(CLocal { .slot = 3 }, t0), use(t0)])
+    b.root.body.push_all([set(t0, verbatim("x")), set(slot_local(3), t0), use(t0)])
     coalesce_temporaries(b.root, b.temporaries)
     assert_eq(printed(b.root), "t0 = x;\nl3 = t0;\nuse(t0);\n")
 }
@@ -418,7 +418,7 @@ test_coalesce_keeps_a_copy_that_is_not_adjacent :: fn() -> void {
     b :: test_body(1, .Ref)
     t0 :: b.temporaries[0]
     b.root.body.push_all(
-        [set(t0, verbatim("x")), use(verbatim("sep")), set(CLocal { .slot = 3 }, t0)],
+        [set(t0, verbatim("x")), use(verbatim("sep")), set(slot_local(3), t0)],
     )
     coalesce_temporaries(b.root, b.temporaries)
     assert_eq(printed(b.root), "t0 = x;\nuse(sep);\nl3 = t0;\n")

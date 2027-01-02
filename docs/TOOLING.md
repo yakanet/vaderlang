@@ -404,7 +404,7 @@ Everything stops together, each thread shows its stack, and stepping moves only 
 
 The debugger finds and reads a file's project as the language server does (*The project of a file*), and prepares a driven one as `vader run` does.
 
-A native binary is debugged in C (lldb, gdb), where locals are compiler slots (`l0`, `t0`). A debug build's `#line` directives map the C back to the `.vader` lines; a `--release` build has none. WebAssembly debugging (DWARF, Chrome DevTools, wasmtime) is planned with its backend.
+A native binary is debugged in C (lldb, gdb), where a local has the name of its variable. A slot several values share keeps a number (`l3`), and its declaration in the C lists the variables. A debug build's `#line` directives map the C back to the `.vader` lines; a `--release` build has none. WebAssembly debugging (DWARF, Chrome DevTools, wasmtime) is planned with its backend.
 
 ## Language server
 

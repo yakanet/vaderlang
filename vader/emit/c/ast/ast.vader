@@ -61,6 +61,8 @@ export CDeclarator :: struct {
     /// The element count of an array, `UNSIZED` for `name[]`, null for a scalar.
     length: i32 | CUnsized | null = null
     value: CExpression | null = null
+    /// What a comment after the name says, without its delimiters.
+    comment: string | null = null
 }
 
 /// The length of an array declared `name[]` : taken from its initializer, or
@@ -211,9 +213,10 @@ export CTemporary :: struct {
     slot: i32 = -1
 }
 
-/// A local slot, `l<slot>`.
+/// A local slot, printed as `name`, which no other slot of the function has.
 export CLocal :: struct {
     slot: i32
+    name: string
 }
 
 /// C text with no operand in it : a name, a literal, a macro.
